@@ -40,7 +40,7 @@ defmodule MojaUI.Components.Icon do
     ellipsis calendar arrow-left arrow-right arrow-up
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
-    grip-vertical external-link circle-x command inbox bell mail
+    grip-vertical external-link circle-x command inbox bell mail slash
   )
 
   attr :name, :string,
@@ -433,6 +433,14 @@ defmodule MojaUI.Components.Icon do
     <.lucide class={@classes} {@rest}>
       <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
       <rect x="2" y="4" width="20" height="16" rx="2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "slash"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M22 2 2 22" />
     </.lucide>
     """
   end
