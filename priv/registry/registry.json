@@ -1,33 +1,6 @@
 {
   "components": [
     {
-      "name": "breadcrumb",
-      "class": "a",
-      "description": "The path to the current page: links, separators, an ellipsis for hidden levels and the current page.",
-      "files": [
-        "components/breadcrumb.ex"
-      ],
-      "depends_on": [
-        "icon",
-        "dropdown_menu"
-      ],
-      "js": [],
-      "js_gz_kb": null,
-      "sdk_strategy": null,
-      "examples": [
-        "basic",
-        "ellipsis",
-        "separator"
-      ],
-      "gettext": [
-        "Breadcrumb",
-        "More"
-      ],
-      "since": "0.1.0",
-      "changed_in": [],
-      "sha256": "ba5328219118c6e3e82758d2ae301a645ff3f30c8df14ff7c33f5a24ae7a31a5"
-    },
-    {
       "name": "button",
       "class": "a",
       "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
@@ -55,40 +28,86 @@
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
     },
     {
-      "name": "combobox",
+      "name": "calendar",
       "class": "c",
-      "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+      "description": "A month grid to choose one date from.",
       "files": [
-        "components/combobox.ex"
+        "components/calendar.ex"
       ],
       "depends_on": [
         "button",
-        "field",
-        "icon",
-        "input"
+        "icon"
       ],
       "js": [
-        "combobox"
+        "calendar"
       ],
-      "js_gz_kb": 91.3,
+      "js_gz_kb": 36.7,
       "sdk_strategy": "ignore",
       "examples": [
-        "static",
-        "server_search",
-        "form",
-        "multiple"
+        "basic",
+        "min_max",
+        "server_value"
       ],
       "gettext": [
-        "%{count} results",
-        "1 result",
-        "Loading",
-        "No results",
-        "Search…",
-        "Select an option"
+        "April",
+        "August",
+        "December",
+        "February",
+        "Fr",
+        "January",
+        "July",
+        "June",
+        "March",
+        "May",
+        "Mo",
+        "Next month",
+        "November",
+        "October",
+        "Previous month",
+        "Sa",
+        "September",
+        "Su",
+        "Th",
+        "Tu",
+        "We",
+        "{month} {day}, {year}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
+      "sha256": "50f2739eab1d3b7fcb7e437be6477e3d82acb24a04b1aa902b85f947368d9d01"
+    },
+    {
+      "name": "date_picker",
+      "class": "c",
+      "description": "A field that opens a calendar in a popup to choose one date.",
+      "files": [
+        "components/date_picker.ex"
+      ],
+      "depends_on": [
+        "calendar",
+        "button",
+        "field",
+        "icon"
+      ],
+      "js": [
+        "date_picker",
+        "calendar"
+      ],
+      "js_gz_kb": 118.8,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "form",
+        "presets",
+        "server_value"
+      ],
+      "gettext": [
+        "Pick a date",
+        "Today"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c30c3e0e8314538ddac8f77a30ebcaf626034ecc1936a8257895286ce691dc2f"
     },
     {
       "name": "dialog",
@@ -239,38 +258,6 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
-      "name": "pagination",
-      "class": "a",
-      "description": "Links to the pages of a list, with previous, next, the current page and an ellipsis.",
-      "files": [
-        "components/pagination.ex"
-      ],
-      "depends_on": [
-        "button",
-        "icon"
-      ],
-      "js": [],
-      "js_gz_kb": null,
-      "sdk_strategy": null,
-      "examples": [
-        "basic",
-        "ellipsis",
-        "disabled",
-        "patch"
-      ],
-      "gettext": [
-        "Go to next page",
-        "Go to previous page",
-        "More pages",
-        "Next",
-        "Pagination",
-        "Previous"
-      ],
-      "since": "0.1.0",
-      "changed_in": [],
-      "sha256": "05334e54652ab1a8b58918595a4f9b37c4b1f11cd74fcb0cf74c48777573fce6"
-    },
-    {
       "name": "select",
       "class": "c",
       "description": "A button that opens a list of options to choose one from.",
@@ -299,28 +286,6 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
-    },
-    {
-      "name": "table",
-      "class": "a",
-      "description": "A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption.",
-      "files": [
-        "components/table.ex"
-      ],
-      "depends_on": [],
-      "js": [],
-      "js_gz_kb": null,
-      "sdk_strategy": null,
-      "examples": [
-        "basic",
-        "footer",
-        "caption",
-        "checkbox"
-      ],
-      "gettext": [],
-      "since": "0.1.0",
-      "changed_in": [],
-      "sha256": "4618e064dd4e4966e394b127085fc19a83df6a0af755542a8ebb1fb8cd3832c1"
     },
     {
       "name": "tooltip",

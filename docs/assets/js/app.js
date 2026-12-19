@@ -24,6 +24,8 @@ import "../../../js/src/drawer.js"
 import "../../../js/src/tabs.js"
 import "../../../js/src/toggle_group.js"
 import "../../../js/src/combobox.js"
+import "../../../js/src/calendar.js"
+import "../../../js/src/date_picker.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {

@@ -1,0 +1,11 @@
+{
+  "name": "calendar",
+  "class": "c",
+  "description": "A month grid to choose one date from.",
+  "depends_on": ["button", "icon"],
+  "js": ["calendar"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "min_max", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}

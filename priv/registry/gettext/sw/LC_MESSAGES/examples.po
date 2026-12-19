@@ -7,9 +7,6 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "A button that opens a list of options to choose one from."
 msgstr "Kitufe kinachofungua orodha ya machaguo ili uchague moja."
 
-msgid "A button that opens a searchable list of options, filtered in the browser or searched on the server."
-msgstr "Kitufe kinachofungua orodha ya machaguo inayotafutika, huchujwa kwenye kivinjari au hutafutwa kwenye seva."
-
 msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
 msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane na hali ya kupakia."
 
@@ -73,6 +70,9 @@ msgstr "Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inat
 msgid "Apple"
 msgstr "Tufaha"
 
+msgid "Appointment"
+msgstr "Miadi"
+
 msgid "As a link"
 msgstr "Kama kiungo"
 
@@ -94,6 +94,9 @@ msgstr "Malipo"
 msgid "Bottom"
 msgstr "Chini"
 
+msgid "Bounds and unavailable dates"
+msgstr "Mipaka na tarehe zisizopatikana"
+
 msgid "Built-in icons"
 msgstr "Aikoni zilizojengwa ndani"
 
@@ -103,8 +106,8 @@ msgstr "Ghairi"
 msgid "Carrot"
 msgstr "Karoti"
 
-msgid "Choose Wete"
-msgstr "Chagua Wete"
+msgid "Choose October 31"
+msgstr "Chagua 31 Oktoba"
 
 msgid "Choose mango"
 msgstr "Chagua embe"
@@ -142,6 +145,12 @@ msgstr "Fungua akaunti"
 msgid "Date"
 msgstr "Tarehe"
 
+msgid "Date of birth"
+msgstr "Tarehe ya kuzaliwa"
+
+msgid "Date on the server:"
+msgstr "Tarehe kwenye seva:"
+
 msgid "Decline"
 msgstr "Kataa"
 
@@ -171,6 +180,9 @@ msgstr "Kiungo kilichozimwa"
 
 msgid "Dodoma"
 msgstr "Dodoma"
+
+msgid "Due date"
+msgstr "Tarehe ya mwisho"
 
 msgid "Duplicate"
 msgstr "Nakili"
@@ -241,8 +253,14 @@ msgstr "Maelezo ya aikoni"
 msgid "Icon trigger and a destructive item"
 msgstr "Kitufe cha aikoni na kipengee cha kufuta"
 
+msgid "In 3 days"
+msgstr "Baada ya siku 3"
+
 msgid "In a form"
 msgstr "Ndani ya fomu"
+
+msgid "In a week"
+msgstr "Baada ya wiki moja"
 
 msgid "Input"
 msgstr "Sehemu ya kuandika"
@@ -340,14 +358,14 @@ msgstr "Safu mpya zinaletwa na seva wakati dirisha liko wazi."
 msgid "Next"
 msgstr "Endelea"
 
-msgid "No fruit found."
-msgstr "Hakuna tunda lililopatikana."
-
 msgid "Nothing chosen yet"
 msgstr "Bado hujachagua chochote"
 
 msgid "Number"
 msgstr "Namba"
+
+msgid "Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full."
+msgstr "Tarehe kati ya 5 Oktoba na 20 Novemba pekee ndizo zinazoweza kuchaguliwa; nafasi za 17 na 18 Oktoba zimejaa."
 
 msgid "Open"
 msgstr "Fungua"
@@ -366,9 +384,6 @@ msgstr "Chungwa"
 
 msgid "Outline"
 msgstr "Ya mstari"
-
-msgid "Passion fruit"
-msgstr "Pasheni"
 
 msgid "Password"
 msgstr "Nenosiri"
@@ -415,17 +430,8 @@ msgstr "Inahifadhi"
 msgid "Search"
 msgstr "Tafuta"
 
-msgid "Search fruits…"
-msgstr "Tafuta matunda…"
-
 msgid "Search the library"
 msgstr "Tafuta kwenye maktaba"
-
-msgid "Search towns…"
-msgstr "Tafuta miji…"
-
-msgid "Searched on the server"
-msgstr "Hutafutwa kwenye seva"
 
 msgid "Search…"
 msgstr "Tafuta…"
@@ -442,14 +448,8 @@ msgstr "Chagua chakula"
 msgid "Select a fruit"
 msgstr "Chagua tunda"
 
-msgid "Select a town"
-msgstr "Chagua mji"
-
 msgid "Select an item"
 msgstr "Chagua kipengee"
-
-msgid "Select fruits"
-msgstr "Chagua matunda"
 
 msgid "Send invite"
 msgstr "Tuma mwaliko"
@@ -459,9 +459,6 @@ msgstr "Masasisho ya seva: %{count}"
 
 msgid "Settings"
 msgstr "Mipangilio"
-
-msgid "Several values"
-msgstr "Thamani kadhaa"
 
 msgid "Share"
 msgstr "Shiriki"
@@ -529,11 +526,11 @@ msgstr "Saa"
 msgid "Tomato"
 msgstr "Nyanya"
 
+msgid "Tomorrow"
+msgstr "Kesho"
+
 msgid "Top"
 msgstr "Juu"
-
-msgid "Town"
-msgstr "Mji"
 
 msgid "Update %{number}"
 msgstr "Sasisho la %{number}"
@@ -553,9 +550,6 @@ msgstr "Aina"
 msgid "Vegetables"
 msgstr "Mboga"
 
-msgid "We deliver it every week."
-msgstr "Tunakuletea kila wiki."
-
 msgid "We use it to send your receipt."
 msgstr "Tunaitumia kukutumia risiti yako."
 
@@ -564,6 +558,12 @@ msgstr "Tovuti"
 
 msgid "Where you live."
 msgstr "Unapoishi."
+
+msgid "With presets"
+msgstr "Na machaguo ya haraka"
+
+msgid "Your date of birth is used to calculate your age."
+msgstr "Tarehe yako ya kuzaliwa hutumika kukokotoa umri wako."
 
 msgid "Your name"
 msgstr "Jina lako"
