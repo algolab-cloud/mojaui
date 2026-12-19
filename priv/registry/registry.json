@@ -157,6 +157,31 @@
       "sha256": "25300c87b9e32434d5257779d216bae714cca9c0b747422c55657f28b4086053"
     },
     {
+      "name": "input_otp",
+      "class": "b",
+      "description": "A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event.",
+      "files": [
+        "components/input_otp.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "separator",
+        "alphanumeric",
+        "form",
+        "server_value"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "fca3736ddc63435c30be6a4bec897375b85ff6456bad2fd120b316c45f5949bd"
+    },
+    {
       "name": "label",
       "class": "a",
       "description": "The text that names a form control, dimmed next to a disabled one.",
@@ -174,6 +199,34 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "number_input",
+      "class": "b",
+      "description": "A number field with a button to step down and one to step up, bounded by min and max, with the arrow and page keys.",
+      "files": [
+        "components/number_input.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "min_max",
+        "decimal",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "Decrease",
+        "Increase"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f117f2b412bda280478b512f87f5c674115d7bac0384c52b3b4e842776a2cbeb"
     },
     {
       "name": "select",
