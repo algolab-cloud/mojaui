@@ -6,7 +6,7 @@ defmodule MojaUITest do
 
   test "version/0 returns the package version from mix.exs" do
     assert MojaUI.version() == Mix.Project.config()[:version]
-    assert MojaUI.version() == "0.0.0-dev"
+    assert MojaUI.version() == "0.1.0-alpha.1"
   end
 
   describe "sdk_version/0 and compatible_sdk_versions/0" do

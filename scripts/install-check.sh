@@ -11,7 +11,10 @@
 #    2. {:moja_ui, path: "<this repository>"} in mix.exs, deps/moja_ui linked
 #       to it (esbuild finds `moja_ui/<widget>` by folder name), mix deps.get
 #    3. mix moja_ui.init --yes
-#    4. mix moja_ui.add button input select dropdown_menu dialog tooltip --yes
+#    4. mix moja_ui.add button input select dropdown-menu dialog tooltip --yes;
+#       a new app has only `en`, so add must print the hint naming
+#       priv/gettext/sw; the script then creates that folder, as the hint says,
+#       and runs add again, which merges the Kiswahili text
 #    5. the `use <Namespace>` line and the CoreComponents `except:` line that
 #       init printed go into html_helpers (the script fails if init did not
 #       print them)
@@ -34,7 +37,11 @@
 #                      runs it on the Mac; skip leaves it out (the run then
 #                      says so and is not a full pass)
 #   INSTALL_DOCKER_PLATFORM  the container image platform (default linux/amd64,
-#                      as in scripts/e2e-docker.sh)
+#                      as in scripts/e2e-docker.sh); linux/arm64 runs natively
+#                      on Apple silicon
+#   INSTALL_DOCKER_IMAGE  the image tag (default moja_ui-e2e:<playwright
+#                      version>); give another platform its own tag, so it does
+#                      not replace the shared amd64 image
 #   INSTALL_KEEP=1     keep the temporary directory (its path is printed)
 #   INSTALL_NO_BROWSER=1  stop after the build and the sizes (no server, no
 #                      Playwright)
@@ -44,8 +51,8 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 port="${INSTALL_PORT:-4200}"
 os="$(uname -s)"
-# Registry names are snake case (`dropdown_menu`).
-components=(button input select dropdown_menu dialog tooltip)
+# As a host would type them: `add` takes `dropdown-menu` for `dropdown_menu`.
+components=(button input select dropdown-menu dialog tooltip)
 
 say() { printf '\n==> %s\n' "$*"; }
 fail() { printf '\ninstall-check: FAILED: %s\n' "$*" >&2; exit 1; }
@@ -122,12 +129,20 @@ mix deps.get >/dev/null
 say "3. mix moja_ui.init --yes"
 mix moja_ui.init --yes | tee "$work/init.log"
 
-# A new app has only `en`. `add` merges the components' text into every locale
-# the host has, so the host takes Kiswahili by having a `sw` folder.
-mkdir -p priv/gettext/sw/LC_MESSAGES
-
 say "4. mix moja_ui.add ${components[*]} --yes"
-mix moja_ui.add "${components[@]}" --yes
+mix moja_ui.add "${components[@]}" --yes | tee "$work/add.log"
+
+# A new app has only `en`. `add` merges the components' text into the locales
+# the host has, and names the folder of each locale it could not fill. The host
+# takes Kiswahili by creating that folder and running add again.
+[ ! -d priv/gettext/sw ] || fail "the new app already has priv/gettext/sw"
+grep -q 'create priv/gettext/sw/LC_MESSAGES' "$work/add.log" ||
+  fail "add did not name priv/gettext/sw for the components' Kiswahili text"
+say "4b. priv/gettext/sw/LC_MESSAGES, as add said, and add again"
+mkdir -p priv/gettext/sw/LC_MESSAGES
+mix moja_ui.add "${components[@]}" --yes >/dev/null
+grep -q 'msgstr "Funga"' priv/gettext/sw/LC_MESSAGES/moja_ui.po ||
+  fail "the second add did not merge the Kiswahili text into priv/gettext/sw"
 
 say "5. html_helpers: the lines init printed"
 use_line="$(sed -nE 's/^[[:space:]]+(use [A-Z][A-Za-z0-9_.]*\.Components\.UI)[[:space:]]*$/\1/p' "$work/init.log" | head -n 1)"
@@ -282,7 +297,7 @@ if [ "$os" = "Darwin" ] && [ -z "${INSTALL_ENGINES:-}" ]; then
         fail "docker is not on PATH; run with INSTALL_FIREFOX=native or INSTALL_FIREFOX=skip"
       platform="${INSTALL_DOCKER_PLATFORM:-linux/amd64}"
       pw_version="$(sed -nE 's/.*"@playwright\/test": *"([0-9][^"]*)".*/\1/p' "$e2e/package.json")"
-      image="moja_ui-e2e:${pw_version}"
+      image="${INSTALL_DOCKER_IMAGE:-moja_ui-e2e:${pw_version}}"
       context="$work/docker"
       mkdir -p "$context"
       cp "$e2e/Dockerfile" "$e2e/package.json" "$e2e/package-lock.json" "$context/"

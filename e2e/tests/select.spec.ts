@@ -358,6 +358,8 @@ test.describe("server state", () => {
     await trigger.click();
     await page.keyboard.press("ArrowDown");
     await expect(list).toBeVisible();
+    // Wait for the key to move focus onto an option before reading it.
+    await expect.poll(() => focusedOption(page)).not.toBeNull();
     const focused = await focusedOption(page);
 
     await serverTickWhileOpen(page);

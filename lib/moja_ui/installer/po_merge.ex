@@ -76,6 +76,42 @@ defmodule MojaUI.Installer.PoMerge do
     Enum.reject([pot | po], &is_nil/1)
   end
 
+  @doc """
+  The locales the library translates at least one of `msgids` into (a non-empty
+  `msgstr` in `<library_dir>/<locale>/LC_MESSAGES/moja_ui.po`) for which the host
+  in `root` has no `priv/gettext/<locale>` folder, sorted. `plan/3` merges only
+  into the host's own locale folders, so these locales get nothing.
+  """
+  @spec missing_locales(Path.t(), Path.t(), [String.t()]) :: [String.t()]
+  def missing_locales(_root, _library_dir, []), do: []
+
+  def missing_locales(root, library_dir, msgids) do
+    if Code.ensure_loaded?(Expo.PO) do
+      wanted = MapSet.new(msgids)
+
+      library_dir
+      |> Path.join("*/LC_MESSAGES/#{@domain}.po")
+      |> Path.wildcard()
+      |> Enum.map(fn path ->
+        {path |> Path.dirname() |> Path.dirname() |> Path.basename(), path}
+      end)
+      |> Enum.reject(fn {locale, _} -> File.dir?(Path.join([root, @host_dir, locale])) end)
+      |> Enum.filter(fn {_, path} -> path |> parse() |> Enum.any?(&translated?(&1, wanted)) end)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.sort()
+    else
+      []
+    end
+  end
+
+  defp translated?(message, wanted) do
+    MapSet.member?(wanted, IO.iodata_to_binary(message.msgid)) and
+      case message.msgstr do
+        %{} = forms -> Enum.any?(forms, fn {_, s} -> IO.iodata_to_binary(s) != "" end)
+        s -> IO.iodata_to_binary(s) != ""
+      end
+  end
+
   # Adds the messages the host file lacks. Returns `{rel, content}`, or `nil`
   # when nothing would be added.
   defp merge_file(root, rel, messages, locale) do

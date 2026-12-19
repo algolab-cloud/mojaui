@@ -8,8 +8,8 @@ name: ci
 #   contract    8.5  JS tests: the UI SDK contract, the runtime, the build
 #   js-build         the committed JS build is current (pnpm build --check)
 #   gates       8.7  registry lint, name gate, secrets scan
-#   visual      8.6  screenshots in the Playwright container; allowed to fail
-#                    until M1-19 makes the baselines
+#   visual      8.6  screenshots in the Playwright container, against the
+#                    baselines in e2e/__screenshots__ (made by M1-19); required
 
 on:
   push:
@@ -168,9 +168,9 @@ jobs:
 
   visual:
     runs-on: ubuntu-latest
-    # Screenshot baselines are made in the container by M1-19; until then this
-    # job reports but does not fail the run.
-    continue-on-error: true
+    # Compared with the baselines committed in e2e/__screenshots__ (M1-19). A
+    # difference fails the run; new baselines are made only in the container:
+    # bash scripts/e2e-docker.sh --project='visual-*' --update-snapshots
     env:
       MIX_ENV: dev
       E2E_PORT: "4000"

@@ -7,6 +7,9 @@ defmodule Mix.Tasks.MojaUi.Add do
       mix moja_ui.add select dialog
       mix moja_ui.add --all
 
+  Names are the registry's (`mix moja_ui.list`); a dash may stand for the
+  underscore (`dropdown-menu` is `dropdown_menu`).
+
   For each component, dependencies first:
 
     * copies its source to `<path>/<name>.ex`, moving it into the app's
@@ -18,6 +21,9 @@ defmodule Mix.Tasks.MojaUi.Add do
     * adds its UI SDK widget to `assets/js/moja_ui.js` (class C components)
     * adds its `moja_ui` messages to `priv/gettext/`: the library's English and
       Kiswahili for `en` and `sw`, an empty `msgstr` for other locales
+    * names each locale the components are translated into that the app has
+      no `priv/gettext/<locale>` folder for, and the folder to create (it
+      creates none)
 
   Then it prints the gzipped size of each class C component's JavaScript.
 
@@ -68,7 +74,7 @@ defmodule Mix.Tasks.MojaUi.Add do
     requested =
       cond do
         opts[:all] -> Enum.map(registry["components"], & &1["name"])
-        names != [] -> Enum.uniq(names)
+        names != [] -> names |> Enum.map(&registry_name(&1, registry)) |> Enum.uniq()
         true -> Mix.raise("Usage: mix moja_ui.add <names> [--all] [--force] [--yes] [--dry-run]")
       end
 
@@ -135,6 +141,7 @@ defmodule Mix.Tasks.MojaUi.Add do
 
     print_sizes(to_install)
     if ui_note, do: Mix.shell().info(ui_note)
+    print_locale_hints(project, manifest, registry_dir, to_install)
     print_next_steps(project, ui_new?, js_plan)
   end
 
@@ -145,6 +152,14 @@ defmodule Mix.Tasks.MojaUi.Add do
       nil -> Application.app_dir(:moja_ui, "priv/registry")
       path -> Path.expand(path)
     end
+  end
+
+  # Registry names are snake case; `dropdown-menu` on the command line means
+  # `dropdown_menu`. A name the registry has as given is kept as it is.
+  defp registry_name(name, registry) do
+    if Enum.any?(registry["components"], &(&1["name"] == name)),
+      do: name,
+      else: String.replace(name, "-", "_")
   end
 
   defp confirm_dependencies!(to_install, requested, opts) do
@@ -316,6 +331,24 @@ defmodule Mix.Tasks.MojaUi.Add do
         "  Widgets share one UI SDK core; the total for several is less than the sum."
       )
     end
+  end
+
+  # A locale the components are translated into that the host has no folder
+  # for gets no messages: say which folder would take them.
+  defp print_locale_hints(_project, %{"gettext" => false}, _registry_dir, _entries), do: :ok
+
+  defp print_locale_hints(project, _manifest, registry_dir, entries) do
+    msgids = Enum.flat_map(entries, &List.wrap(&1["gettext"]))
+
+    for locale <-
+          PoMerge.missing_locales(project.root, Path.join(registry_dir, "gettext"), msgids) do
+      Mix.shell().info(
+        "Note: these components have #{locale} text, but this app has no priv/gettext/#{locale}; " <>
+          "create priv/gettext/#{locale}/LC_MESSAGES and run this command again to add it."
+      )
+    end
+
+    :ok
   end
 
   defp print_next_steps(project, ui_new?, js_plan) do

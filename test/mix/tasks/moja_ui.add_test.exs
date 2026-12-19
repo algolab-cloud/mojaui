@@ -230,6 +230,37 @@ defmodule Mix.Tasks.MojaUi.AddTest do
     assert message =~ "differs"
   end
 
+  test "a dashed name is the registry's snake-case name", %{root: root} do
+    # The package's own registry, which has `dropdown_menu`.
+    output = root |> HostFixture.run!(Add, ["dropdown-menu", "--yes"]) |> Enum.join("\n")
+
+    assert read!(%{root: root}, "#{@ui}/dropdown_menu.ex") =~
+             "defmodule MyAppWeb.Components.UI.DropdownMenu do"
+
+    assert "dropdown_menu" in Map.keys(manifest!(%{root: root})["components"])
+    refute output =~ "no component named"
+  end
+
+  test "a locale the host has no folder for is named, and not created", fixture do
+    File.rm_rf!(Path.join(fixture.root, "priv/gettext/sw"))
+    output = add!(fixture, ["select", "--yes"])
+
+    hints = Enum.filter(output, &(&1 =~ "priv/gettext/sw"))
+
+    assert [hint] = hints
+    assert hint =~ "create priv/gettext/sw/LC_MESSAGES"
+    refute File.exists?(Path.join(fixture.root, "priv/gettext/sw"))
+    # `en` has no translations in the library, so it never needs a hint.
+    refute Enum.any?(output, &(&1 =~ "no priv/gettext/en"))
+  end
+
+  test "no locale hint when the host has the folder, or the component has no text", fixture do
+    refute fixture |> add!(["select", "--yes"]) |> Enum.join() =~ "Note:"
+
+    File.rm_rf!(Path.join(fixture.root, "priv/gettext/sw"))
+    refute fixture |> add!(["kbd"]) |> Enum.join() =~ "Note:"
+  end
+
   test "an unknown name is refused", fixture do
     assert {:raised, message, _} = add(fixture, ["nope"])
     assert message =~ ~s(no component named "nope")

@@ -1,9 +1,0 @@
-{
-  "name": "fake_pkg",
-  "private": true,
-  "type": "module",
-  "exports": {
-    "./select": "./priv/static/fake_pkg/select.js",
-    "./menu": "./priv/static/fake_pkg/menu.js"
-  }
-}
