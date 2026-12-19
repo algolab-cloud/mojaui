@@ -30,7 +30,15 @@ defmodule MojaUIDocsWeb.ExampleLive do
      |> assign(:module, module)
      |> assign(:theme, theme(params["theme"]))
      |> assign(:page_title, module.title())
-     |> assign(:tick, 0), layout: false}
+     |> assign(:tick, 0)
+     |> assign(:query, %{}), layout: false}
+  end
+
+  # An example may patch its own URL (`?page=2`). `query` is handed to the
+  # example as an assign; the URL is the example's state.
+  @impl true
+  def handle_params(_params, uri, socket) do
+    {:noreply, assign(socket, :query, URI.decode_query(URI.parse(uri).query || ""))}
   end
 
   defp theme(t) when t in ["light", "dark"], do: t
@@ -47,7 +55,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
   def render(assigns) do
     ~H"""
     <main id="example-root" class="p-6">
-      <.live_component module={@module} id="example" />
+      <.live_component module={@module} id="example" query={@query} />
     </main>
     """
   end

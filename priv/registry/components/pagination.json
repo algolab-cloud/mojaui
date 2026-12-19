@@ -1,0 +1,11 @@
+{
+  "name": "pagination",
+  "class": "a",
+  "description": "Links to the pages of a list, with previous, next, the current page and an ellipsis.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "ellipsis", "disabled", "patch"],
+  "since": "0.1.0",
+  "changed_in": []
+}

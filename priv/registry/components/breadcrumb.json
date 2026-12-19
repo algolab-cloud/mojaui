@@ -1,0 +1,11 @@
+{
+  "name": "breadcrumb",
+  "class": "a",
+  "description": "The path to the current page: links, separators, an ellipsis for hidden levels and the current page.",
+  "depends_on": ["icon", "dropdown_menu"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "ellipsis", "separator"],
+  "since": "0.1.0",
+  "changed_in": []
+}
