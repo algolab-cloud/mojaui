@@ -5,9 +5,17 @@
     "0.1.0-beta.25"
   ],
   "widgets": {
+    "alert_dialog": {
+      "file": "alert_dialog.js",
+      "gz_kb": 48.5
+    },
     "dialog": {
       "file": "dialog.js",
       "gz_kb": 64.1
+    },
+    "drawer": {
+      "file": "drawer.js",
+      "gz_kb": 65.6
     },
     "menu": {
       "file": "menu.js",

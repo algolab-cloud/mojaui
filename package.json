@@ -2,7 +2,9 @@
   "name": "moja_ui",
   "private": true,
   "exports": {
+    "./alert_dialog": "./priv/static/moja_ui/alert_dialog.js",
     "./dialog": "./priv/static/moja_ui/dialog.js",
+    "./drawer": "./priv/static/moja_ui/drawer.js",
     "./menu": "./priv/static/moja_ui/menu.js",
     "./select": "./priv/static/moja_ui/select.js",
     "./tooltip": "./priv/static/moja_ui/tooltip.js"

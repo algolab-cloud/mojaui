@@ -1,0 +1,11 @@
+{
+  "name": "alert_dialog",
+  "class": "c",
+  "description": "A question over the page that must be answered before the person goes on, such as confirming a deletion.",
+  "depends_on": ["button", "field", "input"],
+  "js": ["alert_dialog"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "server_open", "live_action"],
+  "since": "0.1.0",
+  "changed_in": []
+}
