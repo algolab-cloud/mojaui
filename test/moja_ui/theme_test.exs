@@ -132,6 +132,12 @@ defmodule MojaUI.ThemeTest do
     assert value(decls, "--sidebar-ring") == "oklch(0.556 0 0)"
   end
 
+  test "the light muted-foreground is oklch(0.54 0 0), 4.64:1 on --muted", %{
+    root: root
+  } do
+    assert value(declarations(root), "--muted-foreground") == "oklch(0.54 0 0)"
+  end
+
   test "the focus recipe is one outline on :focus-visible, with no 50% ring", %{
     css: css,
     stripped: stripped

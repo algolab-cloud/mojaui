@@ -12,7 +12,7 @@ defmodule MojaUIDocs.Components.KbdTest do
     assert html =~ "Esc"
 
     for class <- ~w(inline-flex h-5 min-w-5 w-fit items-center justify-center gap-1 rounded-sm
-                    bg-muted px-1 font-sans text-xs font-medium text-foreground/60
+                    bg-muted px-1 font-sans text-xs font-medium text-muted-foreground
                     select-none pointer-events-none) do
       assert class in classes, "kbd lacks #{class}"
     end

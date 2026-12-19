@@ -28,11 +28,8 @@ defmodule MojaUI.Components.Kbd do
 
   @moja_ui_name "kbd"
 
-  # `text-foreground/60` is the registry's `text-muted-foreground` with a little
-  # more contrast: on `bg-muted`, the light theme's muted text is 4.34:1, under
-  # the 4.5:1 that axe asks of 12 px text. It reads as the same grey.
   @kbd_class "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 " <>
-               "rounded-sm bg-muted px-1 font-sans text-xs font-medium text-foreground/60 select-none " <>
+               "rounded-sm bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none " <>
                "[&_svg:not([class*='size-'])]:size-3 " <>
                "[[data-slot=tooltip-content]_&]:bg-background/20 " <>
                "[[data-slot=tooltip-content]_&]:text-background " <>

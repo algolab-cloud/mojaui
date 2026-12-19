@@ -60,17 +60,14 @@ defmodule MojaUI.Components.Avatar do
   # The image sits in the same box as the fallback and over it.
   @image_class "absolute inset-0 size-full bg-cover bg-center bg-no-repeat"
 
-  # `text-foreground/60` is the registry's `text-muted-foreground` with a little
-  # more contrast: on `bg-muted`, the light theme's muted text is 4.34:1, under
-  # the 4.5:1 that axe asks of text this small. It reads as the same grey.
   @fallback_class "flex size-full items-center justify-center rounded-full bg-muted text-sm " <>
-                    "text-foreground/60 group-data-[size=sm]/avatar:text-xs"
+                    "text-muted-foreground group-data-[size=sm]/avatar:text-xs"
 
   @group_class "group/avatar-group flex -space-x-2 " <>
                  "*:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background"
 
   @count_class "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted " <>
-                 "text-sm text-foreground/60 ring-2 ring-background " <>
+                 "text-sm text-muted-foreground ring-2 ring-background " <>
                  "group-has-data-[size=lg]/avatar-group:size-10 " <>
                  "group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 " <>
                  "group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 " <>
