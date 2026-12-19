@@ -8,6 +8,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
     * The example is a live component with id `"example"`. When its `tick?/0`
       is true, it gets `tick: n` once a second through `send_update/3`, so a
       test can check that a widget stays open across a server patch.
+    * The query string reaches the example as `params` (`send_update/3`), so an
+      example with `patch` links can show where it is.
     * The layout exposes `window.__mojaPushes`, the count of LiveView events
       the page pushed to the server, for no-echo checks.
 
@@ -35,6 +37,12 @@ defmodule MojaUIDocsWeb.ExampleLive do
 
   defp theme(t) when t in ["light", "dark"], do: t
   defp theme(_), do: nil
+
+  @impl true
+  def handle_params(params, _uri, socket) do
+    send_update(socket.assigns.module, id: "example", params: params)
+    {:noreply, socket}
+  end
 
   @impl true
   def handle_info(:tick, socket) do

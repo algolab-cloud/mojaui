@@ -422,3 +422,56 @@ test("pushes carry the logical data-moja-id, not the hashed wrapper id", async (
     value: "apple",
   });
 });
+
+test("only the root's own element is relayed, not a part inside it", async () => {
+  const push = JSON.stringify([["push", { event: "picked" }]]);
+  const p = page(
+    ROOT(`data-moja-on-change='${push}'`, `<span id="part"></span>`),
+  );
+  p.connect();
+  await settle();
+  const seen = [];
+  p.$("#r").addEventListener("moja:change", (e) => seen.push(e.detail));
+  // A ui-toggle inside a ui-toggle-group fires pressedchange before the
+  // group's valuechange: only the group's is sent.
+  p.$("#part").dispatchEvent(
+    new p.win.CustomEvent("pressedchange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: true },
+    }),
+  );
+  p.$("ui-fake").dispatchEvent(
+    new p.win.CustomEvent("valuechange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: ["bold"] },
+    }),
+  );
+  assert.deepEqual(seen, [{ id: "r", value: ["bold"] }]);
+  assert.equal(p.pushes.length, 1);
+});
+
+test("a single group sends its one value as a string, or null", async () => {
+  const push = JSON.stringify([["push", { event: "picked" }]]);
+  const p = page(ROOT(`data-moja-on-change='${push}' data-moja-single`));
+  p.connect();
+  await settle();
+  const fire = (value) =>
+    p.$("ui-fake").dispatchEvent(
+      new p.win.CustomEvent("valuechange", {
+        composed: true,
+        cancelable: true,
+        detail: { value },
+      }),
+    );
+  fire(["week"]);
+  fire([]);
+  assert.deepEqual(
+    p.pushes.map((x) => x.ops[0][1].value),
+    [
+      { id: "r", value: "week" },
+      { id: "r", value: null },
+    ],
+  );
+});

@@ -1,0 +1,15 @@
+{
+  "entry": "@ui-sdk/web/toggle",
+  "elements": {
+    "ui-toggle-group": {
+      "attributes": ["default-value", "multiple", "disabled"],
+      "properties": ["value"],
+      "events": ["valuechange"]
+    },
+    "ui-toggle": {
+      "attributes": ["value", "disabled"],
+      "events": ["pressedchange"]
+    },
+    "ui-toggle-icon": { "attributes": [] }
+  }
+}

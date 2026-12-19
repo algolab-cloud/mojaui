@@ -273,6 +273,69 @@
         "ui-select-separator": {}
       }
     },
+    "tabs": {
+      "entry": "@ui-sdk/web/tabs",
+      "elements": {
+        "ui-tabs": {
+          "attributes": [
+            "default-value",
+            "orientation",
+            "activation"
+          ],
+          "properties": [
+            "value"
+          ],
+          "events": [
+            "valuechange"
+          ]
+        },
+        "ui-tabs-list": {
+          "attributes": []
+        },
+        "ui-tabs-tab": {
+          "attributes": [
+            "value",
+            "disabled"
+          ]
+        },
+        "ui-tabs-panel": {
+          "attributes": [
+            "value",
+            "keep-mounted"
+          ]
+        }
+      }
+    },
+    "toggle_group": {
+      "entry": "@ui-sdk/web/toggle",
+      "elements": {
+        "ui-toggle-group": {
+          "attributes": [
+            "default-value",
+            "multiple",
+            "disabled"
+          ],
+          "properties": [
+            "value"
+          ],
+          "events": [
+            "valuechange"
+          ]
+        },
+        "ui-toggle": {
+          "attributes": [
+            "value",
+            "disabled"
+          ],
+          "events": [
+            "pressedchange"
+          ]
+        },
+        "ui-toggle-icon": {
+          "attributes": []
+        }
+      }
+    },
     "tooltip": {
       "entry": "@ui-sdk/web/tooltip",
       "elements": {

@@ -21,6 +21,8 @@ import "../../../js/src/popover.js"
 import "../../../js/src/hover_card.js"
 import "../../../js/src/alert_dialog.js"
 import "../../../js/src/drawer.js"
+import "../../../js/src/tabs.js"
+import "../../../js/src/toggle_group.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
