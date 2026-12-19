@@ -1,6 +1,56 @@
 {
   "components": [
     {
+      "name": "alert",
+      "class": "a",
+      "description": "A short message that stands out from the page, with a title, a description and an optional icon, in two variants.",
+      "files": [
+        "components/alert.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "destructive",
+        "notice"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "beb94410a3fb31b0b4224bd6e2041c1383e398b9af8f5aca4b5baab6875c766c"
+    },
+    {
+      "name": "alert_dialog",
+      "class": "c",
+      "description": "A question over the page that must be answered before the person goes on, such as confirming a deletion.",
+      "files": [
+        "components/alert_dialog.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "input"
+      ],
+      "js": [
+        "alert_dialog"
+      ],
+      "js_gz_kb": 48.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "server_open",
+        "live_action"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9a0a8e46018ea55886041ebf7080040cfcba6da9917df9706adbbec6ad2ccc38"
+    },
+    {
       "name": "aspect_ratio",
       "class": "a",
       "description": "A box that keeps a width-to-height ratio, such as 16/9, for an image or a video.",
@@ -41,6 +91,54 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "6153779d5b593fc86a7d11d605b0fd1090239487dc93e32a223c094133d20877"
+    },
+    {
+      "name": "badge",
+      "class": "a",
+      "description": "A small round label in six variants, which becomes a link with navigate, patch or href.",
+      "files": [
+        "components/badge.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "variants",
+        "icon",
+        "link"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9fb69e18959a23d65ea2aedf96903b6f76ce8020abbc0f6d45888854d926bf2d"
+    },
+    {
+      "name": "breadcrumb",
+      "class": "a",
+      "description": "The path to the current page: links, separators, an ellipsis for hidden levels and the current page.",
+      "files": [
+        "components/breadcrumb.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "dropdown_menu"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "ellipsis",
+        "separator"
+      ],
+      "gettext": [
+        "Breadcrumb",
+        "More"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "ba5328219118c6e3e82758d2ae301a645ff3f30c8df14ff7c33f5a24ae7a31a5"
     },
     {
       "name": "button",
@@ -119,6 +217,89 @@
       "sha256": "50f2739eab1d3b7fcb7e437be6477e3d82acb24a04b1aa902b85f947368d9d01"
     },
     {
+      "name": "card",
+      "class": "a",
+      "description": "A bordered surface with a header, title, description, action, content and footer.",
+      "files": [
+        "components/card.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "action",
+        "plain"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "74424ef09ada4144a0404adc6d4a7806d36173004e01d3d93ec22fd979932915"
+    },
+    {
+      "name": "checkbox",
+      "class": "a",
+      "description": "A native checkbox in shadcn's box, with the form field's id, name, state and error state.",
+      "files": [
+        "components/checkbox.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "indeterminate"
+      ],
+      "gettext": [
+        "Partly selected"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c41cdb013df4d26d38c398b8c49f06473abcf88a50e04492946d0270544d097b"
+    },
+    {
+      "name": "combobox",
+      "class": "c",
+      "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+      "files": [
+        "components/combobox.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input"
+      ],
+      "js": [
+        "combobox"
+      ],
+      "js_gz_kb": 91.3,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "static",
+        "server_search",
+        "form",
+        "multiple"
+      ],
+      "gettext": [
+        "%{count} results",
+        "1 result",
+        "Loading",
+        "No results",
+        "Search…",
+        "Select an option"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
+    },
+    {
       "name": "date_picker",
       "class": "c",
       "description": "A field that opens a calendar in a popup to choose one date.",
@@ -168,7 +349,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": 64.1,
+      "js_gz_kb": 64.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -186,6 +367,37 @@
       "sha256": "a81d7e46120b15b2f5c56b0575ccb3959ff84565334bd4c41f9c935876405bda"
     },
     {
+      "name": "drawer",
+      "class": "c",
+      "description": "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open.",
+      "files": [
+        "components/drawer.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input"
+      ],
+      "js": [
+        "drawer"
+      ],
+      "js_gz_kb": 65.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "form",
+        "server_open"
+      ],
+      "gettext": [
+        "Close",
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "729fd410cd5d0734ce827fd37d00dfbbd400636a9373e6c9afbee824c16be308"
+    },
+    {
       "name": "dropdown_menu",
       "class": "c",
       "description": "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items.",
@@ -199,7 +411,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.1,
+      "js_gz_kb": 78.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -261,6 +473,28 @@
       "sha256": "1780840cc349bef5c1b860cab98fe8b4b3c0a05c96d1915e0e035046e6bf50bd"
     },
     {
+      "name": "hover_card",
+      "class": "c",
+      "description": "A preview of what a link leads to, shown on hover and keyboard focus after a short delay.",
+      "files": [
+        "components/hover_card.ex"
+      ],
+      "depends_on": [],
+      "js": [
+        "hover_card"
+      ],
+      "js_gz_kb": 47.4,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "delays"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "8a510d87444361d00496fc59f3d09b84fae417451611275b15895ea047dbca13"
+    },
+    {
       "name": "icon",
       "class": "a",
       "description": "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark.",
@@ -277,7 +511,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e324f5872e3cb40260203376da44ed8bbea7dcf97b8fcc4735a31d660a758574"
+      "sha256": "50624db6e6c9506cc7acb4f9c4e1d780db40128f5c36cf5cccf2bb4d001d1bbf"
     },
     {
       "name": "input",
@@ -299,6 +533,33 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "25300c87b9e32434d5257779d216bae714cca9c0b747422c55657f28b4086053"
+    },
+    {
+      "name": "input_group",
+      "class": "a",
+      "description": "A text field with icons, text or buttons inside its border, built on input, textarea and button.",
+      "files": [
+        "components/input_group.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "input",
+        "textarea"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "addons"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "1e5821043e64ced7220cb9b1923a29618b2611cf12ac53b1098bc77d2b60c347"
     },
     {
       "name": "item",
@@ -362,6 +623,92 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
+      "name": "native_select",
+      "class": "a",
+      "description": "The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state.",
+      "files": [
+        "components/native_select.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "groups"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "587f6791c469354f70598e3dd544eb1b399a4b4e70bab9b86c675f1843efc5e3"
+    },
+    {
+      "name": "pagination",
+      "class": "a",
+      "description": "Links to the pages of a list, with previous, next, the current page and an ellipsis.",
+      "files": [
+        "components/pagination.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "ellipsis",
+        "disabled",
+        "patch"
+      ],
+      "gettext": [
+        "Go to next page",
+        "Go to previous page",
+        "More pages",
+        "Next",
+        "Pagination",
+        "Previous"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "05334e54652ab1a8b58918595a4f9b37c4b1f11cd74fcb0cf74c48777573fce6"
+    },
+    {
+      "name": "popover",
+      "class": "c",
+      "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
+      "files": [
+        "components/popover.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "input",
+        "label"
+      ],
+      "js": [
+        "popover"
+      ],
+      "js_gz_kb": 67.7,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "form",
+        "server_open",
+        "live_content",
+        "placement"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "efa9d7ffb89cf7ab78dc437e6868c6c63bd35617b6dcf9297ae8eead2d120138"
+    },
+    {
       "name": "progress",
       "class": "a",
       "description": "A bar that shows how far a task has got, or that it is working when its length is not known.",
@@ -383,6 +730,31 @@
       "sha256": "490fc3846231c1faf73a6963355fdad43daa615bf45e49960121d7f8c88405d3"
     },
     {
+      "name": "radio_group",
+      "class": "a",
+      "description": "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state.",
+      "files": [
+        "components/radio_group.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "label"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "horizontal"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "2b9a879ed90835cb9d8bd4325f594f75850d76970001653339750013fa32d7e1"
+    },
+    {
       "name": "select",
       "class": "c",
       "description": "A button that opens a list of options to choose one from.",
@@ -396,7 +768,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 87.1,
+      "js_gz_kb": 87.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -413,6 +785,274 @@
       "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
     },
     {
+      "name": "separator",
+      "class": "a",
+      "description": "A thin horizontal or vertical line that divides content, decorative unless you say it carries meaning.",
+      "files": [
+        "components/separator.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "horizontal",
+        "vertical",
+        "semantic"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5cf0e17b0e15feb57164e94d6513a0b8cb382712a66d0bf641c79dfc581a0691"
+    },
+    {
+      "name": "sheet",
+      "class": "c",
+      "description": "A panel that slides over the page from one of its edges and keeps its content live while it is open.",
+      "files": [
+        "components/sheet.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input",
+        "label"
+      ],
+      "js": [
+        "drawer"
+      ],
+      "js_gz_kb": 65.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "sides",
+        "form",
+        "server_open",
+        "scroll"
+      ],
+      "gettext": [
+        "Close",
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "35e9b9282c82e9e7ef47f9d865eacfcdc48af4fe16aa70f73a9257938a9f1124"
+    },
+    {
+      "name": "skeleton",
+      "class": "a",
+      "description": "A pulsing placeholder that holds the place of content that is still loading.",
+      "files": [
+        "components/skeleton.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "card",
+        "list"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "8c7279547c0431b17f2272003f1f124e5f290594b0d4517b84136f05af29d3be"
+    },
+    {
+      "name": "slider",
+      "class": "a",
+      "description": "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state.",
+      "files": [
+        "components/slider.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "range"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "baf52f6a16109cc4673f12a28877779c5edca50efa4e484c15ffd79e2a7b3338"
+    },
+    {
+      "name": "sonner",
+      "class": "b",
+      "description": "Toasts: short notices in a corner of the screen from the flash or from push_event, which hide by themselves.",
+      "files": [
+        "components/sonner.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "button"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "flash",
+        "push_event",
+        "variants",
+        "action",
+        "promise_like"
+      ],
+      "gettext": [
+        "Close",
+        "Notifications"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "cda98df17ea579abed07cbd2373925fec96d54d113e7ab0e546dee858cc73050"
+    },
+    {
+      "name": "spinner",
+      "class": "a",
+      "description": "A spinning ring that says something is loading, read out as a status with a translated label.",
+      "files": [
+        "components/spinner.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "sizes",
+        "inline"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9b1e8881e72964d8a2810a6d65ffad039445e092f40118dfaf558ce4bd427aea"
+    },
+    {
+      "name": "switch",
+      "class": "a",
+      "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
+      "files": [
+        "components/switch.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "with_label"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "501639ad0c382377c44bc14ba1ca418eadb92c8782caa0b7582c6cbecb929a4c"
+    },
+    {
+      "name": "table",
+      "class": "a",
+      "description": "A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption.",
+      "files": [
+        "components/table.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "footer",
+        "caption",
+        "checkbox"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "4618e064dd4e4966e394b127085fc19a83df6a0af755542a8ebb1fb8cd3832c1"
+    },
+    {
+      "name": "tabs",
+      "class": "c",
+      "description": "Panels of content in one place, shown one at a time by a row of tabs, with panels the server keeps patching; and links in the same shape for tabs that change the URL.",
+      "files": [
+        "components/tabs.ex"
+      ],
+      "depends_on": [],
+      "js": [
+        "tabs"
+      ],
+      "js_gz_kb": 33.9,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "server_value",
+        "live_panel",
+        "vertical",
+        "nav"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "760491dd5c3d1067e9b604bdd2ecd78dffa36a5fc84e3bdf537117e02b051c6a"
+    },
+    {
+      "name": "textarea",
+      "class": "a",
+      "description": "A multi-line text field in shadcn's box, with the form field's id, name, value and error state.",
+      "files": [
+        "components/textarea.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "counter"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5a2d38830d4a8d3d5dc04d73369c106bb257c807dc7362dd39e307fbed4d6962"
+    },
+    {
+      "name": "toggle_group",
+      "class": "c",
+      "description": "A row of toggle buttons that share one value, single or multiple, with optional icons.",
+      "files": [
+        "components/toggle_group.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "toggle_group"
+      ],
+      "js_gz_kb": 29.6,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "single",
+        "multiple",
+        "outline",
+        "icons",
+        "disabled"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0e812f9d19749e2c882bc8e5cf80629aacce6e931a10167c222bf3624b10a1db"
+    },
+    {
       "name": "tooltip",
       "class": "c",
       "description": "A short hint on hover and keyboard focus that names or describes a control, with an arrow.",
@@ -425,7 +1065,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": 50,
+      "js_gz_kb": 50.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",

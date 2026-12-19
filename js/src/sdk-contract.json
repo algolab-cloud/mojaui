@@ -1,5 +1,43 @@
 {
   "widgets": {
+    "alert_dialog": {
+      "entry": "@ui-sdk/web/alert-dialog",
+      "elements": {
+        "ui-alert-dialog": {
+          "attributes": [
+            "pending-announcement"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-alert-dialog-trigger": {
+          "attributes": []
+        },
+        "ui-alert-dialog-backdrop": {
+          "attributes": []
+        },
+        "ui-alert-dialog-content": {
+          "attributes": [
+            "initial-focus"
+          ]
+        },
+        "ui-alert-dialog-title": {
+          "attributes": []
+        },
+        "ui-alert-dialog-description": {
+          "attributes": []
+        },
+        "ui-alert-dialog-close": {
+          "attributes": [
+            "value"
+          ]
+        }
+      }
+    },
     "calendar": {
       "entry": "@ui-sdk/web/calendar",
       "elements": {
@@ -44,6 +82,62 @@
             "value"
           ]
         }
+      }
+    },
+    "combobox": {
+      "entry": "@ui-sdk/web/combobox",
+      "elements": {
+        "ui-combobox": {
+          "attributes": [
+            "name",
+            "default-value",
+            "filter",
+            "auto-highlight",
+            "multiple",
+            "disabled",
+            "required",
+            "status"
+          ],
+          "properties": [
+            "value",
+            "query",
+            "open",
+            "items",
+            "itemToLabel",
+            "announcement",
+            "name"
+          ],
+          "events": [
+            "valuechange",
+            "openchange",
+            "openchangecomplete",
+            "querychange"
+          ]
+        },
+        "ui-combobox-label": {},
+        "ui-combobox-trigger": {},
+        "ui-combobox-input": {},
+        "ui-combobox-content": {
+          "attributes": [
+            "anchor",
+            "side",
+            "align",
+            "side-offset"
+          ]
+        },
+        "ui-combobox-status": {},
+        "ui-combobox-empty": {},
+        "ui-combobox-list": {},
+        "ui-combobox-group": {},
+        "ui-combobox-group-label": {},
+        "ui-combobox-item": {
+          "attributes": [
+            "value",
+            "label",
+            "disabled"
+          ]
+        },
+        "ui-combobox-item-indicator": {}
       }
     },
     "date_picker": {
@@ -100,6 +194,71 @@
         },
         "ui-dialog-close": {
           "attributes": []
+        }
+      }
+    },
+    "drawer": {
+      "entry": "@ui-sdk/web/drawer",
+      "elements": {
+        "ui-drawer": {
+          "attributes": [
+            "pending-announcement",
+            "side"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-drawer-trigger": {
+          "attributes": []
+        },
+        "ui-drawer-backdrop": {
+          "attributes": []
+        },
+        "ui-drawer-viewport": {
+          "attributes": []
+        },
+        "ui-drawer-content": {
+          "attributes": []
+        },
+        "ui-drawer-title": {
+          "attributes": []
+        },
+        "ui-drawer-description": {
+          "attributes": []
+        },
+        "ui-drawer-close": {
+          "attributes": []
+        }
+      }
+    },
+    "hover_card": {
+      "entry": "@ui-sdk/web/hover-card",
+      "elements": {
+        "ui-hover-card": {
+          "attributes": [
+            "delay",
+            "close-delay"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-hover-card-trigger": {
+          "attributes": []
+        },
+        "ui-hover-card-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset"
+          ]
         }
       }
     },
@@ -160,6 +319,41 @@
         }
       }
     },
+    "popover": {
+      "entry": "@ui-sdk/web/popover",
+      "elements": {
+        "ui-popover": {
+          "attributes": [],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-popover-trigger": {
+          "attributes": []
+        },
+        "ui-popover-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset",
+            "align-offset",
+            "anchor"
+          ]
+        },
+        "ui-popover-title": {
+          "attributes": []
+        },
+        "ui-popover-description": {
+          "attributes": []
+        },
+        "ui-popover-close": {
+          "attributes": []
+        }
+      }
+    },
     "select": {
       "entry": "@ui-sdk/web/select",
       "elements": {
@@ -202,6 +396,69 @@
         "ui-select-group": {},
         "ui-select-group-label": {},
         "ui-select-separator": {}
+      }
+    },
+    "tabs": {
+      "entry": "@ui-sdk/web/tabs",
+      "elements": {
+        "ui-tabs": {
+          "attributes": [
+            "default-value",
+            "orientation",
+            "activation"
+          ],
+          "properties": [
+            "value"
+          ],
+          "events": [
+            "valuechange"
+          ]
+        },
+        "ui-tabs-list": {
+          "attributes": []
+        },
+        "ui-tabs-tab": {
+          "attributes": [
+            "value",
+            "disabled"
+          ]
+        },
+        "ui-tabs-panel": {
+          "attributes": [
+            "value",
+            "keep-mounted"
+          ]
+        }
+      }
+    },
+    "toggle_group": {
+      "entry": "@ui-sdk/web/toggle",
+      "elements": {
+        "ui-toggle-group": {
+          "attributes": [
+            "default-value",
+            "multiple",
+            "disabled"
+          ],
+          "properties": [
+            "value"
+          ],
+          "events": [
+            "valuechange"
+          ]
+        },
+        "ui-toggle": {
+          "attributes": [
+            "value",
+            "disabled"
+          ],
+          "events": [
+            "pressedchange"
+          ]
+        },
+        "ui-toggle-icon": {
+          "attributes": []
+        }
       }
     },
     "tooltip": {
