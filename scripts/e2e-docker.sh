@@ -101,7 +101,9 @@ docker run --rm --init --ipc=host \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e E2E_DOCS_URL="$docs_url" \
+  -e E2E_REPO_ROOT=/opt/repo \
   -e CI="${CI:-}" \
+  -v "$root:/opt/repo:ro" \
   -v "$root/e2e:/opt/e2e/suite" \
   -v /opt/e2e/suite/node_modules \
   "$image" test "$@" || status=$?

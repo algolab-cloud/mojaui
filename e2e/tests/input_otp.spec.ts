@@ -24,14 +24,14 @@ const slotsOf = (page: Page, id = "example-code") =>
 const shown = (page: Page, id = "example-code") =>
   slotsOf(page, id).evaluateAll((slots) =>
     slots.map((s) =>
-      (s.querySelector("[data-otp-char]")?.textContent ?? "").trim(),
-    ),
+      (s.querySelector("[data-otp-char]")?.textContent ?? "").trim()
+    )
   );
 
 // The index of the slot marked active, or -1.
 const active = (page: Page, id = "example-code") =>
   slotsOf(page, id).evaluateAll((slots) =>
-    slots.findIndex((s) => (s as HTMLElement).dataset.active === "true"),
+    slots.findIndex((s) => (s as HTMLElement).dataset.active === "true")
   );
 
 // A paste with the text a clipboard would hold, in every engine (the real
@@ -40,13 +40,13 @@ const paste = (el: Locator, text: string) =>
   el.evaluate((node, t) => {
     const data = new DataTransfer();
     data.setData("text/plain", t);
-    node.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
+    const event = new ClipboardEvent("paste", {
+      bubbles: true,
+      cancelable: true,
+    });
+    // Firefox ignores clipboardData in the ClipboardEvent init dict.
+    Object.defineProperty(event, "clipboardData", { value: data });
+    node.dispatchEvent(event);
   }, text);
 
 test.describe("axe", () => {
@@ -105,7 +105,7 @@ test.describe("the input", () => {
     // The slots are only drawing: nothing in them is exposed or focusable.
     await expect(page.locator("#example-code-slots")).toHaveAttribute(
       "aria-hidden",
-      "true",
+      "true"
     );
     await expect(page.locator("#example-code-slots [tabindex]")).toHaveCount(0);
   });
@@ -233,7 +233,7 @@ test.describe("keys", () => {
   }) => {
     await gotoExample("input_otp", "basic");
     await page.evaluate(() =>
-      document.documentElement.setAttribute("dir", "rtl"),
+      document.documentElement.setAttribute("dir", "rtl")
     );
     await input(page).focus();
     await page.keyboard.type("123");
@@ -598,7 +598,7 @@ test.describe("in a form", () => {
     await expect(page.locator("[role=alert]")).toHaveCount(0);
     await expect(field).not.toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAccessibleDescription(
-      "We sent it to your phone.",
+      "We sent it to your phone."
     );
 
     await field.focus();
@@ -609,7 +609,7 @@ test.describe("in a form", () => {
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAttribute(
       "aria-describedby",
-      "verify_code-description verify_code-error",
+      "verify_code-description verify_code-error"
     );
     await expect(field).toBeFocused();
 
@@ -634,14 +634,14 @@ test.describe("in a form", () => {
     await gotoExample("input_otp", "form");
     await page.getByRole("button", { name: "Verify" }).click();
     await expect(page.locator("#verify_code-error")).toHaveText(
-      "can't be blank",
+      "can't be blank"
     );
 
     await input(page, "verify_code").focus();
     await page.keyboard.type("123456");
     await page.keyboard.press("Enter");
     await expect(page.locator("#example-verified")).toHaveText(
-      "Code accepted.",
+      "Code accepted."
     );
   });
 
@@ -653,10 +653,10 @@ test.describe("in a form", () => {
     await input(page, "verify_code").focus();
     await page.keyboard.type("12");
     await expect(page.locator("#verify_code-error")).toContainText(
-      "angalau herufi 6",
+      "angalau herufi 6"
     );
     await expect(input(page, "verify_code")).toHaveAccessibleName(
-      "Msimbo wa uthibitisho",
+      "Msimbo wa uthibitisho"
     );
   });
 });
@@ -682,7 +682,7 @@ test.describe("shadcn's shape", () => {
           radiusEnd: c.borderEndEndRadius,
           shadow: c.boxShadow,
         };
-      }),
+      })
     );
 
     expect(boxes).toHaveLength(6);
@@ -705,7 +705,7 @@ test.describe("shadcn's shape", () => {
   }) => {
     await gotoExample("input_otp", "separator");
     const boxes = await slotsOf(page).evaluateAll((slots) =>
-      slots.map((s) => s.getBoundingClientRect().x),
+      slots.map((s) => s.getBoundingClientRect().x)
     );
     // Slots 0-2 and 3-5 are 36 px apart inside a group; the gap between the groups holds the separator.
     expect(boxes[1] - boxes[0]).toBe(36);
@@ -717,7 +717,7 @@ test.describe("shadcn's shape", () => {
     await expect(separator).toHaveCount(1);
     await expect(separator.locator("svg")).toHaveAttribute(
       "aria-hidden",
-      "true",
+      "true"
     );
     const sep = (await separator.boundingBox())!;
     const second = (await slotsOf(page).nth(2).boundingBox())!;
@@ -815,7 +815,7 @@ test.describe("the fake caret", () => {
     const caret = slotsOf(page).nth(1).locator("[data-otp-caret]");
     await expect(caret).toBeVisible();
     await expect(
-      slotsOf(page).first().locator("[data-otp-caret]"),
+      slotsOf(page).first().locator("[data-otp-caret]")
     ).toBeHidden();
     await expect(slotsOf(page).nth(2).locator("[data-otp-caret]")).toBeHidden();
 
@@ -824,7 +824,7 @@ test.describe("the fake caret", () => {
       el.getAnimations().map((a) => ({
         state: a.playState,
         iterations: a.effect?.getComputedTiming().iterations,
-      })),
+      }))
     );
     expect(animations).toHaveLength(1);
     expect(animations[0].iterations).toBe(Infinity);
@@ -845,7 +845,7 @@ test.describe("the fake caret", () => {
     await input(page).focus();
     await page.keyboard.type("12");
     await expect(
-      slotsOf(page).first().locator("[data-otp-caret]"),
+      slotsOf(page).first().locator("[data-otp-caret]")
     ).toBeHidden();
     await page.keyboard.press("ArrowLeft");
     // The slot being replaced is active but not empty, so it has no caret.
@@ -884,12 +884,15 @@ test.describe("disabled", () => {
 test.describe("the source", () => {
   test("every phx-hook starts with a dot, and none is a global name", () => {
     for (const name of ["input_otp", "number_input"]) {
+      // The container mounts the repo read-only at E2E_REPO_ROOT; on the Mac
+      // the spec file's own path reaches it.
+      const repo = process.env.E2E_REPO_ROOT ?? resolve(__dirname, "../..");
       const source = readFileSync(
-        resolve(__dirname, `../../priv/registry/components/${name}.ex`),
-        "utf8",
+        resolve(repo, `priv/registry/components/${name}.ex`),
+        "utf8"
       );
       const hooks = [...source.matchAll(/phx-hook="([^"]*)"/g)].map(
-        (m) => m[1],
+        (m) => m[1]
       );
       expect(hooks.length, `${name} has a hook`).toBeGreaterThan(0);
       for (const hook of hooks) expect(hook.startsWith(".")).toBe(true);

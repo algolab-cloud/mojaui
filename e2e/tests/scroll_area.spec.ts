@@ -73,7 +73,9 @@ test.describe("the vertical region", () => {
     const region = page.locator("#scroll-tags");
     await expect(region).toHaveAttribute("role", "region");
     await expect(region).toHaveAttribute("tabindex", "0");
-    await expect(page.getByRole("region", { name: "Release tags" })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Release tags" })
+    ).toBeVisible();
 
     await page.keyboard.press(tabKey(browserName));
     await expect(region).toBeFocused();
@@ -81,7 +83,9 @@ test.describe("the vertical region", () => {
 
     if (arrowsScroll(browserName)) {
       await page.keyboard.press("ArrowDown");
-      await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+      await expect
+        .poll(() => region.evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(0);
     }
 
     const before = await region.evaluate((el) => el.scrollTop);
@@ -93,10 +97,14 @@ test.describe("the vertical region", () => {
     await page.keyboard.press("End");
     await expect
       .poll(() =>
-        region.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop),
+        region.evaluate(
+          (el) => el.scrollHeight - el.clientHeight - el.scrollTop
+        )
       )
       .toBeLessThan(2);
-    await expect(page.getByText("v1.2.0-beta.1", { exact: true })).toBeInViewport();
+    await expect(
+      page.getByText("v1.2.0-beta.1", { exact: true })
+    ).toBeInViewport();
 
     await page.keyboard.press("Home");
     await expect.poll(() => region.evaluate((el) => el.scrollTop)).toBe(0);
@@ -127,21 +135,43 @@ test.describe("the vertical region", () => {
   }) => {
     await gotoExample("scroll_area", "tags");
     const region = page.locator("#scroll-tags");
-    const supported = await page.evaluate(() => CSS.supports("scrollbar-width", "thin"));
-    const width = await region.evaluate((el) => getComputedStyle(el).scrollbarWidth);
-    // A browser that does not know the property reports nothing to compare.
-    expect(supported ? width : "thin").toBe("thin");
-    const color = await page.evaluate(() => CSS.supports("scrollbar-color", "red blue"));
+    // Probe the engine's own reporting first: Playwright's Firefox knows the
+    // property but clamps every element's computed value to "none".
+    const probe = await page.evaluate(() => {
+      const d = document.createElement("div");
+      d.style.scrollbarWidth = "thin";
+      document.body.appendChild(d);
+      const value = getComputedStyle(d).scrollbarWidth;
+      d.remove();
+      return value;
+    });
+    const width = await region.evaluate(
+      (el) => getComputedStyle(el).scrollbarWidth
+    );
+    // An engine that does not report the property leaves nothing to compare.
+    if (probe === "thin") expect(width).toBe("thin");
+    const color = await page.evaluate(() =>
+      CSS.supports("scrollbar-color", "red blue")
+    );
     if (color) {
-      const value = await region.evaluate((el) => getComputedStyle(el).scrollbarColor);
+      const value = await region.evaluate(
+        (el) => getComputedStyle(el).scrollbarColor
+      );
       expect(value).not.toBe("auto");
     }
   });
 
-  test("the name reads in English and in Kiswahili", async ({ page, gotoExample }) => {
+  test("the name reads in English and in Kiswahili", async ({
+    page,
+    gotoExample,
+  }) => {
     await gotoExample("scroll_area", "tags", { locale: "sw" });
-    await expect(page.getByRole("region", { name: "Lebo za toleo" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Release tags" })).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Lebo za toleo" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Release tags" })
+    ).toHaveCount(0);
   });
 });
 
@@ -175,7 +205,19 @@ test.describe("the horizontal region", () => {
     // The arrow keys scroll the focused region along its axis.
     if (arrowsScroll(browserName)) {
       await page.keyboard.press("ArrowRight");
-      await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      await expect
+        .poll(() => region.evaluate((el) => el.scrollLeft))
+        .toBeGreaterThan(0);
+      // Firefox drops a key that lands while the first key's smooth scroll
+      // still runs: let it settle before pressing the other way.
+      await expect
+        .poll(async () => {
+          const a = await region.evaluate((el) => el.scrollLeft);
+          await page.waitForTimeout(150);
+          const b = await region.evaluate((el) => el.scrollLeft);
+          return b - a;
+        })
+        .toBe(0);
       await page.keyboard.press("ArrowLeft");
       await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBe(0);
     }
@@ -191,7 +233,7 @@ test.describe("the horizontal region", () => {
     await page.mouse.wheel(4000, 0);
     await expect
       .poll(() =>
-        region.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft),
+        region.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)
       )
       .toBeLessThan(2);
     await page.mouse.wheel(-4000, 0);
