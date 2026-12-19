@@ -1,0 +1,11 @@
+{
+  "name": "progress",
+  "class": "a",
+  "description": "A bar that shows how far a task has got, or that it is working when its length is not known.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["values", "indeterminate", "with_label"],
+  "since": "0.1.0",
+  "changed_in": []
+}
