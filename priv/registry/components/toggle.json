@@ -1,0 +1,11 @@
+{
+  "name": "toggle",
+  "class": "a",
+  "description": "A two-state button with aria-pressed, in two variants and three sizes.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["icon", "with_text", "outline", "sizes", "disabled", "server_set"],
+  "since": "0.1.0",
+  "changed_in": []
+}

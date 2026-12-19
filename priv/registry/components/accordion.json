@@ -1,0 +1,11 @@
+{
+  "name": "accordion",
+  "class": "a",
+  "description": "A stack of headings that each open and close a section of content, one at a time or several, on native details elements.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "multiple", "server_value", "tick"],
+  "since": "0.1.0",
+  "changed_in": []
+}

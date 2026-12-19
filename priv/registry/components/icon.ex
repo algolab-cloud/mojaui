@@ -41,6 +41,7 @@ defmodule MojaUI.Components.Icon do
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
     grip-vertical external-link circle-x command inbox bell mail slash
+    bold italic underline
   )
 
   attr :name, :string,
@@ -441,6 +442,33 @@ defmodule MojaUI.Components.Icon do
     ~H"""
     <.lucide class={@classes} {@rest}>
       <path d="M22 2 2 22" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "bold"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "italic"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <line x1="19" x2="10" y1="4" y2="4" />
+      <line x1="14" x2="5" y1="20" y2="20" />
+      <line x1="15" x2="9" y1="4" y2="20" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "underline"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 4v6a6 6 0 0 0 12 0V4" />
+      <line x1="4" x2="20" y1="20" y2="20" />
     </.lucide>
     """
   end
