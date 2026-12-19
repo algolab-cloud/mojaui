@@ -1,0 +1,11 @@
+{
+  "name": "sonner",
+  "class": "b",
+  "description": "Toasts: short notices in a corner of the screen from the flash or from push_event, which hide by themselves.",
+  "depends_on": ["icon", "button"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["flash", "push_event", "variants", "action", "promise_like"],
+  "since": "0.1.0",
+  "changed_in": []
+}

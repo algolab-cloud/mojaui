@@ -8,6 +8,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
     * The example is a live component with id `"example"`. When its `tick?/0`
       is true, it gets `tick: n` once a second through `send_update/3`, so a
       test can check that a widget stays open across a server patch.
+    * One `toaster` (sonner) shows the flash and `moja:toast` events, as in
+      a host's layout.
     * The layout exposes `window.__mojaPushes`, the count of LiveView events
       the page pushed to the server, for no-echo checks.
 
@@ -49,6 +51,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
     <main id="example-root" class="p-6">
       <.live_component module={@module} id="example" />
     </main>
+    <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     """
   end
 end

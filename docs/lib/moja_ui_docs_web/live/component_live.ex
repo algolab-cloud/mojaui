@@ -123,7 +123,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app locale={@locale} current_path={@current_path}>
+    <Layouts.app locale={@locale} current_path={@current_path} flash={@flash}>
       <article id="component" data-component={@name} class="max-w-4xl space-y-10">
         <header class="space-y-3">
           <h1 class="text-3xl font-semibold tracking-tight">{@name}</h1>

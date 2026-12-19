@@ -70,6 +70,12 @@ msgstr "Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inat
 msgid "Apple"
 msgstr "Tufaha"
 
+msgid "Archive message"
+msgstr "Hifadhi ujumbe kwenye kumbukumbu"
+
+msgid "Archived: %{count}"
+msgstr "Vilivyohifadhiwa: %{count}"
+
 msgid "As a link"
 msgstr "Kama kiungo"
 
@@ -84,6 +90,9 @@ msgstr "Msingi"
 
 msgid "Basic tooltip"
 msgstr "Kidokezo cha msingi"
+
+msgid "Be at the area 10 minutes before the event time"
+msgstr "Fika eneo la tukio dakika 10 kabla ya muda wake"
 
 msgid "Billing"
 msgstr "Malipo"
@@ -126,6 +135,9 @@ msgstr "Imefungwa na mtumiaji: %{count}"
 
 msgid "Colour"
 msgstr "Rangi"
+
+msgid "Continue without saving"
+msgstr "Endelea bila kuhifadhi"
 
 msgid "Copy link"
 msgstr "Nakili kiungo"
@@ -181,8 +193,20 @@ msgstr "Barua pepe, inafifia pamoja na sehemu yake"
 msgid "Enter a valid email address."
 msgstr "Andika anwani sahihi ya barua pepe."
 
+msgid "Error"
+msgstr "Hitilafu"
+
 msgid "Errors"
 msgstr "Makosa"
+
+msgid "Event has been created"
+msgstr "Tukio limeundwa"
+
+msgid "Event has not been created"
+msgstr "Tukio halijaundwa"
+
+msgid "Event start time cannot be earlier than 8am"
+msgstr "Muda wa kuanza tukio hauwezi kuwa kabla ya saa 2 asubuhi"
 
 msgid "Extra small"
 msgstr "Ndogo sana"
@@ -195,6 +219,12 @@ msgstr "Faili"
 
 msgid "Food"
 msgstr "Chakula"
+
+msgid "From push_event"
+msgstr "Kutoka kwenye push_event"
+
+msgid "From the flash"
+msgstr "Kutoka kwenye flash"
 
 msgid "Fruit"
 msgstr "Tunda"
@@ -237,6 +267,9 @@ msgstr "Kitufe cha aikoni na kipengee cha kufuta"
 
 msgid "In a form"
 msgstr "Ndani ya fomu"
+
+msgid "Info"
+msgstr "Taarifa"
 
 msgid "Input"
 msgstr "Sehemu ya kuandika"
@@ -289,6 +322,9 @@ msgstr "Viungo"
 msgid "Loading"
 msgstr "Inapakia"
 
+msgid "Loading, then done"
+msgstr "Inapakia, kisha imekamilika"
+
 msgid "Log out"
 msgstr "Ondoka"
 
@@ -303,6 +339,9 @@ msgstr "Embe"
 
 msgid "Many options"
 msgstr "Machaguo mengi"
+
+msgid "Message archived"
+msgstr "Ujumbe umehifadhiwa kwenye kumbukumbu"
 
 msgid "More actions"
 msgstr "Vitendo zaidi"
@@ -391,11 +430,23 @@ msgstr "Kulia"
 msgid "Rows streamed in"
 msgstr "Safu zinazoingia"
 
+msgid "Save and continue"
+msgstr "Hifadhi na uendelee"
+
 msgid "Save changes"
 msgstr "Hifadhi mabadiliko"
 
+msgid "Save settings"
+msgstr "Hifadhi mipangilio"
+
+msgid "Saved. This is the next page."
+msgstr "Imehifadhiwa. Huu ni ukurasa unaofuata."
+
 msgid "Saving"
 msgstr "Inahifadhi"
+
+msgid "Saving settings…"
+msgstr "Inahifadhi mipangilio…"
 
 msgid "Search"
 msgstr "Tafuta"
@@ -430,11 +481,17 @@ msgstr "Masasisho ya seva: %{count}"
 msgid "Settings"
 msgstr "Mipangilio"
 
+msgid "Settings saved"
+msgstr "Mipangilio imehifadhiwa"
+
 msgid "Share"
 msgstr "Shiriki"
 
 msgid "Show activity"
 msgstr "Onyesha shughuli"
+
+msgid "Show toast"
+msgstr "Onyesha arifa"
 
 msgid "Sides"
 msgstr "Pande"
@@ -453,6 +510,12 @@ msgstr "Inazunguka"
 
 msgid "Subscription"
 msgstr "Usajili"
+
+msgid "Success"
+msgstr "Imefanikiwa"
+
+msgid "Sunday, December 03, 2023 at 9:00 AM"
+msgstr "Jumapili, 3 Desemba 2023 saa 3:00 asubuhi"
 
 msgid "Support"
 msgstr "Msaada"
@@ -475,6 +538,12 @@ msgstr "Kiungo cha maandishi"
 msgid "The form is checked as you type."
 msgstr "Fomu inakaguliwa unapoandika."
 
+msgid "The invoice was sent."
+msgstr "Ankara imetumwa."
+
+msgid "The payment failed."
+msgstr "Malipo hayakufanikiwa."
+
 msgid "The server sees the dialog closed."
 msgstr "Seva inaona dirisha limefungwa."
 
@@ -493,11 +562,20 @@ msgstr "Hili ni jina lako la umma. Unaweza kulibadilisha baadaye."
 msgid "Time"
 msgstr "Saa"
 
+msgid "Toasts: short notices in a corner of the screen from the flash or from push_event, which hide by themselves."
+msgstr "Arifa fupi kwenye kona ya skrini, kutoka kwenye flash au push_event, zinazojificha zenyewe."
+
 msgid "Tomato"
 msgstr "Nyanya"
 
 msgid "Top"
 msgstr "Juu"
+
+msgid "Undo"
+msgstr "Tendua"
+
+msgid "Undone: %{count}"
+msgstr "Vilivyotenduliwa: %{count}"
 
 msgid "Update %{number}"
 msgstr "Sasisho la %{number}"
@@ -517,6 +595,9 @@ msgstr "Aina"
 msgid "Vegetables"
 msgstr "Mboga"
 
+msgid "Warning"
+msgstr "Onyo"
+
 msgid "We use it to send your receipt."
 msgstr "Tunaitumia kukutumia risiti yako."
 
@@ -526,8 +607,17 @@ msgstr "Tovuti"
 msgid "Where you live."
 msgstr "Unapoishi."
 
+msgid "With an action"
+msgstr "Pamoja na kitendo"
+
+msgid "Your changes are live."
+msgstr "Mabadiliko yako yanatumika sasa."
+
 msgid "Your name"
 msgstr "Jina lako"
+
+msgid "Your profile was updated."
+msgstr "Wasifu wako umesasishwa."
 
 msgid "Your username"
 msgstr "Jina lako la mtumiaji"

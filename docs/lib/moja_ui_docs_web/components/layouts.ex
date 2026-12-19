@@ -22,6 +22,7 @@ defmodule MojaUIDocsWeb.Layouts do
   """
   attr :locale, :string, required: true
   attr :current_path, :string, default: "/"
+  attr :flash, :map, default: %{}, doc: "The page's flash, shown as toasts."
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -111,6 +112,7 @@ defmodule MojaUIDocsWeb.Layouts do
       >
         {dgettext("docs", "Connection lost. Reconnecting…")}
       </div>
+      <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     </div>
     """
   end
