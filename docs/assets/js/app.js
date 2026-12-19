@@ -30,6 +30,7 @@ import "../../../js/src/combobox.js"
 import "../../../js/src/calendar.js"
 import "../../../js/src/date_picker.js"
 import "../../../js/src/navigation_menu.js"
+import "../../../js/src/command.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {

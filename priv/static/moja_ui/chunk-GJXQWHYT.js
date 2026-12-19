@@ -1,1 +1,0 @@
-import{a as r,b as e}from"./chunk-LSV3JZJO.js";import"./chunk-XQUWD3PN.js";import"./chunk-LDYJ4Q7O.js";import"./chunk-E2SLU7DG.js";import"./chunk-4A2ZJG4D.js";import"./chunk-FI5VDDZC.js";import"./chunk-VWXNMRLI.js";import"./chunk-KJL5WTVN.js";e();export{r as createMenubarController};
