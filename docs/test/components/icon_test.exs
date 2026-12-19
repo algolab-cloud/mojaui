@@ -4,16 +4,16 @@ defmodule MojaUIDocs.Components.IconTest do
   alias MojaUI.Components.Icon
 
   # The 32 names the card lists, plus circle-x (sonner), command, inbox, bell
-  # and mail (M2-04), slash (breadcrumb) and bold, italic, underline (M2-05),
-  # written out here so this list and the module's own list can disagree and
-  # fail.
+  # and mail (M2-04), slash (breadcrumb), bold, italic, underline (M2-05) and
+  # circle-question-mark (M3-06), written out here so this list and the
+  # module's own list can disagree and fail.
   @builtin ~w(
     check chevron-down chevron-up chevron-left chevron-right chevrons-up-down
     chevrons-left chevrons-right x circle dot minus plus search loader-circle
     ellipsis calendar arrow-left arrow-right arrow-up arrow-down arrow-up-down
     info circle-alert triangle-alert circle-check panel-left eye eye-off copy
     grip-vertical external-link circle-x command inbox bell mail slash
-    bold italic underline
+    bold italic underline circle-question-mark
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -26,8 +26,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the card's list has 41 distinct names" do
-    assert length(@builtin) == 41
+  test "the card's list has 42 distinct names" do
+    assert length(@builtin) == 42
     assert @builtin == Enum.uniq(@builtin)
   end
 

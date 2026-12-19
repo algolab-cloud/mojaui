@@ -41,7 +41,7 @@ defmodule MojaUI.Components.Icon do
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
     grip-vertical external-link circle-x command inbox bell mail slash
-    bold italic underline
+    bold italic underline circle-question-mark
   )
 
   attr :name, :string,
@@ -469,6 +469,16 @@ defmodule MojaUI.Components.Icon do
     <.lucide class={@classes} {@rest}>
       <path d="M6 4v6a6 6 0 0 0 12 0V4" />
       <line x1="4" x2="20" y1="20" y2="20" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "circle-question-mark"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+      <path d="M12 17h.01" />
     </.lucide>
     """
   end

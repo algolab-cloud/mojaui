@@ -662,7 +662,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "96227ad6ebc691c3601a8a128856a5f34d6aa1999c07f0bd651ef9dfddac5d54"
+      "sha256": "c2f519facd007326cc9961e8f78a5a4415343e8fb38f5289656ccf34037dc2ed"
     },
     {
       "name": "input",
@@ -847,6 +847,34 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "587f6791c469354f70598e3dd544eb1b399a4b4e70bab9b86c675f1843efc5e3"
+    },
+    {
+      "name": "navigation_menu",
+      "class": "c",
+      "description": "A row of site links grouped into panels that open from buttons, with the current page marked by the server, an optional shared viewport, and the disclosure navigation keys.",
+      "files": [
+        "components/navigation_menu.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "navigation_menu"
+      ],
+      "js_gz_kb": null,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "no_viewport",
+        "server_state",
+        "viewport"
+      ],
+      "gettext": [
+        "Main"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b711e452b03c9bbdbbe6f980cd6b9d9bb5d0c3816f9e13e2c6b0710cc023f757"
     },
     {
       "name": "number_input",
