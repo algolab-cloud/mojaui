@@ -1,0 +1,81 @@
+{
+  "version": "0.1.0-alpha.1",
+  "sdk_version": "0.1.0-beta.25",
+  "compatible": [
+    "0.1.0-beta.25"
+  ],
+  "widgets": {
+    "alert_dialog": {
+      "file": "alert_dialog.js",
+      "gz_kb": 48.6
+    },
+    "calendar": {
+      "file": "calendar.js",
+      "gz_kb": 36.7
+    },
+    "combobox": {
+      "file": "combobox.js",
+      "gz_kb": 91.4
+    },
+    "command": {
+      "file": "command.js",
+      "gz_kb": 44.5
+    },
+    "context_menu": {
+      "file": "context_menu.js",
+      "gz_kb": 78.7
+    },
+    "date_picker": {
+      "file": "date_picker.js",
+      "gz_kb": 82.1
+    },
+    "dialog": {
+      "file": "dialog.js",
+      "gz_kb": 64.2
+    },
+    "drawer": {
+      "file": "drawer.js",
+      "gz_kb": 65.6
+    },
+    "hover_card": {
+      "file": "hover_card.js",
+      "gz_kb": 47.5
+    },
+    "menu": {
+      "file": "menu.js",
+      "gz_kb": 78.2
+    },
+    "menu_extras": {
+      "file": "menu_extras.js",
+      "gz_kb": 78.7
+    },
+    "menubar": {
+      "file": "menubar.js",
+      "gz_kb": 82.3
+    },
+    "navigation_menu": {
+      "file": "navigation_menu.js",
+      "gz_kb": 51.5
+    },
+    "popover": {
+      "file": "popover.js",
+      "gz_kb": 67.7
+    },
+    "select": {
+      "file": "select.js",
+      "gz_kb": 87.2
+    },
+    "tabs": {
+      "file": "tabs.js",
+      "gz_kb": 33.9
+    },
+    "toggle_group": {
+      "file": "toggle_group.js",
+      "gz_kb": 29.6
+    },
+    "tooltip": {
+      "file": "tooltip.js",
+      "gz_kb": 50.1
+    }
+  }
+}

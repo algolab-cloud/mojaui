@@ -165,6 +165,27 @@
       "sha256": "ba5328219118c6e3e82758d2ae301a645ff3f30c8df14ff7c33f5a24ae7a31a5"
     },
     {
+      "name": "bubble",
+      "class": "a",
+      "description": "The coloured pill a chat message is written on, with variants and reactions.",
+      "files": [
+        "components/bubble.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "variants",
+        "reactions",
+        "link"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "fc5bf32e3ac1bbcce8559a3d060d2b3a3d4345b1a538216a63540dc6a3f30900"
+    },
+    {
       "name": "button",
       "class": "a",
       "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
@@ -396,6 +417,39 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
+    },
+    {
+      "name": "command",
+      "class": "c",
+      "description": "A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette.",
+      "files": [
+        "components/command.ex"
+      ],
+      "depends_on": [
+        "button",
+        "dialog",
+        "icon"
+      ],
+      "js": [
+        "command"
+      ],
+      "js_gz_kb": 44.5,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "inline",
+        "dialog"
+      ],
+      "gettext": [
+        "Command palette",
+        "Loading",
+        "No results",
+        "Search for a command to run",
+        "Search…",
+        "Type a command or search…"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b8f8b20ee31e868d887324ed2f6965efa41cac6ece34aaf33d049d8010dbff51"
     },
     {
       "name": "context_menu",
@@ -682,7 +736,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "2c065fe7aff3407631d6674fb88e2cd925f26c670678cdf06a1e3eeadb5164f5"
+      "sha256": "8d1471c3f87adae0d29421d6e5973ac9c0190d0f733e678f2cd8fcd738106ab5"
     },
     {
       "name": "input",
@@ -819,6 +873,28 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
+      "name": "marker",
+      "class": "a",
+      "description": "A separator inside a chat: a date, a status line, an icon row.",
+      "files": [
+        "components/marker.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "status",
+        "separator"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "8391e2dbcf25744db5bc3cf5709066888e479c9967de1774861f14097c14be1b"
+    },
+    {
       "name": "menubar",
       "class": "c",
       "description": "A bar of menus, as in a desktop application, with one tab stop, arrow keys between menus, shortcuts, checkbox and radio items and sub-menus.",
@@ -843,6 +919,52 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "148f8c014787b2302b433c67eb5da4c2bcc61b8720d38ec40e59b69924e0a7b9"
+    },
+    {
+      "name": "message",
+      "class": "a",
+      "description": "One turn in a conversation: an optional avatar, header, bubble and footer.",
+      "files": [
+        "components/message.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "chat",
+        "transcript"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "edbf7800e5cc3e77c1af029cc6fd831351238ec97acf5d22627e3d561bc46ace"
+    },
+    {
+      "name": "message_scroller",
+      "class": "b",
+      "description": "A scrollable list of messages that follows the newest one, keeps its place when older messages land on top, and offers a jump-to-end button.",
+      "files": [
+        "components/message_scroller.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "chat",
+        "streaming"
+      ],
+      "gettext": [
+        "Scroll to end",
+        "Scroll to start"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3fb89df0cadc22d17fd01400735cc185d25660c194c32cea92df9f3f7570fd19"
     },
     {
       "name": "native_select",
