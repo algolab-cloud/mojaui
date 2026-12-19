@@ -4,6 +4,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "A bordered surface with a header, title, description, action, content and footer."
+msgstr ""
+
 msgid "A button that opens a list of options to choose one from."
 msgstr ""
 
@@ -25,13 +28,28 @@ msgstr ""
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr ""
 
+msgid "A pulsing placeholder that holds the place of content that is still loading."
+msgstr ""
+
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
+msgstr ""
+
+msgid "A short message that stands out from the page, with a title, a description and an optional icon, in two variants."
 msgstr ""
 
 msgid "A shorter input, h-8"
 msgstr ""
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
+msgstr ""
+
+msgid "A small round label in six variants, which becomes a link with navigate, patch or href."
+msgstr ""
+
+msgid "A spinning ring that says something is loading, read out as a status with a translated label."
+msgstr ""
+
+msgid "A thin horizontal or vertical line that divides content, decorative unless you say it carries meaning."
 msgstr ""
 
 msgid "A window over the page for a focused task, such as a short form, that keeps its content live while it is open."
@@ -41,6 +59,9 @@ msgid "API"
 msgstr ""
 
 msgid "Accept"
+msgstr ""
+
+msgid "Account"
 msgstr ""
 
 msgid "Account created for %{name}."
@@ -67,6 +88,9 @@ msgstr ""
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr ""
 
+msgid "An open-source set of LiveView components."
+msgstr ""
+
 msgid "Apple"
 msgstr ""
 
@@ -74,6 +98,9 @@ msgid "As a link"
 msgstr ""
 
 msgid "At least 8 characters"
+msgstr ""
+
+msgid "Balance"
 msgstr ""
 
 msgid "Banana"
@@ -88,6 +115,9 @@ msgstr ""
 msgid "Billing"
 msgstr ""
 
+msgid "Blog"
+msgstr ""
+
 msgid "Bottom"
 msgstr ""
 
@@ -98,6 +128,9 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Carrot"
+msgstr ""
+
+msgid "Check the card details and try again."
 msgstr ""
 
 msgid "Choose mango"
@@ -125,6 +158,12 @@ msgid "Closed by the person: %{count}"
 msgstr ""
 
 msgid "Colour"
+msgstr ""
+
+msgid "Component library"
+msgstr ""
+
+msgid "Content only"
 msgstr ""
 
 msgid "Copy link"
@@ -161,6 +200,9 @@ msgid "Disabled"
 msgstr ""
 
 msgid "Disabled link"
+msgstr ""
+
+msgid "Docs"
 msgstr ""
 
 msgid "Dodoma"
@@ -217,7 +259,13 @@ msgstr ""
 msgid "Groups and shortcuts"
 msgstr ""
 
+msgid "Heads up"
+msgstr ""
+
 msgid "Home"
+msgstr ""
+
+msgid "Horizontal"
 msgstr ""
 
 msgid "Hover here"
@@ -235,13 +283,22 @@ msgstr ""
 msgid "Icon trigger and a destructive item"
 msgstr ""
 
+msgid "In a card"
+msgstr ""
+
 msgid "In a form"
+msgstr ""
+
+msgid "In context"
 msgstr ""
 
 msgid "Input"
 msgstr ""
 
 msgid "Input types"
+msgstr ""
+
+msgid "Invite"
 msgstr ""
 
 msgid "Invite a member"
@@ -260,6 +317,9 @@ msgid "Item %{number}"
 msgstr ""
 
 msgid "Items from the server"
+msgstr ""
+
+msgid "Jogging"
 msgstr ""
 
 msgid "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when."
@@ -334,7 +394,13 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+msgid "Not decorative"
+msgstr ""
+
 msgid "Nothing chosen yet"
+msgstr ""
+
+msgid "Notice"
 msgstr ""
 
 msgid "Number"
@@ -349,6 +415,9 @@ msgstr ""
 msgid "Open in the browser"
 msgstr ""
 
+msgid "Open invoices"
+msgstr ""
+
 msgid "Opened by the server"
 msgstr ""
 
@@ -358,7 +427,22 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
+msgid "Outline link"
+msgstr ""
+
+msgid "Outstanding on the main account"
+msgstr ""
+
 msgid "Password"
+msgstr ""
+
+msgid "Pay now"
+msgstr ""
+
+msgid "Payment failed"
+msgstr ""
+
+msgid "Payment received"
 msgstr ""
 
 msgid "Phone, dimmed in a disabled group"
@@ -373,10 +457,16 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+msgid "Profile saved."
+msgstr ""
+
 msgid "Project %{n}"
 msgstr ""
 
 msgid "Projects"
+msgstr ""
+
+msgid "Read the docs, copy a component, make it yours."
 msgstr ""
 
 msgid "Read the terms"
@@ -391,6 +481,9 @@ msgstr ""
 msgid "Rows streamed in"
 msgstr ""
 
+msgid "Sales today"
+msgstr ""
+
 msgid "Save changes"
 msgstr ""
 
@@ -403,6 +496,9 @@ msgstr ""
 msgid "Search the library"
 msgstr ""
 
+msgid "Searching"
+msgstr ""
+
 msgid "Search…"
 msgstr ""
 
@@ -410,6 +506,9 @@ msgid "Secondary"
 msgstr ""
 
 msgid "Section %{number}"
+msgstr ""
+
+msgid "Security"
 msgstr ""
 
 msgid "Select a food"
@@ -445,10 +544,16 @@ msgstr ""
 msgid "Small"
 msgstr ""
 
+msgid "Source"
+msgstr ""
+
 msgid "Spinach"
 msgstr ""
 
 msgid "Spinning"
+msgstr ""
+
+msgid "Statement"
 msgstr ""
 
 msgid "Subscription"
@@ -457,7 +562,13 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
+msgid "Syncing"
+msgstr ""
+
 msgid "Team"
+msgstr ""
+
+msgid "Team members"
 msgstr ""
 
 msgid "Telephone"
@@ -472,7 +583,19 @@ msgstr ""
 msgid "Text link"
 msgstr ""
 
+msgid "The card has not expired"
+msgstr ""
+
+msgid "The card number is correct"
+msgstr ""
+
+msgid "The file could not be uploaded."
+msgstr ""
+
 msgid "The form is checked as you type."
+msgstr ""
+
+msgid "The invoice was marked as paid and a receipt was sent."
 msgstr ""
 
 msgid "The server sees the dialog closed."
@@ -490,6 +613,9 @@ msgstr ""
 msgid "This is your public name. You can change it later."
 msgstr ""
 
+msgid "Three people can edit this account."
+msgstr ""
+
 msgid "Time"
 msgstr ""
 
@@ -499,7 +625,13 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
+msgid "Typography"
+msgstr ""
+
 msgid "Update %{number}"
+msgstr ""
+
+msgid "Updated today"
 msgstr ""
 
 msgid "Username"
@@ -517,6 +649,12 @@ msgstr ""
 msgid "Vegetables"
 msgstr ""
 
+msgid "Verified"
+msgstr ""
+
+msgid "Vertical"
+msgstr ""
+
 msgid "We use it to send your receipt."
 msgstr ""
 
@@ -524,6 +662,18 @@ msgid "Website"
 msgstr ""
 
 msgid "Where you live."
+msgstr ""
+
+msgid "With an action"
+msgstr ""
+
+msgid "With an icon"
+msgstr ""
+
+msgid "You can change the currency of an account in its settings."
+msgstr ""
+
+msgid "Your changes are kept on this device until you are online."
 msgstr ""
 
 msgid "Your name"
