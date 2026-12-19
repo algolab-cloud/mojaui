@@ -41,6 +41,8 @@ defmodule MojaUI.Components.Icon do
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
     grip-vertical external-link
+    layout-dashboard phone list-checks contact route users bot
+    credit-card scroll-text settings log-out
   )
 
   attr :name, :string,
@@ -388,6 +390,123 @@ defmodule MojaUI.Components.Icon do
       <path d="M15 3h6v6" />
       <path d="M10 14 21 3" />
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "layout-dashboard"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <rect width="7" height="9" x="3" y="3" rx="1" />
+      <rect width="7" height="5" x="14" y="3" rx="1" />
+      <rect width="7" height="9" x="14" y="12" rx="1" />
+      <rect width="7" height="5" x="3" y="16" rx="1" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "phone"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "list-checks"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M13 5h8" />
+      <path d="M13 12h8" />
+      <path d="M13 19h8" />
+      <path d="m3 17 2 2 4-4" />
+      <path d="m3 7 2 2 4-4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "contact"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M16 2v2" />
+      <path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+      <path d="M8 2v2" />
+      <circle cx="12" cy="10" r="3" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "route"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" />
+      <circle cx="18" cy="19" r="3" />
+      <circle cx="6" cy="5" r="3" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "users"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <circle cx="9" cy="7" r="4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "bot"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="2" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M15 13v2" />
+      <path d="M9 13v2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "credit-card"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <rect width="20" height="14" x="2" y="5" rx="2" />
+      <line x1="2" x2="22" y1="10" y2="10" />
+      <path d="M6 14h2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "scroll-text"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M15 12h-5" />
+      <path d="M15 8h-5" />
+      <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+      <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "settings"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+      <circle cx="12" cy="12" r="3" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "log-out"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m16 17 5-5-5-5" />
+      <path d="M21 12H9" />
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
     </.lucide>
     """
   end

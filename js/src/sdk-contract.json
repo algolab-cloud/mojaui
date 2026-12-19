@@ -342,6 +342,7 @@
         "ui-tooltip": {
           "attributes": [
             "delay",
+            "disabled",
             "type"
           ],
           "properties": [
@@ -352,7 +353,9 @@
           ]
         },
         "ui-tooltip-trigger": {
-          "attributes": [],
+          "attributes": [
+            "for"
+          ],
           "properties": [],
           "events": []
         },
