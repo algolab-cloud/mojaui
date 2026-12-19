@@ -44,6 +44,21 @@ const examples: Record<string, string[]> = {
   drawer: ["basic", "form", "server_open"],
   tabs: ["basic", "live_panel", "nav", "server_value", "vertical"],
   toggle_group: ["disabled", "icons", "multiple", "outline", "single"],
+  // Batch 2.
+  sonner: ["action", "flash", "promise_like", "push_event", "variants"],
+  breadcrumb: ["basic", "ellipsis", "separator"],
+  pagination: ["basic", "disabled", "ellipsis", "patch"],
+  table: ["basic", "caption", "checkbox", "footer"],
+  combobox: ["form", "multiple", "server_search", "static"],
+  calendar: ["basic", "min_max", "server_value"],
+  date_picker: ["basic", "form", "presets", "server_value"],
+  avatar: ["fallback", "group", "image", "sizes"],
+  aspect_ratio: ["image", "square"],
+  empty: ["inbox", "no_results"],
+  item: ["links", "list", "outline"],
+  kbd: ["combination", "hint", "keys"],
+  progress: ["indeterminate", "values", "with_label"],
+  typography: ["article", "text_styles"],
 };
 
 for (const [component, names] of Object.entries(examples)) {

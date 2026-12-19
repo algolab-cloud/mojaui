@@ -171,7 +171,7 @@ defmodule MojaUIDocs.Components.SonnerTest do
 
       with_locale("sw", fn ->
         assert MojaUI.Examples.Sonner.Flash.title() == "Kutoka kwenye flash"
-        assert MojaUI.Examples.Sonner.Action.title() == "Pamoja na kitendo"
+        assert MojaUI.Examples.Sonner.Action.title() == "Na kitendo"
       end)
     end
 
