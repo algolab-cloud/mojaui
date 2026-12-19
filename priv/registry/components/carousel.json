@@ -1,0 +1,11 @@
+{
+  "name": "carousel",
+  "class": "b",
+  "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "sizes", "vertical", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

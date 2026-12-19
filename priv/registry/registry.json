@@ -28,6 +28,35 @@
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
     },
     {
+      "name": "carousel",
+      "class": "b",
+      "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column.",
+      "files": [
+        "components/carousel.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "sizes",
+        "vertical",
+        "rtl"
+      ],
+      "gettext": [
+        "%{index} of %{total}",
+        "Next slide",
+        "Previous slide"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0a316f6e4fa620d426c4402bceacc9b530d4dfed4b9c9a9f4f332f59ab32c7cd"
+    },
+    {
       "name": "dialog",
       "class": "c",
       "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",
@@ -174,6 +203,33 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "resizable",
+      "class": "b",
+      "description": "Panels that the person resizes with a drag or the arrow keys, side by side or stacked.",
+      "files": [
+        "components/resizable.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "horizontal",
+        "vertical",
+        "with_handle",
+        "nested",
+        "rtl"
+      ],
+      "gettext": [
+        "Resize"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "78475a73e5dce1c53363c76b5f61ddbd53bae44b975796526bd510cc132771fe"
     },
     {
       "name": "select",
