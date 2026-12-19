@@ -1,0 +1,59 @@
+name: install
+
+# The fresh-install check (plan 8.4): a new `mix phx.new` app, `mix moja_ui.init`,
+# `mix moja_ui.add` of the six slice components, a build with no node on PATH,
+# and the browser test e2e/install/install.spec.ts in Chromium, WebKit and
+# Firefox. Everything is in scripts/install-check.sh, which runs the same way
+# on a developer's machine.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "lib/**"
+      - "priv/**"
+      - "js/**"
+      - "scripts/install-check.sh"
+      - "scripts/install-fixture/**"
+      - "e2e/install/**"
+      - ".github/workflows/install.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      # Node runs only the Playwright step; the script takes it off PATH for
+      # the build.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      # The generator the check was last run with on a developer's machine.
+      - name: phx_new archive
+        run: mix archive.install hex phx_new 1.8.9 --force
+      - name: Playwright, three engines
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Fresh install
+        env:
+          # Keep the temporary app, so a failure can upload its logs.
+          INSTALL_KEEP: "1"
+        run: bash scripts/install-check.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: install-check
+          path: |
+            /tmp/moja_ui_install.*/*.log
+            /tmp/moja_ui_install.*/pw/results
+          retention-days: 7

@@ -23,7 +23,9 @@ defmodule Mix.Tasks.MojaUi.Init do
   files, each once:
 
     * `assets/css/app.css`: `@import "./moja_ui.css";` after the
-      `@import "tailwindcss"` line
+      `@import "tailwindcss"` line, and the app's own one-line
+      `@custom-variant dark` turned into a comment, so MojaUI's variant
+      (`.dark` or `[data-theme=dark]`) is the one Tailwind uses
     * `assets/js/app.js`: `import "./moja_ui"` after the last `import`
     * the application module: `TwMerge.Cache` in its children, which
       `cn/1` needs

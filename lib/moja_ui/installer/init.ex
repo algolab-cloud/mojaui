@@ -52,25 +52,38 @@ defmodule MojaUI.Installer.Init do
   Adds `@import "./moja_ui.css";` to `app.css`, on the line after the
   `@import "tailwindcss"` line. Tailwind must come first: the theme's
   `@theme inline` and `@layer base` blocks extend it.
+
+  It also turns the app's own one-line `@custom-variant dark …;` into a
+  comment. Tailwind keeps the last definition of a variant, and `mix phx.new`
+  declares `dark` after the imports for `[data-theme=dark]` only, so
+  without this a `.dark` class would switch MojaUI's tokens but not its
+  `dark:` utilities. MojaUI's variant (in `moja_ui.css`) matches both `.dark`
+  and `[data-theme=dark]`, so the app's own theme switch keeps working.
   """
   @spec patch_css(String.t()) :: {:ok, String.t()} | {:manual, String.t()}
   def patch_css(content) do
     cond do
       content =~ ~r/^\s*@import\s+["']\.\/moja_ui(\.css)?["']/m ->
-        {:ok, content}
+        {:ok, comment_dark_variant(content)}
 
       content =~ ~r/^[ \t]*@import\s+["']tailwindcss["'][^\n]*\n/m ->
         {:ok,
-         Regex.replace(
-           ~r/^([ \t]*@import\s+["']tailwindcss["'][^\n]*\n)/m,
-           content,
-           "\\1#{@css_line}\n",
-           global: false
-         )}
+         ~r/^([ \t]*@import\s+["']tailwindcss["'][^\n]*\n)/m
+         |> Regex.replace(content, "\\1#{@css_line}\n", global: false)
+         |> comment_dark_variant()}
 
       true ->
         {:manual, @css_line}
     end
+  end
+
+  # Only an active, single-line declaration: a commented one starts with `/*`.
+  defp comment_dark_variant(content) do
+    Regex.replace(
+      ~r/^([ \t]*)(@custom-variant[ \t]+dark\b[^\n]*;)[ \t]*$/m,
+      content,
+      "\\1/* \\2 (replaced by MojaUI's dark variant in moja_ui.css, which also matches .dark) */"
+    )
   end
 
   @doc """

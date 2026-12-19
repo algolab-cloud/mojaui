@@ -323,6 +323,34 @@ defmodule Mix.Tasks.MojaUi.InitTest do
       assert Patch.patch_js(patched) == {:ok, patched}
     end
 
+    test "patch_css comments out the app's own dark variant, once" do
+      # The shape of `mix phx.new` 1.8's app.css.
+      css =
+        ~s|@import "tailwindcss" source(none);\n@source "../js";\n\n| <>
+          ~s|@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);\n| <>
+          ~s|@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));\n\n| <>
+          ~s|[data-phx-session] { display: contents }\n|
+
+      assert {:ok, patched} = Patch.patch_css(css)
+
+      assert patched =~
+               ~s|@import "tailwindcss" source(none);\n@import "./moja_ui.css";\n|
+
+      assert patched =~
+               ~s|\n/* @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *)); | <>
+                 ~s|(replaced by MojaUI's dark variant in moja_ui.css, which also matches .dark) */\n|
+
+      refute patched =~ ~r/^@custom-variant dark/m
+      assert patched =~ ~r/^@custom-variant phx-click-loading/m
+      assert Patch.patch_css(patched) == {:ok, patched}
+
+      # An app that already imports moja_ui.css still gets the variant fixed.
+      already =
+        String.replace(css, ~s|source(none);\n|, ~s|source(none);\n@import "./moja_ui.css";\n|)
+
+      assert Patch.patch_css(already) == {:ok, patched}
+    end
+
     test "patch_css needs the tailwindcss import" do
       assert Patch.patch_css("body {}\n") == {:manual, ~s(@import "./moja_ui.css";)}
     end
