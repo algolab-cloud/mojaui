@@ -4,6 +4,15 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} of %{limit} characters"
+msgstr ""
+
+msgid "0 of 200"
+msgstr ""
+
+msgid "12 results"
+msgstr ""
+
 msgid "A button that opens a list of options to choose one from."
 msgstr ""
 
@@ -13,10 +22,16 @@ msgstr ""
 msgid "A disabled field dims its label."
 msgstr ""
 
+msgid "A few words about you."
+msgstr ""
+
 msgid "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid."
 msgstr ""
 
 msgid "A form with validation"
+msgstr ""
+
+msgid "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state."
 msgstr ""
 
 msgid "A live form"
@@ -25,13 +40,34 @@ msgstr ""
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr ""
 
+msgid "A multi-line text field in shadcn's box, with the form field's id, name, value and error state."
+msgstr ""
+
+msgid "A native checkbox in shadcn's box, with the form field's id, name, state and error state."
+msgstr ""
+
+msgid "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state."
+msgstr ""
+
+msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
+msgstr ""
+
+msgid "A range, with its value"
+msgstr ""
+
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
+msgstr ""
+
+msgid "A short note for your team."
 msgstr ""
 
 msgid "A shorter input, h-8"
 msgstr ""
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
+msgstr ""
+
+msgid "A text field with icons, text or buttons inside its border, built on input, textarea and button."
 msgstr ""
 
 msgid "A window over the page for a focused task, such as a short form, that keeps its content live while it is open."
@@ -41,6 +77,9 @@ msgid "API"
 msgstr ""
 
 msgid "Accept"
+msgstr ""
+
+msgid "Accept terms and conditions"
 msgstr ""
 
 msgid "Account created for %{name}."
@@ -61,6 +100,15 @@ msgstr ""
 msgid "Add to library"
 msgstr ""
 
+msgid "Airplane mode"
+msgstr ""
+
+msgid "All days"
+msgstr ""
+
+msgid "Always on"
+msgstr ""
+
 msgid "Amina Juma"
 msgstr ""
 
@@ -70,13 +118,22 @@ msgstr ""
 msgid "Apple"
 msgstr ""
 
+msgid "Apply"
+msgstr ""
+
 msgid "As a link"
+msgstr ""
+
+msgid "Ask a question"
 msgstr ""
 
 msgid "At least 8 characters"
 msgstr ""
 
 msgid "Banana"
+msgstr ""
+
+msgid "Banana, sold out"
 msgstr ""
 
 msgid "Basic"
@@ -88,7 +145,19 @@ msgstr ""
 msgid "Billing"
 msgstr ""
 
+msgid "Bio"
+msgstr ""
+
+msgid "Bluetooth"
+msgstr ""
+
 msgid "Bottom"
+msgstr ""
+
+msgid "Brightness, in steps of 25"
+msgstr ""
+
+msgid "Budget"
 msgstr ""
 
 msgid "Built-in icons"
@@ -98,6 +167,24 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Carrot"
+msgstr ""
+
+msgid "Checkbox"
+msgstr ""
+
+msgid "Choose a country"
+msgstr ""
+
+msgid "Choose a country."
+msgstr ""
+
+msgid "Choose a food"
+msgstr ""
+
+msgid "Choose a fruit"
+msgstr ""
+
+msgid "Choose a plan to continue."
 msgstr ""
 
 msgid "Choose mango"
@@ -124,10 +211,22 @@ msgstr ""
 msgid "Closed by the person: %{count}"
 msgstr ""
 
+msgid "Code"
+msgstr ""
+
 msgid "Colour"
 msgstr ""
 
+msgid "Comfortable"
+msgstr ""
+
+msgid "Compact"
+msgstr ""
+
 msgid "Copy link"
+msgstr ""
+
+msgid "Copy the link"
 msgstr ""
 
 msgid "Create account"
@@ -149,6 +248,9 @@ msgid "Delete"
 msgstr ""
 
 msgid "Deleting"
+msgstr ""
+
+msgid "Density"
 msgstr ""
 
 msgid "Description and orientation"
@@ -196,7 +298,19 @@ msgstr ""
 msgid "Food"
 msgstr ""
 
+msgid "Food, from options"
+msgstr ""
+
+msgid "Food, from parts"
+msgstr ""
+
+msgid "Free"
+msgstr ""
+
 msgid "Fruit"
+msgstr ""
+
+msgid "Fruit, dimmed with its select"
 msgstr ""
 
 msgid "Fruits"
@@ -205,7 +319,13 @@ msgstr ""
 msgid "Full name"
 msgstr ""
 
+msgid "Get an email when someone signs in."
+msgstr ""
+
 msgid "Ghost"
+msgstr ""
+
+msgid "Go"
 msgstr ""
 
 msgid "Go to"
@@ -217,10 +337,22 @@ msgstr ""
 msgid "Groups and shortcuts"
 msgstr ""
 
+msgid "Handle"
+msgstr ""
+
 msgid "Home"
 msgstr ""
 
+msgid "Home country"
+msgstr ""
+
+msgid "Horizontal"
+msgstr ""
+
 msgid "Hover here"
+msgstr ""
+
+msgid "How loud the alarm rings."
 msgstr ""
 
 msgid "Icon"
@@ -235,10 +367,22 @@ msgstr ""
 msgid "Icon trigger and a destructive item"
 msgstr ""
 
+msgid "Icons, text and buttons"
+msgstr ""
+
+msgid "In a field"
+msgstr ""
+
 msgid "In a form"
 msgstr ""
 
+msgid "Indeterminate"
+msgstr ""
+
 msgid "Input"
+msgstr ""
+
+msgid "Input group"
 msgstr ""
 
 msgid "Input types"
@@ -247,10 +391,16 @@ msgstr ""
 msgid "Invite a member"
 msgstr ""
 
+msgid "Invite link"
+msgstr ""
+
 msgid "Invited %{name}."
 msgstr ""
 
 msgid "Invoice 0042"
+msgstr ""
+
+msgid "It helps us fix problems sooner."
 msgstr ""
 
 msgid "Item"
@@ -263,6 +413,9 @@ msgid "Items from the server"
 msgstr ""
 
 msgid "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when."
+msgstr ""
+
+msgid "Kenya"
 msgstr ""
 
 msgid "Keyboard shortcuts"
@@ -289,6 +442,9 @@ msgstr ""
 msgid "Loading"
 msgstr ""
 
+msgid "Locked plan"
+msgstr ""
+
 msgid "Log out"
 msgstr ""
 
@@ -302,6 +458,21 @@ msgid "Mango"
 msgstr ""
 
 msgid "Many options"
+msgstr ""
+
+msgid "Marketing emails"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Message, dimmed with its textarea"
+msgstr ""
+
+msgid "Monday"
 msgstr ""
 
 msgid "More actions"
@@ -319,6 +490,9 @@ msgstr ""
 msgid "Name must be at least 2 characters."
 msgstr ""
 
+msgid "Native select"
+msgstr ""
+
 msgid "Navigate"
 msgstr ""
 
@@ -334,10 +508,22 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+msgid "Not available"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Notes"
+msgstr ""
+
 msgid "Nothing chosen yet"
 msgstr ""
 
 msgid "Number"
+msgstr ""
+
+msgid "One short email a month. Leave any time."
 msgstr ""
 
 msgid "Open"
@@ -364,10 +550,19 @@ msgstr ""
 msgid "Phone, dimmed in a disabled group"
 msgstr ""
 
+msgid "Pick at least 20."
+msgstr ""
+
 msgid "Pineapple"
 msgstr ""
 
 msgid "Plain link"
+msgstr ""
+
+msgid "Plan"
+msgstr ""
+
+msgid "Pro"
 msgstr ""
 
 msgid "Profile"
@@ -379,7 +574,16 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+msgid "Radio group"
+msgstr ""
+
 msgid "Read the terms"
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Receive news about new features."
 msgstr ""
 
 msgid "Registry file"
@@ -400,6 +604,9 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+msgid "Search radius"
+msgstr ""
+
 msgid "Search the library"
 msgstr ""
 
@@ -412,6 +619,9 @@ msgstr ""
 msgid "Section %{number}"
 msgstr ""
 
+msgid "Security alerts"
+msgstr ""
+
 msgid "Select a food"
 msgstr ""
 
@@ -421,7 +631,13 @@ msgstr ""
 msgid "Select an item"
 msgstr ""
 
+msgid "Send"
+msgstr ""
+
 msgid "Send invite"
+msgstr ""
+
+msgid "Send me the newsletter"
 msgstr ""
 
 msgid "Server updates: %{count}"
@@ -433,13 +649,22 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
+msgid "Share usage data"
+msgstr ""
+
 msgid "Show activity"
 msgstr ""
 
 msgid "Sides"
 msgstr ""
 
+msgid "Size"
+msgstr ""
+
 msgid "Sizes"
+msgstr ""
+
+msgid "Slider"
 msgstr ""
 
 msgid "Small"
@@ -457,10 +682,22 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
+msgid "Switch"
+msgstr ""
+
+msgid "Tanzania"
+msgstr ""
+
 msgid "Team"
 msgstr ""
 
+msgid "Team, not available yet"
+msgstr ""
+
 msgid "Telephone"
+msgstr ""
+
+msgid "Tell us about yourself."
 msgstr ""
 
 msgid "Terms of use"
@@ -470,6 +707,15 @@ msgid "Text"
 msgstr ""
 
 msgid "Text link"
+msgstr ""
+
+msgid "Textarea"
+msgstr ""
+
+msgid "That address is taken."
+msgstr ""
+
+msgid "The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state."
 msgstr ""
 
 msgid "The form is checked as you type."
@@ -490,6 +736,9 @@ msgstr ""
 msgid "This is your public name. You can change it later."
 msgstr ""
 
+msgid "This note is locked."
+msgstr ""
+
 msgid "Time"
 msgstr ""
 
@@ -497,6 +746,18 @@ msgid "Tomato"
 msgstr ""
 
 msgid "Top"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Turn this on to continue."
+msgstr ""
+
+msgid "Type your message here."
+msgstr ""
+
+msgid "Uganda"
 msgstr ""
 
 msgid "Update %{number}"
@@ -517,13 +778,61 @@ msgstr ""
 msgid "Vegetables"
 msgstr ""
 
+msgid "Volume"
+msgstr ""
+
+msgid "Volume, locked"
+msgstr ""
+
 msgid "We use it to send your receipt."
 msgstr ""
 
 msgid "Website"
 msgstr ""
 
+msgid "Wednesday"
+msgstr ""
+
+msgid "Where you live now."
+msgstr ""
+
 msgid "Where you live."
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "With a counter"
+msgstr ""
+
+msgid "With a label"
+msgstr ""
+
+msgid "With groups"
+msgstr ""
+
+msgid "Without the https://"
+msgstr ""
+
+msgid "Work country"
+msgstr ""
+
+msgid "Write a note."
+msgstr ""
+
+msgid "Write at least a sentence."
+msgstr ""
+
+msgid "You can change it later."
+msgstr ""
+
+msgid "You can read them at any time."
+msgstr ""
+
+msgid "You must accept the terms."
+msgstr ""
+
+msgid "Your message"
 msgstr ""
 
 msgid "Your name"

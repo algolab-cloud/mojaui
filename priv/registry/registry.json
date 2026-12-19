@@ -28,6 +28,32 @@
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
     },
     {
+      "name": "checkbox",
+      "class": "a",
+      "description": "A native checkbox in shadcn's box, with the form field's id, name, state and error state.",
+      "files": [
+        "components/checkbox.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "indeterminate"
+      ],
+      "gettext": [
+        "Partly selected"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c41cdb013df4d26d38c398b8c49f06473abcf88a50e04492946d0270544d097b"
+    },
+    {
       "name": "dialog",
       "class": "c",
       "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",
@@ -157,6 +183,33 @@
       "sha256": "25300c87b9e32434d5257779d216bae714cca9c0b747422c55657f28b4086053"
     },
     {
+      "name": "input_group",
+      "class": "a",
+      "description": "A text field with icons, text or buttons inside its border, built on input, textarea and button.",
+      "files": [
+        "components/input_group.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "input",
+        "textarea"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "addons"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "1e5821043e64ced7220cb9b1923a29618b2611cf12ac53b1098bc77d2b60c347"
+    },
+    {
       "name": "label",
       "class": "a",
       "description": "The text that names a form control, dimmed next to a disabled one.",
@@ -174,6 +227,55 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "native_select",
+      "class": "a",
+      "description": "The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state.",
+      "files": [
+        "components/native_select.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "groups"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "587f6791c469354f70598e3dd544eb1b399a4b4e70bab9b86c675f1843efc5e3"
+    },
+    {
+      "name": "radio_group",
+      "class": "a",
+      "description": "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state.",
+      "files": [
+        "components/radio_group.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "label"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "horizontal"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "2b9a879ed90835cb9d8bd4325f594f75850d76970001653339750013fa32d7e1"
     },
     {
       "name": "select",
@@ -204,6 +306,72 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
+    },
+    {
+      "name": "slider",
+      "class": "a",
+      "description": "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state.",
+      "files": [
+        "components/slider.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "range"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "baf52f6a16109cc4673f12a28877779c5edca50efa4e484c15ffd79e2a7b3338"
+    },
+    {
+      "name": "switch",
+      "class": "a",
+      "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
+      "files": [
+        "components/switch.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "with_label"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "501639ad0c382377c44bc14ba1ca418eadb92c8782caa0b7582c6cbecb929a4c"
+    },
+    {
+      "name": "textarea",
+      "class": "a",
+      "description": "A multi-line text field in shadcn's box, with the form field's id, name, value and error state.",
+      "files": [
+        "components/textarea.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "disabled",
+        "with_field",
+        "counter"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5a2d38830d4a8d3d5dc04d73369c106bb257c807dc7362dd39e307fbed4d6962"
     },
     {
       "name": "tooltip",
