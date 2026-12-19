@@ -4,7 +4,10 @@ const port = process.env.E2E_PORT ?? "4000";
 const externalBaseURL = process.env.E2E_BASE_URL;
 
 export default defineConfig({
-  testDir: "./tests",
+  // Docs specs live in tests/. Proof specs live in proofs/ and run only against
+  // their own lab app, so they are picked up only when E2E_BASE_URL is set.
+  testDir: ".",
+  testMatch: externalBaseURL ? "proofs/**/*.spec.ts" : "tests/**/*.spec.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
