@@ -1,0 +1,153 @@
+defmodule MojaUI.ThemeTest do
+  use ExUnit.Case, async: true
+
+  @css_path Path.expand("../../priv/registry/theme/moja_ui.css", __DIR__)
+
+  # Every colour token (without the leading `--`). `radius` is separate: it is
+  # a length, set once in `:root`, and the dark block does not repeat it.
+  @colour_tokens ~w(
+    background foreground card card-foreground popover popover-foreground
+    primary primary-foreground secondary secondary-foreground muted
+    muted-foreground accent accent-foreground destructive border input ring
+    chart-1 chart-2 chart-3 chart-4 chart-5
+    sidebar sidebar-foreground sidebar-primary sidebar-primary-foreground
+    sidebar-accent sidebar-accent-foreground sidebar-border sidebar-ring
+    success success-foreground warning warning-foreground info info-foreground
+    link
+  )
+
+  setup_all do
+    css = File.read!(@css_path)
+    stripped = Regex.replace(~r{/\*.*?\*/}s, css, "")
+
+    %{
+      css: css,
+      stripped: stripped,
+      root: block!(stripped, ~r/^:root\s*\{/m),
+      dark: block!(stripped, ~r/^\.dark,\s*\[data-theme="dark"\]\s*\{/m),
+      theme: block!(stripped, ~r/@theme inline\s*\{/)
+    }
+  end
+
+  # The text between the `{` that the pattern ends on and its matching `}`.
+  defp block!(css, pattern) do
+    [{start, len}] = Regex.run(pattern, css, return: :index)
+    rest = binary_part(css, start + len, byte_size(css) - start - len)
+    {body, _} = take_balanced(rest, 1, "")
+    body
+  end
+
+  defp take_balanced(<<"{", r::binary>>, d, acc), do: take_balanced(r, d + 1, acc <> "{")
+  defp take_balanced(<<"}", _::binary>>, 1, acc), do: {acc, ""}
+  defp take_balanced(<<"}", r::binary>>, d, acc), do: take_balanced(r, d - 1, acc <> "}")
+  defp take_balanced(<<c::utf8, r::binary>>, d, acc), do: take_balanced(r, d, acc <> <<c::utf8>>)
+
+  # All `--name: value;` declarations of a block, in order.
+  defp declarations(body) do
+    Regex.scan(~r/(--[a-z0-9-]+)\s*:\s*([^;]+);/, body)
+    |> Enum.map(fn [_, name, value] -> {name, String.trim(value)} end)
+  end
+
+  defp count(decls, name), do: Enum.count(decls, fn {n, _} -> n == name end)
+  defp value(decls, name), do: decls |> Enum.find(fn {n, _} -> n == name end) |> elem(1)
+
+  test "every colour token is defined once in :root", %{root: root} do
+    decls = declarations(root)
+
+    for token <- @colour_tokens do
+      assert count(decls, "--" <> token) == 1, "--#{token} must be defined once in :root"
+    end
+
+    assert count(decls, "--radius") == 1
+  end
+
+  test "every colour token is defined once in the dark block", %{dark: dark} do
+    decls = declarations(dark)
+
+    for token <- @colour_tokens do
+      assert count(decls, "--" <> token) == 1, "--#{token} must be defined once in the dark block"
+    end
+  end
+
+  test "the dark block is keyed on .dark and [data-theme=dark], and the variant matches", %{
+    css: css
+  } do
+    assert css =~ ~r/\.dark,\s*\[data-theme="dark"\]\s*\{/
+
+    assert css =~
+             "@custom-variant dark (&:where(.dark, .dark *, [data-theme=dark], [data-theme=dark] *));"
+  end
+
+  test "every --color-* in @theme inline points at a defined token", %{
+    root: root,
+    dark: dark,
+    theme: theme
+  } do
+    defined = MapSet.new(declarations(root) ++ declarations(dark), fn {n, _} -> n end)
+
+    colours =
+      declarations(theme) |> Enum.filter(fn {n, _} -> String.starts_with?(n, "--color-") end)
+
+    assert colours != []
+
+    for {name, value} <- colours do
+      assert [_, target] = Regex.run(~r/^var\((--[a-z0-9-]+)\)$/, value),
+             "#{name} must be `var(--token)`, got #{value}"
+
+      assert MapSet.member?(defined, target), "#{name} points at undefined #{target}"
+      assert name == "--color-" <> String.replace_prefix(target, "--", "")
+    end
+
+    mapped = MapSet.new(colours, fn {n, _} -> String.replace_prefix(n, "--color-", "") end)
+
+    for token <- @colour_tokens do
+      assert MapSet.member?(mapped, token), "--color-#{token} is missing from @theme inline"
+    end
+  end
+
+  test "the radius scale gives 4, 6, 8, 10, 14 and 18 px at 0.625rem", %{root: root, theme: theme} do
+    assert value(declarations(root), "--radius") == "0.625rem"
+    radius_px = 0.625 * 16
+    decls = declarations(theme)
+
+    resolve = fn
+      "var(--radius)" ->
+        radius_px
+
+      expr ->
+        [_, sign, px] = Regex.run(~r/^calc\(var\(--radius\) ([+-]) (\d+)px\)$/, expr)
+        n = String.to_integer(px)
+        if sign == "+", do: radius_px + n, else: radius_px - n
+    end
+
+    got =
+      for name <- ~w(xs sm md lg xl 2xl), do: resolve.(value(decls, "--radius-" <> name))
+
+    assert got == [4.0, 6.0, 8.0, 10.0, 14.0, 18.0]
+  end
+
+  test "the light ring and sidebar ring are oklch(0.556 0 0)", %{root: root} do
+    decls = declarations(root)
+    assert value(decls, "--ring") == "oklch(0.556 0 0)"
+    assert value(decls, "--sidebar-ring") == "oklch(0.556 0 0)"
+  end
+
+  test "the focus recipe is one outline on :focus-visible, with no 50% ring", %{
+    css: css,
+    stripped: stripped
+  } do
+    refute css =~ "ring-ring/50"
+    refute css =~ "outline-ring/50"
+    refute stripped =~ "@apply border-border"
+
+    assert stripped =~
+             ~r/:focus-visible\s*\{\s*outline:\s*2px solid var\(--ring\);\s*outline-offset:\s*2px;\s*\}/
+
+    assert stripped =~ ~r/\*\s*\{\s*border-color:\s*var\(--border\);\s*\}/
+    assert stripped =~ "@apply bg-background text-foreground"
+  end
+
+  test "no hex colour in the file", %{stripped: stripped} do
+    refute stripped =~ ~r/#[0-9a-fA-F]{3,8}\b/
+  end
+end

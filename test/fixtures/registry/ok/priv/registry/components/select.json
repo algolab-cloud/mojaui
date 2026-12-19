@@ -1,0 +1,11 @@
+{
+  "name": "select",
+  "class": "c",
+  "description": "A list of options opened from a button.",
+  "depends_on": ["icon"],
+  "js": ["select"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic"],
+  "since": "0.1.0",
+  "changed_in": []
+}

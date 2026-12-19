@@ -2,5 +2,9 @@
 [
   import_deps: [:phoenix],
   plugins: [Phoenix.LiveView.HTMLFormatter],
-  inputs: ["{mix,.formatter}.exs", "{config,lib,dev_lib,test}/**/*.{heex,ex,exs}"]
+  inputs:
+    Enum.flat_map(
+      ["{mix,.formatter}.exs", "{config,lib,dev_lib,test}/**/*.{heex,ex,exs}"],
+      &Path.wildcard(&1, match_dot: true)
+    ) -- Path.wildcard("test/fixtures/**/*.{heex,ex,exs}")
 ]

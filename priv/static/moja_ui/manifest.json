@@ -1,0 +1,25 @@
+{
+  "version": "0.0.0-dev",
+  "sdk_version": "0.1.0-beta.25",
+  "compatible": [
+    "0.1.0-beta.25"
+  ],
+  "widgets": {
+    "dialog": {
+      "file": "dialog.js",
+      "gz_kb": 64.1
+    },
+    "menu": {
+      "file": "menu.js",
+      "gz_kb": 78.1
+    },
+    "select": {
+      "file": "select.js",
+      "gz_kb": 87.1
+    },
+    "tooltip": {
+      "file": "tooltip.js",
+      "gz_kb": 50
+    }
+  }
+}

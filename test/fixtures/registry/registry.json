@@ -1,0 +1,8 @@
+{
+  "components": [
+    {"name": "button", "class": "a", "depends_on": [], "files": ["components/button.ex"]},
+    {"name": "icon", "class": "a", "depends_on": [], "files": ["components/icon.ex"]},
+    {"name": "select", "class": "c", "depends_on": ["icon"], "files": ["components/select.ex"]},
+    {"name": "data-table", "class": "b", "depends_on": ["button", "select", "icon"], "files": ["components/data-table.ex"]}
+  ]
+}

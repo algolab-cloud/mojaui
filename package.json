@@ -1,5 +1,10 @@
 {
   "name": "moja_ui",
   "private": true,
-  "exports": {}
+  "exports": {
+    "./dialog": "./priv/static/moja_ui/dialog.js",
+    "./menu": "./priv/static/moja_ui/menu.js",
+    "./select": "./priv/static/moja_ui/select.js",
+    "./tooltip": "./priv/static/moja_ui/tooltip.js"
+  }
 }

@@ -1,0 +1,15 @@
+defmodule Fixture.RadiusBareFail do
+  use Phoenix.Component
+
+  @base "border rounded px-2"
+
+  def box(assigns) do
+    assigns = assign(assigns, :base, @base)
+
+    ~H"""
+    <div class={@base}>
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+end

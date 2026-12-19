@@ -1,0 +1,365 @@
+// js/src/runtime.js (plan 6.2) in a simulated DOM (happy-dom). A fake
+// <ui-fake> element stands in for a UI SDK element: it records every property
+// write and fires nothing on a write, as UI SDK does.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Window } from "happy-dom";
+import { install } from "../src/runtime.js";
+
+function page(body, { liveView = true } = {}) {
+  const win = new Window({ url: "http://localhost/" });
+  const doc = win.document;
+  doc.body.innerHTML = liveView
+    ? `<div id="main" data-phx-session="s" data-phx-main>${body}</div>`
+    : body;
+
+  class UiFake extends win.HTMLElement {
+    constructor() {
+      super();
+      this.writes = [];
+      this._value = null;
+      this._open = false;
+      this._items = [];
+    }
+    get value() {
+      return this._value;
+    }
+    set value(v) {
+      this.writes.push(["value", v]);
+      this._value = v;
+    }
+    get open() {
+      return this._open;
+    }
+    set open(v) {
+      this.writes.push(["open", v]);
+      this._open = v;
+    }
+    get items() {
+      return this._items;
+    }
+    get name() {
+      return this.getAttribute("name");
+    }
+    set items(v) {
+      this.writes.push(["items", v]);
+      this._items = v;
+    }
+  }
+
+  // Every event the runtime might send, to prove a server write sends none.
+  const heard = [];
+  for (const type of [
+    "moja:change",
+    "moja:open-change",
+    "input",
+    "change",
+    "valuechange",
+    "openchange",
+  ])
+    win.addEventListener(type, (e) => heard.push(type), true);
+
+  const pushes = [];
+  win.liveSocket = {
+    execJS: (el, encoded) => pushes.push({ el, ops: JSON.parse(encoded) }),
+  };
+
+  const loads = [];
+  const api = install(win);
+  api.register("fake", () => {
+    loads.push("fake");
+    if (!win.customElements.get("ui-fake"))
+      win.customElements.define("ui-fake", UiFake);
+  });
+  const $ = (sel) => doc.querySelector(sel);
+  const connect = () =>
+    win.dispatchEvent(
+      new win.CustomEvent("phx:page-loading-stop", {
+        detail: { kind: "initial" },
+      }),
+    );
+  return { win, doc, api, $, heard, pushes, loads, connect };
+}
+
+// Let the MutationObserver, the microtasks and whenDefined callbacks run.
+const settle = () => new Promise((r) => setTimeout(r, 5));
+
+const ROOT = (attrs = "", inner = "") =>
+  `<div id="r" data-moja-root="ignore" data-moja-value="" data-moja-open="false" data-moja-items="" ${attrs}><ui-fake data-moja-el>${inner}</ui-fake></div>`;
+
+test("the elements are defined only after the LiveView joins, once", async () => {
+  const p = page(ROOT());
+  await settle();
+  assert.deepEqual(p.loads, []);
+  assert.equal(p.win.customElements.get("ui-fake"), undefined);
+  p.connect();
+  p.connect();
+  await settle();
+  assert.deepEqual(p.loads, ["fake"]);
+  assert.ok(p.win.customElements.get("ui-fake"));
+});
+
+test("with no LiveView on the page the elements are defined at once", async () => {
+  const p = page(ROOT(), { liveView: false });
+  await settle();
+  assert.deepEqual(p.loads, ["fake"]);
+});
+
+test("a global guard keeps one runtime per window", () => {
+  const p = page("");
+  assert.equal(install(p.win), p.api);
+  assert.equal(p.win.__mojaUI, p.api);
+});
+
+test("an attribute change becomes a property write, and fires no event", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  p.$("#r").setAttribute("data-moja-value", "apple");
+  p.$("#r").setAttribute("data-moja-open", "true");
+  await settle();
+  assert.equal(el.value, "apple");
+  assert.equal(el.open, true);
+  assert.deepEqual(el.writes, [
+    ["value", "apple"],
+    ["open", true],
+  ]);
+  assert.deepEqual(p.heard, []);
+  assert.deepEqual(p.pushes, []);
+  // An empty value is no value.
+  p.$("#r").setAttribute("data-moja-value", "");
+  await settle();
+  assert.equal(el.value, null);
+});
+
+test("no write when the property already holds the value", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  el._value = "pear"; // the user chose it; the server learns it and renders it
+  p.$("#r").setAttribute("data-moja-value", "pear");
+  p.$("#r").setAttribute("data-moja-open", "false");
+  await settle();
+  assert.deepEqual(el.writes, []);
+});
+
+test("the server state present at connect is written once the element is defined", async () => {
+  const p = page(
+    ROOT().replace('data-moja-value=""', 'data-moja-value="kiwi"'),
+  );
+  p.connect();
+  await settle();
+  assert.deepEqual(p.$("ui-fake").writes, [["value", "kiwi"]]);
+});
+
+test("an empty server value at first sight leaves the markup's default alone", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  assert.deepEqual(p.$("ui-fake").writes, []);
+});
+
+test("a root added after connect is synced on arrival", async () => {
+  const p = page("");
+  p.connect();
+  await settle();
+  p.$("#main").insertAdjacentHTML(
+    "beforeend",
+    ROOT().replace('data-moja-open="false"', 'data-moja-open="true"'),
+  );
+  await settle();
+  assert.equal(p.$("ui-fake").open, true);
+});
+
+test("moja:open, moja:close, moja:toggle and moja:set-value act on the root's element", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  const send = (type, detail) =>
+    p
+      .$("#r")
+      .dispatchEvent(new p.win.CustomEvent(type, { bubbles: true, detail }));
+  send("moja:open");
+  assert.equal(el.open, true);
+  send("moja:close");
+  assert.equal(el.open, false);
+  send("moja:toggle");
+  assert.equal(el.open, true);
+  send("moja:set-value", { value: "mango" });
+  assert.equal(el.value, "mango");
+  // Dispatched on the element itself, it finds the same root.
+  el.dispatchEvent(new p.win.CustomEvent("moja:close", { bubbles: true }));
+  assert.equal(el.open, false);
+  assert.deepEqual(p.pushes, []);
+});
+
+test("a value change is re-sent as moja:change and pushed with id and value", async () => {
+  const push = JSON.stringify([
+    ["push", { event: "picked", target: "#panel" }],
+  ]);
+  const p = page(ROOT(`data-moja-on-change='${push}'`));
+  p.connect();
+  await settle();
+  const seen = [];
+  p.$("#r").addEventListener("moja:change", (e) => seen.push(e.detail));
+  p.$("ui-fake").dispatchEvent(
+    new p.win.CustomEvent("valuechange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: "apple" },
+    }),
+  );
+  assert.deepEqual(seen, [{ id: "r", value: "apple" }]);
+  assert.equal(p.pushes.length, 1);
+  assert.equal(p.pushes[0].el, p.$("#r"));
+  assert.deepEqual(p.pushes[0].ops, [
+    [
+      "push",
+      { event: "picked", target: "#panel", value: { id: "r", value: "apple" } },
+    ],
+  ]);
+});
+
+test("a %JS{} keeps its other commands; only push gets the payload", async () => {
+  const js = JSON.stringify([
+    ["push", { event: "toggled", value: { extra: 1 } }],
+    ["hide", { to: "#hint" }],
+  ]);
+  const p = page(ROOT(`data-moja-on-open-change='${js}'`));
+  p.connect();
+  await settle();
+  p.$("ui-fake").dispatchEvent(
+    new p.win.CustomEvent("openchange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: true },
+    }),
+  );
+  assert.deepEqual(p.pushes[0].ops, [
+    ["push", { event: "toggled", value: { extra: 1, id: "r", open: true } }],
+    ["hide", { to: "#hint" }],
+  ]);
+});
+
+test("a cancelled change is not relayed", async () => {
+  const p = page(ROOT(`data-moja-on-change='[["push",{"event":"picked"}]]'`));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  el.addEventListener("valuechange", (e) => e.preventDefault());
+  el.dispatchEvent(
+    new p.win.CustomEvent("valuechange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: "x" },
+    }),
+  );
+  assert.deepEqual(p.pushes, []);
+});
+
+test("without on_change nothing is pushed, but moja:change still fires", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  p.$("ui-fake").dispatchEvent(
+    new p.win.CustomEvent("checkedchange", { detail: { value: true } }),
+  );
+  assert.ok(p.heard.includes("moja:change"));
+  assert.deepEqual(p.pushes, []);
+});
+
+test("server search: debounced query push with a sequence number", async () => {
+  const p = page(
+    ROOT(
+      `data-moja-on-search='[["push",{"event":"search"}]]' data-moja-debounce="10"`,
+    ),
+  );
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  const query = (value, extra = {}) =>
+    el.dispatchEvent(
+      new p.win.CustomEvent("querychange", {
+        composed: true,
+        detail: { value, reason: "input-change", ...extra },
+      }),
+    );
+  query("a");
+  query("am");
+  query("ama", { composing: true }); // IME: ignored
+  query("Amani", { reason: "item-press" }); // choosing an item: ignored
+  assert.equal(el.getAttribute("status"), "loading");
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(p.pushes.length, 1);
+  assert.deepEqual(p.pushes[0].ops[0][1].value, { id: "r", q: "am", seq: 1 });
+});
+
+test("server search: a stale reply is dropped", async () => {
+  const p = page(ROOT(`data-moja-on-search='[["push",{"event":"search"}]]'`));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  const st = p.api.state(el);
+  st.sent = 2;
+  const reply = (seq, label) =>
+    p
+      .$("#r")
+      .setAttribute(
+        "data-moja-items",
+        JSON.stringify({ seq, items: [{ value: `v${seq}`, label }] }),
+      );
+  reply(2, "newest");
+  await settle();
+  assert.deepEqual(el.items, [{ value: "v2", label: "newest" }]);
+  assert.equal(el.getAttribute("status"), "idle");
+  reply(1, "older");
+  await settle();
+  assert.deepEqual(el.items, [{ value: "v2", label: "newest" }]);
+  assert.equal(st.dropped, 1);
+  // The labels of applied items are kept for a value that leaves the list.
+  assert.equal(el.itemToLabel("v2"), "newest");
+});
+
+test("a plain list without seq is always applied", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  p.$("#r").setAttribute(
+    "data-moja-items",
+    JSON.stringify({ items: [{ value: "a", label: "A" }] }),
+  );
+  await settle();
+  assert.deepEqual(el.items, [{ value: "a", label: "A" }]);
+  assert.equal(el.itemToLabel, undefined);
+});
+
+test("a rejoin keeps the element's value and re-sends it to the form", async () => {
+  const p = page(ROOT().replace("<ui-fake", '<ui-fake name="fruit"'));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  el._value = "apple";
+  const inputs = [];
+  p.$("#r").addEventListener("input", (e) => inputs.push(e.target));
+  const loading = (type) =>
+    p.win.dispatchEvent(
+      new p.win.CustomEvent(type, { detail: { kind: "initial" } }),
+    );
+  loading("phx:page-loading-start");
+  // The new process renders no value: the join patch must not clear it.
+  p.$("#r").setAttribute("data-moja-value", "");
+  loading("phx:page-loading-stop");
+  await settle();
+  assert.equal(el.value, "apple");
+  // (Compare by identity: deepEqual would walk the whole DOM.)
+  assert.equal(inputs.length, 1);
+  assert.ok(inputs[0] === el);
+  // Afterwards the server's value is followed again.
+  p.$("#r").setAttribute("data-moja-value", "pear");
+  await settle();
+  assert.equal(el.value, "pear");
+});

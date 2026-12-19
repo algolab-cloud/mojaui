@@ -1,0 +1,191 @@
+// Builds the widget entries of js/src into priv/static/moja_ui (plan 6.3).
+//
+//   node build.mjs           build into priv/static/moja_ui
+//   node build.mjs --check   build into a temporary folder; exit 1 if it
+//                            differs from the committed priv/static/moja_ui
+//
+// Every js/src/*.js except runtime.js is an entry. The output is ES modules
+// with shared chunks, so a host that imports two widgets bundles UI SDK's core
+// once (docs/decisions/M0-02-js-through-deps.md). Next to the entries it
+// writes manifest.json and UI SDK's LICENSE and NOTICE (plan 11).
+import { build } from "esbuild";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { gzipSync } from "node:zlib";
+
+export const JS_DIR = dirname(fileURLToPath(import.meta.url));
+export const ROOT = resolve(JS_DIR, "..");
+export const OUT = join(ROOT, "priv/static/moja_ui");
+const SRC = join(JS_DIR, "src");
+const SDK = join(JS_DIR, "node_modules/@ui-sdk/web");
+
+/** The entry files: js/src/*.js except the runtime (and not contract/). */
+export function entries() {
+  return readdirSync(SRC, { withFileTypes: true })
+    .filter((f) => f.isFile() && f.name.endsWith(".js"))
+    .map((f) => f.name)
+    .filter((name) => name !== "runtime.js")
+    .sort();
+}
+
+export function versions() {
+  const mix = readFileSync(join(ROOT, "mix.exs"), "utf8");
+  const version = mix.match(/@version "([^"]+)"/)?.[1];
+  const pkg = JSON.parse(readFileSync(join(JS_DIR, "package.json"), "utf8"));
+  const sdkVersion = pkg.dependencies["@ui-sdk/web"];
+  if (!version || !sdkVersion) throw new Error("version not found");
+  return { version, sdkVersion };
+}
+
+// What one widget costs a host that imports only it: the entry bundled alone
+// (UI SDK and the runtime inlined), minified, gzipped at level 9. This is how
+// docs/decisions/M0-04-inventory.md measures, and what the host's own
+// esbuild does with it.
+async function gzKb(name) {
+  const result = await build({
+    absWorkingDir: JS_DIR,
+    entryPoints: [join("src", name)],
+    bundle: true,
+    format: "esm",
+    target: "es2022",
+    minify: true,
+    write: false,
+    logLevel: "warning",
+  });
+  const gz = gzipSync(result.outputFiles[0].contents, { level: 9 }).length;
+  return Math.round(gz / 100) / 10;
+}
+
+export async function buildInto(outDir) {
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+  const names = entries();
+  await build({
+    absWorkingDir: JS_DIR,
+    entryPoints: names.map((n) => join("src", n)),
+    bundle: true,
+    splitting: true,
+    format: "esm",
+    target: "es2022",
+    minify: true,
+    outdir: outDir,
+    entryNames: "[name]",
+    chunkNames: "chunk-[hash]",
+    logLevel: "warning",
+  });
+
+  const { version, sdkVersion } = versions();
+  // Every entry must come out under its own name (UI SDK's import() targets
+  // are entry points too, but land in chunk-*.js files).
+  for (const name of names) {
+    if (!existsSync(join(outDir, name)))
+      throw new Error(`esbuild wrote no ${name}`);
+  }
+  const widgets = {};
+  for (const name of names) {
+    widgets[basename(name, ".js")] = { file: name, gz_kb: await gzKb(name) };
+  }
+  const manifest = {
+    version,
+    sdk_version: sdkVersion,
+    compatible: [sdkVersion],
+    widgets,
+  };
+  writeFileSync(
+    join(outDir, "manifest.json"),
+    JSON.stringify(manifest, null, 2) + "\n",
+  );
+
+  // UI SDK is Apache-2.0: its licence travels with the build (plan 11).
+  copyFileSync(join(SDK, "LICENSE"), join(outDir, "LICENSE"));
+  if (existsSync(join(SDK, "NOTICE"))) {
+    copyFileSync(join(SDK, "NOTICE"), join(outDir, "NOTICE"));
+  } else {
+    writeFileSync(join(outDir, "NOTICE"), notice(sdkVersion));
+  }
+  return manifest;
+}
+
+// UI SDK ships no NOTICE file of its own (checked for each pin); this one
+// records what the folder holds and where its licence is.
+function notice(sdkVersion) {
+  const license = readFileSync(join(SDK, "LICENSE"), "utf8");
+  const copyright = license.match(/^\s*(Copyright \d{4}.*)$/m)?.[1].trim();
+  return [
+    `This folder holds a build of UI SDK (@ui-sdk/web and @ui-sdk/core ${sdkVersion}),`,
+    copyright ? `${copyright},` : null,
+    "licensed under the Apache License, Version 2.0 (see LICENSE in this folder).",
+    "It was bundled and minified with esbuild by js/build.mjs; the UI SDK code is",
+    "otherwise unchanged. The UI SDK packages ship no NOTICE file of their own.",
+    "",
+  ]
+    .filter((l) => l !== null)
+    .join("\n");
+}
+
+function listFiles(dir, base = dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((f) =>
+      f.isDirectory()
+        ? listFiles(join(dir, f.name), base)
+        : [relative(base, join(dir, f.name))],
+    )
+    .sort();
+}
+
+/** The differences between two folders: [] when they hold the same bytes. */
+export function compareDirs(expected, actual) {
+  const a = listFiles(expected);
+  const b = listFiles(actual);
+  const diffs = [];
+  for (const f of a) {
+    if (!b.includes(f)) diffs.push(`missing: ${f}`);
+    else if (
+      !readFileSync(join(expected, f)).equals(readFileSync(join(actual, f)))
+    )
+      diffs.push(`differs: ${f}`);
+  }
+  for (const f of b) if (!a.includes(f)) diffs.push(`extra: ${f}`);
+  return diffs;
+}
+
+export async function check(outDir = OUT) {
+  const tmp = mkdtempSync(join(tmpdir(), "moja_ui-build-"));
+  try {
+    await buildInto(tmp);
+    return compareDirs(tmp, outDir);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  if (process.argv.includes("--check")) {
+    const diffs = await check();
+    if (diffs.length) {
+      console.error(
+        "priv/static/moja_ui is not the current build (run `pnpm build`):",
+      );
+      for (const d of diffs) console.error(`  ${d}`);
+      process.exit(1);
+    }
+    console.log("priv/static/moja_ui is current.");
+  } else {
+    const manifest = await buildInto(OUT);
+    console.log(
+      `Built ${Object.keys(manifest.widgets).length} widgets into priv/static/moja_ui.`,
+    );
+  }
+}

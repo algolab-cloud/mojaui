@@ -1,0 +1,394 @@
+// MojaUI runtime (plan 6.2). Bundled into every widget entry; a global guard
+// keeps one instance per page however many entries import it.
+//
+// - UI SDK elements are defined only after the LiveView has joined (the first
+//   phx:page-loading-stop), never on import: the join patch would strip what
+//   UI SDK wrote before it (docs/decisions/M0-01-container-strategy.md).
+// - One MutationObserver writes the wrapper's data-moja-* attributes to the
+//   element's properties, only when they differ. A property write fires no
+//   UI SDK event, so a server value is never echoed back.
+// - moja:open, moja:close, moja:toggle and moja:set-value (from MojaUI.JS)
+//   act on the element of the nearest [data-moja-root].
+// - UI SDK's change events are re-sent as moja:change and moja:open-change on
+//   the wrapper and pushed to the server with liveSocket.execJS
+//   (docs/decisions/M1-02-push.md).
+// - The server-search protocol of docs/decisions/M0-03-server-search.md: a
+//   debounced query push with a sequence number, items in one JSON attribute,
+//   stale replies dropped, the value re-sent after a reconnect.
+
+const KEY = "__mojaUI";
+const ROOT = "[data-moja-root]";
+const SYNCED = [
+  "data-moja-text",
+  "data-moja-value-label",
+  "data-moja-items",
+  "data-moja-value",
+  "data-moja-open",
+];
+const CHANGE_EVENTS = ["valuechange", "checkedchange", "pressedchange"];
+const OPEN_EVENTS = ["openchange"];
+const COMMANDS = {
+  "moja:open": (el) => (el.open = true),
+  "moja:close": (el) => (el.open = false),
+  "moja:toggle": (el) => (el.open = !el.open),
+  "moja:set-value": (el, detail) => (el.value = detail?.value ?? null),
+};
+
+export function install(win) {
+  if (win[KEY]) return win[KEY];
+  const doc = win.document;
+  const loaders = new Map(); // name -> {load, promise}
+  const states = new WeakMap(); // element -> state
+  let ready = false;
+  let warned = false;
+
+  const state = (el) => {
+    let st = states.get(el);
+    if (!st) {
+      st = { sent: 0, applied: 0, dropped: 0, stale: false, labels: null };
+      states.set(el, st);
+    }
+    return st;
+  };
+
+  const elementOf = (root) =>
+    [...root.children].find((c) => c.hasAttribute("data-moja-el")) ||
+    root.querySelector("[data-moja-el]");
+
+  const rootOf = (node) =>
+    node && typeof node.closest === "function" ? node.closest(ROOT) : null;
+
+  const norm = (v) => (v === undefined || v === "" ? null : v);
+  const same = (a, b) =>
+    Array.isArray(a) || Array.isArray(b)
+      ? JSON.stringify(a) === JSON.stringify(b)
+      : norm(a) === norm(b);
+  const json = (raw) => {
+    try {
+      return raw ? JSON.parse(raw) : null;
+    } catch (_e) {
+      return null;
+    }
+  };
+
+  // Run fn once the element's class is defined.
+  const whenUpgraded = (el, fn) => {
+    const tag = el.localName;
+    if (!tag.includes("-") || win.customElements.get(tag)) fn();
+    else win.customElements.whenDefined(tag).then(fn);
+  };
+
+  const labelsOf = (el, st) => {
+    if (!st.labels) {
+      st.labels = new Map();
+      el.itemToLabel = (v) => st.labels.get(v) ?? String(v ?? "");
+    }
+    return st.labels;
+  };
+
+  const syncText = (root, el) => {
+    const t = json(root.getAttribute("data-moja-text"));
+    if (!t || !("announcement" in el)) return;
+    el.announcement = (change) => {
+      if (change.type !== "results") return null;
+      if (change.loading) return t.loading ?? null;
+      if (change.count === 0) return t.no_results ?? null;
+      if (change.count === 1) return t.one_result ?? null;
+      return (t.results ?? "").replace("{count}", String(change.count));
+    };
+  };
+
+  const syncLabel = (root, el, st) => {
+    const value = root.getAttribute("data-moja-value");
+    const label = root.getAttribute("data-moja-value-label");
+    if (value && label) labelsOf(el, st).set(value, label);
+  };
+
+  const syncItems = (root, el, st) => {
+    const raw = root.getAttribute("data-moja-items");
+    const payload = json(raw);
+    if (!payload || !("items" in el)) return;
+    if (payload.seq !== undefined) {
+      const seq = Number(payload.seq);
+      // Replies arrive out of order: one older than the last applied is dropped.
+      if (seq < st.applied) {
+        st.dropped += 1;
+        return;
+      }
+      if (seq === st.applied && st.appliedRaw === raw) return;
+      st.applied = seq;
+      if (seq >= st.sent) el.setAttribute("status", "idle");
+    }
+    st.appliedRaw = raw;
+    const items = payload.items || [];
+    if (st.labels || root.hasAttribute("data-moja-on-search")) {
+      const labels = labelsOf(el, st);
+      for (const item of items) labels.set(item.value, item.label);
+    }
+    el.items = items;
+  };
+
+  const syncValue = (root, el, st, initial) => {
+    // While the LiveView rejoins, the new process renders a value that form
+    // recovery could not give it; the element keeps its own (M0-03).
+    if (st.stale || !("value" in el)) return;
+    const raw = root.getAttribute("data-moja-value");
+    if (raw === null) return;
+    let next = raw === "" ? null : raw;
+    if (next && raw.startsWith("[") && Array.isArray(el.value))
+      next = json(raw);
+    // On first sight an empty server value leaves the markup's default alone.
+    if (initial && next === null) return;
+    if (!same(el.value, next)) el.value = next;
+  };
+
+  const syncOpen = (root, el) => {
+    const raw = root.getAttribute("data-moja-open");
+    if (raw === null || !("open" in el)) return;
+    const next = raw === "true";
+    if (Boolean(el.open) !== next) el.open = next;
+  };
+
+  const bind = (root, el, st) => {
+    if (st.bound || !root.hasAttribute("data-moja-on-search")) return;
+    st.bound = true;
+    // The query input has no name, but its input and change events would
+    // still reach the form's phx-change: stop them at the wrapper.
+    const stop = (e) => {
+      if (e.target !== el && el.contains(e.target) && e.target.matches("input"))
+        e.stopPropagation();
+    };
+    root.addEventListener("input", stop);
+    root.addEventListener("change", stop);
+  };
+
+  function sync(root, names = SYNCED, initial = false) {
+    const el = elementOf(root);
+    if (!el) return;
+    const st = state(el);
+    const tag = el.localName;
+    if (tag.includes("-") && !win.customElements.get(tag)) {
+      // Not upgraded yet: a property set now would shadow the class's own
+      // accessor. Sync everything once the element is defined.
+      if (st.waiting) return;
+      st.waiting = true;
+      win.customElements.whenDefined(tag).then(() => {
+        st.waiting = false;
+        sync(root, SYNCED, true);
+      });
+      return;
+    }
+    bind(root, el, st);
+    if (names.includes("data-moja-text")) syncText(root, el);
+    if (names.includes("data-moja-value-label")) syncLabel(root, el, st);
+    if (names.includes("data-moja-items")) syncItems(root, el, st);
+    if (names.includes("data-moja-value")) syncValue(root, el, st, initial);
+    if (names.includes("data-moja-open")) syncOpen(root, el);
+  }
+
+  const rootsIn = (node) => {
+    if (node.nodeType !== 1) return [];
+    const found = [...node.querySelectorAll(ROOT)];
+    if (node.matches(ROOT)) found.unshift(node);
+    return found;
+  };
+
+  new win.MutationObserver((records) => {
+    const byRoot = new Map();
+    for (const r of records) {
+      if (r.type === "attributes") {
+        if (!r.target.matches(ROOT)) continue;
+        if (!byRoot.has(r.target)) byRoot.set(r.target, new Set());
+        byRoot.get(r.target).add(r.attributeName);
+      } else if (ready) {
+        for (const n of r.addedNodes)
+          for (const root of rootsIn(n)) byRoot.set(root, "initial");
+      }
+    }
+    for (const [root, names] of byRoot) {
+      if (names === "initial") sync(root, SYNCED, true);
+      else
+        sync(
+          root,
+          SYNCED.filter((n) => names.has(n)),
+        );
+    }
+  }).observe(doc.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: SYNCED,
+  });
+
+  // --- Server pushes ------------------------------------------------------
+
+  const push = (root, attr, payload) => {
+    const encoded = root.getAttribute(attr);
+    if (!encoded) return;
+    const ls = win.liveSocket;
+    if (!ls || typeof ls.execJS !== "function") {
+      if (!warned) {
+        warned = true;
+        win.console.warn(
+          "moja_ui: window.liveSocket is not set, so widget events cannot reach the server. Keep `window.liveSocket = liveSocket` in app.js.",
+        );
+      }
+      return;
+    }
+    const ops = json(encoded);
+    if (!Array.isArray(ops)) return;
+    const merged = ops.map(([op, args]) =>
+      op === "push"
+        ? [op, { ...args, value: { ...(args.value || {}), ...payload } }]
+        : [op, args],
+    );
+    ls.execJS(root, JSON.stringify(merged));
+  };
+
+  const emit = (root, kind, value) => {
+    const change = kind === "change";
+    const detail = change
+      ? { id: root.id, value }
+      : { id: root.id, open: !!value };
+    root.dispatchEvent(
+      new win.CustomEvent(change ? "moja:change" : "moja:open-change", {
+        bubbles: true,
+        detail,
+      }),
+    );
+    push(
+      root,
+      change ? "data-moja-on-change" : "data-moja-on-open-change",
+      detail,
+    );
+  };
+
+  // UI SDK's events do not bubble (they are composed), so one capture
+  // listener on window sees them all. They are requests that a listener may
+  // cancel, so the relay runs last at the target and skips a cancelled one.
+  const relay = (kind) => (e) => {
+    const target = e.target;
+    const root = rootOf(target);
+    if (!root) return;
+    const after = (ev) => {
+      target.removeEventListener(e.type, after);
+      if (ev === e && !e.defaultPrevented) emit(root, kind, e.detail?.value);
+    };
+    target.addEventListener(e.type, after);
+  };
+  for (const type of CHANGE_EVENTS)
+    win.addEventListener(type, relay("change"), true);
+  for (const type of OPEN_EVENTS)
+    win.addEventListener(type, relay("open"), true);
+
+  // Server search: debounced query with a sequence number.
+  win.addEventListener(
+    "querychange",
+    (e) => {
+      const root = rootOf(e.target);
+      if (!root || !root.hasAttribute("data-moja-on-search")) return;
+      const el = elementOf(root);
+      if (e.target !== el) return;
+      const { value, reason, composing } = e.detail || {};
+      if (composing || reason !== "input-change") return;
+      const st = state(el);
+      win.clearTimeout(st.timer);
+      el.setAttribute("status", "loading");
+      const wait = Number(root.getAttribute("data-moja-debounce") || 200);
+      st.timer = win.setTimeout(() => {
+        st.sent += 1;
+        push(root, "data-moja-on-search", {
+          id: root.id,
+          q: value,
+          seq: st.sent,
+        });
+      }, wait);
+    },
+    true,
+  );
+
+  // --- Commands from MojaUI.JS ---------------------------------------------
+
+  for (const [name, run] of Object.entries(COMMANDS)) {
+    win.addEventListener(name, (e) => {
+      const root = rootOf(e.target);
+      const el = root && elementOf(root);
+      if (el) whenUpgraded(el, () => run(el, e.detail));
+    });
+  }
+
+  // --- Defining the elements after the LiveView joins -----------------------
+
+  const load = (entry) => {
+    if (!entry.promise) entry.promise = Promise.resolve().then(entry.load);
+    return entry.promise;
+  };
+
+  const start = () => {
+    if (ready) return;
+    ready = true;
+    for (const entry of loaders.values()) load(entry);
+    for (const root of doc.querySelectorAll(ROOT)) sync(root, SYNCED, true);
+  };
+
+  const joined = () => {
+    const views = doc.querySelectorAll("[data-phx-session]");
+    // No LiveView on the page: nothing will patch it.
+    if (views.length === 0) return true;
+    return [...views].some((v) => v.classList.contains("phx-connected"));
+  };
+
+  // A rejoin (reconnect) renders the page again from a new process. Mark the
+  // roots stale for its patch; afterwards re-send each form value (M0-03).
+  win.addEventListener("phx:page-loading-start", (e) => {
+    if (!ready || e.detail?.kind !== "initial") return;
+    for (const root of doc.querySelectorAll(ROOT)) {
+      const el = elementOf(root);
+      if (el) state(el).stale = true;
+    }
+  });
+  win.addEventListener("phx:page-loading-stop", (e) => {
+    if (!ready) return start();
+    if (e.detail?.kind !== "initial") return;
+    // The join patch's attribute records reach the observer in a microtask
+    // queued before this one, so they are still ignored.
+    queueMicrotask(() => {
+      for (const root of doc.querySelectorAll(ROOT)) {
+        const el = elementOf(root);
+        const st = el && states.get(el);
+        if (!st || !st.stale) continue;
+        st.stale = false;
+        if (el.name && el.value != null && el.value !== "")
+          el.dispatchEvent(new win.Event("input", { bubbles: true }));
+      }
+    });
+  });
+
+  const api = {
+    // Called by each widget entry: load() imports the UI SDK module.
+    register(name, loadFn) {
+      if (!loaders.has(name)) loaders.set(name, { load: loadFn });
+      const entry = loaders.get(name);
+      return ready ? load(entry) : undefined;
+    },
+    isReady: () => ready,
+    sync: (root) => sync(root, SYNCED, true),
+    state,
+  };
+  win[KEY] = api;
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", () => joined() && start(), {
+      once: true,
+    });
+  } else if (joined()) {
+    start();
+  }
+  return api;
+}
+
+export function register(name, load) {
+  return install(window).register(name, load);
+}
+
+if (typeof window !== "undefined") install(window);

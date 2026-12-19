@@ -46,7 +46,13 @@ defmodule MojaUI.MixProject do
 
   defp aliases do
     [
-      check: ["format --check-formatted", "compile --warnings-as-errors", "test"]
+      check: [
+        "format --check-formatted",
+        "compile --warnings-as-errors",
+        "test",
+        "moja_ui.lint --registry",
+        "moja_ui.registry.build --check"
+      ]
     ]
   end
 
