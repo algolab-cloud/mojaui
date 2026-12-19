@@ -212,8 +212,11 @@ test.describe("patch-driven example", () => {
     await expect(page.locator("#patch-status")).toHaveText("Page 1 of 10");
   });
 
-  test("the docs page lets the same example patch too", async ({ page }) => {
-    await page.goto("/components/pagination");
+  test("the docs page lets the same example patch too", async ({
+    page,
+    gotoPage,
+  }) => {
+    await gotoPage("/components/pagination");
     const example = page.locator("#example-patch");
     await expect(example.locator("#patch-status")).toHaveText("Page 1 of 10");
     await example.getByRole("link", { name: "Go to next page" }).click();
