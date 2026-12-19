@@ -11,8 +11,9 @@ defmodule MojaUIDocs.Application do
       MojaUIDocsWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:moja_ui_docs, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: MojaUIDocs.PubSub},
-      # Start a worker by calling: MojaUIDocs.Worker.start_link(arg)
-      # {MojaUIDocs.Worker, arg},
+      # cn/1 and variants/2 read tw_merge's cache table; tw_merge has no
+      # application callback, so the host starts it.
+      TwMerge.Cache,
       # Start to serve requests, typically the last entry
       MojaUIDocsWeb.Endpoint
     ]

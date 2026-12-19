@@ -1,5 +1,16 @@
 name: ci
 
+# The test layers of plan 8. The install job (8.4) arrives with M1-18.
+#
+#   core        8.1  mix check (format, warnings, tests, lint, registry --check)
+#   components  8.2  docs app: compile, format, component render tests
+#   e2e         8.3  Playwright, three engines
+#   contract    8.5  JS tests: the UI SDK contract, the runtime, the build
+#   js-build         the committed JS build is current (pnpm build --check)
+#   gates       8.7  registry lint, name gate, secrets scan
+#   visual      8.6  screenshots in the Playwright container; allowed to fail
+#                    until M1-19 makes the baselines
+
 on:
   push:
   pull_request:
@@ -28,7 +39,7 @@ jobs:
       - run: mix deps.get
       - run: mix check
 
-  docs:
+  components:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,25 +57,10 @@ jobs:
             docs/_build
           key: docs-${{ runner.os }}-${{ hashFiles('.tool-versions', 'docs/mix.lock') }}
       - run: mix deps.get
+      # compile --warnings-as-errors, deps.unlock --unused, format, test
       - run: mix precommit
       - name: No uncommitted changes after precommit (format)
         run: git diff --exit-code
-
-  js:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: js
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          package_json_file: js/package.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .tool-versions
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
 
   e2e:
     runs-on: ubuntu-latest
@@ -91,15 +87,123 @@ jobs:
           mix deps.get
           mix assets.setup
           mix compile
-      - name: Playwright
+      - name: Playwright, three engines
         working-directory: e2e
         run: |
           npm ci
-          npx playwright install --with-deps
-          npx playwright test
+          npx playwright install --with-deps chromium webkit firefox
+          ./node_modules/.bin/playwright test --project=chromium --project=webkit --project=firefox
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
           path: e2e/playwright-report
+          retention-days: 7
+
+  contract:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: js/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  js-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: js/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build --check
+
+  gates:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            _build
+          key: gates-${{ runner.os }}-${{ hashFiles('.tool-versions', 'mix.lock') }}
+      - run: mix deps.get
+      - name: Registry lint
+        run: mix moja_ui.lint --registry
+      - name: Name gate
+        run: bash scripts/name-gate.sh
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$tarball"
+          curl -fsSLO "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " ${tarball}\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Secrets scan
+        run: gitleaks detect --no-git -s . --redact
+
+  visual:
+    runs-on: ubuntu-latest
+    # Screenshot baselines are made in the container by M1-19; until then this
+    # job reports but does not fail the run.
+    continue-on-error: true
+    env:
+      MIX_ENV: dev
+      E2E_PORT: "4000"
+      # The runner is amd64, the script's default image platform.
+      E2E_DOCKER_PLATFORM: linux/amd64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: js/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .tool-versions
+      - name: UI SDK packages (found by the docs app through NODE_PATH)
+        working-directory: js
+        run: pnpm install --frozen-lockfile
+      - name: Docs app
+        working-directory: docs
+        run: |
+          mix deps.get
+          mix assets.setup
+          mix compile
+      - name: Visual projects in the Playwright container
+        run: bash scripts/e2e-docker.sh --project='visual-*'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
           retention-days: 7

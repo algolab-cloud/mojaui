@@ -1,160 +1,146 @@
 defmodule MojaUIDocsWeb.Layouts do
   @moduledoc """
-  This module holds layouts and related functionality
-  used by your application.
+  The docs site's layouts: `root` (the HTML document, with the theme script),
+  `example_root` (the chrome-less document of the example routes) and `app`
+  (header, navigation and content of every docs page).
   """
   use MojaUIDocsWeb, :html
+  use Gettext, backend: MojaUIDocs.Gettext
 
-  # Embed all files in layouts/* within this module.
-  # The default root.html.heex file contains the HTML
-  # skeleton of your application, namely HTML headers
-  # and other static content.
+  import MojaUIDocsWeb.DocComponents
+
   embed_templates "layouts/*"
 
   @doc """
-  Renders your app layout.
+  The frame of a docs page: header with the theme and language switches, the
+  navigation (guides, then components grouped by class from `registry.json`)
+  and the page content.
 
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
-
-  ## Examples
-
-      <Layouts.app flash={@flash}>
-        <h1>Content</h1>
+      <Layouts.app locale={@locale} current_path={@current_path}>
+        <h1>…</h1>
       </Layouts.app>
-
   """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://phoenix.hexdocs.pm/scopes.html)"
-
+  attr :locale, :string, required: true
+  attr :current_path, :string, default: "/"
   slot :inner_block, required: true
 
   def app(assigns) do
+    assigns =
+      assigns
+      |> assign(:guides, MojaUIDocsWeb.GuideLive.pages())
+      |> assign(:groups, MojaUIDocs.Registry.groups())
+
     ~H"""
-    <header class="navbar px-4 sm:px-6 lg:px-8">
-      <div class="flex-1">
-        <a href="/" class="flex-1 flex w-fit items-center gap-2">
-          <img src={~p"/images/logo.svg"} width="36" />
-          <span class="text-sm font-semibold">v{Application.spec(:phoenix, :vsn)}</span>
-        </a>
-      </div>
-      <div class="flex-none">
-        <ul class="flex flex-column px-1 space-x-4 items-center">
-          <li>
-            <a href="https://phoenixframework.org/" class="btn btn-ghost">Website</a>
-          </li>
-          <li>
-            <a href="https://github.com/phoenixframework/phoenix" class="btn btn-ghost">GitHub</a>
-          </li>
-          <li>
+    <div class="min-h-svh bg-background text-foreground">
+      <a
+        href="#content"
+        class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4"
+      >
+        {dgettext("docs", "Skip to content")}
+      </a>
+      <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+        <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
+          <a
+            href="/"
+            id="brand"
+            class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold"
+          >
+            <span class="inline-flex size-6 items-center justify-center rounded-md bg-primary text-xs text-primary-foreground">
+              M
+            </span>
+            <span>MojaUI</span>
+          </a>
+          <nav aria-label={dgettext("docs", "Main")} class="hidden items-center gap-1 text-sm sm:flex">
+            <.link
+              navigate="/docs/installation"
+              class="inline-flex h-8 items-center rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              {dgettext("docs", "Docs")}
+            </.link>
+          </nav>
+          <div class="ms-auto flex items-center gap-2">
+            <.language_switch locale={@locale} path={@current_path} />
             <.theme_toggle />
-          </li>
-          <li>
-            <a href="https://phoenix.hexdocs.pm/overview.html" class="btn btn-primary">
-              Get Started <span aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        </ul>
+          </div>
+        </div>
+      </header>
+
+      <div class="mx-auto flex max-w-7xl gap-10 px-4 sm:px-6">
+        <aside class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 md:block">
+          <nav id="docs-nav" aria-label={dgettext("docs", "Documentation")} class="space-y-6 text-sm">
+            <div>
+              <h2 class="mb-2 px-2 text-xs font-medium text-muted-foreground">
+                {dgettext("docs", "Getting started")}
+              </h2>
+              <ul class="space-y-0.5">
+                <li :for={{slug, title} <- @guides}>
+                  <.nav_link path={"/docs/" <> slug} current={@current_path}>{title}</.nav_link>
+                </li>
+              </ul>
+            </div>
+            <div :for={{class, entries} <- @groups} data-class={class}>
+              <h2 class="mb-2 px-2 text-xs font-medium text-muted-foreground">
+                {class_title(class)}
+              </h2>
+              <ul class="space-y-0.5">
+                <li :for={entry <- entries}>
+                  <.nav_link path={"/components/" <> entry["name"]} current={@current_path}>
+                    {entry["name"]}
+                  </.nav_link>
+                </li>
+              </ul>
+            </div>
+            <p :if={@groups == []} class="px-2 text-muted-foreground">
+              {dgettext("docs", "No components yet.")}
+            </p>
+          </nav>
+        </aside>
+
+        <main id="content" class="min-w-0 flex-1 py-8">
+          {render_slot(@inner_block)}
+        </main>
       </div>
-    </header>
 
-    <main class="px-4 py-20 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-4">
-        {render_slot(@inner_block)}
+      <div
+        id="connection-lost"
+        role="status"
+        hidden
+        phx-disconnected={JS.remove_attribute("hidden", to: "#connection-lost")}
+        phx-connected={JS.set_attribute({"hidden", ""}, to: "#connection-lost")}
+        class="fixed end-4 bottom-4 z-50 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md"
+      >
+        {dgettext("docs", "Connection lost. Reconnecting…")}
       </div>
-    </main>
-
-    <.flash_group flash={@flash} />
-    """
-  end
-
-  @doc """
-  Shows the flash group with standard titles and content.
-
-  ## Examples
-
-      <.flash_group flash={@flash} />
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-  attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
-
-  def flash_group(assigns) do
-    ~H"""
-    <div id={@id} aria-live="polite">
-      <.flash kind={:info} flash={@flash} />
-      <.flash kind={:error} flash={@flash} />
-
-      <.flash
-        id="client-error"
-        kind={:error}
-        title="We can't find the internet"
-        phx-disconnected={
-          show(".phx-client-error #client-error")
-          |> JS.remove_attribute("hidden", to: ".phx-client-error #client-error")
-        }
-        phx-connected={hide("#client-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        Attempting to reconnect
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-      </.flash>
-
-      <.flash
-        id="server-error"
-        kind={:error}
-        title="Something went wrong!"
-        phx-disconnected={
-          show(".phx-server-error #server-error")
-          |> JS.remove_attribute("hidden", to: ".phx-server-error #server-error")
-        }
-        phx-connected={hide("#server-error") |> JS.set_attribute({"hidden", ""})}
-        hidden
-      >
-        Attempting to reconnect
-        <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
-      </.flash>
     </div>
     """
   end
 
-  @doc """
-  Provides dark vs light theme toggle based on themes defined in app.css.
+  attr :path, :string, required: true
+  attr :current, :string, default: nil
+  slot :inner_block, required: true
 
-  See <head> in root.html.heex which applies the theme before page load.
-  """
-  def theme_toggle(assigns) do
+  defp nav_link(assigns) do
     ~H"""
-    <div class="card relative flex flex-row items-center border-2 border-base-300 bg-base-300 rounded-full">
-      <div class="absolute w-1/3 h-full rounded-full border-1 border-base-200 bg-base-100 brightness-200 left-0 [[data-theme=light]_&]:left-1/3 [[data-theme=dark]_&]:left-2/3 [[data-theme-source=system]_&]:!left-0 transition-[left]" />
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-      >
-        <.icon name="hero-computer-desktop-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-      >
-        <.icon name="hero-sun-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-
-      <button
-        class="flex p-2 cursor-pointer w-1/3"
-        phx-click={JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-      >
-        <.icon name="hero-moon-micro" class="size-4 opacity-75 hover:opacity-100" />
-      </button>
-    </div>
+    <.link
+      navigate={@path}
+      aria-current={@path == @current && "page"}
+      class={[
+        "flex h-8 items-center rounded-md px-2",
+        if(@path == @current,
+          do: "bg-accent font-medium text-accent-foreground",
+          else: "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+        )
+      ]}
+    >
+      {render_slot(@inner_block)}
+    </.link>
     """
   end
+
+  @doc "The heading of a class group in the navigation."
+  @spec class_title(String.t()) :: String.t()
+  def class_title("a"), do: dgettext("docs", "Markup")
+  def class_title("b"), do: dgettext("docs", "With a hook")
+  def class_title("c"), do: dgettext("docs", "Widgets")
+  def class_title(other), do: other
 end

@@ -29,6 +29,9 @@ The component class strings are a port of the shadcn/ui new-york v4 registry.
   Contributors 2022.
 - Source: <https://github.com/lucide-icons/lucide>
 
+The inline icon paths in `icon` were copied from the `lucide-static` package at
+one exact version: `lucide-static` 1.94.0.
+
 ## tw_merge
 
 - Licence: MIT, <https://github.com/bluzky/tw_merge>

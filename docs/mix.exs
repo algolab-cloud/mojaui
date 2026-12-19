@@ -34,7 +34,10 @@ defmodule MojaUIDocs.MixProject do
   # Specifies which paths to compile per environment.
   # The registry is compiled in place, so the docs site never holds a second
   # copy of a component (plan 2, notes).
-  @registry_paths ["../priv/registry/components", "../priv/registry/examples"]
+  @registry_paths [
+    Path.expand("../priv/registry/components", __DIR__),
+    Path.expand("../priv/registry/examples", __DIR__)
+  ]
 
   defp elixirc_paths(:test), do: ["lib", "test/support"] ++ @registry_paths
   defp elixirc_paths(_), do: ["lib"] ++ @registry_paths

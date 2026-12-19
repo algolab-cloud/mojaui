@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang={assigns[:locale] || "en"} data-theme-forced={assigns[:theme]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="MojaUI" suffix=" · MojaUI" phx-no-format>{assigns[:page_title]}</.live_title>
+    <%!-- ?theme=light|dark forces the theme (browser tests); without it the
+         example follows the docs site's stored choice. --%>
+    <script>
+      (() => {
+        const root = document.documentElement;
+        let theme = root.getAttribute("data-theme-forced");
+        if (theme !== "dark" && theme !== "light") {
+          try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
+        }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        root.classList.toggle("dark", theme === "dark");
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme;
+      })();
+      // window.__mojaPushes counts the LiveView events this page pushes to the
+      // server (the "event" messages on the socket), for no-echo checks.
+      (() => {
+        window.__mojaPushes = 0;
+        const send = WebSocket.prototype.send;
+        WebSocket.prototype.send = function (data) {
+          try {
+            if (typeof data === "string") {
+              const msg = JSON.parse(data);
+              if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+            }
+          } catch (_) {}
+          return send.call(this, data);
+        };
+      })();
+    </script>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+  <body class="min-h-svh bg-background text-foreground antialiased">
+    {@inner_content}
+  </body>
+</html>

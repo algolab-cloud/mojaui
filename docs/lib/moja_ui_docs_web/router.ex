@@ -5,9 +5,15 @@ defmodule MojaUIDocsWeb.Router do
     plug :accepts, ["html"]
     plug :fetch_session
     plug :fetch_live_flash
+    plug MojaUIDocsWeb.Plugs.Locale
     plug :put_root_layout, html: {MojaUIDocsWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+  end
+
+  # The example routes have no chrome: the example only, on `bg-background`.
+  pipeline :example do
+    plug :put_root_layout, html: {MojaUIDocsWeb.Layouts, :example_root}
   end
 
   pipeline :api do
@@ -17,11 +23,26 @@ defmodule MojaUIDocsWeb.Router do
   scope "/", MojaUIDocsWeb do
     pipe_through :browser
 
-    live "/", HomeLive
+    live_session :docs, on_mount: MojaUIDocsWeb.Plugs.Locale do
+      live "/", HomeLive
+      live "/docs/:page", GuideLive
+      live "/components/:name", ComponentLive
+    end
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", MojaUIDocsWeb do
-  #   pipe_through :api
-  # end
+  scope "/", MojaUIDocsWeb do
+    pipe_through [:browser, :example]
+
+    live_session :examples,
+      on_mount: MojaUIDocsWeb.Plugs.Locale,
+      root_layout: {MojaUIDocsWeb.Layouts, :example_root} do
+      live "/examples/:component/:example", ExampleLive
+    end
+  end
+
+  scope "/r", MojaUIDocsWeb do
+    pipe_through :api
+
+    get "/registry.json", RegistryController, :show
+  end
 end

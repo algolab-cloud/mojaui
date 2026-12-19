@@ -1,43 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang={assigns[:locale] || "en"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="MojaUIDocs" suffix=" · Phoenix Framework" phx-no-format>{assigns[:page_title]}</.live_title>
-    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
-    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
-    </script>
+    <.live_title default="MojaUI" suffix=" · MojaUI" phx-no-format>{assigns[:page_title]}</.live_title>
+    <%!-- The theme is set before the first paint: the stored choice, else the
+         system preference. The switch dispatches moja-docs:toggle-theme. --%>
     <script>
       (() => {
-        const systemTheme = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-
-        const setTheme = (theme) => {
-          if (theme === "system") {
-            localStorage.removeItem("phx:theme");
-            document.documentElement.setAttribute("data-theme", systemTheme());
-            document.documentElement.setAttribute("data-theme-source", "system");
-          } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-            document.documentElement.setAttribute("data-theme-source", "user");
-          }
+        const KEY = "moja-docs:theme";
+        const root = document.documentElement;
+        const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+        const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+        const apply = (t) => {
+          root.classList.toggle("dark", t === "dark");
+          root.setAttribute("data-theme", t);
+          root.style.colorScheme = t;
         };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
-
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-          if (document.documentElement.getAttribute("data-theme-source") === "system") {
-            document.documentElement.setAttribute("data-theme", systemTheme());
-          }
+        const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const stored = read();
+        apply(stored === "dark" || stored === "light" ? stored : system());
+        window.addEventListener("moja-docs:toggle-theme", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          write(next);
+          apply(next);
+        });
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
         });
       })();
     </script>
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
   </head>
-  <body>
+  <body class="bg-background text-foreground antialiased">
     {@inner_content}
   </body>
 </html>

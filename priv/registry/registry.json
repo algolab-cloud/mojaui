@@ -1,3 +1,23 @@
 {
-  "components": []
+  "components": [
+    {
+      "name": "icon",
+      "class": "a",
+      "description": "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark.",
+      "files": [
+        "components/icon.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0ceb83737b511d2cce94679e4dd5d86e5010c6ad8255edf34e8ef9668a14555c"
+    }
+  ]
 }
