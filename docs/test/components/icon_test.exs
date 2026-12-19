@@ -3,14 +3,14 @@ defmodule MojaUIDocs.Components.IconTest do
 
   alias MojaUI.Components.Icon
 
-  # The 32 names the card lists, written out here so this list and the module's
+  # The 35 names the card lists, written out here so this list and the module's
   # own list can disagree and fail.
   @builtin ~w(
     check chevron-down chevron-up chevron-left chevron-right chevrons-up-down
     chevrons-left chevrons-right x circle dot minus plus search loader-circle
     ellipsis calendar arrow-left arrow-right arrow-up arrow-down arrow-up-down
     info circle-alert triangle-alert circle-check panel-left eye eye-off copy
-    grip-vertical external-link
+    grip-vertical external-link bold italic underline
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -23,8 +23,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the card's list has 32 distinct names" do
-    assert length(@builtin) == 32
+  test "the card's list has 35 distinct names" do
+    assert length(@builtin) == 35
     assert @builtin == Enum.uniq(@builtin)
   end
 
@@ -49,7 +49,7 @@ defmodule MojaUIDocs.Components.IconTest do
       html = render_icon(name)
 
       assert classes(html, "svg") == ["size-4", "shrink-0"], "#{name} did not render an svg"
-      assert html =~ ~r/<(path|circle)\b/, "#{name} has no shape"
+      assert html =~ ~r/<(path|circle|line)\b/, "#{name} has no shape"
       assert render_icon("lucide-" <> name) == html, "lucide-#{name} differs from #{name}"
     end
 

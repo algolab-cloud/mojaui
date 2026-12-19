@@ -1,6 +1,30 @@
 {
   "components": [
     {
+      "name": "accordion",
+      "class": "a",
+      "description": "A stack of headings that each open and close a section of content, one at a time or several, on native details elements.",
+      "files": [
+        "components/accordion.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "multiple",
+        "server_value",
+        "tick"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6ff5b082b1d7d4c5c938cc46e90991b6b6b9b9b74dad619a68e5f1da9f56c1f2"
+    },
+    {
       "name": "button",
       "class": "a",
       "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
@@ -26,6 +50,50 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
+    },
+    {
+      "name": "button_group",
+      "class": "a",
+      "description": "Buttons, inputs and text joined into one control, horizontal or vertical, with merged borders and corners.",
+      "files": [
+        "components/button_group.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "with_input",
+        "with_dropdown",
+        "vertical",
+        "nested"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f58f05ce17c593647a3901e49d2bb9ec6a9884564e4cab5e957e151d04986114"
+    },
+    {
+      "name": "collapsible",
+      "class": "a",
+      "description": "A section that one trigger shows and hides, on a native details element.",
+      "files": [
+        "components/collapsible.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "tick",
+        "server_owned"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "4f2ab41c089deea45d5c269948490fd32af2d64c7e3a971116daa6ed3ae23f4d"
     },
     {
       "name": "dialog",
@@ -133,7 +201,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ceb83737b511d2cce94679e4dd5d86e5010c6ad8255edf34e8ef9668a14555c"
+      "sha256": "04291d4b64258bd91cb34eadada397f389507043b3e7d31771c5cf591f3dbb2d"
     },
     {
       "name": "input",
@@ -176,6 +244,28 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
+      "name": "scroll_area",
+      "class": "a",
+      "description": "A region that scrolls its content, keyboard-focusable and named, with a thin scrollbar in the theme colours.",
+      "files": [
+        "components/scroll_area.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "tags",
+        "images"
+      ],
+      "gettext": [
+        "Scrollable region"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "7e0d0b434ff314a1120229bf89155c849581c5e17839671921daecb9234f23c3"
+    },
+    {
       "name": "select",
       "class": "c",
       "description": "A button that opens a list of options to choose one from.",
@@ -204,6 +294,30 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
+    },
+    {
+      "name": "toggle",
+      "class": "a",
+      "description": "A two-state button with aria-pressed, in two variants and three sizes.",
+      "files": [
+        "components/toggle.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "icon",
+        "with_text",
+        "outline",
+        "sizes",
+        "disabled",
+        "server_set"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e6e6019c5248c65496940396c91ee11156a13dcaf43675ddddef990856c8e4ac"
     },
     {
       "name": "tooltip",
