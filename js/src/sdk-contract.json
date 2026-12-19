@@ -1,5 +1,61 @@
 {
   "widgets": {
+    "combobox": {
+      "entry": "@ui-sdk/web/combobox",
+      "elements": {
+        "ui-combobox": {
+          "attributes": [
+            "name",
+            "default-value",
+            "filter",
+            "auto-highlight",
+            "multiple",
+            "disabled",
+            "required",
+            "status"
+          ],
+          "properties": [
+            "value",
+            "query",
+            "open",
+            "items",
+            "itemToLabel",
+            "announcement",
+            "name"
+          ],
+          "events": [
+            "valuechange",
+            "openchange",
+            "openchangecomplete",
+            "querychange"
+          ]
+        },
+        "ui-combobox-label": {},
+        "ui-combobox-trigger": {},
+        "ui-combobox-input": {},
+        "ui-combobox-content": {
+          "attributes": [
+            "anchor",
+            "side",
+            "align",
+            "side-offset"
+          ]
+        },
+        "ui-combobox-status": {},
+        "ui-combobox-empty": {},
+        "ui-combobox-list": {},
+        "ui-combobox-group": {},
+        "ui-combobox-group-label": {},
+        "ui-combobox-item": {
+          "attributes": [
+            "value",
+            "label",
+            "disabled"
+          ]
+        },
+        "ui-combobox-item-indicator": {}
+      }
+    },
     "dialog": {
       "entry": "@ui-sdk/web/dialog",
       "elements": {

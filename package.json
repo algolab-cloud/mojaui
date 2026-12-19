@@ -2,6 +2,7 @@
   "name": "moja_ui",
   "private": true,
   "exports": {
+    "./combobox": "./priv/static/moja_ui/combobox.js",
     "./dialog": "./priv/static/moja_ui/dialog.js",
     "./menu": "./priv/static/moja_ui/menu.js",
     "./select": "./priv/static/moja_ui/select.js",
