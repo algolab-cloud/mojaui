@@ -22,6 +22,35 @@
       "sha256": "beb94410a3fb31b0b4224bd6e2041c1383e398b9af8f5aca4b5baab6875c766c"
     },
     {
+      "name": "alert_dialog",
+      "class": "c",
+      "description": "A question over the page that must be answered before the person goes on, such as confirming a deletion.",
+      "files": [
+        "components/alert_dialog.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "input"
+      ],
+      "js": [
+        "alert_dialog"
+      ],
+      "js_gz_kb": 48.5,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "server_open",
+        "live_action"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9a0a8e46018ea55886041ebf7080040cfcba6da9917df9706adbbec6ad2ccc38"
+    },
+    {
       "name": "badge",
       "class": "a",
       "description": "A small round label in six variants, which becomes a link with navigate, patch or href.",
@@ -149,6 +178,37 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "a81d7e46120b15b2f5c56b0575ccb3959ff84565334bd4c41f9c935876405bda"
+    },
+    {
+      "name": "drawer",
+      "class": "c",
+      "description": "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open.",
+      "files": [
+        "components/drawer.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input"
+      ],
+      "js": [
+        "drawer"
+      ],
+      "js_gz_kb": 65.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "form",
+        "server_open"
+      ],
+      "gettext": [
+        "Close",
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "729fd410cd5d0734ce827fd37d00dfbbd400636a9373e6c9afbee824c16be308"
     },
     {
       "name": "dropdown_menu",
@@ -442,6 +502,40 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "5cf0e17b0e15feb57164e94d6513a0b8cb382712a66d0bf641c79dfc581a0691"
+    },
+    {
+      "name": "sheet",
+      "class": "c",
+      "description": "A panel that slides over the page from one of its edges and keeps its content live while it is open.",
+      "files": [
+        "components/sheet.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input",
+        "label"
+      ],
+      "js": [
+        "drawer"
+      ],
+      "js_gz_kb": 65.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "sides",
+        "form",
+        "server_open",
+        "scroll"
+      ],
+      "gettext": [
+        "Close",
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "35e9b9282c82e9e7ef47f9d865eacfcdc48af4fe16aa70f73a9257938a9f1124"
     },
     {
       "name": "skeleton",

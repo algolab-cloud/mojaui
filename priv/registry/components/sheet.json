@@ -1,0 +1,11 @@
+{
+  "name": "sheet",
+  "class": "c",
+  "description": "A panel that slides over the page from one of its edges and keeps its content live while it is open.",
+  "depends_on": ["button", "field", "icon", "input", "label"],
+  "js": ["drawer"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "sides", "form", "server_open", "scroll"],
+  "since": "0.1.0",
+  "changed_in": []
+}

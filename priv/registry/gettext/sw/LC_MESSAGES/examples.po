@@ -64,14 +64,23 @@ msgstr "Kitelezi asilia (input ya range) katika njia na kitovu cha shadcn, cheny
 msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
 msgstr "Swichi asilia (kisanduku cha kuteua chenye role switch) katika umbo la shadcn, yenye id, jina, hali na hali ya kosa kutoka kwa uga wa fomu."
 
+msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
+msgstr "Paneli inayoteleza juu ya ukurasa kutoka ukingo mmoja wake, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
+
 msgid "A profile preview"
 msgstr "Muhtasari wa wasifu"
 
 msgid "A pulsing placeholder that holds the place of content that is still loading."
 msgstr "Kishikilia nafasi kinachodunda kinachoshika mahali pa maudhui yanayoendelea kupakiwa."
 
+msgid "A question over the page that must be answered before the person goes on, such as confirming a deletion."
+msgstr "Swali juu ya ukurasa linalopaswa kujibiwa kabla mtumiaji hajaendelea, kama kuthibitisha kufuta."
+
 msgid "A range, with its value"
 msgstr "Kiwango, pamoja na thamani yake"
+
+msgid "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open."
+msgstr "Paneli inayopanda kutoka chini ya skrini, inayoweza kuvutwa chini kuifunga, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
 
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
 msgstr "Kidokezo kifupi kinachoonekana kikielea juu au kwa kibodi, kinachotaja au kueleza kidhibiti, chenye mshale."
@@ -151,6 +160,9 @@ msgstr "Amani Mushi husanifu fomu na huandika kuzihusu."
 msgid "Amina Juma"
 msgstr "Amina Juma"
 
+msgid "An action that runs on the server"
+msgstr "Kitendo kinachofanyika kwenye seva"
+
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr "Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inatumia, au darasa la aikoni la programu yako kama hero-x-mark."
 
@@ -162,6 +174,9 @@ msgstr "Tufaha"
 
 msgid "Apply"
 msgstr "Tumia"
+
+msgid "Are you absolutely sure?"
+msgstr "Una uhakika kabisa?"
 
 msgid "As a link"
 msgstr "Kama kiungo"
@@ -217,6 +232,9 @@ msgstr "Mpigaji %{n}"
 msgid "Calls waiting"
 msgstr "Simu zinazosubiri"
 
+msgid "Calories a day"
+msgstr "Kalori kwa siku"
+
 msgid "Cancel"
 msgstr "Ghairi"
 
@@ -262,11 +280,17 @@ msgstr "Jiji"
 msgid "Clear"
 msgstr "Futa"
 
+msgid "Close"
+msgstr "Funga"
+
 msgid "Close from the server"
 msgstr "Funga kutoka kwa seva"
 
 msgid "Close in the browser"
 msgstr "Funga kwenye kivinjari"
+
+msgid "Close it with Escape, the overlay or the button below."
+msgstr "Ifunge kwa Escape, kwa kubofya nje au kwa kitufe kilicho chini."
 
 msgid "Closed by the person: %{count}"
 msgstr "Imefungwa na mtumiaji: %{count}"
@@ -285,6 +309,9 @@ msgstr "Wa kubana"
 
 msgid "Component library"
 msgstr "Maktaba ya vijenzi"
+
+msgid "Confirm a deletion"
+msgstr "Thibitisha kufuta"
 
 msgid "Content only"
 msgstr "Maudhui tu"
@@ -307,6 +334,9 @@ msgstr "Tarehe"
 msgid "Decline"
 msgstr "Kataa"
 
+msgid "Decrease"
+msgstr "Punguza"
+
 msgid "Default"
 msgstr "Kawaida"
 
@@ -321,6 +351,18 @@ msgstr "Muda wa kusubiri"
 
 msgid "Delete"
 msgstr "Futa"
+
+msgid "Delete account"
+msgstr "Futa akaunti"
+
+msgid "Delete project"
+msgstr "Futa mradi"
+
+msgid "Delete the project %{name}?"
+msgstr "Ufute mradi %{name}?"
+
+msgid "Deleted on the server: %{count}"
+msgstr "Imefutwa kwenye seva: %{count}"
 
 msgid "Deleting"
 msgstr "Inafuta"
@@ -348,6 +390,9 @@ msgstr "Nyaraka"
 
 msgid "Dodoma"
 msgstr "Dodoma"
+
+msgid "Done"
+msgstr "Tayari"
 
 msgid "Duplicate"
 msgstr "Nakili"
@@ -390,6 +435,18 @@ msgstr "Chakula, kutoka kwa vipande"
 
 msgid "Free"
 msgstr "Bure"
+
+msgid "From the bottom edge"
+msgstr "Kutoka ukingo wa chini"
+
+msgid "From the end edge"
+msgstr "Kutoka ukingo wa mwisho"
+
+msgid "From the start edge"
+msgstr "Kutoka ukingo wa mwanzo"
+
+msgid "From the top edge"
+msgstr "Kutoka ukingo wa juu"
 
 msgid "Fruit"
 msgstr "Tunda"
@@ -472,6 +529,9 @@ msgstr "Ndani ya fomu"
 msgid "In context"
 msgstr "Katika muktadha"
 
+msgid "Increase"
+msgstr "Ongeza"
+
 msgid "Indeterminate"
 msgstr "Hali ya kati"
 
@@ -517,6 +577,9 @@ msgstr "Kipengee %{number}"
 msgid "Items from the server"
 msgstr "Vipengee kutoka kwa seva"
 
+msgid "Its files are deleted for everyone. Type its name to confirm."
+msgstr "Faili zake zinafutwa kwa kila mtu. Andika jina lake kuthibitisha."
+
 msgid "Jogging"
 msgstr "Kukimbia polepole"
 
@@ -540,6 +603,9 @@ msgstr "Kubwa"
 
 msgid "Larger"
 msgstr "Kubwa zaidi"
+
+msgid "Leave without saving?"
+msgstr "Uondoke bila kuhifadhi?"
 
 msgid "Left"
 msgstr "Kushoto"
@@ -601,6 +667,9 @@ msgstr "Vitendo zaidi"
 msgid "More options"
 msgstr "Chaguo zaidi"
 
+msgid "Move goal"
+msgstr "Lengo la mazoezi"
+
 msgid "My Account"
 msgstr "Akaunti yangu"
 
@@ -660,6 +729,9 @@ msgstr "Barua pepe fupi moja kwa mwezi. Unaweza kujiondoa wakati wowote."
 
 msgid "Open"
 msgstr "Fungua"
+
+msgid "Open drawer"
+msgstr "Fungua paneli"
 
 msgid "Open from the server"
 msgstr "Fungua kutoka kwa seva"
@@ -732,6 +804,9 @@ msgstr "Wasifu umehifadhiwa."
 
 msgid "Project %{n}"
 msgstr "Mradi %{n}"
+
+msgid "Project name"
+msgstr "Jina la mradi"
 
 msgid "Projects"
 msgstr "Miradi"
@@ -832,6 +907,9 @@ msgstr "Masasisho ya seva: %{count}"
 msgid "Set the dimensions for the layer."
 msgstr "Weka vipimo vya safu hii."
 
+msgid "Set your daily activity goal."
+msgstr "Weka lengo lako la mazoezi ya kila siku."
+
 msgid "Settings"
 msgstr "Mipangilio"
 
@@ -876,6 +954,12 @@ msgstr "Mwanzo"
 
 msgid "Statement"
 msgstr "Taarifa ya akaunti"
+
+msgid "Stay"
+msgstr "Baki"
+
+msgid "Submit"
+msgstr "Wasilisha"
 
 msgid "Subscription"
 msgstr "Usajili"
@@ -958,17 +1042,32 @@ msgstr "Seva inaona dirisha limefungwa."
 msgid "The server sees the dialog open."
 msgstr "Seva inaona dirisha liko wazi."
 
+msgid "The server sees the drawer closed."
+msgstr "Seva inaona paneli imefungwa."
+
+msgid "The server sees the drawer open."
+msgstr "Seva inaona paneli iko wazi."
+
 msgid "The server sees the popover closed."
 msgstr "Seva inaona kidirisha kimefungwa."
 
 msgid "The server sees the popover open."
 msgstr "Seva inaona kidirisha kiko wazi."
 
+msgid "The server sees the sheet closed."
+msgstr "Seva inaona paneli imefungwa."
+
+msgid "The server sees the sheet open."
+msgstr "Seva inaona paneli iko wazi."
+
 msgid "The text scrolls; the title and the buttons stay."
 msgstr "Maandishi yanasogea; kichwa na vitufe vinabaki."
 
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr "Maandishi yanayotaja kidhibiti cha fomu, yanafifia kando ya kilichozimwa."
+
+msgid "This action cannot be undone. This will permanently delete your account and remove your data from our servers."
+msgstr "Kitendo hiki hakiwezi kutenduliwa. Akaunti yako itafutwa kabisa na data yako itaondolewa kwenye seva zetu."
 
 msgid "This is your public name. You can change it later."
 msgstr "Hili ni jina lako la umma. Unaweza kulibadilisha baadaye."

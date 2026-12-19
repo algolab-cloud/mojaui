@@ -1,0 +1,16 @@
+{
+  "entry": "@ui-sdk/web/alert-dialog",
+  "elements": {
+    "ui-alert-dialog": {
+      "attributes": ["pending-announcement"],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-alert-dialog-trigger": { "attributes": [] },
+    "ui-alert-dialog-backdrop": { "attributes": [] },
+    "ui-alert-dialog-content": { "attributes": ["initial-focus"] },
+    "ui-alert-dialog-title": { "attributes": [] },
+    "ui-alert-dialog-description": { "attributes": [] },
+    "ui-alert-dialog-close": { "attributes": ["value"] }
+  }
+}
