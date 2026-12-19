@@ -1,0 +1,22 @@
+# Mix
+_build*
+deps
+/doc/
+/cover/
+erl_crash.dump
+*.ez
+moja_ui-*.tar
+
+# Node
+node_modules
+
+# Proof apps
+proofs/*/_build
+proofs/*/deps
+
+# Playwright
+e2e/test-results
+e2e/playwright-report
+
+# Docs app build output
+docs/priv/static/assets
