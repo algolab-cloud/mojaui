@@ -1,0 +1,11 @@
+{
+  "name": "message_scroller",
+  "class": "b",
+  "description": "A scrollable list of messages that follows the newest one, keeps its place when older messages land on top, and offers a jump-to-end button.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["chat", "streaming"],
+  "since": "0.1.0",
+  "changed_in": []
+}

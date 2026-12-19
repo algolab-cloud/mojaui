@@ -141,6 +141,27 @@
       "sha256": "ba5328219118c6e3e82758d2ae301a645ff3f30c8df14ff7c33f5a24ae7a31a5"
     },
     {
+      "name": "bubble",
+      "class": "a",
+      "description": "The coloured pill a chat message is written on, with variants and reactions.",
+      "files": [
+        "components/bubble.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "variants",
+        "reactions",
+        "link"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "fc5bf32e3ac1bbcce8559a3d060d2b3a3d4345b1a538216a63540dc6a3f30900"
+    },
+    {
       "name": "button",
       "class": "a",
       "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
@@ -621,6 +642,74 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "marker",
+      "class": "a",
+      "description": "A separator inside a chat: a date, a status line, an icon row.",
+      "files": [
+        "components/marker.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "status",
+        "separator"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "8391e2dbcf25744db5bc3cf5709066888e479c9967de1774861f14097c14be1b"
+    },
+    {
+      "name": "message",
+      "class": "a",
+      "description": "One turn in a conversation: an optional avatar, header, bubble and footer.",
+      "files": [
+        "components/message.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "chat",
+        "transcript"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "edbf7800e5cc3e77c1af029cc6fd831351238ec97acf5d22627e3d561bc46ace"
+    },
+    {
+      "name": "message_scroller",
+      "class": "b",
+      "description": "A scrollable list of messages that follows the newest one, keeps its place when older messages land on top, and offers a jump-to-end button.",
+      "files": [
+        "components/message_scroller.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "chat",
+        "streaming"
+      ],
+      "gettext": [
+        "Scroll to end",
+        "Scroll to start"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b08b59431c444a7465daf0316d0bcd88d4ad4e7a01ebc37c2e1175c8a4b51455"
     },
     {
       "name": "native_select",
