@@ -20,7 +20,9 @@ defmodule MojaUI.Lint do
     * `focus-pair`: `outline-none` and a `ring-*` utility in one class
       string, unless the string also has `ring-inset` (the text-field recipe).
     * `ui-tag-outside-sdk-root`: a `<ui-…>` tag in a file that never calls
-      `sdk_root`.
+      `sdk_root`. A file of parts that only ever sit inside another component's
+      wrapper (the dropdown menu's checkbox and radio items) says so with
+      `@moja_ui_parts_of "dropdown_menu"`, and is read as if it called it.
     * `ui-tag-outside-components`: a `<ui-…>` tag in an examples file, or in a
       file outside `priv/registry/components` and `components/ui`.
     * `verified-route`: `~p"…"`. A component never knows the host's routes.
@@ -74,7 +76,7 @@ defmodule MojaUI.Lint do
   @ring_inset_re ~r/(?<![\w-])ring-inset(?![\w-])/
 
   @ui_tag_re ~r/<ui-[a-z]/
-  @sdk_root_re ~r/sdk_root\b/
+  @sdk_root_re ~r/sdk_root\b|@moja_ui_parts_of\b/
   @route_re ~r/~p"/
   @hook_re ~r/phx-hook="[A-Z]/
 

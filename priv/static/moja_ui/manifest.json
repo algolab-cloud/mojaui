@@ -5,6 +5,10 @@
     "0.1.0-beta.25"
   ],
   "widgets": {
+    "context_menu": {
+      "file": "context_menu.js",
+      "gz_kb": 78.6
+    },
     "dialog": {
       "file": "dialog.js",
       "gz_kb": 64.1
@@ -13,13 +17,21 @@
       "file": "menu.js",
       "gz_kb": 78.1
     },
+    "menu_extras": {
+      "file": "menu_extras.js",
+      "gz_kb": 78.6
+    },
+    "menubar": {
+      "file": "menubar.js",
+      "gz_kb": 82.3
+    },
     "select": {
       "file": "select.js",
       "gz_kb": 87.1
     },
     "tooltip": {
       "file": "tooltip.js",
-      "gz_kb": 50
+      "gz_kb": 50.1
     }
   }
 }

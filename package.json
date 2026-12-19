@@ -2,8 +2,11 @@
   "name": "moja_ui",
   "private": true,
   "exports": {
+    "./context_menu": "./priv/static/moja_ui/context_menu.js",
     "./dialog": "./priv/static/moja_ui/dialog.js",
     "./menu": "./priv/static/moja_ui/menu.js",
+    "./menu_extras": "./priv/static/moja_ui/menu_extras.js",
+    "./menubar": "./priv/static/moja_ui/menubar.js",
     "./select": "./priv/static/moja_ui/select.js",
     "./tooltip": "./priv/static/moja_ui/tooltip.js"
   }

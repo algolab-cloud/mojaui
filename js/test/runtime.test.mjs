@@ -422,3 +422,34 @@ test("pushes carry the logical data-moja-id, not the hashed wrapper id", async (
     value: "apple",
   });
 });
+
+test("a sub-menu's openchange is not the menu's: only the menu's is pushed", async () => {
+  const js = '[["push",{"event":"toggled"}]]';
+  const p = page(
+    ROOT(
+      `data-moja-on-open-change='${js}'`,
+      "<ui-menu-sub-fake></ui-menu-sub-fake>",
+    ),
+  );
+  p.connect();
+  await settle();
+  // happy-dom lets a plain element stand in for <ui-menu-sub>: only its
+  // localName matters to the runtime.
+  const sub = p.doc.createElement("ui-menu-sub");
+  p.$("ui-fake").append(sub);
+  const fire = (el, value) =>
+    el.dispatchEvent(
+      new p.win.CustomEvent("openchange", {
+        composed: true,
+        cancelable: true,
+        detail: { value },
+      }),
+    );
+  fire(sub, true);
+  assert.deepEqual(p.pushes, []);
+  fire(p.$("ui-fake"), true);
+  assert.equal(p.pushes.length, 1);
+  assert.deepEqual(p.pushes[0].ops, [
+    ["push", { event: "toggled", value: { id: "r", open: true } }],
+  ]);
+});

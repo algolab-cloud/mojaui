@@ -1,0 +1,11 @@
+{
+  "name": "menubar",
+  "class": "c",
+  "description": "A bar of menus, as in a desktop application, with one tab stop, arrow keys between menus, shortcuts, checkbox and radio items and sub-menus.",
+  "depends_on": ["icon"],
+  "js": ["menubar"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "with_options"],
+  "since": "0.1.0",
+  "changed_in": []
+}

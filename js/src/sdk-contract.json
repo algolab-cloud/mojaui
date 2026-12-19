@@ -1,5 +1,17 @@
 {
   "widgets": {
+    "context_menu": {
+      "entry": "@ui-sdk/web/menu",
+      "elements": {
+        "ui-menu-context-trigger": {
+          "attributes": [
+            "disabled"
+          ],
+          "properties": [],
+          "events": []
+        }
+      }
+    },
     "dialog": {
       "entry": "@ui-sdk/web/dialog",
       "elements": {
@@ -86,6 +98,93 @@
         },
         "ui-menu-separator": {
           "attributes": [],
+          "properties": [],
+          "events": []
+        }
+      }
+    },
+    "menu_extras": {
+      "entry": "@ui-sdk/web/menu",
+      "elements": {
+        "ui-menu-checkbox-item": {
+          "attributes": [
+            "value",
+            "disabled",
+            "default-checked",
+            "checked"
+          ],
+          "properties": [
+            "checked"
+          ],
+          "events": [
+            "checkedchange"
+          ]
+        },
+        "ui-menu-radio-group": {
+          "attributes": [
+            "default-value",
+            "value"
+          ],
+          "properties": [
+            "value"
+          ],
+          "events": [
+            "valuechange"
+          ]
+        },
+        "ui-menu-radio-item": {
+          "attributes": [
+            "value",
+            "disabled"
+          ],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-item-indicator": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-sub": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-sub-trigger": {
+          "attributes": [
+            "disabled"
+          ],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-sub-content": {
+          "attributes": [
+            "side-offset"
+          ],
+          "properties": [],
+          "events": []
+        }
+      }
+    },
+    "menubar": {
+      "entry": "@ui-sdk/web/menubar",
+      "elements": {
+        "ui-menubar": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-content": {
+          "attributes": [
+            "align-offset"
+          ],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-trigger": {
+          "attributes": [
+            "disabled"
+          ],
           "properties": [],
           "events": []
         }

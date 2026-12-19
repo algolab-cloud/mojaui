@@ -4,6 +4,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{item} is %{state}"
+msgstr ""
+
 msgid "A button that opens a list of options to choose one from."
 msgstr ""
 
@@ -52,6 +55,12 @@ msgstr ""
 msgid "Activity"
 msgstr ""
 
+msgid "Activity Bar"
+msgstr ""
+
+msgid "Add Profile..."
+msgstr ""
+
 msgid "Add a project"
 msgstr ""
 
@@ -61,19 +70,34 @@ msgstr ""
 msgid "Add to library"
 msgstr ""
 
+msgid "Always Show Bookmarks Bar"
+msgstr ""
+
+msgid "Always Show Full URLs"
+msgstr ""
+
 msgid "Amina Juma"
 msgstr ""
 
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr ""
 
+msgid "Appearance"
+msgstr ""
+
 msgid "Apple"
+msgstr ""
+
+msgid "Application"
 msgstr ""
 
 msgid "As a link"
 msgstr ""
 
 msgid "At least 8 characters"
+msgstr ""
+
+msgid "Back"
 msgstr ""
 
 msgid "Banana"
@@ -88,7 +112,19 @@ msgstr ""
 msgid "Billing"
 msgstr ""
 
+msgid "Bookmarks on, profile Luis"
+msgstr ""
+
+msgid "Bookmarks: %{bookmarks}, full URLs: %{urls}, person: %{person}"
+msgstr ""
+
+msgid "Bookmarks: %{bookmarks}, full URLs: %{urls}, profile: %{profile}"
+msgstr ""
+
 msgid "Bottom"
+msgstr ""
+
+msgid "Browser"
 msgstr ""
 
 msgid "Built-in icons"
@@ -98,6 +134,21 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Carrot"
+msgstr ""
+
+msgid "Changes made in the menu: %{count}"
+msgstr ""
+
+msgid "Changes made in the menus: %{count}"
+msgstr ""
+
+msgid "Checkbox items"
+msgstr ""
+
+msgid "Checkbox items and radio items"
+msgstr ""
+
+msgid "Checkbox items, radio items and a sub-menu"
 msgstr ""
 
 msgid "Choose mango"
@@ -127,10 +178,25 @@ msgstr ""
 msgid "Colour"
 msgstr ""
 
+msgid "Console"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
 msgid "Copy link"
 msgstr ""
 
+msgid "Create Shortcut..."
+msgstr ""
+
 msgid "Create account"
+msgstr ""
+
+msgid "Cut"
+msgstr ""
+
+msgid "Dark"
 msgstr ""
 
 msgid "Date"
@@ -157,10 +223,16 @@ msgstr ""
 msgid "Destructive"
 msgstr ""
 
+msgid "Developer"
+msgstr ""
+
 msgid "Disabled"
 msgstr ""
 
 msgid "Disabled link"
+msgstr ""
+
+msgid "Documentation"
 msgstr ""
 
 msgid "Dodoma"
@@ -169,10 +241,19 @@ msgstr ""
 msgid "Duplicate"
 msgstr ""
 
+msgid "Edit"
+msgstr ""
+
 msgid "Edit profile"
 msgstr ""
 
+msgid "Edit..."
+msgstr ""
+
 msgid "Email"
+msgstr ""
+
+msgid "Email link"
 msgstr ""
 
 msgid "Email, dimmed with its input"
@@ -193,7 +274,25 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+msgid "File and Edit"
+msgstr ""
+
+msgid "Find"
+msgstr ""
+
+msgid "Find Next"
+msgstr ""
+
+msgid "Find..."
+msgstr ""
+
 msgid "Food"
+msgstr ""
+
+msgid "Force Reload"
+msgstr ""
+
+msgid "Forward"
 msgstr ""
 
 msgid "Fruit"
@@ -215,6 +314,9 @@ msgid "Groups"
 msgstr ""
 
 msgid "Groups and shortcuts"
+msgstr ""
+
+msgid "Help"
 msgstr ""
 
 msgid "Home"
@@ -242,6 +344,9 @@ msgid "Input"
 msgstr ""
 
 msgid "Input types"
+msgstr ""
+
+msgid "Inspect"
 msgstr ""
 
 msgid "Invite a member"
@@ -280,6 +385,9 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
+msgid "Light"
+msgstr ""
+
 msgid "Link"
 msgstr ""
 
@@ -304,6 +412,12 @@ msgstr ""
 msgid "Many options"
 msgstr ""
 
+msgid "Messages"
+msgstr ""
+
+msgid "More Tools"
+msgstr ""
+
 msgid "More actions"
 msgstr ""
 
@@ -322,7 +436,16 @@ msgstr ""
 msgid "Navigate"
 msgstr ""
 
+msgid "New Incognito Window"
+msgstr ""
+
+msgid "New Tab"
+msgstr ""
+
 msgid "New Team"
+msgstr ""
+
+msgid "New Window"
 msgstr ""
 
 msgid "New item"
@@ -332,6 +455,12 @@ msgid "New rows arrive from the server while the dialog is open."
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "Notes"
+msgstr ""
+
+msgid "Nothing changed yet"
 msgstr ""
 
 msgid "Nothing chosen yet"
@@ -358,7 +487,19 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
+msgid "Panel"
+msgstr ""
+
+msgid "Panel Position"
+msgstr ""
+
 msgid "Password"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "People"
 msgstr ""
 
 msgid "Phone, dimmed in a disabled group"
@@ -370,7 +511,19 @@ msgstr ""
 msgid "Plain link"
 msgstr ""
 
+msgid "Position: %{value}"
+msgstr ""
+
+msgid "Print"
+msgstr ""
+
+msgid "Print..."
+msgstr ""
+
 msgid "Profile"
+msgstr ""
+
+msgid "Profiles"
 msgstr ""
 
 msgid "Project %{n}"
@@ -379,16 +532,43 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+msgid "Radio items"
+msgstr ""
+
 msgid "Read the terms"
+msgstr ""
+
+msgid "Redo"
 msgstr ""
 
 msgid "Registry file"
 msgstr ""
 
+msgid "Reload"
+msgstr ""
+
+msgid "Reset the options"
+msgstr ""
+
 msgid "Right"
 msgstr ""
 
+msgid "Right click here"
+msgstr ""
+
 msgid "Rows streamed in"
+msgstr ""
+
+msgid "Ruler off, theme light"
+msgstr ""
+
+msgid "Ruler on, theme dark"
+msgstr ""
+
+msgid "Ruler: %{ruler}, theme: %{theme}"
+msgstr ""
+
+msgid "Save Page..."
 msgstr ""
 
 msgid "Save changes"
@@ -401,6 +581,9 @@ msgid "Search"
 msgstr ""
 
 msgid "Search the library"
+msgstr ""
+
+msgid "Search the web"
 msgstr ""
 
 msgid "Search…"
@@ -433,6 +616,18 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
+msgid "Shortcuts and a destructive item"
+msgstr ""
+
+msgid "Show Bookmarks"
+msgstr ""
+
+msgid "Show Full URLs"
+msgstr ""
+
+msgid "Show Ruler"
+msgstr ""
+
 msgid "Show activity"
 msgstr ""
 
@@ -451,10 +646,22 @@ msgstr ""
 msgid "Spinning"
 msgstr ""
 
+msgid "State set by the server"
+msgstr ""
+
+msgid "Status Bar"
+msgstr ""
+
+msgid "Sub-menus"
+msgstr ""
+
 msgid "Subscription"
 msgstr ""
 
 msgid "Support"
+msgstr ""
+
+msgid "System"
 msgstr ""
 
 msgid "Team"
@@ -487,6 +694,9 @@ msgstr ""
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr ""
 
+msgid "Theme"
+msgstr ""
+
 msgid "This is your public name. You can change it later."
 msgstr ""
 
@@ -497,6 +707,9 @@ msgid "Tomato"
 msgstr ""
 
 msgid "Top"
+msgstr ""
+
+msgid "Undo"
 msgstr ""
 
 msgid "Update %{number}"
@@ -515,6 +728,9 @@ msgid "Variants"
 msgstr ""
 
 msgid "Vegetables"
+msgstr ""
+
+msgid "View"
 msgstr ""
 
 msgid "We use it to send your receipt."
@@ -536,4 +752,10 @@ msgid "amina"
 msgstr ""
 
 msgid "name@example.com"
+msgstr ""
+
+msgid "off"
+msgstr ""
+
+msgid "on"
 msgstr ""

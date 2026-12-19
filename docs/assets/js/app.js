@@ -15,6 +15,9 @@ import topbar from "../vendor/topbar"
 
 import "../../../js/src/select.js"
 import "../../../js/src/menu.js"
+import "../../../js/src/menu_extras.js"
+import "../../../js/src/context_menu.js"
+import "../../../js/src/menubar.js"
 import "../../../js/src/dialog.js"
 import "../../../js/src/tooltip.js"
 
