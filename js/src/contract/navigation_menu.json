@@ -1,0 +1,21 @@
+{
+  "entry": "@ui-sdk/web/navigation-menu",
+  "elements": {
+    "ui-navigation-menu": {
+      "attributes": ["default-value", "delay", "close-delay", "open-on-hover"],
+      "properties": ["value"],
+      "events": ["valuechange"]
+    },
+    "ui-navigation-menu-list": { "attributes": [] },
+    "ui-navigation-menu-item": { "attributes": ["value"] },
+    "ui-navigation-menu-trigger": { "attributes": ["disabled"] },
+    "ui-navigation-menu-content": {
+      "attributes": ["side", "align", "side-offset"]
+    },
+    "ui-navigation-menu-link": { "attributes": ["current", "close-on-select"] },
+    "ui-navigation-menu-viewport": {
+      "attributes": ["side", "align", "side-offset"]
+    },
+    "ui-navigation-menu-indicator": { "attributes": ["follow-hover"] }
+  }
+}

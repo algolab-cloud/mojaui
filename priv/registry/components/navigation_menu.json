@@ -1,0 +1,11 @@
+{
+  "name": "navigation_menu",
+  "class": "c",
+  "description": "A row of site links grouped into panels that open from buttons, with the current page marked by the server, an optional shared viewport, and the disclosure navigation keys.",
+  "depends_on": ["icon"],
+  "js": ["navigation_menu"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "no_viewport", "server_state", "viewport"],
+  "since": "0.1.0",
+  "changed_in": []
+}

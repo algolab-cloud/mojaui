@@ -304,7 +304,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ceb83737b511d2cce94679e4dd5d86e5010c6ad8255edf34e8ef9668a14555c"
+      "sha256": "144229673f9b26fdeac396018c55fe2692079f4633853350e2bfd27f81628176"
     },
     {
       "name": "input",
@@ -396,6 +396,34 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "587f6791c469354f70598e3dd544eb1b399a4b4e70bab9b86c675f1843efc5e3"
+    },
+    {
+      "name": "navigation_menu",
+      "class": "c",
+      "description": "A row of site links grouped into panels that open from buttons, with the current page marked by the server, an optional shared viewport, and the disclosure navigation keys.",
+      "files": [
+        "components/navigation_menu.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "navigation_menu"
+      ],
+      "js_gz_kb": 51.5,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "no_viewport",
+        "server_state",
+        "viewport"
+      ],
+      "gettext": [
+        "Main"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b711e452b03c9bbdbbe6f980cd6b9d9bb5d0c3816f9e13e2c6b0710cc023f757"
     },
     {
       "name": "popover",

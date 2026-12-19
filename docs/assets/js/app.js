@@ -23,6 +23,7 @@ import "../../../js/src/alert_dialog.js"
 import "../../../js/src/drawer.js"
 import "../../../js/src/tabs.js"
 import "../../../js/src/toggle_group.js"
+import "../../../js/src/navigation_menu.js"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
