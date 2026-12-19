@@ -1,0 +1,11 @@
+{
+  "name": "alert",
+  "class": "a",
+  "description": "A short message that stands out from the page, with a title, a description and an optional icon, in two variants.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "destructive", "notice"],
+  "since": "0.1.0",
+  "changed_in": []
+}
