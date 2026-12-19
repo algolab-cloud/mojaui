@@ -1,0 +1,11 @@
+{
+  "name": "date_picker",
+  "class": "c",
+  "description": "A field that opens a calendar in a popup to choose one date.",
+  "depends_on": ["calendar", "button", "field", "icon"],
+  "js": ["date_picker", "calendar"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "form", "presets", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}

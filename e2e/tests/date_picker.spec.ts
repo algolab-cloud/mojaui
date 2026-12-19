@@ -1,0 +1,487 @@
+// Date picker (M3-08): the APG date picker dialog (Enter and Space on the
+// trigger, the grid keys inside, Escape, focus return), the form wiring (the
+// hidden input, phx-change, errors after used_input?), presets, a server-set
+// value with no echo, open across server patches, ARIA across a reconnect and
+// a live navigation, Kiswahili, shadcn's geometry (the trigger is an input's
+// box; the popup start-aligned 4 px below it), axe open and closed in both
+// themes.
+import { test, expect } from "../fixtures/moja";
+import type { Page } from "@playwright/test";
+
+const EXAMPLES = ["basic", "form", "presets", "server_value"] as const;
+
+const dp = (page: Page, id: string) => ({
+  trigger: page.locator(`button#${id}`),
+  label: page.locator(`button#${id} [data-moja-date-label]`),
+  content: page.locator(`#${id}-content`),
+  input: page.locator(`#${id}-input`),
+  heading: page.locator(`#${id}-heading`),
+  day: (iso: string) =>
+    page.locator(`#${id}-calendar ui-calendar-day[value="${iso}"]`),
+});
+
+const focusedDay = (page: Page) =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    return a && a.localName === "ui-calendar-day"
+      ? a.getAttribute("value")
+      : null;
+  });
+
+// Dates in the browser's time zone, as the calendar sees them.
+const todayPlus = (page: Page, days: number) =>
+  page.evaluate((days) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }, days);
+
+const calendarValue = (page: Page, id: string) =>
+  page.evaluate(
+    (id) => (document.getElementById(id) as any).value,
+    `${id}-calendar`
+  );
+
+// Wait until the open popup has finished its opening transition, so axe
+// measures its colours at full opacity.
+async function settled(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const c = document.querySelector(
+          "[data-moja-date-picker] ui-popover-content[data-open]"
+        );
+        if (!c || c.hasAttribute("data-starting-style")) return false;
+        const s = getComputedStyle(c);
+        return s.opacity === "1" && (s.scale === "none" || s.scale === "1");
+      })
+    )
+    .toBe(true);
+}
+
+async function liveNavigate(page: Page, href: string) {
+  await page.evaluate((href) => {
+    const main = document.querySelector("[data-phx-main]")!;
+    (window as any).liveSocket.execJS(
+      main,
+      JSON.stringify([["navigate", { href }]])
+    );
+  }, href);
+}
+
+function aria(page: Page, id: string) {
+  return page.evaluate((id) => {
+    const pick = (el: Element | null) =>
+      el
+        ? Object.fromEntries(
+            [...el.attributes]
+              .filter((a) => /^(role|aria-|tabindex)/.test(a.name))
+              .map((a) => [a.name, a.value])
+          )
+        : null;
+    return {
+      trigger: pick(document.querySelector(`button#${id}`)),
+      content: pick(document.getElementById(`${id}-content`)),
+      grid: pick(document.getElementById(`${id}-grid`)),
+    };
+  }, id);
+}
+
+test.describe("keyboard (APG date picker dialog)", () => {
+  test("roles; Enter opens on today; Escape closes and returns focus", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "basic");
+    const { trigger, content, label } = dp(page, "date-picker-basic");
+    await expect(trigger).toHaveAccessibleName("Due date Pick a date");
+    await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(label).toHaveText("Pick a date");
+
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(content).toBeVisible();
+    await expect(content).toHaveRole("dialog");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const today = await todayPlus(page, 0);
+    await expect.poll(() => focusedDay(page)).toBe(today);
+
+    await page.keyboard.press("Escape");
+    await expect(content).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(label).toHaveText("Pick a date");
+    await expect(page.locator("#date-picker-basic-changes")).toHaveText("0");
+  });
+
+  test("Space opens; the grid keys move; Enter chooses, closes and returns focus", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, content, label, input, heading } = dp(
+      page,
+      "date-picker-server"
+    );
+    await expect(label).toHaveText("October 16, 2026");
+    await trigger.focus();
+    await page.keyboard.press("Space");
+    await expect(content).toBeVisible();
+    // The chosen date holds the focus.
+    await expect.poll(() => focusedDay(page)).toBe("2026-10-16");
+
+    const steps: [string, string][] = [
+      ["ArrowRight", "2026-10-17"],
+      ["ArrowLeft", "2026-10-16"],
+      ["ArrowDown", "2026-10-23"],
+      ["ArrowUp", "2026-10-16"],
+      ["Home", "2026-10-11"],
+      ["End", "2026-10-17"],
+      ["PageDown", "2026-11-17"],
+      ["PageUp", "2026-10-17"],
+      ["Shift+PageDown", "2027-10-17"],
+      ["Shift+PageUp", "2026-10-17"],
+    ];
+    for (const [key, date] of steps) {
+      await page.keyboard.press(key);
+      await expect.poll(() => focusedDay(page), key).toBe(date);
+    }
+    await expect(heading).toHaveText("October 2026");
+
+    await page.keyboard.press("Enter");
+    await expect(content).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(label).toHaveText("October 17, 2026");
+    await expect(input).toHaveValue("2026-10-17");
+    await expect(page.locator("#date-picker-server-value")).toHaveText(
+      "2026-10-17"
+    );
+    await expect(page.locator("#date-picker-server-changes")).toHaveText("1");
+
+    // Space on a day chooses it too.
+    await page.keyboard.press("Enter");
+    await expect.poll(() => focusedDay(page)).toBe("2026-10-17");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press(" ");
+    await expect(content).toBeHidden();
+    await expect(label).toHaveText("October 18, 2026");
+    await expect(page.locator("#date-picker-server-changes")).toHaveText("2");
+  });
+
+  test("a press on a day chooses it", async ({ page, gotoExample }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, content, label, day } = dp(page, "date-picker-server");
+    await trigger.click();
+    await day("2026-10-21").click();
+    await expect(content).toBeHidden();
+    await expect(label).toHaveText("October 21, 2026");
+    await expect(page.locator("#date-picker-server-value")).toHaveText(
+      "2026-10-21"
+    );
+  });
+});
+
+test.describe("server state", () => {
+  test("a value set by the server shows, and is not sent back", async ({
+    page,
+    gotoExample,
+    pushCount,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, label, input } = dp(page, "date-picker-server");
+    const before = await pushCount(page);
+
+    await page.locator("#date-picker-server-set").click();
+    await expect(page.locator("#date-picker-server-value")).toHaveText(
+      "2026-10-31"
+    );
+    await expect(label).toHaveText("October 31, 2026");
+    await expect(input).toHaveValue("2026-10-31");
+    await expect
+      .poll(() => calendarValue(page, "date-picker-server"))
+      .toBe("2026-10-31");
+    await page.waitForTimeout(300);
+    // One push: the button's own click. No change event came back.
+    expect(await pushCount(page)).toBe(before + 1);
+    await expect(page.locator("#date-picker-server-changes")).toHaveText("0");
+
+    await page.locator("#date-picker-server-clear").click();
+    await expect(label).toHaveText("Pick a date");
+    await expect(trigger).toHaveAttribute("data-placeholder", "");
+    await expect(input).toHaveValue("");
+    await expect
+      .poll(() => calendarValue(page, "date-picker-server"))
+      .toBeNull();
+    await expect(page.locator("#date-picker-server-changes")).toHaveText("0");
+  });
+
+  test("open across two server ticks, with focus kept", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    await gotoExample("date_picker", "basic");
+    const { trigger, content } = dp(page, "date-picker-basic");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    const focused = await todayPlus(page, 7);
+    await expect.poll(() => focusedDay(page)).toBe(focused);
+    const open = await aria(page, "date-picker-basic");
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await expect(content).toBeVisible();
+    expect(await focusedDay(page)).toBe(focused);
+    expect(await aria(page, "date-picker-basic")).toEqual(open);
+  });
+
+  test("ARIA survives a reconnect and a live navigation away and back", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, content } = dp(page, "date-picker-server");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expect.poll(() => focusedDay(page)).toBe("2026-10-16");
+    const open = await aria(page, "date-picker-server");
+    expect(open.content!["role"]).toBe("dialog");
+    expect(open.trigger!["aria-controls"]).toBe("date-picker-server-content");
+    await page.keyboard.press("Escape");
+    await expect(content).toBeHidden();
+    const closed = await aria(page, "date-picker-server");
+
+    await serverTickWhileOpen(page, { ticks: 2 });
+    expect(await aria(page, "date-picker-server")).toEqual(closed);
+
+    await reconnect(page);
+    await expect.poll(() => aria(page, "date-picker-server")).toEqual(closed);
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expect.poll(() => aria(page, "date-picker-server")).toEqual(open);
+    await page.keyboard.press("Escape");
+
+    await liveNavigate(page, "/examples/icon/basic");
+    await expect(page).toHaveURL(/\/examples\/icon\/basic/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/examples\/date_picker\/server_value/);
+    await expect(page.locator("[data-phx-main].phx-connected")).toBeAttached();
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expect.poll(() => focusedDay(page)).toBe("2026-10-16");
+    await expect.poll(() => aria(page, "date-picker-server")).toEqual(open);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+});
+
+test.describe("forms", () => {
+  test("a choice reaches phx-change and submits; errors only after use", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "form");
+    const { trigger, content, day, label } = dp(page, "person_birthday");
+    const error = page.locator("#person_birthday-error");
+
+    // Typing in another field validates the form, but the date is unused.
+    await page.locator("#person_name").fill("Amina");
+    await page.waitForTimeout(300);
+    await expect(error).toHaveCount(0);
+    await expect(trigger).not.toHaveAttribute("aria-invalid", "true");
+
+    // Submitting an empty date shows the error, named by the trigger.
+    await page.locator("#birthday-save").click();
+    await expect(error).toHaveText("can't be blank");
+    await expect(trigger).toHaveAttribute("aria-invalid", "true");
+    await expect(trigger).toHaveAttribute(
+      "aria-describedby",
+      /person_birthday-error/
+    );
+    await expect(trigger).toHaveAccessibleDescription(/can't be blank/);
+
+    // Choosing a date clears it and reaches phx-change.
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await page.locator("#person_birthday-next").click();
+    await page.locator("#person_birthday-previous").click();
+    const date = await page.evaluate(() =>
+      document
+        .querySelector(
+          "#person_birthday-calendar ui-calendar-day:not([data-outside])"
+        )!
+        .getAttribute("value")
+    );
+    await day(date!).click();
+    await expect(content).toBeHidden();
+    await expect(page.locator("#birthday-chosen")).toHaveText(date!);
+    await expect(error).toHaveCount(0);
+    await expect(label).not.toHaveText("Pick a date");
+    const submitted = await page.evaluate(() =>
+      new FormData(
+        document.getElementById("birthday-form") as HTMLFormElement
+      ).get("person[birthday]")
+    );
+    expect(submitted).toBe(date);
+  });
+
+  test("the value is kept after a reconnect", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "form");
+    const { trigger, label, input } = dp(page, "person_birthday");
+    await trigger.click();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    const value = await input.inputValue();
+    expect(value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    await expect(page.locator("#birthday-chosen")).toHaveText(value);
+    const shown = await label.textContent();
+    await reconnect(page);
+    await expect(input).toHaveValue(value);
+    await expect(label).toHaveText(shown!);
+    await expect(page.locator("#birthday-chosen")).toHaveText(value);
+  });
+});
+
+test.describe("presets", () => {
+  test("Today and the slot presets choose their date", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "presets");
+    const { trigger, content, input } = dp(page, "date-picker-presets");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await page.locator("#date-picker-presets-preset-today").click();
+    await expect(content).toBeHidden();
+    await expect(input).toHaveValue(await todayPlus(page, 0));
+    await expect(page.locator("#date-picker-presets-value")).toHaveText(
+      await todayPlus(page, 0)
+    );
+
+    // The slot presets are computed on the server (UTC); read what it sent.
+    await trigger.click();
+    const preset = page.locator("#date-picker-presets-preset-2");
+    await expect(preset).toHaveText("In a week");
+    const week = await preset.getAttribute("data-moja-preset");
+    await preset.click();
+    await expect(content).toBeHidden();
+    await expect(input).toHaveValue(week!);
+    await expect(page.locator("#date-picker-presets-value")).toHaveText(week!);
+  });
+});
+
+test.describe("Kiswahili", () => {
+  test("placeholder, date, month and weekday names; Monday first", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "server_value", { locale: "sw" });
+    const { trigger, content, label, heading } = dp(page, "date-picker-server");
+    await expect(label).toHaveText("16 Oktoba 2026");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expect(heading).toHaveText("Oktoba 2026");
+    await expect(content.getByRole("columnheader").first()).toHaveText("Jtt");
+    await expect(
+      page.locator("#date-picker-server-previous")
+    ).toHaveAccessibleName("Mwezi uliopita");
+    await page.keyboard.press("Home");
+    await expect.poll(() => focusedDay(page)).toBe("2026-10-12");
+    await page.keyboard.press("Enter");
+    await expect(label).toHaveText("12 Oktoba 2026");
+    await page.locator("#date-picker-server-clear").click();
+    await expect(label).toHaveText("Chagua tarehe");
+  });
+});
+
+test.describe("geometry (shadcn)", () => {
+  test("the popup is start-aligned, 4 px below the trigger", async ({
+    page,
+    gotoExample,
+    expectAligned,
+  }) => {
+    await gotoExample("date_picker", "basic");
+    const { trigger, content } = dp(page, "date-picker-basic");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expectAligned(content, trigger, {
+      side: "bottom",
+      offset: 4,
+      align: "start",
+    });
+  });
+
+  test("the trigger and an input stacked in a form are the same box", async ({
+    page,
+    gotoExample,
+    expectSameBox,
+    expectAligned,
+  }) => {
+    await gotoExample("date_picker", "form");
+    const input = page.locator("#person_name");
+    const { trigger, content } = dp(page, "person_birthday");
+    await expect(input).toHaveAttribute("data-slot", "input");
+    await expectSameBox(input, trigger);
+    const box = (l: typeof input) =>
+      l.evaluate((e) => {
+        const s = getComputedStyle(e);
+        return [
+          s.paddingInlineStart,
+          s.paddingInlineEnd,
+          s.borderTopLeftRadius,
+          s.borderTopWidth,
+          s.borderTopColor,
+          s.height,
+        ];
+      });
+    expect(await box(trigger)).toEqual(await box(input));
+    await trigger.click();
+    await expectAligned(content, trigger, { offset: 4, align: "start" });
+  });
+
+  test("the trigger draws Lucide calendar, muted, and no other marker", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "basic");
+    const { trigger } = dp(page, "date-picker-basic");
+    const icons = trigger.locator("svg");
+    await expect(icons).toHaveCount(1);
+    await expect(icons.locator("path").first()).toHaveAttribute("d", "M8 2v3");
+    await expect(icons).toHaveClass(/text-muted-foreground/);
+    await expect(trigger).toHaveAttribute("data-placeholder", "");
+  });
+});
+
+test.describe("axe", () => {
+  for (const example of EXAMPLES) {
+    test(`${example}: closed and open, no serious or critical findings in either theme`, async ({
+      page,
+      gotoExample,
+      axeCheck,
+      forEachTheme,
+    }) => {
+      await forEachTheme(async (theme) => {
+        await gotoExample("date_picker", example, { theme });
+        await axeCheck(page);
+        const trigger = page
+          .locator("[data-moja-date-picker] ui-popover-trigger > button")
+          .first();
+        await trigger.click();
+        await expect(
+          page.locator("[data-moja-date-picker] ui-popover-content").first()
+        ).toBeVisible();
+        await expect.poll(() => focusedDay(page)).not.toBeNull();
+        await settled(page);
+        await axeCheck(page);
+        await page.keyboard.press("Escape");
+      });
+    });
+  }
+});

@@ -2,6 +2,8 @@
   "name": "moja_ui",
   "private": true,
   "exports": {
+    "./calendar": "./priv/static/moja_ui/calendar.js",
+    "./date_picker": "./priv/static/moja_ui/date_picker.js",
     "./dialog": "./priv/static/moja_ui/dialog.js",
     "./menu": "./priv/static/moja_ui/menu.js",
     "./select": "./priv/static/moja_ui/select.js",

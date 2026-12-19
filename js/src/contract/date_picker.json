@@ -1,0 +1,14 @@
+{
+  "entry": "@ui-sdk/web/popover",
+  "elements": {
+    "ui-popover": {
+      "attributes": [],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-popover-trigger": {},
+    "ui-popover-content": {
+      "attributes": ["side", "align", "side-offset", "initial-focus"]
+    }
+  }
+}

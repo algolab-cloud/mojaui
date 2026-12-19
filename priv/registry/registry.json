@@ -28,6 +28,88 @@
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
     },
     {
+      "name": "calendar",
+      "class": "c",
+      "description": "A month grid to choose one date from.",
+      "files": [
+        "components/calendar.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [
+        "calendar"
+      ],
+      "js_gz_kb": 36.7,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "min_max",
+        "server_value"
+      ],
+      "gettext": [
+        "April",
+        "August",
+        "December",
+        "February",
+        "Fr",
+        "January",
+        "July",
+        "June",
+        "March",
+        "May",
+        "Mo",
+        "Next month",
+        "November",
+        "October",
+        "Previous month",
+        "Sa",
+        "September",
+        "Su",
+        "Th",
+        "Tu",
+        "We",
+        "{month} {day}, {year}"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "50f2739eab1d3b7fcb7e437be6477e3d82acb24a04b1aa902b85f947368d9d01"
+    },
+    {
+      "name": "date_picker",
+      "class": "c",
+      "description": "A field that opens a calendar in a popup to choose one date.",
+      "files": [
+        "components/date_picker.ex"
+      ],
+      "depends_on": [
+        "calendar",
+        "button",
+        "field",
+        "icon"
+      ],
+      "js": [
+        "date_picker",
+        "calendar"
+      ],
+      "js_gz_kb": 118.8,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "form",
+        "presets",
+        "server_value"
+      ],
+      "gettext": [
+        "Pick a date",
+        "Today"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c30c3e0e8314538ddac8f77a30ebcaf626034ecc1936a8257895286ce691dc2f"
+    },
+    {
       "name": "dialog",
       "class": "c",
       "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",

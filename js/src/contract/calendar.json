@@ -1,0 +1,31 @@
+{
+  "entry": "@ui-sdk/web/calendar",
+  "elements": {
+    "ui-calendar": {
+      "attributes": [
+        "default-value",
+        "default-month",
+        "min",
+        "max",
+        "unavailable",
+        "disabled",
+        "show-outside-days",
+        "fixed-weeks",
+        "week-starts-on",
+        "locale",
+        "today"
+      ],
+      "properties": ["value", "month", "api"],
+      "events": ["valuechange", "monthchange"]
+    },
+    "ui-calendar-previous": {},
+    "ui-calendar-next": {},
+    "ui-calendar-heading": {},
+    "ui-calendar-grid": {},
+    "ui-calendar-weekdays": {},
+    "ui-calendar-weekday": { "attributes": ["index"] },
+    "ui-calendar-weeks": {},
+    "ui-calendar-week": {},
+    "ui-calendar-day": { "attributes": ["value"] }
+  }
+}
