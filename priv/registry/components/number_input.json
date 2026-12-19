@@ -1,0 +1,11 @@
+{
+  "name": "number_input",
+  "class": "b",
+  "description": "A number field with a button to step down and one to step up, bounded by min and max, with the arrow and page keys.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "min_max", "decimal", "form", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}

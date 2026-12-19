@@ -97,6 +97,12 @@ msgstr "Dokezo linahitaji angalau herufi 3."
 msgid "A note on mobile money"
 msgstr "Kumbuka kuhusu pesa za simu"
 
+msgid "A number field with a button to step down and one to step up, bounded by min and max, with the arrow and page keys."
+msgstr "Sehemu ya namba yenye kitufe cha kushusha hatua moja na cha kupandisha hatua moja, yenye kikomo cha chini na cha juu, na vitufe vya mshale na vya ukurasa."
+
+msgid "A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event."
+msgstr "Sehemu ya msimbo wa mara moja: sehemu moja halisi ya kuandika inayochorwa kama mstari wa visanduku, yenye makundi, kubandika msimbo mzima na tukio la kukamilika."
+
 msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
 msgstr "Paneli inayoteleza juu ya ukurasa kutoka ukingo mmoja wake, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
 
@@ -289,6 +295,9 @@ msgstr "Uliza swali"
 msgid "At least 8 characters"
 msgstr "Angalau herufi 8"
 
+msgid "Backup code"
+msgstr "Msimbo wa akiba"
+
 msgid "Balance"
 msgstr "Salio"
 
@@ -469,6 +478,9 @@ msgstr "Pwani"
 msgid "Code"
 msgstr "Msimbo"
 
+msgid "Code accepted."
+msgstr "Msimbo umekubaliwa."
+
 msgid "Colour"
 msgstr "Rangi"
 
@@ -540,6 +552,9 @@ msgstr "Siku"
 
 msgid "Decide who can see your name and your activity."
 msgstr "Amua nani anaweza kuona jina lako na shughuli zako."
+
+msgid "Decimal step"
+msgstr "Hatua ya desimali"
 
 msgid "Decline"
 msgstr "Kataa"
@@ -667,6 +682,9 @@ msgstr "Tunda unalopenda"
 msgid "File"
 msgstr "Faili"
 
+msgid "Fill with 123456"
+msgstr "Jaza 123456"
+
 msgid "Finished"
 msgstr "Imekamilika"
 
@@ -690,6 +708,12 @@ msgstr "Chakula, kutoka kwa vipande"
 
 msgid "Free"
 msgstr "Bure"
+
+msgid "From 0 to 10."
+msgstr "Kuanzia 0 hadi 10."
+
+msgid "From 1 to 3."
+msgstr "Kuanzia 1 hadi 3."
 
 msgid "From push_event"
 msgstr "Kutoka kwenye push_event"
@@ -717,6 +741,9 @@ msgstr "Tunda, linafifia pamoja na orodha yake"
 
 msgid "Fruits"
 msgstr "Matunda"
+
+msgid "Full code:"
+msgstr "Msimbo kamili:"
 
 msgid "Full name"
 msgstr "Jina kamili"
@@ -747,6 +774,9 @@ msgstr "Makundi"
 
 msgid "Groups and shortcuts"
 msgstr "Makundi na njia za mkato"
+
+msgid "Guests"
+msgstr "Wageni"
 
 msgid "Handle"
 msgstr "Jina la utambulisho"
@@ -786,6 +816,9 @@ msgstr "Uwasilishaji huchukua muda gani?"
 
 msgid "How loud the alarm rings."
 msgstr "Sauti ya king'ora."
+
+msgid "How many to order, 1 to 10."
+msgstr "Unataka kuagiza ngapi, 1 hadi 10."
 
 msgid "Icon"
 msgstr "Aikoni"
@@ -958,6 +991,12 @@ msgstr "Kushoto"
 msgid "Left arrow"
 msgstr "Mshale wa kushoto"
 
+msgid "Letters and digits"
+msgstr "Herufi na tarakimu"
+
+msgid "Letters and digits are allowed."
+msgstr "Herufi na tarakimu zinaruhusiwa."
+
 msgid "Link"
 msgstr "Kiungo"
 
@@ -1041,6 +1080,9 @@ msgstr "Ujumbe, unafifia pamoja na eneo lake"
 
 msgid "Method"
 msgstr "Njia"
+
+msgid "Minimum and maximum"
+msgstr "Kiwango cha chini na cha juu"
 
 msgid "Monday"
 msgstr "Jumatatu"
@@ -1165,6 +1207,9 @@ msgstr "Arifa"
 msgid "Number"
 msgstr "Namba"
 
+msgid "Number input"
+msgstr "Sehemu ya namba"
+
 msgid "One at a time"
 msgstr "Kimoja kwa wakati"
 
@@ -1173,6 +1218,9 @@ msgstr "Barua pepe fupi moja kwa mwezi. Unaweza kujiondoa wakati wowote."
 
 msgid "One summary each Monday."
 msgstr "Muhtasari mmoja kila Jumatatu."
+
+msgid "One-time code"
+msgstr "Msimbo wa mara moja"
 
 msgid "Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full."
 msgstr "Tarehe kati ya 5 Oktoba na 20 Novemba pekee ndizo zinazoweza kuchaguliwa; nafasi za 17 na 18 Oktoba zimejaa."
@@ -1218,6 +1266,12 @@ msgstr "Hufunguka baada ya ms %{open}, hufungwa ms %{close} baada ya kuondoka."
 
 msgid "Orange"
 msgstr "Chungwa"
+
+msgid "Order"
+msgstr "Agiza"
+
+msgid "Ordered:"
+msgstr "Umeagiza:"
 
 msgid "Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships."
 msgstr "Oda hufika ndani ya siku 3 hadi 5 za kazi. Unapata kiungo cha kufuatilia kwa SMS siku oda yako inapotumwa."
@@ -1330,11 +1384,17 @@ msgstr "Jina la mradi"
 msgid "Projects"
 msgstr "Miradi"
 
+msgid "Quantity"
+msgstr "Idadi"
+
 msgid "Queue"
 msgstr "Foleni"
 
 msgid "Radio group"
 msgstr "Kundi la chaguo"
+
+msgid "Rating"
+msgstr "Alama"
 
 msgid "Read the docs, copy a component, make it yours."
 msgstr "Soma nyaraka, nakili kijenzi, kifanye chako."
@@ -1368,6 +1428,9 @@ msgstr "Ripoti"
 
 msgid "Right"
 msgstr "Kulia"
+
+msgid "Rooms"
+msgstr "Vyumba"
 
 msgid "Rows streamed in"
 msgstr "Safu zinazoingia"
@@ -1486,6 +1549,9 @@ msgstr "Masasisho ya seva: %{count}"
 msgid "Set the dimensions for the layer."
 msgstr "Weka vipimo vya safu hii."
 
+msgid "Set to 7"
+msgstr "Weka 7"
+
 msgid "Set your daily activity goal."
 msgstr "Weka lengo lako la mazoezi ya kila siku."
 
@@ -1549,6 +1615,9 @@ msgstr "Vitufe vya kimoja"
 msgid "Site name"
 msgstr "Jina la tovuti"
 
+msgid "Six digits, in two groups of three."
+msgstr "Tarakimu sita, katika makundi mawili ya tatu."
+
 msgid "Size"
 msgstr "Ukubwa"
 
@@ -1605,6 +1674,9 @@ msgstr "Hali"
 
 msgid "Stay"
 msgstr "Baki"
+
+msgid "Steps of 0.5, from 0 to 5."
+msgstr "Hatua za 0.5, kuanzia 0 hadi 5."
 
 msgid "Stock that came in"
 msgstr "Bidhaa zilizoingia"
@@ -1882,8 +1954,14 @@ msgstr "Aina na ukubwa"
 msgid "Vegetables"
 msgstr "Mboga"
 
+msgid "Verification code"
+msgstr "Msimbo wa uthibitisho"
+
 msgid "Verified"
 msgstr "Imethibitishwa"
+
+msgid "Verify"
+msgstr "Thibitisha"
 
 msgid "Vertical"
 msgstr "Wima"
@@ -1905,6 +1983,9 @@ msgstr "Onyo"
 
 msgid "We deliver it every week."
 msgstr "Tunakuletea kila wiki."
+
+msgid "We sent it to your phone."
+msgstr "Tumeutuma kwenye simu yako."
 
 msgid "We use it to send your receipt."
 msgstr "Tunaitumia kukutumia risiti yako."
@@ -1962,6 +2043,9 @@ msgstr "Na kijachini"
 
 msgid "With a label"
 msgstr "Pamoja na lebo"
+
+msgid "With a separator"
+msgstr "Na kitenganishi"
 
 msgid "With a visible label"
 msgstr "Yenye jina linaloonekana"

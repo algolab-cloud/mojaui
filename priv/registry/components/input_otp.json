@@ -1,0 +1,11 @@
+{
+  "name": "input_otp",
+  "class": "b",
+  "description": "A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "separator", "alphanumeric", "form", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}
