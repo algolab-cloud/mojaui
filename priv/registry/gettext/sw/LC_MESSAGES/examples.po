@@ -4,6 +4,15 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: sw\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "A bar that shows how far a task has got, or that it is working when its length is not known."
+msgstr "Upau unaoonyesha kazi imefika wapi, au kwamba inaendelea pale ambapo urefu wake haujulikani."
+
+msgid "A border, no fill."
+msgstr "Mpaka, bila rangi ya ndani."
+
+msgid "A box that keeps a width-to-height ratio, such as 16/9, for an image or a video."
+msgstr "Kisanduku kinachoshikilia uwiano wa upana na urefu, kama 16/9, kwa picha au video."
+
 msgid "A button that opens a list of options to choose one from."
 msgstr "Kitufe kinachofungua orodha ya machaguo ili uchague moja."
 
@@ -13,17 +22,38 @@ msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane
 msgid "A disabled field dims its label."
 msgstr "Uga uliozimwa hufifisha lebo yake."
 
+msgid "A few habits that save an hour every week."
+msgstr "Tabia chache zinazookoa saa moja kila wiki."
+
+msgid "A flexible row with media, a title, a description and actions, which can be a link."
+msgstr "Safu inayoweza kubadilika yenye picha, kichwa, maelezo na vitendo, ambayo inaweza kuwa kiungo."
+
 msgid "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid."
 msgstr "Kidhibiti cha fomu chenye lebo, maelezo na maandishi ya kosa, vilivyounganishwa kwa for, aria-describedby na aria-invalid."
 
 msgid "A form with validation"
 msgstr "Fomu yenye ukaguzi"
 
+msgid "A key on the keyboard, alone or in a combination, as written in a hint or a menu."
+msgstr "Kitufe cha kibodi, peke yake au katika mchanganyiko, kama kinavyoandikwa kwenye kidokezo au menyu."
+
 msgid "A live form"
 msgstr "Fomu hai"
 
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr "Menyu ya vitendo inayofunguliwa kwa kitufe, yenye vichwa, makundi, mistari ya kutenganisha, njia za mkato, viungo na vipengee vya kufuta."
+
+msgid "A note on mobile money"
+msgstr "Kumbuka kuhusu pesa za simu"
+
+msgid "A plain link"
+msgstr "Kiungo cha kawaida"
+
+msgid "A round picture of a person, with initials that show when there is no picture or it fails to load."
+msgstr "Picha ya duara ya mtu, yenye herufi za kwanza zinazoonekana pale ambapo hakuna picha au haikupakia."
+
+msgid "A sale you note tonight is a sale you do not have to remember on Friday."
+msgstr "Mauzo unayoandika usiku huu hutalazimika kuyakumbuka Ijumaa."
 
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
 msgstr "Kidokezo kifupi kinachoonekana kikielea juu au kwa kibodi, kinachotaja au kueleza kidhibiti, chenye mshale."
@@ -33,6 +63,12 @@ msgstr "Sehemu fupi zaidi, h-8"
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
+
+msgid "A soft fill."
+msgstr "Rangi laini ya ndani."
+
+msgid "A third done"
+msgstr "Theluthi imekamilika"
 
 msgid "A window over the page for a focused task, such as a short form, that keeps its content live while it is open."
 msgstr "Dirisha juu ya ukurasa kwa kazi moja maalum, kama fomu fupi, ambalo maudhui yake yanaendelea kusasishwa likiwa wazi."
@@ -64,8 +100,14 @@ msgstr "Ongeza kwenye maktaba"
 msgid "Amina Juma"
 msgstr "Amina Juma"
 
+msgid "An article"
+msgstr "Makala"
+
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr "Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inatumia, au darasa la aikoni la programu yako kama hero-x-mark."
+
+msgid "Another link"
+msgstr "Kiungo kingine"
 
 msgid "Apple"
 msgstr "Tufaha"
@@ -78,6 +120,9 @@ msgstr "Angalau herufi 8"
 
 msgid "Banana"
 msgstr "Ndizi"
+
+msgid "Baraka Mushi"
+msgstr "Baraka Mushi"
 
 msgid "Basic"
 msgstr "Msingi"
@@ -103,6 +148,9 @@ msgstr "Karoti"
 msgid "Choose mango"
 msgstr "Chagua embe"
 
+msgid "Choose what we tell you about, and how."
+msgstr "Chagua tunachokuambia, na jinsi gani."
+
 msgid "Chosen on the server:"
 msgstr "Lililochaguliwa kwenye seva:"
 
@@ -115,6 +163,9 @@ msgstr "Jiji"
 msgid "Clear"
 msgstr "Futa"
 
+msgid "Clear filters"
+msgstr "Futa vichujio"
+
 msgid "Close from the server"
 msgstr "Funga kutoka kwa seva"
 
@@ -126,6 +177,12 @@ msgstr "Imefungwa na mtumiaji: %{count}"
 
 msgid "Colour"
 msgstr "Rangi"
+
+msgid "Combinations"
+msgstr "Mchanganyiko"
+
+msgid "Command"
+msgstr "Command"
 
 msgid "Copy link"
 msgstr "Nakili kiungo"
@@ -175,8 +232,14 @@ msgstr "Hariri wasifu"
 msgid "Email"
 msgstr "Barua pepe"
 
+msgid "Email digest"
+msgstr "Muhtasari wa barua pepe"
+
 msgid "Email, dimmed with its input"
 msgstr "Barua pepe, inafifia pamoja na sehemu yake"
+
+msgid "Empty inbox"
+msgstr "Kikasha tupu"
 
 msgid "Enter a valid email address."
 msgstr "Andika anwani sahihi ya barua pepe."
@@ -184,14 +247,23 @@ msgstr "Andika anwani sahihi ya barua pepe."
 msgid "Errors"
 msgstr "Makosa"
 
+msgid "Every sale, however small"
+msgstr "Kila mauzo, hata madogo"
+
 msgid "Extra small"
 msgstr "Ndogo sana"
+
+msgid "Fallback"
+msgstr "Mbadala"
 
 msgid "Favourite fruit"
 msgstr "Tunda unalopenda"
 
 msgid "File"
 msgstr "Faili"
+
+msgid "Finished"
+msgstr "Imekamilika"
 
 msgid "Food"
 msgstr "Chakula"
@@ -211,11 +283,17 @@ msgstr "Ya kimya"
 msgid "Go to"
 msgstr "Nenda"
 
+msgid "Group"
+msgstr "Kikundi"
+
 msgid "Groups"
 msgstr "Makundi"
 
 msgid "Groups and shortcuts"
 msgstr "Makundi na njia za mkato"
+
+msgid "Hills under a pale sun"
+msgstr "Vilima chini ya jua hafifu"
 
 msgid "Home"
 msgstr "Mwanzo"
@@ -235,8 +313,26 @@ msgstr "Maelezo ya aikoni"
 msgid "Icon trigger and a destructive item"
 msgstr "Kitufe cha aikoni na kipengee cha kufuta"
 
+msgid "Image"
+msgstr "Picha"
+
+msgid "Image, 16/9"
+msgstr "Picha, 16/9"
+
+msgid "Import messages"
+msgstr "Leta ujumbe"
+
 msgid "In a form"
 msgstr "Ndani ya fomu"
+
+msgid "In a hint"
+msgstr "Ndani ya kidokezo"
+
+msgid "Indeterminate"
+msgstr "Muda haujulikani"
+
+msgid "Inline code looks like"
+msgstr "Msimbo ndani ya mstari unaonekana hivi:"
 
 msgid "Input"
 msgstr "Sehemu ya kuandika"
@@ -253,6 +349,9 @@ msgstr "Umemwalika %{name}."
 msgid "Invoice 0042"
 msgstr "Ankara 0042"
 
+msgid "It dims on hover."
+msgstr "Inafifia kielekezi kikipita juu yake."
+
 msgid "Item"
 msgstr "Kipengee"
 
@@ -262,8 +361,17 @@ msgstr "Kipengee %{number}"
 msgid "Items from the server"
 msgstr "Vipengee kutoka kwa seva"
 
+msgid "Juma Ally"
+msgstr "Juma Ally"
+
+msgid "Keep one notebook, or open the"
+msgstr "Tumia daftari moja, au fungua ukurasa wa"
+
 msgid "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when."
 msgstr "Hakikisha taarifa za akaunti yako ni sahihi na za sasa. Tuambie mara moja mtu mwingine akitumia akaunti yako. Tunaweka kumbukumbu ya mabadiliko ili uone nani alifanya nini na lini."
+
+msgid "Keeping the books on a small shop"
+msgstr "Kutunza hesabu za duka dogo"
 
 msgid "Keyboard shortcuts"
 msgstr "Njia za mkato za kibodi"
@@ -274,17 +382,29 @@ msgstr "Lebo"
 msgid "Large"
 msgstr "Kubwa"
 
+msgid "Large: a line that matters."
+msgstr "Kubwa: mstari muhimu."
+
 msgid "Larger"
 msgstr "Kubwa zaidi"
 
+msgid "Lead: the opening line of a page."
+msgstr "Utangulizi: mstari wa kwanza wa ukurasa."
+
 msgid "Left"
 msgstr "Kushoto"
+
+msgid "Left arrow"
+msgstr "Mshale wa kushoto"
 
 msgid "Link"
 msgstr "Kiungo"
 
 msgid "Links"
 msgstr "Viungo"
+
+msgid "List with actions"
+msgstr "Orodha yenye vitendo"
 
 msgid "Loading"
 msgstr "Inapakia"
@@ -298,17 +418,29 @@ msgstr "Maudhui marefu"
 msgid "Make changes to your profile here. Click save when you're done."
 msgstr "Badilisha wasifu wako hapa. Bofya hifadhi ukimaliza."
 
+msgid "Manage"
+msgstr "Simamia"
+
 msgid "Mango"
 msgstr "Embe"
 
 msgid "Many options"
 msgstr "Machaguo mengi"
 
+msgid "Money you took out for yourself"
+msgstr "Pesa ulizochukua kwa matumizi yako"
+
 msgid "More actions"
 msgstr "Vitendo zaidi"
 
 msgid "More options"
 msgstr "Chaguo zaidi"
+
+msgid "Muted"
+msgstr "Hafifu"
+
+msgid "Muted: help text, dimmed."
+msgstr "Hafifu: maelezo ya msaada, yaliyofifishwa."
 
 msgid "My Account"
 msgstr "Akaunti yangu"
@@ -322,11 +454,20 @@ msgstr "Jina liwe na herufi 2 au zaidi."
 msgid "Navigate"
 msgstr "Nenda"
 
+msgid "Nearly there"
+msgstr "Karibu kumaliza"
+
+msgid "Neema Kileo"
+msgstr "Neema Kileo"
+
 msgid "New Team"
 msgstr "Timu mpya"
 
 msgid "New item"
 msgstr "Kipengee kipya"
+
+msgid "New messages will show up here. You can also"
+msgstr "Ujumbe mpya utaonekana hapa. Unaweza pia"
 
 msgid "New rows arrive from the server while the dialog is open."
 msgstr "Safu mpya zinaletwa na seva wakati dirisha liko wazi."
@@ -334,11 +475,32 @@ msgstr "Safu mpya zinaletwa na seva wakati dirisha liko wazi."
 msgid "Next"
 msgstr "Endelea"
 
+msgid "No picture: the initials show."
+msgstr "Hakuna picha: herufi za kwanza zinaonekana."
+
+msgid "No results"
+msgstr "Hakuna matokeo"
+
+msgid "No results found"
+msgstr "Hakuna matokeo yaliyopatikana"
+
+msgid "Not started"
+msgstr "Haijaanza"
+
 msgid "Nothing chosen yet"
 msgstr "Bado hujachagua chochote"
 
+msgid "Nothing matches your filters. Try fewer words, or clear them."
+msgstr "Hakuna kinacholingana na vichujio vyako. Jaribu maneno machache, au viondoe."
+
+msgid "Notifications"
+msgstr "Arifa"
+
 msgid "Number"
 msgstr "Namba"
+
+msgid "One summary each Monday."
+msgstr "Muhtasari mmoja kila Jumatatu."
 
 msgid "Open"
 msgstr "Fungua"
@@ -370,6 +532,12 @@ msgstr "Nanasi"
 msgid "Plain link"
 msgstr "Kiungo cha kawaida"
 
+msgid "Preparing your report"
+msgstr "Inaandaa ripoti yako"
+
+msgid "Press"
+msgstr "Bonyeza"
+
 msgid "Profile"
 msgstr "Wasifu"
 
@@ -382,6 +550,9 @@ msgstr "Miradi"
 msgid "Read the terms"
 msgstr "Soma masharti"
 
+msgid "Record the fee as its own line, so your profit stays honest."
+msgstr "Andika ada kama mstari wake, ili faida yako ibaki ya kweli."
+
 msgid "Registry file"
 msgstr "Faili ya sajili"
 
@@ -390,6 +561,12 @@ msgstr "Kulia"
 
 msgid "Rows streamed in"
 msgstr "Safu zinazoingia"
+
+msgid "Sales"
+msgstr "Mauzo"
+
+msgid "Save"
+msgstr "Hifadhi"
 
 msgid "Save changes"
 msgstr "Hifadhi mabadiliko"
@@ -439,17 +616,35 @@ msgstr "Onyesha shughuli"
 msgid "Sides"
 msgstr "Pande"
 
+msgid "Single keys"
+msgstr "Vitufe vya kimoja"
+
 msgid "Sizes"
 msgstr "Ukubwa"
 
 msgid "Small"
 msgstr "Ndogo"
 
+msgid "Small, with an icon"
+msgstr "Ndogo, yenye aikoni"
+
+msgid "Small: fine print."
+msgstr "Ndogo: maandishi madogo."
+
 msgid "Spinach"
 msgstr "Mchicha"
 
 msgid "Spinning"
 msgstr "Inazunguka"
+
+msgid "Square and 4/3"
+msgstr "Mraba na 4/3"
+
+msgid "Stock that came in"
+msgstr "Bidhaa zilizoingia"
+
+msgid "Styled text for an article: four headings, a paragraph, a quote, a list, inline code and small text styles."
+msgstr "Maandishi yenye mtindo kwa makala: vichwa vinne, aya, nukuu, orodha, msimbo ndani ya mstari na mitindo ya maandishi madogo."
 
 msgid "Subscription"
 msgstr "Usajili"
@@ -472,8 +667,14 @@ msgstr "Maandishi"
 msgid "Text link"
 msgstr "Kiungo cha maandishi"
 
+msgid "Text styles"
+msgstr "Mitindo ya maandishi"
+
 msgid "The form is checked as you type."
 msgstr "Fomu inakaguliwa unapoandika."
+
+msgid "The picture did not load: the initials stay."
+msgstr "Picha haikupakia: herufi za kwanza zinabaki."
 
 msgid "The server sees the dialog closed."
 msgstr "Seva inaona dirisha limefungwa."
@@ -487,8 +688,14 @@ msgstr "Maandishi yanasogea; kichwa na vitufe vinabaki."
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr "Maandishi yanayotaja kidhibiti cha fomu, yanafifia kando ya kilichozimwa."
 
+msgid "The whole row is the link."
+msgstr "Safu nzima ni kiungo."
+
 msgid "This is your public name. You can change it later."
 msgstr "Hili ni jina lako la umma. Unaweza kulibadilisha baadaye."
+
+msgid "Three of twelve steps"
+msgstr "Hatua tatu kati ya kumi na mbili"
 
 msgid "Time"
 msgstr "Saa"
@@ -502,6 +709,9 @@ msgstr "Juu"
 msgid "Update %{number}"
 msgstr "Sasisho la %{number}"
 
+msgid "Uploading photos"
+msgstr "Inapakia picha"
+
 msgid "Username"
 msgstr "Jina la mtumiaji"
 
@@ -511,8 +721,14 @@ msgstr "Thamani kwenye seva:"
 msgid "Value set by the server"
 msgstr "Thamani iliyowekwa na seva"
 
+msgid "Values"
+msgstr "Thamani"
+
 msgid "Variants"
 msgstr "Aina"
+
+msgid "Variants and sizes"
+msgstr "Aina na ukubwa"
 
 msgid "Vegetables"
 msgstr "Mboga"
@@ -523,8 +739,29 @@ msgstr "Tunaitumia kukutumia risiti yako."
 msgid "Website"
 msgstr "Tovuti"
 
+msgid "What is not written down did not happen."
+msgstr "Kisichoandikwa hakikutokea."
+
+msgid "What to note"
+msgstr "Cha kuandika"
+
+msgid "What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action."
+msgstr "Cha kuonyesha pale orodha au ukurasa hauna kitu bado: aikoni, kichwa, mstari wa maelezo na kitendo."
+
 msgid "Where you live."
 msgstr "Unapoishi."
+
+msgid "With a visible label"
+msgstr "Yenye jina linaloonekana"
+
+msgid "Write a message"
+msgstr "Andika ujumbe"
+
+msgid "Write it down the same day"
+msgstr "Iandike siku hiyo hiyo"
+
+msgid "Your inbox is empty"
+msgstr "Kikasha chako ni tupu"
 
 msgid "Your name"
 msgstr "Jina lako"
@@ -537,3 +774,12 @@ msgstr "amina"
 
 msgid "name@example.com"
 msgstr "jina@mfano.com"
+
+msgid "page, and use it for everything."
+msgstr "na uutumie kwa kila kitu."
+
+msgid "to open the search."
+msgstr "ili kufungua utafutaji."
+
+msgid "write the first one"
+msgstr "kuandika wa kwanza"

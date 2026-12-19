@@ -1,6 +1,48 @@
 {
   "components": [
     {
+      "name": "aspect_ratio",
+      "class": "a",
+      "description": "A box that keeps a width-to-height ratio, such as 16/9, for an image or a video.",
+      "files": [
+        "components/aspect_ratio.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "image",
+        "square"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6e1ea536e04a5c66cfbe179cf38f1884fe69df912c9859b0f304133b9ec684a9"
+    },
+    {
+      "name": "avatar",
+      "class": "a",
+      "description": "A round picture of a person, with initials that show when there is no picture or it fails to load.",
+      "files": [
+        "components/avatar.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "image",
+        "fallback",
+        "sizes",
+        "group"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6153779d5b593fc86a7d11d605b0fd1090239487dc93e32a223c094133d20877"
+    },
+    {
       "name": "button",
       "class": "a",
       "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
@@ -92,6 +134,26 @@
       "sha256": "9adfb891b0a9d615931307d65d553c7766b7362abf4b0eea52752e820a4e1a88"
     },
     {
+      "name": "empty",
+      "class": "a",
+      "description": "What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action.",
+      "files": [
+        "components/empty.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "no_results",
+        "inbox"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "47f8f51923ff071c7541730672b3a1bd2934d4e1309b029461e52904752e76ff"
+    },
+    {
       "name": "field",
       "class": "a",
       "description": "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid.",
@@ -133,7 +195,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ceb83737b511d2cce94679e4dd5d86e5010c6ad8255edf34e8ef9668a14555c"
+      "sha256": "e324f5872e3cb40260203376da44ed8bbea7dcf97b8fcc4735a31d660a758574"
     },
     {
       "name": "input",
@@ -157,6 +219,48 @@
       "sha256": "25300c87b9e32434d5257779d216bae714cca9c0b747422c55657f28b4086053"
     },
     {
+      "name": "item",
+      "class": "a",
+      "description": "A flexible row with media, a title, a description and actions, which can be a link.",
+      "files": [
+        "components/item.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "list",
+        "outline",
+        "links"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0c806b497248531432babeef32ac0e70a17f2ef56e52b80e822c8f26101a0b3d"
+    },
+    {
+      "name": "kbd",
+      "class": "a",
+      "description": "A key on the keyboard, alone or in a combination, as written in a hint or a menu.",
+      "files": [
+        "components/kbd.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "keys",
+        "combination",
+        "hint"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "ffa220610877e9e0797b59adfe9391ccd5b12069abae60d1f15b195af75583db"
+    },
+    {
       "name": "label",
       "class": "a",
       "description": "The text that names a form control, dimmed next to a disabled one.",
@@ -174,6 +278,27 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "progress",
+      "class": "a",
+      "description": "A bar that shows how far a task has got, or that it is working when its length is not known.",
+      "files": [
+        "components/progress.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "values",
+        "indeterminate",
+        "with_label"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "490fc3846231c1faf73a6963355fdad43daa615bf45e49960121d7f8c88405d3"
     },
     {
       "name": "select",
@@ -229,6 +354,26 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "f562588f30aa94840a836b94919819209b9ea57850a6221d6a801f335b2cee1b"
+    },
+    {
+      "name": "typography",
+      "class": "a",
+      "description": "Styled text for an article: four headings, a paragraph, a quote, a list, inline code and small text styles.",
+      "files": [
+        "components/typography.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "article",
+        "text_styles"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "ae30506c6a7a83aaad0366828afb6bec60fad8da0b027f77fe5ddec6a4a118bb"
     }
   ]
 }

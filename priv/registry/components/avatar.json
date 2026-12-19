@@ -1,0 +1,11 @@
+{
+  "name": "avatar",
+  "class": "a",
+  "description": "A round picture of a person, with initials that show when there is no picture or it fails to load.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["image", "fallback", "sizes", "group"],
+  "since": "0.1.0",
+  "changed_in": []
+}

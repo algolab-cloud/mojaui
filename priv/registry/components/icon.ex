@@ -40,7 +40,7 @@ defmodule MojaUI.Components.Icon do
     ellipsis calendar arrow-left arrow-right arrow-up
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
-    grip-vertical external-link
+    grip-vertical external-link command inbox bell mail
   )
 
   attr :name, :string,
@@ -388,6 +388,41 @@ defmodule MojaUI.Components.Icon do
       <path d="M15 3h6v6" />
       <path d="M10 14 21 3" />
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "command"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "inbox"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "bell"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "mail"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+      <rect x="2" y="4" width="20" height="16" rx="2" />
     </.lucide>
     """
   end
