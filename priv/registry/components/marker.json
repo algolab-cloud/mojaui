@@ -1,0 +1,11 @@
+{
+  "name": "marker",
+  "class": "a",
+  "description": "A separator inside a chat: a date, a status line, an icon row.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["status", "separator"],
+  "since": "0.1.0",
+  "changed_in": []
+}
