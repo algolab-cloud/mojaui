@@ -135,8 +135,12 @@ test.describe("shape", () => {
     await forEachTheme(async (theme) => {
       await gotoExample("table", "basic", { theme });
       const row = page.locator("tbody tr").nth(1);
-      const before = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
-      expect(before).toBe("rgba(0, 0, 0, 0)");
+      // The pointer can still sit over the row from the previous step; moving
+      // it away starts a colour transition, so poll until it fades out.
+      await page.mouse.move(0, 0);
+      await expect
+        .poll(() => row.evaluate((el) => getComputedStyle(el).backgroundColor))
+        .toBe("rgba(0, 0, 0, 0)");
       await row.hover();
       await expect
         .poll(() => row.evaluate((el) => getComputedStyle(el).backgroundColor))
