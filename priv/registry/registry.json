@@ -44,7 +44,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": 64.1,
+      "js_gz_kb": 64.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -75,7 +75,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.1,
+      "js_gz_kb": 78.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -189,7 +189,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 87.1,
+      "js_gz_kb": 87.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -206,6 +206,58 @@
       "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
     },
     {
+      "name": "tabs",
+      "class": "c",
+      "description": "Panels of content in one place, shown one at a time by a row of tabs, with panels the server keeps patching; and links in the same shape for tabs that change the URL.",
+      "files": [
+        "components/tabs.ex"
+      ],
+      "depends_on": [],
+      "js": [
+        "tabs"
+      ],
+      "js_gz_kb": 33.9,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "server_value",
+        "live_panel",
+        "vertical",
+        "nav"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "760491dd5c3d1067e9b604bdd2ecd78dffa36a5fc84e3bdf537117e02b051c6a"
+    },
+    {
+      "name": "toggle_group",
+      "class": "c",
+      "description": "A row of toggle buttons that share one value, single or multiple, with optional icons.",
+      "files": [
+        "components/toggle_group.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "toggle_group"
+      ],
+      "js_gz_kb": 29.6,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "single",
+        "multiple",
+        "outline",
+        "icons",
+        "disabled"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0e812f9d19749e2c882bc8e5cf80629aacce6e931a10167c222bf3624b10a1db"
+    },
+    {
       "name": "tooltip",
       "class": "c",
       "description": "A short hint on hover and keyboard focus that names or describes a control, with an arrow.",
@@ -218,7 +270,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": 50,
+      "js_gz_kb": 50.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",

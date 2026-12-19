@@ -1,1 +1,1 @@
-import{a as r}from"./chunk-ARLMDP2A.js";r("menu",()=>import("./chunk-SOVD44GW.js"));
+import{a as r}from"./chunk-FI4H7MN3.js";r("menu",()=>import("./chunk-QF474AO5.js"));

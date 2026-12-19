@@ -1,0 +1,11 @@
+{
+  "name": "tabs",
+  "class": "c",
+  "description": "Panels of content in one place, shown one at a time by a row of tabs, with panels the server keeps patching; and links in the same shape for tabs that change the URL.",
+  "depends_on": [],
+  "js": ["tabs"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "server_value", "live_panel", "vertical", "nav"],
+  "since": "0.1.0",
+  "changed_in": []
+}

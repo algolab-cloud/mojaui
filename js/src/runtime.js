@@ -252,6 +252,10 @@ export function install(win) {
 
   const emit = (root, kind, value) => {
     const change = kind === "change";
+    // A group whose value is an array but holds at most one item (a single
+    // toggle group) sends that item, or null.
+    if (change && Array.isArray(value) && root.hasAttribute("data-moja-single"))
+      value = value[0] ?? null;
     const id = idOf(root);
     const detail = change ? { id, value } : { id, open: !!value };
     root.dispatchEvent(
@@ -270,10 +274,14 @@ export function install(win) {
   // UI SDK's events do not bubble (they are composed), so one capture
   // listener on window sees them all. They are requests that a listener may
   // cancel, so the relay runs last at the target and skips a cancelled one.
+  //
+  // Only the root's own element speaks for the widget: a part inside it (a
+  // ui-toggle in a ui-toggle-group fires pressedchange before the group's
+  // valuechange) is not relayed.
   const relay = (kind) => (e) => {
     const target = e.target;
     const root = rootOf(target);
-    if (!root) return;
+    if (!root || target !== elementOf(root)) return;
     const after = (ev) => {
       target.removeEventListener(e.type, after);
       if (ev === e && !e.defaultPrevented) emit(root, kind, e.detail?.value);
