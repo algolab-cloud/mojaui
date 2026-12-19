@@ -59,6 +59,27 @@ const examples: Record<string, string[]> = {
   kbd: ["combination", "hint", "keys"],
   progress: ["indeterminate", "values", "with_label"],
   typography: ["article", "text_styles"],
+  // Batch 3.
+  accordion: ["basic", "multiple", "server_value", "tick"],
+  collapsible: ["basic", "tick", "server_owned"],
+  scroll_area: ["tags", "images"],
+  button_group: ["basic", "with_input", "with_dropdown", "vertical", "nested"],
+  toggle: ["icon", "with_text", "outline", "sizes", "disabled", "server_set"],
+  input_otp: ["basic", "separator", "alphanumeric", "form", "server_value"],
+  number_input: ["basic", "min_max", "decimal", "form", "server_value"],
+  carousel: ["basic", "sizes", "server_index", "vertical", "rtl"],
+  resizable: [
+    "horizontal",
+    "vertical",
+    "with_handle",
+    "server_sizes",
+    "nested",
+    "rtl",
+  ],
+  context_menu: ["basic", "with_options", "with_shortcuts"],
+  menubar: ["basic", "with_options"],
+  navigation_menu: ["basic", "no_viewport", "server_state", "viewport"],
+  sidebar: ["app"],
 };
 
 for (const [component, names] of Object.entries(examples)) {

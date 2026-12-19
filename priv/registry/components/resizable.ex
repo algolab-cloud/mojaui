@@ -27,6 +27,11 @@ defmodule MojaUI.Components.Resizable do
   the person chose. `dir="rtl"` works: the first panel is on the right, and the
   arrow keys swap.
 
+  `on_resize` is sent once when a drag or a key step ends — not on every
+  pointer move. It receives `%{"id" => id, "value" => sizes}`, where `sizes`
+  maps each panel's `id` to its size in percent of the group. Nothing is sent
+  while the attribute is not set.
+
   ## Keyboard
 
   Pattern: Window Splitter
@@ -62,17 +67,26 @@ defmodule MojaUI.Components.Resizable do
     default: 10,
     doc: "How many percent one arrow key press moves a handle."
 
+  attr :on_resize, :any,
+    default: nil,
+    doc:
+      ~s|An event name or a `%JS{}`, sent when a drag or key step ends: `%{"id" => id, "value" => sizes}`.|
+
+  attr :target, :any, default: nil, doc: "`phx-target` for `on_resize`."
   attr :class, :any, default: nil
   attr :rest, :global, doc: "Spread on the root: `dir`, `data-*`."
   slot :inner_block, required: true
 
   def resizable_panel_group(assigns) do
+    assigns = assign(assigns, :push_resize, to_js(assigns.on_resize, assigns.target))
+
     ~H"""
     <div
       id={@id}
       data-slot="resizable-panel-group"
       data-orientation={@orientation}
       data-step={@step}
+      data-on-resize={@push_resize}
       phx-hook=".Resizable"
       class={cn(["flex h-full w-full data-[orientation=vertical]:flex-col", @class])}
       {@rest}
@@ -108,7 +122,9 @@ defmodule MojaUI.Components.Resizable do
             else if (event.key === "End") delta = Infinity;
             else return;
             event.preventDefault();
+            const before = JSON.stringify([...this.sizes]);
             this.resize(index, delta);
+            if (JSON.stringify([...this.sizes]) !== before) this.sendResize();
           };
           this.onPointerdown = (event) => {
             const handle = this.handleOf(event.target);
@@ -128,6 +144,7 @@ defmodule MojaUI.Components.Resizable do
               vertical,
               pointer: event.pointerId,
               from: vertical ? event.clientY : event.clientX,
+              ids: panels.map((panel) => panel.id),
               sizes: panels.map((panel) => this.sizes.get(panel.id)),
               total,
               sum: panels.reduce((sum, panel) => sum + this.sizes.get(panel.id), 0),
@@ -147,6 +164,10 @@ defmodule MojaUI.Components.Resizable do
             if (!drag || event.pointerId !== drag.pointer) return;
             this.drag = null;
             delete drag.handle.dataset.resizeHandleState;
+            // on_resize goes once, when the drag ends, and only if it moved.
+            if (drag.ids.some((id, i) => this.sizes.get(id) !== drag.sizes[i])) {
+              this.sendResize();
+            }
           };
           this.el.addEventListener("keydown", this.onKeydown);
           this.el.addEventListener("pointerdown", this.onPointerdown);
@@ -274,6 +295,27 @@ defmodule MojaUI.Components.Resizable do
             set("aria-valuenow", String(Math.round(this.sizes.get(before.id))));
           });
         },
+
+        // on_resize: the panels' sizes by id, pushed with the component's
+        // `data-on-resize` ops (the same merge as the runtime's).
+        sendResize() {
+          const encoded = this.el.dataset.onResize;
+          const liveSocket = this.liveSocket;
+          if (!encoded || !liveSocket) return;
+          let ops;
+          try {
+            ops = JSON.parse(encoded);
+          } catch (_) {
+            return;
+          }
+          const payload = { id: this.el.id, value: Object.fromEntries(this.sizes) };
+          const merged = ops.map(([op, args]) =>
+            op === "push"
+              ? [op, { ...args, value: { ...(args.value || {}), ...payload } }]
+              : [op, args],
+          );
+          liveSocket.execJS(this.el, JSON.stringify(merged));
+        },
       };
     </script>
     """
@@ -353,5 +395,15 @@ defmodule MojaUI.Components.Resizable do
       </div>
     </div>
     """
+  end
+
+  defp to_js(nil, _target), do: nil
+  defp to_js(%JS{} = js, _target), do: js
+  defp to_js(event, nil) when is_binary(event), do: JS.push(event)
+  defp to_js(event, target) when is_binary(event), do: JS.push(event, target: target)
+
+  defp to_js(other, _target) do
+    raise ArgumentError,
+          "resizable expects on_resize as an event name or a %JS{}, got: #{inspect(other)}"
   end
 end

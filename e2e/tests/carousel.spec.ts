@@ -25,8 +25,9 @@ async function snapped(page: Page, id: string): Promise<number> {
     const style = getComputedStyle(content.parentElement!);
     const box = content.getBoundingClientRect();
     const vertical =
-      content.closest("[data-slot=carousel]")!.getAttribute("data-orientation") ===
-      "vertical";
+      content
+        .closest("[data-slot=carousel]")!
+        .getAttribute("data-orientation") === "vertical";
     const rtl = style.direction === "rtl";
     const start = vertical ? box.top : rtl ? box.right : box.left;
     const slides = [...content.querySelectorAll("[data-slot=carousel-item]")];
@@ -78,8 +79,14 @@ test.describe("roles and labels", () => {
     await expect(slides).toHaveCount(5);
     for (let i = 0; i < 5; i++) {
       await expect(slides.nth(i)).toHaveAttribute("role", "group");
-      await expect(slides.nth(i)).toHaveAttribute("aria-roledescription", "slide");
-      await expect(slides.nth(i)).toHaveAttribute("aria-label", `${i + 1} of 5`);
+      await expect(slides.nth(i)).toHaveAttribute(
+        "aria-roledescription",
+        "slide"
+      );
+      await expect(slides.nth(i)).toHaveAttribute(
+        "aria-label",
+        `${i + 1} of 5`
+      );
     }
     await expect(page.getByRole("region", { name: "Photos" })).toBeVisible();
   });
@@ -89,17 +96,24 @@ test.describe("roles and labels", () => {
     gotoExample,
   }) => {
     await gotoExample("carousel", "basic", { locale: "sw" });
-    const slides = region(page, "carousel-basic").locator("[data-slot=carousel-item]");
+    const slides = region(page, "carousel-basic").locator(
+      "[data-slot=carousel-item]"
+    );
     await expect(slides.nth(0)).toHaveAttribute("aria-label", "1 kati ya 5");
     await expect(slides.nth(4)).toHaveAttribute("aria-label", "5 kati ya 5");
-    await expect(region(page, "carousel-basic")).toHaveAttribute("aria-label", "Picha");
+    await expect(region(page, "carousel-basic")).toHaveAttribute(
+      "aria-label",
+      "Picha"
+    );
     await expect(
-      page.getByRole("button", { name: "Slaidi inayofuata" }),
+      page.getByRole("button", { name: "Slaidi inayofuata" })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Slaidi iliyotangulia" }),
+      page.getByRole("button", { name: "Slaidi iliyotangulia" })
     ).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Next slide" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Next slide" })).toHaveCount(
+      0
+    );
   });
 
   test("the buttons have their names in English and a Lucide arrow", async ({
@@ -107,8 +121,12 @@ test.describe("roles and labels", () => {
     gotoExample,
   }) => {
     await gotoExample("carousel", "basic", { locale: "en" });
-    await expect(page.getByRole("button", { name: "Next slide" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Previous slide" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Next slide" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Previous slide" })
+    ).toBeVisible();
     await expect(next(page, "carousel-basic").locator("svg")).toHaveCount(1);
   });
 });
@@ -153,7 +171,10 @@ test.describe("buttons", () => {
     gotoExample,
   }) => {
     // Safari moves focus to buttons with Option+Tab (see the button spec).
-    const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+    const tab =
+      browserName === "webkit" && process.platform === "darwin"
+        ? "Alt+Tab"
+        : "Tab";
     await gotoExample("carousel", "basic");
     const id = "carousel-basic";
 
@@ -184,7 +205,7 @@ test.describe("buttons", () => {
     expect(nxt.x).toBeCloseTo(root.x + root.width + 16, 0);
     expect(prev.y + prev.height / 2).toBeCloseTo(root.y + root.height / 2, 0);
     const radius = await previous(page, id).evaluate(
-      (el) => getComputedStyle(el).borderTopLeftRadius,
+      (el) => getComputedStyle(el).borderTopLeftRadius
     );
     expect(parseFloat(radius)).toBeGreaterThanOrEqual(16);
   });
@@ -254,7 +275,7 @@ test.describe("keys", () => {
       const slide = document.querySelector(`#${id} [data-slot=carousel-item]`)!;
       slide.insertAdjacentHTML(
         "beforeend",
-        '<input id="probe" aria-label="probe" value="abc" />',
+        '<input id="probe" aria-label="probe" value="abc" />'
       );
     }, id);
     const input = page.locator("#probe");
@@ -272,7 +293,9 @@ test.describe("scroll-snap", () => {
   }) => {
     await gotoExample("carousel", "basic");
     const id = "carousel-basic";
-    await row(page, id).evaluate((el) => el.scrollTo({ left: el.clientWidth * 1.7 }));
+    await row(page, id).evaluate((el) =>
+      el.scrollTo({ left: el.clientWidth * 1.7 })
+    );
     await expect.poll(() => snapped(page, id)).toBeGreaterThan(1);
     const slide = await snapped(page, id);
     expect([2, 3]).toContain(slide);
@@ -445,7 +468,7 @@ test.describe("across a server patch", () => {
     await expect(previous(page, id)).toBeEnabled();
     await expect(next(page, id)).toBeEnabled();
     await expect(
-      region(page, id).locator("[data-slot=carousel-item]").nth(2),
+      region(page, id).locator("[data-slot=carousel-item]").nth(2)
     ).toHaveAttribute("aria-label", "3 of 5");
 
     // and the end state too: next stays disabled through the next patches
@@ -479,7 +502,10 @@ test.describe("focus and shape", () => {
     browserName,
     gotoExample,
   }) => {
-    const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+    const tab =
+      browserName === "webkit" && process.platform === "darwin"
+        ? "Alt+Tab"
+        : "Tab";
     await gotoExample("carousel", "basic");
     const id = "carousel-basic";
     await page.keyboard.press(tab);
@@ -491,7 +517,7 @@ test.describe("focus and shape", () => {
         next(page, id).evaluate((el) => {
           const s = getComputedStyle(el);
           return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`;
-        }),
+        })
       )
       .toBe("solid 2px 2px");
   });
@@ -501,8 +527,37 @@ test.describe("focus and shape", () => {
     gotoExample,
   }) => {
     await gotoExample("carousel", "basic");
-    const card = region(page, "carousel-basic").locator("[data-slot=carousel-item] > div > div").first();
-    const radius = await card.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    const card = region(page, "carousel-basic")
+      .locator("[data-slot=carousel-item] > div > div")
+      .first();
+    const radius = await card.evaluate(
+      (el) => getComputedStyle(el).borderTopLeftRadius
+    );
     expect(radius).toBe("14px");
+  });
+});
+
+test.describe("server events", () => {
+  test("on_change pushes the new slide index once per change, and nothing on mount", async ({
+    page,
+    gotoExample,
+    pushCount,
+  }) => {
+    await gotoExample("carousel", "server_index");
+    const id = "carousel-server";
+    const note = page.locator("#carousel-server-index");
+    await expect(note).toHaveText("Slide 0, 0 updates");
+
+    let before = await pushCount(page);
+    await next(page, id).click();
+    await settledOn(page, id, 2);
+    await expect(note).toHaveText("Slide 1, 1 updates");
+    expect(await pushCount(page)).toBe(before + 1);
+
+    await row(page, id).focus();
+    await page.keyboard.press("ArrowLeft");
+    await settledOn(page, id, 1);
+    await expect(note).toHaveText("Slide 0, 2 updates");
+    expect(await pushCount(page)).toBe(before + 2);
   });
 });

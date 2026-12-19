@@ -60,7 +60,7 @@
       "js": [
         "alert_dialog"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 48.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -228,7 +228,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 36.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -301,6 +301,7 @@
       "examples": [
         "basic",
         "sizes",
+        "server_index",
         "vertical",
         "rtl"
       ],
@@ -311,7 +312,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0a316f6e4fa620d426c4402bceacc9b530d4dfed4b9c9a9f4f332f59ab32c7cd"
+      "sha256": "ae4a92ff632d848f60f4f9663e1ae33b98d552cfe84ada81a03f4aae1bd0d54d"
     },
     {
       "name": "checkbox",
@@ -376,7 +377,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 91.4,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -409,7 +410,7 @@
       "js": [
         "context_menu"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 78.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -440,7 +441,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 118.8,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -473,7 +474,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 64.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -506,7 +507,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 65.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -535,7 +536,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 78.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -565,7 +566,7 @@
       "js": [
         "menu_extras"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 78.7,
       "sdk_strategy": "ignore",
       "examples": [
         "checkbox_items",
@@ -634,7 +635,7 @@
       "js": [
         "hover_card"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 47.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -811,7 +812,7 @@
       "js": [
         "menubar"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 82.3,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -861,7 +862,7 @@
       "js": [
         "navigation_menu"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 51.5,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -952,7 +953,7 @@
       "js": [
         "popover"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 67.7,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1029,6 +1030,7 @@
         "horizontal",
         "vertical",
         "with_handle",
+        "server_sizes",
         "nested",
         "rtl"
       ],
@@ -1037,7 +1039,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "78475a73e5dce1c53363c76b5f61ddbd53bae44b975796526bd510cc132771fe"
+      "sha256": "5a7b016cf646da508cb7d91852b2d39f9ca64f262d539d83a4910e10ffc76d74"
     },
     {
       "name": "scroll_area",
@@ -1075,7 +1077,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 87.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1129,7 +1131,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 65.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1329,7 +1331,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 33.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1402,7 +1404,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 29.6,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -1429,7 +1431,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": null,
+      "js_gz_kb": 50.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",

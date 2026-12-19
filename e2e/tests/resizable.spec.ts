@@ -5,7 +5,13 @@
 // and axe in both themes.
 import { test, expect, type Locator, type Page } from "../fixtures/moja";
 
-const EXAMPLES = ["horizontal", "vertical", "with_handle", "nested", "rtl"] as const;
+const EXAMPLES = [
+  "horizontal",
+  "vertical",
+  "with_handle",
+  "nested",
+  "rtl",
+] as const;
 
 const handles = (page: Page, group: string) =>
   page.locator(`#${group} > [data-slot=resizable-handle]`);
@@ -19,20 +25,31 @@ async function share(page: Page, group: string, id: string): Promise<number> {
     ({ group, id }) => {
       const root = document.getElementById(group)!;
       const vertical = root.getAttribute("data-orientation") === "vertical";
-      const own = [...root.querySelectorAll(":scope > [data-slot=resizable-panel]")];
+      const own = [
+        ...root.querySelectorAll(":scope > [data-slot=resizable-panel]"),
+      ];
       const size = (el: Element) =>
-        vertical ? el.getBoundingClientRect().height : el.getBoundingClientRect().width;
+        vertical
+          ? el.getBoundingClientRect().height
+          : el.getBoundingClientRect().width;
       const total = own.reduce((sum, el) => sum + size(el), 0);
       return (size(document.getElementById(id)!) / total) * 100;
     },
-    { group, id },
+    { group, id }
   );
 }
 
 const expectNow = async (handle: Locator, value: number) =>
-  expect.poll(() => now(handle), { message: `aria-valuenow of the handle` }).toBe(value);
+  expect
+    .poll(() => now(handle), { message: `aria-valuenow of the handle` })
+    .toBe(value);
 
-const expectShare = async (page: Page, group: string, id: string, percent: number) =>
+const expectShare = async (
+  page: Page,
+  group: string,
+  id: string,
+  percent: number
+) =>
   expect
     .poll(() => share(page, group, id), { message: `share of #${id}` })
     .toBeCloseTo(percent, 0);
@@ -47,8 +64,12 @@ test.describe("axe", () => {
     }) => {
       await forEachTheme(async (theme) => {
         await gotoExample("resizable", example, { theme });
-        await expect(page.locator("[data-slot=resizable-panel-group]").first()).toBeVisible();
-        await expect(page.locator("[role=separator][aria-valuenow]").first()).toBeAttached();
+        await expect(
+          page.locator("[data-slot=resizable-panel-group]").first()
+        ).toBeVisible();
+        await expect(
+          page.locator("[role=separator][aria-valuenow]").first()
+        ).toBeAttached();
         await axeCheck(page);
       });
     });
@@ -69,13 +90,19 @@ test.describe("the separator", () => {
     await expect(first).toHaveAttribute("role", "separator");
     await expect(first).toHaveAttribute("tabindex", "0");
     await expect(first).toHaveAttribute("aria-orientation", "vertical");
-    await expect(first).toHaveAttribute("aria-controls", "resizable-horizontal-one");
+    await expect(first).toHaveAttribute(
+      "aria-controls",
+      "resizable-horizontal-one"
+    );
     await expect(first).toHaveAttribute("aria-valuenow", "25");
     await expect(first).toHaveAttribute("aria-valuemin", "10");
     await expect(first).toHaveAttribute("aria-valuemax", "75");
     await expect(first).toHaveAttribute("aria-label", "Resize");
 
-    await expect(second).toHaveAttribute("aria-controls", "resizable-horizontal-two");
+    await expect(second).toHaveAttribute(
+      "aria-controls",
+      "resizable-horizontal-two"
+    );
     await expect(second).toHaveAttribute("aria-valuenow", "50");
     await expect(second).toHaveAttribute("aria-valuemin", "0");
     await expect(second).toHaveAttribute("aria-valuemax", "65");
@@ -83,9 +110,11 @@ test.describe("the separator", () => {
     // the id it points at is a real panel
     await expect(panel(page, "resizable-horizontal-one")).toHaveAttribute(
       "data-slot",
-      "resizable-panel",
+      "resizable-panel"
     );
-    await expect(page.getByRole("separator", { name: "Resize" })).toHaveCount(2);
+    await expect(page.getByRole("separator", { name: "Resize" })).toHaveCount(
+      2
+    );
   });
 
   test("the group says where the layout starts: 25, 50 and 25 percent of the panels", async ({
@@ -93,17 +122,34 @@ test.describe("the separator", () => {
     gotoExample,
   }) => {
     await gotoExample("resizable", "horizontal");
-    await expectShare(page, "resizable-horizontal", "resizable-horizontal-one", 25);
-    await expectShare(page, "resizable-horizontal", "resizable-horizontal-two", 50);
-    await expectShare(page, "resizable-horizontal", "resizable-horizontal-three", 25);
+    await expectShare(
+      page,
+      "resizable-horizontal",
+      "resizable-horizontal-one",
+      25
+    );
+    await expectShare(
+      page,
+      "resizable-horizontal",
+      "resizable-horizontal-two",
+      50
+    );
+    await expectShare(
+      page,
+      "resizable-horizontal",
+      "resizable-horizontal-three",
+      25
+    );
   });
 
   test("is named in Kiswahili", async ({ page, gotoExample }) => {
     await gotoExample("resizable", "horizontal", { locale: "sw" });
     await expect(
-      page.getByRole("separator", { name: "Badilisha ukubwa" }),
+      page.getByRole("separator", { name: "Badilisha ukubwa" })
     ).toHaveCount(2);
-    await expect(page.getByRole("separator", { name: "Resize" })).toHaveCount(0);
+    await expect(page.getByRole("separator", { name: "Resize" })).toHaveCount(
+      0
+    );
     await expect(page.getByText("Moja")).toBeVisible();
   });
 });
@@ -141,7 +187,10 @@ test.describe("keys", () => {
   }) => {
     await gotoExample("resizable", "horizontal");
     const group = "resizable-horizontal";
-    const [first, second] = [handles(page, group).nth(0), handles(page, group).nth(1)];
+    const [first, second] = [
+      handles(page, group).nth(0),
+      handles(page, group).nth(1),
+    ];
 
     await first.focus();
     await page.keyboard.press("End");
@@ -186,7 +235,10 @@ test.describe("keys", () => {
     const group = "resizable-vertical";
     const handle = handles(page, group).nth(0);
     await expect(handle).toHaveAttribute("aria-orientation", "horizontal");
-    await expect(handle).toHaveAttribute("aria-controls", "resizable-vertical-header");
+    await expect(handle).toHaveAttribute(
+      "aria-controls",
+      "resizable-vertical-header"
+    );
     await expectNow(handle, 25);
 
     await handle.focus();
@@ -238,7 +290,7 @@ test.describe("dragging", () => {
     page: Page,
     handle: Locator,
     by: { x?: number; y?: number },
-    { hold = false }: { hold?: boolean } = {},
+    { hold = false }: { hold?: boolean } = {}
   ) {
     const box = (await handle.boundingBox())!;
     const x = box.x + box.width / 2;
@@ -256,13 +308,21 @@ test.describe("dragging", () => {
     await gotoExample("resizable", "horizontal");
     const group = "resizable-horizontal";
     const first = handles(page, group).nth(0);
-    const before = (await panel(page, "resizable-horizontal-one").boundingBox())!;
+    const before = (await panel(
+      page,
+      "resizable-horizontal-one"
+    ).boundingBox())!;
 
     await drag(page, first, { x: 60 });
-    const after = (await panel(page, "resizable-horizontal-one").boundingBox())!;
+    const after = (await panel(
+      page,
+      "resizable-horizontal-one"
+    ).boundingBox())!;
     expect(after.width - before.width).toBeCloseTo(60, 0);
     // 25 percent of the 444px the panels share is 111px; plus 60px
-    await expect.poll(() => now(first)).toBe(Math.round(((before.width + 60) / 444) * 100));
+    await expect
+      .poll(() => now(first))
+      .toBe(Math.round(((before.width + 60) / 444) * 100));
     await expect(first).toBeFocused();
 
     // and the keys carry on from where the drag left it
@@ -283,7 +343,10 @@ test.describe("dragging", () => {
     await expect(first).not.toHaveAttribute("data-resize-handle-state", /.*/);
   });
 
-  test("a drag past the limits stops at them", async ({ page, gotoExample }) => {
+  test("a drag past the limits stops at them", async ({
+    page,
+    gotoExample,
+  }) => {
     await gotoExample("resizable", "horizontal");
     const first = handles(page, "resizable-horizontal").nth(0);
 
@@ -295,12 +358,21 @@ test.describe("dragging", () => {
     await expectNow(first, 75);
   });
 
-  test("a vertical drag moves the horizontal boundary", async ({ page, gotoExample }) => {
+  test("a vertical drag moves the horizontal boundary", async ({
+    page,
+    gotoExample,
+  }) => {
     await gotoExample("resizable", "vertical");
     const handle = handles(page, "resizable-vertical").nth(0);
-    const before = (await panel(page, "resizable-vertical-header").boundingBox())!;
+    const before = (await panel(
+      page,
+      "resizable-vertical-header"
+    ).boundingBox())!;
     await drag(page, handle, { y: 50 });
-    const after = (await panel(page, "resizable-vertical-header").boundingBox())!;
+    const after = (await panel(
+      page,
+      "resizable-vertical-header"
+    ).boundingBox())!;
     expect(after.height - before.height).toBeCloseTo(50, 0);
     expect(after.width).toBeCloseTo(before.width, 0);
   });
@@ -331,23 +403,37 @@ test.describe("dragging", () => {
 });
 
 test.describe("nested groups", () => {
-  test("each handle belongs to its own group", async ({ page, gotoExample }) => {
+  test("each handle belongs to its own group", async ({
+    page,
+    gotoExample,
+  }) => {
     await gotoExample("resizable", "nested");
     const outer = handles(page, "resizable-nested").nth(0);
     const inner = handles(page, "resizable-nested-inner").nth(0);
 
     await expect(outer).toHaveAttribute("aria-orientation", "vertical");
-    await expect(outer).toHaveAttribute("aria-controls", "resizable-nested-one");
+    await expect(outer).toHaveAttribute(
+      "aria-controls",
+      "resizable-nested-one"
+    );
     await expectNow(outer, 50);
     await expect(inner).toHaveAttribute("aria-orientation", "horizontal");
-    await expect(inner).toHaveAttribute("aria-controls", "resizable-nested-two");
+    await expect(inner).toHaveAttribute(
+      "aria-controls",
+      "resizable-nested-two"
+    );
     await expectNow(inner, 25);
 
     await inner.focus();
     await page.keyboard.press("ArrowDown");
     await expectNow(inner, 35);
     await expectNow(outer, 50);
-    await expectShare(page, "resizable-nested-inner", "resizable-nested-two", 35);
+    await expectShare(
+      page,
+      "resizable-nested-inner",
+      "resizable-nested-two",
+      35
+    );
 
     await outer.focus();
     await page.keyboard.press("ArrowRight");
@@ -361,8 +447,12 @@ test.describe("nested groups", () => {
     gotoExample,
   }) => {
     await gotoExample("resizable", "nested");
-    const outer = (await handles(page, "resizable-nested").nth(0).boundingBox())!;
-    const inner = (await handles(page, "resizable-nested-inner").nth(0).boundingBox())!;
+    const outer = (await handles(page, "resizable-nested")
+      .nth(0)
+      .boundingBox())!;
+    const inner = (await handles(page, "resizable-nested-inner")
+      .nth(0)
+      .boundingBox())!;
     expect(outer.width).toBeCloseTo(1, 0);
     expect(outer.height).toBeGreaterThan(100);
     expect(inner.height).toBeCloseTo(1, 0);
@@ -384,16 +474,21 @@ test.describe("the grip", () => {
     expect(box.height).toBeCloseTo(16, 0);
     const line = (await handle.boundingBox())!;
     expect(box.x + box.width / 2).toBeCloseTo(line.x + line.width / 2, 0);
-    const radius = await grip.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    const radius = await grip.evaluate(
+      (el) => getComputedStyle(el).borderTopLeftRadius
+    );
     expect(radius).toBe("4px");
     const icon = (await grip.locator("svg").boundingBox())!;
     expect(icon.width).toBeCloseTo(10, 0);
   });
 
-  test("a handle without it has no box on the line", async ({ page, gotoExample }) => {
+  test("a handle without it has no box on the line", async ({
+    page,
+    gotoExample,
+  }) => {
     await gotoExample("resizable", "horizontal");
     await expect(
-      handles(page, "resizable-horizontal").nth(0).locator("> div"),
+      handles(page, "resizable-horizontal").nth(0).locator("> div")
     ).toHaveCount(0);
   });
 
@@ -404,7 +499,9 @@ test.describe("the grip", () => {
     await gotoExample("resizable", "vertical");
     const grip = handles(page, "resizable-vertical").nth(0).locator("> div");
     await expect(grip).toBeVisible();
-    expect(await grip.evaluate((el) => getComputedStyle(el).rotate)).toBe("90deg");
+    expect(await grip.evaluate((el) => getComputedStyle(el).rotate)).toBe(
+      "90deg"
+    );
     // turned, so it is 16 wide and 12 high on the horizontal line
     const box = (await grip.boundingBox())!;
     expect(box.width).toBeCloseTo(16, 0);
@@ -412,7 +509,9 @@ test.describe("the grip", () => {
 
     await gotoExample("resizable", "with_handle");
     const upright = handles(page, "resizable-grip").nth(0).locator("> div");
-    expect(await upright.evaluate((el) => getComputedStyle(el).rotate)).toBe("none");
+    expect(await upright.evaluate((el) => getComputedStyle(el).rotate)).toBe(
+      "none"
+    );
   });
 });
 
@@ -435,7 +534,10 @@ test.describe("across a server patch", () => {
     await serverTickWhileOpen(page, { ticks: 2 });
 
     await expectNow(handle, 40);
-    await expect(handle).toHaveAttribute("aria-controls", "resizable-grip-sidebar");
+    await expect(handle).toHaveAttribute(
+      "aria-controls",
+      "resizable-grip-sidebar"
+    );
     await expect(handle).toHaveAttribute("aria-valuemin", "20");
     await expectShare(page, group, "resizable-grip-sidebar", 40);
     await expect(handle).toBeFocused();
@@ -488,7 +590,10 @@ test.describe("focus and shape", () => {
     browserName,
     gotoExample,
   }) => {
-    const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+    const tab =
+      browserName === "webkit" && process.platform === "darwin"
+        ? "Alt+Tab"
+        : "Tab";
     await gotoExample("resizable", "horizontal");
     const first = handles(page, "resizable-horizontal").nth(0);
     await page.keyboard.press(tab);
@@ -498,7 +603,7 @@ test.describe("focus and shape", () => {
         first.evaluate((el) => {
           const s = getComputedStyle(el);
           return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`;
-        }),
+        })
       )
       .toBe("solid 2px 2px");
     // the old shadcn ring is a box-shadow: it must not be what shows
@@ -529,9 +634,9 @@ test.describe("focus and shape", () => {
     const vertical = handles(page, "resizable-vertical").nth(0);
     const vbox = (await vertical.boundingBox())!;
     expect(vbox.height).toBeCloseTo(1, 0);
-    expect(
-      await vertical.evaluate((el) => getComputedStyle(el).cursor),
-    ).toBe("row-resize");
+    expect(await vertical.evaluate((el) => getComputedStyle(el).cursor)).toBe(
+      "row-resize"
+    );
   });
 
   test("the group has shadcn's shape: rounded-lg and a border, panels clip their content", async ({
@@ -544,8 +649,59 @@ test.describe("focus and shape", () => {
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
     expect(radius).toBe("10px");
     const overflow = await panel(page, "resizable-horizontal-one").evaluate(
-      (el) => getComputedStyle(el).overflow,
+      (el) => getComputedStyle(el).overflow
     );
     expect(overflow).toBe("hidden");
+  });
+});
+
+test.describe("server events", () => {
+  test("on_resize pushes the panel sizes once for a key step and once per drag", async ({
+    page,
+    gotoExample,
+    pushCount,
+  }) => {
+    await gotoExample("resizable", "server_sizes");
+    const group = "resizable-server";
+    const first = handles(page, group).nth(0);
+    const sizes = page.locator("#resizable-server-sizes");
+    const pushes = page.locator("#resizable-server-pushes");
+    await expect(pushes).toHaveText("0 updates from the browser");
+
+    let before = await pushCount(page);
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    await expectNow(first, 35);
+    await expect(sizes).toHaveText("one: 35, three: 25, two: 40");
+    await expect(pushes).toHaveText("1 updates from the browser");
+    expect(await pushCount(page)).toBe(before + 1);
+
+    // three key presses to the minimum push three times; one more, at the
+    // minimum with nothing changed, pushes nothing
+    before = await pushCount(page);
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowLeft");
+    await expectNow(first, 10);
+    await expect(sizes).toHaveText("one: 10, three: 25, two: 65");
+    await expect(pushes).toHaveText("4 updates from the browser");
+    expect(await pushCount(page)).toBe(before + 3);
+
+    before = await pushCount(page);
+    await page.keyboard.press("ArrowLeft");
+    await expectNow(first, 10);
+    await page.waitForTimeout(300);
+    await expect(pushes).toHaveText("4 updates from the browser");
+    expect(await pushCount(page)).toBe(before);
+
+    // a drag reports once, at pointer up
+    before = await pushCount(page);
+    const box = (await first.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, {
+      steps: 4,
+    });
+    await page.mouse.up();
+    await expect(pushes).toHaveText("5 updates from the browser");
+    expect(await pushCount(page)).toBe(before + 1);
   });
 });

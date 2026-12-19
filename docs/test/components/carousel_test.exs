@@ -69,6 +69,45 @@ defmodule MojaUIDocs.Components.CarouselTest do
     end
   end
 
+  describe "on_change" do
+    test "is a push to the event, with the target when given" do
+      html = render_carousel(carousel: [on_change: "moved"])
+      assert attr_of(html, "[data-slot=carousel]", "data-on-change") =~ ~s("moved")
+
+      html = render_carousel(carousel: [on_change: "moved", target: "#panel"])
+      assert attr_of(html, "[data-slot=carousel]", "data-on-change") =~ "#panel"
+    end
+
+    test "takes a %JS{} as it is" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <Carousel.carousel
+          id="photos"
+          on_change={Phoenix.LiveView.JS.push("moved", value: %{from: "hook"})}
+        >
+          <Carousel.carousel_content>
+            <Carousel.carousel_item>One</Carousel.carousel_item>
+          </Carousel.carousel_content>
+        </Carousel.carousel>
+        """)
+
+      assert attr_of(html, "[data-slot=carousel]", "data-on-change") =~ "moved"
+      assert attr_of(html, "[data-slot=carousel]", "data-on-change") =~ "hook"
+    end
+
+    test "of another type raises" do
+      assert_raise ArgumentError, ~r/on_change as an event name or a %JS\{\}/, fn ->
+        render_carousel(carousel: [on_change: 3])
+      end
+    end
+
+    test "there is no data-on-change when none is given" do
+      assert attr_of(render_carousel(), "[data-slot=carousel]", "data-on-change") == nil
+    end
+  end
+
   describe "the slides" do
     test "are groups described as slides, with the shadcn sizes and snapping" do
       html = render_carousel()

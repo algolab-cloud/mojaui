@@ -61,6 +61,49 @@ defmodule MojaUIDocs.Components.ResizableTest do
     end
   end
 
+  describe "on_resize" do
+    test "is a push to the event, with the target when given" do
+      html = render_group(group: [on_resize: "resized"])
+      assert attr_of(html, "[data-slot=resizable-panel-group]", "data-on-resize") =~ ~s("resized")
+
+      html = render_group(group: [on_resize: "resized", target: "#panel"])
+      assert attr_of(html, "[data-slot=resizable-panel-group]", "data-on-resize") =~ "#panel"
+    end
+
+    test "takes a %JS{} as it is" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <Resizable.resizable_panel_group
+          id="layout"
+          on_resize={Phoenix.LiveView.JS.push("resized", value: %{from: "hook"})}
+        >
+          <Resizable.resizable_panel id="layout-a" default_size={25}>
+            A
+          </Resizable.resizable_panel>
+          <Resizable.resizable_handle />
+          <Resizable.resizable_panel id="layout-b" default_size={75}>
+            B
+          </Resizable.resizable_panel>
+        </Resizable.resizable_panel_group>
+        """)
+
+      assert attr_of(html, "[data-slot=resizable-panel-group]", "data-on-resize") =~ "resized"
+      assert attr_of(html, "[data-slot=resizable-panel-group]", "data-on-resize") =~ "hook"
+    end
+
+    test "of another type raises" do
+      assert_raise ArgumentError, ~r/on_resize as an event name or a %JS\{\}/, fn ->
+        render_group(group: [on_resize: 3])
+      end
+    end
+
+    test "there is no data-on-resize when none is given" do
+      assert attr_of(render_group(), "[data-slot=resizable-panel-group]", "data-on-resize") == nil
+    end
+  end
+
   describe "a panel" do
     test "carries its id, sizes and the first paint of its share" do
       html = render_group()

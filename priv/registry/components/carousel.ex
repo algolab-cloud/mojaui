@@ -8,6 +8,12 @@ defmodule MojaUI.Components.Carousel do
   only does what CSS cannot: it moves one slide for the buttons and the arrow
   keys, disables the buttons at the ends, and labels each slide "1 of 5".
 
+  `on_change` is sent when the slide in view changes, however it changed —
+  a button, the arrow keys, a swipe or a wheel. It receives
+  `%{"id" => id, "value" => index}` with the 0-based index of the new slide.
+  Nothing is sent while the attribute is not set, and changing it sends no
+  event back.
+
       <.carousel id="photos" label={gettext("Photos")} class="mx-12 w-full max-w-xs">
         <.carousel_content>
           <.carousel_item :for={photo <- @photos}>…</.carousel_item>
@@ -67,6 +73,12 @@ defmodule MojaUI.Components.Carousel do
     default: nil,
     doc: "The accessible name of the region (`aria-label`), for example \"Photos\"."
 
+  attr :on_change, :any,
+    default: nil,
+    doc:
+      ~s|An event name or a `%JS{}`, sent when the slide in view changes: `%{"id" => id, "value" => index}`.|
+
+  attr :target, :any, default: nil, doc: "`phx-target` for `on_change`."
   attr :class, :any, default: nil
 
   attr :rest, :global,
@@ -76,11 +88,12 @@ defmodule MojaUI.Components.Carousel do
 
   def carousel(assigns) do
     assigns =
-      assign(
-        assigns,
+      assigns
+      |> assign(
         :slide_label,
         dgettext("moja_ui", "%{index} of %{total}", index: "{index}", total: "{total}")
       )
+      |> assign(:push_change, to_js(assigns.on_change, assigns.target))
 
     ~H"""
     <div
@@ -92,6 +105,7 @@ defmodule MojaUI.Components.Carousel do
       data-slot="carousel"
       data-orientation={@orientation}
       data-slide-label={@slide_label}
+      data-on-change={@push_change}
       phx-hook=".Carousel"
       {@rest}
     >
@@ -104,6 +118,7 @@ defmodule MojaUI.Components.Carousel do
         mounted() {
           this.frame = null;
           this.pending = null;
+          this.current = null;
           this.onScroll = () => {
             if (this.frame !== null) return;
             this.frame = requestAnimationFrame(() => {
@@ -213,7 +228,13 @@ defmodule MojaUI.Components.Carousel do
 
         sync() {
           if (!this.content) return;
-          const { slides, position, max } = this.geometry();
+          const { slides, position, max, current } = this.geometry();
+          // The first sync sets the baseline without an event.
+          if (this.current === null) this.current = current;
+          else if (current !== this.current) {
+            this.current = current;
+            this.change(current);
+          }
           const template = this.el.dataset.slideLabel || "{index} of {total}";
           slides.forEach((slide, index) => {
             if (slide.hasAttribute("data-labelled")) return;
@@ -227,6 +248,27 @@ defmodule MojaUI.Components.Carousel do
             const disabled = button.dataset.slot === "carousel-next" ? !canNext : !canPrevious;
             if (button.disabled !== disabled) button.disabled = disabled;
           }
+        },
+
+        // on_change: the index of the slide in view, pushed with the
+        // component's `data-on-change` ops (the same merge as the runtime's).
+        change(index) {
+          const encoded = this.el.dataset.onChange;
+          const liveSocket = this.liveSocket;
+          if (!encoded || !liveSocket) return;
+          let ops;
+          try {
+            ops = JSON.parse(encoded);
+          } catch (_) {
+            return;
+          }
+          const payload = { id: this.el.id, value: index };
+          const merged = ops.map(([op, args]) =>
+            op === "push"
+              ? [op, { ...args, value: { ...(args.value || {}), ...payload } }]
+              : [op, args],
+          );
+          liveSocket.execJS(this.el, JSON.stringify(merged));
         },
 
         move(step) {
@@ -393,5 +435,15 @@ defmodule MojaUI.Components.Carousel do
       <span class="sr-only">{@label || dgettext("moja_ui", "Next slide")}</span>
     </button>
     """
+  end
+
+  defp to_js(nil, _target), do: nil
+  defp to_js(%JS{} = js, _target), do: js
+  defp to_js(event, nil) when is_binary(event), do: JS.push(event)
+  defp to_js(event, target) when is_binary(event), do: JS.push(event, target: target)
+
+  defp to_js(other, _target) do
+    raise ArgumentError,
+          "carousel expects on_change as an event name or a %JS{}, got: #{inspect(other)}"
   end
 end
