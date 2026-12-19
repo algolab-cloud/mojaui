@@ -282,6 +282,9 @@ export function install(win) {
     const target = e.target;
     const root = rootOf(target);
     if (!root || target !== elementOf(root)) return;
+    // A sub-menu opens and closes inside its menu: that is not the menu's own
+    // open state, so it is never pushed as the root's.
+    if (kind === "open" && target.localName === "ui-menu-sub") return;
     const after = (ev) => {
       target.removeEventListener(e.type, after);
       if (ev === e && !e.defaultPrevented) emit(root, kind, e.detail?.value);

@@ -1,1 +1,1 @@
-import{a as r}from"./chunk-FI4H7MN3.js";r("hover_card",()=>import("./chunk-SUZDJZ7A.js"));
+import{a as r}from"./chunk-TU3K7GNS.js";r("hover_card",()=>import("./chunk-IPGO52HJ.js"));

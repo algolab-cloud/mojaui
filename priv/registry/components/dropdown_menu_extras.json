@@ -1,0 +1,11 @@
+{
+  "name": "dropdown_menu_extras",
+  "class": "c",
+  "description": "Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked.",
+  "depends_on": ["dropdown_menu", "icon"],
+  "js": ["menu_extras"],
+  "sdk_strategy": "ignore",
+  "examples": ["checkbox_items", "radio_group", "sub_menu", "server_state"],
+  "since": "0.1.0",
+  "changed_in": []
+}

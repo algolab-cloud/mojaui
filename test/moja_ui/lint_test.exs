@@ -65,6 +65,28 @@ defmodule MojaUI.LintTest do
       end
     end
 
+    test "a file of parts that sit inside another component's wrapper may say so" do
+      source = ~S'''
+      defmodule X do
+        use Phoenix.Component
+        @moja_ui_parts_of "dropdown_menu"
+
+        def part(assigns) do
+          ~H"""
+          <ui-menu-sub></ui-menu-sub>
+          """
+        end
+      end
+      '''
+
+      assert Lint.lint_source(source, "priv/registry/components/x.ex") == []
+
+      refute Lint.lint_source(
+               String.replace(source, "@moja_ui_parts_of", "@other"),
+               "priv/registry/components/x.ex"
+             ) == []
+    end
+
     test "a second hit on one line with the same rule is reported once" do
       file = Path.join(@fixtures, "radius-arbitrary/fail.ex")
       assert [%{id: "radius-arbitrary"}] = Lint.lint_file(file)

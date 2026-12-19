@@ -1,0 +1,40 @@
+{
+  "entry": "@ui-sdk/web/menu",
+  "elements": {
+    "ui-menu-checkbox-item": {
+      "attributes": ["value", "disabled", "default-checked", "checked"],
+      "properties": ["checked"],
+      "events": ["checkedchange"]
+    },
+    "ui-menu-radio-group": {
+      "attributes": ["default-value", "value"],
+      "properties": ["value"],
+      "events": ["valuechange"]
+    },
+    "ui-menu-radio-item": {
+      "attributes": ["value", "disabled"],
+      "properties": [],
+      "events": []
+    },
+    "ui-menu-item-indicator": {
+      "attributes": [],
+      "properties": [],
+      "events": []
+    },
+    "ui-menu-sub": {
+      "attributes": [],
+      "properties": [],
+      "events": []
+    },
+    "ui-menu-sub-trigger": {
+      "attributes": ["disabled"],
+      "properties": [],
+      "events": []
+    },
+    "ui-menu-sub-content": {
+      "attributes": ["side-offset"],
+      "properties": [],
+      "events": []
+    }
+  }
+}

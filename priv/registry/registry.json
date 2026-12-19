@@ -60,7 +60,7 @@
       "js": [
         "alert_dialog"
       ],
-      "js_gz_kb": 48.6,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -228,7 +228,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 36.7,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -376,7 +376,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 91.3,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -397,6 +397,33 @@
       "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
     },
     {
+      "name": "context_menu",
+      "class": "c",
+      "description": "A menu that opens at the pointer on a right-click or a long press, or from the keyboard, with checkbox items, radio items, sub-menus and shortcuts.",
+      "files": [
+        "components/context_menu.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "context_menu"
+      ],
+      "js_gz_kb": null,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "with_options",
+        "with_shortcuts"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a8ab49c93d47712b18d9b2418ff6bbfab618d0ca4c2e9993124737b6da4c4421"
+    },
+    {
       "name": "date_picker",
       "class": "c",
       "description": "A field that opens a calendar in a popup to choose one date.",
@@ -413,7 +440,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 118.8,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -446,7 +473,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": 64.2,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -479,7 +506,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.6,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -508,7 +535,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.2,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -523,6 +550,33 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "9adfb891b0a9d615931307d65d553c7766b7362abf4b0eea52752e820a4e1a88"
+    },
+    {
+      "name": "dropdown_menu_extras",
+      "class": "c",
+      "description": "Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked.",
+      "files": [
+        "components/dropdown_menu_extras.ex"
+      ],
+      "depends_on": [
+        "dropdown_menu",
+        "icon"
+      ],
+      "js": [
+        "menu_extras"
+      ],
+      "js_gz_kb": null,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "checkbox_items",
+        "radio_group",
+        "sub_menu",
+        "server_state"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9e7abf20eebe902978345f2076d63238e792030e94840a54789c57871e0f24a3"
     },
     {
       "name": "empty",
@@ -580,7 +634,7 @@
       "js": [
         "hover_card"
       ],
-      "js_gz_kb": 47.4,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -745,6 +799,32 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
+      "name": "menubar",
+      "class": "c",
+      "description": "A bar of menus, as in a desktop application, with one tab stop, arrow keys between menus, shortcuts, checkbox and radio items and sub-menus.",
+      "files": [
+        "components/menubar.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "menubar"
+      ],
+      "js_gz_kb": null,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "with_options"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "148f8c014787b2302b433c67eb5da4c2bcc61b8720d38ec40e59b69924e0a7b9"
+    },
+    {
       "name": "native_select",
       "class": "a",
       "description": "The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state.",
@@ -844,7 +924,7 @@
       "js": [
         "popover"
       ],
-      "js_gz_kb": 67.7,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -967,7 +1047,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 87.2,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1021,7 +1101,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.6,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1188,7 +1268,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": 33.9,
+      "js_gz_kb": null,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1261,7 +1341,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 29.6,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -1288,7 +1368,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": 50.1,
+      "js_gz_kb": null,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",

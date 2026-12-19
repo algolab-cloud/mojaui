@@ -1,0 +1,11 @@
+{
+  "name": "context_menu",
+  "class": "c",
+  "description": "A menu that opens at the pointer on a right-click or a long press, or from the keyboard, with checkbox items, radio items, sub-menus and shortcuts.",
+  "depends_on": ["icon"],
+  "js": ["context_menu"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "with_options", "with_shortcuts"],
+  "since": "0.1.0",
+  "changed_in": []
+}
