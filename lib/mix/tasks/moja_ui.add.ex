@@ -34,7 +34,7 @@ defmodule Mix.Tasks.MojaUi.Add do
 
   ## Options
 
-    * `--all`: every component in the registry
+    * `--all`: every installable component in the registry
     * `--force`: overwrite edited copies and files `add` did not write
     * `--yes`: do not ask before installing dependencies that were not named
     * `--dry-run`: print every write, write nothing
@@ -73,10 +73,26 @@ defmodule Mix.Tasks.MojaUi.Add do
 
     requested =
       cond do
-        opts[:all] -> Enum.map(registry["components"], & &1["name"])
-        names != [] -> names |> Enum.map(&registry_name(&1, registry)) |> Enum.uniq()
-        true -> Mix.raise("Usage: mix moja_ui.add <names> [--all] [--force] [--yes] [--dry-run]")
+        opts[:all] ->
+          for entry <- registry["components"], entry["docs_only"] != true, do: entry["name"]
+
+        names != [] ->
+          names |> Enum.map(&registry_name(&1, registry)) |> Enum.uniq()
+
+        true ->
+          Mix.raise("Usage: mix moja_ui.add <names> [--all] [--force] [--yes] [--dry-run]")
       end
+
+    docs_only =
+      for entry <- registry["components"],
+          entry["name"] in requested and entry["docs_only"] == true,
+          do: entry["name"]
+
+    if docs_only != [] do
+      Mix.raise(
+        "moja_ui.add: #{Enum.join(docs_only, ", ")} is documentation only and cannot be installed"
+      )
+    end
 
     entries = ok!(Registry.resolve(registry, requested), &resolve_error/1)
 

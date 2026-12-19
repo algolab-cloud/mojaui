@@ -138,7 +138,11 @@ defmodule MojaUIDocsWeb.ComponentLive do
           <p :if={@description} id="component-description" class="text-lg text-muted-foreground">
             {@description}
           </p>
-          <dl :if={@entry} id="component-meta" class="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <dl
+            :if={@entry && !@entry["docs_only"]}
+            id="component-meta"
+            class="flex flex-wrap gap-x-6 gap-y-1 text-sm"
+          >
             <div class="flex gap-1">
               <dt class="text-muted-foreground">{dgettext("docs", "Class")}:</dt>
               <dd class="font-medium" data-class={@entry["class"]}>
@@ -153,7 +157,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
           <.markdown :if={String.trim(@intro) != ""} text={@intro} class="text-muted-foreground" />
         </header>
 
-        <section id="install" class="space-y-3">
+        <section :if={!@entry || !@entry["docs_only"]} id="install" class="space-y-3">
           <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "Installation")}</h2>
           <.code_block code={"mix moja_ui.add " <> @name} />
         </section>

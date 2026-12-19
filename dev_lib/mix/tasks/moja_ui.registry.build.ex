@@ -15,7 +15,8 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
     * `priv/registry/components/<name>.json`, one part per component, with
       `name`, `class` (`a` | `b` | `c`), `description`, `depends_on`, `js`,
       `sdk_strategy` (`ignore` | `attrs` | null), `examples`, `since` and
-      `changed_in`, beside its source `priv/registry/components/<name>.ex`
+      `changed_in`, beside its source `priv/registry/components/<name>.ex`.
+      A part with `"docs_only": true` is a reference entry and has no `.ex`.
     * `priv/registry/gettext/parts/<name>.<locale>.po` and
       `priv/registry/gettext/parts/examples/<name>.<locale>.po`
     * `priv/static/moja_ui/manifest.json`, for the widgets' gzipped sizes
@@ -154,6 +155,9 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       not (is_binary(part["since"]) or is_nil(part["since"])) ->
         {:error, "\"since\" must be a string or null"}
 
+      not is_boolean(Map.get(part, "docs_only", false)) ->
+        {:error, "\"docs_only\" must be a boolean"}
+
       true ->
         :ok
     end
@@ -195,8 +199,11 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       name = part["name"]
       file = "components/#{name}.ex"
       rel = "priv/registry/" <> file
+      docs_only? = Map.get(part, "docs_only", false)
 
-      with {:ok, source} <- read_source(root, rel),
+      source_result = if docs_only?, do: {:ok, ""}, else: read_source(root, rel)
+
+      with {:ok, source} <- source_result,
            {:ok, gz_kb} <- js_size(part, manifest) do
         {:ok,
          %{
@@ -204,24 +211,36 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
            name: name,
            source_path: rel,
            source: source,
-           fields: [
-             {"name", name},
-             {"class", part["class"]},
-             {"description", part["description"]},
-             {"files", [file]},
-             {"depends_on", list(part, "depends_on")},
-             {"js", list(part, "js")},
-             {"js_gz_kb", gz_kb},
-             {"sdk_strategy", Map.get(part, "sdk_strategy")},
-             {"examples", list(part, "examples")},
-             {"gettext", source |> msgids("moja_ui") |> Enum.map(&elem(&1, 0))},
-             {"since", Map.get(part, "since")},
-             {"changed_in", list(part, "changed_in")},
-             {"sha256", MojaUI.Registry.hash(source)}
-           ]
+           fields: entry_fields(part, source, gz_kb, docs_only?)
          }}
       end
     end)
+  end
+
+  defp entry_fields(part, source, gz_kb, docs_only?) do
+    name = part["name"]
+    file = "components/#{name}.ex"
+
+    head =
+      [
+        {"name", name},
+        {"class", part["class"]}
+      ] ++ if(docs_only?, do: [{"docs_only", true}], else: [])
+
+    head ++
+      [
+        {"description", part["description"]},
+        {"files", if(docs_only?, do: [], else: [file])},
+        {"depends_on", list(part, "depends_on")},
+        {"js", list(part, "js")},
+        {"js_gz_kb", gz_kb},
+        {"sdk_strategy", Map.get(part, "sdk_strategy")},
+        {"examples", list(part, "examples")},
+        {"gettext", source |> msgids("moja_ui") |> Enum.map(&elem(&1, 0))},
+        {"since", Map.get(part, "since")},
+        {"changed_in", list(part, "changed_in")},
+        {"sha256", if(docs_only?, do: nil, else: MojaUI.Registry.hash(source))}
+      ]
   end
 
   defp read_source(root, rel) do
