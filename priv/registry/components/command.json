@@ -1,0 +1,11 @@
+{
+  "name": "command",
+  "class": "c",
+  "description": "A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette.",
+  "depends_on": ["button", "dialog", "icon"],
+  "js": ["command"],
+  "sdk_strategy": "attrs",
+  "examples": ["inline", "dialog"],
+  "since": "0.1.0",
+  "changed_in": []
+}

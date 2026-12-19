@@ -1,0 +1,41 @@
+{
+  "entry": "@ui-sdk/web/command",
+  "elements": {
+    "ui-command": {
+      "attributes": ["filter", "auto-highlight", "loop", "status"],
+      "properties": ["value", "query", "pages", "items"],
+      "events": [
+        "valuechange",
+        "querychange",
+        "pageschange",
+        "action",
+        "loadmore"
+      ]
+    },
+    "ui-command-input": {},
+    "ui-command-list": {},
+    "ui-command-empty": {},
+    "ui-command-group": {},
+    "ui-command-group-label": {},
+    "ui-command-separator": {},
+    "ui-command-page": { "attributes": ["value"] },
+    "ui-command-item": {
+      "attributes": [
+        "value",
+        "label",
+        "keywords",
+        "disabled",
+        "shortcut",
+        "page",
+        "as-child"
+      ],
+      "events": ["select"]
+    },
+    "ui-command-item-icon": { "attributes": ["mirror"] },
+    "ui-command-item-text": {},
+    "ui-command-shortcut": { "attributes": ["shortcut"] },
+    "ui-dialog": { "attributes": ["pending-announcement"] },
+    "ui-dialog-trigger": { "attributes": ["shortcut"] },
+    "ui-dialog-shortcut": {}
+  }
+}

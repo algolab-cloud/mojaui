@@ -300,6 +300,39 @@
       "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
     },
     {
+      "name": "command",
+      "class": "c",
+      "description": "A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette.",
+      "files": [
+        "components/command.ex"
+      ],
+      "depends_on": [
+        "button",
+        "dialog",
+        "icon"
+      ],
+      "js": [
+        "command"
+      ],
+      "js_gz_kb": 44.5,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "inline",
+        "dialog"
+      ],
+      "gettext": [
+        "Command palette",
+        "Loading",
+        "No results",
+        "Search for a command to run",
+        "Search…",
+        "Type a command or search…"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b8f8b20ee31e868d887324ed2f6965efa41cac6ece34aaf33d049d8010dbff51"
+    },
+    {
       "name": "date_picker",
       "class": "c",
       "description": "A field that opens a calendar in a popup to choose one date.",
@@ -511,7 +544,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8bed32788657a7c4514c14be59ffcf76a311a8536ae770391062c66ca5a7c1b9"
+      "sha256": "13c19e1e9ea4b831cc8e6b2749f6ad2a3a343d6ca4e6ac496b23c9ae54551d9d"
     },
     {
       "name": "input",
