@@ -80,6 +80,13 @@ const examples: Record<string, string[]> = {
   menubar: ["basic", "with_options"],
   navigation_menu: ["basic", "no_viewport", "server_state", "viewport"],
   sidebar: ["app"],
+  // Batch 4.
+  form: ["settings", "signup"],
+  command: ["dialog", "inline"],
+  bubble: ["link", "reactions", "variants"],
+  marker: ["separator", "status"],
+  message: ["chat", "transcript"],
+  message_scroller: ["chat", "streaming"],
 };
 
 for (const [component, names] of Object.entries(examples)) {
