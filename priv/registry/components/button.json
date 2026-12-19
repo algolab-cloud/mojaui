@@ -1,0 +1,11 @@
+{
+  "name": "button",
+  "class": "a",
+  "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["variants", "sizes", "icon", "loading", "link"],
+  "since": "0.1.0",
+  "changed_in": []
+}

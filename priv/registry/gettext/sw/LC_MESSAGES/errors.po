@@ -1,0 +1,23 @@
+# A fixture for the docs app: the host's `errors` domain in Kiswahili.
+#
+# `<.field>` translates a `{message, options}` error at render time with
+# `Gettext.dgettext(backend, "errors", message, options)`, so the host owns
+# these strings (Ecto's own messages). The docs app's backend points here, so
+# the field examples and `field_test.exs` can show a real translation. The
+# installer copies only `moja_ui.po`; a host keeps its own `errors.po`.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: sw\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "can't be blank"
+msgstr "haiwezi kuwa tupu"
+
+msgid "has invalid format"
+msgstr "muundo si sahihi"
+
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "inapaswa kuwa na angalau herufi %{count}"
+msgstr[1] "inapaswa kuwa na angalau herufi %{count}"

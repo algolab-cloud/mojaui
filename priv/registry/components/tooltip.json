@@ -1,0 +1,11 @@
+{
+  "name": "tooltip",
+  "class": "c",
+  "description": "A short hint on hover and keyboard focus that names or describes a control, with an arrow.",
+  "depends_on": ["button"],
+  "js": ["tooltip"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "sides", "icon_button"],
+  "since": "0.1.0",
+  "changed_in": []
+}

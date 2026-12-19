@@ -1,0 +1,55 @@
+defmodule <%= @module %> do
+  @moduledoc """
+  Stands in for Gettext in the MojaUI components of an app without Gettext.
+
+  Written by `mix moja_ui.init --no-gettext`. Each copied component has
+  `import <%= @module %>` where it would have `use Gettext`, so its
+  `dgettext("moja_ui", "Close")` returns the English text. `%{name}`
+  placeholders are filled from the bindings, and `dngettext/4,5` picks the
+  singular when the count is 1 and sets `%{count}`, as Gettext does.
+
+  To translate the components later, add Gettext to the app and run
+  `mix moja_ui.add <name> --force` again after changing `"gettext"` in
+  `moja_ui.json` to the app's backend module.
+  """
+
+  @doc "Returns `msgid` with its bindings filled in."
+  defmacro dgettext(domain, msgid, bindings \\ []) do
+    quote do
+      <%= @module %>.lgettext(unquote(domain), unquote(msgid), unquote(bindings))
+    end
+  end
+
+  @doc "Returns `msgid` when `count` is 1, else `msgid_plural`, with `%{count}` and the bindings filled in."
+  defmacro dngettext(domain, msgid, msgid_plural, count, bindings \\ []) do
+    quote do
+      <%= @module %>.lngettext(
+        unquote(domain),
+        unquote(msgid),
+        unquote(msgid_plural),
+        unquote(count),
+        unquote(bindings)
+      )
+    end
+  end
+
+  @doc false
+  def lgettext(_domain, msgid, bindings), do: interpolate(msgid, bindings)
+
+  @doc false
+  def lngettext(_domain, msgid, msgid_plural, count, bindings) do
+    text = if count == 1, do: msgid, else: msgid_plural
+    interpolate(text, Enum.concat([count: count], bindings))
+  end
+
+  defp interpolate(text, bindings) do
+    values = Map.new(bindings, fn {key, value} -> {to_string(key), value} end)
+
+    Regex.replace(~r/%\{(\w+)\}/, text, fn whole, key ->
+      case Map.fetch(values, key) do
+        {:ok, value} -> to_string(value)
+        :error -> whole
+      end
+    end)
+  end
+end

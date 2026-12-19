@@ -79,6 +79,104 @@ defmodule MojaUIDocsWeb.PagesTest do
     end
   end
 
+  describe "Kiswahili reference pages" do
+    alias MojaUIDocs.{Registry, SwDoc}
+
+    test "every registry component has priv/registry/docs/<name>.sw.md" do
+      components = Registry.components()
+      assert components != []
+
+      missing =
+        for %{"name" => name} <- components,
+            not File.exists?(SwDoc.path(name)),
+            do: "priv/registry/docs/#{name}.sw.md"
+
+      assert missing == [], "missing Kiswahili reference pages: #{Enum.join(missing, ", ")}"
+
+      for %{"name" => name} <- components do
+        assert %{intro: intro} = SwDoc.load(name)
+        assert intro != "", "#{name}.sw.md has no body before ## Sifa"
+      end
+    end
+
+    test "the icon page reads in Kiswahili on sw and in English on en", %{conn: conn} do
+      english = "Class A: markup only, no JavaScript."
+      kiswahili = "Daraja A: ni HTML tu, bila JavaScript."
+
+      {:ok, view, _html} = live(conn, "/components/icon?locale=sw")
+      html = render(view)
+      assert has_element?(view, "#component", kiswahili)
+
+      assert has_element?(
+               view,
+               "#attrs-icon tr[data-attr=name]",
+               "Jina la Lucide lililojengwa ndani"
+             )
+
+      assert has_element?(view, "#keyboard", "Haina kitufe chake chenyewe")
+      refute html =~ english
+      refute html =~ "A built-in Lucide name"
+      refute html =~ "No keys of its own"
+      # Names of attributes and code stay as they are.
+      assert has_element?(view, "#attrs-icon tr[data-attr=class]")
+      assert html =~ "size-4 shrink-0"
+
+      {:ok, view, _html} = live(build_conn(), "/components/icon?locale=en")
+      html = render(view)
+      assert has_element?(view, "#component", english)
+      assert has_element?(view, "#attrs-icon tr[data-attr=name]", "A built-in Lucide name")
+      assert has_element?(view, "#keyboard", "No keys of its own")
+      refute html =~ kiswahili
+    end
+
+    test "a file is read per function, with the key table and the note" do
+      sw =
+        SwDoc.parse("""
+        Utangulizi.
+
+        ## Sifa
+
+        - `id`: Kitambulisho cha mzizi.
+
+        ### select_item
+
+        - `id`: Kitambulisho cha kipengee.
+
+        ## Kibodi
+
+        Mtindo: Select-Only Combobox
+
+        | Kitufe | Kitendo |
+        | --- | --- |
+        | `Enter` | Hufungua orodha. |
+
+        Tahadhari.
+        """)
+
+      assert sw.intro == "Utangulizi."
+      assert SwDoc.attr_doc(sw, :select, "id") == "Kitambulisho cha mzizi."
+      assert SwDoc.attr_doc(sw, :select_item, "id") == "Kitambulisho cha kipengee."
+      assert SwDoc.attr_doc(sw, :select, "other") == nil
+
+      assert sw.keyboard == %{
+               pattern: "Select-Only Combobox",
+               rows: [["`Enter`", "Hufungua orodha."]],
+               note: "Tahadhari."
+             }
+    end
+
+    test "every registry file writes the pattern as Mtindo:; Muundo: is still read" do
+      for path <- Path.wildcard(Path.join(SwDoc.dir(), "*.sw.md")) do
+        text = File.read!(path)
+        refute text =~ ~r/^Muundo:/m, "#{Path.basename(path)} uses Muundo:, write Mtindo:"
+        assert text =~ ~r/^Mtindo: \S/m, "#{Path.basename(path)} has no Mtindo: line"
+      end
+
+      old = SwDoc.parse("## Kibodi\n\nMuundo: Tooltip\n")
+      assert old.keyboard.pattern == "Tooltip"
+    end
+  end
+
   describe "guides" do
     test "a guide page renders in both languages", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/docs/installation?locale=en")

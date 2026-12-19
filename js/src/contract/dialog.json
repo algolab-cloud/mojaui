@@ -1,0 +1,16 @@
+{
+  "entry": "@ui-sdk/web/dialog",
+  "elements": {
+    "ui-dialog": {
+      "attributes": ["pending-announcement"],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-dialog-trigger": { "attributes": [] },
+    "ui-dialog-backdrop": { "attributes": [] },
+    "ui-dialog-content": { "attributes": [] },
+    "ui-dialog-title": { "attributes": [] },
+    "ui-dialog-description": { "attributes": [] },
+    "ui-dialog-close": { "attributes": [] }
+  }
+}

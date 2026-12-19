@@ -1,3 +1,174 @@
 {
-  "widgets": {}
+  "widgets": {
+    "dialog": {
+      "entry": "@ui-sdk/web/dialog",
+      "elements": {
+        "ui-dialog": {
+          "attributes": [
+            "pending-announcement"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-dialog-trigger": {
+          "attributes": []
+        },
+        "ui-dialog-backdrop": {
+          "attributes": []
+        },
+        "ui-dialog-content": {
+          "attributes": []
+        },
+        "ui-dialog-title": {
+          "attributes": []
+        },
+        "ui-dialog-description": {
+          "attributes": []
+        },
+        "ui-dialog-close": {
+          "attributes": []
+        }
+      }
+    },
+    "menu": {
+      "entry": "@ui-sdk/web/menu",
+      "elements": {
+        "ui-menu": {
+          "attributes": [
+            "presentation",
+            "pending-announcement"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-menu-trigger": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset"
+          ],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-item": {
+          "attributes": [
+            "value",
+            "disabled",
+            "as-child"
+          ],
+          "properties": [],
+          "events": [
+            "select"
+          ]
+        },
+        "ui-menu-group": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-group-label": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-menu-separator": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        }
+      }
+    },
+    "select": {
+      "entry": "@ui-sdk/web/select",
+      "elements": {
+        "ui-select": {
+          "attributes": [
+            "name",
+            "default-value",
+            "placeholder",
+            "disabled",
+            "required"
+          ],
+          "properties": [
+            "value",
+            "open",
+            "name"
+          ],
+          "events": [
+            "valuechange",
+            "openchange"
+          ]
+        },
+        "ui-select-label": {},
+        "ui-select-trigger": {},
+        "ui-select-value": {},
+        "ui-select-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset"
+          ]
+        },
+        "ui-select-item": {
+          "attributes": [
+            "value",
+            "label",
+            "disabled"
+          ]
+        },
+        "ui-select-item-indicator": {},
+        "ui-select-group": {},
+        "ui-select-group-label": {},
+        "ui-select-separator": {}
+      }
+    },
+    "tooltip": {
+      "entry": "@ui-sdk/web/tooltip",
+      "elements": {
+        "ui-tooltip": {
+          "attributes": [
+            "delay",
+            "type"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-tooltip-trigger": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        },
+        "ui-tooltip-content": {
+          "attributes": [
+            "side",
+            "side-offset"
+          ],
+          "properties": [],
+          "events": []
+        },
+        "ui-tooltip-arrow": {
+          "attributes": [],
+          "properties": [],
+          "events": []
+        }
+      }
+    }
+  }
 }

@@ -98,6 +98,41 @@ defmodule MojaUI.SDKTest do
     end
   end
 
+  describe "ids" do
+    test "the wrapper carries the logical id as data-moja-id" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <SDK.sdk_root id="fruit" strategy="ignore"><span data-moja-el /></SDK.sdk_root>
+        """)
+
+      assert attr(root(html, "fruit"), "data-moja-id") == "fruit"
+    end
+
+    test "remount hashes the DOM id; data-moja-id stays the logical id" do
+      render = fn assigns ->
+        rendered_to_string(~H"""
+        <SDK.sdk_root id="fruit" strategy="ignore" remount={@remount}>
+          <span data-moja-el />
+        </SDK.sdk_root>
+        """)
+      end
+
+      one = render.(%{remount: ["a", "b"]})
+      two = render.(%{remount: ["a", "b", "c"]})
+      [_, id_one] = Regex.run(~r/<div id="([^"]+)"/, one)
+      [_, id_two] = Regex.run(~r/<div id="([^"]+)"/, two)
+
+      assert id_one =~ ~r/^fruit-[0-9a-z]+$/
+      refute id_one == id_two
+      assert id_one == SDK.root_id("fruit", ["a", "b"])
+      assert attr(root(one, id_one), "data-moja-id") == "fruit"
+      assert attr(root(two, id_two), "data-moja-id") == "fruit"
+      assert SDK.root_id("fruit", nil) == "fruit"
+    end
+  end
+
   describe "values and items" do
     test "atoms and numbers become strings, a list is JSON" do
       for {value, expected} <- [{:pear, "pear"}, {42, "42"}, {["a", :b], ~s(["a","b"])}] do

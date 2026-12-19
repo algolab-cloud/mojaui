@@ -1,0 +1,29 @@
+{
+  "entry": "@ui-sdk/web/select",
+  "elements": {
+    "ui-select": {
+      "attributes": [
+        "name",
+        "default-value",
+        "placeholder",
+        "disabled",
+        "required"
+      ],
+      "properties": ["value", "open", "name"],
+      "events": ["valuechange", "openchange"]
+    },
+    "ui-select-label": {},
+    "ui-select-trigger": {},
+    "ui-select-value": {},
+    "ui-select-content": {
+      "attributes": ["side", "align", "side-offset"]
+    },
+    "ui-select-item": {
+      "attributes": ["value", "label", "disabled"]
+    },
+    "ui-select-item-indicator": {},
+    "ui-select-group": {},
+    "ui-select-group-label": {},
+    "ui-select-separator": {}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "dialog",
+  "class": "c",
+  "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",
+  "depends_on": ["button", "field", "icon", "input", "label"],
+  "js": ["dialog"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "form", "server_open", "stream", "scroll"],
+  "since": "0.1.0",
+  "changed_in": []
+}

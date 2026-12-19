@@ -15,7 +15,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
 
   import MojaUIDocsWeb.DocComponents
 
-  alias MojaUIDocs.{Examples, Registry}
+  alias MojaUIDocs.{Examples, Registry, SwDoc}
 
   @impl true
   def mount(%{"name" => name}, _session, socket) do
@@ -28,6 +28,12 @@ defmodule MojaUIDocsWeb.ComponentLive do
     end
 
     {intro, keyboard} = module |> moduledoc() |> split_keyboard()
+    functions = functions(module)
+
+    # On `sw` the body comes from `priv/registry/docs/<name>.sw.md` (`SwDoc`);
+    # whatever the file lacks stays English.
+    sw = if socket.assigns[:locale] == "sw", do: SwDoc.load(name)
+    {intro, keyboard, functions} = localize(sw, intro, keyboard, functions)
 
     {:ok,
      socket
@@ -37,7 +43,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
      |> assign(:description, Registry.description(entry))
      |> assign(:intro, intro)
      |> assign(:keyboard, keyboard)
-     |> assign(:functions, functions(module))
+     |> assign(:functions, functions)
      |> assign(:examples, examples)}
   end
 
@@ -75,6 +81,27 @@ defmodule MojaUIDocsWeb.ComponentLive do
       {:docs_v1, _, _, _, %{"en" => doc}, _, _} -> doc
       _ -> nil
     end
+  end
+
+  defp localize(nil, intro, keyboard, functions), do: {intro, keyboard, functions}
+
+  defp localize(sw, intro, keyboard, functions) do
+    functions =
+      for {fun, %{attrs: attrs, slots: slots} = info} <- functions do
+        {fun,
+         %{info | attrs: translate_docs(sw, fun, attrs), slots: translate_docs(sw, fun, slots)}}
+      end
+
+    {if(sw.intro == "", do: intro, else: sw.intro), sw.keyboard || keyboard, functions}
+  end
+
+  defp translate_docs(sw, fun, entries) do
+    Enum.map(entries, fn entry ->
+      case SwDoc.attr_doc(sw, fun, entry.name) do
+        nil -> entry
+        text -> Map.put(entry, :doc, text)
+      end
+    end)
   end
 
   # [{function_name, %{attrs: [...], slots: [...]}}], in source order.

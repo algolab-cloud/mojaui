@@ -1,0 +1,11 @@
+{
+  "name": "field",
+  "class": "a",
+  "description": "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid.",
+  "depends_on": ["button", "input", "label"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["form", "description", "errors"],
+  "since": "0.1.0",
+  "changed_in": []
+}

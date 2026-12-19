@@ -1,0 +1,25 @@
+{
+  "entry": "@ui-sdk/web/tooltip",
+  "elements": {
+    "ui-tooltip": {
+      "attributes": ["delay", "type"],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-tooltip-trigger": {
+      "attributes": [],
+      "properties": [],
+      "events": []
+    },
+    "ui-tooltip-content": {
+      "attributes": ["side", "side-offset"],
+      "properties": [],
+      "events": []
+    },
+    "ui-tooltip-arrow": {
+      "attributes": [],
+      "properties": [],
+      "events": []
+    }
+  }
+}

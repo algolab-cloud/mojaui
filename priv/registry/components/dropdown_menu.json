@@ -1,0 +1,11 @@
+{
+  "name": "dropdown_menu",
+  "class": "c",
+  "description": "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items.",
+  "depends_on": ["button", "icon"],
+  "js": ["menu"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "with_shortcuts", "destructive", "links", "remount"],
+  "since": "0.1.0",
+  "changed_in": []
+}

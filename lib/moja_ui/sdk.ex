@@ -46,6 +46,22 @@ defmodule MojaUI.SDK do
   the runtime defines UI SDK's elements only after the LiveView has joined,
   which is what makes `"attrs"` hold.
 
+  ## Ids: the logical id and the wrapper id
+
+  One rule for every class C component: **the wrapper's DOM id may carry a
+  remount hash; the component's logical id is always `data-moja-id`.**
+
+  `id` is the caller's id (`"fruit"`). The wrapper renders it unchanged as
+  `data-moja-id`, and the runtime sends it in every push (`"id"` in the
+  payloads below). An `"ignore"` wrapper whose inside must change passes
+  `remount`: any term that changes with what is rendered inside (the options,
+  the text, a list of items). The wrapper's DOM id is then
+  `"\#{id}-" <> short hash of remount` (`"fruit-1a2b3c"`), so LiveView mounts it
+  again when the term changes; `root_id/2` gives the same id. Without
+  `remount`, the DOM id is `id`. Ids of the parts inside derive from the
+  logical id (`"\#{id}-trigger"`), never from the hashed one, so tests and
+  `MojaUI.JS` commands keep the id the caller wrote.
+
   ## Events
 
   `on_change` and `on_open_change` take an event name or a
@@ -55,6 +71,8 @@ defmodule MojaUI.SDK do
 
       %{"id" => id, "value" => value}   # on_change
       %{"id" => id, "open" => boolean}  # on_open_change
+
+  `id` is the logical id (`data-moja-id`), never the hashed wrapper id.
 
   An event name becomes `JS.push(name, target: target)`. A `%JS{}` is run as
   it is, with the payload merged into the `value` of each of its `push`
@@ -76,7 +94,15 @@ defmodule MojaUI.SDK do
   `%{seq: n, items: […]}` for a server-searched list, whose `seq` echoes the
   client's sequence number so that the runtime can drop stale replies.
   """
-  attr :id, :string, required: true
+  attr :id, :string,
+    required: true,
+    doc: "The component's logical id, rendered as `data-moja-id` and sent in every push."
+
+  attr :remount, :any,
+    default: nil,
+    doc:
+      "Any term that changes with what is rendered inside. A new value gives the wrapper a " <>
+        "new DOM id (`root_id/2`), so LiveView mounts it again. `nil`: the DOM id is `id`."
 
   attr :strategy, :string,
     required: true,
@@ -103,6 +129,7 @@ defmodule MojaUI.SDK do
   def sdk_root(assigns) do
     assigns =
       assigns
+      |> assign(:root_id, root_id(assigns.id, assigns.remount))
       |> assign(:phx_update, if(assigns.strategy == "ignore", do: "ignore"))
       |> assign(:encoded_value, encode_value(assigns.value))
       |> assign(:encoded_items, encode_items(assigns.items))
@@ -111,7 +138,8 @@ defmodule MojaUI.SDK do
 
     ~H"""
     <div
-      id={@id}
+      id={@root_id}
+      data-moja-id={@id}
       class={@class}
       data-moja-root={@strategy}
       phx-update={@phx_update}
@@ -126,6 +154,20 @@ defmodule MojaUI.SDK do
     </div>
     """
   end
+
+  @doc """
+  The wrapper's DOM id for a logical `id` and a `remount` term: `id` itself
+  when `remount` is `nil`, otherwise `"\#{id}-"` and a short base-36 hash of
+  the term.
+
+      iex> MojaUI.SDK.root_id("fruit", nil)
+      "fruit"
+  """
+  @spec root_id(String.t(), term()) :: String.t()
+  def root_id(id, nil), do: id
+
+  def root_id(id, remount),
+    do: id <> "-" <> (remount |> :erlang.phash2() |> Integer.to_string(36) |> String.downcase())
 
   @doc """
   The attributes every part of an `"attrs"` widget spreads:

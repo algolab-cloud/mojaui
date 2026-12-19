@@ -363,3 +363,62 @@ test("a rejoin keeps the element's value and re-sends it to the form", async () 
   await settle();
   assert.equal(el.value, "pear");
 });
+
+test("a dropped socket (kind error) keeps the value through the rejoin", async () => {
+  const p = page(ROOT().replace("<ui-fake", '<ui-fake name="fruit"'));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  el._value = "apple";
+  const inputs = [];
+  p.$("#r").addEventListener("input", (e) => inputs.push(e.target));
+  // LiveView's displayError: a start of kind "error", no "initial" start.
+  p.win.dispatchEvent(
+    new p.win.CustomEvent("phx:page-loading-start", {
+      detail: { kind: "error" },
+    }),
+  );
+  assert.equal(p.api.state(el).stale, true);
+  // The rejoin patch renders no value: it must not clear the user's choice.
+  p.$("#r").setAttribute("data-moja-value", "");
+  await settle();
+  assert.equal(el.value, "apple");
+  // The join's stop callback fires again, with kind "initial".
+  p.connect();
+  await settle();
+  assert.equal(p.api.state(el).stale, false);
+  assert.equal(el.value, "apple");
+  assert.equal(inputs.length, 1);
+  assert.ok(inputs[0] === el);
+  p.$("#r").setAttribute("data-moja-value", "pear");
+  await settle();
+  assert.equal(el.value, "pear");
+});
+
+test("pushes carry the logical data-moja-id, not the hashed wrapper id", async () => {
+  const push = JSON.stringify([["push", { event: "picked" }]]);
+  const p = page(
+    ROOT(`data-moja-on-change='${push}' data-moja-id="fruit"`).replace(
+      'id="r"',
+      'id="fruit-1a2b3c"',
+    ),
+  );
+  p.connect();
+  await settle();
+  const seen = [];
+  p.$("#fruit-1a2b3c").addEventListener("moja:change", (e) =>
+    seen.push(e.detail),
+  );
+  p.$("ui-fake").dispatchEvent(
+    new p.win.CustomEvent("valuechange", {
+      composed: true,
+      cancelable: true,
+      detail: { value: "apple" },
+    }),
+  );
+  assert.deepEqual(seen, [{ id: "fruit", value: "apple" }]);
+  assert.deepEqual(p.pushes[0].ops[0][1].value, {
+    id: "fruit",
+    value: "apple",
+  });
+});

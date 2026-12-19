@@ -245,11 +245,15 @@ export function install(win) {
     ls.execJS(root, JSON.stringify(merged));
   };
 
+  // The component's logical id: data-moja-id, which MojaUI.SDK.sdk_root
+  // renders from the caller's id. The wrapper's DOM id may carry a remount
+  // hash ("fruit-1a2b3c"), so it is only the fallback.
+  const idOf = (root) => root.getAttribute("data-moja-id") || root.id;
+
   const emit = (root, kind, value) => {
     const change = kind === "change";
-    const detail = change
-      ? { id: root.id, value }
-      : { id: root.id, open: !!value };
+    const id = idOf(root);
+    const detail = change ? { id, value } : { id, open: !!value };
     root.dispatchEvent(
       new win.CustomEvent(change ? "moja:change" : "moja:open-change", {
         bubbles: true,
@@ -298,7 +302,7 @@ export function install(win) {
       st.timer = win.setTimeout(() => {
         st.sent += 1;
         push(root, "data-moja-on-search", {
-          id: root.id,
+          id: idOf(root),
           q: value,
           seq: st.sent,
         });
@@ -338,10 +342,16 @@ export function install(win) {
     return [...views].some((v) => v.classList.contains("phx-connected"));
   };
 
-  // A rejoin (reconnect) renders the page again from a new process. Mark the
-  // roots stale for its patch; afterwards re-send each form value (M0-03).
+  // A rejoin renders the page again from a new process. Mark the roots stale
+  // for its patch; afterwards re-send each form value (M0-03). A dropped
+  // socket starts with kind "error" (LiveView's displayError) and no "initial"
+  // start: the channel rejoins by itself and the join's original stop callback
+  // fires again, with kind "initial". So both kinds mark the roots stale, and
+  // the "initial" stop (or an "error" one, should LiveView ever send it)
+  // clears them.
+  const REJOIN = ["initial", "error"];
   win.addEventListener("phx:page-loading-start", (e) => {
-    if (!ready || e.detail?.kind !== "initial") return;
+    if (!ready || !REJOIN.includes(e.detail?.kind)) return;
     for (const root of doc.querySelectorAll(ROOT)) {
       const el = elementOf(root);
       if (el) state(el).stale = true;
@@ -349,7 +359,7 @@ export function install(win) {
   });
   win.addEventListener("phx:page-loading-stop", (e) => {
     if (!ready) return start();
-    if (e.detail?.kind !== "initial") return;
+    if (!REJOIN.includes(e.detail?.kind)) return;
     // The join patch's attribute records reach the observer in a microtask
     // queued before this one, so they are still ignored.
     queueMicrotask(() => {

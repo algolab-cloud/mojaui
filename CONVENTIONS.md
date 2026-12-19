@@ -197,6 +197,20 @@ Further rules:
   everyday Kiswahili ("Funga" for Close, "Inapakia" for Loading, "Chagua" for
   Select). Do not run `mix gettext.extract`; `mix moja_ui.registry.build` merges
   the parts into `moja_ui.pot` and the merged `.po` files.
+- **The component page body has a Kiswahili file.** The moduledoc, the `doc:`
+  text of attributes and slots, and the keyboard actions come from source code
+  and cannot go through gettext paragraph by paragraph. Each component therefore
+  writes `priv/registry/docs/<name>.sw.md` (`-` is `_`): the moduledoc
+  paragraphs, then `## Sifa` with one line per attribute or slot
+  (``- `name`: text``; under `### <function>` for a second function of the same
+  component), then `## Kibodi` with `Mtindo: <APG pattern or hakuna>`, the same
+  key table as the English Keyboard section (`| Kitufe | Kitendo |`), and an
+  optional note. Names of attributes, slots, keys and code stay as they are. On
+  `sw` the page renders this file in place of the English body; a missing line
+  falls back to English, and a test in `docs/test/moja_ui_docs_web/pages_test.exs`
+  fails when a registry component has no file. The component's description
+  (`<name>.json`) is translated in its `examples` part, as before. The reader is
+  `MojaUIDocs.SwDoc`.
 - **A host without Gettext** runs `mix moja_ui.init --no-gettext`, and the
   installer swaps the `use Gettext` line for a shim that returns the English text.
   Components never need to know.
@@ -295,7 +309,16 @@ inset ring at full opacity:
 outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring
 ```
 
-Keep shadcn's `aria-invalid:*` classes in both cases. Why this differs from
+**Items inside a listbox or menu** (select and combobox options, menu,
+context-menu and menubar items, command items) show focus with shadcn's accent
+background, not the outline. They keep shadcn's `outline-hidden` and its
+`data-highlighted:bg-accent data-highlighted:text-accent-foreground` (destructive
+items: their own `data-highlighted:bg-destructive/10`). UI SDK sets
+`data-highlighted` on the item the keyboard or the pointer is on, so the
+highlight is the focus indicator, as in shadcn. No ring and no outline on these
+items. The list itself and its trigger keep the D7 outline.
+
+Keep shadcn's `aria-invalid:*` classes in all cases. Why this differs from
 shadcn: its half-opacity ring fails the 3:1 contrast WCAG asks of a focus
 indicator. The docs say so.
 

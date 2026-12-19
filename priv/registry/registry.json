@@ -1,6 +1,122 @@
 {
   "components": [
     {
+      "name": "button",
+      "class": "a",
+      "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
+      "files": [
+        "components/button.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "variants",
+        "sizes",
+        "icon",
+        "loading",
+        "link"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
+    },
+    {
+      "name": "dialog",
+      "class": "c",
+      "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",
+      "files": [
+        "components/dialog.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input",
+        "label"
+      ],
+      "js": [
+        "dialog"
+      ],
+      "js_gz_kb": 64.1,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "form",
+        "server_open",
+        "stream",
+        "scroll"
+      ],
+      "gettext": [
+        "Close",
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a81d7e46120b15b2f5c56b0575ccb3959ff84565334bd4c41f9c935876405bda"
+    },
+    {
+      "name": "dropdown_menu",
+      "class": "c",
+      "description": "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items.",
+      "files": [
+        "components/dropdown_menu.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [
+        "menu"
+      ],
+      "js_gz_kb": 78.1,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "with_shortcuts",
+        "destructive",
+        "links",
+        "remount"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9adfb891b0a9d615931307d65d553c7766b7362abf4b0eea52752e820a4e1a88"
+    },
+    {
+      "name": "field",
+      "class": "a",
+      "description": "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid.",
+      "files": [
+        "components/field.ex"
+      ],
+      "depends_on": [
+        "button",
+        "input",
+        "label"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "form",
+        "description",
+        "errors"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "1780840cc349bef5c1b860cab98fe8b4b3c0a05c96d1915e0e035046e6bf50bd"
+    },
+    {
       "name": "icon",
       "class": "a",
       "description": "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark.",
@@ -18,6 +134,101 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "0ceb83737b511d2cce94679e4dd5d86e5010c6ad8255edf34e8ef9668a14555c"
+    },
+    {
+      "name": "input",
+      "class": "a",
+      "description": "A single-line text field in shadcn's box, with the form field's id, name, value and error state.",
+      "files": [
+        "components/input.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "types",
+        "disabled"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "25300c87b9e32434d5257779d216bae714cca9c0b747422c55657f28b4086053"
+    },
+    {
+      "name": "label",
+      "class": "a",
+      "description": "The text that names a form control, dimmed next to a disabled one.",
+      "files": [
+        "components/label.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
+    },
+    {
+      "name": "select",
+      "class": "c",
+      "description": "A button that opens a list of options to choose one from.",
+      "files": [
+        "components/select.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [
+        "select"
+      ],
+      "js_gz_kb": 87.1,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "form",
+        "groups",
+        "server_value",
+        "many_options"
+      ],
+      "gettext": [
+        "Select an option"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "66552488beffb2157d575f8a885173b4dc2573f413c94a12f92129106802e987"
+    },
+    {
+      "name": "tooltip",
+      "class": "c",
+      "description": "A short hint on hover and keyboard focus that names or describes a control, with an arrow.",
+      "files": [
+        "components/tooltip.ex"
+      ],
+      "depends_on": [
+        "button"
+      ],
+      "js": [
+        "tooltip"
+      ],
+      "js_gz_kb": 50,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic",
+        "sides",
+        "icon_button"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f562588f30aa94840a836b94919819209b9ea57850a6221d6a801f335b2cee1b"
     }
   ]
 }
