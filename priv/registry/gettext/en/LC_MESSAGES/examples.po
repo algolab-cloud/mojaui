@@ -7,6 +7,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "A button that opens a list of options to choose one from."
 msgstr ""
 
+msgid "A button that opens a searchable list of options, filtered in the browser or searched on the server."
+msgstr ""
+
 msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
 msgstr ""
 
@@ -19,16 +22,10 @@ msgstr ""
 msgid "A form with validation"
 msgstr ""
 
-msgid "A list of your recent invoices"
-msgstr ""
-
 msgid "A live form"
 msgstr ""
 
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
-msgstr ""
-
-msgid "A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption."
 msgstr ""
 
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
@@ -70,9 +67,6 @@ msgstr ""
 msgid "Amina Juma"
 msgstr ""
 
-msgid "Amount"
-msgstr ""
-
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr ""
 
@@ -88,9 +82,6 @@ msgstr ""
 msgid "Banana"
 msgstr ""
 
-msgid "Bank transfer"
-msgstr ""
-
 msgid "Basic"
 msgstr ""
 
@@ -103,9 +94,6 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
-msgid "Breadcrumb"
-msgstr ""
-
 msgid "Built-in icons"
 msgstr ""
 
@@ -113,6 +101,9 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Carrot"
+msgstr ""
+
+msgid "Choose Wete"
 msgstr ""
 
 msgid "Choose mango"
@@ -142,19 +133,10 @@ msgstr ""
 msgid "Colour"
 msgstr ""
 
-msgid "Components"
-msgstr ""
-
 msgid "Copy link"
 msgstr ""
 
 msgid "Create account"
-msgstr ""
-
-msgid "Credit card"
-msgstr ""
-
-msgid "Custom separator"
 msgstr ""
 
 msgid "Date"
@@ -187,13 +169,7 @@ msgstr ""
 msgid "Disabled link"
 msgstr ""
 
-msgid "Documentation"
-msgstr ""
-
 msgid "Dodoma"
-msgstr ""
-
-msgid "Driven by the URL"
 msgstr ""
 
 msgid "Duplicate"
@@ -223,12 +199,6 @@ msgstr ""
 msgid "File"
 msgstr ""
 
-msgid "First and last page"
-msgstr ""
-
-msgid "First page"
-msgstr ""
-
 msgid "Food"
 msgstr ""
 
@@ -242,9 +212,6 @@ msgid "Full name"
 msgstr ""
 
 msgid "Ghost"
-msgstr ""
-
-msgid "GitHub"
 msgstr ""
 
 msgid "Go to"
@@ -289,9 +256,6 @@ msgstr ""
 msgid "Invited %{name}."
 msgstr ""
 
-msgid "Invoice"
-msgstr ""
-
 msgid "Invoice 0042"
 msgstr ""
 
@@ -319,9 +283,6 @@ msgstr ""
 msgid "Larger"
 msgstr ""
 
-msgid "Last page"
-msgstr ""
-
 msgid "Left"
 msgstr ""
 
@@ -329,9 +290,6 @@ msgid "Link"
 msgstr ""
 
 msgid "Links"
-msgstr ""
-
-msgid "Links to the pages of a list, with previous, next, the current page and an ellipsis."
 msgstr ""
 
 msgid "Loading"
@@ -350,9 +308,6 @@ msgid "Mango"
 msgstr ""
 
 msgid "Many options"
-msgstr ""
-
-msgid "Method"
 msgstr ""
 
 msgid "More actions"
@@ -385,6 +340,9 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+msgid "No fruit found."
+msgstr ""
+
 msgid "Nothing chosen yet"
 msgstr ""
 
@@ -409,16 +367,10 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
-msgid "Page %{page} of %{total}"
-msgstr ""
-
-msgid "Paid"
+msgid "Passion fruit"
 msgstr ""
 
 msgid "Password"
-msgstr ""
-
-msgid "Pending"
 msgstr ""
 
 msgid "Phone, dimmed in a disabled group"
@@ -451,6 +403,9 @@ msgstr ""
 msgid "Rows streamed in"
 msgstr ""
 
+msgid "Save"
+msgstr ""
+
 msgid "Save changes"
 msgstr ""
 
@@ -460,7 +415,16 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
+msgid "Search fruits…"
+msgstr ""
+
 msgid "Search the library"
+msgstr ""
+
+msgid "Search towns…"
+msgstr ""
+
+msgid "Searched on the server"
 msgstr ""
 
 msgid "Search…"
@@ -478,13 +442,13 @@ msgstr ""
 msgid "Select a fruit"
 msgstr ""
 
-msgid "Select all rows"
+msgid "Select a town"
 msgstr ""
 
 msgid "Select an item"
 msgstr ""
 
-msgid "Select row %{number}"
+msgid "Select fruits"
 msgstr ""
 
 msgid "Send invite"
@@ -496,13 +460,13 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
+msgid "Several values"
+msgstr ""
+
 msgid "Share"
 msgstr ""
 
 msgid "Show activity"
-msgstr ""
-
-msgid "Show hidden levels"
 msgstr ""
 
 msgid "Sides"
@@ -518,9 +482,6 @@ msgid "Spinach"
 msgstr ""
 
 msgid "Spinning"
-msgstr ""
-
-msgid "Status"
 msgstr ""
 
 msgid "Subscription"
@@ -547,9 +508,6 @@ msgstr ""
 msgid "The form is checked as you type."
 msgstr ""
 
-msgid "The path to the current page: links, separators, an ellipsis for hidden levels and the current page."
-msgstr ""
-
 msgid "The server sees the dialog closed."
 msgstr ""
 
@@ -560,9 +518,6 @@ msgid "The text scrolls; the title and the buttons stay."
 msgstr ""
 
 msgid "The text that names a form control, dimmed next to a disabled one."
-msgstr ""
-
-msgid "Themes"
 msgstr ""
 
 msgid "This is your public name. You can change it later."
@@ -577,10 +532,7 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-msgid "Total"
-msgstr ""
-
-msgid "Unpaid"
+msgid "Town"
 msgstr ""
 
 msgid "Update %{number}"
@@ -601,6 +553,9 @@ msgstr ""
 msgid "Vegetables"
 msgstr ""
 
+msgid "We deliver it every week."
+msgstr ""
+
 msgid "We use it to send your receipt."
 msgstr ""
 
@@ -608,21 +563,6 @@ msgid "Website"
 msgstr ""
 
 msgid "Where you live."
-msgstr ""
-
-msgid "With a caption"
-msgstr ""
-
-msgid "With a checkbox column"
-msgstr ""
-
-msgid "With a footer"
-msgstr ""
-
-msgid "With an ellipsis"
-msgstr ""
-
-msgid "With an ellipsis and a menu"
 msgstr ""
 
 msgid "Your name"

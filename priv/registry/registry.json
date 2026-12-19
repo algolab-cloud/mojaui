@@ -55,6 +55,42 @@
       "sha256": "c3af28b2120e3bd8c03fbb8410d01ac60fa36944780996bb495e1a4e2e46b0bf"
     },
     {
+      "name": "combobox",
+      "class": "c",
+      "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+      "files": [
+        "components/combobox.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input"
+      ],
+      "js": [
+        "combobox"
+      ],
+      "js_gz_kb": 91.3,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "static",
+        "server_search",
+        "form",
+        "multiple"
+      ],
+      "gettext": [
+        "%{count} results",
+        "1 result",
+        "Loading",
+        "No results",
+        "Search…",
+        "Select an option"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
+    },
+    {
       "name": "dialog",
       "class": "c",
       "description": "A window over the page for a focused task, such as a short form, that keeps its content live while it is open.",

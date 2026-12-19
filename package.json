@@ -3,6 +3,7 @@
   "private": true,
   "exports": {
     "./alert_dialog": "./priv/static/moja_ui/alert_dialog.js",
+    "./combobox": "./priv/static/moja_ui/combobox.js",
     "./dialog": "./priv/static/moja_ui/dialog.js",
     "./drawer": "./priv/static/moja_ui/drawer.js",
     "./hover_card": "./priv/static/moja_ui/hover_card.js",

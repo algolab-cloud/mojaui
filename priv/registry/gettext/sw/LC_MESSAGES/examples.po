@@ -7,6 +7,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "A button that opens a list of options to choose one from."
 msgstr "Kitufe kinachofungua orodha ya machaguo ili uchague moja."
 
+msgid "A button that opens a searchable list of options, filtered in the browser or searched on the server."
+msgstr "Kitufe kinachofungua orodha ya machaguo inayotafutika, huchujwa kwenye kivinjari au hutafutwa kwenye seva."
+
 msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
 msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane na hali ya kupakia."
 
@@ -19,17 +22,11 @@ msgstr "Kidhibiti cha fomu chenye lebo, maelezo na maandishi ya kosa, vilivyoung
 msgid "A form with validation"
 msgstr "Fomu yenye ukaguzi"
 
-msgid "A list of your recent invoices"
-msgstr "Orodha ya ankara zako za hivi karibuni"
-
 msgid "A live form"
 msgstr "Fomu hai"
 
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr "Menyu ya vitendo inayofunguliwa kwa kitufe, yenye vichwa, makundi, mistari ya kutenganisha, njia za mkato, viungo na vipengee vya kufuta."
-
-msgid "A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption."
-msgstr "Jedwali la kawaida kwa sehemu za shadcn: kichwa, mwili, kijachini, mistari, vichwa vya safu wima, seli na maelezo."
 
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
 msgstr "Kidokezo kifupi kinachoonekana kikielea juu au kwa kibodi, kinachotaja au kueleza kidhibiti, chenye mshale."
@@ -70,9 +67,6 @@ msgstr "Ongeza kwenye maktaba"
 msgid "Amina Juma"
 msgstr "Amina Juma"
 
-msgid "Amount"
-msgstr "Kiasi"
-
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr "Aikoni ya Lucide ndani ya ukurasa kwa majina ambayo maktaba yenyewe inatumia, au darasa la aikoni la programu yako kama hero-x-mark."
 
@@ -88,9 +82,6 @@ msgstr "Angalau herufi 8"
 msgid "Banana"
 msgstr "Ndizi"
 
-msgid "Bank transfer"
-msgstr "Uhamisho wa benki"
-
 msgid "Basic"
 msgstr "Msingi"
 
@@ -103,9 +94,6 @@ msgstr "Malipo"
 msgid "Bottom"
 msgstr "Chini"
 
-msgid "Breadcrumb"
-msgstr "Njia ya ukurasa"
-
 msgid "Built-in icons"
 msgstr "Aikoni zilizojengwa ndani"
 
@@ -114,6 +102,9 @@ msgstr "Ghairi"
 
 msgid "Carrot"
 msgstr "Karoti"
+
+msgid "Choose Wete"
+msgstr "Chagua Wete"
 
 msgid "Choose mango"
 msgstr "Chagua embe"
@@ -142,20 +133,11 @@ msgstr "Imefungwa na mtumiaji: %{count}"
 msgid "Colour"
 msgstr "Rangi"
 
-msgid "Components"
-msgstr "Vijenzi"
-
 msgid "Copy link"
 msgstr "Nakili kiungo"
 
 msgid "Create account"
 msgstr "Fungua akaunti"
-
-msgid "Credit card"
-msgstr "Kadi ya benki"
-
-msgid "Custom separator"
-msgstr "Kitenganishi maalum"
 
 msgid "Date"
 msgstr "Tarehe"
@@ -187,14 +169,8 @@ msgstr "Imezimwa"
 msgid "Disabled link"
 msgstr "Kiungo kilichozimwa"
 
-msgid "Documentation"
-msgstr "Nyaraka"
-
 msgid "Dodoma"
 msgstr "Dodoma"
-
-msgid "Driven by the URL"
-msgstr "Unaoendeshwa na URL"
 
 msgid "Duplicate"
 msgstr "Nakili"
@@ -223,12 +199,6 @@ msgstr "Tunda unalopenda"
 msgid "File"
 msgstr "Faili"
 
-msgid "First and last page"
-msgstr "Ukurasa wa kwanza na wa mwisho"
-
-msgid "First page"
-msgstr "Ukurasa wa kwanza"
-
 msgid "Food"
 msgstr "Chakula"
 
@@ -243,9 +213,6 @@ msgstr "Jina kamili"
 
 msgid "Ghost"
 msgstr "Ya kimya"
-
-msgid "GitHub"
-msgstr "GitHub"
 
 msgid "Go to"
 msgstr "Nenda"
@@ -289,9 +256,6 @@ msgstr "Alika mwanachama"
 msgid "Invited %{name}."
 msgstr "Umemwalika %{name}."
 
-msgid "Invoice"
-msgstr "Ankara"
-
 msgid "Invoice 0042"
 msgstr "Ankara 0042"
 
@@ -319,9 +283,6 @@ msgstr "Kubwa"
 msgid "Larger"
 msgstr "Kubwa zaidi"
 
-msgid "Last page"
-msgstr "Ukurasa wa mwisho"
-
 msgid "Left"
 msgstr "Kushoto"
 
@@ -330,9 +291,6 @@ msgstr "Kiungo"
 
 msgid "Links"
 msgstr "Viungo"
-
-msgid "Links to the pages of a list, with previous, next, the current page and an ellipsis."
-msgstr "Viungo vya kurasa za orodha, vyenye kilichotangulia, kinachofuata, ukurasa wa sasa na nukta tatu."
 
 msgid "Loading"
 msgstr "Inapakia"
@@ -351,9 +309,6 @@ msgstr "Embe"
 
 msgid "Many options"
 msgstr "Machaguo mengi"
-
-msgid "Method"
-msgstr "Njia"
 
 msgid "More actions"
 msgstr "Vitendo zaidi"
@@ -385,6 +340,9 @@ msgstr "Safu mpya zinaletwa na seva wakati dirisha liko wazi."
 msgid "Next"
 msgstr "Endelea"
 
+msgid "No fruit found."
+msgstr "Hakuna tunda lililopatikana."
+
 msgid "Nothing chosen yet"
 msgstr "Bado hujachagua chochote"
 
@@ -409,17 +367,11 @@ msgstr "Chungwa"
 msgid "Outline"
 msgstr "Ya mstari"
 
-msgid "Page %{page} of %{total}"
-msgstr "Ukurasa wa %{page} kati ya %{total}"
-
-msgid "Paid"
-msgstr "Imelipwa"
+msgid "Passion fruit"
+msgstr "Pasheni"
 
 msgid "Password"
 msgstr "Nenosiri"
-
-msgid "Pending"
-msgstr "Inasubiri"
 
 msgid "Phone, dimmed in a disabled group"
 msgstr "Simu, inafifia katika kundi lililozimwa"
@@ -451,6 +403,9 @@ msgstr "Kulia"
 msgid "Rows streamed in"
 msgstr "Safu zinazoingia"
 
+msgid "Save"
+msgstr "Hifadhi"
+
 msgid "Save changes"
 msgstr "Hifadhi mabadiliko"
 
@@ -460,8 +415,17 @@ msgstr "Inahifadhi"
 msgid "Search"
 msgstr "Tafuta"
 
+msgid "Search fruits…"
+msgstr "Tafuta matunda…"
+
 msgid "Search the library"
 msgstr "Tafuta kwenye maktaba"
+
+msgid "Search towns…"
+msgstr "Tafuta miji…"
+
+msgid "Searched on the server"
+msgstr "Hutafutwa kwenye seva"
 
 msgid "Search…"
 msgstr "Tafuta…"
@@ -478,14 +442,14 @@ msgstr "Chagua chakula"
 msgid "Select a fruit"
 msgstr "Chagua tunda"
 
-msgid "Select all rows"
-msgstr "Chagua mistari yote"
+msgid "Select a town"
+msgstr "Chagua mji"
 
 msgid "Select an item"
 msgstr "Chagua kipengee"
 
-msgid "Select row %{number}"
-msgstr "Chagua mstari %{number}"
+msgid "Select fruits"
+msgstr "Chagua matunda"
 
 msgid "Send invite"
 msgstr "Tuma mwaliko"
@@ -496,14 +460,14 @@ msgstr "Masasisho ya seva: %{count}"
 msgid "Settings"
 msgstr "Mipangilio"
 
+msgid "Several values"
+msgstr "Thamani kadhaa"
+
 msgid "Share"
 msgstr "Shiriki"
 
 msgid "Show activity"
 msgstr "Onyesha shughuli"
-
-msgid "Show hidden levels"
-msgstr "Onyesha ngazi zilizofichwa"
 
 msgid "Sides"
 msgstr "Pande"
@@ -519,9 +483,6 @@ msgstr "Mchicha"
 
 msgid "Spinning"
 msgstr "Inazunguka"
-
-msgid "Status"
-msgstr "Hali"
 
 msgid "Subscription"
 msgstr "Usajili"
@@ -547,9 +508,6 @@ msgstr "Kiungo cha maandishi"
 msgid "The form is checked as you type."
 msgstr "Fomu inakaguliwa unapoandika."
 
-msgid "The path to the current page: links, separators, an ellipsis for hidden levels and the current page."
-msgstr "Njia ya kuelekea ukurasa wa sasa: viungo, vitenganishi, nukta tatu kwa ngazi zilizofichwa na ukurasa wa sasa."
-
 msgid "The server sees the dialog closed."
 msgstr "Seva inaona dirisha limefungwa."
 
@@ -561,9 +519,6 @@ msgstr "Maandishi yanasogea; kichwa na vitufe vinabaki."
 
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr "Maandishi yanayotaja kidhibiti cha fomu, yanafifia kando ya kilichozimwa."
-
-msgid "Themes"
-msgstr "Mandhari"
 
 msgid "This is your public name. You can change it later."
 msgstr "Hili ni jina lako la umma. Unaweza kulibadilisha baadaye."
@@ -577,11 +532,8 @@ msgstr "Nyanya"
 msgid "Top"
 msgstr "Juu"
 
-msgid "Total"
-msgstr "Jumla"
-
-msgid "Unpaid"
-msgstr "Haijalipwa"
+msgid "Town"
+msgstr "Mji"
 
 msgid "Update %{number}"
 msgstr "Sasisho la %{number}"
@@ -601,6 +553,9 @@ msgstr "Aina"
 msgid "Vegetables"
 msgstr "Mboga"
 
+msgid "We deliver it every week."
+msgstr "Tunakuletea kila wiki."
+
 msgid "We use it to send your receipt."
 msgstr "Tunaitumia kukutumia risiti yako."
 
@@ -609,21 +564,6 @@ msgstr "Tovuti"
 
 msgid "Where you live."
 msgstr "Unapoishi."
-
-msgid "With a caption"
-msgstr "Na maelezo ya jedwali"
-
-msgid "With a checkbox column"
-msgstr "Na safu wima ya visanduku vya kuteua"
-
-msgid "With a footer"
-msgstr "Na kijachini"
-
-msgid "With an ellipsis"
-msgstr "Na nukta tatu"
-
-msgid "With an ellipsis and a menu"
-msgstr "Na nukta tatu na menyu"
 
 msgid "Your name"
 msgstr "Jina lako"

@@ -1,49 +1,29 @@
 {
-  "version": "0.1.0-alpha.1",
+  "version": "0.0.0-dev",
   "sdk_version": "0.1.0-beta.25",
   "compatible": [
     "0.1.0-beta.25"
   ],
   "widgets": {
-    "alert_dialog": {
-      "file": "alert_dialog.js",
-      "gz_kb": 48.6
+    "combobox": {
+      "file": "combobox.js",
+      "gz_kb": 91.3
     },
     "dialog": {
       "file": "dialog.js",
-      "gz_kb": 64.2
-    },
-    "drawer": {
-      "file": "drawer.js",
-      "gz_kb": 65.6
-    },
-    "hover_card": {
-      "file": "hover_card.js",
-      "gz_kb": 47.4
+      "gz_kb": 64.1
     },
     "menu": {
       "file": "menu.js",
-      "gz_kb": 78.2
-    },
-    "popover": {
-      "file": "popover.js",
-      "gz_kb": 67.7
+      "gz_kb": 78.1
     },
     "select": {
       "file": "select.js",
-      "gz_kb": 87.2
-    },
-    "tabs": {
-      "file": "tabs.js",
-      "gz_kb": 33.9
-    },
-    "toggle_group": {
-      "file": "toggle_group.js",
-      "gz_kb": 29.6
+      "gz_kb": 87.1
     },
     "tooltip": {
       "file": "tooltip.js",
-      "gz_kb": 50.1
+      "gz_kb": 50
     }
   }
 }
