@@ -19,10 +19,16 @@ msgstr ""
 msgid "A form with validation"
 msgstr ""
 
+msgid "A list of your recent invoices"
+msgstr ""
+
 msgid "A live form"
 msgstr ""
 
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
+msgstr ""
+
+msgid "A plain table in shadcn's parts: header, body, footer, rows, heads, cells and a caption."
 msgstr ""
 
 msgid "A short hint on hover and keyboard focus that names or describes a control, with an arrow."
@@ -64,16 +70,13 @@ msgstr ""
 msgid "Amina Juma"
 msgstr ""
 
+msgid "Amount"
+msgstr ""
+
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
 msgstr ""
 
 msgid "Apple"
-msgstr ""
-
-msgid "Archive message"
-msgstr ""
-
-msgid "Archived: %{count}"
 msgstr ""
 
 msgid "As a link"
@@ -85,19 +88,22 @@ msgstr ""
 msgid "Banana"
 msgstr ""
 
+msgid "Bank transfer"
+msgstr ""
+
 msgid "Basic"
 msgstr ""
 
 msgid "Basic tooltip"
 msgstr ""
 
-msgid "Be at the area 10 minutes before the event time"
-msgstr ""
-
 msgid "Billing"
 msgstr ""
 
 msgid "Bottom"
+msgstr ""
+
+msgid "Breadcrumb"
 msgstr ""
 
 msgid "Built-in icons"
@@ -136,13 +142,19 @@ msgstr ""
 msgid "Colour"
 msgstr ""
 
-msgid "Continue without saving"
+msgid "Components"
 msgstr ""
 
 msgid "Copy link"
 msgstr ""
 
 msgid "Create account"
+msgstr ""
+
+msgid "Credit card"
+msgstr ""
+
+msgid "Custom separator"
 msgstr ""
 
 msgid "Date"
@@ -175,7 +187,13 @@ msgstr ""
 msgid "Disabled link"
 msgstr ""
 
+msgid "Documentation"
+msgstr ""
+
 msgid "Dodoma"
+msgstr ""
+
+msgid "Driven by the URL"
 msgstr ""
 
 msgid "Duplicate"
@@ -193,19 +211,7 @@ msgstr ""
 msgid "Enter a valid email address."
 msgstr ""
 
-msgid "Error"
-msgstr ""
-
 msgid "Errors"
-msgstr ""
-
-msgid "Event has been created"
-msgstr ""
-
-msgid "Event has not been created"
-msgstr ""
-
-msgid "Event start time cannot be earlier than 8am"
 msgstr ""
 
 msgid "Extra small"
@@ -217,13 +223,13 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+msgid "First and last page"
+msgstr ""
+
+msgid "First page"
+msgstr ""
+
 msgid "Food"
-msgstr ""
-
-msgid "From push_event"
-msgstr ""
-
-msgid "From the flash"
 msgstr ""
 
 msgid "Fruit"
@@ -236,6 +242,9 @@ msgid "Full name"
 msgstr ""
 
 msgid "Ghost"
+msgstr ""
+
+msgid "GitHub"
 msgstr ""
 
 msgid "Go to"
@@ -268,9 +277,6 @@ msgstr ""
 msgid "In a form"
 msgstr ""
 
-msgid "Info"
-msgstr ""
-
 msgid "Input"
 msgstr ""
 
@@ -281,6 +287,9 @@ msgid "Invite a member"
 msgstr ""
 
 msgid "Invited %{name}."
+msgstr ""
+
+msgid "Invoice"
 msgstr ""
 
 msgid "Invoice 0042"
@@ -310,6 +319,9 @@ msgstr ""
 msgid "Larger"
 msgstr ""
 
+msgid "Last page"
+msgstr ""
+
 msgid "Left"
 msgstr ""
 
@@ -319,10 +331,10 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
-msgid "Loading"
+msgid "Links to the pages of a list, with previous, next, the current page and an ellipsis."
 msgstr ""
 
-msgid "Loading, then done"
+msgid "Loading"
 msgstr ""
 
 msgid "Log out"
@@ -340,7 +352,7 @@ msgstr ""
 msgid "Many options"
 msgstr ""
 
-msgid "Message archived"
+msgid "Method"
 msgstr ""
 
 msgid "More actions"
@@ -397,7 +409,16 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
+msgid "Page %{page} of %{total}"
+msgstr ""
+
+msgid "Paid"
+msgstr ""
+
 msgid "Password"
+msgstr ""
+
+msgid "Pending"
 msgstr ""
 
 msgid "Phone, dimmed in a disabled group"
@@ -430,22 +451,10 @@ msgstr ""
 msgid "Rows streamed in"
 msgstr ""
 
-msgid "Save and continue"
-msgstr ""
-
 msgid "Save changes"
 msgstr ""
 
-msgid "Save settings"
-msgstr ""
-
-msgid "Saved. This is the next page."
-msgstr ""
-
 msgid "Saving"
-msgstr ""
-
-msgid "Saving settings…"
 msgstr ""
 
 msgid "Search"
@@ -469,7 +478,13 @@ msgstr ""
 msgid "Select a fruit"
 msgstr ""
 
+msgid "Select all rows"
+msgstr ""
+
 msgid "Select an item"
+msgstr ""
+
+msgid "Select row %{number}"
 msgstr ""
 
 msgid "Send invite"
@@ -481,16 +496,13 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-msgid "Settings saved"
-msgstr ""
-
 msgid "Share"
 msgstr ""
 
 msgid "Show activity"
 msgstr ""
 
-msgid "Show toast"
+msgid "Show hidden levels"
 msgstr ""
 
 msgid "Sides"
@@ -508,13 +520,10 @@ msgstr ""
 msgid "Spinning"
 msgstr ""
 
+msgid "Status"
+msgstr ""
+
 msgid "Subscription"
-msgstr ""
-
-msgid "Success"
-msgstr ""
-
-msgid "Sunday, December 03, 2023 at 9:00 AM"
 msgstr ""
 
 msgid "Support"
@@ -538,10 +547,7 @@ msgstr ""
 msgid "The form is checked as you type."
 msgstr ""
 
-msgid "The invoice was sent."
-msgstr ""
-
-msgid "The payment failed."
+msgid "The path to the current page: links, separators, an ellipsis for hidden levels and the current page."
 msgstr ""
 
 msgid "The server sees the dialog closed."
@@ -556,13 +562,13 @@ msgstr ""
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr ""
 
+msgid "Themes"
+msgstr ""
+
 msgid "This is your public name. You can change it later."
 msgstr ""
 
 msgid "Time"
-msgstr ""
-
-msgid "Toasts: short notices in a corner of the screen from the flash or from push_event, which hide by themselves."
 msgstr ""
 
 msgid "Tomato"
@@ -571,10 +577,10 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-msgid "Undo"
+msgid "Total"
 msgstr ""
 
-msgid "Undone: %{count}"
+msgid "Unpaid"
 msgstr ""
 
 msgid "Update %{number}"
@@ -595,9 +601,6 @@ msgstr ""
 msgid "Vegetables"
 msgstr ""
 
-msgid "Warning"
-msgstr ""
-
 msgid "We use it to send your receipt."
 msgstr ""
 
@@ -607,16 +610,22 @@ msgstr ""
 msgid "Where you live."
 msgstr ""
 
-msgid "With an action"
+msgid "With a caption"
 msgstr ""
 
-msgid "Your changes are live."
+msgid "With a checkbox column"
+msgstr ""
+
+msgid "With a footer"
+msgstr ""
+
+msgid "With an ellipsis"
+msgstr ""
+
+msgid "With an ellipsis and a menu"
 msgstr ""
 
 msgid "Your name"
-msgstr ""
-
-msgid "Your profile was updated."
 msgstr ""
 
 msgid "Your username"

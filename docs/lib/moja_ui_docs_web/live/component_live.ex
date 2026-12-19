@@ -44,7 +44,15 @@ defmodule MojaUIDocsWeb.ComponentLive do
      |> assign(:intro, intro)
      |> assign(:keyboard, keyboard)
      |> assign(:functions, functions)
-     |> assign(:examples, examples)}
+     |> assign(:examples, examples)
+     |> assign(:query, %{})}
+  end
+
+  # An example may patch the page's URL (`?page=2`); it receives the query as an
+  # assign and keeps its state there.
+  @impl true
+  def handle_params(_params, uri, socket) do
+    {:noreply, assign(socket, :query, URI.decode_query(URI.parse(uri).query || ""))}
   end
 
   @doc """
@@ -155,7 +163,12 @@ defmodule MojaUIDocsWeb.ComponentLive do
           <div :for={ex <- @examples} id={"example-" <> ex.name} class="space-y-3">
             <h3 :if={ex.module} class="text-lg font-medium">{ex.module.title()}</h3>
             <div class="flex min-h-40 items-center justify-center rounded-xl border p-10">
-              <.live_component :if={ex.module} module={ex.module} id={"example-live-" <> ex.name} />
+              <.live_component
+                :if={ex.module}
+                module={ex.module}
+                id={"example-live-" <> ex.name}
+                query={@query}
+              />
             </div>
             <details class="rounded-lg border">
               <summary class="cursor-pointer px-4 py-2 text-sm font-medium">
