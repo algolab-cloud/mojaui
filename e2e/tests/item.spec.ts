@@ -134,10 +134,12 @@ test.describe("list roles", () => {
     gotoExample,
   }) => {
     await gotoExample("item", "list");
-    await expect(page.getByRole("list")).toHaveCount(1);
-    await expect(page.getByRole("listitem")).toHaveCount(2);
+    // The toaster on every example page is a `region` holding an empty list.
+    const main = page.locator("main");
+    await expect(main.getByRole("list")).toHaveCount(1);
+    await expect(main.getByRole("listitem")).toHaveCount(2);
     await expect(
-      page.getByRole("listitem").first().locator('[data-slot="item"]'),
+      main.getByRole("listitem").first().locator('[data-slot="item"]'),
     ).toHaveCount(1);
   });
 });

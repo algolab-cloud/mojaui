@@ -92,6 +92,8 @@ test.describe("shape", () => {
     await page.locator("#sonner-variant-success").click();
     await page.locator("#sonner-variant-info").click();
     await expect(toasts(page)).toHaveCount(2);
+    // The opening scale-95 would shrink the measured box; wait for open.
+    await settled(page);
 
     const [a, b] = await Promise.all([
       toasts(page).nth(0).boundingBox(),
