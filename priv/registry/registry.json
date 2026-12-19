@@ -473,6 +473,25 @@
       "sha256": "1780840cc349bef5c1b860cab98fe8b4b3c0a05c96d1915e0e035046e6bf50bd"
     },
     {
+      "name": "form",
+      "class": "a",
+      "docs_only": true,
+      "description": "How Phoenix forms, field and the form controls work together, with validation and translations.",
+      "files": [],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "signup",
+        "settings"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "hover_card",
       "class": "c",
       "description": "A preview of what a link leads to, shown on hover and keyboard focus after a short delay.",

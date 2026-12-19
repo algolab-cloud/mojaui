@@ -218,6 +218,40 @@ defmodule Mix.Tasks.MojaUi.AddTest do
     assert Map.keys(manifest!(fixture)["components"]) == ["icon", "kbd", "select"]
   end
 
+  test "a docs-only entry is refused, and --all leaves it out", fixture do
+    registry_path = Path.join(fixture.registry, "registry.json")
+    registry = registry_path |> File.read!() |> JSON.decode!()
+
+    docs_only = %{
+      "name" => "form",
+      "class" => "a",
+      "docs_only" => true,
+      "description" => "Fixture form.",
+      "files" => [],
+      "depends_on" => [],
+      "js" => [],
+      "js_gz_kb" => nil,
+      "sdk_strategy" => nil,
+      "examples" => ["signup"],
+      "gettext" => [],
+      "since" => "0.1.0",
+      "changed_in" => [],
+      "sha256" => nil
+    }
+
+    File.write!(
+      registry_path,
+      JSON.encode!(%{registry | "components" => [docs_only | registry["components"]]})
+    )
+
+    assert {:raised, message, _} = add(fixture, ["form"])
+    assert message =~ "documentation only"
+    refute File.exists?(Path.join(fixture.root, "moja_ui.json"))
+
+    add!(fixture, ["--all"])
+    assert Map.keys(manifest!(fixture)["components"]) == ["icon", "kbd", "select"]
+  end
+
   test "--namespace and --path are stored and then reused", fixture do
     add!(fixture, ["kbd", "--namespace", "MyAppWeb.UI", "--path", "lib/my_app_web/ui"])
     assert read!(fixture, "lib/my_app_web/ui/kbd.ex") =~ "defmodule MyAppWeb.UI.Kbd do"

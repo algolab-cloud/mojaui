@@ -168,6 +168,49 @@ defmodule Mix.Tasks.MojaUi.Registry.BuildTest do
     end
   end
 
+  test "a docs-only part needs no source and has no files or hash", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+
+    File.write!(
+      Path.join(root, "priv/registry/components/form.json"),
+      JSON.encode!(%{
+        "name" => "form",
+        "class" => "a",
+        "docs_only" => true,
+        "description" => "Forms guide.",
+        "depends_on" => [],
+        "js" => [],
+        "sdk_strategy" => nil,
+        "examples" => ["signup"],
+        "since" => "0.1.0",
+        "changed_in" => []
+      })
+    )
+
+    run_task(root)
+
+    %{"components" => components} = JSON.decode!(read!(root, "priv/registry/registry.json"))
+    form = Enum.find(components, &(&1["name"] == "form"))
+
+    assert form["docs_only"] == true
+    assert form["files"] == []
+    assert form["sha256"] == nil
+    assert form["gettext"] == []
+    assert Enum.find(components, &(&1["name"] == "select"))["sha256"] != nil
+  end
+
+  test "a non-boolean docs_only is refused", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    part = Path.join(root, "priv/registry/components/icon.json")
+
+    File.write!(
+      part,
+      String.replace(File.read!(part), ~s("class": "a"), ~s("class": "a", "docs_only": "yes"))
+    )
+
+    assert_raise Mix.Error, ~r{"docs_only" must be a boolean}, fn -> run_task(root) end
+  end
+
   test "an empty tree gives an empty registry", %{tmp_dir: tmp_dir} do
     run_task(tmp_dir)
 
