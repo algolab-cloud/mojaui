@@ -10,6 +10,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
       test can check that a widget stays open across a server patch.
     * The query string reaches the example as `params` (`send_update/3`), so an
       example with `patch` links can show where it is.
+    * One `toaster` (sonner) shows the flash and `moja:toast` events, as in
+      a host's layout.
     * The layout exposes `window.__mojaPushes`, the count of LiveView events
       the page pushed to the server, for no-echo checks.
 
@@ -57,6 +59,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
     <main id="example-root" class="p-6">
       <.live_component module={@module} id="example" />
     </main>
+    <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     """
   end
 end

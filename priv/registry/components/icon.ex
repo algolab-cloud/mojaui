@@ -40,7 +40,7 @@ defmodule MojaUI.Components.Icon do
     ellipsis calendar arrow-left arrow-right arrow-up
     arrow-down arrow-up-down info circle-alert triangle-alert
     circle-check panel-left eye eye-off copy
-    grip-vertical external-link
+    grip-vertical external-link circle-x
   )
 
   attr :name, :string,
@@ -327,6 +327,16 @@ defmodule MojaUI.Components.Icon do
     <.lucide class={@classes} {@rest}>
       <circle cx="12" cy="12" r="10" />
       <path d="m16 9-5.5 5.5L8 12" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "circle-x"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m15 9-6 6" />
+      <path d="m9 9 6 6" />
     </.lucide>
     """
   end
