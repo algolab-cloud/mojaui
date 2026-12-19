@@ -24,9 +24,10 @@ defmodule MojaUI.Components.MessageScroller do
       image that loads — pull the viewport to the end only when it is within
       `threshold` pixels of the bottom. Once the reader scrolls away, nothing
       moves the view.
-    * **Keeps its place when older messages land on top.** The item marked
-      `scroll_anchor` — else the first item — is kept stationary as items are
-      inserted above it, so a "load older" prepend never jumps the view.
+    * **Keeps its place when older messages land on top.** An item marked
+      `scroll_anchor` that the reader can see — else the first one they can
+      see — is kept stationary as items are inserted above it, so a "load
+      older" prepend never jumps the view.
     * **Shows a jump button.** While the reader is away from the bottom, every
       `message_scroller_button` with `direction="end"` fades in
       (`data-active="true"`); it scrolls to the end smoothly, or instantly
@@ -63,6 +64,8 @@ defmodule MojaUI.Components.MessageScroller do
   # a Tailwind utility — the hook sets a `mask-image` that follows the
   # remaining scroll distance, so it works without scroll-driven animations.
   # `motion-reduce:transition-none` is added to the button (the focus recipe).
+  # `overflow-anchor: none` is added to the viewport: the hook keeps the place,
+  # and Chrome and Firefox would otherwise correct it a second time.
 
   attr :id, :string, required: true, doc: "The scroller's id; the hook needs it."
 
@@ -125,6 +128,9 @@ defmodule MojaUI.Components.MessageScroller do
           this.bind();
           this.observe();
           this.stabilize();
+          // The server's markup still has the attribute, so a patch puts it
+          // back; without this the list would vanish on the first new message.
+          this.viewport.removeAttribute("data-pending-scroll");
         },
 
         destroyed() {
@@ -151,7 +157,13 @@ defmodule MojaUI.Components.MessageScroller do
           this.autoScroll = this.el.dataset.autoScroll !== "false";
           this.threshold = Math.max(0, parseInt(this.el.dataset.threshold, 10) || 40);
 
-          this.onScroll = () => this.sync();
+          this.onScroll = () => {
+            // Rows drawn for the first time can change height before the
+            // resize observer hears of it, so settle that first.
+            if (!this.atBottom) this.holdAnchor();
+            this.resetAnchor();
+            this.sync();
+          };
           this.onScrollEnd = () => this.viewport.removeAttribute("data-autoscrolling");
           this.viewport.addEventListener("scroll", this.onScroll, { passive: true });
           this.viewport.addEventListener("scrollend", this.onScrollEnd);
@@ -179,10 +191,33 @@ defmodule MojaUI.Components.MessageScroller do
         },
 
         // The item whose place the view keeps while the reader is away from
-        // the bottom: the last `scroll-anchor` item, else the first row.
+        // the bottom: a `scroll-anchor` item they can see, else the first one
+        // they can see. Never one out of sight: rows between it and the view
+        // change height as they are drawn, which would move the view.
         resetAnchor() {
-          const marked = this.content.querySelectorAll("[data-scroll-anchor]");
-          this.anchor = marked.length ? marked[marked.length - 1] : this.content.firstElementChild;
+          const items = this.content.children;
+          const top = this.viewport.scrollTop;
+          const end = top + this.viewport.clientHeight;
+          // Distance from the top of the scrolled area, whatever the rows'
+          // offset parent is.
+          const shift = top - this.viewport.getBoundingClientRect().top;
+          const at = (item) => item.getBoundingClientRect().top + shift;
+
+          let low = 0;
+          let high = items.length;
+          while (low < high) {
+            const mid = (low + high) >> 1;
+            if (at(items[mid]) + items[mid].offsetHeight <= top) low = mid + 1;
+            else high = mid;
+          }
+
+          this.anchor = items[low] || null;
+          for (let i = low; i < items.length && at(items[i]) < end; i++) {
+            if (items[i].hasAttribute("data-scroll-anchor")) {
+              this.anchor = items[i];
+              break;
+            }
+          }
           this.anchorTop = this.anchor ? this.anchor.offsetTop : 0;
         },
 
@@ -193,12 +228,20 @@ defmodule MojaUI.Components.MessageScroller do
           if (!this.viewport || !this.content) return;
           if (this.autoScroll && this.atBottom) {
             this.jumpToEnd();
-          } else if (this.anchor && this.anchor.isConnected) {
-            const moved = this.anchor.offsetTop - this.anchorTop;
-            if (moved !== 0) this.viewport.scrollTop += moved;
+          } else {
+            this.holdAnchor();
           }
           this.resetAnchor();
           this.sync();
+        },
+
+        // Moves the view by as much as the anchor has moved. Not during a
+        // jump, which a change of position would stop halfway.
+        holdAnchor() {
+          if (!this.anchor || !this.anchor.isConnected) return;
+          if (this.viewport.hasAttribute("data-autoscrolling")) return;
+          const moved = this.anchor.offsetTop - this.anchorTop;
+          if (moved !== 0) this.viewport.scrollTop += moved;
         },
 
         jumpToEnd() {
@@ -270,6 +313,7 @@ defmodule MojaUI.Components.MessageScroller do
         cn([
           "size-full min-h-0 min-w-0 scrollbar-thin scrollbar-gutter-stable overflow-y-auto " <>
             "overscroll-contain contain-content data-autoscrolling:scrollbar-none " <>
+            "[overflow-anchor:none] " <>
             "data-pending-scroll:invisible",
           @class
         ])
@@ -319,8 +363,8 @@ defmodule MojaUI.Components.MessageScroller do
   attr :scroll_anchor, :boolean,
     default: false,
     doc:
-      "Marks the item the hook keeps in place when content changes — the " <>
-        "reader's own last message, for instance."
+      "Marks the item the hook keeps in place, while it is in view, when " <>
+        "content changes — the reader's own message, for instance."
 
   attr :class, :any, default: nil
   attr :rest, :global

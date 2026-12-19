@@ -93,6 +93,132 @@ test.describe("auto-scroll", () => {
   });
 });
 
+// The hook's three rules (its moduledoc), on a real LiveView stream.
+test.describe("rules, with a stream", () => {
+  const view = (page) =>
+    page.locator('[data-slot="message-scroller-viewport"]').first();
+
+  const scrollTo = async (page, top: number) => {
+    await view(page).evaluate((el: HTMLElement, y) => {
+      el.scrollTop = y;
+    }, top);
+    // The hook learns the position from the scroll event.
+    await expect(page.locator("[data-scroller-button]").first()).toHaveAttribute(
+      "data-active",
+      "true"
+    );
+  };
+
+  // The first item that starts inside the viewport, and where it sits in it.
+  const firstVisible = (page) =>
+    view(page).evaluate((el: HTMLElement) => {
+      const top = el.getBoundingClientRect().top;
+      const item = [
+        ...el.querySelectorAll('[data-slot="message-scroller-item"]'),
+      ].find((i) => i.getBoundingClientRect().top >= top)!;
+      return { id: item.id, y: item.getBoundingClientRect().top - top };
+    });
+
+  const yOf = (page, id: string) =>
+    view(page).evaluate(
+      (el: HTMLElement, i) =>
+        document.getElementById(i)!.getBoundingClientRect().top -
+        el.getBoundingClientRect().top,
+      id
+    );
+
+  const settle = (page) =>
+    page.evaluate(
+      () =>
+        new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => r(null)))
+        )
+    );
+
+  test("at the bottom, a new message is followed and the list stays visible", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("message_scroller", "chat");
+    await expect.poll(() => atBottom(page)).toBe(true);
+
+    for (const button of ["#chat-send", "#chat-reply"]) {
+      const last = await page.locator("#chat-messages > *").last().getAttribute("id");
+      await page.locator(button).click();
+      await expect
+        .poll(() => page.locator("#chat-messages > *").last().getAttribute("id"))
+        .not.toBe(last);
+      await expect.poll(() => atBottom(page)).toBe(true);
+      await expect(view(page)).toBeVisible();
+      await expect(page.locator("#chat-messages > *").last()).toBeInViewport();
+    }
+  });
+
+  for (const top of [0, 200]) {
+    test(`away from the bottom (${top}px), a new message does not move the view`, async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("message_scroller", "chat");
+      await expect.poll(() => atBottom(page)).toBe(true);
+      await scrollTo(page, top);
+      await settle(page);
+      const before = await firstVisible(page);
+
+      await page.locator("#chat-send").click();
+      await expect(page.locator("#chat-messages")).toContainText("Thinking…");
+      await settle(page);
+
+      expect(Math.abs((await yOf(page, before.id)) - before.y)).toBeLessThanOrEqual(1);
+      await expect(view(page)).toBeVisible();
+      await expect(page.locator("[data-scroller-button]").first()).toHaveAttribute(
+        "data-active",
+        "true"
+      );
+    });
+
+    test(`older messages on top keep the place (${top}px from the top)`, async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("message_scroller", "chat");
+      await expect.poll(() => atBottom(page)).toBe(true);
+      await scrollTo(page, top);
+      await settle(page);
+
+      for (const n of [1, 2]) {
+        const before = await firstVisible(page);
+        await page.locator("#chat-older").click();
+        await expect(page.locator("#chat-messages")).toContainText(
+          `An older answer ${n}`
+        );
+        await settle(page);
+        expect(
+          Math.abs((await yOf(page, before.id)) - before.y)
+        ).toBeLessThanOrEqual(1);
+      }
+      await expect(view(page)).toBeVisible();
+    });
+  }
+
+  test("a reply that grows is followed at the bottom and left alone above it", async ({
+    page,
+    gotoExample,
+  }) => {
+    const reply = page.locator("#stream-messages > *").last();
+    await gotoExample("message_scroller", "streaming");
+    await expect(reply).toContainText("First, the notes go out");
+    await expect.poll(() => atBottom(page)).toBe(true);
+    await expect(view(page)).toBeVisible();
+
+    await scrollTo(page, 0);
+    const before = await firstVisible(page);
+    await expect(reply).toContainText("If the check is clean");
+    await settle(page);
+    expect(Math.abs((await yOf(page, before.id)) - before.y)).toBeLessThanOrEqual(1);
+  });
+});
+
 test.describe("locale", () => {
   test("the jump button's label is Kiswahili under locale=sw", async ({
     page,
