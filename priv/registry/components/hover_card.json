@@ -1,0 +1,11 @@
+{
+  "name": "hover_card",
+  "class": "c",
+  "description": "A preview of what a link leads to, shown on hover and keyboard focus after a short delay.",
+  "depends_on": [],
+  "js": ["hover_card"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic", "delays"],
+  "since": "0.1.0",
+  "changed_in": []
+}

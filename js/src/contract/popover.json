@@ -1,0 +1,17 @@
+{
+  "entry": "@ui-sdk/web/popover",
+  "elements": {
+    "ui-popover": {
+      "attributes": [],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-popover-trigger": { "attributes": [] },
+    "ui-popover-content": {
+      "attributes": ["side", "align", "side-offset", "align-offset", "anchor"]
+    },
+    "ui-popover-title": { "attributes": [] },
+    "ui-popover-description": { "attributes": [] },
+    "ui-popover-close": { "attributes": [] }
+  }
+}

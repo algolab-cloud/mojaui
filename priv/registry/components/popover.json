@@ -1,0 +1,11 @@
+{
+  "name": "popover",
+  "class": "c",
+  "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
+  "depends_on": ["button", "field", "input", "label"],
+  "js": ["popover"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "form", "server_open", "live_content", "placement"],
+  "since": "0.1.0",
+  "changed_in": []
+}

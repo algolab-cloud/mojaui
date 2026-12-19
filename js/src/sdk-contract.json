@@ -34,6 +34,33 @@
         }
       }
     },
+    "hover_card": {
+      "entry": "@ui-sdk/web/hover-card",
+      "elements": {
+        "ui-hover-card": {
+          "attributes": [
+            "delay",
+            "close-delay"
+          ],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-hover-card-trigger": {
+          "attributes": []
+        },
+        "ui-hover-card-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset"
+          ]
+        }
+      }
+    },
     "menu": {
       "entry": "@ui-sdk/web/menu",
       "elements": {
@@ -88,6 +115,41 @@
           "attributes": [],
           "properties": [],
           "events": []
+        }
+      }
+    },
+    "popover": {
+      "entry": "@ui-sdk/web/popover",
+      "elements": {
+        "ui-popover": {
+          "attributes": [],
+          "properties": [
+            "open"
+          ],
+          "events": [
+            "openchange"
+          ]
+        },
+        "ui-popover-trigger": {
+          "attributes": []
+        },
+        "ui-popover-content": {
+          "attributes": [
+            "side",
+            "align",
+            "side-offset",
+            "align-offset",
+            "anchor"
+          ]
+        },
+        "ui-popover-title": {
+          "attributes": []
+        },
+        "ui-popover-description": {
+          "attributes": []
+        },
+        "ui-popover-close": {
+          "attributes": []
         }
       }
     },
