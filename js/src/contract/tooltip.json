@@ -2,12 +2,12 @@
   "entry": "@ui-sdk/web/tooltip",
   "elements": {
     "ui-tooltip": {
-      "attributes": ["delay", "type"],
+      "attributes": ["delay", "disabled", "type"],
       "properties": ["open"],
       "events": ["openchange"]
     },
     "ui-tooltip-trigger": {
-      "attributes": [],
+      "attributes": ["for"],
       "properties": [],
       "events": []
     },

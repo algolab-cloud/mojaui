@@ -4,9 +4,9 @@ defmodule MojaUIDocs.Components.IconTest do
   alias MojaUI.Components.Icon
 
   # The 32 names the card lists, plus circle-x (sonner), command, inbox, bell
-  # and mail (M2-04), slash (breadcrumb), bold, italic, underline (M2-05) and
-  # circle-question-mark (M3-06), written out here so this list and the
-  # module's own list can disagree and fail.
+  # and mail (M2-04), slash (breadcrumb), bold, italic, underline (M2-05),
+  # circle-question-mark (M3-06) and the eleven sidebar icons (M3-09), written
+  # out here so this list and the module's own list can disagree and fail.
   @builtin ~w(
     check chevron-down chevron-up chevron-left chevron-right chevrons-up-down
     chevrons-left chevrons-right x circle dot minus plus search loader-circle
@@ -14,6 +14,8 @@ defmodule MojaUIDocs.Components.IconTest do
     info circle-alert triangle-alert circle-check panel-left eye eye-off copy
     grip-vertical external-link circle-x command inbox bell mail slash
     bold italic underline circle-question-mark
+    layout-dashboard phone list-checks contact route users bot
+    credit-card scroll-text settings log-out
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -26,8 +28,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the card's list has 42 distinct names" do
-    assert length(@builtin) == 42
+  test "the list has 53 distinct names" do
+    assert length(@builtin) == 53
     assert @builtin == Enum.uniq(@builtin)
   end
 
@@ -52,7 +54,7 @@ defmodule MojaUIDocs.Components.IconTest do
       html = render_icon(name)
 
       assert classes(html, "svg") == ["size-4", "shrink-0"], "#{name} did not render an svg"
-      assert html =~ ~r/<(path|circle|line)\b/, "#{name} has no shape"
+      assert html =~ ~r/<(path|circle|rect|line)\b/, "#{name} has no shape"
       assert render_icon("lucide-" <> name) == html, "lucide-#{name} differs from #{name}"
     end
 

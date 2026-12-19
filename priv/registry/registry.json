@@ -662,7 +662,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c2f519facd007326cc9961e8f78a5a4415343e8fb38f5289656ccf34037dc2ed"
+      "sha256": "2c065fe7aff3407631d6674fb88e2cd925f26c670678cdf06a1e3eeadb5164f5"
     },
     {
       "name": "input",
@@ -1145,6 +1145,39 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "35e9b9282c82e9e7ef47f9d865eacfcdc48af4fe16aa70f73a9257938a9f1124"
+    },
+    {
+      "name": "sidebar",
+      "class": "b",
+      "description": "An app's side navigation, with groups, counts and the current page, that collapses to an icon rail or off the page, keeps its state in a cookie, and becomes a sheet on phones.",
+      "files": [
+        "components/sidebar.ex"
+      ],
+      "depends_on": [
+        "badge",
+        "button",
+        "dropdown_menu",
+        "icon",
+        "input",
+        "separator",
+        "sheet",
+        "skeleton",
+        "tooltip"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "app"
+      ],
+      "gettext": [
+        "Displays the mobile sidebar.",
+        "Sidebar",
+        "Toggle Sidebar"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "131a34373dc3d38ba3b74998067efe3dc6067a5d6f6ed13bcf1d235c18bbba52"
     },
     {
       "name": "skeleton",

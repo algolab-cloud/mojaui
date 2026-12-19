@@ -1,0 +1,11 @@
+{
+  "name": "sidebar",
+  "class": "b",
+  "description": "An app's side navigation, with groups, counts and the current page, that collapses to an icon rail or off the page, keeps its state in a cookie, and becomes a sheet on phones.",
+  "depends_on": ["badge", "button", "dropdown_menu", "icon", "input", "separator", "sheet", "skeleton", "tooltip"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["app"],
+  "since": "0.1.0",
+  "changed_in": []
+}
