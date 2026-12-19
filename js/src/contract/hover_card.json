@@ -1,0 +1,14 @@
+{
+  "entry": "@ui-sdk/web/hover-card",
+  "elements": {
+    "ui-hover-card": {
+      "attributes": ["delay", "close-delay"],
+      "properties": ["open"],
+      "events": ["openchange"]
+    },
+    "ui-hover-card-trigger": { "attributes": [] },
+    "ui-hover-card-content": {
+      "attributes": ["side", "align", "side-offset"]
+    }
+  }
+}

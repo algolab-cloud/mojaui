@@ -7,6 +7,12 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "%{count} of %{limit} characters"
 msgstr "herufi %{count} kati ya %{limit}"
 
+msgid "%{count} people are waiting."
+msgstr "Watu %{count} wanasubiri."
+
+msgid "%{s} s"
+msgstr "Sek %{s}"
+
 msgid "0 of 200"
 msgstr "0 kati ya 200"
 
@@ -37,6 +43,9 @@ msgstr "Fomu yenye ukaguzi"
 msgid "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state."
 msgstr "Kundi la vitufe vya duara asilia katika umbo la shadcn, lenye id, jina, thamani iliyochaguliwa na hali ya kosa kutoka kwa uga wa fomu."
 
+msgid "A label needs at least 2 characters."
+msgstr "Lebo inahitaji angalau herufi 2."
+
 msgid "A live form"
 msgstr "Fomu hai"
 
@@ -54,6 +63,9 @@ msgstr "Kitelezi asilia (input ya range) katika njia na kitovu cha shadcn, cheny
 
 msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
 msgstr "Swichi asilia (kisanduku cha kuteua chenye role switch) katika umbo la shadcn, yenye id, jina, hali na hali ya kosa kutoka kwa uga wa fomu."
+
+msgid "A profile preview"
+msgstr "Muhtasari wa wasifu"
 
 msgid "A pulsing placeholder that holds the place of content that is still loading."
 msgstr "Kishikilia nafasi kinachodunda kinachoshika mahali pa maudhui yanayoendelea kupakiwa."
@@ -112,6 +124,9 @@ msgstr "Namba ya akaunti"
 msgid "Activity"
 msgstr "Shughuli"
 
+msgid "Add a label"
+msgstr "Ongeza lebo"
+
 msgid "Add a project"
 msgstr "Ongeza mradi"
 
@@ -129,6 +144,9 @@ msgstr "Siku zote"
 
 msgid "Always on"
 msgstr "Imewashwa daima"
+
+msgid "Amani Mushi designs forms and writes about them."
+msgstr "Amani Mushi husanifu fomu na huandika kuzihusu."
 
 msgid "Amina Juma"
 msgstr "Amina Juma"
@@ -193,11 +211,20 @@ msgstr "Bajeti"
 msgid "Built-in icons"
 msgstr "Aikoni zilizojengwa ndani"
 
+msgid "Caller %{n}"
+msgstr "Mpigaji %{n}"
+
+msgid "Calls waiting"
+msgstr "Simu zinazosubiri"
+
 msgid "Cancel"
 msgstr "Ghairi"
 
 msgid "Carrot"
 msgstr "Karoti"
+
+msgid "Center"
+msgstr "Katikati"
 
 msgid "Check the card details and try again."
 msgstr "Angalia taarifa za kadi kisha ujaribu tena."
@@ -262,6 +289,9 @@ msgstr "Maktaba ya vijenzi"
 msgid "Content only"
 msgstr "Maudhui tu"
 
+msgid "Content the server updates"
+msgstr "Maudhui yanayosasishwa na seva"
+
 msgid "Copy link"
 msgstr "Nakili kiungo"
 
@@ -280,8 +310,14 @@ msgstr "Kataa"
 msgid "Default"
 msgstr "Kawaida"
 
+msgid "Default delay"
+msgstr "Muda wa kawaida"
+
 msgid "Default size"
 msgstr "Ukubwa wa kawaida"
+
+msgid "Delays"
+msgstr "Muda wa kusubiri"
 
 msgid "Delete"
 msgstr "Futa"
@@ -297,6 +333,9 @@ msgstr "Maelezo na mwelekeo"
 
 msgid "Destructive"
 msgstr "Ya hatari"
+
+msgid "Dimensions"
+msgstr "Vipimo"
 
 msgid "Disabled"
 msgstr "Imezimwa"
@@ -321,6 +360,9 @@ msgstr "Barua pepe"
 
 msgid "Email, dimmed with its input"
 msgstr "Barua pepe, inafifia pamoja na sehemu yake"
+
+msgid "End"
+msgstr "Mwisho"
 
 msgid "Enter a valid email address."
 msgstr "Andika anwani sahihi ya barua pepe."
@@ -384,6 +426,9 @@ msgstr "Jina la utambulisho"
 
 msgid "Heads up"
 msgstr "Tahadhari"
+
+msgid "Height"
+msgstr "Urefu"
 
 msgid "Home"
 msgstr "Mwanzo"
@@ -457,6 +502,12 @@ msgstr "Ankara 0042"
 msgid "It helps us fix problems sooner."
 msgstr "Inatusaidia kurekebisha matatizo mapema."
 
+msgid "It lines up with this edge of the button."
+msgstr "Inajipanga na ukingo huu wa kitufe."
+
+msgid "It opens on this side of the button."
+msgstr "Inafunguka upande huu wa kitufe."
+
 msgid "Item"
 msgstr "Kipengee"
 
@@ -468,6 +519,9 @@ msgstr "Vipengee kutoka kwa seva"
 
 msgid "Jogging"
 msgstr "Kukimbia polepole"
+
+msgid "Joined December 2021"
+msgstr "Alijiunga Desemba 2021"
 
 msgid "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when."
 msgstr "Hakikisha taarifa za akaunti yako ni sahihi na za sasa. Tuambie mara moja mtu mwingine akitumia akaunti yako. Tunaweka kumbukumbu ya mabadiliko ili uone nani alifanya nini na lini."
@@ -508,6 +562,9 @@ msgstr "Ondoka"
 msgid "Long content"
 msgstr "Maudhui marefu"
 
+msgid "Long delay"
+msgstr "Muda mrefu"
+
 msgid "Make changes to your profile here. Click save when you're done."
 msgstr "Badilisha wasifu wako hapa. Bofya hifadhi ukimaliza."
 
@@ -519,6 +576,12 @@ msgstr "Machaguo mengi"
 
 msgid "Marketing emails"
 msgstr "Barua pepe za matangazo"
+
+msgid "Max. height"
+msgstr "Urefu wa juu"
+
+msgid "Max. width"
+msgstr "Upana wa juu"
 
 msgid "Medium"
 msgstr "Wastani"
@@ -559,11 +622,17 @@ msgstr "Timu mpya"
 msgid "New item"
 msgstr "Kipengee kipya"
 
+msgid "New label"
+msgstr "Lebo mpya"
+
 msgid "New rows arrive from the server while the dialog is open."
 msgstr "Safu mpya zinaletwa na seva wakati dirisha liko wazi."
 
 msgid "Next"
 msgstr "Endelea"
+
+msgid "No delay"
+msgstr "Bila kusubiri"
 
 msgid "Not available"
 msgstr "Haipatikani"
@@ -601,8 +670,17 @@ msgstr "Fungua kwenye kivinjari"
 msgid "Open invoices"
 msgstr "Ankara zilizo wazi"
 
+msgid "Open popover"
+msgstr "Fungua kidirisha"
+
 msgid "Opened by the server"
 msgstr "Limefunguliwa na seva"
+
+msgid "Opened from the server"
+msgstr "Kimefunguliwa kutoka kwa seva"
+
+msgid "Opens after %{open} ms, closes %{close} ms after you leave."
+msgstr "Hufunguka baada ya ms %{open}, hufungwa ms %{close} baada ya kuondoka."
 
 msgid "Orange"
 msgstr "Chungwa"
@@ -658,6 +736,9 @@ msgstr "Mradi %{n}"
 msgid "Projects"
 msgstr "Miradi"
 
+msgid "Queue"
+msgstr "Foleni"
+
 msgid "Radio group"
 msgstr "Kundi la chaguo"
 
@@ -685,8 +766,14 @@ msgstr "Safu zinazoingia"
 msgid "Sales today"
 msgstr "Mauzo ya leo"
 
+msgid "Save"
+msgstr "Hifadhi"
+
 msgid "Save changes"
 msgstr "Hifadhi mabadiliko"
+
+msgid "Saved the label %{name}."
+msgstr "Lebo %{name} imehifadhiwa."
 
 msgid "Saving"
 msgstr "Inahifadhi"
@@ -736,8 +823,14 @@ msgstr "Tuma mwaliko"
 msgid "Send me the newsletter"
 msgstr "Nitumie jarida"
 
+msgid "Server card"
+msgstr "Kadi ya seva"
+
 msgid "Server updates: %{count}"
 msgstr "Masasisho ya seva: %{count}"
+
+msgid "Set the dimensions for the layer."
+msgstr "Weka vipimo vya safu hii."
 
 msgid "Settings"
 msgstr "Mipangilio"
@@ -753,6 +846,9 @@ msgstr "Onyesha shughuli"
 
 msgid "Sides"
 msgstr "Pande"
+
+msgid "Sides and alignment"
+msgstr "Pande na mpangilio"
 
 msgid "Size"
 msgstr "Ukubwa"
@@ -774,6 +870,9 @@ msgstr "Mchicha"
 
 msgid "Spinning"
 msgstr "Inazunguka"
+
+msgid "Start"
+msgstr "Mwanzo"
 
 msgid "Statement"
 msgstr "Taarifa ya akaunti"
@@ -841,11 +940,29 @@ msgstr "Fomu inakaguliwa unapoandika."
 msgid "The invoice was marked as paid and a receipt was sent."
 msgstr "Ankara imewekwa kuwa imelipwa na risiti imetumwa."
 
+msgid "The name is checked as you type."
+msgstr "Jina linakaguliwa unapoandika."
+
+msgid "The server can open this card too."
+msgstr "Seva nayo inaweza kufungua kadi hii."
+
+msgid "The server sees the card closed."
+msgstr "Seva inaona kadi imefungwa."
+
+msgid "The server sees the card open."
+msgstr "Seva inaona kadi iko wazi."
+
 msgid "The server sees the dialog closed."
 msgstr "Seva inaona dirisha limefungwa."
 
 msgid "The server sees the dialog open."
 msgstr "Seva inaona dirisha liko wazi."
+
+msgid "The server sees the popover closed."
+msgstr "Seva inaona kidirisha kimefungwa."
+
+msgid "The server sees the popover open."
+msgstr "Seva inaona kidirisha kiko wazi."
 
 msgid "The text scrolls; the title and the buttons stay."
 msgstr "Maandishi yanasogea; kichwa na vitufe vinabaki."
@@ -937,6 +1054,9 @@ msgstr "Unapoishi."
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+msgid "Width"
+msgstr "Upana"
+
 msgid "With a counter"
 msgstr "Pamoja na kihesabu"
 
@@ -963,6 +1083,9 @@ msgstr "Andika dokezo."
 
 msgid "Write at least a sentence."
 msgstr "Andika angalau sentensi moja."
+
+msgid "Written by"
+msgstr "Imeandikwa na"
 
 msgid "You can change it later."
 msgstr "Unaweza kubadilisha baadaye."

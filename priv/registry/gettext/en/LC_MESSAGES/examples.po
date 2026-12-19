@@ -7,6 +7,12 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "%{count} of %{limit} characters"
 msgstr ""
 
+msgid "%{count} people are waiting."
+msgstr ""
+
+msgid "%{s} s"
+msgstr ""
+
 msgid "0 of 200"
 msgstr ""
 
@@ -37,6 +43,9 @@ msgstr ""
 msgid "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state."
 msgstr ""
 
+msgid "A label needs at least 2 characters."
+msgstr ""
+
 msgid "A live form"
 msgstr ""
 
@@ -53,6 +62,9 @@ msgid "A native range input in shadcn's track and thumb, with the form field's i
 msgstr ""
 
 msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
+msgstr ""
+
+msgid "A profile preview"
 msgstr ""
 
 msgid "A pulsing placeholder that holds the place of content that is still loading."
@@ -112,6 +124,9 @@ msgstr ""
 msgid "Activity"
 msgstr ""
 
+msgid "Add a label"
+msgstr ""
+
 msgid "Add a project"
 msgstr ""
 
@@ -128,6 +143,9 @@ msgid "All days"
 msgstr ""
 
 msgid "Always on"
+msgstr ""
+
+msgid "Amani Mushi designs forms and writes about them."
 msgstr ""
 
 msgid "Amina Juma"
@@ -193,10 +211,19 @@ msgstr ""
 msgid "Built-in icons"
 msgstr ""
 
+msgid "Caller %{n}"
+msgstr ""
+
+msgid "Calls waiting"
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
 msgid "Carrot"
+msgstr ""
+
+msgid "Center"
 msgstr ""
 
 msgid "Check the card details and try again."
@@ -262,6 +289,9 @@ msgstr ""
 msgid "Content only"
 msgstr ""
 
+msgid "Content the server updates"
+msgstr ""
+
 msgid "Copy link"
 msgstr ""
 
@@ -280,7 +310,13 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
+msgid "Default delay"
+msgstr ""
+
 msgid "Default size"
+msgstr ""
+
+msgid "Delays"
 msgstr ""
 
 msgid "Delete"
@@ -296,6 +332,9 @@ msgid "Description and orientation"
 msgstr ""
 
 msgid "Destructive"
+msgstr ""
+
+msgid "Dimensions"
 msgstr ""
 
 msgid "Disabled"
@@ -320,6 +359,9 @@ msgid "Email"
 msgstr ""
 
 msgid "Email, dimmed with its input"
+msgstr ""
+
+msgid "End"
 msgstr ""
 
 msgid "Enter a valid email address."
@@ -383,6 +425,9 @@ msgid "Handle"
 msgstr ""
 
 msgid "Heads up"
+msgstr ""
+
+msgid "Height"
 msgstr ""
 
 msgid "Home"
@@ -457,6 +502,12 @@ msgstr ""
 msgid "It helps us fix problems sooner."
 msgstr ""
 
+msgid "It lines up with this edge of the button."
+msgstr ""
+
+msgid "It opens on this side of the button."
+msgstr ""
+
 msgid "Item"
 msgstr ""
 
@@ -467,6 +518,9 @@ msgid "Items from the server"
 msgstr ""
 
 msgid "Jogging"
+msgstr ""
+
+msgid "Joined December 2021"
 msgstr ""
 
 msgid "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when."
@@ -508,6 +562,9 @@ msgstr ""
 msgid "Long content"
 msgstr ""
 
+msgid "Long delay"
+msgstr ""
+
 msgid "Make changes to your profile here. Click save when you're done."
 msgstr ""
 
@@ -518,6 +575,12 @@ msgid "Many options"
 msgstr ""
 
 msgid "Marketing emails"
+msgstr ""
+
+msgid "Max. height"
+msgstr ""
+
+msgid "Max. width"
 msgstr ""
 
 msgid "Medium"
@@ -559,10 +622,16 @@ msgstr ""
 msgid "New item"
 msgstr ""
 
+msgid "New label"
+msgstr ""
+
 msgid "New rows arrive from the server while the dialog is open."
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "No delay"
 msgstr ""
 
 msgid "Not available"
@@ -601,7 +670,16 @@ msgstr ""
 msgid "Open invoices"
 msgstr ""
 
+msgid "Open popover"
+msgstr ""
+
 msgid "Opened by the server"
+msgstr ""
+
+msgid "Opened from the server"
+msgstr ""
+
+msgid "Opens after %{open} ms, closes %{close} ms after you leave."
 msgstr ""
 
 msgid "Orange"
@@ -658,6 +736,9 @@ msgstr ""
 msgid "Projects"
 msgstr ""
 
+msgid "Queue"
+msgstr ""
+
 msgid "Radio group"
 msgstr ""
 
@@ -685,7 +766,13 @@ msgstr ""
 msgid "Sales today"
 msgstr ""
 
+msgid "Save"
+msgstr ""
+
 msgid "Save changes"
+msgstr ""
+
+msgid "Saved the label %{name}."
 msgstr ""
 
 msgid "Saving"
@@ -736,7 +823,13 @@ msgstr ""
 msgid "Send me the newsletter"
 msgstr ""
 
+msgid "Server card"
+msgstr ""
+
 msgid "Server updates: %{count}"
+msgstr ""
+
+msgid "Set the dimensions for the layer."
 msgstr ""
 
 msgid "Settings"
@@ -752,6 +845,9 @@ msgid "Show activity"
 msgstr ""
 
 msgid "Sides"
+msgstr ""
+
+msgid "Sides and alignment"
 msgstr ""
 
 msgid "Size"
@@ -773,6 +869,9 @@ msgid "Spinach"
 msgstr ""
 
 msgid "Spinning"
+msgstr ""
+
+msgid "Start"
 msgstr ""
 
 msgid "Statement"
@@ -841,10 +940,28 @@ msgstr ""
 msgid "The invoice was marked as paid and a receipt was sent."
 msgstr ""
 
+msgid "The name is checked as you type."
+msgstr ""
+
+msgid "The server can open this card too."
+msgstr ""
+
+msgid "The server sees the card closed."
+msgstr ""
+
+msgid "The server sees the card open."
+msgstr ""
+
 msgid "The server sees the dialog closed."
 msgstr ""
 
 msgid "The server sees the dialog open."
+msgstr ""
+
+msgid "The server sees the popover closed."
+msgstr ""
+
+msgid "The server sees the popover open."
 msgstr ""
 
 msgid "The text scrolls; the title and the buttons stay."
@@ -937,6 +1054,9 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
+msgid "Width"
+msgstr ""
+
 msgid "With a counter"
 msgstr ""
 
@@ -962,6 +1082,9 @@ msgid "Write a note."
 msgstr ""
 
 msgid "Write at least a sentence."
+msgstr ""
+
+msgid "Written by"
 msgstr ""
 
 msgid "You can change it later."
