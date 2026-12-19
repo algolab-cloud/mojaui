@@ -1,0 +1,11 @@
+{
+  "name": "resizable",
+  "class": "b",
+  "description": "Panels that the person resizes with a drag or the arrow keys, side by side or stacked.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["horizontal", "vertical", "with_handle", "nested", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

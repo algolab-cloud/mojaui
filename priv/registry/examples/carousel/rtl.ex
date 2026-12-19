@@ -1,0 +1,30 @@
+defmodule MojaUI.Examples.Carousel.Rtl do
+  @moduledoc false
+  use MojaUIDocs.Example
+
+  import MojaUI.Components.Carousel
+
+  @impl true
+  def title, do: dgettext("examples", "Right to left")
+
+  @impl true
+  def render(assigns) do
+    ~H"""
+    <div id={@id} dir="rtl" class="flex items-center justify-center p-6 px-16">
+      <.carousel id="carousel-rtl" label={dgettext("examples", "Photos")} class="w-full max-w-xs">
+        <.carousel_content>
+          <.carousel_item :for={n <- 1..5}>
+            <div class="p-1">
+              <div class="flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+                <span class="text-4xl font-semibold">{n}</span>
+              </div>
+            </div>
+          </.carousel_item>
+        </.carousel_content>
+        <.carousel_previous />
+        <.carousel_next />
+      </.carousel>
+    </div>
+    """
+  end
+end
