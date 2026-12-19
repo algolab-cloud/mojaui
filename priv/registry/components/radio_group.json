@@ -1,0 +1,11 @@
+{
+  "name": "radio_group",
+  "class": "a",
+  "description": "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state.",
+  "depends_on": ["icon", "label"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "disabled", "with_field", "horizontal"],
+  "since": "0.1.0",
+  "changed_in": []
+}

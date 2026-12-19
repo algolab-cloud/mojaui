@@ -1,0 +1,11 @@
+{
+  "name": "input_group",
+  "class": "a",
+  "description": "A text field with icons, text or buttons inside its border, built on input, textarea and button.",
+  "depends_on": ["button", "icon", "input", "textarea"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "disabled", "with_field", "addons"],
+  "since": "0.1.0",
+  "changed_in": []
+}
