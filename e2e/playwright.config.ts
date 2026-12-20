@@ -70,7 +70,16 @@ export default defineConfig({
     {
       name: "firefox",
       grepInvert: skipped,
-      use: { ...devices["Desktop Firefox"] },
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: {
+          // Leaving a page cuts Phoenix's live-reload socket while it connects.
+          // Firefox counts that as a failure of the host and makes every later
+          // socket wait longer, the LiveView one too, until a page does not
+          // connect in time.
+          firefoxUserPrefs: { "network.websocket.delay-failed-reconnects": false },
+        },
+      },
     },
     visual("light", 1440),
     visual("dark", 1440),

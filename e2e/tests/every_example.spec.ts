@@ -32,6 +32,9 @@ for (const { name, examples } of registry.components) {
     page.on("console", (message) => {
       // The avatar example asks for a picture that is not there, on purpose.
       if (message.location().url.endsWith("/images/missing-avatar.png")) return;
+      // Firefox reports the development server's reload socket as broken when
+      // the test goes on to the next page. It is not a part of the library.
+      if (/ws:\/\/\S+\/phoenix\/live_reload\/socket/.test(message.text())) return;
       if (message.type() === "error") errors.push(`${page.url()} ${message.text()}`);
     });
     await page.setViewportSize({ width: 390, height: 844 });
