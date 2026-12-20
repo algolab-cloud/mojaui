@@ -36,7 +36,7 @@ defmodule MojaUIDocs.Components.ToolbarTest do
   test "the clear buttons show only when there is something to clear" do
     html = render_row(active: true, q: "asha")
     assert attr_of(html, "#tb-clear", "phx-click") == "clear"
-    assert attr_of(html, "[data-slot=toolbar-search-clear]", "phx-click") == "clear_q"
+    assert attr_of(html, "[data-slot=toolbar-search-clear]", "phx-click") =~ "clear_q"
   end
 
   test "Enter sends the change event, unless the caller names another" do

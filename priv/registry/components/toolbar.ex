@@ -51,7 +51,12 @@ defmodule MojaUI.Components.Toolbar do
       dialog_close: 1
     ]
 
+  alias Phoenix.LiveView.JS
+
   @moja_ui_name "toolbar"
+
+  # The search field whose clear button has the focus.
+  @focused_clear "[data-slot=toolbar-search]:has(> [data-slot=toolbar-search-clear]:focus)"
 
   @doc "The form that holds the row."
   attr :for, :any, required: true, doc: "The form data, as for `Phoenix.Component.form/1`."
@@ -104,7 +109,7 @@ defmodule MojaUI.Components.Toolbar do
     >
       <div
         :if={@more != []}
-        class="flex min-w-0 flex-1 items-end gap-2 *:first:min-w-0 *:first:flex-1 sm:*:first:max-w-72"
+        class="flex min-w-0 grow basis-48 items-end gap-2 *:first:min-w-0 *:first:flex-1 sm:*:first:max-w-72"
       >
         {render_slot(@inner_block, f)}
       </div>
@@ -194,6 +199,8 @@ defmodule MojaUI.Components.Toolbar do
   attr :rest, :global, include: ~w(phx-debounce phx-throttle autocomplete)
 
   def toolbar_search(assigns) do
+    assigns = assign(assigns, :focused_clear, @focused_clear)
+
     ~H"""
     <div
       data-slot="toolbar-search"
@@ -218,9 +225,9 @@ defmodule MojaUI.Components.Toolbar do
         type="button"
         data-slot="toolbar-search-clear"
         aria-label={@clear_label || dgettext("moja_ui", "Clear search")}
-        phx-click={@on_clear}
+        phx-click={clear_search(@on_clear)}
         phx-target={@target}
-        phx-remove={Phoenix.LiveView.JS.focus_first(to: {:closest, "[data-slot=toolbar-search]"})}
+        phx-remove={JS.focus_first(to: @focused_clear)}
         class="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <.icon name="x" class="size-3.5" />
@@ -228,4 +235,11 @@ defmodule MojaUI.Components.Toolbar do
     </div>
     """
   end
+
+  # The button takes the focus when it is pressed (Safari does not give it to a
+  # clicked button), so `phx-remove` can tell that the focus would be lost. When
+  # the button goes for another reason, the focus stays where the person is.
+  defp clear_search(nil), do: nil
+  defp clear_search(%JS{} = js), do: JS.focus(js)
+  defp clear_search(event), do: event |> JS.push() |> JS.focus()
 end

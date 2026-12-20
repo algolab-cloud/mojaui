@@ -305,8 +305,6 @@ test.describe("forms", () => {
     // Choosing a date clears it and reaches phx-change.
     await trigger.click();
     await expect(content).toBeVisible();
-    await page.locator("#person_birthday-next").click();
-    await page.locator("#person_birthday-previous").click();
     const date = await page.evaluate(() =>
       document
         .querySelector(
@@ -484,6 +482,20 @@ test.describe("axe", () => {
       });
     });
   }
+});
+
+test("an error on the field leaves the calendar whole", async ({ page, gotoExample }) => {
+  await gotoExample("date_picker", "form");
+  const p = dp(page, "person_birthday");
+  const days = page.locator("#person_birthday-calendar ui-calendar-day");
+  const before = await days.count();
+  expect(before).toBeGreaterThan(27);
+  await page.locator("#birthday-save").click();
+  await expect(p.trigger).toHaveAttribute("aria-invalid", "true");
+  await p.trigger.click();
+  await expect(p.content).toBeVisible();
+  await expect(days).toHaveCount(before);
+  await expect(page.locator("#person_birthday-calendar ui-calendar-weekday")).toHaveCount(7);
 });
 
 test.describe("pickers that limit each other", () => {

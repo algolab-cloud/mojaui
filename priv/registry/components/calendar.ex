@@ -15,9 +15,9 @@ defmodule MojaUI.Components.Calendar do
 
   The server owns the value. A new `value` reaches the open page through
   `data-moja-value` and is not sent back. The inside is rendered once and then
-  left to UI SDK (`phx-update="ignore"`); when `min`, `max`, the unavailable
-  dates or the language change, the wrapper's id changes with them and the
-  calendar mounts again.
+  left to UI SDK (`phx-update="ignore"`); `min`, `max` and the unavailable
+  dates reach it the same way as the value. When the month or the language
+  changes, the wrapper's id changes with it and the calendar mounts again.
 
   ## Language
 

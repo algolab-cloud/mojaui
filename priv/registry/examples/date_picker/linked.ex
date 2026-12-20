@@ -18,9 +18,17 @@ defmodule MojaUI.Examples.DatePicker.Linked do
 
   @impl true
   def handle_event("range", %{"start" => from, "end" => to}, socket),
-    do: {:noreply, assign(socket, from: from, to: to)}
+    do: {:noreply, assign(socket, from: date(from), to: date(to))}
 
   def handle_event("move", _params, socket), do: {:noreply, assign(socket, :from, "2026-10-20")}
+
+  # What a form sends need not be a date.
+  defp date(value) do
+    case Date.from_iso8601(value) do
+      {:ok, _date} -> value
+      {:error, _} -> nil
+    end
+  end
 
   @impl true
   def render(assigns) do

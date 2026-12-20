@@ -86,13 +86,33 @@ test("clearing the search returns focus to the field", async ({ page, gotoExampl
   await expect(field).toBeFocused();
 });
 
+test("the focus stays where the person is when the clear button goes for another reason", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("toolbar", "basic");
+  await page.locator("#basic-q").fill("asha");
+  await expect(page.locator("[data-slot=toolbar-search-clear]")).toBeVisible();
+  const status = page.locator("#basic-status-trigger");
+  await status.focus();
+  const focused = await page.evaluate(() => document.activeElement?.id);
+  // The server clears the search while the focus is elsewhere.
+  await page.locator("#basic-toolbar-clear").evaluate((el) => (el as HTMLElement).click());
+  await expect(page.locator("[data-slot=toolbar-search-clear]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe(focused);
+});
+
 test("with more filters, Clear and an action the row wraps and nothing leaves the screen", async ({
   page,
   gotoExample,
 }) => {
-  for (const width of [390, 360]) {
+  for (const [width, locale] of [
+    [390, "en"],
+    [390, "sw"],
+    [360, "sw"],
+  ] as const) {
     await page.setViewportSize({ width, height: 844 });
-    await gotoExample("toolbar", "more");
+    await gotoExample("toolbar", "more", { locale });
     await page.locator("#more-q").fill("asha");
     await expect(page.locator("#more-toolbar-clear")).toBeVisible();
     const out = await page.evaluate(() => {
@@ -108,5 +128,7 @@ test("with more filters, Clear and an action the row wraps and nothing leaves th
       };
     });
     expect(out).toEqual({ overflow: false, bad: [] });
+    // and the search keeps room for its text
+    expect((await page.locator("#more-q").boundingBox())!.width).toBeGreaterThan(150);
   }
 });

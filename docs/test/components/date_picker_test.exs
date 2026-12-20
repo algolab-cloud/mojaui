@@ -75,6 +75,14 @@ defmodule MojaUIDocs.Components.DatePickerTest do
     end
   end
 
+  test "a form value that is not a date is empty and does not raise" do
+    for {sent, shown} <- [{"abc", nil}, {"2026-02-31", nil}, {"", nil}, {"2026-10-16", "2026-10-16"}] do
+      assigns = %{form: Phoenix.Component.to_form(%{"due" => sent}, as: :task)}
+      html = rendered_to_string(~H|<.date_picker field={@form[:due]} id="due" />|)
+      assert attr_of(html, "#due-input", "value") == shown
+    end
+  end
+
   describe "classes (shadcn new-york v4)" do
     test "the trigger is the box of an input: h-9 rounded-md border-input px-3 shadow-xs" do
       cls = classes(picker_html(), "button#due")

@@ -8,7 +8,7 @@ Daraja C. Mkakati: ignore. Tabia yake (gridi, kibodi, kubadilisha mwezi, `min`, 
 
 `value` ni tarehe ya ISO (`"2026-10-16"`) au `Date`; `nil` kama hakuna. `min`, `max` na `month` hupokea maumbo hayo hayo (`month` pia kama `"2026-10"`). Ukiweka `on_change`, seva hupokea `%{"id" => id, "value" => "2026-10-16"}` mtu anapochagua tarehe.
 
-Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`); `min`, `max`, tarehe zisizopatikana au lugha zikibadilika, kitambulisho cha kifuniko hubadilika pamoja nazo na kalenda huchorwa upya.
+Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`); `min`, `max` na tarehe zisizopatikana hufika kwa njia hiyo hiyo ya thamani. Mwezi au lugha ikibadilika, kitambulisho cha kifuniko hubadilika pamoja nayo na kalenda huchorwa upya.
 
 ## Lugha
 

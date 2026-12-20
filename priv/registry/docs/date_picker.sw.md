@@ -18,7 +18,7 @@ Thamani ni tarehe ya ISO (`"2026-10-16"`). Hubebwa na `<input hidden>` yenye jin
 
 Kitufe cha kufungua kina umbo la `input` (`h-9 rounded-md border`, upana na nafasi za ndani zile zile), huonyesha tarehe iliyochaguliwa kwa lugha ya ukurasa ("16 Oktoba 2026") au maandishi ya kishikilia nafasi, na huchora `calendar` ya Lucide. Dirisha hufunguka chini yake, likianzia ukingo ule ule, px 4 mbali. Kitufe kina `id` unayotoa. Jina lake kwa visoma skrini ni lebo ya sehemu ikifuatiwa na kile kinachoonyesha ("Tarehe ya mwisho, 16 Oktoba 2026"), kupitia `aria-labelledby` kwenye `"<id>-label"` (`label` ya `field`, au sifa ya `label`, isiyoonekana) na `"<id>-text"`, kwa hiyo maandishi yanayoonekana huwa sehemu ya jina kila mara.
 
-Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`); maandishi ya kishikilia nafasi, mipaka, makosa au machaguo ya haraka yakibadilika, kitambulisho cha kifuniko hubadilika pamoja nayo na kichagua huchorwa upya.
+Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`); mipaka hufika kwa njia hiyo hiyo ya thamani. Maandishi ya kishikilia nafasi, makosa au machaguo ya haraka yakibadilika, kitambulisho cha kifuniko hubadilika pamoja nayo na kichagua huchorwa upya.
 
 ## Machaguo ya haraka
 
