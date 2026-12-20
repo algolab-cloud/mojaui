@@ -74,3 +74,14 @@ test("on a narrow screen the row does not overflow", async ({ page, gotoExample 
   );
   expect(overflow).toBe(false);
 });
+
+test("clearing the search returns focus to the field", async ({ page, gotoExample }) => {
+  await gotoExample("toolbar", "basic");
+  const field = page.locator("#basic-q");
+  await field.fill("asha");
+  await expect(page.locator("[data-slot=toolbar-search-clear]")).toBeVisible();
+  await page.locator("[data-slot=toolbar-search-clear]").click();
+  await expect(field).toHaveValue("");
+  await expect(page.locator("[data-slot=toolbar-search-clear]")).toHaveCount(0);
+  await expect(field).toBeFocused();
+});

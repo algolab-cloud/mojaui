@@ -220,6 +220,7 @@ defmodule MojaUI.Components.Toolbar do
         aria-label={@clear_label || dgettext("moja_ui", "Clear search")}
         phx-click={@on_clear}
         phx-target={@target}
+        phx-remove={Phoenix.LiveView.JS.focus_first(to: {:closest, "[data-slot=toolbar-search]"})}
         class="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <.icon name="x" class="size-3.5" />
