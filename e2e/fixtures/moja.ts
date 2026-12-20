@@ -135,8 +135,11 @@ export async function applyTheme(page: Page, theme: Theme): Promise<void> {
   }, theme);
 }
 
+// Longer than the usual 5 s: on a busy machine Firefox in the container may open
+// the socket late. No component is judged by this wait, and a page that never
+// connects still fails.
 export async function waitConnected(page: Page): Promise<void> {
-  await expect(page.locator(CONNECTED)).toBeAttached();
+  await expect(page.locator(CONNECTED)).toBeAttached({ timeout: 15_000 });
 }
 
 export async function gotoPage(

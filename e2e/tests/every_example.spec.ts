@@ -32,9 +32,12 @@ for (const { name, examples } of registry.components) {
     page.on("console", (message) => {
       // The avatar example asks for a picture that is not there, on purpose.
       if (message.location().url.endsWith("/images/missing-avatar.png")) return;
-      // Firefox reports the development server's reload socket as broken when
-      // the test goes on to the next page. It is not a part of the library.
-      if (/ws:\/\/\S+\/phoenix\/live_reload\/socket/.test(message.text())) return;
+      // Firefox writes an error for a socket that was given up while it opened:
+      // the development server's reload socket when the test goes on, and
+      // LiveView's own when it changes to long polling. gotoExample has already
+      // failed if the page did not connect.
+      if (/(establish a connection to the server at|The connection to) wss?:\/\//.test(message.text()))
+        return;
       if (message.type() === "error") errors.push(`${page.url()} ${message.text()}`);
     });
     await page.setViewportSize({ width: 390, height: 844 });
