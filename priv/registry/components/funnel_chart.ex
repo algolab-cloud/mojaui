@@ -146,11 +146,11 @@ defmodule MojaUI.Components.FunnelChart do
   end
 
   # Literal class names, so Tailwind's scanner sees each one.
-  defp color("chart-1"), do: "text-chart-1"
+  defp color("chart-2"), do: "text-chart-2"
   defp color("chart-3"), do: "text-chart-3"
   defp color("chart-4"), do: "text-chart-4"
   defp color("chart-5"), do: "text-chart-5"
-  defp color(_default), do: "text-chart-2"
+  defp color(_default), do: "text-chart-1"
 
   defp segments([], _layers), do: []
   defp segments([%{value: max} | _], _layers) when not is_number(max) or max <= 0, do: []

@@ -124,7 +124,7 @@ defmodule MojaUI.Components.Meter do
   defp fill("bad", _tone), do: "bg-destructive"
   defp fill("warn", _tone), do: "bg-destructive/60"
   defp fill(_ok, "primary"), do: "bg-primary"
-  defp fill(_ok, _neutral), do: "bg-chart-2"
+  defp fill(_ok, _neutral), do: "bg-muted-foreground"
 
   defp format(n) when is_integer(n) and n < 0, do: "-" <> format(-n)
   defp format(n) when is_integer(n), do: n |> Integer.to_string() |> group()

@@ -16,7 +16,7 @@ defmodule MojaUI.Examples.TimeChart.SingleSeries do
         height={140}
         title={dgettext("examples", "New customers this week")}
         x_label={dgettext("examples", "Day")}
-        series={[%{name: dgettext("examples", "Customers"), color: "chart-2"}]}
+        series={[%{name: dgettext("examples", "Customers"), color: "chart-1"}]}
         data={[
           %{label: dgettext("examples", "Mon"), values: [12]},
           %{label: dgettext("examples", "Tue"), values: [18]},

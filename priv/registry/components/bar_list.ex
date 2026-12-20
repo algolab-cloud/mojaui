@@ -135,11 +135,11 @@ defmodule MojaUI.Components.BarList do
 
   # Literal class names, so Tailwind's scanner sees each one.
   defp fill("primary"), do: "bg-primary"
-  defp fill("chart-1"), do: "bg-chart-1"
+  defp fill("chart-2"), do: "bg-chart-2"
   defp fill("chart-3"), do: "bg-chart-3"
   defp fill("chart-4"), do: "bg-chart-4"
   defp fill("chart-5"), do: "bg-chart-5"
-  defp fill(_default), do: "bg-chart-2"
+  defp fill(_default), do: "bg-chart-1"
 
   defp to_number(n) when is_number(n), do: n
   defp to_number(n) when is_struct(n), do: n |> to_string() |> to_number()

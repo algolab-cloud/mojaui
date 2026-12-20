@@ -17,7 +17,7 @@ defmodule MojaUI.Examples.Stat.Sparkline do
           points={[3, 5, 4, 8, 6, 9, 12]}
           width={160}
           label={dgettext("examples", "Rising, from 3 to 12")}
-          class="text-chart-2"
+          class="text-chart-1"
         />
       </div>
       <div class="flex items-center gap-4 text-sm">

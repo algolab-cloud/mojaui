@@ -188,7 +188,7 @@ defmodule MojaUI.Components.Stat do
           width={80}
           height={32}
           label={@spark_label}
-          class="shrink-0 text-chart-2"
+          class="shrink-0 text-chart-1"
         />
       </dd>
       <dd :if={@note} class="min-w-0 text-xs leading-snug text-muted-foreground">{@note}</dd>

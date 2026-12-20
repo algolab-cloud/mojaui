@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.Chart.RadialGauge do
                 overlap: false,
                 roundCap: true,
                 width: 16,
-                itemStyle: %{color: "var(--chart-2)"}
+                itemStyle: %{color: "var(--chart-1)"}
               },
               axisLine: %{roundCap: true, lineStyle: %{width: 16, color: [[1, "var(--muted)"]]}},
               axisTick: %{show: false},

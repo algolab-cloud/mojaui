@@ -16,8 +16,8 @@ defmodule MojaUI.Examples.FunnelChart.Colors do
         label={dgettext("examples", "Calls by outcome")}
         stages={[
           %{label: dgettext("examples", "Calls"), value: 800, display_value: "800"},
-          %{label: dgettext("examples", "Answered"), value: 720, color: "chart-3"},
-          %{label: dgettext("examples", "Resolved"), value: 500, color: "chart-4"}
+          %{label: dgettext("examples", "Answered"), value: 720, color: "chart-2"},
+          %{label: dgettext("examples", "Resolved"), value: 500, color: "chart-3"}
         ]}
       />
     </div>

@@ -17,8 +17,8 @@ defmodule MojaUI.Examples.TimeChart.CallsByHour do
         every={2}
         note={dgettext("examples", "Calls")}
         series={[
-          %{name: dgettext("examples", "Staff"), color: "chart-2"},
-          %{name: dgettext("examples", "AI"), color: "chart-4"},
+          %{name: dgettext("examples", "Staff"), color: "chart-1"},
+          %{name: dgettext("examples", "AI"), color: "chart-3"},
           %{name: dgettext("examples", "Missed"), color: "destructive", hatch: true}
         ]}
         data={[

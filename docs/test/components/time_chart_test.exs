@@ -4,7 +4,7 @@ defmodule MojaUIDocs.Components.TimeChartTest do
   alias MojaUI.Components.TimeChart
 
   @series [
-    %{name: "Staff", color: "chart-2"},
+    %{name: "Staff", color: "chart-1"},
     %{name: "Missed", color: "destructive", hatch: true}
   ]
   @data [%{label: "09", values: [3, 1]}, %{label: "10", values: [5, 0]}]
@@ -93,7 +93,7 @@ defmodule MojaUIDocs.Components.TimeChartTest do
       """)
 
     refute html =~ "red; x"
-    assert html =~ "var(--chart-2)"
+    assert html =~ "var(--chart-1)"
   end
 
   test "the axis holds every size in whole steps" do

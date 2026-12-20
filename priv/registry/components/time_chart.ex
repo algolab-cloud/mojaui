@@ -4,7 +4,7 @@ defmodule MojaUI.Components.TimeChart do
 
   Class A: markup only, no JavaScript. Each entry of `data` is
   `%{label: "09", values: [3, 2, 1]}`, one value per entry of `series`. A series
-  is `%{name: "Staff", color: "chart-2"}`; `color` is `"chart-1"` to `"chart-5"`,
+  is `%{name: "Staff", color: "chart-1"}`; `color` is `"chart-1"` to `"chart-5"`,
   `"primary"`, `"success"` or `"destructive"`, and `hatch: true` draws it as
   diagonal stripes, so it stays apart from its neighbours without colour.
 
@@ -13,7 +13,7 @@ defmodule MojaUI.Components.TimeChart do
         title="Today's calls by hour"
         x_label="Hour"
         every={2}
-        series={[%{name: "Staff", color: "chart-2"}, %{name: "AI", color: "chart-4"}]}
+        series={[%{name: "Staff", color: "chart-1"}, %{name: "AI", color: "chart-3"}]}
         data={[%{label: "08", values: [2, 1]}, %{label: "09", values: [3, 2]}]}
         cap={%{value: 16, label: "16 channels"}}
       />
@@ -262,15 +262,15 @@ defmodule MojaUI.Components.TimeChart do
        when color in ~w(primary success destructive chart-1 chart-2 chart-3 chart-4 chart-5),
        do: "var(--#{color})"
 
-  defp var(_other), do: "var(--chart-2)"
+  defp var(_other), do: "var(--chart-1)"
 
   # Literal class names, so Tailwind's scanner sees each one.
   defp bg_class("primary"), do: "bg-primary"
-  defp bg_class("chart-1"), do: "bg-chart-1"
+  defp bg_class("chart-2"), do: "bg-chart-2"
   defp bg_class("chart-3"), do: "bg-chart-3"
   defp bg_class("chart-4"), do: "bg-chart-4"
   defp bg_class("chart-5"), do: "bg-chart-5"
   defp bg_class("success"), do: "bg-success"
   defp bg_class("destructive"), do: "bg-destructive"
-  defp bg_class(_other), do: "bg-chart-2"
+  defp bg_class(_other), do: "bg-chart-1"
 end

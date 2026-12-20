@@ -138,6 +138,43 @@ defmodule MojaUI.ThemeTest do
     assert value(declarations(root), "--muted-foreground") == "oklch(0.54 0 0)"
   end
 
+  test "each chart colour is at least 3:1 on the background and the card, in both themes", %{
+    root: root,
+    dark: dark
+  } do
+    for {theme, block} <- [light: root, dark: dark],
+        decls = declarations(block),
+        surface <- ~w(background card),
+        n <- 1..5 do
+      ratio = contrast(value(decls, "--chart-#{n}"), value(decls, "--" <> surface))
+
+      assert ratio >= 3.0,
+             "#{theme} --chart-#{n} is #{Float.round(ratio, 2)}:1 on --#{surface}"
+    end
+  end
+
+  # The WCAG contrast of two opaque `oklch(l c h)` values.
+  defp contrast(a, b) do
+    [low, high] = Enum.sort([luminance(a), luminance(b)])
+    (high + 0.05) / (low + 0.05)
+  end
+
+  defp luminance(oklch) do
+    [l, c, h] =
+      ~r/[\d.]+/ |> Regex.scan(oklch) |> Enum.map(fn [n] -> n |> Float.parse() |> elem(0) end)
+
+    a = c * :math.cos(h * :math.pi() / 180)
+    b = c * :math.sin(h * :math.pi() / 180)
+    long = :math.pow(l + 0.3963377774 * a + 0.2158037573 * b, 3)
+    medium = :math.pow(l - 0.1055613458 * a - 0.0638541728 * b, 3)
+    short = :math.pow(l - 0.0894841775 * a - 1.291485548 * b, 3)
+    clamp = fn x -> x |> max(0.0) |> min(1.0) end
+
+    0.2126 * clamp.(4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short) +
+      0.7152 * clamp.(-1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short) +
+      0.0722 * clamp.(-0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short)
+  end
+
   test "the focus recipe is one outline on :focus-visible, with no 50% ring", %{
     css: css,
     stripped: stripped

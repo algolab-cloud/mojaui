@@ -20,7 +20,7 @@ defmodule MojaUIDocs.Components.FunnelChartTest do
     assert html =~ "100%"
     assert html =~ "25%"
     assert "text-chart-3" in classes(html, "[data-funnel-stage='1'] svg")
-    assert "text-chart-2" in classes(html, "[data-funnel-stage='0'] svg")
+    assert "text-chart-1" in classes(html, "[data-funnel-stage='0'] svg")
   end
 
   test "a hidden table lists each stage with its value and share" do

@@ -49,7 +49,7 @@ defmodule MojaUI.Examples.Chart.AreaGradient do
                     x2: 0,
                     y2: 1,
                     colorStops: [
-                      %{offset: 0, color: "var(--chart-2)"},
+                      %{offset: 0, color: "var(--chart-1)"},
                       %{offset: 1, color: "transparent"}
                     ]
                   }

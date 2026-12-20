@@ -17,6 +17,7 @@
  *   - the light `--ring` and `--sidebar-ring` are darker, so a keyboard focus
  *     outline reaches 3:1 on white (about 4.7:1);
  *   - the focus outline is one recipe for every element (see "base" below);
+ *   - `--chart-1` to `--chart-5` are five hues, not greys, so a chart can be read;
  *   - four extra tokens: `--success`, `--warning`, `--info` and `--link`.
  *
  * Dark mode: put `class="dark"` or `data-theme="dark"` on `<html>` or on any
@@ -48,11 +49,15 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.556 0 0);
 
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  /* Blue, orange, teal, magenta, violet. Each is at least 3:1 on --background
+     and --card, and every pair stays apart for colour-blind readers
+     (docs/decisions/M4-05-chart-palette.md). Set your brand colours here, and
+     check them the same way. */
+  --chart-1: oklch(0.45 0.18 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.625 0.11 185);
+  --chart-4: oklch(0.45 0.19 345);
+  --chart-5: oklch(0.675 0.2 300);
 
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -95,11 +100,11 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
 
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: oklch(0.525 0.21 260);
+  --chart-2: oklch(0.65 0.16 55);
+  --chart-3: oklch(0.675 0.13 170);
+  --chart-4: oklch(0.55 0.21 350);
+  --chart-5: oklch(0.69 0.18 300);
 
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);

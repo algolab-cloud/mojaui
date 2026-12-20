@@ -19,7 +19,7 @@ defmodule MojaUIDocs.Components.BarListTest do
     assert html =~ "25%"
     assert html =~ "ten"
     assert "bg-primary" in classes(html, "li:last-child [data-slot=bar-list-fill]")
-    assert "bg-chart-2" in classes(html, "li:first-child [data-slot=bar-list-fill]")
+    assert "bg-chart-1" in classes(html, "li:first-child [data-slot=bar-list-fill]")
   end
 
   test "the track is round, the figures tabular and the list open" do

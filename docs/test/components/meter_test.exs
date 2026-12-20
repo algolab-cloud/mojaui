@@ -15,7 +15,7 @@ defmodule MojaUIDocs.Components.MeterTest do
     assert "rounded-full" in classes(html, meter)
     assert attr_of(html, "#m", "data-state") == "ok"
     assert attr_of(html, "[data-slot=meter-fill]", "style") == "width: 37.5%"
-    assert "bg-chart-2" in classes(html, "[data-slot=meter-fill]")
+    assert "bg-muted-foreground" in classes(html, "[data-slot=meter-fill]")
   end
 
   test "the state turns warm at 80% and destructive at the limit" do
