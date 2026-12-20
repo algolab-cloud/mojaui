@@ -485,3 +485,52 @@ test.describe("axe", () => {
     });
   }
 });
+
+test.describe("pickers that limit each other", () => {
+  const pick = async (page: Page, id: string, iso: string) => {
+    const p = dp(page, id);
+    await p.trigger.click();
+    await expect(page.locator(`#${id}-calendar ui-calendar-day`)).toHaveCount(35);
+    await p.day(iso).click();
+    await expect(p.content).toBeHidden();
+  };
+
+  test("each choice changes the other picker's bounds and both keep working", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "linked");
+    const state = page.locator("#linked-state");
+    await pick(page, "linked-start", "2026-10-10");
+    await expect(state).toHaveText("2026-10-10 2026-10-25");
+    await pick(page, "linked-end", "2026-10-28");
+    await expect(state).toHaveText("2026-10-10 2026-10-28");
+    await pick(page, "linked-start", "2026-10-12");
+    await expect(state).toHaveText("2026-10-12 2026-10-28");
+    // the bound is in force: a day before the start cannot be chosen
+    await dp(page, "linked-end").trigger.click();
+    await expect(dp(page, "linked-end").day("2026-10-05")).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    );
+  });
+
+  test("an open calendar and its focus survive a bound changed by the server", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    await gotoExample("date_picker", "linked");
+    const end = dp(page, "linked-end");
+    await end.trigger.click();
+    await expect.poll(() => focusedDay(page)).not.toBeNull();
+    const focused = await focusedDay(page);
+    await page.locator("#linked-move").evaluate((el) => (el as HTMLElement).click());
+    await expect(page.locator("#linked-state")).toHaveText("2026-10-20 2026-10-25");
+    await serverTickWhileOpen(page);
+    await expect(end.content).toBeVisible();
+    await expect(page.locator("#linked-end-calendar ui-calendar-day")).toHaveCount(35);
+    await expect(end.day("2026-10-05")).toHaveAttribute("aria-disabled", "true");
+    expect(await focusedDay(page)).toBe(focused);
+  });
+});

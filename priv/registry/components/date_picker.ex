@@ -239,6 +239,9 @@ defmodule MojaUI.Components.DatePicker do
       on_open_change={@on_open_change}
       target={@target}
       data-moja-date-picker
+      data-moja-min={@min}
+      data-moja-max={@max}
+      data-moja-unavailable={@unavailable != [] && Enum.join(@unavailable, ",")}
       data-moja-placeholder={@placeholder}
       data-moja-format={@pattern}
       {@rest}

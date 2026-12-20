@@ -163,6 +163,9 @@ defmodule MojaUI.Components.Calendar do
       value={@value}
       on_change={@on_change}
       target={@target}
+      data-moja-min={@min}
+      data-moja-max={@max}
+      data-moja-unavailable={@unavailable != [] && Enum.join(@unavailable, ",")}
       {@rest}
     >
       <.calendar_element
@@ -206,10 +209,14 @@ defmodule MojaUI.Components.Calendar do
       |> Phoenix.Component.assign(:locale, locale)
       |> Phoenix.Component.assign(:week_starts_on, week_starts_on)
 
+    # `min`, `max` and `unavailable` are not here: a picker whose bounds follow
+    # another field (a date range) would remount at every change, and LiveView
+    # would reuse the old calendar's parts by id, stripped of their days. They
+    # travel as `data-moja-*` on the wrapper and `calendar_bounds.js` writes them
+    # to the calendar, which reacts to them.
     remount =
-      {assigns.month, assigns.min, assigns.max, assigns.unavailable, assigns[:disabled],
-       assigns[:show_outside_days], assigns[:fixed_weeks], week_starts_on, locale, assigns.today,
-       assigns[:class]}
+      {assigns.month, assigns[:disabled], assigns[:show_outside_days], assigns[:fixed_weeks],
+       week_starts_on, locale, assigns.today, assigns[:class]}
 
     Phoenix.Component.assign(assigns, :remount, remount)
   end

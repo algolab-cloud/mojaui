@@ -54,3 +54,30 @@ test("the names are in Kiswahili", async ({ page, gotoExample }) => {
   await expect(page.locator("#range-filter")).toContainText("Mwezi uliopita");
   await expect(page.locator("#range-filter-preset-trigger")).toBeVisible();
 });
+
+test("a custom range can be changed again and again, From and To in turn", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("date_range_filter", "basic");
+  await page.locator("#range-filter-preset-trigger").click();
+  await page.getByRole("option").nth(2).click();
+  const state = page.locator("#range-state");
+  const pick = async (id: "from" | "to", iso: string) => {
+    await page.locator(`button#range-filter-${id}`).click();
+    const days = page.locator(`#range-filter-${id}-calendar ui-calendar-day`);
+    await expect(days).toHaveCount(35, { timeout: 5000 });
+    await page
+      .locator(`#range-filter-${id}-calendar ui-calendar-day[value="${iso}"]`)
+      .click();
+    await expect(page.locator(`#range-filter-${id}-content`)).toBeHidden();
+  };
+  await pick("from", "2026-09-10");
+  await expect(state).toContainText("2026-09-10 2026-09-30");
+  await pick("to", "2026-09-20");
+  await expect(state).toContainText("2026-09-10 2026-09-20");
+  await pick("from", "2026-09-12");
+  await expect(state).toContainText("2026-09-12 2026-09-20");
+  await pick("to", "2026-09-25");
+  await expect(state).toContainText("2026-09-12 2026-09-25");
+});
