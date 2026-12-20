@@ -13,6 +13,7 @@
 // - choosing a date closes the popup and returns focus to the trigger;
 // - preset buttons choose their date through the calendar's API.
 import "./shared/calendar_names.js";
+import "./shared/calendar_bounds.js";
 import { register } from "./runtime.js";
 
 register("date_picker", () =>

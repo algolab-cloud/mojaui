@@ -33,9 +33,9 @@ defmodule MojaUI.Components.DatePicker do
 
   The server owns the value. A new `value` reaches the open page through
   `data-moja-value` and is not sent back. The inside is rendered once and then
-  left to UI SDK (`phx-update="ignore"`); when the placeholder, the bounds, the
-  errors or the presets change, the wrapper's id changes with them and the
-  picker mounts again.
+  left to UI SDK (`phx-update="ignore"`); the bounds reach it the same way as
+  the value. When the placeholder, the errors or the presets change, the
+  wrapper's id changes with them and the picker mounts again.
 
   ## Presets
 
@@ -175,7 +175,7 @@ defmodule MojaUI.Components.DatePicker do
     assigns
     |> assign(:field, nil)
     |> assign(:name, assigns.name || field.name)
-    |> assign(:value, if(is_nil(assigns.value), do: field.value, else: assigns.value))
+    |> assign(:value, if(is_nil(assigns.value), do: field_date(field.value), else: assigns.value))
     |> assign(:invalid, errors != [])
     |> render_picker()
   end
@@ -185,6 +185,18 @@ defmodule MojaUI.Components.DatePicker do
     |> assign(:invalid, false)
     |> render_picker()
   end
+
+  # A form gives back what was sent to it, which need not be a date.
+  defp field_date(%Date{} = date), do: date
+
+  defp field_date(value) when is_binary(value) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> date
+      {:error, _} -> nil
+    end
+  end
+
+  defp field_date(_value), do: nil
 
   defp render_picker(assigns) do
     {aria, rest} = Map.split(assigns.rest, [:"aria-describedby", :"aria-invalid"])
@@ -239,6 +251,9 @@ defmodule MojaUI.Components.DatePicker do
       on_open_change={@on_open_change}
       target={@target}
       data-moja-date-picker
+      data-moja-min={@min}
+      data-moja-max={@max}
+      data-moja-unavailable={@unavailable != [] && Enum.join(@unavailable, ",")}
       data-moja-placeholder={@placeholder}
       data-moja-format={@pattern}
       {@rest}

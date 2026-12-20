@@ -173,6 +173,21 @@ test("a root added after connect is synced on arrival", async () => {
   assert.equal(p.$("ui-fake").open, true);
 });
 
+test("a root added and changed in one batch is synced once, with no error", async () => {
+  const p = page("");
+  p.connect();
+  await settle();
+  const errors = [];
+  p.win.addEventListener("error", (e) => errors.push(e));
+  p.$("#main").insertAdjacentHTML("beforeend", ROOT());
+  p.$("#r").setAttribute("data-moja-value", "later");
+  p.$("#r").setAttribute("data-moja-open", "true");
+  await settle();
+  assert.deepEqual(errors, []);
+  assert.equal(p.$("ui-fake").value, "later");
+  assert.equal(p.$("ui-fake").open, true);
+});
+
 test("moja:open, moja:close, moja:toggle and moja:set-value act on the root's element", async () => {
   const p = page(ROOT());
   p.connect();

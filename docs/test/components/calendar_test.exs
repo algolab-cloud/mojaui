@@ -72,12 +72,22 @@ defmodule MojaUIDocs.Components.CalendarTest do
                "2026-03"
     end
 
-    test "a new month or bounds give the wrapper a new id; a new value does not" do
+    test "a new month gives the wrapper a new id; new bounds or a value do not" do
       a = attr_of(calendar_html(), "[data-moja-root]", "id")
-      b = attr_of(calendar_html(min: "2026-10-05"), "[data-moja-root]", "id")
+      m = attr_of(calendar_html(month: "2026-11"), "[data-moja-root]", "id")
+      b = attr_of(calendar_html(min: "2026-10-05", max: "2026-10-30"), "[data-moja-root]", "id")
       c = attr_of(calendar_html(value: "2026-10-16"), "[data-moja-root]", "id")
-      refute a == b
+      refute a == m
+      assert a == b
       assert a == c
+    end
+
+    test "the bounds travel on the wrapper, for the browser to write to the calendar" do
+      html = calendar_html(min: "2026-10-05", max: "2026-10-30", unavailable: ["2026-10-07"])
+      assert attr_of(html, "[data-moja-root]", "data-moja-min") == "2026-10-05"
+      assert attr_of(html, "[data-moja-root]", "data-moja-max") == "2026-10-30"
+      assert attr_of(html, "[data-moja-root]", "data-moja-unavailable") == "2026-10-07"
+      assert attr_of(calendar_html(), "[data-moja-root]", "data-moja-min") == nil
     end
 
     test "on_change is encoded on the wrapper with its target" do

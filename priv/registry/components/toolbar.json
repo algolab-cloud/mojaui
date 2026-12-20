@@ -1,0 +1,11 @@
+{
+  "name": "toolbar",
+  "class": "a",
+  "description": "A one-row filter form with a search field, range buttons, actions and a window for the filters that do not fit.",
+  "depends_on": ["button", "dialog", "icon", "input"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "more"],
+  "since": "0.1.0",
+  "changed_in": []
+}
