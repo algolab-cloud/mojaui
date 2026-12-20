@@ -85,3 +85,28 @@ test("clearing the search returns focus to the field", async ({ page, gotoExampl
   await expect(page.locator("[data-slot=toolbar-search-clear]")).toHaveCount(0);
   await expect(field).toBeFocused();
 });
+
+test("with more filters, Clear and an action the row wraps and nothing leaves the screen", async ({
+  page,
+  gotoExample,
+}) => {
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoExample("toolbar", "more");
+    await page.locator("#more-q").fill("asha");
+    await expect(page.locator("#more-toolbar-clear")).toBeVisible();
+    const out = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth;
+      const row = document.querySelector("#more-toolbar")!;
+      const bad = [...row.children].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && (r.right > w + 0.5 || r.left < -0.5);
+      });
+      return {
+        overflow: document.documentElement.scrollWidth > w,
+        bad: bad.map((el) => el.id || el.getAttribute("data-slot")),
+      };
+    });
+    expect(out).toEqual({ overflow: false, bad: [] });
+  }
+});

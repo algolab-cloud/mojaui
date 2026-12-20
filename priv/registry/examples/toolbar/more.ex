@@ -2,7 +2,9 @@ defmodule MojaUI.Examples.Toolbar.More do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Button
   import MojaUI.Components.Input
+  import MojaUI.Components.Segmented, only: [range_buttons: 1]
   import MojaUI.Components.Label
   import MojaUI.Components.Toolbar
 
@@ -16,6 +18,9 @@ defmodule MojaUI.Examples.Toolbar.More do
   def handle_event("filter", %{"filters" => f}, socket) do
     {:noreply, assign(socket, q: f["q"] || "", owner: f["owner"] || "", city: f["city"] || "")}
   end
+
+  def handle_event("clear", _params, socket),
+    do: {:noreply, assign(socket, q: "", owner: "", city: "")}
 
   @impl true
   def render(assigns) do
@@ -33,6 +38,9 @@ defmodule MojaUI.Examples.Toolbar.More do
         phx-change="filter"
         phx-target={@myself}
         more_count={@more_count}
+        active={@more_count > 0 or @q != ""}
+        on_clear="clear"
+        target={@myself}
       >
         <.toolbar_search
           id="more-q"
@@ -41,6 +49,19 @@ defmodule MojaUI.Examples.Toolbar.More do
           label={dgettext("examples", "Search accounts")}
           placeholder={dgettext("examples", "Search accounts")}
         />
+        <:range>
+          <.range_buttons
+            label={dgettext("examples", "Range")}
+            items={[
+              %{value: "7", label: dgettext("examples", "7D")},
+              %{value: "30", label: dgettext("examples", "30D")}
+            ]}
+            value="7"
+          />
+        </:range>
+        <:actions>
+          <.button variant="outline" type="button">{dgettext("examples", "Export")}</.button>
+        </:actions>
         <:more>
           <div class="grid gap-2">
             <.label for="more-owner">{dgettext("examples", "Owner")}</.label>

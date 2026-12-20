@@ -72,7 +72,7 @@ defmodule MojaUIDocs.Components.ToolbarTest do
     with_locale("en", fn ->
       html = render_row(more: true, count: 2)
       assert attr_of(html, "form", "id") == "tb"
-      assert "flex-nowrap" in classes(html, "form")
+      assert "flex-wrap" in classes(html, "form")
       assert attr_of(html, "#tb-more-trigger", "id") == "tb-more-trigger"
       assert html =~ "More filters"
       assert html =~ ~s(id="owner")

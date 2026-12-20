@@ -99,7 +99,7 @@ defmodule MojaUI.Components.Toolbar do
       for={@for}
       id={@id}
       data-slot="toolbar"
-      class={cn(["flex items-end gap-2", (@more == [] && "flex-wrap") || "flex-nowrap", @class])}
+      class={cn(["flex flex-wrap items-end gap-2", @class])}
       {@rest}
     >
       <div
