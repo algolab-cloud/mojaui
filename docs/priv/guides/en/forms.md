@@ -30,6 +30,13 @@ On submit, remove those marker keys before validating (`Map.reject(params, fn {k
 
 Make sure every control can submit a value. Boolean checkbox and switch controls render a hidden `"false"` input. Give a radio group a valid initial choice or another deliberate value; a browser does not submit a radio group with no checked radio.
 
+## After a lost connection
+
+When the connection comes back, LiveView sends the form to the new process through `phx-change`, so nothing typed is lost. It cannot read class C controls, which send their own values again a moment later. Two things follow:
+
+- A form whose only fields are class C controls would first send its event without the form's name in the params. Put `phx-auto-recover="ignore"` on it, as `date_range_filter` does.
+- The form is sent back untouched too. Show an error only for a used field, or a closed dialog's form turns red by itself.
+
 ## Testing
 
 Native controls are visible to `Phoenix.LiveViewTest.form/3`, so a component test can change and submit the real form. Include `_unused_*` keys in a `render_change` payload when the test is specifically about an untouched field.

@@ -13,6 +13,8 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { build } from "esbuild";
 import { OUT, ROOT, buildInto, compareDirs, entries } from "../build.mjs";
 
 const pkg = JSON.parse(
@@ -92,6 +94,30 @@ test("UI SDK's core is in one shared chunk, not once per widget", () => {
   // A string from UI SDK's core (docs/decisions/M0-02-js-through-deps.md).
   assert.equal(count("data-ui-sdk-announcer"), 1);
   assert.ok(files.some((f) => f.startsWith("chunk-")));
+});
+
+// The size budget: every widget in one host bundle, measured as gz_kb is
+// (minified, gzip level 9, 1 kB = 1000 bytes). Do not raise it.
+test("every widget together is at most 180 kB gzipped", async (t) => {
+  const result = await build({
+    stdin: {
+      contents: entries()
+        .map((f) => `import "./${f}";`)
+        .join("\n"),
+      resolveDir: dir,
+    },
+    bundle: true,
+    format: "esm",
+    target: "es2022",
+    minify: true,
+    write: false,
+    logLevel: "warning",
+  });
+  const kb =
+    gzipSync(result.outputFiles[0].contents, { level: 9 }).length / 1000;
+  t.diagnostic(`every widget, one bundle: ${kb.toFixed(1)} kB gzipped`);
+  assert.ok(kb > 100, `${kb} kB: the bundle misses the widgets`);
+  assert.ok(kb <= 180, `${kb} kB`);
 });
 
 test("the root package.json exports every widget at its built file", () => {

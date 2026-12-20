@@ -43,7 +43,8 @@ test.describe("shape", () => {
     const root = page.locator('[data-slot="message-scroller"]').first();
     await expect(root).toHaveAttribute(
       "phx-hook",
-      "MojaUI.Components.MessageScroller.MessageScroller"
+      // The module's name in front is the host's once installed.
+      /\.MessageScroller\.MessageScroller$/
     );
 
     const viewport = page

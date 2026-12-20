@@ -31,7 +31,8 @@ defmodule MojaUIDocs.Components.BubbleTest do
           {"tinted", "*:data-[slot=bubble-content]:text-foreground"},
           {"outline", "*:data-[slot=bubble-content]:bg-background"},
           {"ghost", "*:data-[slot=bubble-content]:bg-transparent"},
-          {"destructive", "*:data-[slot=bubble-content]:text-destructive"}
+          {"destructive",
+           "*:data-[slot=bubble-content]:text-[color-mix(in_oklab,var(--destructive)_80%,var(--foreground))]"}
         ] do
       assigns = %{variant: variant}
 

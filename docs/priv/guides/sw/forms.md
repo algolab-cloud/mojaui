@@ -30,6 +30,13 @@ Submit ikifanyika, ondoa funguo hizo za alama kabla ya ukaguzi (`Map.reject(para
 
 Hakikisha kila kidhibiti kina thamani inayoweza kutumwa. Checkbox na switch za boolean huchora hidden input ya `"false"`. Radio group iwe na chaguo sahihi la mwanzo au thamani nyingine ya makusudi; kivinjari hakitumi radio group isiyo na radio iliyochaguliwa.
 
+## Baada ya muunganisho kukatika
+
+Muunganisho ukirudi, LiveView hutuma fomu kwa process mpya kupitia `phx-change`, ili maandishi yasipotee. Haiwezi kusoma vidhibiti vya daraja C; hivyo hutuma thamani zao tena vyenyewe muda mfupi baadaye. Kwa hiyo:
+
+- Fomu yenye vidhibiti vya daraja C pekee ingetuma tukio lake la kwanza bila jina la fomu kwenye params. Weka `phx-auto-recover="ignore"` juu yake, kama `date_range_filter` inavyofanya.
+- Fomu ambayo haijaguswa hutumwa pia. Onyesha kosa kwa uga uliotumika tu, la sivyo fomu ya dialog iliyofungwa inageuka nyekundu yenyewe.
+
 ## Kupima
 
 Vidhibiti asilia huonekana na `Phoenix.LiveViewTest.form/3`, kwa hiyo test ya component inaweza kubadilisha na kusubmit fomu halisi. Jumuisha funguo za `_unused_*` katika payload ya `render_change` test inapohusu hasa uga ambao haujaguswa.

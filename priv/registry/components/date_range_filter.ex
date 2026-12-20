@@ -71,6 +71,9 @@ defmodule MojaUI.Components.DateRangeFilter do
     {from, to} = ordered(assigns.from, assigns.to)
     assigns = assign(assigns, from: from, to: to)
 
+    # After a lost connection LiveView sends a form back itself, but it cannot read
+    # UI SDK's controls, and there are no others here: the event would come without
+    # "date_range". The controls send their values again on their own.
     ~H"""
     <.toolbar
       for={to_form(%{}, as: :date_range)}
@@ -79,6 +82,7 @@ defmodule MojaUI.Components.DateRangeFilter do
       phx-change={@on_change}
       phx-submit={@on_change}
       phx-target={@target}
+      phx-auto-recover="ignore"
       {@rest}
     >
       <div class="w-44">

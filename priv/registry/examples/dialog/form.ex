@@ -33,7 +33,10 @@ defmodule MojaUI.Examples.Dialog.Form do
   end
 
   def handle_event("validate", %{"profile" => params}, socket) do
-    {:noreply, assign(socket, params: params, errors: validate(params))}
+    # LiveView marks a field nobody has touched yet with `_unused_`, also when it
+    # sends the form back after a lost connection. Its error waits.
+    errors = Map.reject(validate(params), fn {field, _} -> params["_unused_" <> field] end)
+    {:noreply, assign(socket, params: params, errors: errors)}
   end
 
   def handle_event("save", %{"profile" => params}, socket) do

@@ -31,6 +31,13 @@ for locale in en sw; do
     "$app/priv/gettext/$locale/LC_MESSAGES/examples.po"
 done
 
+# Ecto's own messages, which a host translates; the form examples show them.
+cp "$root/priv/registry/gettext/sw/LC_MESSAGES/errors.po" "$app/priv/gettext/sw/LC_MESSAGES/errors.po"
+
+# The browser tests count the events on the socket. On a busy machine LiveView
+# may fall back to long polling, which has none.
+perl -ni -e 'print unless /longPollFallbackMs/' "$app/assets/js/app.js"
+
 # The chart component draws with ECharts, which the host brings.
 printf 'import "%s/docs/assets/js/echarts.js"\n' "$root" >>"$app/assets/js/app.js"
 

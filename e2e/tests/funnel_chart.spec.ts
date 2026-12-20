@@ -37,7 +37,7 @@ test.describe("funnel", () => {
     await expect(page.getByRole("img", { name: "Bills from issued to paid" })).toBeVisible();
     const table = page.getByRole("table", { name: "Bills from issued to paid" });
     await expect(table.getByRole("row")).toHaveCount(5);
-    await expect(table.getByRole("row", { name: /Paid 540 45%/ })).toBeAttached();
+    await expect(table.getByRole("row", { name: /Paid in full 540 45%/ })).toBeAttached();
   });
 
   test("the table is in Kiswahili", async ({ page, gotoExample }) => {

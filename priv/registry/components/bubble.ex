@@ -98,8 +98,10 @@ defmodule MojaUI.Components.Bubble do
             "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted " <>
             "[&>[data-slot=bubble-content]:is(button,a):hover]:text-foreground " <>
             "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-muted/50",
+        # `text-destructive` on its own 10 % tint is under 4.5:1 in the light theme.
         "destructive" =>
-          "*:data-[slot=bubble-content]:bg-destructive/10 *:data-[slot=bubble-content]:text-destructive " <>
+          "*:data-[slot=bubble-content]:bg-destructive/10 " <>
+            "*:data-[slot=bubble-content]:text-[color-mix(in_oklab,var(--destructive)_80%,var(--foreground))] " <>
             "dark:*:data-[slot=bubble-content]:bg-destructive/20 " <>
             "[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/20 " <>
             "dark:[&>[data-slot=bubble-content]:is(button,a):hover]:bg-destructive/30"

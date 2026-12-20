@@ -30,6 +30,11 @@ defmodule MojaUI.Components.Select do
   submit receive its value with no hook. With `on_change`, the server is also
   sent `%{"id" => id, "value" => value}` (`value` is `nil` when cleared).
 
+  After a lost connection the select sends its value again. LiveView's own form
+  recovery comes first and cannot read it, so a form with no other kind of field
+  gives its `phx-change` event params without the form's name: put
+  `phx-auto-recover="ignore"` on such a form.
+
   The server owns the value. A new `value` reaches the open page through
   `data-moja-value` and is not sent back. The inside is rendered once and then
   left to UI SDK (`phx-update="ignore"`): when `options`, the placeholder, the

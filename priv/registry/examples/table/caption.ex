@@ -15,7 +15,7 @@ defmodule MojaUI.Examples.Table.Caption do
 
     ~H"""
     <div id={@id} class="p-6">
-      <.table>
+      <.table label={dgettext("examples", "Recent invoices")}>
         <.table_caption>{dgettext("examples", "A list of your recent invoices")}</.table_caption>
         <.table_header>
           <.table_row>

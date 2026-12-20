@@ -33,20 +33,33 @@ defmodule MojaUI.Components.Table do
 
   Pattern: none
 
-  No keys of its own. Cells are not focusable; links and controls inside them are.
+  No keys of its own. Cells are not focusable; links and controls inside them are. With
+  `label` the container is a stop for Tab, and the arrow keys scroll it.
   """
   use MojaUI.Component
 
   @moja_ui_name "table"
 
   @doc "The `<table>`, inside a scrolling container."
+  attr :label, :string,
+    default: nil,
+    doc:
+      "Names the scrolling container and makes it focusable, so the arrow keys scroll a " <>
+        "table that is wider than the screen. Give it when no cell holds a link or a control."
+
   attr :class, :any, default: nil, doc: "Merged after the base classes, on the `<table>`."
   attr :rest, :global, doc: "Spread on the `<table>`."
   slot :inner_block, required: true
 
   def table(assigns) do
     ~H"""
-    <div data-slot="table-container" class="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      role={@label && "region"}
+      aria-label={@label}
+      tabindex={@label && "0"}
+      class="relative w-full overflow-x-auto"
+    >
       <table data-slot="table" class={cn(["w-full caption-bottom text-sm", @class])} {@rest}>
         {render_slot(@inner_block)}
       </table>

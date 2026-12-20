@@ -2,6 +2,8 @@ Kitufe kinachofungua orodha ya machaguo ili uchague moja.
 
 Daraja C. Mkakati: ignore. Tabia yake (kufungua, kibodi, kutafuta kwa kuandika, kukaa juu ya ukurasa, thamani inayotumwa na fomu) inatoka kwa `ui-select` ya UI SDK; muundo na madarasa ni ya `select` ya shadcn/ui.
 
+Muunganisho ukikatika na kurudi, `select` hutuma thamani yake tena. Urejeshaji wa fomu wa LiveView hutangulia na hauwezi kuisoma, kwa hiyo fomu isiyo na aina nyingine ya uga hutuma `phx-change` bila jina la fomu: weka `phx-auto-recover="ignore"` kwenye fomu kama hiyo.
+
 Toa machaguo kama data au kama sehemu:
 
 ```heex

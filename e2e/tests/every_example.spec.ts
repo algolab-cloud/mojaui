@@ -1,5 +1,7 @@
 // Every example in the registry, at 390 px, in both languages: it fits the
-// screen, no id is used twice, and the page raises no error. Each component's
+// screen, no id is used twice, and the page raises no error. In Kiswahili and
+// both themes axe finds nothing serious, and a lost connection that comes back
+// leaves the same parts on the page, with no error. Each component's
 // page shows its examples together, so it is the same component several times
 // on one page.
 import { readFileSync } from "node:fs";
@@ -40,6 +42,54 @@ for (const { name, examples } of registry.components) {
           .soft(await page.evaluate(inspect), `${example} ${locale}`)
           .toEqual({ overflow: 0, twice: [] });
       }
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test(`${name}: every example passes axe in Kiswahili in both themes`, async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await forEachTheme(async (theme) => {
+      for (const example of examples) {
+        await test.step(example, async () => {
+          await gotoExample(name, example, { theme, locale: "sw" });
+          await axeCheck(page);
+        });
+      }
+    });
+  });
+
+  test(`${name}: every example is whole after a lost connection`, async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(`${page.url()} ${error.message}`));
+    // What LiveView tells the page when its process on the server has crashed.
+    page.on("websocket", (socket) =>
+      socket.on("framereceived", ({ payload }) => {
+        if (String(payload).includes('"phx_error"')) errors.push(`${page.url()} crashed`);
+      }),
+    );
+    for (const example of examples) {
+      await gotoExample(name, example);
+      const parts = () =>
+        page
+          .locator("#example-root [data-slot]")
+          .evaluateAll((all) => all.map((el) => el.getAttribute("data-slot")).sort());
+      const before = await parts();
+      await reconnect(page);
+      // The controls send their values again just after the page is back.
+      await page.waitForTimeout(200);
+      await expect.poll(parts, example).toEqual(before);
+      expect((await page.evaluate(inspect)).twice, example).toEqual([]);
     }
     expect(errors).toEqual([]);
   });

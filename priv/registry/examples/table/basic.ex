@@ -20,7 +20,7 @@ defmodule MojaUI.Examples.Table.Basic do
 
     ~H"""
     <div id={@id} class="p-6">
-      <.table>
+      <.table label={dgettext("examples", "Recent invoices")}>
         <.table_header>
           <.table_row>
             <.table_head class="w-[100px]">{dgettext("examples", "Invoice")}</.table_head>

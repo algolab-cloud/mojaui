@@ -23,6 +23,7 @@ defmodule MojaUIDocs.Components.DateRangeFilterTest do
     html = rendered_to_string(filter(%{preset: "last_month", options: @options}))
     assert attr_of(html, "form", "phx-change") == "range"
     assert attr_of(html, "form", "phx-submit") == "range"
+    assert attr_of(html, "form", "phx-auto-recover") == "ignore"
     assert html =~ ~s(id="r-preset")
     assert html =~ "September"
     refute html =~ ~s(id="r-from")

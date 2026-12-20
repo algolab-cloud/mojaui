@@ -110,4 +110,22 @@ defmodule MojaUIDocs.Components.TableTest do
       end)
     end
   end
+
+  test "a label makes the scrolling container a named stop; without one it is not" do
+    assigns = %{}
+    box = "[data-slot=table-container]"
+
+    html = rendered_to_string(~H|<.table label="Invoices">
+  <tr></tr>
+</.table>|)
+    assert attr_of(html, box, "role") == "region"
+    assert attr_of(html, box, "aria-label") == "Invoices"
+    assert attr_of(html, box, "tabindex") == "0"
+
+    html = rendered_to_string(~H|<.table>
+  <tr></tr>
+</.table>|)
+    assert attr_of(html, box, "tabindex") == nil
+    assert attr_of(html, box, "role") == nil
+  end
 end

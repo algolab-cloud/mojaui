@@ -26,6 +26,7 @@ Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `te
 
 ### table
 
+- `label`: hutaja kontena linalosogea na kulifanya lifikiwe kwa Tab, ili vitufe vya mishale visogeze jedwali lililo pana kuliko skrini. Iweke kama hakuna seli yenye kiungo au kidhibiti.
 - `class`: madarasa ya ziada, kwenye `<table>`. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<table>`.
 - `inner_block`: sehemu za jedwali.
@@ -76,4 +77,4 @@ Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `te
 
 Mtindo: hakuna
 
-Hakuna vitufe vyake. Seli hazipati kitovu; viungo na vidhibiti vilivyomo ndani yake vinapata.
+Hakuna vitufe vyake. Seli hazipati kitovu; viungo na vidhibiti vilivyomo ndani yake vinapata. Ukiweka `label`, kontena linafikiwa kwa Tab na vitufe vya mishale vinalisogeza.
