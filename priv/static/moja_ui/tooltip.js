@@ -1,1 +1,1 @@
-import{a as o}from"./chunk-R77HSJLB.js";o("tooltip",()=>import("./chunk-KIN7RE6M.js"));
+import{a as o}from"./chunk-5HTF5LVL.js";o("tooltip",()=>import("./chunk-2SSJ7QQF.js"),"ui-tooltip");

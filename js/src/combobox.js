@@ -187,4 +187,4 @@ function install(win) {
 
 if (typeof window !== "undefined") install(window);
 
-register("combobox", () => import("@ui-sdk/web/combobox"));
+register("combobox", () => import("@ui-sdk/web/combobox"), "ui-combobox");

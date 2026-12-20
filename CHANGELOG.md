@@ -21,10 +21,19 @@ The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
 - `select` and `combobox` take an option with an empty value (`{"All", ""}`): it shows its label and
   the form sends `""`. An error no longer mounts the select again, so the focus stays;
   it takes `aria-invalid` and `aria-describedby` as `<.field>` passes them.
-- All widgets in one bundle are 159.6 kB gzipped; a test keeps them under 180.
+- `calendar` and `date_picker` take `caption="dropdown"`: the month and the year are two
+  lists, for a date years away such as a birthday.
+- A widget's code is loaded only once the page holds one of its elements, also one a
+  patch brings later, so an app that splits its bundle (`--splitting --format=esm`)
+  downloads only what a page uses. A failed download is tried three times more;
+  then the window gets `moja:load-error` with the widget's name.
+- The widgets no longer share one chunk with the parts of menu, select and combobox.
+  On its own, split and gzipped: dialog 91 kB (was 123), drawer 93 (125), calendar 53
+  (129), tabs 49 (121), select 109 (122), menu 113 (124).
+- All widgets in one bundle are 161.1 kB gzipped; a test keeps them under 180.
 
 Re-copy: pagination, data_list, table, toolbar, date_range_filter, chart, bar_list,
-time_chart, segmented, bubble, select.
+time_chart, segmented, bubble, select, calendar, date_picker.
 
 ## 0.1.0-alpha.1 (Phase 1 gate; a tag in the private repository, not on Hex)
 

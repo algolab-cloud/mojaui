@@ -16,8 +16,14 @@ import "./shared/calendar_names.js";
 import "./shared/calendar_bounds.js";
 import { register } from "./runtime.js";
 
-register("date_picker", () =>
-  Promise.all([import("@ui-sdk/web/popover"), import("@ui-sdk/web/calendar")])
+register(
+  "date_picker",
+  () =>
+    Promise.all([
+      import("@ui-sdk/web/popover"),
+      import("@ui-sdk/web/calendar"),
+    ]),
+  "[data-moja-date-picker]",
 );
 
 const KEY = "__mojaDatePicker";

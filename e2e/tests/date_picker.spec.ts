@@ -573,3 +573,58 @@ test.describe("pickers that limit each other", () => {
     expect(await focusedDay(page)).toBe(focused);
   });
 });
+
+test.describe("month and year lists", () => {
+  test("a date of birth in three choices; the lists stay out of the form", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "birthday");
+    const { trigger, content, label, day } = dp(page, "birthday");
+    const month = page.locator("#birthday-month");
+    const year = page.locator("#birthday-year");
+    await trigger.click();
+    await expect(content).toBeVisible();
+    // No date yet: the calendar opens on the last month allowed.
+    await expect(year).toHaveValue("2008");
+    await expect(month).toHaveValue("10");
+    await expect(month.locator("option[value='11']")).toBeDisabled();
+    await expect(year.locator("option")).toHaveCount(84);
+
+    await year.selectOption("1925");
+    // October 1925 is in bounds; January is not.
+    await expect(month).toHaveValue("10");
+    await expect(month.locator("option[value='1']")).toBeDisabled();
+    await year.selectOption("1984");
+    await month.selectOption("3");
+    await expect(page.locator("#birthday-heading")).toHaveText("March 1984");
+    await expect(content).toBeVisible();
+    await expect(page.locator("#birthday-changes")).toHaveText("0");
+
+    await day("1984-03-05").click();
+    await expect(content).toBeHidden();
+    await expect(label).toHaveText("March 5, 1984");
+    await expect(page.locator("#birthday-changes")).toHaveText("1");
+  });
+
+  test("the next-month button moves the lists; a year pulls the month into bounds", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "birthday");
+    const { trigger } = dp(page, "birthday");
+    const month = page.locator("#birthday-month");
+    const year = page.locator("#birthday-year");
+    await trigger.click();
+    await year.selectOption("2007");
+    await month.selectOption("12");
+    await expect(page.locator("#birthday-heading")).toHaveText("December 2007");
+    await page.locator("#birthday-next").click();
+    await expect(year).toHaveValue("2008");
+    await expect(month).toHaveValue("1");
+    await page.locator("#birthday-previous").click();
+    await expect(month).toHaveValue("12");
+    await year.selectOption("2008");
+    await expect(month).toHaveValue("10");
+  });
+});

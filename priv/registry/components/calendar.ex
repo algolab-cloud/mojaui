@@ -30,6 +30,14 @@ defmodule MojaUI.Components.Calendar do
 
   For a field that opens a calendar, use `date_picker`.
 
+  ## Far away dates
+
+  `caption="dropdown"` puts a list of months and a list of years in the
+  caption, as shadcn/ui's `captionLayout="dropdown"`: a date of birth is two
+  choices away instead of hundreds of presses. The years run from `min` to
+  `max`; without them, from 100 years back to 10 years ahead. They are native
+  lists, so a phone shows its own wheel.
+
   ## Keyboard
 
   Pattern: Date Picker Dialog (the grid)
@@ -42,7 +50,7 @@ defmodule MojaUI.Components.Calendar do
   | `PageUp`, `PageDown` | Moves to the same day of the previous or the next month |
   | `Shift + PageUp`, `Shift + PageDown` | Moves to the same day of the previous or the next year |
   | `Enter`, `Space` | Chooses the focused day |
-  | `Tab` | Moves between the month buttons and the grid; the grid is one tab stop |
+  | `Tab` | Moves between the month buttons, the month and year lists and the grid; the grid is one tab stop |
   """
   use MojaUI.Component, sdk: "0.1.0-beta.25"
   use Gettext, backend: MojaUI.Host.Gettext
@@ -68,6 +76,16 @@ defmodule MojaUI.Components.Calendar do
   # `month_caption` and `caption_label`.
   @caption_class "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)"
   @heading_class "text-sm font-medium select-none"
+
+  # `dropdowns`, `dropdown_root`, `dropdown` and the dropdown `caption_label`:
+  # a transparent native list lies over the text it names. The ring follows D7.
+  @dropdowns_class "flex items-center justify-center gap-1.5 text-sm font-medium"
+  @dropdown_root_class "relative rounded-md border border-input shadow-xs " <>
+                         "has-focus-visible:ring-2 has-focus-visible:ring-ring"
+  @dropdown_class "absolute inset-0 size-full cursor-pointer appearance-none bg-popover " <>
+                    "text-popover-foreground opacity-0"
+  @dropdown_label_class "flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none " <>
+                          "[&>svg]:size-3.5 [&>svg]:text-muted-foreground"
 
   # `month_grid`, `weekdays`, `weekday`. UI SDK makes the rows a table; the
   # classes make them shadcn's flex rows.
@@ -130,6 +148,11 @@ defmodule MojaUI.Components.Calendar do
     default: false,
     doc: "Always six week rows, so the height never changes."
 
+  attr :caption, :string,
+    default: "label",
+    values: ~w(label dropdown),
+    doc: "`dropdown` lets the person choose the month and the year from two lists."
+
   attr :week_starts_on, :integer,
     default: nil,
     values: [nil, 0, 1, 2, 3, 4, 5, 6],
@@ -178,6 +201,7 @@ defmodule MojaUI.Components.Calendar do
         disabled={@disabled}
         show_outside_days={@show_outside_days}
         fixed_weeks={@fixed_weeks}
+        caption={@caption}
         week_starts_on={@week_starts_on}
         locale={@locale}
         today={@today}
@@ -216,7 +240,7 @@ defmodule MojaUI.Components.Calendar do
     # to the calendar, which reacts to them.
     remount =
       {assigns.month, assigns[:disabled], assigns[:show_outside_days], assigns[:fixed_weeks],
-       week_starts_on, locale, assigns.today, assigns[:class]}
+       assigns[:caption], week_starts_on, locale, assigns.today, assigns[:class]}
 
     Phoenix.Component.assign(assigns, :remount, remount)
   end
@@ -233,6 +257,7 @@ defmodule MojaUI.Components.Calendar do
   attr :disabled, :boolean, default: false
   attr :show_outside_days, :boolean, default: true
   attr :fixed_weeks, :boolean, default: false
+  attr :caption, :string, default: "label"
   attr :week_starts_on, :integer, required: true
   attr :locale, :string, required: true
   attr :today, :string, default: nil
@@ -249,7 +274,15 @@ defmodule MojaUI.Components.Calendar do
       |> assign(:nav_button_class, nav_button_class())
       |> assign(:nav_class, @nav_class)
       |> assign(:caption_class, @caption_class)
-      |> assign(:heading_class, @heading_class)
+      |> assign(
+        :heading_class,
+        if(assigns.caption == "dropdown", do: "sr-only", else: @heading_class)
+      )
+      |> assign(:months, Enum.with_index(month_names(), 1))
+      |> assign(:dropdowns_class, @dropdowns_class)
+      |> assign(:dropdown_root_class, @dropdown_root_class)
+      |> assign(:dropdown_class, @dropdown_class)
+      |> assign(:dropdown_label_class, @dropdown_label_class)
       |> assign(:grid_class, @grid_class)
       |> assign(:weekdays_row_class, @weekdays_row_class)
       |> assign(:weekday_class, @weekday_class)
@@ -276,7 +309,10 @@ defmodule MojaUI.Components.Calendar do
       {@rest}
     >
       <div class="relative flex flex-col gap-4">
-        <div class={@nav_class}>
+        <div class={[
+          @nav_class,
+          @caption == "dropdown" && "pointer-events-none *:pointer-events-auto"
+        ]}>
           <ui-calendar-previous>
             <button
               type="button"
@@ -302,6 +338,37 @@ defmodule MojaUI.Components.Calendar do
           <ui-calendar-heading id={"#{@id}-heading"} class={@heading_class}>
             <span data-moja-heading>{@heading}</span>
           </ui-calendar-heading>
+          <%!-- The lists are written by js/src/shared/calendar_names.js, which
+          knows the month on show. They have no name and their events stay
+          inside, so a form around the calendar never hears them. --%>
+          <div :if={@caption == "dropdown"} class={@dropdowns_class}>
+            <div class={@dropdown_root_class}>
+              <select
+                id={"#{@id}-month"}
+                aria-label={dgettext("moja_ui", "Month")}
+                data-moja-caption="month"
+                class={@dropdown_class}
+              >
+                <option :for={{name, number} <- @months} value={number}>{name}</option>
+              </select>
+              <span aria-hidden="true" class={@dropdown_label_class}>
+                <span data-moja-caption-text="month"></span>
+                <.icon name="chevron-down" />
+              </span>
+            </div>
+            <div class={@dropdown_root_class}>
+              <select
+                id={"#{@id}-year"}
+                aria-label={dgettext("moja_ui", "Year")}
+                data-moja-caption="year"
+                class={@dropdown_class}
+              ></select>
+              <span aria-hidden="true" class={@dropdown_label_class}>
+                <span data-moja-caption-text="year"></span>
+                <.icon name="chevron-down" />
+              </span>
+            </div>
+          </div>
         </div>
         <ui-calendar-grid id={"#{@id}-grid"} class={@grid_class}>
           <ui-calendar-weekdays>

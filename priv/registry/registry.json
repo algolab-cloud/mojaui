@@ -60,7 +60,7 @@
       "js": [
         "alert_dialog"
       ],
-      "js_gz_kb": 48.8,
+      "js_gz_kb": 49.1,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -295,7 +295,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 37.3,
+      "js_gz_kb": 38,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -314,6 +314,7 @@
         "March",
         "May",
         "Mo",
+        "Month",
         "Next month",
         "November",
         "October",
@@ -324,11 +325,12 @@
         "Th",
         "Tu",
         "We",
+        "Year",
         "{month} {day}, {year}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "628a3670dc2221372d014b4a727f2369cf221a63556f95558a32ffc8405cb9b2"
+      "sha256": "cb501f376d02827067379f4addb23e342724b90dd47747b2559912506d47560f"
     },
     {
       "name": "card",
@@ -515,7 +517,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 91.6,
+      "js_gz_kb": 91.9,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -551,7 +553,7 @@
       "js": [
         "command"
       ],
-      "js_gz_kb": 44.7,
+      "js_gz_kb": 45,
       "sdk_strategy": "attrs",
       "examples": [
         "inline",
@@ -582,7 +584,7 @@
       "js": [
         "context_menu"
       ],
-      "js_gz_kb": 78.9,
+      "js_gz_kb": 79.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -675,14 +677,15 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 120.0,
+      "js_gz_kb": 121.4,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
         "form",
         "presets",
         "server_value",
-        "linked"
+        "linked",
+        "birthday"
       ],
       "gettext": [
         "Pick a date",
@@ -690,7 +693,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "02bd3e8d596009b760b6757ebc23afa8cb2c89245d3b0d5c8abe3d210b4f5df2"
+      "sha256": "97958c319f9b70043ff1c614df373a85a14371d49a481fa1344bdfbcd06228f3"
     },
     {
       "name": "date_range_filter",
@@ -709,7 +712,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 207.5,
+      "js_gz_kb": 209.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic"
@@ -741,7 +744,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": 64.4,
+      "js_gz_kb": 64.7,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -774,7 +777,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.9,
+      "js_gz_kb": 66.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -803,7 +806,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.4,
+      "js_gz_kb": 78.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -833,7 +836,7 @@
       "js": [
         "menu_extras"
       ],
-      "js_gz_kb": 78.9,
+      "js_gz_kb": 79.2,
       "sdk_strategy": "ignore",
       "examples": [
         "checkbox_items",
@@ -972,7 +975,7 @@
       "js": [
         "hover_card"
       ],
-      "js_gz_kb": 47.7,
+      "js_gz_kb": 47.9,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1202,7 +1205,7 @@
       "js": [
         "menubar"
       ],
-      "js_gz_kb": 82.6,
+      "js_gz_kb": 82.8,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1318,7 +1321,7 @@
       "js": [
         "navigation_menu"
       ],
-      "js_gz_kb": 51.7,
+      "js_gz_kb": 52,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1430,7 +1433,7 @@
       "js": [
         "popover"
       ],
-      "js_gz_kb": 67.9,
+      "js_gz_kb": 68.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1606,7 +1609,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 87.5,
+      "js_gz_kb": 87.8,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1661,7 +1664,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.9,
+      "js_gz_kb": 66.2,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1889,7 +1892,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": 34.1,
+      "js_gz_kb": 34.4,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1982,7 +1985,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 29.9,
+      "js_gz_kb": 30.1,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -2040,7 +2043,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": 50.3,
+      "js_gz_kb": 50.6,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",

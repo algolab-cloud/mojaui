@@ -15,7 +15,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
-import { OUT, ROOT, buildInto, compareDirs, entries } from "../build.mjs";
+import {
+  OUT,
+  ROOT,
+  buildInto,
+  compareDirs,
+  entries,
+  rendererSources,
+} from "../build.mjs";
 
 const pkg = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -94,6 +101,29 @@ test("UI SDK's core is in one shared chunk, not once per widget", () => {
   // A string from UI SDK's core (docs/decisions/M0-02-js-through-deps.md).
   assert.equal(count("data-ui-sdk-announcer"), 1);
   assert.ok(files.some((f) => f.startsWith("chunk-")));
+});
+
+// What one page downloads when the host splits its bundle: the entry, and every
+// file it reaches. A menu's code must not travel with a dialog.
+test("a widget brings none of another widget's parts", () => {
+  const reach = (file, seen = new Set()) => {
+    if (seen.has(file)) return seen;
+    seen.add(file);
+    const code = readFileSync(join(dir, file), "utf8");
+    for (const [, next] of code.matchAll(/["']\.\/([\w-]+\.js)["']/g))
+      reach(next, seen);
+    return seen;
+  };
+  const code = (file) =>
+    [...reach(file)].map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  // Strings that only these two widgets' own code holds.
+  const marks = { menu: "submenu-switch", select: "scroll-up-arrow" };
+  assert.ok(code("menu.js").includes(marks.menu));
+  assert.ok(code("select.js").includes(marks.select));
+  for (const f of ["dialog.js", "drawer.js", "calendar.js", "tabs.js"])
+    for (const mark of Object.values(marks))
+      assert.ok(!code(f).includes(mark), `${f} holds ${mark}`);
+  assert.ok(rendererSources().size > 80, "the renderer's imports were read");
 });
 
 // The size budget: every widget in one host bundle, measured as gz_kb is

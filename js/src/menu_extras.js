@@ -6,4 +6,4 @@
 import { register } from "./runtime.js";
 import "./shared/menu_glue.js";
 
-register("menu", () => import("@ui-sdk/web/menu"));
+register("menu", () => import("@ui-sdk/web/menu"), "ui-menu");

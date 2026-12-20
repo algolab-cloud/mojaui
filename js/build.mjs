@@ -39,6 +39,51 @@ export function entries() {
     .sort();
 }
 
+// `@ui-sdk/core/renderer` re-exports the parts of the select, the combobox and
+// the menu beside its small helpers, and every widget imports it. esbuild
+// splits by file, so one shared chunk would hold those parts and a page with a
+// dialog would download the menu too. This names the file behind each import
+// instead: the same code, but each widget's parts land in its own chunks.
+const CORE = join(JS_DIR, "node_modules/@ui-sdk/core/dist");
+
+export function rendererSources() {
+  const code = readFileSync(join(CORE, "renderer.js"), "utf8");
+  const sources = new Map();
+  for (const [, names, from] of code.matchAll(
+    /import \{([^}]*)\} from "([^"]+)"/g,
+  ))
+    for (const name of names.split(",").map((n) => n.trim()))
+      if (from.startsWith("./") && /^\w+$/.test(name)) sources.set(name, from);
+  return sources;
+}
+
+const directRenderer = {
+  name: "direct-renderer",
+  setup(pluginBuild) {
+    const sources = rendererSources();
+    pluginBuild.onLoad(
+      { filter: /@ui-sdk[\\/]web[\\/]dist[\\/].*\.js$/ },
+      ({ path }) => ({
+        loader: "js",
+        contents: readFileSync(path, "utf8").replace(
+          /import \{([^}]*)\} from "@ui-sdk\/core\/renderer";/g,
+          (_all, names) =>
+            names
+              .split(",")
+              .map((n) => n.trim())
+              .filter(Boolean)
+              .map((name) => {
+                const from = sources.get(name.split(/\s+as\s+/)[0]);
+                const target = from ? join(CORE, from) : "@ui-sdk/core/renderer";
+                return `import { ${name} } from ${JSON.stringify(target)};`;
+              })
+              .join(" "),
+        ),
+      }),
+    );
+  },
+};
+
 export function versions() {
   const mix = readFileSync(join(ROOT, "mix.exs"), "utf8");
   const version = mix.match(/@version "([^"]+)"/)?.[1];
@@ -82,6 +127,7 @@ export async function buildInto(outDir) {
     outdir: outDir,
     entryNames: "[name]",
     chunkNames: "chunk-[hash]",
+    plugins: [directRenderer],
     logLevel: "warning",
   });
 

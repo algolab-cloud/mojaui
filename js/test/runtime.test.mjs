@@ -99,6 +99,49 @@ test("the elements are defined only after the LiveView joins, once", async () =>
   assert.ok(p.win.customElements.get("ui-fake"));
 });
 
+test("a widget is loaded only when the page holds one of its elements", async () => {
+  const p = page(ROOT());
+  const loads = [];
+  p.api.register("later", () => void loads.push("later"), "ui-later");
+  p.api.register("here", () => void loads.push("here"), "ui-fake");
+  p.connect();
+  await settle();
+  assert.deepEqual(loads, ["here"]);
+  const box = p.doc.createElement("div");
+  box.innerHTML = "<p><ui-later></ui-later></p>";
+  p.$("#main").append(box);
+  await settle();
+  p.$("#main").append(p.doc.createElement("ui-later"));
+  await settle();
+  assert.deepEqual(loads, ["here", "later"]);
+});
+
+test("a download that fails is tried again, then reported, and can start over", async () => {
+  const p = page("");
+  const timeout = p.win.setTimeout.bind(p.win);
+  p.win.setTimeout = (fn) => timeout(fn, 0);
+  p.win.console.error = () => {};
+  const errors = [];
+  p.win.addEventListener("moja:load-error", (e) => errors.push(e.detail.name));
+  let tries = 0;
+  let works = false;
+  const load = () => {
+    tries += 1;
+    if (!works) throw new Error("offline");
+  };
+  p.api.register("flaky", load, "ui-flaky");
+  p.connect();
+  p.$("#main").append(p.doc.createElement("ui-flaky"));
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(tries, 4);
+  assert.deepEqual(errors, ["flaky"]);
+  works = true;
+  p.$("#main").append(p.doc.createElement("ui-flaky"));
+  await settle();
+  assert.equal(tries, 5);
+  assert.deepEqual(errors, ["flaky"]);
+});
+
 test("with no LiveView on the page the elements are defined at once", async () => {
   const p = page(ROOT(), { liveView: false });
   await settle();
@@ -209,6 +252,33 @@ test("moja:open, moja:close, moja:toggle and moja:set-value act on the root's el
   el.dispatchEvent(new p.win.CustomEvent("moja:close", { bubbles: true }));
   assert.equal(el.open, false);
   assert.deepEqual(p.pushes, []);
+});
+
+test("a command in the same task as a new root or a patch is not undone by the sync", async () => {
+  const p = page("");
+  const add = () => {
+    p.$("#main").innerHTML = ROOT();
+    const root = p.$("#r");
+    root.dispatchEvent(new p.win.CustomEvent("moja:open", { bubbles: true }));
+    return root;
+  };
+  // Also before the element is defined.
+  add();
+  p.connect();
+  await settle();
+  assert.equal(p.$("ui-fake").open, true);
+  const root = add();
+  await settle();
+  assert.equal(p.$("ui-fake").open, true);
+  root.setAttribute("data-moja-value", "b");
+  root.dispatchEvent(
+    new p.win.CustomEvent("moja:set-value", {
+      bubbles: true,
+      detail: { value: "c" },
+    }),
+  );
+  await settle();
+  assert.equal(p.$("ui-fake").value, "c");
 });
 
 test("a value change is re-sent as moja:change and pushed with id and value", async () => {

@@ -1,1 +1,1 @@
-import"./chunk-D6QA323E.js";import{a as r}from"./chunk-R77HSJLB.js";r("menu",()=>import("./chunk-WAN4JX43.js"));r("menubar",()=>import("./chunk-ZXF7PU3X.js"));
+import"./chunk-D6QA323E.js";import{a as m}from"./chunk-5HTF5LVL.js";m("menu",()=>import("./chunk-OJJ5DMYD.js"),"ui-menu");m("menubar",()=>import("./chunk-T7OXZ2TL.js"),"ui-menubar");

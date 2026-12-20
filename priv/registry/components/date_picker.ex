@@ -48,6 +48,9 @@ defmodule MojaUI.Components.DatePicker do
 
   Range selection is not offered yet.
 
+  For a date years away, such as a date of birth, `caption="dropdown"` adds a
+  list of months and a list of years (see `calendar`).
+
   ## Keyboard
 
   Pattern: Date Picker Dialog
@@ -132,6 +135,11 @@ defmodule MojaUI.Components.DatePicker do
   attr :unavailable, :list,
     default: [],
     doc: "Dates that cannot be chosen (ISO strings or `Date`s)."
+
+  attr :caption, :string,
+    default: "label",
+    values: ~w(label dropdown),
+    doc: "`dropdown` lets the person choose the month and the year from two lists, as `calendar`."
 
   attr :week_starts_on, :integer,
     default: nil,
@@ -325,6 +333,7 @@ defmodule MojaUI.Components.DatePicker do
               min={@min}
               max={@max}
               unavailable={@unavailable}
+              caption={@caption}
               week_starts_on={@week_starts_on}
               locale={@locale}
               today={@today}

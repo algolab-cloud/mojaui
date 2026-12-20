@@ -2,4 +2,4 @@
 // LiveView has joined (docs/decisions/M0-01-container-strategy.md).
 import { register } from "./runtime.js";
 
-register("menu", () => import("@ui-sdk/web/menu"));
+register("menu", () => import("@ui-sdk/web/menu"), "ui-menu");

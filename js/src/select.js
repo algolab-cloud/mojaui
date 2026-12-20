@@ -23,4 +23,4 @@ function install(win) {
 
 if (typeof window !== "undefined") install(window);
 
-register("select", () => import("@ui-sdk/web/select"));
+register("select", () => import("@ui-sdk/web/select"), "ui-select");

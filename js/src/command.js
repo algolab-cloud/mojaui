@@ -69,4 +69,4 @@ function install(win) {
 
 if (typeof window !== "undefined") install(window);
 
-register("command", () => import("@ui-sdk/web/command"));
+register("command", () => import("@ui-sdk/web/command"), "ui-command");

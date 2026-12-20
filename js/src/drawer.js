@@ -3,4 +3,4 @@
 // once the LiveView has joined (docs/decisions/M0-01-container-strategy.md).
 import { register } from "./runtime.js";
 
-register("drawer", () => import("@ui-sdk/web/drawer"));
+register("drawer", () => import("@ui-sdk/web/drawer"), "ui-drawer");

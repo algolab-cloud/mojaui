@@ -2,4 +2,4 @@
 // LiveView has joined (docs/decisions/M0-01-container-strategy.md).
 import { register } from "./runtime.js";
 
-register("tooltip", () => import("@ui-sdk/web/tooltip"));
+register("tooltip", () => import("@ui-sdk/web/tooltip"), "ui-tooltip");

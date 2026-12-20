@@ -4,6 +4,10 @@
 // - UI SDK elements are defined only after the LiveView has joined (the first
 //   phx:page-loading-stop), never on import: the join patch would strip what
 //   UI SDK wrote before it (docs/decisions/M0-01-container-strategy.md).
+// - A widget's UI SDK module is loaded only once the page holds one of its
+//   elements, so a host that splits its bundle downloads only what a page uses.
+//   A download that fails is tried again; when every try failed, the window
+//   gets `moja:load-error` with the widget's name.
 // - One MutationObserver writes the wrapper's data-moja-* attributes to the
 //   element's properties, only when they differ. A property write fires no
 //   UI SDK event, so a server value is never echoed back.
@@ -27,6 +31,9 @@ const SYNCED = [
 ];
 const CHANGE_EVENTS = ["valuechange", "checkedchange", "pressedchange"];
 const OPEN_EVENTS = ["openchange"];
+// A failed download is tried three times more: after 1, 3 and 9 seconds.
+const RETRIES = 3;
+const RETRY_AFTER = 1000;
 const COMMANDS = {
   "moja:open": (el) => (el.open = true),
   "moja:close": (el) => (el.open = false),
@@ -37,7 +44,7 @@ const COMMANDS = {
 export function install(win) {
   if (win[KEY]) return win[KEY];
   const doc = win.document;
-  const loaders = new Map(); // name -> {load, promise}
+  const loaders = new Map(); // name -> {load, selector, promise}
   const states = new WeakMap(); // element -> state
   let ready = false;
   let warned = false;
@@ -216,7 +223,8 @@ export function install(win) {
     return found;
   };
 
-  new win.MutationObserver((records) => {
+  const changed = (records) => {
+    if (ready) loadUsed(records);
     const byRoot = new Map();
     for (const r of records) {
       if (r.type === "attributes") {
@@ -238,7 +246,9 @@ export function install(win) {
           SYNCED.filter((n) => names.has(n)),
         );
     }
-  }).observe(doc.documentElement, {
+  };
+  const observer = new win.MutationObserver(changed);
+  observer.observe(doc.documentElement, {
     subtree: true,
     childList: true,
     attributes: true,
@@ -351,6 +361,10 @@ export function install(win) {
 
   for (const [name, run] of Object.entries(COMMANDS)) {
     win.addEventListener(name, (e) => {
+      // A widget added or patched in this same task is synced first: synced
+      // after the command, the server's value would undo it.
+      const records = observer.takeRecords();
+      if (records.length) changed(records);
       const root = rootOf(e.target);
       const el = root && elementOf(root);
       if (el) whenUpgraded(el, () => run(el, e.detail));
@@ -359,15 +373,50 @@ export function install(win) {
 
   // --- Defining the elements after the LiveView joins -----------------------
 
-  const load = (entry) => {
-    if (!entry.promise) entry.promise = Promise.resolve().then(entry.load);
+  const load = (name, entry) => {
+    if (!entry.promise) {
+      const attempt = async (left, wait) => {
+        try {
+          return await entry.load();
+        } catch (error) {
+          if (left === 0) throw error;
+          await new Promise((done) => win.setTimeout(done, wait));
+          return attempt(left - 1, wait * 3);
+        }
+      };
+      entry.promise = attempt(RETRIES, RETRY_AFTER).catch((error) => {
+        // The next element of this kind starts it over.
+        entry.promise = null;
+        win.console.error(`moja_ui: ${name} did not load`, error);
+        win.dispatchEvent(
+          new win.CustomEvent("moja:load-error", { detail: { name, error } }),
+        );
+      });
+    }
     return entry.promise;
+  };
+
+  const uses = (node, selector) =>
+    !selector ||
+    (typeof node.matches === "function" && node.matches(selector)) ||
+    node.querySelector(selector) !== null;
+
+  // The widgets whose elements a patch has just brought to the page.
+  const loadUsed = (records) => {
+    const waiting = [...loaders].filter(([, entry]) => !entry.promise);
+    if (waiting.length === 0) return;
+    for (const r of records)
+      for (const node of r.addedNodes)
+        if (node.nodeType === 1)
+          for (const [name, entry] of waiting)
+            if (!entry.promise && uses(node, entry.selector)) load(name, entry);
   };
 
   const start = () => {
     if (ready) return;
     ready = true;
-    for (const entry of loaders.values()) load(entry);
+    for (const [name, entry] of loaders)
+      if (uses(doc, entry.selector)) load(name, entry);
     for (const root of doc.querySelectorAll(ROOT)) sync(root, SYNCED, true);
   };
 
@@ -411,11 +460,12 @@ export function install(win) {
   });
 
   const api = {
-    // Called by each widget entry: load() imports the UI SDK module.
-    register(name, loadFn) {
-      if (!loaders.has(name)) loaders.set(name, { load: loadFn });
+    // Called by each widget entry: load() imports the UI SDK module, and the
+    // selector finds the elements that need it. Without one it is always loaded.
+    register(name, loadFn, selector) {
+      if (!loaders.has(name)) loaders.set(name, { load: loadFn, selector });
       const entry = loaders.get(name);
-      return ready ? load(entry) : undefined;
+      return ready && uses(doc, entry.selector) ? load(name, entry) : undefined;
     },
     isReady: () => ready,
     sync: (root) => sync(root, SYNCED, true),
@@ -433,8 +483,8 @@ export function install(win) {
   return api;
 }
 
-export function register(name, load) {
-  return install(window).register(name, load);
+export function register(name, load, selector) {
+  return install(window).register(name, load, selector);
 }
 
 if (typeof window !== "undefined") install(window);

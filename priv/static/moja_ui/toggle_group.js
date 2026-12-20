@@ -1,1 +1,1 @@
-import{a as r}from"./chunk-R77HSJLB.js";r("toggle_group",()=>import("./chunk-WCYPAFUH.js"));
+import{a as g}from"./chunk-5HTF5LVL.js";g("toggle_group",()=>import("./chunk-Z6WPIMYF.js"),"ui-toggle, ui-toggle-group");

@@ -35,6 +35,16 @@ defmodule MojaUIDocs.Components.CalendarTest do
       assert attr_of(html, "ui-calendar-grid", "id") == "due-grid"
     end
 
+    test "the caption's month and year lists are named, nameless for the form, and optional" do
+      refute calendar_html() =~ "data-moja-caption"
+
+      html = calendar_html(caption: "dropdown")
+      assert attr_of(html, "select#due-month", "aria-label") == "Month"
+      assert attr_of(html, "select#due-year", "aria-label") == "Year"
+      assert attr_of(html, "select#due-month", "name") == nil
+      assert attr_of(html, "#due-heading", "class") == "sr-only"
+    end
+
     test "value as a string or a Date reaches data-moja-value and default-value" do
       for value <- ["2026-10-16", ~D[2026-10-16]] do
         html = calendar_html(value: value)
