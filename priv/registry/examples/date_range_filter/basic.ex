@@ -3,6 +3,7 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
   use MojaUIDocs.Example
 
   import MojaUI.Components.DateRangeFilter
+  alias MojaUI.Components.Calendar
 
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Presets and a custom range")
@@ -39,6 +40,8 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
      )}
   end
 
+  defp in_words(date), do: Calendar.format_date(Date.to_iso8601(date), Calendar.date_pattern())
+
   defp parse(nil, default), do: default
 
   defp parse(iso, default) do
@@ -67,7 +70,7 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
         from={@from}
         to={@to}
         options={@options}
-        summary={"#{@from} - #{@to}"}
+        summary={"#{in_words(@from)} - #{in_words(@to)}"}
         on_change="date_range"
         target={@myself}
       />

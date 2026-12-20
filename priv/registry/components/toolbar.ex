@@ -78,7 +78,7 @@ defmodule MojaUI.Components.Toolbar do
 
   attr :rest, :global,
     include: ~w(action method multipart as csrf_token errors phx-change phx-submit phx-target),
-    doc: "Spread on the form: `phx-change`, `phx-submit`."
+    doc: "Spread on the form: `phx-change`, and `phx-submit`, which defaults to the same event."
 
   slot :inner_block, required: true, doc: "The filters. Gets the form."
   slot :range, doc: "A group of range buttons after the filters."
@@ -88,7 +88,10 @@ defmodule MojaUI.Components.Toolbar do
     doc: "Filters that do not fit the row. They open in a dialog. Gets the form."
 
   def toolbar(assigns) do
-    assigns = assign(assigns, :more_id, assigns.id <> "-more")
+    assigns =
+      assigns
+      |> assign(:more_id, assigns.id <> "-more")
+      |> update(:rest, &submit_like_change/1)
 
     ~H"""
     <.form
@@ -156,6 +159,13 @@ defmodule MojaUI.Components.Toolbar do
     </.form>
     """
   end
+
+  # Enter in a form with `phx-change` and no `phx-submit` makes the browser send the
+  # form and load the page again, so Enter filters like a change does.
+  defp submit_like_change(%{"phx-change": event} = rest),
+    do: Map.put_new(rest, :"phx-submit", event)
+
+  defp submit_like_change(rest), do: rest
 
   @doc """
   The search field of a toolbar: a magnifier, a text field and, once the field has

@@ -37,7 +37,7 @@ defmodule MojaUI.Components.FilterChip do
   attr :class, :any, default: nil
 
   attr :rest, :global,
-    include: ~w(disabled name value form),
+    include: ~w(disabled name form),
     doc: "Spread on the button: `phx-click`, `aria-expanded`, `aria-haspopup`."
 
   def filter_chip(assigns) do

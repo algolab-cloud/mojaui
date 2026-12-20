@@ -32,6 +32,19 @@ test("the link form is a nav and changes the URL with no reload", async ({
   expect(await page.evaluate(() => (window as any).__noReload)).toBe("still here");
 });
 
+test("a track too narrow for its choices scrolls from the first one", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("segmented", "basic");
+  const nav = page.locator("nav#seg-links");
+  await nav.evaluate((el) => (el.style.width = "70px"));
+  const hidden = await nav.evaluate(
+    (el) => el.getBoundingClientRect().left - el.firstElementChild!.getBoundingClientRect().left,
+  );
+  expect(hidden).toBeLessThanOrEqual(0);
+});
+
 test("the button form presses one and sends it to the server", async ({ page, gotoExample }) => {
   await gotoExample("segmented", "basic");
   const group = page.locator("#seg-buttons");

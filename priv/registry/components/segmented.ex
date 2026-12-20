@@ -34,7 +34,7 @@ defmodule MojaUI.Components.Segmented do
 
   @moja_ui_name "segmented"
 
-  @track "inline-flex h-9 w-fit max-w-full items-center justify-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground"
+  @track "inline-flex h-9 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground"
 
   @segment "inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-all hover:text-foreground"
 

@@ -39,6 +39,21 @@ defmodule MojaUIDocs.Components.ToolbarTest do
     assert attr_of(html, "[data-slot=toolbar-search-clear]", "phx-click") == "clear_q"
   end
 
+  test "Enter sends the change event, unless the caller names another" do
+    assigns = %{form: to_form(%{}, as: :filters)}
+
+    html =
+      rendered_to_string(~H"""
+      <.toolbar for={@form} id="a" phx-change="filter">x</.toolbar>
+      <.toolbar for={@form} id="b" phx-change="filter" phx-submit="search">x</.toolbar>
+      <.toolbar for={@form} id="c" action="/search" method="get">x</.toolbar>
+      """)
+
+    assert attr_of(html, "#a", "phx-submit") == "filter"
+    assert attr_of(html, "#b", "phx-submit") == "search"
+    refute attr_of(html, "#c", "phx-submit")
+  end
+
   test "labels in English and Kiswahili" do
     with_locale("en", fn ->
       html = render_row(active: true, q: "x")

@@ -32,6 +32,16 @@ test("typing shows the clear buttons, and Clear filters empties the search", asy
   await expect(page.locator("#basic-toolbar-clear")).toHaveCount(0);
 });
 
+test("Enter in the search keeps the page and the filter", async ({ page, gotoExample }) => {
+  await gotoExample("toolbar", "basic");
+  await page.evaluate(() => ((window as any).__noReload = "still here"));
+  await page.locator("#basic-q").fill("asha");
+  await page.locator("#basic-q").press("Enter");
+  await expect(page.locator("#basic-toolbar-clear")).toBeVisible();
+  await expect(page.locator("#basic-q")).toHaveValue("asha");
+  expect(await page.evaluate(() => (window as any).__noReload)).toBe("still here");
+});
+
 test("the more window opens, holds the fields in the form and closes with Escape", async ({
   page,
   gotoExample,

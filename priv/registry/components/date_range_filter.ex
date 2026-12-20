@@ -84,7 +84,7 @@ defmodule MojaUI.Components.DateRangeFilter do
           value={@from}
           max={@to}
           label={dgettext("moja_ui", "From")}
-          class="w-40"
+          class="w-48"
         />
         <span class="self-center text-sm text-muted-foreground">
           {dgettext("moja_ui", "to")}
@@ -95,7 +95,7 @@ defmodule MojaUI.Components.DateRangeFilter do
           value={@to}
           min={@from}
           label={dgettext("moja_ui", "To")}
-          class="w-40"
+          class="w-48"
         />
       <% end %>
       <span

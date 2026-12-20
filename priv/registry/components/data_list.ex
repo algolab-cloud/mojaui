@@ -119,7 +119,7 @@ defmodule MojaUI.Components.DataList do
         data-slot="data-list-item-footer"
         class="mt-2 flex items-center justify-between gap-3"
       >
-        <div>{render_slot(@footer_start)}</div>
+        <div class="text-xs">{render_slot(@footer_start)}</div>
         <div class="text-xs text-muted-foreground">{render_slot(@footer_end)}</div>
       </div>
       <div :if={@body != []} data-slot="data-list-item-body" class="relative mt-3">

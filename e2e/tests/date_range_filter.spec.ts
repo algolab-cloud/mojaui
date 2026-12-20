@@ -29,6 +29,26 @@ test("a preset change reaches the server and Custom shows the pickers", async ({
   await expect(page.locator("#range-filter-to")).toBeVisible();
 });
 
+for (const [locale, from, to] of [
+  ["en", "September 1, 2026", "September 30, 2026"],
+  ["sw", "1 Septemba 2026", "30 Septemba 2026"],
+] as const) {
+  test(`the dates are whole and in the page's language (${locale})`, async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_range_filter", "basic", { locale });
+    await expect(page.locator("#range-filter-summary")).toHaveText(`${from} - ${to}`);
+    await page.locator("#range-filter-preset-trigger").click();
+    await page.getByRole("option").nth(2).click();
+    for (const [id, text] of [["from", from], ["to", to]] as const) {
+      const shown = page.locator(`#range-filter-${id}-text`);
+      await expect(shown).toHaveText(text);
+      expect(await shown.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+  });
+}
+
 test("the names are in Kiswahili", async ({ page, gotoExample }) => {
   await gotoExample("date_range_filter", "basic", { locale: "sw" });
   await expect(page.locator("#range-filter")).toContainText("Mwezi uliopita");

@@ -25,7 +25,7 @@ Safu haionyeshi majina ya sehemu; kila kidhibiti kina jina kwa teknolojia saidiz
 - `clear_label`: jina la kitufe cha kufuta. Kawaida ni "Futa vichujio".
 - `target`: `phx-target` ya `on_clear`.
 - `class`: madarasa ya ziada.
-- `rest`: sifa nyingine zinazopelekwa kwenye fomu: `phx-change`, `phx-submit`.
+- `rest`: sifa nyingine zinazopelekwa kwenye fomu: `phx-change`, na `phx-submit`, ambayo kawaida ni tukio lilelile.
 - `inner_block`: vichujio.
 - `range`: kikundi cha vitufe vya kipindi baada ya vichujio.
 - `actions`: vitufe mwishoni mwa safu.
