@@ -1,0 +1,188 @@
+// Data table (class A): what the browser decides. Sorting and selecting from the
+// keyboard, the checkboxes after a server patch (the browser keeps its own
+// `checked`), focus that is not lost, the cards below 640 px with the table's
+// roles, the sort and the page in the URL, the four states, and axe.
+import type { Page } from "@playwright/test";
+import { test, expect } from "../fixtures/moja";
+
+const firstCells = (page: Page) => page.locator("[id^=invoices-row-][id$=-title]");
+const status = (page: Page) => page.locator("#invoices-status");
+
+test.describe("axe", () => {
+  for (const width of [1440, 390]) {
+    test(`every example at ${width} px`, async ({
+      page,
+      gotoExample,
+      axeCheck,
+      forEachTheme,
+    }) => {
+      test.slow();
+      await page.setViewportSize({ width, height: 900 });
+      await forEachTheme(async (theme) => {
+        await gotoExample("data_table", "basic", { theme });
+        await axeCheck(page);
+        await page.locator("#invoices-row-1-select").click();
+        await expect(page.locator("#invoices-bulk")).toBeVisible();
+        await axeCheck(page);
+        await gotoExample("data_table", "patch", { theme });
+        await axeCheck(page);
+        await gotoExample("data_table", "states", { theme });
+        for (const state of ["rows", "error", "loading", "empty"]) {
+          await page.locator(`#show-${state}`).click();
+          await expect(page.locator(`#show-${state}`)).toHaveAttribute("aria-pressed", "true");
+          await axeCheck(page);
+        }
+      });
+    });
+  }
+});
+
+for (const width of [1440, 390]) {
+  test.describe(`at ${width} px`, () => {
+    test.beforeEach(({ page }) => page.setViewportSize({ width, height: 900 }));
+
+    test("Enter and Space on a header sort the rows, and focus stays on it", async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("data_table", "basic");
+      const header = page.locator("th", { has: page.locator("#invoices-sort-amount") });
+      await expect(header).toHaveAttribute("aria-sort", "none");
+
+      await page.locator("#invoices-sort-amount").focus();
+      await page.keyboard.press("Enter");
+      await expect(header).toHaveAttribute("aria-sort", "ascending");
+      await expect(firstCells(page).first()).toContainText("INV010");
+      await page.keyboard.press("Space");
+      await expect(header).toHaveAttribute("aria-sort", "descending");
+      await expect(firstCells(page).first()).toContainText("INV009");
+      await expect(page.locator("#invoices-sort-amount")).toBeFocused();
+    });
+
+    test("Space selects rows, the page and clears, and every box follows the server", async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("data_table", "basic");
+      const all = page.locator("#invoices-select-all");
+      const boxes = page.locator("[id^=invoices-row-][id$=-select]");
+
+      await page.getByRole("checkbox", { name: "Select row INV001" }).focus();
+      await page.keyboard.press("Space");
+      await expect(status(page)).toHaveText("1 row selected");
+      await expect(page.locator("#invoices-row-1")).toHaveAttribute("data-state", "selected");
+      await expect(all).toHaveAttribute("data-indeterminate", "true");
+
+      await all.focus();
+      await page.keyboard.press("Space");
+      await expect(status(page)).toHaveText("5 rows selected");
+      await expect(all).toBeChecked();
+      for (let i = 0; i < 5; i++) await expect(boxes.nth(i)).toBeChecked();
+
+      // The next page has its own rows, so the header box is off there.
+      await page.locator("#invoices-next").click();
+      await expect(page.locator("#invoices-row-6")).toBeVisible();
+      await expect(all).not.toBeChecked();
+      await expect(status(page)).toHaveText("5 rows selected");
+      await page.locator("#invoices-previous").click();
+      await expect(all).toBeChecked();
+
+      await page.locator("#invoices-clear").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#invoices-bulk")).toHaveCount(0);
+      await expect(all).not.toBeChecked();
+      for (let i = 0; i < 5; i++) await expect(boxes.nth(i)).not.toBeChecked();
+      await expect(all).toBeFocused();
+    });
+
+    test("a bulk action reaches the rows selected on two pages", async ({ page, gotoExample }) => {
+      await gotoExample("data_table", "basic");
+      await page.locator("#invoices-row-2-select").click();
+      await page.locator("#invoices-next").click();
+      await page.locator("#invoices-row-7-select").click();
+      await expect(page.locator("#invoices-bulk")).toContainText("2 rows selected");
+      await page.locator("#invoices-bulk").getByRole("button", { name: "Delete" }).click();
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 6–10 of 10");
+      await expect(page.locator("#invoices-row-7")).toHaveCount(0);
+    });
+
+    test("the pager stops at the last page and keeps the focus", async ({ page, gotoExample }) => {
+      await gotoExample("data_table", "basic");
+      const next = page.locator("#invoices-next");
+      await next.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 6–10 of 12");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 11–12 of 12");
+      await expect(next).toHaveAttribute("aria-disabled", "true");
+      await expect(next).toBeFocused();
+    });
+
+    test("the page does not scroll sideways", async ({ page, gotoExample }) => {
+      for (const example of ["basic", "patch", "states"]) {
+        await gotoExample("data_table", example);
+        const over = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(over, example).toBe(0);
+      }
+    });
+  });
+}
+
+test("below 640 px a row is a card, and is still a row with cells", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.setViewportSize({ width: 639, height: 900 });
+  await gotoExample("data_table", "basic");
+  const row = page.locator("#invoices-row-1");
+  const label = row.getByText("Amount", { exact: true });
+  await expect(label).toBeVisible();
+  await expect(page.getByRole("table", { name: "Invoices" }).getByRole("row")).toHaveCount(6);
+  await expect(row.getByRole("cell")).toHaveCount(5);
+  expect((await row.boundingBox())!.height).toBeGreaterThan(90);
+
+  await page.setViewportSize({ width: 640, height: 900 });
+  await expect(label).toBeHidden();
+  expect((await row.boundingBox())!.height).toBeLessThan(60);
+});
+
+test("the sort and the page live in the URL, over a reload and Back", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("data_table", "patch", { locale: "sw" });
+  const names = page.locator("[id^=contacts-row-][id$=-title]");
+  await expect(names.first()).toContainText("Amina");
+  await page.locator("#contacts-sort-name").focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/dir=desc/);
+  await expect(names.first()).toContainText("Imara");
+  await page.locator("#contacts-next").click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.locator("#contacts-range")).toHaveText("Inaonyesha 5–8 kati ya 9");
+  expect(new URL(page.url()).searchParams.get("locale")).toBe("sw");
+  await page.reload();
+  await expect(names.first()).toContainText("Eshe");
+  await page.goBack();
+  await expect(names.first()).toContainText("Imara");
+});
+
+test("the four states, and Try again brings the rows", async ({ page, gotoExample }) => {
+  await gotoExample("data_table", "states");
+  await expect(page.getByText("No calls yet")).toBeVisible();
+  await page.locator("#show-loading").click();
+  await expect(page.locator("[data-slot=list-skeleton-row]")).toHaveCount(5);
+  await expect(page.getByRole("table")).toHaveAttribute("aria-busy", "true");
+  await page.locator("#show-error").click();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("#calls-row-1")).toContainText("Amina");
+});
+
+test("the names in Kiswahili", async ({ page, gotoExample }) => {
+  await gotoExample("data_table", "basic", { locale: "sw" });
+  await page.getByRole("checkbox", { name: "Chagua safu INV001" }).click();
+  await expect(page.locator("#invoices-bulk")).toContainText("Safu 1 imechaguliwa");
+  await expect(page.getByRole("button", { name: "Ondoa uchaguzi" })).toBeVisible();
+});

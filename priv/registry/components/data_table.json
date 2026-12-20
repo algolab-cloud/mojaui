@@ -1,0 +1,11 @@
+{
+  "name": "data_table",
+  "class": "a",
+  "description": "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen.",
+  "depends_on": ["button", "checkbox", "icon", "list_state", "pagination", "table"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "patch", "states"],
+  "since": "0.1.0",
+  "changed_in": []
+}
