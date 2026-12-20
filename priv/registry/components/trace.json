@@ -1,0 +1,11 @@
+{
+  "name": "trace",
+  "class": "a",
+  "description": "A nested, collapsible list of steps with their status and duration, such as what an assistant did.",
+  "depends_on": ["collapsible", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic"],
+  "since": "0.1.0",
+  "changed_in": []
+}
