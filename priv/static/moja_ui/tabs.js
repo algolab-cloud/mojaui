@@ -1,1 +1,1 @@
-import{a as r}from"./chunk-TU3K7GNS.js";r("tabs",()=>import("./chunk-IFRCQOKJ.js"));
+import{a as r}from"./chunk-D2QIXDIQ.js";r("tabs",()=>import("./chunk-IFRCQOKJ.js"));

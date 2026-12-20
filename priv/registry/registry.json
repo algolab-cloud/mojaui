@@ -95,6 +95,29 @@
       "sha256": "6e1ea536e04a5c66cfbe179cf38f1884fe69df912c9859b0f304133b9ec684a9"
     },
     {
+      "name": "attachment",
+      "class": "a",
+      "description": "A file, image or link attached to a message or a form, with its size, orientation and state: idle, uploading, processing, error or done.",
+      "files": [
+        "components/attachment.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "states",
+        "upload"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "532eb2a502be037e71ab78d7d71f85a52d9ae6102cb5971faad0e0cb7cd7ca99"
+    },
+    {
       "name": "avatar",
       "class": "a",
       "description": "A round picture of a person, with initials that show when there is no picture or it fails to load.",
@@ -136,6 +159,29 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "9fb69e18959a23d65ea2aedf96903b6f76ce8020abbc0f6d45888854d926bf2d"
+    },
+    {
+      "name": "bar_list",
+      "class": "a",
+      "description": "A ranked list of horizontal bars with the value and the share of each row, open by default.",
+      "files": [
+        "components/bar_list.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "framed",
+        "empty"
+      ],
+      "gettext": [
+        "No data"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e8b08c8411aa0337f0616d3ae29e9d5459c5bfc0fcf93b0405ae0d88b5c69477"
     },
     {
       "name": "breadcrumb",
@@ -249,7 +295,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 36.7,
+      "js_gz_kb": 37.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -282,7 +328,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "50f2739eab1d3b7fcb7e437be6477e3d82acb24a04b1aa902b85f947368d9d01"
+      "sha256": "628a3670dc2221372d014b4a727f2369cf221a63556f95558a32ffc8405cb9b2"
     },
     {
       "name": "card",
@@ -336,6 +382,49 @@
       "sha256": "ae4a92ff632d848f60f4f9663e1ae33b98d552cfe84ada81a03f4aae1bd0d54d"
     },
     {
+      "name": "chart",
+      "class": "b",
+      "description": "An interactive chart drawn by Apache ECharts and themed with the chart tokens. Optional: the host adds echarts.",
+      "files": [
+        "components/chart.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "bar",
+        "live",
+        "area_basic",
+        "area_gradient",
+        "area_stacked",
+        "bar_horizontal",
+        "bar_labels",
+        "bar_stacked",
+        "bar_vertical",
+        "donut",
+        "line_basic",
+        "line_dots",
+        "line_multiple",
+        "line_step",
+        "pie_basic",
+        "pie_rose",
+        "radar_basic",
+        "radar_multiple",
+        "radial_bar",
+        "radial_gauge",
+        "tooltip_crosshair",
+        "tooltip_formatted",
+        "tooltip_percent"
+      ],
+      "gettext": [
+        "The chart could not be drawn because the chart library is not loaded."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "17aaf1503334502e0a23a6075cad94de68ca92c12792cee8ec51dd048aa19d19"
+    },
+    {
       "name": "checkbox",
       "class": "a",
       "description": "A native checkbox in shadcn's box, with the form field's id, name, state and error state.",
@@ -360,6 +449,34 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "c41cdb013df4d26d38c398b8c49f06473abcf88a50e04492946d0270544d097b"
+    },
+    {
+      "name": "code_block",
+      "class": "b",
+      "description": "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in.",
+      "files": [
+        "components/code_block.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "line_numbers",
+        "highlighted"
+      ],
+      "gettext": [
+        "Code copied",
+        "Copy code",
+        "Could not copy"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a34ce72ef963246b7dc84afa5a9105a5a8e9761f5390864ae773413fdf462108"
     },
     {
       "name": "collapsible",
@@ -479,6 +596,67 @@
       "sha256": "a8ab49c93d47712b18d9b2418ff6bbfab618d0ca4c2e9993124737b6da4c4421"
     },
     {
+      "name": "data_list",
+      "class": "a",
+      "description": "A stacked list of records for a narrow screen, with a title, a value, pairs of facts and a footer.",
+      "files": [
+        "components/data_list.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "open"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b42fb84f7424a4f8388b2caf25ceabed3f4ee4849c164498c5627b6d34be224f"
+    },
+    {
+      "name": "data_table",
+      "class": "a",
+      "description": "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen.",
+      "files": [
+        "components/data_table.ex"
+      ],
+      "depends_on": [
+        "button",
+        "checkbox",
+        "icon",
+        "list_state",
+        "pagination",
+        "table"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "patch",
+        "states",
+        "open",
+        "stream"
+      ],
+      "gettext": [
+        "1 row selected",
+        "Actions",
+        "Actions on the selected rows",
+        "Clear selection",
+        "Next",
+        "Page %{page} of %{count}",
+        "Previous",
+        "Select all on this page",
+        "Select row",
+        "Showing %{first}–%{last} of %{total}"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5063d89d7258c7b5fb45093a6ded92fc3e605f920aa3f5e3a0734eae487bd0da"
+    },
+    {
       "name": "date_picker",
       "class": "c",
       "description": "A field that opens a calendar in a popup to choose one date.",
@@ -495,13 +673,14 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 118.8,
+      "js_gz_kb": 119.6,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
         "form",
         "presets",
-        "server_value"
+        "server_value",
+        "linked"
       ],
       "gettext": [
         "Pick a date",
@@ -509,7 +688,39 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c30c3e0e8314538ddac8f77a30ebcaf626034ecc1936a8257895286ce691dc2f"
+      "sha256": "02bd3e8d596009b760b6757ebc23afa8cb2c89245d3b0d5c8abe3d210b4f5df2"
+    },
+    {
+      "name": "date_range_filter",
+      "class": "c",
+      "description": "A preset select with from and to date pickers for a custom range, in one toolbar row.",
+      "files": [
+        "components/date_range_filter.ex"
+      ],
+      "depends_on": [
+        "date_picker",
+        "select",
+        "toolbar"
+      ],
+      "js": [
+        "select",
+        "date_picker",
+        "calendar"
+      ],
+      "js_gz_kb": 206.8,
+      "sdk_strategy": "ignore",
+      "examples": [
+        "basic"
+      ],
+      "gettext": [
+        "Date range",
+        "From",
+        "To",
+        "to"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f9f5517a70893f544f26545268e22ede7dd2bf8cc7062f7c83a7052f1345ae7b"
     },
     {
       "name": "dialog",
@@ -679,6 +890,32 @@
       "sha256": "1780840cc349bef5c1b860cab98fe8b4b3c0a05c96d1915e0e035046e6bf50bd"
     },
     {
+      "name": "filter_chip",
+      "class": "a",
+      "description": "A button that shows one filter and its value, and the list of filters in force as removable chips.",
+      "files": [
+        "components/filter_chip.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "active_filters"
+      ],
+      "gettext": [
+        "Clear filters",
+        "Remove filter %{label}: %{value}",
+        "results"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c821d8809cc94aa9bf7b54cbe61152773d491e0205daeac2083fdc993181f0a0"
+    },
+    {
       "name": "form",
       "class": "a",
       "docs_only": true,
@@ -696,6 +933,31 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": null
+    },
+    {
+      "name": "funnel_chart",
+      "class": "a",
+      "description": "A funnel of stages that taper into each other, drawn on the server, with a hidden table for screen readers.",
+      "files": [
+        "components/funnel_chart.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "colors"
+      ],
+      "gettext": [
+        "Funnel chart",
+        "Share of the first stage",
+        "Stage",
+        "Value"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c3d4c3c16a240b90f647bb7cb2533b58f5c49a17dd712ad887df1ce57916a8a2"
     },
     {
       "name": "hover_card",
@@ -873,6 +1135,37 @@
       "sha256": "fa8be4065923c0817d17dd48c85a9aaadfd294a539316b316c356f65cbb6df39"
     },
     {
+      "name": "list_state",
+      "class": "a",
+      "description": "The three states of a list without rows: nothing to show, failed to load with a retry, and loading.",
+      "files": [
+        "components/list_state.ex"
+      ],
+      "depends_on": [
+        "button",
+        "empty",
+        "icon",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "empty",
+        "error",
+        "loading"
+      ],
+      "gettext": [
+        "Could not load. Check the connection and try again.",
+        "Loading",
+        "Nothing here yet",
+        "Try again"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "455072a7e683f0d1ef2c8fce064a36225825b95b57f782bfa5c3d9ffbdffa103"
+    },
+    {
       "name": "marker",
       "class": "a",
       "description": "A separator inside a chat: a date, a status line, an icon row.",
@@ -965,6 +1258,26 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "3fb89df0cadc22d17fd01400735cc185d25660c194c32cea92df9f3f7570fd19"
+    },
+    {
+      "name": "meter",
+      "class": "a",
+      "description": "A gauge for a level inside a known range, such as lines in use or storage used, with warning and limit states.",
+      "files": [
+        "components/meter.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "levels",
+        "with_text"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9706eff64d99dbea91472a1deb764f4e2281c63185f2706f26c1b3a2633ac492"
     },
     {
       "name": "native_select",
@@ -1079,6 +1392,27 @@
       "sha256": "05334e54652ab1a8b58918595a4f9b37c4b1f11cd74fcb0cf74c48777573fce6"
     },
     {
+      "name": "panel",
+      "class": "a",
+      "description": "A page section with a header, body and footer, boxed or open, with a band, a facts list and a muted frame.",
+      "files": [
+        "components/panel.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "open",
+        "frame"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "760bf32129e77516be9e157f1719081a8acfc507e4b9fda78c947b13c38ed238"
+    },
+    {
       "name": "popover",
       "class": "c",
       "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
@@ -1128,6 +1462,36 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "490fc3846231c1faf73a6963355fdad43daa615bf45e49960121d7f8c88405d3"
+    },
+    {
+      "name": "questionnaire",
+      "class": "b",
+      "description": "A short series of questions, asked one step at a time, with one answer, several answers or free text.",
+      "files": [
+        "components/questionnaire.ex"
+      ],
+      "depends_on": [
+        "button",
+        "checkbox",
+        "radio_group",
+        "textarea"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [
+        "Next",
+        "Previous",
+        "Question %{step} of %{total}",
+        "Skip",
+        "Submit"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "d4dc93d0f8ab66bee06eb29300be2a72583e6a386085277699e3e38c5bb36a16"
     },
     {
       "name": "radio_group",
@@ -1203,6 +1567,28 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "7e0d0b434ff314a1120229bf89155c849581c5e17839671921daecb9234f23c3"
+    },
+    {
+      "name": "segmented",
+      "class": "a",
+      "description": "Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot.",
+      "files": [
+        "components/segmented.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "range"
+      ],
+      "gettext": [
+        "Live"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6c4f0f16f8e09f647219a3adc2ed0d963b61a21420b05e864d80ef88d5e8695b"
     },
     {
       "name": "select",
@@ -1418,6 +1804,34 @@
       "sha256": "9b1e8881e72964d8a2810a6d65ffad039445e092f40118dfaf558ce4bd427aea"
     },
     {
+      "name": "stat",
+      "class": "a",
+      "description": "A figure with a label, a change, a note and a small inline graph, open by default and framed on request.",
+      "files": [
+        "components/stat.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "open",
+        "framed",
+        "sparkline"
+      ],
+      "gettext": [
+        "Down %{change}",
+        "No change, %{change}",
+        "Up %{change}",
+        "of"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6ca1f6bca8c0e2552fbf5437f722b5786fdc5d9b15768fe6d3ba620b743d434d"
+    },
+    {
       "name": "switch",
       "class": "a",
       "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
@@ -1509,6 +1923,26 @@
       "sha256": "5a2d38830d4a8d3d5dc04d73369c106bb257c807dc7362dd39e307fbed4d6962"
     },
     {
+      "name": "time_chart",
+      "class": "a",
+      "description": "A stacked-column chart over time drawn on the server, with a limit line and a hidden table for screen readers.",
+      "files": [
+        "components/time_chart.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "calls_by_hour",
+        "single_series"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5ad43b58726877097bb48187534c58439a5549066442ccb4d9d7b00e07da4074"
+    },
+    {
       "name": "toggle",
       "class": "a",
       "description": "A two-state button with aria-pressed, in two variants and three sizes.",
@@ -1560,6 +1994,37 @@
       "sha256": "0e812f9d19749e2c882bc8e5cf80629aacce6e931a10167c222bf3624b10a1db"
     },
     {
+      "name": "toolbar",
+      "class": "a",
+      "description": "A one-row filter form with a search field, range buttons, actions and a window for the filters that do not fit.",
+      "files": [
+        "components/toolbar.ex"
+      ],
+      "depends_on": [
+        "button",
+        "dialog",
+        "icon",
+        "input"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "more"
+      ],
+      "gettext": [
+        "Clear filters",
+        "Clear search",
+        "Done",
+        "Filters",
+        "More filters"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "39341541e70807a697a2a91be1af54d96c4bf6e10acb7fb8c22c53ac976c9ae7"
+    },
+    {
       "name": "tooltip",
       "class": "c",
       "description": "A short hint on hover and keyboard focus that names or describes a control, with an arrow.",
@@ -1583,6 +2048,33 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "f562588f30aa94840a836b94919819209b9ea57850a6221d6a801f335b2cee1b"
+    },
+    {
+      "name": "trace",
+      "class": "a",
+      "description": "A nested, collapsible list of steps with their status and duration, such as what an assistant did.",
+      "files": [
+        "components/trace.ex"
+      ],
+      "depends_on": [
+        "collapsible",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [
+        "Done",
+        "Failed",
+        "Running",
+        "Waiting"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "87a5ef664f1b8380fd102518cebda5a61a62a892300e359565d8b449802b13fd"
     },
     {
       "name": "typography",

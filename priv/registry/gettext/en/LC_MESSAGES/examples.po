@@ -19,6 +19,9 @@ msgstr ""
 msgid "%{name} · %{time}"
 msgstr ""
 
+msgid "%{number} s"
+msgstr ""
+
 msgid "%{pushes} updates from the browser"
 msgstr ""
 
@@ -28,7 +31,25 @@ msgstr ""
 msgid "0 of 200"
 msgstr ""
 
+msgid "1 Dec"
+msgstr ""
+
 msgid "12 results"
+msgstr ""
+
+msgid "14D"
+msgstr ""
+
+msgid "2 Dec"
+msgstr ""
+
+msgid "30D"
+msgstr ""
+
+msgid "7D"
+msgstr ""
+
+msgid "A LiveView upload"
 msgstr ""
 
 msgid "A bar that shows how far a task has got, or that it is working when its length is not known."
@@ -47,6 +68,9 @@ msgid "A button that opens a list of options to choose one from."
 msgstr ""
 
 msgid "A button that opens a searchable list of options, filtered in the browser or searched on the server."
+msgstr ""
+
+msgid "A button that shows one filter and its value, and the list of filters in force as removable chips."
 msgstr ""
 
 msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
@@ -88,6 +112,9 @@ msgstr ""
 msgid "A form with validation"
 msgstr ""
 
+msgid "A frame around panels"
+msgstr ""
+
 msgid "A group of native radio buttons in shadcn's shape, with the form field's id, name, chosen value and error state."
 msgstr ""
 
@@ -121,6 +148,9 @@ msgstr ""
 msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
 msgstr ""
 
+msgid "A nested, collapsible list of steps with their status and duration, such as what an assistant did."
+msgstr ""
+
 msgid "A note needs at least 3 characters."
 msgstr ""
 
@@ -130,7 +160,13 @@ msgstr ""
 msgid "A number field with a button to step down and one to step up, bounded by min and max, with the arrow and page keys."
 msgstr ""
 
+msgid "A one-row filter form with a search field, range buttons, actions and a window for the filters that do not fit."
+msgstr ""
+
 msgid "A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event."
+msgstr ""
+
+msgid "A page section with a header, body and footer, boxed or open, with a band, a facts list and a muted frame."
 msgstr ""
 
 msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
@@ -143,6 +179,9 @@ msgid "A plain table in shadcn's parts: header, body, footer, rows, heads, cells
 msgstr ""
 
 msgid "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."
+msgstr ""
+
+msgid "A preset select with from and to date pickers for a custom range, in one toolbar row."
 msgstr ""
 
 msgid "A profile preview"
@@ -208,10 +247,16 @@ msgstr ""
 msgid "A short note for your team."
 msgstr ""
 
+msgid "A short series of questions, asked one step at a time, with one answer, several answers or free text."
+msgstr ""
+
 msgid "A shorter input, h-8"
 msgstr ""
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
+msgstr ""
+
+msgid "A small one"
 msgstr ""
 
 msgid "A small round label in six variants, which becomes a link with navigate, patch or href."
@@ -226,6 +271,12 @@ msgstr ""
 msgid "A stack of headings that each open and close a section of content, one at a time or several, on native details elements."
 msgstr ""
 
+msgid "A stacked list of records for a narrow screen, with a title, a value, pairs of facts and a footer."
+msgstr ""
+
+msgid "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen."
+msgstr ""
+
 msgid "A text field with icons, text or buttons inside its border, built on input, textarea and button."
 msgstr ""
 
@@ -233,6 +284,9 @@ msgid "A thin horizontal or vertical line that divides content, decorative unles
 msgstr ""
 
 msgid "A third done"
+msgstr ""
+
+msgid "A titled block"
 msgstr ""
 
 msgid "A two-state button with aria-pressed, in two variants and three sizes."
@@ -283,6 +337,12 @@ msgstr ""
 msgid "Add Profile..."
 msgstr ""
 
+msgid "Add a call"
+msgstr ""
+
+msgid "Add a file"
+msgstr ""
+
 msgid "Add a label"
 msgstr ""
 
@@ -313,7 +373,13 @@ msgstr ""
 msgid "Alignment"
 msgstr ""
 
+msgid "All"
+msgstr ""
+
 msgid "All days"
+msgstr ""
+
+msgid "All statuses"
 msgstr ""
 
 msgid "Always Show Bookmarks Bar"
@@ -341,6 +407,9 @@ msgid "An app's side navigation, with groups, counts and the current page, that 
 msgstr ""
 
 msgid "An article"
+msgstr ""
+
+msgid "An extra small one"
 msgstr ""
 
 msgid "An inline Lucide icon for the names the library itself uses, or a host icon class such as hero-x-mark."
@@ -371,6 +440,12 @@ msgid "Another link"
 msgstr ""
 
 msgid "Answer"
+msgstr ""
+
+msgid "Answered"
+msgstr ""
+
+msgid "Answers for customers"
 msgstr ""
 
 msgid "Anything else to line up before then?"
@@ -490,6 +565,9 @@ msgstr ""
 msgid "Bounds and unavailable dates"
 msgstr ""
 
+msgid "Boxed panel"
+msgstr ""
+
 msgid "Breadcrumb"
 msgstr ""
 
@@ -532,10 +610,16 @@ msgstr ""
 msgid "Call time: %{s} s"
 msgstr ""
 
+msgid "Caller"
+msgstr ""
+
 msgid "Caller %{n}"
 msgstr ""
 
 msgid "Calls"
+msgstr ""
+
+msgid "Calls to your number will show up here."
 msgstr ""
 
 msgid "Calls waiting"
@@ -583,6 +667,15 @@ msgstr ""
 msgid "Changes made in the menus: %{count}"
 msgstr ""
 
+msgid "Channel"
+msgstr ""
+
+msgid "Chat"
+msgstr ""
+
+msgid "Check the answer"
+msgstr ""
+
 msgid "Check the card details and try again."
 msgstr ""
 
@@ -596,6 +689,12 @@ msgid "Checkbox items and radio items"
 msgstr ""
 
 msgid "Checkbox items, radio items and a sub-menu"
+msgstr ""
+
+msgid "Chips"
+msgstr ""
+
+msgid "Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot."
 msgstr ""
 
 msgid "Choose October 31"
@@ -617,6 +716,15 @@ msgid "Choose a fruit"
 msgstr ""
 
 msgid "Choose a plan to continue."
+msgstr ""
+
+msgid "Choose an answer to continue."
+msgstr ""
+
+msgid "Choose as many as you like."
+msgstr ""
+
+msgid "Choose files"
 msgstr ""
 
 msgid "Choose mango"
@@ -674,6 +782,9 @@ msgid "Code"
 msgstr ""
 
 msgid "Code accepted."
+msgstr ""
+
+msgid "Code and the systems it runs on"
 msgstr ""
 
 msgid "Collapse from the server"
@@ -742,6 +853,9 @@ msgstr ""
 msgid "Create account"
 msgstr ""
 
+msgid "Create your account"
+msgstr ""
+
 msgid "Credit card"
 msgstr ""
 
@@ -751,7 +865,13 @@ msgstr ""
 msgid "Current password"
 msgstr ""
 
+msgid "Custom"
+msgstr ""
+
 msgid "Custom separator"
+msgstr ""
+
+msgid "Customer"
 msgstr ""
 
 msgid "Cut"
@@ -769,7 +889,13 @@ msgstr ""
 msgid "Date on the server:"
 msgstr ""
 
+msgid "Date range"
+msgstr ""
+
 msgid "Day"
+msgstr ""
+
+msgid "December estimate"
 msgstr ""
 
 msgid "Decide who can see your name and your activity."
@@ -823,7 +949,13 @@ msgstr ""
 msgid "Description and orientation"
 msgstr ""
 
+msgid "Design"
+msgstr ""
+
 msgid "Destructive"
+msgstr ""
+
+msgid "Details"
 msgstr ""
 
 msgid "Developer"
@@ -859,6 +991,9 @@ msgstr ""
 msgid "Driven by the URL"
 msgstr ""
 
+msgid "Drop it here"
+msgstr ""
+
 msgid "Due date"
 msgstr ""
 
@@ -866,6 +1001,9 @@ msgid "Duplicate"
 msgstr ""
 
 msgid "Edit"
+msgstr ""
+
+msgid "Edit %{name}"
 msgstr ""
 
 msgid "Edit profile"
@@ -892,6 +1030,9 @@ msgstr ""
 msgid "Email, dimmed with its input"
 msgstr ""
 
+msgid "Empty"
+msgstr ""
+
 msgid "Empty inbox"
 msgstr ""
 
@@ -899,6 +1040,9 @@ msgid "End"
 msgstr ""
 
 msgid "End of transcript"
+msgstr ""
+
+msgid "Engineering"
 msgstr ""
 
 msgid "Enter a valid email address."
@@ -925,7 +1069,16 @@ msgstr ""
 msgid "Expand from the server"
 msgstr ""
 
+msgid "Export"
+msgstr ""
+
 msgid "Extra small"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Failed to load"
 msgstr ""
 
 msgid "Fallback"
@@ -941,6 +1094,9 @@ msgid "File and Edit"
 msgstr ""
 
 msgid "Fill with 123456"
+msgstr ""
+
+msgid "Filters in force"
 msgstr ""
 
 msgid "Find"
@@ -989,6 +1145,9 @@ msgid "Forward"
 msgstr ""
 
 msgid "Free"
+msgstr ""
+
+msgid "From"
 msgstr ""
 
 msgid "From 0 to 10."
@@ -1102,6 +1261,9 @@ msgstr ""
 msgid "Highlight"
 msgstr ""
 
+msgid "Highlighted on the server"
+msgstr ""
+
 msgid "Hills under a pale sun"
 msgstr ""
 
@@ -1175,6 +1337,9 @@ msgid "Image"
 msgstr ""
 
 msgid "Image, 16/9"
+msgstr ""
+
+msgid "Images, text or PDF, up to 200 KB each."
 msgstr ""
 
 msgid "Import messages"
@@ -1256,6 +1421,9 @@ msgid "Invoice 0042"
 msgstr ""
 
 msgid "Invoices"
+msgstr ""
+
+msgid "Is there anything else we should know?"
 msgstr ""
 
 msgid "It did — the same checklist as last time, all green."
@@ -1342,6 +1510,9 @@ msgstr ""
 msgid "Last command:"
 msgstr ""
 
+msgid "Last month"
+msgstr ""
+
 msgid "Last page"
 msgstr ""
 
@@ -1360,6 +1531,9 @@ msgstr ""
 msgid "Left arrow"
 msgstr ""
 
+msgid "Length"
+msgstr ""
+
 msgid "Letters and digits"
 msgstr ""
 
@@ -1369,6 +1543,12 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
+msgid "Line"
+msgstr ""
+
+msgid "Line numbers and unsafe text"
+msgstr ""
+
 msgid "Link"
 msgstr ""
 
@@ -1376,6 +1556,9 @@ msgid "Link and button"
 msgstr ""
 
 msgid "Links"
+msgstr ""
+
+msgid "Links and buttons"
 msgstr ""
 
 msgid "Links that change the URL"
@@ -1390,10 +1573,16 @@ msgstr ""
 msgid "List with actions"
 msgstr ""
 
+msgid "Live"
+msgstr ""
+
 msgid "Load older"
 msgstr ""
 
 msgid "Loading"
+msgstr ""
+
+msgid "Loading, failed, empty and rows"
 msgstr ""
 
 msgid "Loading, then done"
@@ -1412,6 +1601,9 @@ msgid "Long delay"
 msgstr ""
 
 msgid "Main menu"
+msgstr ""
+
+msgid "Make a test call"
 msgstr ""
 
 msgid "Make changes to your account here. Click save when you're done."
@@ -1439,6 +1631,9 @@ msgid "Market"
 msgstr ""
 
 msgid "Marketing emails"
+msgstr ""
+
+msgid "Markup is shown, never run"
 msgstr ""
 
 msgid "Max. height"
@@ -1471,6 +1666,9 @@ msgstr ""
 msgid "Minimum and maximum"
 msgstr ""
 
+msgid "Missed"
+msgstr ""
+
 msgid "Monday"
 msgstr ""
 
@@ -1487,6 +1685,9 @@ msgid "More Tools"
 msgstr ""
 
 msgid "More actions"
+msgstr ""
+
+msgid "More filters in a window"
 msgstr ""
 
 msgid "More options"
@@ -1570,10 +1771,16 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+msgid "No calls yet"
+msgstr ""
+
 msgid "No delay"
 msgstr ""
 
 msgid "No fruit found."
+msgstr ""
+
+msgid "No invoices yet"
 msgstr ""
 
 msgid "No picture: the initials show."
@@ -1610,6 +1817,9 @@ msgid "Nothing chosen yet"
 msgstr ""
 
 msgid "Nothing matches your filters. Try fewer words, or clear them."
+msgstr ""
+
+msgid "Nothing to show"
 msgstr ""
 
 msgid "Notice"
@@ -1657,10 +1867,16 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+msgid "Open a row"
+msgstr ""
+
 msgid "Open across server updates"
 msgstr ""
 
 msgid "Open billing"
+msgstr ""
+
+msgid "Open contract.pdf"
 msgstr ""
 
 msgid "Open drawer"
@@ -1687,13 +1903,25 @@ msgstr ""
 msgid "Open support"
 msgstr ""
 
+msgid "Open the calendar"
+msgstr ""
+
 msgid "Open this one: the first closes by itself."
+msgstr ""
+
+msgid "Open, without a box"
+msgstr ""
+
+msgid "Opened %{name}"
 msgstr ""
 
 msgid "Opened by the server"
 msgstr ""
 
 msgid "Opened from the server"
+msgstr ""
+
+msgid "Opened the call from %{name}"
 msgstr ""
 
 msgid "Opens after %{open} ms, closes %{close} ms after you leave."
@@ -1726,10 +1954,19 @@ msgstr ""
 msgid "Outstanding on the main account"
 msgstr ""
 
+msgid "Overdue"
+msgstr ""
+
 msgid "Overview"
 msgstr ""
 
 msgid "Owned by the server"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Page %{n}"
 msgstr ""
 
 msgid "Page %{page} of %{total}"
@@ -1792,6 +2029,9 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
+msgid "Phone"
+msgstr ""
+
 msgid "Phone, dimmed in a disabled group"
 msgstr ""
 
@@ -1825,6 +2065,9 @@ msgstr ""
 msgid "Preparing your report"
 msgstr ""
 
+msgid "Presets and a custom range"
+msgstr ""
+
 msgid "Press"
 msgstr ""
 
@@ -1832,6 +2075,9 @@ msgid "Press from the server"
 msgstr ""
 
 msgid "Previous"
+msgstr ""
+
+msgid "Prices include VAT."
 msgstr ""
 
 msgid "Print"
@@ -1870,6 +2116,9 @@ msgstr ""
 msgid "Quantity"
 msgstr ""
 
+msgid "Questionnaire"
+msgstr ""
+
 msgid "Queue"
 msgstr ""
 
@@ -1877,6 +2126,12 @@ msgid "Radio group"
 msgstr ""
 
 msgid "Radio items"
+msgstr ""
+
+msgid "Range"
+msgstr ""
+
+msgid "Range buttons and a live dot"
 msgstr ""
 
 msgid "Rating"
@@ -1894,7 +2149,13 @@ msgstr ""
 msgid "Read the docs, copy a component, make it yours."
 msgstr ""
 
+msgid "Read the notes"
+msgstr ""
+
 msgid "Read the terms"
+msgstr ""
+
+msgid "Reading the file"
 msgstr ""
 
 msgid "Reason"
@@ -1924,6 +2185,12 @@ msgstr ""
 msgid "Reload"
 msgstr ""
 
+msgid "Remove"
+msgstr ""
+
+msgid "Remove %{name}"
+msgstr ""
+
 msgid "Report"
 msgstr ""
 
@@ -1946,6 +2213,12 @@ msgid "Right, that stays. Same room?"
 msgstr ""
 
 msgid "Rooms"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Rows from a stream"
 msgstr ""
 
 msgid "Rows streamed in"
@@ -2002,6 +2275,9 @@ msgstr ""
 msgid "Saving settings…"
 msgstr ""
 
+msgid "Screens, flows and drawings"
+msgstr ""
+
 msgid "Scroll Area"
 msgstr ""
 
@@ -2011,10 +2287,16 @@ msgstr ""
 msgid "Search Emoji"
 msgstr ""
 
+msgid "Search accounts"
+msgstr ""
+
 msgid "Search commands…"
 msgstr ""
 
 msgid "Search fruits…"
+msgstr ""
+
+msgid "Search invoices"
 msgstr ""
 
 msgid "Search radius"
@@ -2029,7 +2311,13 @@ msgstr ""
 msgid "Search towns…"
 msgstr ""
 
+msgid "Search, filter and actions"
+msgstr ""
+
 msgid "Searched on the server"
+msgstr ""
+
+msgid "Searched the workspace"
 msgstr ""
 
 msgid "Searching"
@@ -2245,6 +2533,9 @@ msgstr ""
 msgid "Snooze"
 msgstr ""
 
+msgid "Sort and page in the URL"
+msgstr ""
+
 msgid "Sort ascending"
 msgstr ""
 
@@ -2252,6 +2543,9 @@ msgid "Sort descending"
 msgstr ""
 
 msgid "Sort order"
+msgstr ""
+
+msgid "Sort, select and pages"
 msgstr ""
 
 msgid "Sounds good. I will confirm the imports on my side."
@@ -2266,7 +2560,13 @@ msgstr ""
 msgid "Spinning"
 msgstr ""
 
+msgid "Spreadsheets"
+msgstr ""
+
 msgid "Square and 4/3"
+msgstr ""
+
+msgid "Stacked records"
 msgstr ""
 
 msgid "Starred repositories"
@@ -2275,10 +2575,19 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
+msgid "Start again"
+msgstr ""
+
+msgid "Start on October 20"
+msgstr ""
+
 msgid "State set by the server"
 msgstr ""
 
 msgid "Statement"
+msgstr ""
+
+msgid "States, sizes and orientation"
 msgstr ""
 
 msgid "Status"
@@ -2392,6 +2701,9 @@ msgstr ""
 msgid "Textarea"
 msgstr ""
 
+msgid "Thank you for your answers."
+msgstr ""
+
 msgid "Thanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday."
 msgstr ""
 
@@ -2407,6 +2719,9 @@ msgstr ""
 msgid "The browser's own select in shadcn's box, with a Lucide chevron and the form field's id, name, value and error state."
 msgstr ""
 
+msgid "The calendar did not answer. The assistant went on without it."
+msgstr ""
+
 msgid "The card has not expired"
 msgstr ""
 
@@ -2419,7 +2734,13 @@ msgstr ""
 msgid "The draft is ready for review."
 msgstr ""
 
+msgid "The file could not be uploaded"
+msgstr ""
+
 msgid "The file could not be uploaded."
+msgstr ""
+
+msgid "The file is larger than 200 KB"
 msgstr ""
 
 msgid "The form is checked as you type."
@@ -2447,6 +2768,9 @@ msgid "The payment failed."
 msgstr ""
 
 msgid "The picture did not load: the initials stay."
+msgstr ""
+
+msgid "The question is about opening hours, so the notes and the calendar should have the answer."
 msgstr ""
 
 msgid "The server can open this card too."
@@ -2515,6 +2839,9 @@ msgstr ""
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr ""
 
+msgid "The three states of a list without rows: nothing to show, failed to load with a retry, and loading."
+msgstr ""
+
 msgid "The whole row is the link."
 msgstr ""
 
@@ -2542,7 +2869,16 @@ msgstr ""
 msgid "This is your public name. You can change it later."
 msgstr ""
 
+msgid "This kind of file is not allowed"
+msgstr ""
+
+msgid "This month"
+msgstr ""
+
 msgid "This note is locked."
+msgstr ""
+
+msgid "Thought about the question"
 msgstr ""
 
 msgid "Three"
@@ -2552,6 +2888,9 @@ msgid "Three of twelve steps"
 msgstr ""
 
 msgid "Three people can edit this account."
+msgstr ""
+
+msgid "Three questions"
 msgstr ""
 
 msgid "Thumbs down"
@@ -2564,6 +2903,9 @@ msgid "Time"
 msgstr ""
 
 msgid "Tinted"
+msgstr ""
+
+msgid "To"
 msgstr ""
 
 msgid "To do"
@@ -2584,7 +2926,13 @@ msgstr ""
 msgid "Tomorrow"
 msgstr ""
 
+msgid "Too many files"
+msgstr ""
+
 msgid "Toolbar"
+msgstr ""
+
+msgid "Tools"
 msgstr ""
 
 msgid "Tooltip"
@@ -2606,6 +2954,12 @@ msgid "Turn this on to continue."
 msgstr ""
 
 msgid "Two"
+msgstr ""
+
+msgid "Two pickers that limit each other"
+msgstr ""
+
+msgid "Type your answer"
 msgstr ""
 
 msgid "Type your message here."
@@ -2632,10 +2986,16 @@ msgstr ""
 msgid "Unread"
 msgstr ""
 
+msgid "Up to 2 December"
+msgstr ""
+
 msgid "Update %{number}"
 msgstr ""
 
 msgid "Update %{n}"
+msgstr ""
+
+msgid "Updated a minute ago"
 msgstr ""
 
 msgid "Updated today"
@@ -2686,6 +3046,9 @@ msgstr ""
 msgid "View"
 msgstr ""
 
+msgid "View period"
+msgstr ""
+
 msgid "Visible"
 msgstr ""
 
@@ -2719,6 +3082,9 @@ msgstr ""
 msgid "We use it to send your receipt."
 msgstr ""
 
+msgid "We will send you a code."
+msgstr ""
+
 msgid "Web address"
 msgstr ""
 
@@ -2734,10 +3100,19 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
+msgid "What an assistant did"
+msgstr ""
+
+msgid "What do you work on most?"
+msgstr ""
+
 msgid "What happens if the import slips again?"
 msgstr ""
 
 msgid "What is not written down did not happen."
+msgstr ""
+
+msgid "What the assistant did"
 msgstr ""
 
 msgid "What time works for the review?"
@@ -2759,6 +3134,9 @@ msgid "Where you live."
 msgstr ""
 
 msgid "Where your visitors come from and what they read."
+msgstr ""
+
+msgid "Which tools do you use today?"
 msgstr ""
 
 msgid "Wi-Fi"
@@ -2830,6 +3208,9 @@ msgstr ""
 msgid "Without the https://"
 msgstr ""
 
+msgid "Work"
+msgstr ""
+
 msgid "Work country"
 msgstr ""
 
@@ -2848,6 +3229,9 @@ msgstr ""
 msgid "Write it down the same day"
 msgstr ""
 
+msgid "Write the answer"
+msgstr ""
+
 msgid "Write to the support team from your account, or call us on weekdays between 8:00 and 17:00."
 msgstr ""
 
@@ -2864,6 +3248,9 @@ msgid "You can change it later."
 msgstr ""
 
 msgid "You can change the currency of an account in its settings."
+msgstr ""
+
+msgid "You can change this later."
 msgstr ""
 
 msgid "You can read them at any time."
@@ -2909,6 +3296,9 @@ msgid "amina"
 msgstr ""
 
 msgid "and ship Friday morning while traffic is quiet. "
+msgstr ""
+
+msgid "calls"
 msgstr ""
 
 msgid "name@example.com"

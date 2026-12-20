@@ -13,6 +13,17 @@ msgstr "%{index} kati ya %{total}"
 msgid "1 result"
 msgstr "Tokeo 1"
 
+msgid "1 row selected"
+msgid_plural "%{count} rows selected"
+msgstr[0] "Safu 1 imechaguliwa"
+msgstr[1] "Safu %{count} zimechaguliwa"
+
+msgid "Actions"
+msgstr "Vitendo"
+
+msgid "Actions on the selected rows"
+msgstr "Vitendo kwa safu zilizochaguliwa"
+
 msgid "April"
 msgstr "Aprili"
 
@@ -22,11 +33,35 @@ msgstr "Agosti"
 msgid "Breadcrumb"
 msgstr "Njia ya ukurasa"
 
+msgid "Clear filters"
+msgstr "Futa vichujio"
+
+msgid "Clear search"
+msgstr "Futa utafutaji"
+
+msgid "Clear selection"
+msgstr "Ondoa uchaguzi"
+
 msgid "Close"
 msgstr "Funga"
 
+msgid "Code copied"
+msgstr "Msimbo umenakiliwa"
+
 msgid "Command palette"
 msgstr "Palet ya amri"
+
+msgid "Copy code"
+msgstr "Nakili msimbo"
+
+msgid "Could not copy"
+msgstr "Haikuweza kunakili"
+
+msgid "Could not load. Check the connection and try again."
+msgstr "Imeshindwa kupakia. Angalia mtandao kisha ujaribu tena."
+
+msgid "Date range"
+msgstr "Kipindi cha tarehe"
 
 msgid "December"
 msgstr "Desemba"
@@ -37,11 +72,29 @@ msgstr "Punguza"
 msgid "Displays the mobile sidebar."
 msgstr "Inaonyesha menyu ya pembeni kwenye simu."
 
+msgid "Done"
+msgstr "Imekamilika"
+
+msgid "Down %{change}"
+msgstr "Imeshuka %{change}"
+
+msgid "Failed"
+msgstr "Imeshindwa"
+
 msgid "February"
 msgstr "Februari"
 
+msgid "Filters"
+msgstr "Vichujio"
+
 msgid "Fr"
 msgstr "Iju"
+
+msgid "From"
+msgstr "Kuanzia"
+
+msgid "Funnel chart"
+msgstr "Chati ya faneli"
 
 msgid "Go to next page"
 msgstr "Nenda kwenye ukurasa unaofuata"
@@ -61,6 +114,9 @@ msgstr "Julai"
 msgid "June"
 msgstr "Juni"
 
+msgid "Live"
+msgstr "Moja kwa moja"
+
 msgid "Loading"
 msgstr "Inapakia"
 
@@ -79,6 +135,9 @@ msgstr "Jtt"
 msgid "More"
 msgstr "Zaidi"
 
+msgid "More filters"
+msgstr "Vichujio zaidi"
+
 msgid "More pages"
 msgstr "Kurasa zaidi"
 
@@ -91,8 +150,17 @@ msgstr "Mwezi ujao"
 msgid "Next slide"
 msgstr "Slaidi inayofuata"
 
+msgid "No change, %{change}"
+msgstr "Hakuna mabadiliko, %{change}"
+
+msgid "No data"
+msgstr "Hakuna data"
+
 msgid "No results"
 msgstr "Hakuna matokeo"
+
+msgid "Nothing here yet"
+msgstr "Hakuna kitu hapa bado"
 
 msgid "Notifications"
 msgstr "Arifa"
@@ -102,6 +170,9 @@ msgstr "Novemba"
 
 msgid "October"
 msgstr "Oktoba"
+
+msgid "Page %{page} of %{count}"
+msgstr "Ukurasa wa %{page} kati ya %{count}"
 
 msgid "Pagination"
 msgstr "Kurasa"
@@ -121,8 +192,17 @@ msgstr "Mwezi uliopita"
 msgid "Previous slide"
 msgstr "Slaidi iliyotangulia"
 
+msgid "Question %{step} of %{total}"
+msgstr "Swali la %{step} kati ya %{total}"
+
+msgid "Remove filter %{label}: %{value}"
+msgstr "Ondoa kichujio %{label}: %{value}"
+
 msgid "Resize"
 msgstr "Badilisha ukubwa"
+
+msgid "Running"
+msgstr "Inaendelea"
 
 msgid "Sa"
 msgstr "Jmo"
@@ -142,20 +222,47 @@ msgstr "Tafuta amri ya kuendesha"
 msgid "Search…"
 msgstr "Tafuta…"
 
+msgid "Select all on this page"
+msgstr "Chagua zote kwenye ukurasa huu"
+
 msgid "Select an option"
 msgstr "Chagua chaguo"
+
+msgid "Select row"
+msgstr "Chagua safu"
 
 msgid "September"
 msgstr "Septemba"
 
+msgid "Share of the first stage"
+msgstr "Sehemu ya hatua ya kwanza"
+
+msgid "Showing %{first}–%{last} of %{total}"
+msgstr "Inaonyesha %{first}–%{last} kati ya %{total}"
+
 msgid "Sidebar"
 msgstr "Menyu ya pembeni"
+
+msgid "Skip"
+msgstr "Ruka"
+
+msgid "Stage"
+msgstr "Hatua"
 
 msgid "Su"
 msgstr "Jpi"
 
+msgid "Submit"
+msgstr "Wasilisha"
+
 msgid "Th"
 msgstr "Alh"
+
+msgid "The chart could not be drawn because the chart library is not loaded."
+msgstr "Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."
+
+msgid "To"
+msgstr "Hadi"
 
 msgid "Today"
 msgstr "Leo"
@@ -163,14 +270,35 @@ msgstr "Leo"
 msgid "Toggle Sidebar"
 msgstr "Fungua au funga menyu ya pembeni"
 
+msgid "Try again"
+msgstr "Jaribu tena"
+
 msgid "Tu"
 msgstr "Jnn"
 
 msgid "Type a command or search…"
 msgstr "Andika amri au tafuta…"
 
+msgid "Up %{change}"
+msgstr "Imepanda %{change}"
+
+msgid "Value"
+msgstr "Thamani"
+
+msgid "Waiting"
+msgstr "Inasubiri"
+
 msgid "We"
 msgstr "Jtn"
+
+msgid "of"
+msgstr "kati ya"
+
+msgid "results"
+msgstr "matokeo"
+
+msgid "to"
+msgstr "hadi"
 
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"
