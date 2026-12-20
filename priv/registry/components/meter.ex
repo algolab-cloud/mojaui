@@ -43,6 +43,11 @@ defmodule MojaUI.Components.Meter do
     default: nil,
     doc: "The accessible name (`aria-label`). Required: a meter has no text of its own."
 
+  attr :valuetext, :string,
+    default: nil,
+    doc:
+      "The level in words for a screen reader (`aria-valuetext`), such as \"80%\". Defaults to `value / max`."
+
   attr :show_text, :boolean, default: false, doc: "Write `value / max` beside the track."
   attr :class, :any, default: nil
   attr :rest, :global, doc: "Spread on the root element."
@@ -77,7 +82,7 @@ defmodule MojaUI.Components.Meter do
         aria-valuemin="0"
         aria-valuemax={@max}
         aria-valuenow={@level}
-        aria-valuetext={"#{@value_text} / #{@max_text}"}
+        aria-valuetext={@valuetext || "#{@value_text} / #{@max_text}"}
         class="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
       >
         <div

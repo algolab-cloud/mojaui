@@ -36,6 +36,19 @@ defmodule MojaUIDocs.Components.MeterTest do
     assert attr_of(html, "#o [role=meter]", "aria-valuenow") == "16"
   end
 
+  test "valuetext names the level in words, else value / max" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <Meter.meter id="p" value={12} max={15} label="Minutes" valuetext="80%" />
+      <Meter.meter id="d" value={1200} max={1500} label="Minutes" />
+      """)
+
+    assert attr_of(html, "#p [role=meter]", "aria-valuetext") == "80%"
+    assert attr_of(html, "#d [role=meter]", "aria-valuetext") == "1,200 / 1,500"
+  end
+
   test "show_text writes the numbers in tabular figures" do
     assigns = %{}
     html = rendered_to_string(~H|<Meter.meter id="m" value={10} max={16} label="L" show_text />|)
