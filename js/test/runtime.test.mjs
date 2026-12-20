@@ -614,3 +614,37 @@ test("a select keeps an empty server value only when it has an option for it", a
     null,
   );
 });
+
+test("preload fetches a widget's code once, and a failure is silent", async () => {
+  const p = page("<div id='slot'></div>");
+  const errors = [];
+  p.win.addEventListener("moja:load-error", (e) => errors.push(e));
+  let tries = 0;
+  let online = false;
+  p.api.register(
+    "late",
+    async () => {
+      tries += 1;
+      if (!online) throw new Error("offline");
+    },
+    "ui-late",
+  );
+  assert.equal(await p.api.preload("late"), false, "not before the join");
+  assert.equal(tries, 0);
+  p.connect();
+  await settle();
+  assert.equal(tries, 0, "the page holds none");
+
+  assert.equal(await p.api.preload("late"), false);
+  assert.equal(tries, 1, "one try only");
+  assert.equal(errors.length, 0);
+
+  online = true;
+  assert.equal(await p.api.preload("late"), true);
+  assert.equal(tries, 2);
+  p.$("#slot").innerHTML = "<ui-late></ui-late>";
+  await settle();
+  assert.equal(await p.api.preload("late"), true);
+  assert.equal(tries, 2, "the first element needs no download");
+  assert.equal(await p.api.preload("unknown"), false);
+});

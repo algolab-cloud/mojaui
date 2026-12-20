@@ -27,6 +27,8 @@ The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
   patch brings later, so an app that splits its bundle (`--splitting --format=esm`)
   downloads only what a page uses. A failed download is tried three times more;
   then the window gets `moja:load-error` with the widget's name.
+- `window.__mojaUI.preload("dialog")` fetches a widget's code before the page holds one,
+  for instance when the page is idle; a failure is silent.
 - The widgets no longer share one chunk with the parts of menu, select and combobox.
   On its own, split and gzipped: dialog 91 kB (was 123), drawer 93 (125), calendar 53
   (129), tabs 49 (121), select 109 (122), menu 113 (124).

@@ -467,6 +467,23 @@ export function install(win) {
       const entry = loaders.get(name);
       return ready && uses(doc, entry.selector) ? load(name, entry) : undefined;
     },
+    // Fetches a widget's code before the page holds one, so the first dialog
+    // opens without a wait. One quiet try: a failure is no news, the widget's
+    // first element loads it the usual way.
+    preload(name) {
+      const entry = loaders.get(name);
+      if (!ready || !entry) return Promise.resolve(false);
+      if (entry.promise) return entry.promise.then(() => !!entry.promise);
+      return Promise.resolve()
+        .then(() => entry.load())
+        .then(
+          (mod) => {
+            entry.promise ||= Promise.resolve(mod);
+            return true;
+          },
+          () => false,
+        );
+    },
     isReady: () => ready,
     sync: (root) => sync(root, SYNCED, true),
     state,
