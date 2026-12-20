@@ -1,0 +1,11 @@
+{
+  "name": "attachment",
+  "class": "a",
+  "description": "A file, image or link attached to a message or a form, with its size, orientation and state: idle, uploading, processing, error or done.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["states", "upload"],
+  "since": "0.1.0",
+  "changed_in": []
+}
