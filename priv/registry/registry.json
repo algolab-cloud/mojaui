@@ -521,7 +521,8 @@
         "static",
         "server_search",
         "form",
-        "multiple"
+        "multiple",
+        "filter"
       ],
       "gettext": [
         "%{count} results",
@@ -533,7 +534,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "3c7198ed3134fc5fa2ef9a24160251b2f366085bbb2b279898680afb13769659"
+      "sha256": "2bc77057215e140616c8719de33b44f266e5f3f0ba5d10db6dc458727ea8ef8c"
     },
     {
       "name": "command",
@@ -773,7 +774,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.8,
+      "js_gz_kb": 65.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1201,7 +1202,7 @@
       "js": [
         "menubar"
       ],
-      "js_gz_kb": 82.5,
+      "js_gz_kb": 82.6,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1660,7 +1661,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 65.8,
+      "js_gz_kb": 65.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1981,7 +1982,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 29.8,
+      "js_gz_kb": 29.9,
       "sdk_strategy": "ignore",
       "examples": [
         "single",

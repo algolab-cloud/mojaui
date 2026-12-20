@@ -24,7 +24,7 @@ end
 
 `items` ni `%{seq: n, items: [...]}`, au orodha ya kawaida kwa matokeo ya kwanza. Kila kipengee ni `{label, value}` au ramani yenye `:label` na `:value`. Thamani ambayo kipengee chake hakimo kwenye matokeo ya sasa huonyesha `value_label`.
 
-`options` hupokea kile ambacho `Phoenix.HTML.Form.options_for_select/2` hupokea, pamoja na makundi. Thamani hulinganishwa kama maandishi. Ukiweka `multiple`, thamani ni orodha, kuchagua chaguo hukiwasha au kukizima na orodha hubaki wazi, na fomu hupokea `name[]`.
+`options` hupokea kile ambacho `Phoenix.HTML.Form.options_for_select/2` hupokea, pamoja na makundi. Thamani hulinganishwa kama maandishi. Chaguo lenye thamani `""` (`{"Zote", ""}`) ni chaguo kama mengine, kama kwenye `select`. Ukiweka `multiple`, thamani ni orodha, kuchagua chaguo hukiwasha au kukizima na orodha hubaki wazi, na fomu hupokea `name[]`.
 
 Ndani ya fomu, tumia `field={@form[:fruit]}`, au weka combobox ndani ya `<.field>` na usambaze sifa zake. Combobox ni kipengele kinachoshiriki katika fomu, kwa hiyo `phx-change` na kutuma fomu hupokea thamani yake bila hook; maandishi yanayoandikwa kwenye sehemu ya kutafuta hayafiki `phx-change`. Ukiweka `on_change`, seva pia hupokea `%{"id" => id, "value" => value}`.
 

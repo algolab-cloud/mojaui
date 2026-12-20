@@ -18,7 +18,7 @@ The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
 - `mix moja_ui.registry.build` lists every clash between translations at once, and
   refuses a text missing from the English part and gettext contexts.
 - `install-check.sh --all` runs every example on the installed components.
-- `select` takes an option with an empty value (`{"All", ""}`): it shows its label and
+- `select` and `combobox` take an option with an empty value (`{"All", ""}`): it shows its label and
   the form sends `""`. An error no longer mounts the select again, so the focus stays;
   it takes `aria-invalid` and `aria-describedby` as `<.field>` passes them.
 - All widgets in one bundle are 159.6 kB gzipped; a test keeps them under 180.

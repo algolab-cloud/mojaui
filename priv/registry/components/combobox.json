@@ -5,7 +5,7 @@
   "depends_on": ["button", "field", "icon", "input"],
   "js": ["combobox"],
   "sdk_strategy": "ignore",
-  "examples": ["static", "server_search", "form", "multiple"],
+  "examples": ["static", "server_search", "form", "multiple", "filter"],
   "since": "0.1.0",
   "changed_in": []
 }

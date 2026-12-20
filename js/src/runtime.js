@@ -129,10 +129,10 @@ export function install(win) {
   };
 
   // An option whose value is "" ("All", as `options_for_select` takes it) is a
-  // choice of its own: the list shows its label and the form sends "".
+  // choice of its own: the control shows its label and the form sends "".
   const emptyOption = (el) =>
-    el.localName === "ui-select" &&
-    [...el.querySelectorAll("ui-select-item")].some(
+    (el.localName === "ui-select" || el.localName === "ui-combobox") &&
+    [...el.querySelectorAll(`${el.localName}-item`)].some(
       (item) => item.getAttribute("value") === "",
     );
 
@@ -404,7 +404,7 @@ export function install(win) {
         const st = el && states.get(el);
         if (!st || !st.stale) continue;
         st.stale = false;
-        if (el.name && el.value != null && el.value !== "")
+        if (el.name && el.value != null && (el.value !== "" || emptyOption(el)))
           el.dispatchEvent(new win.Event("input", { bubbles: true }));
       }
     });

@@ -50,7 +50,7 @@ function install(win) {
       button.setAttribute("data-moja-placeholder", slot.textContent.trim());
     const values = Array.isArray(value)
       ? value
-      : value === null || value === undefined || value === ""
+      : value === null || value === undefined
         ? []
         : [value];
     const text = values.map((v) => labelOf(root, el, String(v))).join(", ");

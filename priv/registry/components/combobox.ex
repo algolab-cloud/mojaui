@@ -32,7 +32,8 @@ defmodule MojaUI.Components.Combobox do
   whose item is not in the current results shows `value_label`.
 
   `options` takes what `Phoenix.HTML.Form.options_for_select/2` takes, groups
-  included. Values are compared as strings. With `multiple`, the value is a
+  included. Values are compared as strings. An option whose value is `""`
+  (`{"All", ""}`) is a choice like the others, as in `select`. With `multiple`, the value is a
   list, choosing an option toggles it and keeps the list open, and the form
   receives `name[]`.
 
@@ -211,7 +212,7 @@ defmodule MojaUI.Components.Combobox do
   defp render_combobox(assigns) do
     options = normalize_options(assigns.options)
     multiple = assigns.multiple
-    value = normalize_value(assigns.value, multiple)
+    value = normalize_value(assigns.value, multiple) || empty_option(options)
     search? = not is_nil(assigns.on_search)
     payload = normalize_items(assigns.items)
     texts = texts(assigns)
@@ -494,15 +495,24 @@ defmodule MojaUI.Components.Combobox do
   defp default_value(list) when is_list(list), do: Enum.join(list, ", ")
   defp default_value(value), do: value
 
+  # `""` when the list has an option for "nothing chosen" (`{"All", ""}`).
+  defp empty_option(options) do
+    Enum.find_value(flat_items(options), fn {:item, _, value, _} -> if value == "", do: "" end)
+  end
+
+  defp flat_items(options) do
+    Enum.flat_map(options, fn
+      {:group, _label, items} -> items
+      item -> [item]
+    end)
+  end
+
   # The label the button shows for the value, from the options, the items or
   # `value_label`.
   defp labels(options, items, value, value_label) do
     known =
       options
-      |> Enum.flat_map(fn
-        {:group, _label, items} -> items
-        item -> [item]
-      end)
+      |> flat_items()
       |> Map.new(fn {:item, label, v, _} -> {v, label} end)
       |> Map.merge(Map.new(items || [], &{&1.value, &1.label}))
 

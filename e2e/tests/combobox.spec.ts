@@ -8,7 +8,13 @@
 import { test, expect } from "../fixtures/moja";
 import type { Locator, Page } from "@playwright/test";
 
-const EXAMPLES = ["static", "server_search", "form", "multiple"] as const;
+const EXAMPLES = [
+  "static",
+  "server_search",
+  "form",
+  "multiple",
+  "filter",
+] as const;
 
 const parts = (page: Page, id: string) => ({
   el: page.locator(`ui-combobox#${id}`),
@@ -510,6 +516,32 @@ test.describe("server state", () => {
 });
 
 test.describe("forms", () => {
+  test("an option with an empty value: shown, sent, and set by the server", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("combobox", "filter");
+    const { el, button, shown, option } = parts(page, "filter-town");
+    const chosen = page.locator("#filter-chosen");
+    await expect(shown).toHaveText("All towns");
+    await button.click();
+    await option("Moshi").click();
+    await expect(chosen).toHaveText('"moshi"');
+    await button.click();
+    await option("All towns").click();
+    await expect(shown).toHaveText("All towns");
+    await expect(chosen).toHaveText('""');
+
+    await button.click();
+    await option("Moshi").click();
+    await expect(chosen).toHaveText('"moshi"');
+    await page.locator("#filter-reset").click();
+    await expect(shown).toHaveText("All towns");
+    await expect.poll(() => el.evaluate((e: any) => e.value)).toBe("");
+    await button.click();
+    await expect(option("All towns")).toHaveAttribute("aria-selected", "true");
+  });
+
   test("inside a field: label, description, and errors only after use", async ({
     page,
     gotoExample,

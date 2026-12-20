@@ -394,8 +394,15 @@ defmodule MojaUIDocs.Components.ComboboxTest do
                %{"seq" => 4, "items" => [%{"label" => "Tabora", "value" => "tabora"}]}
     end
 
+    test "an option with an empty value shows its label and is the value" do
+      {:ok, _view, html} = live(build_conn(), "/examples/combobox/filter?locale=en")
+      assert attr_of(html, "ui-combobox", "default-value") == ""
+      assert attr_of(html, "#filter-town-trigger", "data-placeholder") == nil
+      assert html =~ ~r{data-moja-combobox-value[^>]*>All towns<}
+    end
+
     test "every combobox example renders in both languages" do
-      for example <- ~w(static server_search form multiple) do
+      for example <- ~w(static server_search form multiple filter) do
         {:ok, _view, html} = live(build_conn(), "/examples/combobox/#{example}?locale=en")
         assert html =~ "<ui-combobox", example
 
