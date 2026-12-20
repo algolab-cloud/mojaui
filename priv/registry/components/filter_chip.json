@@ -1,0 +1,11 @@
+{
+  "name": "filter_chip",
+  "class": "a",
+  "description": "A button that shows one filter and its value, and the list of filters in force as removable chips.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "active_filters"],
+  "since": "0.1.0",
+  "changed_in": []
+}
