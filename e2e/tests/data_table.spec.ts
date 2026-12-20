@@ -5,6 +5,12 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/moja";
 
+// Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
+// with Option+Tab, because "Press Tab to highlight each item" is off by default.
+const tabKey = (browserName: string, shift = false) =>
+  `${browserName === "webkit" && process.platform === "darwin" ? "Alt+" : ""}${shift ? "Shift+" : ""}Tab`;
+const isOpen = /(^| )bg-muted( |$)/;
+
 const firstCells = (page: Page) => page.locator("[id^=invoices-row-][id$=-title]");
 const status = (page: Page) => page.locator("#invoices-status");
 
@@ -25,6 +31,10 @@ test.describe("axe", () => {
         await expect(page.locator("#invoices-bulk")).toBeVisible();
         await axeCheck(page);
         await gotoExample("data_table", "patch", { theme });
+        await axeCheck(page);
+        await gotoExample("data_table", "open", { theme });
+        await axeCheck(page);
+        await gotoExample("data_table", "stream", { theme });
         await axeCheck(page);
         await gotoExample("data_table", "states", { theme });
         for (const state of ["rows", "error", "loading", "empty"]) {
@@ -127,8 +137,78 @@ for (const width of [1440, 390]) {
       await expect(next).toBeFocused();
     });
 
+    test("Tab reaches the link of a row once, and Enter opens it", async ({
+      page,
+      gotoExample,
+      browserName,
+    }) => {
+      await gotoExample("data_table", "open");
+      const links = page.locator("#contacts [data-slot=table-body] a");
+      await expect(links).toHaveCount(3);
+      // a link in the cell, and no tab stop on the row
+      await expect(page.locator("#contacts-row-1")).not.toHaveAttribute("tabindex", /.*/);
+      await links.first().focus();
+      await page.keyboard.press(tabKey(browserName));
+      await expect(links.nth(1)).toBeFocused();
+      await page.keyboard.press(tabKey(browserName, true));
+      await expect(links.first()).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#opened")).toHaveText("Opened Amina");
+      await expect(page).toHaveURL(/open=1/);
+    });
+
+    test("a click on another cell opens the row once, the pointer on the link too", async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("data_table", "open");
+      await page.locator("#contacts-row-2 td").nth(1).click();
+      await expect(page.locator("#opened")).toHaveText("Opened Baraka");
+      await expect(page).toHaveURL(/open=2/);
+      const history = await page.evaluate(() => history.length);
+      await page.locator("#contacts-row-3-title a").click();
+      await expect(page.locator("#opened")).toHaveText("Opened Chausiku");
+      // one entry added, not two
+      expect(await page.evaluate(() => history.length)).toBe(history + 1);
+    });
+
+    test("Tab and Enter run the button of a stream row, and the other cells too", async ({
+      page,
+      gotoExample,
+      browserName,
+    }) => {
+      await gotoExample("data_table", "stream");
+      const buttons = page.locator("#calls [data-slot=table-body] button");
+      await expect(buttons).toHaveCount(2);
+      await page.locator("#clear-calls").focus();
+      await page.keyboard.press(tabKey(browserName));
+      await expect(buttons.first()).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#opened")).toHaveText("Opened the call from Amina");
+      await expect(page.locator("#calls-1")).toHaveClass(isOpen);
+      await page.locator("#calls-2 td").nth(1).click();
+      await expect(page.locator("#opened")).toHaveText("Opened the call from Baraka");
+      await expect(page.locator("#calls-1")).not.toHaveClass(isOpen);
+    });
+
+    test("a stream adds rows, and the empty state shows when it is cleared", async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("data_table", "stream");
+      await page.locator("#add-call").click();
+      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(3);
+      await expect(page.getByText("No calls yet")).toBeHidden();
+      await page.locator("#clear-calls").click();
+      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(0);
+      await expect(page.getByText("No calls yet")).toBeVisible();
+      await page.locator("#add-call").click();
+      await expect(page.getByText("No calls yet")).toBeHidden();
+      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(1);
+    });
+
     test("the page does not scroll sideways", async ({ page, gotoExample }) => {
-      for (const example of ["basic", "patch", "states"]) {
+      for (const example of ["basic", "patch", "states", "open", "stream"]) {
         await gotoExample("data_table", example);
         const over = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -206,4 +286,15 @@ test("the names in Kiswahili", async ({ page, gotoExample }) => {
   await page.getByRole("checkbox", { name: "Chagua safu INV001" }).click();
   await expect(page.locator("#invoices-bulk")).toContainText("Safu 1 imechaguliwa");
   await expect(page.getByRole("button", { name: "Ondoa uchaguzi" })).toBeVisible();
+});
+
+test("the new examples in Kiswahili", async ({ page, gotoExample }) => {
+  await gotoExample("data_table", "stream", { locale: "sw" });
+  await page.locator("#calls-1 button").click();
+  await expect(page.locator("#opened")).toHaveText("Simu ya Amina imefunguliwa");
+  await page.getByRole("button", { name: "Futa", exact: true }).click();
+  await expect(page.getByText("Hakuna simu bado")).toBeVisible();
+  await gotoExample("data_table", "open", { locale: "sw" });
+  await page.locator("#contacts-row-1-title a").click();
+  await expect(page.locator("#opened")).toHaveText("Amina amefunguliwa");
 });

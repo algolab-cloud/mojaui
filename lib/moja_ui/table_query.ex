@@ -30,6 +30,16 @@ defmodule MojaUI.TableQuery do
       info = MojaUI.TableQuery.page_info(query, Repo.aggregate(Call, :count))
       rows = Repo.all(from c in Call, limit: ^info.page_size, offset: ^info.offset)
 
+  ## Rows that are gone
+
+  The selection holds across pages, so it can hold a row that was deleted, or that
+  a filter hides. `data_table` counts and passes only the keys of rows it was
+  given. Your event handlers read `selected/1` themselves, and a database-paged
+  list gives the table one page only, so make the same cut with `keep/2`, with the
+  keys the list holds now, before a bulk action:
+
+      keys = query |> MojaUI.TableQuery.keep(Enum.map(invoices, & &1.id)) |> MojaUI.TableQuery.selected()
+
   ## In the URL
 
   `to_params/1` gives `%{"sort" => …, "dir" => …, "page" => …}`, leaving out page
@@ -158,6 +168,17 @@ defmodule MojaUI.TableQuery do
   end
 
   def select(%__MODULE__{} = query, _params), do: query
+
+  @doc """
+  Keeps only the selected keys that are in `keys`, the keys of the rows that exist
+  now. A row that was deleted or filtered out, or a key the browser made up, is
+  dropped. Call it before `selected/1` in a bulk action, and after the rows change.
+  """
+  @spec keep(t(), Enumerable.t()) :: t()
+  def keep(%__MODULE__{selected: selected} = query, keys) do
+    present = MapSet.new(keys, &to_string/1)
+    %{query | selected: MapSet.intersection(selected, present)}
+  end
 
   @doc "The selected row keys, sorted."
   @spec selected(t()) :: [String.t()]

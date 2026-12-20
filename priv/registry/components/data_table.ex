@@ -27,9 +27,42 @@ defmodule MojaUI.Components.DataTable do
 
   ## Rows
 
-  `rows` is a list, not a stream. Give every row and the table sorts and pages
-  them. For a long list give one page, already sorted, with `total`: see
-  `MojaUI.TableQuery.page_info/2`.
+  Give every row in a list and the table sorts and pages them. For a long list
+  give one page, already sorted, with `total`: see `MojaUI.TableQuery.page_info/2`.
+  Without `query` the table is a plain one: the rows as they are, with no sorting,
+  selection or pager.
+
+  Extra attributes on a row, such as an open row or a status, come from
+  `row_attrs`, a function from a row to a map: `&%{"data-open": &1.open}`. A
+  `class` in it is merged. `row_id` gives a row's DOM id and defaults to one made
+  from its key.
+
+  ## Opening a row
+
+  `row_click` is for the pointer, so on its own a keyboard cannot reach it. Give
+  the table `row_link`, a function from a row to a path, and the title cell holds
+  a link to it; or `row_click`, a function from a row to a `%JS{}`, and it holds
+  a button. Both are real controls: `Tab` reaches them and `Enter` runs them, in
+  the card layout too. A click on any other cell of the row does the same, once.
+  Keep the title column to text: a control inside it would sit inside the link.
+  Pass one of the two, not both.
+
+  ## Rows from a stream
+
+  `rows` may be a LiveView stream (`phx-update="stream"`), for a list that is
+  inserted and removed one row at a time. A stream cannot be read by the table,
+  so what needs the rows does not work with it, and these raise `ArgumentError`:
+
+    * `on_select`, for the selection, and `row_id`, because a row's id is the
+      stream's.
+    * `query` without `total`, because the table would have to sort and page the
+      rows. With `total` the host sorts, pages and resets the stream, and
+      the headers and the pager only send events.
+
+  The empty state still shows: its row is hidden by CSS while any row is there.
+  `loading` and `error` hide the stream's rows. A stream row is rendered when it
+  is inserted, so `row_attrs`, `row_click` and `row_link` do not see a later change
+  of your assigns: insert the row again with `stream_insert/3`.
 
   ## Sort and page in the URL
 
@@ -45,6 +78,11 @@ defmodule MojaUI.Components.DataTable do
   with the count, the `:bulk` actions and "Clear selection" stays at the bottom
   of the table. A selected row has `data-state="selected"`, and the checkbox says
   so to a screen reader; the row has no `aria-selected`, which belongs to a grid.
+
+  The selection can hold a row that is gone, deleted or filtered out. With every
+  row in `rows`, the table counts and passes to `:bulk` only the keys it is given.
+  An event handler reads `selected/1` itself, so cut it the same way with
+  `MojaUI.TableQuery.keep/2`, and do the same with a paged list.
 
   The bar goes away with the selection, and the focus with it. An action that
   clears the selection moves the focus, for example to the box in the header:
@@ -69,7 +107,8 @@ defmodule MojaUI.Components.DataTable do
 
   | Key | Action |
   |---|---|
-  | `Tab` | Moves between the sort buttons, the checkboxes, the controls in the cells and the pager |
+  | `Tab` | Moves between the sort buttons, the checkboxes, the link or button of the title cell, the controls in the cells and the pager |
+  | `Enter` | On the link or button of the title cell, opens the row |
   | `Enter`, `Space` | On a sort button, sorts by the column, then changes the direction |
   | `Space` | On a checkbox, selects the row or every row of the page |
   """
@@ -92,11 +131,16 @@ defmodule MojaUI.Components.DataTable do
 
   attr :id, :string, required: true
   attr :label, :string, required: true, doc: "The accessible name of the table."
-  attr :rows, :list, required: true, doc: "Every row, or one page of them with `total`."
 
-  attr :query, TableQuery,
+  attr :rows, :any,
     required: true,
-    doc: "The sort, the page and the selection, from `MojaUI.TableQuery.new/1`."
+    doc: "A list of every row, or of one page of them with `total`; or a stream."
+
+  attr :query, :any,
+    default: nil,
+    doc:
+      "The sort, the page and the selection, from `MojaUI.TableQuery.new/1`. " <>
+        "Without it the table is plain."
 
   attr :total, :integer,
     default: nil,
@@ -106,11 +150,25 @@ defmodule MojaUI.Components.DataTable do
     default: nil,
     doc: "A function from a row to its unique key. Defaults to the row's `id`."
 
+  attr :row_id, :any,
+    default: nil,
+    doc: "A function from a row to its DOM id. Defaults to an id made from its key."
+
+  attr :row_attrs, :any,
+    default: nil,
+    doc: "A function from a row to a map of attributes for its `<tr>`. A `class` is merged."
+
   attr :row_click, :any,
     default: nil,
     doc:
-      "A function from a row to a `%JS{}`, run by a click on its cells. It is for the pointer " <>
-        "only: give the keyboard a link in one of the cells."
+      "A function from a row to a `%JS{}`. The title cell holds a button that runs it, " <>
+        "and a click on the other cells runs it too."
+
+  attr :row_link, :any,
+    default: nil,
+    doc:
+      "A function from a row to a path. The title cell holds a link that navigates to it, " <>
+        "and a click on the other cells goes there too."
 
   attr :patch, :any,
     default: nil,
@@ -159,44 +217,73 @@ defmodule MojaUI.Components.DataTable do
   end
 
   def data_table(assigns) do
+    stream? = match?(%Phoenix.LiveView.LiveStream{}, assigns.rows)
+    check!(assigns, stream?)
+
     %{query: query, rows: rows} = assigns
     row_key = assigns.row_key || (&default_key/1)
 
     {entries, info} =
-      if assigns.total,
-        do: {rows, TableQuery.page_info(query, assigns.total)},
-        else: TableQuery.page(query, rows, sort_value(assigns.col, query.sort_by))
+      cond do
+        stream? or query == nil ->
+          {rows, query && TableQuery.page_info(query, assigns.total || 0)}
+
+        assigns.total ->
+          {rows, TableQuery.page_info(query, assigns.total)}
+
+        true ->
+          TableQuery.page(query, rows, sort_value(assigns.col, query.sort_by))
+      end
 
     state =
       cond do
         assigns.loading -> :loading
         assigns.error -> :error
+        stream? -> :rows
         entries == [] -> :empty
         true -> :rows
       end
 
-    entries = for row <- entries, do: {to_string(row_key.(row)), row}
-    keys = Enum.map(entries, &elem(&1, 0))
+    stream_rows = if stream?, do: entries, else: []
+    entries = if stream?, do: [], else: for(row <- entries, do: entry(assigns, row_key, row))
+
+    # Only the rows the table was given count: a key of a row that is gone or
+    # filtered out is not selected. A page of a database list cannot tell.
+    query =
+      cond do
+        query == nil -> nil
+        assigns.total || stream? -> %{query | page: info.page}
+        true -> TableQuery.keep(%{query | page: info.page}, Enum.map(rows, &row_key.(&1)))
+      end
+
+    keys = for {_id, key, _row} <- entries, do: key
     selectable = assigns.on_select != nil
 
     assigns =
       assigns
-      |> assign(:query, %{query | page: info.page})
+      |> assign(:query, query)
       |> assign(:info, info)
       |> assign(:state, state)
+      |> assign(:stream, stream?)
       |> assign(:entries, entries)
+      |> assign(:stream_rows, stream_rows)
       |> assign(:keys, keys)
-      |> assign(:on_page_count, Enum.count(keys, &TableQuery.selected?(query, &1)))
+      |> assign(:on_page_count, Enum.count(keys, &(query && TableQuery.selected?(query, &1))))
       |> assign(:selectable, selectable)
-      |> assign(:selected, TableQuery.selected(query))
-      |> assign(:cols, with_roles(assigns.col))
+      |> assign(:selected, if(query, do: TableQuery.selected(query), else: []))
+      |> assign(:paged, query != nil and query.page_size != nil and info.total > 0)
+      |> assign(:cols, with_roles(assigns.col, query != nil))
       # what the header still shows above the cards
-      |> assign(:card_tools, selectable or Enum.any?(assigns.col, & &1[:sort_key]))
+      |> assign(
+        :card_tools,
+        selectable or (query != nil and Enum.any?(assigns.col, & &1[:sort_key]))
+      )
       |> assign(
         :colspan,
         length(assigns.col) + if(selectable, do: 1, else: 0) +
           if(assigns.action != [], do: 1, else: 0)
       )
+      |> then(&assign(&1, :ctx, context(&1)))
 
     # The roles are written out because the card layout changes `display`, and a
     # browser then drops the roles a table has by itself.
@@ -261,17 +348,17 @@ defmodule MojaUI.Components.DataTable do
                 :for={col <- @cols}
                 role="columnheader"
                 scope="col"
-                aria-sort={col[:sort_key] && aria_sort(@query, col.sort_key)}
+                aria-sort={col.sortable && aria_sort(@query, col.sort_key)}
                 class={
                   cn([
                     "sm:first:ps-4 sm:last:pe-4",
                     align(col[:align]),
-                    if(col[:sort_key], do: "max-sm:h-auto max-sm:p-0", else: "max-sm:hidden")
+                    if(col.sortable, do: "max-sm:h-auto max-sm:p-0", else: "max-sm:hidden")
                   ])
                 }
               >
                 <.sort_button
-                  :if={col[:sort_key]}
+                  :if={col.sortable}
                   id={"#{@id}-sort-#{col.sort_key}"}
                   query={@query}
                   key={col.sort_key}
@@ -282,7 +369,7 @@ defmodule MojaUI.Components.DataTable do
                 >
                   {col.label}
                 </.sort_button>
-                <span :if={!col[:sort_key]}>{col.label}</span>
+                <span :if={!col.sortable}>{col.label}</span>
               </.table_head>
               <.table_head
                 :if={@action != []}
@@ -296,14 +383,11 @@ defmodule MojaUI.Components.DataTable do
           </.table_header>
 
           <.table_body
+            :if={@state in [:loading, :error, :empty]}
             role="rowgroup"
-            class={cn(["max-sm:block", @state == :rows && "max-sm:space-y-3"])}
+            class="max-sm:block"
           >
-            <.table_row
-              :if={@state != :rows}
-              role="row"
-              class="hover:bg-transparent max-sm:block"
-            >
+            <.table_row role="row" class="hover:bg-transparent max-sm:block">
               <.table_cell
                 role="cell"
                 colspan={@colspan}
@@ -319,65 +403,38 @@ defmodule MojaUI.Components.DataTable do
                 <.empty_state :if={@state == :empty} empty={@empty} />
               </.table_cell>
             </.table_row>
+          </.table_body>
+          <%!-- The stream's own body stays in the page, hidden, while a state shows. --%>
+          <.table_body
+            :if={@state == :rows or @stream}
+            id={@stream && "#{@id}-body"}
+            role="rowgroup"
+            phx-update={@stream && "stream"}
+            class={cn(["max-sm:block max-sm:space-y-3", @state != :rows && "hidden"])}
+          >
             <.table_row
-              :for={{key, row} <- @entries}
-              :if={@state == :rows}
-              :key={key}
-              id={row_id(@id, key)}
+              :if={@stream}
+              id={"#{@id}-empty"}
               role="row"
-              data-state={@selectable && TableQuery.selected?(@query, key) && "selected"}
-              class="max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&:last-child]:border"
+              class="hidden hover:bg-transparent only:table-row max-sm:only:block"
             >
               <.table_cell
-                :if={@selectable}
                 role="cell"
-                class="w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0"
+                colspan={@colspan}
+                class="p-0 whitespace-normal max-sm:block"
               >
-                <span class="flex items-center">
-                  <.checkbox
-                    id={"#{row_id(@id, key)}-select"}
-                    checked={TableQuery.selected?(@query, key)}
-                    hidden_input={false}
-                    aria-label={dgettext("moja_ui", "Select row")}
-                    aria-labelledby={"#{row_id(@id, key)}-select #{row_id(@id, key)}-title"}
-                    phx-click={@on_select}
-                    phx-target={@target}
-                    phx-value-id={key}
-                  />
-                </span>
-              </.table_cell>
-              <.table_cell
-                :for={col <- @cols}
-                id={col.role == :title && "#{row_id(@id, key)}-title"}
-                role="cell"
-                phx-click={@row_click && @row_click.(row)}
-                class={
-                  cn([
-                    "sm:first:ps-4 sm:last:pe-4",
-                    align(col[:align]),
-                    col[:align] == "end" && "tabular-nums",
-                    @row_click && "cursor-pointer",
-                    "max-sm:p-0 max-sm:text-start max-sm:whitespace-normal",
-                    card_cell(col.role),
-                    col[:class]
-                  ])
-                }
-              >
-                <%= if col.role == :field do %>
-                  <span class="text-muted-foreground sm:hidden">{col.label}</span>
-                  <div class="min-w-0 max-sm:text-end">{render_slot(col, row)}</div>
-                <% else %>
-                  {render_slot(col, row)}
-                <% end %>
-              </.table_cell>
-              <.table_cell
-                :if={@action != []}
-                role="cell"
-                class="w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0"
-              >
-                {render_slot(@action, row)}
+                <.empty_state empty={@empty} />
               </.table_cell>
             </.table_row>
+            <.data_row
+              :for={{id, key, row} <- @entries}
+              :key={id}
+              ctx={@ctx}
+              id={id}
+              row_key={key}
+              row={row}
+            />
+            <.data_row :for={{id, row} <- @stream_rows} ctx={@ctx} id={id} row_key={nil} row={row} />
           </.table_body>
         </.table>
       </div>
@@ -406,7 +463,7 @@ defmodule MojaUI.Components.DataTable do
       </div>
 
       <div
-        :if={@state == :rows and @query.page_size != nil}
+        :if={@state == :rows and @paged}
         data-slot="data-table-pager"
         class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
       >
@@ -455,6 +512,98 @@ defmodule MojaUI.Components.DataTable do
         </.pagination>
       </div>
     </div>
+    """
+  end
+
+  attr :ctx, :map, required: true
+  attr :id, :string, required: true
+  attr :row_key, :any, required: true
+  attr :row, :any, required: true
+
+  defp data_row(%{ctx: ctx, row: row, row_key: key} = assigns) do
+    {class, extra} = row_extra(ctx.row_attrs, row)
+    controlled? = ctx.row_link != nil or ctx.row_click != nil
+
+    assigns =
+      assigns
+      |> assign(:selected, ctx.selectable and TableQuery.selected?(ctx.query, key))
+      |> assign(:class, class)
+      |> assign(:extra, extra)
+      |> assign(:controlled, controlled?)
+
+    ~H"""
+    <.table_row
+      id={@id}
+      role="row"
+      data-state={@selected && "selected"}
+      class={
+        cn([
+          "max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&:last-child]:border",
+          @class
+        ])
+      }
+      {@extra}
+    >
+      <.table_cell
+        :if={@ctx.selectable}
+        role="cell"
+        class="w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0"
+      >
+        <span class="flex items-center">
+          <.checkbox
+            id={"#{@id}-select"}
+            checked={@selected}
+            hidden_input={false}
+            aria-label={dgettext("moja_ui", "Select row")}
+            aria-labelledby={"#{@id}-select #{@id}-title"}
+            phx-click={@ctx.on_select}
+            phx-target={@ctx.target}
+            phx-value-id={@row_key}
+          />
+        </span>
+      </.table_cell>
+      <.table_cell
+        :for={col <- @ctx.cols}
+        id={col.role == :title && "#{@id}-title"}
+        role="cell"
+        phx-click={col.role != :title && cell_click(@ctx, @row)}
+        class={
+          cn([
+            "sm:first:ps-4 sm:last:pe-4",
+            align(col[:align]),
+            col[:align] == "end" && "tabular-nums",
+            @controlled && "cursor-pointer",
+            @controlled && col.role == :title && "relative",
+            "max-sm:p-0 max-sm:text-start max-sm:whitespace-normal",
+            card_cell(col.role),
+            col[:class]
+          ])
+        }
+      >
+        <%= cond do %>
+          <% col.role == :field -> %>
+            <span class="text-muted-foreground sm:hidden">{col.label}</span>
+            <div class="min-w-0 max-sm:text-end">{render_slot(col, @row)}</div>
+          <% col.role == :title and @ctx.row_link -> %>
+            <.link navigate={@ctx.row_link.(@row)} class={control()}>
+              {render_slot(col, @row)}
+            </.link>
+          <% col.role == :title and @ctx.row_click -> %>
+            <button type="button" phx-click={@ctx.row_click.(@row)} class={control()}>
+              {render_slot(col, @row)}
+            </button>
+          <% true -> %>
+            {render_slot(col, @row)}
+        <% end %>
+      </.table_cell>
+      <.table_cell
+        :if={@ctx.action != []}
+        role="cell"
+        class="w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0"
+      >
+        {render_slot(@ctx.action, @row)}
+      </.table_cell>
+    </.table_row>
     """
   end
 
@@ -570,6 +719,69 @@ defmodule MojaUI.Components.DataTable do
   defp clear(%JS{} = js, box), do: JS.focus(js, to: "##{box}")
   defp clear(event, box), do: event |> JS.push() |> JS.focus(to: "##{box}")
 
+  # The link or the button of the title cell. Its `::after` covers the cell, so a
+  # click anywhere in it opens the row without a second `phx-click` on the cell.
+  defp control,
+    do: "rounded-sm text-start underline-offset-4 after:absolute after:inset-0 hover:underline"
+
+  # A click on a cell that is not the title cell. The title cell has its own control.
+  defp cell_click(%{row_link: link}, row) when link != nil, do: JS.navigate(link.(row))
+  defp cell_click(%{row_click: click}, row) when click != nil, do: click.(row)
+  defp cell_click(_ctx, _row), do: nil
+
+  defp entry(assigns, row_key, row) do
+    key = to_string(row_key.(row))
+    {if(assigns.row_id, do: assigns.row_id.(row), else: row_id(assigns.id, key)), key, row}
+  end
+
+  defp context(assigns) do
+    %{
+      query: assigns.query,
+      selectable: assigns.selectable,
+      on_select: assigns.on_select,
+      target: assigns.target,
+      row_click: assigns.row_click,
+      row_link: assigns.row_link,
+      row_attrs: assigns.row_attrs,
+      cols: assigns.cols,
+      action: assigns.action
+    }
+  end
+
+  defp row_extra(nil, _row), do: {nil, %{}}
+
+  defp row_extra(row_attrs, row) do
+    attrs = row |> row_attrs.() |> Map.new() |> Map.drop([:id, "id", :role, "role"])
+    {atom, attrs} = Map.pop(attrs, :class)
+    {string, attrs} = Map.pop(attrs, "class")
+    {[atom, string], attrs}
+  end
+
+  defp check!(assigns, stream?) do
+    message =
+      cond do
+        assigns.on_select != nil and assigns.query == nil ->
+          "`on_select` needs a `query`, which holds the selection"
+
+        assigns.row_link != nil and assigns.row_click != nil ->
+          "give `row_link` or `row_click`, not both"
+
+        stream? and assigns.on_select != nil ->
+          "a stream has no selection: the table cannot read its rows, so it cannot tell which keys exist"
+
+        stream? and assigns.row_id != nil ->
+          "a stream gives every row its own id, so `row_id` is not used"
+
+        stream? and assigns.query != nil and assigns.total == nil ->
+          "a stream is not sorted or paged by the table: give `total` and sort and page it yourself, or leave out `query`"
+
+        true ->
+          nil
+      end
+
+    if message, do: raise(ArgumentError, "<.data_table id=#{inspect(assigns.id)}> " <> message)
+  end
+
   defp default_key(%{id: id}), do: id
   defp default_key(%{"id" => id}), do: id
 
@@ -591,7 +803,7 @@ defmodule MojaUI.Components.DataTable do
     end
   end
 
-  defp with_roles(cols) do
+  defp with_roles(cols, sortable?) do
     title =
       Enum.find_index(cols, &(&1[:mobile] == "title")) ||
         Enum.find_index(cols, &(&1[:mobile] != "hidden"))
@@ -604,7 +816,7 @@ defmodule MojaUI.Components.DataTable do
           true -> :field
         end
 
-      Map.put(col, :role, role)
+      col |> Map.put(:role, role) |> Map.put(:sortable, sortable? and col[:sort_key] != nil)
     end
   end
 
@@ -626,5 +838,5 @@ defmodule MojaUI.Components.DataTable do
   defp sort_icon(%{sort_by: key}, key), do: "arrow-up"
   defp sort_icon(_query, _key), do: "arrow-up-down"
 
-  defp skeleton_rows(query), do: min(query.page_size || 5, 10)
+  defp skeleton_rows(query), do: min((query && query.page_size) || 5, 10)
 end

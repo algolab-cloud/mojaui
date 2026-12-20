@@ -46,6 +46,14 @@ defmodule MojaUI.TableQueryTest do
         do: assert(TableQuery.select(query, %{"ids" => bad}) == query)
   end
 
+  test "keep/2 drops the keys of rows that are gone" do
+    query = TableQuery.new(selected: [1, 2, 99])
+    kept = TableQuery.keep(query, [1, "2", 3])
+    assert TableQuery.selected(kept) == ["1", "2"]
+    assert TableQuery.selected(TableQuery.keep(query, [])) == []
+    assert TableQuery.selected(query) == ["1", "2", "99"]
+  end
+
   test "the sort and the page go through the URL and keep the selection" do
     query = TableQuery.new(selected: [1])
     assert TableQuery.to_params(query) == %{}

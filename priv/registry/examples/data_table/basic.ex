@@ -30,10 +30,11 @@ defmodule MojaUI.Examples.DataTable.Basic do
   def handle_event("select", params, socket),
     do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
 
-  # The keys come from the server's own query, not from the browser.
+  # The keys come from the server's own query, cut to the rows that exist.
   def handle_event("delete", _params, socket) do
-    table = socket.assigns.table
-    invoices = Enum.reject(socket.assigns.invoices, &TableQuery.selected?(table, &1.id))
+    %{table: table, invoices: invoices} = socket.assigns
+    keys = table |> TableQuery.keep(Enum.map(invoices, & &1.id)) |> TableQuery.selected()
+    invoices = Enum.reject(invoices, &(to_string(&1.id) in keys))
 
     {:noreply,
      assign(socket, invoices: invoices, table: TableQuery.select(table, %{"none" => ""}))}

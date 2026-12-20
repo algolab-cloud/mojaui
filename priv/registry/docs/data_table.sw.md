@@ -25,11 +25,19 @@ def handle_event("select", params, socket),
   do: {:noreply, update(socket, :query, &MojaUI.TableQuery.select(&1, params))}
 ```
 
-**Safu.** `rows` ni orodha, si stream. Toa safu zote na jedwali litazipanga na kuzigawa kwa kurasa. Kwa orodha ndefu toa ukurasa mmoja uliokwisha kupangwa, pamoja na `total`: angalia `MojaUI.TableQuery.page_info/2`.
+**Safu.** Toa safu zote kwenye orodha na jedwali litazipanga na kuzigawa kwa kurasa. Kwa orodha ndefu toa ukurasa mmoja uliokwisha kupangwa, pamoja na `total`: angalia `MojaUI.TableQuery.page_info/2`. Bila `query` jedwali ni la kawaida: safu kama zilivyo, bila kupanga, kuchagua wala vitufe vya kurasa.
+
+Sifa za ziada za safu, kama safu iliyofunguliwa au hali, zinatoka kwa `row_attrs`, function inayopokea safu na kurudisha map: `&%{"data-open": &1.open}`. `class` ndani yake inaunganishwa. `row_id` inatoa id ya DOM ya safu; kawaida inatengenezwa kutoka kwa ufunguo wake.
+
+**Kufungua safu.** `row_click` ni ya kipanya, kwa hiyo peke yake kibodi haiifikii. Toa `row_link`, function kutoka safu hadi njia, na seli ya kichwa inapata kiungo; au `row_click`, function kutoka safu hadi `%JS{}`, na inapata kitufe. Vyote ni vidhibiti halisi: `Tab` inavifikia na `Enter` inaviendesha, hata kwenye mpangilio wa kadi. Kubofya seli nyingine ya safu kunafanya vivyo hivyo, mara moja. Safu wima ya kichwa iwe maandishi tu: kidhibiti ndani yake kingekaa ndani ya kiungo. Toa kimoja kati ya hivyo viwili, si vyote.
+
+**Safu kutoka kwenye stream.** `rows` inaweza kuwa stream ya LiveView (`phx-update="stream"`), kwa orodha inayoongezwa na kuondolewa safu moja moja. Jedwali haliwezi kusoma stream, kwa hiyo kinachohitaji safu zote hakifanyi kazi nayo, na hivi vinatoa `ArgumentError`: `on_select` (uchaguzi) na `row_id` (id ya safu ni ya stream); na `query` bila `total`, kwa sababu jedwali lingehitaji kupanga na kugawa safu. Ukitoa `total`, wewe unapanga, unagawa na kuweka stream upya, na vichwa na vitufe vya kurasa vinatuma matukio tu. Hali ya tupu bado inaonekana: safu yake imefichwa na CSS kukiwa na safu yoyote. `loading` na `error` zinaficha safu za stream. Safu ya stream inachorwa inapowekwa, kwa hiyo `row_attrs`, `row_click` na `row_link` haziyaoni mabadiliko ya baadaye ya assigns zako: weka safu tena kwa `stream_insert/3`.
 
 **Mpangilio na ukurasa kwenye URL.** Ukitumia `patch`, yaani function inayopokea query na kurudisha njia, vichwa na vitufe vya kurasa vinakuwa viungo, na `on_sort` na `on_page` hazitumiki.
 
 **Uchaguzi.** `on_select` inaongeza kisanduku kwa kila safu na kimoja kwenye kichwa kwa safu za ukurasa huo. Uchaguzi unabaki ukihama ukurasa. Safu zikiwa zimechaguliwa, upau wenye idadi, vitendo vya `:bulk` na "Ondoa uchaguzi" unakaa chini ya jedwali. Safu iliyochaguliwa ina `data-state="selected"`, na kisanduku chake ndicho kinachomwambia msomaji wa skrini; safu haina `aria-selected`, ambayo ni ya grid.
+
+Uchaguzi unaweza kushika safu ambayo haipo tena, iliyofutwa au kuchujwa. Safu zote zikiwa kwenye `rows`, jedwali linahesabu na kupa `:bulk` funguo za safu alizopewa tu. Kidhibiti cha tukio kinasoma `selected/1` chenyewe, kwa hiyo kikate vivyo hivyo kwa `MojaUI.TableQuery.keep/2`, na orodha ya kurasa pia.
 
 Upau huondoka pamoja na uchaguzi, na fokasi pia. Kitendo kinachoondoa uchaguzi kihamishe fokasi, kwa mfano kwenye kisanduku cha kichwa: `JS.push("archive") |> JS.focus(to: "#invoices-select-all")`.
 
@@ -41,11 +49,14 @@ Upau huondoka pamoja na uchaguzi, na fokasi pia. Kitendo kinachoondoa uchaguzi k
 
 - `id`: id ya jedwali. Inahitajika; id za sehemu zinatokana nayo.
 - `label`: jina la jedwali kwa teknolojia saidizi.
-- `rows`: safu zote, au ukurasa mmoja pamoja na `total`.
-- `query`: mpangilio, ukurasa na uchaguzi, kutoka `MojaUI.TableQuery.new/1`.
+- `rows`: orodha ya safu zote, au ya ukurasa mmoja pamoja na `total`; au stream.
+- `query`: mpangilio, ukurasa na uchaguzi, kutoka `MojaUI.TableQuery.new/1`. Bila hiyo jedwali ni la kawaida.
 - `total`: idadi ya safu zote, pale `rows` ni ukurasa mmoja tu uliokwisha kupangwa.
 - `row_key`: function inayotoa ufunguo wa kipekee wa safu. Kawaida ni `id` ya safu.
-- `row_click`: function inayotoa `%JS{}` ya kubofya seli za safu. Ni ya kipanya tu: wape wanaotumia kibodi kiungo ndani ya seli.
+- `row_id`: function inayotoa id ya DOM ya safu. Kawaida inatengenezwa kutoka kwa ufunguo wake.
+- `row_attrs`: function inayotoa map ya sifa za `<tr>` ya safu. `class` inaunganishwa.
+- `row_click`: function inayotoa `%JS{}`. Seli ya kichwa ina kitufe kinachoiendesha, na kubofya seli nyingine pia.
+- `row_link`: function inayotoa njia. Seli ya kichwa ina kiungo kinachoenda huko, na kubofya seli nyingine pia.
 - `patch`: function inayotoa njia kutoka kwa query. Vichwa na vitufe vya kurasa vinakuwa viungo.
 - `on_sort`: jina la tukio au `%JS{}`. Inatuma `key`.
 - `on_page`: jina la tukio au `%JS{}`. Inatuma `page`.
@@ -67,6 +78,7 @@ Mtindo: Table
 
 | Kitufe | Kitendo |
 |---|---|
-| `Tab` | Huhama kati ya vitufe vya kupanga, visanduku, vidhibiti vya ndani ya seli na vitufe vya kurasa |
+| `Tab` | Huhama kati ya vitufe vya kupanga, visanduku, kiungo au kitufe cha seli ya kichwa, vidhibiti vya ndani ya seli na vitufe vya kurasa |
+| `Enter` | Kwenye kiungo au kitufe cha seli ya kichwa, hufungua safu |
 | `Enter`, `Space` | Kwenye kitufe cha kupanga, hupanga kwa safu wima hiyo, kisha hubadilisha mwelekeo |
 | `Space` | Kwenye kisanduku, huchagua safu au safu zote za ukurasa |

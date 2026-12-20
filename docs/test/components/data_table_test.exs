@@ -156,12 +156,199 @@ defmodule MojaUIDocs.Components.DataTableTest do
     refute labels =~ "Note"
   end
 
-  test "a row click is on the cells, not on the checkbox" do
-    html =
-      table(extra: %{on_select: "select", row_click: &Phoenix.LiveView.JS.patch("/p/#{&1.id}")})
+  describe "opening a row" do
+    defp open(extra) do
+      extra = Map.merge(%{on_select: "select"}, Map.new(extra))
 
-    assert attr_of(html, "#t-row-1-title", "phx-click") =~ "/p/1"
-    refute attr_of(html, "#t-row-1 td:first-child", "phx-click")
+      assigns = %{
+        rows: Map.fetch!(extra, :rows),
+        extra: Map.delete(extra, :rows),
+        query: TableQuery.new()
+      }
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} query={@query} {@extra}>
+        <:col :let={r} label="Name">{r.name}</:col>
+        <:col :let={r} label="Count">{r.n}</:col>
+      </.data_table>
+      """)
+    end
+
+    test "row_link puts a link in the title cell, and the other cells navigate once" do
+      html = open(rows: @rows, row_link: &"/p/#{&1.id}")
+      assert attr_of(html, "#t-row-1-title a", "href") == "/p/1"
+      assert attr_of(html, "#t-row-1-title a", "data-phx-link") == "redirect"
+      assert text(html, "#t-row-1-title a") =~ "Baraka"
+      # the link covers the cell, so the cell has no click of its own
+      refute attr_of(html, "#t-row-1-title", "phx-click")
+      assert "relative" in classes(html, "#t-row-1-title")
+      assert attr_of(html, "#t-row-1 td:last-child", "phx-click") =~ "/p/1"
+      refute attr_of(html, "#t-row-1 td:first-child", "phx-click")
+      # the row is not a tab stop, the link is
+      refute attr_of(html, "#t-row-1", "tabindex")
+    end
+
+    test "row_click puts a button in the title cell, and the other cells run the same JS" do
+      html = open(rows: @rows, row_click: &Phoenix.LiveView.JS.push("open", value: %{id: &1.id}))
+      assert attr_of(html, "#t-row-1-title button", "type") == "button"
+      assert attr_of(html, "#t-row-1-title button", "phx-click") =~ "open"
+      assert text(html, "#t-row-1-title button") =~ "Baraka"
+      refute attr_of(html, "#t-row-1-title", "phx-click")
+      assert attr_of(html, "#t-row-1 td:last-child", "phx-click") =~ "open"
+      refute attr_of(html, "#t-row-1 td:first-child", "phx-click")
+      refute attr_of(html, "#t-row-1", "tabindex")
+    end
+
+    test "without either there is no control, and both together raise" do
+      html = open(rows: @rows)
+      refute attr_of(html, "#t-row-1-title a", "href")
+      refute attr_of(html, "#t-row-1-title button", "type")
+
+      assert_raise ArgumentError, ~r/row_link.*row_click/, fn ->
+        open(rows: @rows, row_link: &"/p/#{&1.id}", row_click: &Phoenix.LiveView.JS.push(&1.name))
+      end
+    end
+  end
+
+  test "selected keys of rows that are gone are not counted or given to the bulk action" do
+    html = table(rows: [hd(@rows)], query: TableQuery.new(selected: [1, 2, 99]))
+    assert text(html, "#t-bulk") =~ "1 row selected"
+    assert text(html, "#ids") == "1"
+    assert text(html, "#t-status") =~ "1 row selected"
+
+    # a filtered-out row is gone from the list too, on every page
+    html = table(query: TableQuery.new(selected: [2, 3, 99], page_size: 2))
+    assert text(html, "#ids") == "2+3"
+
+    # one page of a database list cannot tell, so it keeps what it is given
+    html =
+      table(
+        rows: [hd(@rows)],
+        extra: %{total: 3, on_select: "select"},
+        query: TableQuery.new(selected: [1, 99])
+      )
+
+    assert text(html, "#ids") == "1+99"
+  end
+
+  test "without a query it is a plain table" do
+    assigns = %{rows: @rows}
+
+    html =
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows}>
+        <:col :let={r} label="Name" sort_key="name">{r.name}</:col>
+        <:empty title="Nobody yet" />
+      </.data_table>
+      """)
+
+    assert row_ids(html) == ["t-row-1", "t-row-2", "t-row-3"]
+    refute html =~ "button"
+    refute html =~ "data-table-pager"
+    refute html =~ "input"
+    refute attr_of(html, "th", "aria-sort")
+    assert text(html, "th") =~ "Name"
+
+    assert_raise ArgumentError, ~r/query/, fn ->
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} on_select="select">
+        <:col :let={r} label="Name">{r.name}</:col>
+      </.data_table>
+      """)
+    end
+  end
+
+  test "row_attrs gives a row its own attributes, and a class is merged" do
+    html =
+      table(
+        extra: %{
+          row_attrs: fn r ->
+            %{
+              "data-status": if(r.n > 2, do: "open", else: "closed"),
+              class: "opacity-50",
+              id: "x"
+            }
+          end
+        }
+      )
+
+    assert attr_of(html, "#t-row-1", "data-status") == "open"
+    assert attr_of(html, "#t-row-3", "data-status") == "closed"
+    assert "opacity-50" in classes(html, "#t-row-1")
+    assert "border-b" in classes(html, "#t-row-1")
+    # the table keeps the id and the state of its rows
+    assert row_ids(html) == ["t-row-1", "t-row-2", "t-row-3"]
+  end
+
+  test "row_id names the rows" do
+    html = table(extra: %{row_id: &"person-#{&1.id}", on_select: "select"})
+    assert row_ids(html) == ["person-1", "person-2", "person-3"]
+    assert attr_of(html, "#person-2-select", "phx-value-id") == "2"
+
+    assert attr_of(html, "#person-2-select", "aria-labelledby") ==
+             "person-2-select person-2-title"
+  end
+
+  describe "a stream" do
+    defp stream(rows), do: Phoenix.LiveView.LiveStream.new(:rows, 0, rows, [])
+
+    defp streamed(extra, rows \\ @rows) do
+      assigns = %{rows: stream(rows), extra: Map.new(extra)}
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} {@extra}>
+        <:col :let={r} label="Name" sort_key="name">{r.name}</:col>
+        <:empty title="Nobody yet" />
+      </.data_table>
+      """)
+    end
+
+    test "gives its rows to a body that updates as a stream" do
+      html = streamed(row_link: &"/p/#{&1.id}")
+      assert attr_of(html, "tbody", "phx-update") == "stream"
+      assert attr_of(html, "tbody", "id") == "t-body"
+      assert row_ids(html) == ["t-empty", "rows-1", "rows-2", "rows-3"]
+      assert attr_of(html, "#rows-1-title a", "href") == "/p/1"
+      refute attr_of(html, "th", "aria-sort")
+    end
+
+    test "keeps the empty state in the body, shown while it is the only row" do
+      html = streamed([], [])
+      assert text(html, "tbody") =~ "Nobody yet"
+      # LiveView removes a child of a stream container that has no id
+      assert attr_of(html, "tbody tr", "id") == "t-empty"
+      assert "only:table-row" in classes(html, "tbody tr")
+      assert "hidden" in classes(html, "tbody tr")
+    end
+
+    test "loading hides the rows of the stream and shows the placeholder" do
+      html = streamed(loading: true)
+      assert attr_of(html, "[data-slot=list-skeleton]", "data-slot")
+      assert "hidden" in classes(html, "tbody[phx-update=stream]")
+    end
+
+    test "with total the host sorts and pages it, the table only sends the events" do
+      html =
+        streamed(
+          query: TableQuery.new(page_size: 2),
+          total: 3,
+          on_sort: "sort",
+          on_page: "page"
+        )
+
+      assert attr_of(html, "#t-sort-name", "phx-click") == "sort"
+      assert text(html, "#t-range") =~ "1–2 of 3"
+      assert row_ids(html) == ["t-empty", "rows-1", "rows-2", "rows-3"]
+    end
+
+    test "raises for what needs the rows" do
+      assert_raise ArgumentError, ~r/no selection/, fn ->
+        streamed(on_select: "select", query: TableQuery.new(), total: 3)
+      end
+
+      assert_raise ArgumentError, ~r/row_id/, fn -> streamed(row_id: &"x-#{&1.id}") end
+      assert_raise ArgumentError, ~r/total/, fn -> streamed(query: TableQuery.new()) end
+    end
   end
 
   test "a key that cannot be an id still gives one" do
