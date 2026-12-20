@@ -15,13 +15,10 @@
 //   button's aria-invalid and aria-describedby, so a validation updates the
 //   button without mounting the combobox again (which would close the list).
 import { register } from "./runtime.js";
+import { ARIA_WATCHED, syncTriggerAria } from "./shared/trigger_aria.js";
 
 const ROOT = "[data-moja-combobox]";
-const WATCHED = [
-  "data-moja-value",
-  "data-moja-invalid",
-  "data-moja-describedby",
-];
+const WATCHED = ["data-moja-value", ...ARIA_WATCHED];
 
 function install(win) {
   if (win.__mojaCombobox) return;
@@ -59,17 +56,6 @@ function install(win) {
     const text = values.map((v) => labelOf(root, el, String(v))).join(", ");
     slot.textContent = text || button.getAttribute("data-moja-placeholder");
     button.toggleAttribute("data-placeholder", !text);
-  };
-
-  const syncAria = (root) => {
-    const button = buttonOf(root);
-    if (!button) return;
-    const invalid = root.getAttribute("data-moja-invalid") === "true";
-    if (invalid) button.setAttribute("aria-invalid", "true");
-    else button.removeAttribute("aria-invalid");
-    const ids = root.getAttribute("data-moja-describedby");
-    if (ids) button.setAttribute("aria-describedby", ids);
-    else button.removeAttribute("aria-describedby");
   };
 
   // The search field has no name, but its input and change events would
@@ -182,7 +168,7 @@ function install(win) {
     }
     for (const root of roots) {
       bindRoot(root);
-      syncAria(root);
+      syncTriggerAria(root, buttonOf(root));
       const el = elementOf(root);
       if (el) whenDefined(el, () => showValue(root, el, el.value));
     }

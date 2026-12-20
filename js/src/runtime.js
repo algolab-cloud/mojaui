@@ -128,13 +128,21 @@ export function install(win) {
     el.items = items;
   };
 
+  // An option whose value is "" ("All", as `options_for_select` takes it) is a
+  // choice of its own: the list shows its label and the form sends "".
+  const emptyOption = (el) =>
+    el.localName === "ui-select" &&
+    [...el.querySelectorAll("ui-select-item")].some(
+      (item) => item.getAttribute("value") === "",
+    );
+
   const syncValue = (root, el, st, initial) => {
     // While the LiveView rejoins, the new process renders a value that form
     // recovery could not give it; the element keeps its own (M0-03).
     if (st.stale || !("value" in el)) return;
     const raw = root.getAttribute("data-moja-value");
     if (raw === null) return;
-    let next = raw === "" ? null : raw;
+    let next = raw === "" && !emptyOption(el) ? null : raw;
     if (next && raw.startsWith("[") && Array.isArray(el.value))
       next = json(raw);
     // On first sight an empty server value leaves the markup's default alone.

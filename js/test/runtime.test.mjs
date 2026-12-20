@@ -521,3 +521,26 @@ test("a sub-menu's openchange is not the menu's: only the menu's is pushed", asy
     ["push", { event: "toggled", value: { id: "r", open: true } }],
   ]);
 });
+
+test("a select keeps an empty server value only when it has an option for it", async () => {
+  const read = async (item) => {
+    const p = page(
+      ROOT("", item).replaceAll("ui-fake", "ui-select") + "<ui-fake></ui-fake>",
+    );
+    p.connect();
+    await settle();
+    const Fake = p.win.customElements.get("ui-fake");
+    p.win.customElements.define("ui-select", class extends Fake {});
+    await settle();
+    for (const value of ["paid", ""]) {
+      p.$("#r").setAttribute("data-moja-value", value);
+      await settle();
+    }
+    return p.$("ui-select").value;
+  };
+  assert.equal(await read('<ui-select-item value="">All</ui-select-item>'), "");
+  assert.equal(
+    await read('<ui-select-item value="a">A</ui-select-item>'),
+    null,
+  );
+});

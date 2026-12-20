@@ -23,7 +23,10 @@ defmodule MojaUI.Components.Select do
   `options` takes what `Phoenix.HTML.Form.options_for_select/2` takes:
   `{label, value}` tuples, a keyword list, plain strings or atoms, keyword
   lists or maps with `:key`, `:value` and `:disabled`, and groups written as
-  `{"Group", [options]}`. Values are compared as strings.
+  `{"Group", [options]}`. Values are compared as strings. An option whose value
+  is `""` (`{"All", ""}`) is a choice like the others: it shows its label while the
+  value is `nil` or `""`, and the form sends `""`. With no such option, a select
+  with no value shows the placeholder and the form leaves its name out.
 
   In a form, pass `field={@form[:fruit]}`: the name, the value and the errors
   come from it. The select is a form-associated element, so `phx-change` and
@@ -37,10 +40,11 @@ defmodule MojaUI.Components.Select do
 
   The server owns the value. A new `value` reaches the open page through
   `data-moja-value` and is not sent back. The inside is rendered once and then
-  left to UI SDK (`phx-update="ignore"`): when `options`, the placeholder, the
-  label or the errors change, the wrapper's id changes with them and the
-  select mounts again. Items written as parts in the inner block do not do
-  that; change the select's `id` to show new ones.
+  left to UI SDK (`phx-update="ignore"`): when `options`, the placeholder or the
+  label change, the wrapper's id changes with them and the select mounts again.
+  Errors and the description reach the button through `data-moja-invalid` and
+  `data-moja-describedby`, so a validation never takes the focus away.
+  Items written as parts in the inner block do not mount again; change the select's `id` to show new ones.
 
   `Phoenix.LiveViewTest`'s `form/3` does not see the select, because it is a
   custom element. Send its value with `MojaUI.Test.change_value/4`:
@@ -127,6 +131,14 @@ defmodule MojaUI.Components.Select do
   attr :disabled, :boolean, default: false
   attr :required, :boolean, default: false
 
+  attr :"aria-describedby", :string,
+    default: nil,
+    doc: "Ids of the text that describes the select (`<.field>` passes it)."
+
+  attr :"aria-invalid", :any,
+    default: nil,
+    doc: ~s[`"true"` while an error shows (`<.field>` passes it).]
+
   attr :on_change, :any,
     default: nil,
     doc: ~s(An event name or a `%JS{}`; receives `%{"id" => id, "value" => value}`.)
@@ -147,27 +159,25 @@ defmodule MojaUI.Components.Select do
     |> assign(:field, nil)
     |> assign(:name, assigns.name || field.name)
     |> assign(:value, if(is_nil(assigns.value), do: field.value, else: assigns.value))
-    |> assign(:invalid, errors != [])
+    |> assign(:"aria-invalid", assigns[:"aria-invalid"] || (errors != [] && "true") || nil)
     |> render_select()
   end
 
-  def select(assigns) do
-    assigns
-    |> assign(:invalid, false)
-    |> render_select()
-  end
+  def select(assigns), do: render_select(assigns)
 
   defp render_select(assigns) do
     options = normalize_options(assigns.options)
-    value = normalize_value(assigns.value)
+    value = normalize_value(assigns.value) || empty_option(options)
     placeholder = assigns.placeholder || dgettext("moja_ui", "Select an option")
 
     # Everything rendered inside the ignored wrapper. When it changes, the
     # wrapper gets a new DOM id (sdk_root's `remount`) and LiveView mounts the
-    # select again; pushes still carry the logical id (`data-moja-id`).
+    # select again; pushes still carry the logical id (`data-moja-id`). The
+    # error state and the description are not in it: they reach the button
+    # through data attributes, so a validation keeps the focus where it is.
     remount =
       {options, placeholder, assigns.label, assigns.name, assigns.size, assigns.disabled,
-       assigns.required, assigns.invalid, assigns.class, assigns.content_class}
+       assigns.required, assigns.class, assigns.content_class}
 
     assigns =
       assigns
@@ -179,6 +189,8 @@ defmodule MojaUI.Components.Select do
       |> assign(:trigger_class, cn([variants(@trigger, assigns), assigns.class]))
       |> assign(:content_classes, cn([@content_class, assigns.content_class]))
       |> assign(:value_class, @value_class)
+      |> assign(:invalid, if(assigns[:"aria-invalid"] in [true, "true"], do: "true"))
+      |> assign(:describedby, assigns[:"aria-describedby"])
 
     ~H"""
     <.sdk_root
@@ -188,6 +200,9 @@ defmodule MojaUI.Components.Select do
       value={@value}
       on_change={@on_change}
       target={@target}
+      data-moja-select
+      data-moja-invalid={@invalid || "false"}
+      data-moja-describedby={@describedby || ""}
       {@rest}
     >
       <ui-select
@@ -206,7 +221,8 @@ defmodule MojaUI.Components.Select do
             id={"#{@id}-trigger"}
             data-size={@size}
             data-placeholder={is_nil(@selected_label)}
-            aria-invalid={@invalid && "true"}
+            aria-invalid={@invalid}
+            aria-describedby={@describedby}
             disabled={@disabled}
             class={@trigger_class}
           >
@@ -393,10 +409,19 @@ defmodule MojaUI.Components.Select do
 
   defp selected_label(options, value) do
     options
-    |> Enum.flat_map(fn
+    |> flat_items()
+    |> Enum.find_value(fn {:item, label, item_value, _} -> if item_value == value, do: label end)
+  end
+
+  # `""` when the list has an option for "nothing chosen" (`{"All", ""}`).
+  defp empty_option(options) do
+    Enum.find_value(flat_items(options), fn {:item, _, value, _} -> if value == "", do: "" end)
+  end
+
+  defp flat_items(options) do
+    Enum.flat_map(options, fn
       {:group, _label, items} -> items
       item -> [item]
     end)
-    |> Enum.find_value(fn {:item, label, item_value, _} -> if item_value == value, do: label end)
   end
 end

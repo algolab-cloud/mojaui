@@ -20,11 +20,11 @@ Toa machaguo kama data au kama sehemu:
 </.select>
 ```
 
-`options` hupokea kile ambacho `Phoenix.HTML.Form.options_for_select/2` hupokea: jozi `{label, value}`, orodha ya keyword, maandishi au atomu peke yake, orodha za keyword au ramani zenye `:key`, `:value` na `:disabled`, na makundi yaliyoandikwa `{"Kundi", [machaguo]}`. Thamani hulinganishwa kama maandishi.
+`options` hupokea kile ambacho `Phoenix.HTML.Form.options_for_select/2` hupokea: jozi `{label, value}`, orodha ya keyword, maandishi au atomu peke yake, orodha za keyword au ramani zenye `:key`, `:value` na `:disabled`, na makundi yaliyoandikwa `{"Kundi", [machaguo]}`. Thamani hulinganishwa kama maandishi. Chaguo lenye thamani `""` (`{"Zote", ""}`) ni chaguo kama mengine: jina lake huonyeshwa wakati thamani ni `nil` au `""`, na fomu hutuma `""`. Bila chaguo kama hilo, `select` isiyo na thamani huonyesha kishikilia nafasi na fomu haitumi jina lake.
 
 Ndani ya fomu, tumia `field={@form[:fruit]}`: jina, thamani na makosa hutoka hapo. Kidhibiti hiki ni kipengele kinachoshiriki katika fomu, kwa hiyo `phx-change` na kutuma fomu hupokea thamani yake bila hook. Ukiweka `on_change`, seva pia hupokea `%{"id" => id, "value" => value}` (`value` ni `nil` uchaguzi ukifutwa).
 
-Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`): `options`, maandishi ya kishikilia nafasi, `label` au makosa yakibadilika, kitambulisho cha kifuniko hubadilika pamoja nayo na kidhibiti huchorwa upya. Vipengee vilivyoandikwa kama sehemu ndani ya kizuizi cha ndani havifanyi hivyo; badilisha `id` ya kidhibiti ili kuonyesha vipya.
+Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kupitia `data-moja-value` na hairudishwi kwa seva. Sehemu ya ndani huchorwa mara moja kisha huachiwa UI SDK (`phx-update="ignore"`): `options`, maandishi ya kishikilia nafasi au `label` ikibadilika, kitambulisho cha kifuniko hubadilika pamoja nayo na kidhibiti huchorwa upya. Makosa na maelezo hufika kwenye kitufe kupitia `data-moja-invalid` na `data-moja-describedby`, kwa hiyo ukaguzi wa fomu hauondoi kitovu. Vipengee vilivyoandikwa kama sehemu ndani ya kizuizi cha ndani havifanyi hivyo; badilisha `id` ya kidhibiti ili kuonyesha vipya.
 
 `form/3` ya `Phoenix.LiveViewTest` haikioni kidhibiti hiki, kwa sababu ni kipengele maalum (custom element). Tuma thamani yake kwa `MojaUI.Test.change_value/4`:
 
@@ -46,6 +46,8 @@ change_value(view, "#order-form", "order[fruit]", "apple")
 - `size`: `default` (urefu wa 36 px) au `sm` (32 px).
 - `disabled`: Huzima kidhibiti: hakipati kitovu wala hakibadiliki, na thamani yake haitumwi.
 - `required`: Fomu haitumwi mpaka kitu kichaguliwe.
+- `aria-describedby`: Vitambulisho vya maandishi yanayokieleza kidhibiti (`<.field>` huvitoa).
+- `aria-invalid`: `"true"` wakati kosa linaonyeshwa (`<.field>` huitoa).
 - `on_change`: Jina la tukio au `%JS{}`; hupokea `%{"id" => id, "value" => value}`.
 - `target`: `phx-target` kwa `on_change`.
 - `class`: Huunganishwa na madarasa ya kitufe cha kufungua.

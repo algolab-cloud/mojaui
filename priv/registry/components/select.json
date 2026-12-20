@@ -5,7 +5,14 @@
   "depends_on": ["button", "icon"],
   "js": ["select"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "form", "groups", "server_value", "many_options"],
+  "examples": [
+    "basic",
+    "form",
+    "groups",
+    "server_value",
+    "many_options",
+    "filter"
+  ],
   "since": "0.1.0",
   "changed_in": []
 }

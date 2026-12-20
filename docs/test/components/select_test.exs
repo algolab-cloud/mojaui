@@ -89,6 +89,34 @@ defmodule MojaUIDocs.Components.SelectTest do
                "fruit"
     end
 
+    test "an option with an empty value shows its label and is the value" do
+      options = [{"All", ""} | @fruits]
+
+      for value <- [nil, ""] do
+        html = select_html([value: value], options)
+        assert attr_of(html, "ui-select", "default-value") == ""
+        assert attr_of(html, "#fruit-trigger", "data-placeholder") == nil
+        assert html =~ ~r{<span[^>]*>\s*All\s*</span>}
+      end
+
+      # Without one, no value means the placeholder.
+      assert attr_of(select_html(value: ""), "ui-select", "default-value") == nil
+      assert attr_of(select_html(value: ""), "#fruit-trigger", "data-placeholder") == ""
+    end
+
+    test "an error or a description keeps the wrapper's id, so the select stays mounted" do
+      plain = select_html()
+      html = select_html("aria-invalid": "true", "aria-describedby": "fruit-error")
+
+      assert attr_of(html, "[data-moja-root]", "id") == attr_of(plain, "[data-moja-root]", "id")
+      assert attr_of(html, "[data-moja-root]", "data-moja-invalid") == "true"
+      assert attr_of(html, "[data-moja-root]", "data-moja-describedby") == "fruit-error"
+      assert attr_of(html, "#fruit-trigger", "aria-invalid") == "true"
+      assert attr_of(html, "#fruit-trigger", "aria-describedby") == "fruit-error"
+      assert attr_of(plain, "[data-moja-root]", "data-moja-invalid") == "false"
+      assert attr_of(plain, "#fruit-trigger", "aria-invalid") == nil
+    end
+
     test "trigger classes: the input's box, h-9 by default and h-8 with size sm" do
       trigger = classes(select_html(), "#fruit-trigger")
 
@@ -282,7 +310,7 @@ defmodule MojaUIDocs.Components.SelectTest do
     test "every select example renders in both languages" do
       conn = build_conn()
 
-      for example <- ~w(basic form groups server_value many_options) do
+      for example <- ~w(basic form groups server_value many_options filter) do
         {:ok, _view, html} = live(conn, "/examples/select/#{example}?locale=en")
         assert html =~ "<ui-select", example
 

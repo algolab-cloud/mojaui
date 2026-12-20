@@ -295,7 +295,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 37.2,
+      "js_gz_kb": 37.3,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -515,7 +515,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 91.5,
+      "js_gz_kb": 91.6,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -581,7 +581,7 @@
       "js": [
         "context_menu"
       ],
-      "js_gz_kb": 78.8,
+      "js_gz_kb": 78.9,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -674,7 +674,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 119.9,
+      "js_gz_kb": 120.0,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -708,7 +708,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 207.2,
+      "js_gz_kb": 207.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic"
@@ -802,7 +802,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.3,
+      "js_gz_kb": 78.4,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -832,7 +832,7 @@
       "js": [
         "menu_extras"
       ],
-      "js_gz_kb": 78.8,
+      "js_gz_kb": 78.9,
       "sdk_strategy": "ignore",
       "examples": [
         "checkbox_items",
@@ -971,7 +971,7 @@
       "js": [
         "hover_card"
       ],
-      "js_gz_kb": 47.6,
+      "js_gz_kb": 47.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1605,21 +1605,22 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 87.3,
+      "js_gz_kb": 87.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
         "form",
         "groups",
         "server_value",
-        "many_options"
+        "many_options",
+        "filter"
       ],
       "gettext": [
         "Select an option"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c69f39d9457719cb3d2ea781eddbbde994e54b7393e31aea3bfde9de80f1ba44"
+      "sha256": "434472728ff2782e0fe5185adbebe9d4688950284612d542e7303875c2784fac"
     },
     {
       "name": "separator",

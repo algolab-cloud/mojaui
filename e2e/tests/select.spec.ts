@@ -12,6 +12,7 @@ const EXAMPLES = [
   "groups",
   "server_value",
   "many_options",
+  "filter",
 ] as const;
 
 const parts = (page: Page, id: string) => ({
@@ -368,6 +369,66 @@ test.describe("server state", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(await focusedOption(page)).toBe(focused);
     await expectAligned(list, trigger, { offset: 4, matchWidth: true });
+  });
+});
+
+test.describe("an All option, and errors", () => {
+  test("the empty value shows its label and is sent as an empty string", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("select", "filter");
+    const { el, trigger, option, shown } = parts(page, "status");
+    const chosen = page.locator("#filter-chosen");
+    await expect(shown).toHaveText("Paid");
+    await trigger.click();
+    await option("All").click();
+    await expect(shown).toHaveText("All");
+    await expect(chosen).toHaveText('""');
+    await expect(trigger).toBeFocused();
+
+    // Back to a value, then the server sets "".
+    await trigger.click();
+    await option("Not paid").click();
+    await expect(chosen).toHaveText('"unpaid"');
+    await page.locator("#filter-reset").click();
+    await expect(shown).toHaveText("All");
+    await expect.poll(() => valueOf(el)).toBe("");
+    await trigger.click();
+    await expect(option("All")).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("an error shows on the button and leaves the focus there", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("select", "filter");
+    const status = parts(page, "status");
+    const method = parts(page, "method");
+    await method.trigger.click();
+    await method.option("Cash").click();
+    await expect(method.trigger).not.toHaveAttribute("aria-invalid", /.*/);
+
+    const root = page.locator('[data-moja-id="method"]');
+    const rootId = await root.getAttribute("id");
+    await status.trigger.click();
+    await status.option("Not paid").click();
+    await expect(method.trigger).toHaveAttribute("aria-invalid", "true");
+    await expect(method.trigger).toHaveAttribute(
+      "aria-describedby",
+      "method-error",
+    );
+
+    // Choosing another method clears it; the focus never left the button.
+    await method.trigger.click();
+    await method.option("Card").click();
+    await expect(method.trigger).not.toHaveAttribute("aria-invalid", /.*/);
+    await expect(method.trigger).toBeFocused();
+    await method.trigger.click();
+    await method.option("Cash").click();
+    await expect(method.trigger).toHaveAttribute("aria-invalid", "true");
+    await expect(method.trigger).toBeFocused();
+    expect(await root.getAttribute("id")).toBe(rootId);
   });
 });
 
