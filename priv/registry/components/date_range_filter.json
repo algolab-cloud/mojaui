@@ -1,0 +1,11 @@
+{
+  "name": "date_range_filter",
+  "class": "c",
+  "description": "A preset select with from and to date pickers for a custom range, in one toolbar row.",
+  "depends_on": ["date_picker", "select", "toolbar"],
+  "js": ["select", "date_picker", "calendar"],
+  "sdk_strategy": "ignore",
+  "examples": ["basic"],
+  "since": "0.1.0",
+  "changed_in": []
+}
