@@ -7,7 +7,11 @@
 # `mix moja_ui.add --all`, after the six above, and a second page, /all
 # (scripts/install-fixture/all_live.ex: a toolbar with a "more filters" window above
 # a data table whose rows open), is tested by e2e/install/all.spec.ts. The bundle
-# size with every widget is printed.
+# size with every widget is printed. Every example of the registry is copied into the
+# app too, on the installed components (scripts/install-fixture/copy_examples.sh), and
+# the docs app's browser tests run against them, so every component is opened and used
+# in the fresh app, in English and Kiswahili. INSTALL_SUITE_ENGINES names the engines
+# for that run (default: chromium; "none" leaves it out, which is not a full pass).
 #
 # In a temporary directory it makes a new Phoenix app, installs MojaUI from
 # this checkout the way a host would, and proves the six slice components work
@@ -188,6 +192,13 @@ if [ -n "$all" ]; then
   cp "$root/scripts/install-fixture/all_live.ex" lib/slice_app_web/live/all_live.ex
   perl -0pi -e 's/^(\s*live "\/slice", SliceLive\n)/$1    live "\/all", AllLive\n/m' lib/slice_app_web/router.ex
   grep -q 'AllLive' lib/slice_app_web/router.ex || fail "could not add the /all route"
+
+  say "6c. every example, on the installed components"
+  if [ ! -d "$root/docs/assets/node_modules/echarts" ]; then
+    (cd "$root/docs/assets" && npm ci --no-audit --no-fund >/dev/null)
+  fi
+  bash "$root/scripts/install-fixture/copy_examples.sh" "$root" "$app" || fail "could not copy the examples"
+  echo "   $(find lib/slice_app_web/examples -name '*.ex' | wc -l | tr -d ' ') examples"
 fi
 
 # The Tailwind and esbuild binaries (no node needed to fetch them). macOS
@@ -241,7 +252,7 @@ PATH="$NO_NODE_PATH" ROOT="$root" APP="$app" COMPONENTS="${components[*]}" elixi
 
   app_js = Path.join(app, "priv/static/assets/js/app.js")
   gz = app_js |> File.read!() |> :zlib.gzip() |> byte_size()
-  IO.puts("\nthe host bundle, all four widgets with LiveView: priv/static/assets/js/app.js " <>
+  IO.puts("\nthe host bundle (LiveView, the installed widgets; with --all also the examples and ECharts): priv/static/assets/js/app.js " <>
     "#{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
 '
 
@@ -261,7 +272,7 @@ if [ -n "$all" ]; then
     IO.puts("widgets: #{map_size(manifest["widgets"])}; every widget and shared chunk, once: #{length(files)} files, #{Float.round(total / 1024, 1)} kB gzipped")
     app_js = Path.join(app, "priv/static/assets/js/app.js")
     gz = app_js |> File.read!() |> :zlib.gzip() |> byte_size()
-    IO.puts("host bundle with every widget: priv/static/assets/js/app.js #{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
+    IO.puts("host bundle with every widget, the examples and ECharts: priv/static/assets/js/app.js #{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
   '
 fi
 
@@ -331,6 +342,22 @@ for engine in "${engines[@]}"; do projects+=("--project=$engine"); done
     INSTALL_BASE_URL="http://127.0.0.1:${port}" \
     ./node_modules/.bin/playwright test -c "$work/pw/playwright.config.mjs" "${projects[@]}"
 ) || fail "install.spec.ts (${engines[*]})"
+
+# The docs app's own browser tests against the examples in the fresh app. The
+# tests tagged @docs, and the files left out, are about pages only the docs app
+# has.
+if [ -n "$all" ] && [ "${INSTALL_SUITE_ENGINES:-chromium}" != "none" ]; then
+  read -ra suite <<<"${INSTALL_SUITE_ENGINES:-chromium}"
+  projects=()
+  for engine in "${suite[@]}"; do projects+=("--project=$engine"); done
+  say "10. the docs app's browser tests against the installed components (${suite[*]})"
+  (
+    cd "$e2e"
+    E2E_DOCS_URL="http://127.0.0.1:${port}" E2E_INSTALLED=1 \
+      ./node_modules/.bin/playwright test "${projects[@]}" \
+      --workers="${INSTALL_WORKERS:-4}" --output="$work/pw/suite"
+  ) || fail "the docs app's browser tests against the installed components (${suite[*]})"
+fi
 
 if [ "$os" = "Darwin" ] && [ -z "${INSTALL_ENGINES:-}" ]; then
   case "${INSTALL_FIREFOX:-docker}" in

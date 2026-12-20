@@ -267,7 +267,7 @@ test.describe("lifecycle", () => {
       .toBe(0);
   });
 
-  test("live navigation disposes every chart", async ({ page, gotoPage }) => {
+  test("live navigation disposes every chart @docs", async ({ page, gotoPage }) => {
     await page.addInitScript(() => {
       let library: any;
       (window as any).__charts = [];

@@ -44,7 +44,7 @@ test("the more-filters button opens its window, and its field narrows the table"
   await expect(city).toBeVisible();
   await city.fill("arusha");
   await expect(page.locator("[data-more-count]")).toHaveText("1");
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await expect(city).toBeHidden();
   await expect(rows).toHaveCount(2);
 
@@ -71,6 +71,6 @@ test("the window and the table follow the page's language", async ({
   );
   await page.locator("#all-toolbar-more-trigger-button").click();
   await expect(
-    page.getByRole("button", { name: "Imekamilika" }),
+    page.getByRole("button", { name: "Onyesha matokeo" }),
   ).toBeVisible();
 });

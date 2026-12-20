@@ -212,7 +212,7 @@ test.describe("patch-driven example", () => {
     await expect(page.locator("#patch-status")).toHaveText("Page 1 of 10");
   });
 
-  test("the docs page lets the same example patch too", async ({
+  test("the docs page lets the same example patch too @docs", async ({
     page,
     gotoPage,
   }) => {

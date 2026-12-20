@@ -7,6 +7,10 @@ const externalBaseURL = process.env.E2E_BASE_URL;
 // container reaches the docs app on the host. Runs the docs specs, starts no
 // server.
 const docsURL = process.env.E2E_DOCS_URL;
+// The examples in the fresh app of scripts/install-check.sh --all: no docs pages
+// there, so what is tagged @docs and the specs of the docs app itself are left out.
+const installed = !!process.env.E2E_INSTALLED;
+const skipped = installed ? /@visual|@docs/ : /@visual/;
 
 // Visual projects: Chromium only, tests tagged @visual only, and only inside
 // the Playwright container (the fixtures skip them elsewhere, plan 8.6).
@@ -30,6 +34,7 @@ export default defineConfig({
   // their own lab app, so they are picked up only when E2E_BASE_URL is set.
   testDir: ".",
   testMatch: externalBaseURL ? "proofs/**/*.spec.ts" : "tests/**/*.spec.ts",
+  testIgnore: installed ? ["**/smoke.spec.ts", "**/harness.spec.ts"] : [],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -54,17 +59,17 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      grepInvert: /@visual/,
+      grepInvert: skipped,
       use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "webkit",
-      grepInvert: /@visual/,
+      grepInvert: skipped,
       use: { ...devices["Desktop Safari"] },
     },
     {
       name: "firefox",
-      grepInvert: /@visual/,
+      grepInvert: skipped,
       use: { ...devices["Desktop Firefox"] },
     },
     visual("light", 1440),
