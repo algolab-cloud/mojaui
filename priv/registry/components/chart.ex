@@ -307,8 +307,17 @@ defmodule MojaUI.Components.Chart do
           });
 
           const defaults = themeDefaults();
-          for (const key of ["xAxis", "yAxis"]) {
+          for (const key of ["xAxis", "yAxis", "angleAxis", "radiusAxis"]) {
             if (options[key]) options[key] = [].concat(options[key]).map(axisDefaults);
+          }
+          if (options.radar) {
+            options.radar = [].concat(options.radar).map((radar) => ({
+              axisName: { color: "var(--muted-foreground)" },
+              axisLine: { lineStyle: { color: "var(--border)" } },
+              splitLine: { lineStyle: { color: "var(--border)" } },
+              splitArea: { show: false },
+              ...radar,
+            }));
           }
           applyKinds(options);
           options = merge(defaults, options);
