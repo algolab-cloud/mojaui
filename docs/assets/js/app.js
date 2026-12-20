@@ -32,6 +32,9 @@ import "../../../js/src/date_picker.js"
 import "../../../js/src/navigation_menu.js"
 import "../../../js/src/command.js"
 
+// Optional: the chart component draws with ECharts, which only the docs bundle.
+import "./echarts.js"
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,

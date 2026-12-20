@@ -1,0 +1,11 @@
+{
+  "name": "chart",
+  "class": "b",
+  "description": "An interactive chart drawn by Apache ECharts and themed with the chart tokens. Optional: the host adds echarts.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["bar", "live"],
+  "since": "0.1.0",
+  "changed_in": []
+}
