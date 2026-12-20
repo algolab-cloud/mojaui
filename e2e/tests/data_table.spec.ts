@@ -109,9 +109,10 @@ for (const width of [1440, 390]) {
       await page.locator("#invoices-next").click();
       await page.locator("#invoices-row-7-select").click();
       await expect(page.locator("#invoices-bulk")).toContainText("2 rows selected");
-      await page.locator("#invoices-bulk").getByRole("button", { name: "Delete" }).click();
+      await page.locator("#invoices-bulk").getByRole("button", { name: "Delete" }).press("Enter");
       await expect(page.locator("#invoices-range")).toHaveText("Showing 6–10 of 10");
       await expect(page.locator("#invoices-row-7")).toHaveCount(0);
+      await expect(page.locator("#invoices-select-all")).toBeFocused();
     });
 
     test("the pager stops at the last page and keeps the focus", async ({ page, gotoExample }) => {
@@ -175,6 +176,18 @@ test("the sort and the page live in the URL, over a reload and Back", async ({
   await expect(names.first()).toContainText("Eshe");
   await page.goBack();
   await expect(names.first()).toContainText("Imara");
+});
+
+test("the pager links keep the focus on the last page", async ({ page, gotoExample }) => {
+  await gotoExample("data_table", "patch");
+  const next = page.locator("#contacts-next");
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#contacts-range")).toHaveText("Showing 5–8 of 9");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#contacts-range")).toHaveText("Showing 9–9 of 9");
+  await expect(next).toHaveAttribute("aria-disabled", "true");
+  await expect(next).toBeFocused();
 });
 
 test("the four states, and Try again brings the rows", async ({ page, gotoExample }) => {

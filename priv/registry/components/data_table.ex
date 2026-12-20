@@ -46,6 +46,11 @@ defmodule MojaUI.Components.DataTable do
   of the table. A selected row has `data-state="selected"`, and the checkbox says
   so to a screen reader; the row has no `aria-selected`, which belongs to a grid.
 
+  The bar goes away with the selection, and the focus with it. An action that
+  clears the selection moves the focus, for example to the box in the header:
+
+      phx-click={JS.push("archive") |> JS.focus(to: "#invoices-select-all")}
+
   ## The four states
 
   The table shows its rows, `loading`, `error` or, with no rows, `:empty`, drawn
@@ -75,7 +80,10 @@ defmodule MojaUI.Components.DataTable do
   import MojaUI.Components.Checkbox, only: [checkbox: 1]
   import MojaUI.Components.Icon, only: [icon: 1]
   import MojaUI.Components.ListState
-  import MojaUI.Components.Pagination, only: [pagination: 1, pagination_content: 1, pagination_item: 1]
+
+  import MojaUI.Components.Pagination,
+    only: [pagination: 1, pagination_content: 1, pagination_item: 1]
+
   import MojaUI.Components.Table
 
   alias MojaUI.TableQuery
@@ -193,7 +201,12 @@ defmodule MojaUI.Components.DataTable do
     # The roles are written out because the card layout changes `display`, and a
     # browser then drops the roles a table has by itself.
     ~H"""
-    <div id={@id} data-slot="data-table" class={cn(["flex w-full min-w-0 flex-col gap-4", @class])} {@rest}>
+    <div
+      id={@id}
+      data-slot="data-table"
+      class={cn(["flex w-full min-w-0 flex-col gap-4", @class])}
+      {@rest}
+    >
       <p :if={@selectable} id={"#{@id}-status"} role="status" class="sr-only">
         {if @selected != [], do: selected_text(@selected)}
       </p>
@@ -210,7 +223,12 @@ defmodule MojaUI.Components.DataTable do
         >
           <.table_header
             role="rowgroup"
-            class={cn(["max-sm:block max-sm:[&_tr]:border-0", (@state != :rows or not @card_tools) && "max-sm:hidden"])}
+            class={
+              cn([
+                "max-sm:block max-sm:[&_tr]:border-0",
+                (@state != :rows or not @card_tools) && "max-sm:hidden"
+              ])
+            }
           >
             <.table_row
               role="row"
@@ -493,6 +511,7 @@ defmodule MojaUI.Components.DataTable do
   attr :target, :any, required: true
   slot :inner_block, required: true
 
+  # The `tabindex` keeps the focus on a link that loses its `href` on the last page.
   defp page_button(%{patch: patch} = assigns) when patch != nil do
     ~H"""
     <.button
@@ -500,6 +519,7 @@ defmodule MojaUI.Components.DataTable do
       variant="outline"
       size="sm"
       disabled={@disabled}
+      tabindex={@disabled && "0"}
       patch={@patch.(TableQuery.paginate(@query, @page))}
     >
       {render_slot(@inner_block)}

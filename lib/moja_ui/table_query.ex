@@ -32,8 +32,8 @@ defmodule MojaUI.TableQuery do
 
   ## In the URL
 
-  `to_params/1` gives `%{"sort" => …, "dir" => …, "page" => …}` without the
-  defaults, and `put_params/2` reads them back in `handle_params/3`, keeping the
+  `to_params/1` gives `%{"sort" => …, "dir" => …, "page" => …}`, leaving out page
+  1 and an unset sort, and `put_params/2` reads them back in `handle_params/3`, keeping the
   selection. Links made with them survive a refresh and can be shared.
 
   ## What comes from the browser
@@ -50,7 +50,8 @@ defmodule MojaUI.TableQuery do
             sort_keys: nil,
             page: 1,
             page_size: nil,
-            selected: MapSet.new()
+            selected: MapSet.new(),
+            default_sort: {nil, "asc"}
 
   @type t :: %__MODULE__{
           sort_by: String.t() | nil,
@@ -58,7 +59,8 @@ defmodule MojaUI.TableQuery do
           sort_keys: [String.t()] | nil,
           page: pos_integer(),
           page_size: pos_integer() | nil,
-          selected: MapSet.t(String.t())
+          selected: MapSet.t(String.t()),
+          default_sort: {String.t() | nil, String.t()}
         }
 
   @type page_info :: %{
@@ -81,7 +83,12 @@ defmodule MojaUI.TableQuery do
   @spec new(keyword()) :: t()
   def new(opts \\ []) do
     query = struct!(__MODULE__, opts)
-    %{query | selected: MapSet.new(query.selected, &to_string/1)}
+
+    %{
+      query
+      | selected: MapSet.new(query.selected, &to_string/1),
+        default_sort: {query.sort_by, query.sort_dir}
+    }
   end
 
   @doc """
@@ -161,7 +168,7 @@ defmodule MojaUI.TableQuery do
   def selected?(%__MODULE__{selected: selected}, key),
     do: MapSet.member?(selected, to_string(key))
 
-  @doc "The sort and the page as URL parameters, without those at their default."
+  @doc "The sort and the page as URL parameters, without page 1 or an unset sort."
   @spec to_params(t()) :: %{optional(String.t()) => String.t()}
   def to_params(%__MODULE__{} = query) do
     sort = if query.sort_by, do: %{"sort" => query.sort_by, "dir" => query.sort_dir}, else: %{}
@@ -170,11 +177,14 @@ defmodule MojaUI.TableQuery do
 
   @doc """
   Reads the sort and the page from URL parameters, as `to_params/1` writes them.
-  Without `"page"` it is page 1, and without `"sort"` the sort stays as it was.
+  Without `"page"` it is page 1, and without `"sort"` the sort is the one given to
+  `new/1`, so Back to the first URL brings the first order back.
   """
   @spec put_params(t(), map()) :: t()
   def put_params(%__MODULE__{} = query, params) when is_map(params) do
-    query = paginate(%{query | page: 1}, params["page"])
+    {sort_by, sort_dir} = query.default_sort
+    query = %{query | page: 1, sort_by: sort_by, sort_dir: sort_dir}
+    query = paginate(query, params["page"])
     key = params["sort"]
 
     if is_binary(key) and sort_key?(query, key),

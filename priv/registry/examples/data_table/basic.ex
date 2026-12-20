@@ -34,7 +34,9 @@ defmodule MojaUI.Examples.DataTable.Basic do
   def handle_event("delete", _params, socket) do
     table = socket.assigns.table
     invoices = Enum.reject(socket.assigns.invoices, &TableQuery.selected?(table, &1.id))
-    {:noreply, assign(socket, invoices: invoices, table: TableQuery.select(table, %{"none" => ""}))}
+
+    {:noreply,
+     assign(socket, invoices: invoices, table: TableQuery.select(table, %{"none" => ""}))}
   end
 
   @impl true
@@ -66,7 +68,12 @@ defmodule MojaUI.Examples.DataTable.Basic do
           {i.amount}.00
         </:col>
         <:bulk>
-          <.button variant="outline" size="sm" phx-click="delete" phx-target={@myself}>
+          <.button
+            variant="outline"
+            size="sm"
+            phx-click={JS.push("delete") |> JS.focus(to: "#invoices-select-all")}
+            phx-target={@myself}
+          >
             {dgettext("examples", "Delete")}
           </.button>
         </:bulk>
@@ -77,7 +84,8 @@ defmodule MojaUI.Examples.DataTable.Basic do
   end
 
   defp invoices do
-    for {amount, n} <- Enum.with_index([250, 150, 350, 450, 90, 550, 200, 300, 1200, 75, 640, 180], 1) do
+    for {amount, n} <-
+          Enum.with_index([250, 150, 350, 450, 90, 550, 200, 300, 1200, 75, 640, 180], 1) do
       %{
         id: n,
         number: "INV" <> String.pad_leading("#{n}", 3, "0"),

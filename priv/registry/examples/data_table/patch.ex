@@ -44,8 +44,12 @@ defmodule MojaUI.Examples.DataTable.Patch do
         </:col>
         <:col :let={c} label={dgettext("examples", "Calls")} align="end">{c.calls}</:col>
         <:action :let={c}>
-          <.button variant="ghost" size="sm" aria-label={dgettext("examples", "Call %{name}", name: c.name)}>
-            {dgettext("examples", "Call")}
+          <.button
+            variant="ghost"
+            size="sm"
+            aria-label={dgettext("examples", "Edit %{name}", name: c.name)}
+          >
+            {dgettext("examples", "Edit")}
           </.button>
         </:action>
       </.data_table>

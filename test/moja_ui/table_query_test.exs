@@ -57,6 +57,12 @@ defmodule MojaUI.TableQueryTest do
     assert TableQuery.put_params(changed, %{}).page == 1
   end
 
+  test "without a sort in the URL, put_params/2 goes back to the sort of new/1" do
+    # Back, from ?sort=n to the first URL
+    query = TableQuery.new(sort_by: "name", sort_dir: "desc", selected: [1])
+    assert query |> TableQuery.sort("n") |> TableQuery.put_params(%{}) == query
+  end
+
   test "page_info/2 clamps the page and counts the rows" do
     query = TableQuery.new(page: 9, page_size: 10)
 
