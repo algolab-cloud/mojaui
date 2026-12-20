@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # The fresh-install check (plan 8.4, the Phase 1 gate of plan 12).
 #
-#   bash scripts/install-check.sh
+#   bash scripts/install-check.sh [--all]
+#
+# With --all (or INSTALL_ALL=1) every component of the registry is installed with
+# `mix moja_ui.add --all`, after the six above, and a second page, /all
+# (scripts/install-fixture/all_live.ex: a toolbar with a "more filters" window above
+# a data table whose rows open), is tested by e2e/install/all.spec.ts. The bundle
+# size with every widget is printed.
 #
 # In a temporary directory it makes a new Phoenix app, installs MojaUI from
 # this checkout the way a host would, and proves the six slice components work
@@ -49,6 +55,14 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+all="${INSTALL_ALL:-}"
+for arg in "$@"; do
+  case "$arg" in
+    --all) all=1 ;;
+    *) printf 'install-check: unknown argument %s\n' "$arg" >&2; exit 2 ;;
+  esac
+done
+export INSTALL_ALL="$all"
 port="${INSTALL_PORT:-4200}"
 os="$(uname -s)"
 # As a host would type them: `add` takes `dropdown-menu` for `dropdown_menu`.
@@ -144,6 +158,12 @@ mix moja_ui.add "${components[@]}" --yes >/dev/null
 grep -q 'msgstr "Funga"' priv/gettext/sw/LC_MESSAGES/moja_ui.po ||
   fail "the second add did not merge the Kiswahili text into priv/gettext/sw"
 
+if [ -n "$all" ]; then
+  say "4c. mix moja_ui.add --all --yes"
+  mix moja_ui.add --all --yes | tee "$work/add-all.log"
+  mix moja_ui.add --all --yes >/dev/null
+fi
+
 say "5. html_helpers: the lines init printed"
 use_line="$(sed -nE 's/^[[:space:]]+(use [A-Z][A-Za-z0-9_.]*\.Components\.UI)[[:space:]]*$/\1/p' "$work/init.log" | head -n 1)"
 except_line="$(sed -nE 's/^[[:space:]]+(import [A-Z][A-Za-z0-9_.]*\.CoreComponents, except: \[.*\])[[:space:]]*$/\1/p' "$work/init.log" | head -n 1)"
@@ -162,6 +182,13 @@ cp "$root/scripts/install-fixture/slice_live.ex" lib/slice_app_web/live/slice_li
 ROUTE="$(cat "$root/scripts/install-fixture/router_line.txt")" perl -0pi -e \
   's/^(\s*get "\/", PageController, :home\n)/$1$ENV{ROUTE}\n/m' lib/slice_app_web/router.ex
 grep -q 'SliceLive' lib/slice_app_web/router.ex || fail "could not add the /slice route"
+
+if [ -n "$all" ]; then
+  say "6b. the /all page and its route"
+  cp "$root/scripts/install-fixture/all_live.ex" lib/slice_app_web/live/all_live.ex
+  perl -0pi -e 's/^(\s*live "\/slice", SliceLive\n)/$1    live "\/all", AllLive\n/m' lib/slice_app_web/router.ex
+  grep -q 'AllLive' lib/slice_app_web/router.ex || fail "could not add the /all route"
+fi
 
 # The Tailwind and esbuild binaries (no node needed to fetch them). macOS
 # refuses to run them unsigned on some set-ups: sign them ad hoc.
@@ -217,6 +244,26 @@ PATH="$NO_NODE_PATH" ROOT="$root" APP="$app" COMPONENTS="${components[*]}" elixi
   IO.puts("\nthe host bundle, all four widgets with LiveView: priv/static/assets/js/app.js " <>
     "#{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
 '
+
+if [ -n "$all" ]; then
+  say "8b. the sizes with every component"
+  ROOT="$root" APP="$app" elixir -e '
+    root = System.fetch_env!("ROOT")
+    app = System.fetch_env!("APP")
+    manifest = JSON.decode!(File.read!(Path.join(root, "priv/static/moja_ui/manifest.json")))
+    installed = JSON.decode!(File.read!(Path.join(app, "moja_ui.json")))
+    ui = Path.join(app, installed["path"])
+    ex = ui |> File.ls!() |> Enum.filter(&String.ends_with?(&1, ".ex"))
+    IO.puts("components copied: #{length(ex)}")
+    dist = Path.join(root, "priv/static/moja_ui")
+    files = dist |> File.ls!() |> Enum.filter(&String.ends_with?(&1, ".js"))
+    total = files |> Enum.map(&(Path.join(dist, &1) |> File.read!() |> :zlib.gzip() |> byte_size())) |> Enum.sum()
+    IO.puts("widgets: #{map_size(manifest["widgets"])}; every widget and shared chunk, once: #{length(files)} files, #{Float.round(total / 1024, 1)} kB gzipped")
+    app_js = Path.join(app, "priv/static/assets/js/app.js")
+    gz = app_js |> File.read!() |> :zlib.gzip() |> byte_size()
+    IO.puts("host bundle with every widget: priv/static/assets/js/app.js #{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
+  '
+fi
 
 if [ "${INSTALL_NO_BROWSER:-}" = "1" ]; then
   say "INSTALL_NO_BROWSER=1: no server, no browser tests"
@@ -307,6 +354,7 @@ if [ "$os" = "Darwin" ] && [ -z "${INSTALL_ENGINES:-}" ]; then
       # loopback, where the app listens.
       docker run --rm --init --ipc=host --platform "$platform" \
         --user "$(id -u):$(id -g)" -e HOME=/tmp -e CI="${CI:-}" \
+        -e INSTALL_ALL="$all" \
         -e INSTALL_TEST_DIR=/opt/e2e/suite/install \
         -e INSTALL_OUTPUT_DIR=/tmp/results \
         -e INSTALL_BASE_URL="http://host.docker.internal:${port}" \
