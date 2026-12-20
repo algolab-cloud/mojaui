@@ -47,4 +47,36 @@ defmodule MojaUIDocs.Components.DateRangeFilterTest do
       assert html =~ "hadi"
     end)
   end
+
+  defp custom(from, to) do
+    assigns = %{from: from, to: to, options: @options}
+
+    rendered_to_string(~H"""
+    <.date_range_filter id="r" preset="custom" from={@from} to={@to} options={@options} />
+    """)
+  end
+
+  test "a value that is not a date is empty and does not raise" do
+    for bad <- ["abc", "2026-02-31", "", 20_260_901, :soon] do
+      html = custom(bad, bad)
+      assert attr_of(html, "#r-from-input", "value") == nil
+      assert attr_of(html, "#r-to-input", "value") == nil
+      assert html =~ "Pick a date"
+    end
+
+    html = custom("abc", "2026-09-30")
+    assert attr_of(html, "#r-from-input", "value") == nil
+    assert attr_of(html, "#r-to-input", "value") == "2026-09-30"
+  end
+
+  test "a range the wrong way round is put the right way round, shown and sent" do
+    for {from, to} <- [{"2026-09-30", "2026-09-01"}, {~D[2026-09-30], "2026-09-01"}] do
+      html = custom(from, to)
+      assert attr_of(html, "#r-from-input", "value") == "2026-09-01"
+      assert attr_of(html, "#r-to-input", "value") == "2026-09-30"
+      assert attr_of(html, "#r-from-input", "name") == "date_range[from]"
+      assert attr_of(html, "[data-moja-id=r-from]", "data-moja-max") == "2026-09-30"
+      assert attr_of(html, "[data-moja-id=r-to]", "data-moja-min") == "2026-09-01"
+    end
+  end
 end

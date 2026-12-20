@@ -38,8 +38,16 @@ defmodule MojaUI.Components.DateRangeFilter do
     required: true,
     doc: ~s|The chosen preset's value. `"custom"` shows the pickers.|
 
-  attr :from, :any, required: true, doc: "The first day, a `Date` or an ISO string."
-  attr :to, :any, required: true, doc: "The last day, a `Date` or an ISO string."
+  attr :from, :any,
+    default: nil,
+    doc: "The first day, a `Date` or an ISO string. Anything that is not a date counts as empty."
+
+  attr :to, :any,
+    default: nil,
+    doc:
+      "The last day, a `Date` or an ISO string. Anything that is not a date counts as empty. " <>
+        "A range given the wrong way round is put the right way round."
+
   attr :options, :list, required: true, doc: "`{label, value}` presets, `custom` among them."
 
   attr :summary, :string,
@@ -59,6 +67,9 @@ defmodule MojaUI.Components.DateRangeFilter do
   attr :class, :any, default: nil
 
   def date_range_filter(assigns) do
+    {from, to} = ordered(assigns.from, assigns.to)
+    assigns = assign(assigns, from: from, to: to)
+
     ~H"""
     <.toolbar
       for={to_form(%{}, as: :date_range)}
@@ -108,4 +119,28 @@ defmodule MojaUI.Components.DateRangeFilter do
     </.toolbar>
     """
   end
+
+  # The range comes from a URL, so it is not trusted: a value that is not a date
+  # is empty, and a range that ends before it starts is turned round, so the
+  # pickers show it and the form sends it in the right order.
+  defp ordered(from, to) do
+    case {date(from), date(to)} do
+      {%Date{} = a, %Date{} = b} = pair ->
+        if Date.compare(a, b) == :gt, do: {b, a}, else: pair
+
+      pair ->
+        pair
+    end
+  end
+
+  defp date(%Date{} = date), do: date
+
+  defp date(value) when is_binary(value) do
+    case Date.from_iso8601(value) do
+      {:ok, date} -> date
+      {:error, _} -> nil
+    end
+  end
+
+  defp date(_value), do: nil
 end
