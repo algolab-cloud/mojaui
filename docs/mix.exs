@@ -87,7 +87,11 @@ defmodule MojaUIDocs.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.setup", "assets.build"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.setup": [
+        "tailwind.install --if-missing",
+        "esbuild.install --if-missing",
+        "cmd --cd assets npm ci --no-audit --no-fund"
+      ],
       "assets.build": ["compile", "tailwind moja_ui_docs", "esbuild moja_ui_docs"],
       "assets.deploy": [
         "tailwind moja_ui_docs --minify",

@@ -1,0 +1,11 @@
+{
+  "name": "meter",
+  "class": "a",
+  "description": "A gauge for a level inside a known range, such as lines in use or storage used, with warning and limit states.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["levels", "with_text"],
+  "since": "0.1.0",
+  "changed_in": []
+}

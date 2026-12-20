@@ -1,0 +1,11 @@
+{
+  "name": "time_chart",
+  "class": "a",
+  "description": "A stacked-column chart over time drawn on the server, with a limit line and a hidden table for screen readers.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["calls_by_hour", "single_series"],
+  "since": "0.1.0",
+  "changed_in": []
+}
