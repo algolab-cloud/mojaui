@@ -66,6 +66,12 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
     assert_error_sent 404, fn -> get(build_conn(), "/components/..") end
   end
 
+  test "the Kiswahili keyboard note shows code, not raw backticks", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/badge?locale=sw")
+    assert has_element?(view, "#keyboard p code", "Tab")
+    refute render(view) =~ "`"
+  end
+
   describe "the ## Keyboard section" do
     test "is parsed into a pattern and rows" do
       doc = """

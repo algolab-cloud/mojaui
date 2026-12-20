@@ -153,6 +153,10 @@ defmodule MojaUIDocsWeb.DocComponents do
 
   defp list_html(items), do: Enum.map_join(items, "", &"<li>#{inline(&1)}</li>")
 
+  @doc "One line of Markdown (code, bold, links) as safe inline HTML, without a paragraph."
+  @spec inline_markdown(String.t()) :: Phoenix.HTML.safe()
+  def inline_markdown(text) when is_binary(text), do: {:safe, inline(text)}
+
   defp inline(text) do
     text
     |> String.split("`")
@@ -306,7 +310,7 @@ defmodule MojaUIDocsWeb.DocComponents do
     <div id="keyboard" class="space-y-3">
       <p class="text-sm text-muted-foreground">
         {dgettext("docs", "Pattern")}:
-        <span class="font-medium text-foreground">{@keyboard.pattern}</span>
+        <span class="font-medium text-foreground">{inline_markdown(@keyboard.pattern)}</span>
       </p>
       <div :if={@keyboard.rows != []} class="overflow-x-auto rounded-lg border">
         <table class="w-full text-sm">
@@ -324,7 +328,7 @@ defmodule MojaUIDocsWeb.DocComponents do
           </tbody>
         </table>
       </div>
-      <p :if={@keyboard.note} class="text-sm">{@keyboard.note}</p>
+      <p :if={@keyboard.note} class="text-sm">{inline_markdown(@keyboard.note)}</p>
     </div>
     """
   end
