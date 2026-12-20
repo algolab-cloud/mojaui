@@ -198,6 +198,8 @@ export function install(win) {
     for (const r of records) {
       if (r.type === "attributes") {
         if (!r.target.matches(ROOT)) continue;
+        // A root added in this batch is synced whole ("initial").
+        if (byRoot.get(r.target) === "initial") continue;
         if (!byRoot.has(r.target)) byRoot.set(r.target, new Set());
         byRoot.get(r.target).add(r.attributeName);
       } else if (ready) {
