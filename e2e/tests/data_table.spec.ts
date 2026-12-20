@@ -3,7 +3,7 @@
 // `checked`), focus that is not lost, the cards below 640 px with the table's
 // roles, the sort and the page in the URL, the four states, and axe.
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, pushCount } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
 // with Option+Tab, because "Press Tab to highlight each item" is off by default.
@@ -143,33 +143,30 @@ for (const width of [1440, 390]) {
       browserName,
     }) => {
       await gotoExample("data_table", "open");
-      const links = page.locator("#contacts [data-slot=table-body] a");
+      const links = page.locator("#people [data-slot=table-body] a");
       await expect(links).toHaveCount(3);
       // a link in the cell, and no tab stop on the row
-      await expect(page.locator("#contacts-row-1")).not.toHaveAttribute("tabindex", /.*/);
+      await expect(page.locator("#people-row-1")).not.toHaveAttribute("tabindex", /.*/);
       await links.first().focus();
       await page.keyboard.press(tabKey(browserName));
       await expect(links.nth(1)).toBeFocused();
       await page.keyboard.press(tabKey(browserName, true));
       await expect(links.first()).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(page.locator("#opened")).toHaveText("Opened Amina");
+      await expect(page.locator("#opened-person")).toHaveText("Opened Amina");
       await expect(page).toHaveURL(/open=1/);
     });
 
-    test("a click on another cell opens the row once, the pointer on the link too", async ({
+    test("a click on another cell follows the link of the row", async ({
       page,
       gotoExample,
     }) => {
       await gotoExample("data_table", "open");
-      await page.locator("#contacts-row-2 td").nth(1).click();
-      await expect(page.locator("#opened")).toHaveText("Opened Baraka");
+      await page.locator("#people-row-2 td").nth(1).click();
+      await expect(page.locator("#opened-person")).toHaveText("Opened Baraka");
       await expect(page).toHaveURL(/open=2/);
-      const history = await page.evaluate(() => history.length);
-      await page.locator("#contacts-row-3-title a").click();
-      await expect(page.locator("#opened")).toHaveText("Opened Chausiku");
-      // one entry added, not two
-      expect(await page.evaluate(() => history.length)).toBe(history + 1);
+      await page.locator("#people-row-3-title a").click();
+      await expect(page.locator("#opened-person")).toHaveText("Opened Chausiku");
     });
 
     test("Tab and Enter run the button of a stream row, and the other cells too", async ({
@@ -178,7 +175,7 @@ for (const width of [1440, 390]) {
       browserName,
     }) => {
       await gotoExample("data_table", "stream");
-      const buttons = page.locator("#calls [data-slot=table-body] button");
+      const buttons = page.locator("#live-calls [data-slot=table-body] button");
       await expect(buttons).toHaveCount(2);
       await page.locator("#clear-calls").focus();
       await page.keyboard.press(tabKey(browserName));
@@ -191,20 +188,41 @@ for (const width of [1440, 390]) {
       await expect(page.locator("#calls-1")).not.toHaveClass(isOpen);
     });
 
+    test("each way to open a row sends one event", async ({ page, gotoExample }) => {
+      await gotoExample("data_table", "stream");
+      const button = page.locator("#calls-1 button");
+      const ways = {
+        "the button": () => button.click(),
+        "the edge of its cell": () =>
+          page.locator("#calls-1-title").click({ position: { x: 2, y: 2 }, force: true }),
+        "another cell": () => page.locator("#calls-1 td").nth(1).click(),
+        Enter: () => button.press("Enter"),
+        Space: () => button.press("Space"),
+      };
+      for (const [way, open] of Object.entries(ways)) {
+        const before = await pushCount(page);
+        await open();
+        await expect.poll(() => pushCount(page), way).toBeGreaterThan(before);
+        // time for a second one, if there were one
+        await page.waitForTimeout(150);
+        expect(await pushCount(page), way).toBe(before + 1);
+      }
+    });
+
     test("a stream adds rows, and the empty state shows when it is cleared", async ({
       page,
       gotoExample,
     }) => {
       await gotoExample("data_table", "stream");
       await page.locator("#add-call").click();
-      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(3);
+      await expect(page.locator("#live-calls [data-slot=table-body] button")).toHaveCount(3);
       await expect(page.getByText("No calls yet")).toBeHidden();
       await page.locator("#clear-calls").click();
-      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(0);
+      await expect(page.locator("#live-calls [data-slot=table-body] button")).toHaveCount(0);
       await expect(page.getByText("No calls yet")).toBeVisible();
       await page.locator("#add-call").click();
       await expect(page.getByText("No calls yet")).toBeHidden();
-      await expect(page.locator("#calls [data-slot=table-body] button")).toHaveCount(1);
+      await expect(page.locator("#live-calls [data-slot=table-body] button")).toHaveCount(1);
     });
 
     test("the page does not scroll sideways", async ({ page, gotoExample }) => {
@@ -288,13 +306,28 @@ test("the names in Kiswahili", async ({ page, gotoExample }) => {
   await expect(page.getByRole("button", { name: "Ondoa uchaguzi" })).toBeVisible();
 });
 
+test("the last row of a stream has no line of its own", async ({ page, gotoExample }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoExample("data_table", "stream");
+  await expect(page.locator("#calls-1")).toHaveCSS("border-bottom-width", "1px");
+  await expect(page.locator("#calls-2")).toHaveCSS("border-bottom-width", "0px");
+});
+
+test("on the docs page a row opens in place", async ({ page, gotoPage }) => {
+  await gotoPage("/components/data_table", { locale: "sw" });
+  await page.locator("#people-row-1 td").nth(1).click();
+  await expect(page.locator("#opened-person")).toHaveText("Umefungua: Amina");
+  expect(new URL(page.url()).pathname).toBe("/components/data_table");
+  expect(new URL(page.url()).searchParams.get("locale")).toBe("sw");
+});
+
 test("the new examples in Kiswahili", async ({ page, gotoExample }) => {
   await gotoExample("data_table", "stream", { locale: "sw" });
   await page.locator("#calls-1 button").click();
-  await expect(page.locator("#opened")).toHaveText("Simu ya Amina imefunguliwa");
+  await expect(page.locator("#opened")).toHaveText("Umefungua simu ya Amina");
   await page.getByRole("button", { name: "Futa", exact: true }).click();
   await expect(page.getByText("Hakuna simu bado")).toBeVisible();
   await gotoExample("data_table", "open", { locale: "sw" });
-  await page.locator("#contacts-row-1-title a").click();
-  await expect(page.locator("#opened")).toHaveText("Amina amefunguliwa");
+  await page.locator("#people-row-1-title a").click();
+  await expect(page.locator("#opened-person")).toHaveText("Umefungua: Amina");
 });

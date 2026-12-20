@@ -10,9 +10,7 @@ defmodule MojaUI.Components.DataTable do
         on_sort="sort" on_page="page" on_select="select">
         <:col :let={i} label="Invoice" sort_key="number">{i.number}</:col>
         <:col :let={i} label="Amount" sort_key="amount" align="end">{i.amount}</:col>
-        <:bulk :let={ids}>
-          <.button size="sm" phx-click="archive" phx-value-count={length(ids)}>Archive</.button>
-        </:bulk>
+        <:bulk><.button size="sm" phx-click="archive">Archive</.button></:bulk>
         <:empty title="No invoices yet" />
       </.data_table>
 
@@ -24,6 +22,14 @@ defmodule MojaUI.Components.DataTable do
 
       def handle_event("select", params, socket),
         do: {:noreply, update(socket, :query, &MojaUI.TableQuery.select(&1, params))}
+
+      # `keep` first, always: see "Selection"
+      def handle_event("archive", _params, socket) do
+        %{query: query, invoices: invoices} = socket.assigns
+        query = MojaUI.TableQuery.keep(query, Enum.map(invoices, & &1.id))
+        archive(MojaUI.TableQuery.selected(query))
+        …
+      end
 
   ## Rows
 
@@ -39,13 +45,16 @@ defmodule MojaUI.Components.DataTable do
 
   ## Opening a row
 
-  `row_click` is for the pointer, so on its own a keyboard cannot reach it. Give
-  the table `row_link`, a function from a row to a path, and the title cell holds
-  a link to it; or `row_click`, a function from a row to a `%JS{}`, and it holds
-  a button. Both are real controls: `Tab` reaches them and `Enter` runs them, in
-  the card layout too. A click on any other cell of the row does the same, once.
+  With `row_link`, a function from a row to a path, the title cell holds a link to
+  it. With `row_click`, a function from a row to a `%JS{}`, it holds a button.
+  Both are real controls: `Tab` reaches them and `Enter` runs them, in the card
+  layout too. A click on any other cell of the row does the same, once. A row for
+  which the function gives `nil` does not open. Pass one of the two, not both.
+
   Keep the title column to text: a control inside it would sit inside the link.
-  Pass one of the two, not both.
+  Put the controls of a row in `:action`, where a click never opens the row. In
+  any other column a control without a `phx-click` of its own opens the row too,
+  and so does selecting text with the pointer.
 
   ## Rows from a stream
 
@@ -80,9 +89,11 @@ defmodule MojaUI.Components.DataTable do
   so to a screen reader; the row has no `aria-selected`, which belongs to a grid.
 
   The selection can hold a row that is gone, deleted or filtered out. With every
-  row in `rows`, the table counts and passes to `:bulk` only the keys it is given.
-  An event handler reads `selected/1` itself, so cut it the same way with
-  `MojaUI.TableQuery.keep/2`, and do the same with a paged list.
+  row in `rows`, the bar leaves those out, but `selected/1` in your event handler
+  does not: without `MojaUI.TableQuery.keep/2` the bar says 1 row and the action
+  takes 2. With `total` the table sees one page only, so the bar counts them too.
+  There, call `keep/2` each time the rows load, with the selected keys that the
+  list still holds: see "Rows that are gone" in `MojaUI.TableQuery`.
 
   The bar goes away with the selection, and the focus with it. An action that
   clears the selection moves the focus, for example to the box in the header:
@@ -144,7 +155,9 @@ defmodule MojaUI.Components.DataTable do
 
   attr :total, :integer,
     default: nil,
-    doc: "How many rows there are, when `rows` is only one page, already sorted."
+    doc:
+      "How many rows there are, when `rows` is only one page, already sorted. " <>
+        "The selection then needs `MojaUI.TableQuery.keep/2`."
 
   attr :row_key, :any,
     default: nil,
@@ -162,13 +175,13 @@ defmodule MojaUI.Components.DataTable do
     default: nil,
     doc:
       "A function from a row to a `%JS{}`. The title cell holds a button that runs it, " <>
-        "and a click on the other cells runs it too."
+        "and a click on the other cells runs it too. `nil` for a row that does not open."
 
   attr :row_link, :any,
     default: nil,
     doc:
       "A function from a row to a path. The title cell holds a link that navigates to it, " <>
-        "and a click on the other cells goes there too."
+        "and a click on the other cells goes there too. `nil` for a row that does not open."
 
   attr :patch, :any,
     default: nil,
@@ -410,13 +423,21 @@ defmodule MojaUI.Components.DataTable do
             id={@stream && "#{@id}-body"}
             role="rowgroup"
             phx-update={@stream && "stream"}
-            class={cn(["max-sm:block max-sm:space-y-3", @state != :rows && "hidden"])}
+            class={
+              cn([
+                "max-sm:block max-sm:space-y-3",
+                # the hidden empty row comes last, so the row before it is the last one seen
+                @stream && "sm:[&>tr:has(+[data-empty]:last-child)]:border-0",
+                @state != :rows && "hidden"
+              ])
+            }
           >
             <.table_row
               :if={@stream}
               id={"#{@id}-empty"}
               role="row"
-              class="hidden hover:bg-transparent only:table-row max-sm:only:block"
+              data-empty
+              class="hidden hover:bg-transparent only:table-row max-sm:rounded-md max-sm:only:block max-sm:[[data-slot=table-body]_&:last-child]:border"
             >
               <.table_cell
                 role="cell"
@@ -521,21 +542,31 @@ defmodule MojaUI.Components.DataTable do
   attr :row, :any, required: true
 
   defp data_row(%{ctx: ctx, row: row, row_key: key} = assigns) do
-    {class, extra} = row_extra(ctx.row_attrs, row)
-    controlled? = ctx.row_link != nil or ctx.row_click != nil
+    {class, extra} = row_extra(ctx, row)
+    link = ctx.row_link && ctx.row_link.(row)
+    click = ctx.row_click && ctx.row_click.(row)
+
+    selected = ctx.selectable and TableQuery.selected?(ctx.query, key)
+
+    # `data-state` is the selection's where there is one, and else the caller's
+    extra =
+      if ctx.selectable,
+        do: Map.put(extra, :"data-state", selected && "selected"),
+        else: extra
 
     assigns =
       assigns
-      |> assign(:selected, ctx.selectable and TableQuery.selected?(ctx.query, key))
+      |> assign(:selected, selected)
       |> assign(:class, class)
       |> assign(:extra, extra)
-      |> assign(:controlled, controlled?)
+      |> assign(:link, link)
+      |> assign(:click, click)
+      |> assign(:cell_click, if(link, do: JS.navigate(link), else: click))
 
     ~H"""
     <.table_row
       id={@id}
       role="row"
-      data-state={@selected && "selected"}
       class={
         cn([
           "max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&:last-child]:border",
@@ -566,14 +597,15 @@ defmodule MojaUI.Components.DataTable do
         :for={col <- @ctx.cols}
         id={col.role == :title && "#{@id}-title"}
         role="cell"
-        phx-click={col.role != :title && cell_click(@ctx, @row)}
+        phx-click={col.role != :title && @cell_click}
+        phx-target={col.role != :title && @click && @ctx.target}
         class={
           cn([
             "sm:first:ps-4 sm:last:pe-4",
             align(col[:align]),
             col[:align] == "end" && "tabular-nums",
-            @controlled && "cursor-pointer",
-            @controlled && col.role == :title && "relative",
+            @cell_click && "cursor-pointer",
+            @cell_click && col.role == :title && "relative",
             "max-sm:p-0 max-sm:text-start max-sm:whitespace-normal",
             card_cell(col.role),
             col[:class]
@@ -584,12 +616,17 @@ defmodule MojaUI.Components.DataTable do
           <% col.role == :field -> %>
             <span class="text-muted-foreground sm:hidden">{col.label}</span>
             <div class="min-w-0 max-sm:text-end">{render_slot(col, @row)}</div>
-          <% col.role == :title and @ctx.row_link -> %>
-            <.link navigate={@ctx.row_link.(@row)} class={control()}>
+          <% col.role == :title and @link != nil -> %>
+            <.link navigate={@link} class={control()}>
               {render_slot(col, @row)}
             </.link>
-          <% col.role == :title and @ctx.row_click -> %>
-            <button type="button" phx-click={@ctx.row_click.(@row)} class={control()}>
+          <% col.role == :title and @click != nil -> %>
+            <button
+              type="button"
+              phx-click={@click}
+              phx-target={@ctx.target}
+              class={control()}
+            >
               {render_slot(col, @row)}
             </button>
           <% true -> %>
@@ -724,11 +761,6 @@ defmodule MojaUI.Components.DataTable do
   defp control,
     do: "rounded-sm text-start underline-offset-4 after:absolute after:inset-0 hover:underline"
 
-  # A click on a cell that is not the title cell. The title cell has its own control.
-  defp cell_click(%{row_link: link}, row) when link != nil, do: JS.navigate(link.(row))
-  defp cell_click(%{row_click: click}, row) when click != nil, do: click.(row)
-  defp cell_click(_ctx, _row), do: nil
-
   defp entry(assigns, row_key, row) do
     key = to_string(row_key.(row))
     {if(assigns.row_id, do: assigns.row_id.(row), else: row_id(assigns.id, key)), key, row}
@@ -748,10 +780,12 @@ defmodule MojaUI.Components.DataTable do
     }
   end
 
-  defp row_extra(nil, _row), do: {nil, %{}}
+  defp row_extra(%{row_attrs: nil}, _row), do: {nil, %{}}
 
-  defp row_extra(row_attrs, row) do
-    attrs = row |> row_attrs.() |> Map.new() |> Map.drop([:id, "id", :role, "role"])
+  # The table keeps the attributes it sets itself.
+  defp row_extra(ctx, row) do
+    own = [:id, "id", :role, "role"]
+    attrs = row |> ctx.row_attrs.() |> Map.new() |> Map.drop(own)
     {atom, attrs} = Map.pop(attrs, :class)
     {string, attrs} = Map.pop(attrs, "class")
     {[atom, string], attrs}

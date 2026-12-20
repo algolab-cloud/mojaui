@@ -33,12 +33,17 @@ defmodule MojaUI.TableQuery do
   ## Rows that are gone
 
   The selection holds across pages, so it can hold a row that was deleted, or that
-  a filter hides. `data_table` counts and passes only the keys of rows it was
-  given. Your event handlers read `selected/1` themselves, and a database-paged
-  list gives the table one page only, so make the same cut with `keep/2`, with the
-  keys the list holds now, before a bulk action:
+  a filter hides. `selected/1` gives those keys too. Cut them with `keep/2` before
+  every bulk action, with the keys the list holds now:
 
       keys = query |> MojaUI.TableQuery.keep(Enum.map(invoices, & &1.id)) |> MojaUI.TableQuery.selected()
+
+  When the database pages the list, the table sees one page and cannot tell which
+  keys are gone. Ask with the list's own filters, each time the rows load and in
+  the bulk action itself:
+
+      selected = MojaUI.TableQuery.selected(query)
+      query = MojaUI.TableQuery.keep(query, Repo.all(from c in filtered_calls, where: c.id in ^selected, select: c.id))
 
   ## In the URL
 

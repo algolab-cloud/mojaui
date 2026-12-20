@@ -199,6 +199,27 @@ defmodule MojaUIDocs.Components.DataTableTest do
       refute attr_of(html, "#t-row-1", "tabindex")
     end
 
+    test "a row whose function gives nil does not open" do
+      for attr <- [:row_click, :row_link] do
+        fun = fn r ->
+          if r.id == 1,
+            do: if(attr == :row_link, do: "/p", else: Phoenix.LiveView.JS.push("open"))
+        end
+
+        html = open([{:rows, @rows}, {attr, fun}])
+        assert attr_of(html, "#t-row-1 td:last-child", "phx-click")
+        refute attr_of(html, "#t-row-2 td:last-child", "phx-click")
+        assert html |> doc() |> LazyHTML.query("td a, td button") |> Enum.count() == 1
+        refute "cursor-pointer" in classes(html, "#t-row-2-title")
+      end
+    end
+
+    test "the button and the cells send their event to the target" do
+      html = open(rows: @rows, row_click: fn _ -> "open" end, target: "#host")
+      assert attr_of(html, "#t-row-1-title button", "phx-target") == "#host"
+      assert attr_of(html, "#t-row-1 td:last-child", "phx-target") == "#host"
+    end
+
     test "without either there is no control, and both together raise" do
       html = open(rows: @rows)
       refute attr_of(html, "#t-row-1-title a", "href")
@@ -276,8 +297,22 @@ defmodule MojaUIDocs.Components.DataTableTest do
     assert attr_of(html, "#t-row-3", "data-status") == "closed"
     assert "opacity-50" in classes(html, "#t-row-1")
     assert "border-b" in classes(html, "#t-row-1")
-    # the table keeps the id and the state of its rows
+    # the table keeps the id of its rows
     assert row_ids(html) == ["t-row-1", "t-row-2", "t-row-3"]
+
+    # `data-state` is the selection's where there is one
+    states = fn extra ->
+      extra = Map.put(extra, :row_attrs, fn _ -> ["data-state": "done"] end)
+
+      all(
+        table(extra: extra, query: TableQuery.new(selected: [1])),
+        "tbody tr[id]",
+        "data-state"
+      )
+    end
+
+    assert states.(%{}) == ["done", "done", "done"]
+    assert states.(%{on_select: "select"}) == ["selected"]
   end
 
   test "row_id names the rows" do

@@ -58,7 +58,7 @@ defmodule MojaUI.Examples.DataTable.Stream do
         </.button>
       </div>
       <.data_table
-        id="calls"
+        id="live-calls"
         label={dgettext("examples", "Calls")}
         rows={@streams.calls}
         row_click={&JS.push("open", value: %{id: &1.id}, target: @myself)}
