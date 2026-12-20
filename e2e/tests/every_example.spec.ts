@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { test, expect } from "../fixtures/moja";
 
 const registry = JSON.parse(
-  readFileSync(join(__dirname, "../../priv/registry/registry.json"), "utf8"),
+  readFileSync(join(process.env.E2E_REPO_ROOT ?? join(__dirname, "../.."), "priv/registry/registry.json"), "utf8"),
 ) as { components: { name: string; examples: string[] }[] };
 
 const inspect = () => {

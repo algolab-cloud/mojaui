@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
+
+- Components: every class A, B and C component of the plan, the chat set, the data
+  components (data-table, toolbar, filter-chip, date-range-filter, list-state,
+  panel, data-list, segmented, stat, bar-list, meter, funnel-chart, time-chart,
+  trace) and the ECharts adapter with its gallery.
+- Renamed: `pagination_link` takes `current` (was `is_active`), and so does
+  `data_list_item` (was `active`).
+- `table` takes `label`, which lets the keyboard scroll a wide table.
+- `date_range_filter` takes a JS command for `on_change` and global attributes, and
+  no longer sends an event without its values after a lost connection.
+- The toolbar's window closes with "Show results", and its filters wrap on a narrow
+  screen. A pie is whole from its first draw. The bars of a list line up.
+- `mix moja_ui.registry.build` lists every clash between translations at once, and
+  refuses a text missing from the English part and gettext contexts.
+- `install-check.sh --all` runs every example on the installed components.
+- All widgets in one bundle are 159.6 kB gzipped; a test keeps them under 180.
+
+Re-copy: pagination, data_list, table, toolbar, date_range_filter, chart, bar_list,
+time_chart, segmented, bubble, select.
+
 ## 0.1.0-alpha.1 (Phase 1 gate; a tag in the private repository, not on Hex)
 
 The core, the installer and six components taken all the way through.
