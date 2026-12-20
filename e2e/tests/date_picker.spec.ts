@@ -216,6 +216,33 @@ test.describe("server state", () => {
     await expect(page.locator("#date-picker-server-changes")).toHaveText("0");
   });
 
+  test("a value the server moves to another month opens on that month", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, content, heading, day } = dp(page, "date-picker-server");
+    await page.locator("#date-picker-server-december").click();
+    await expect(page.locator("#date-picker-server-value")).toHaveText(
+      "2026-12-05"
+    );
+    await trigger.click();
+    await expect(content).toBeVisible();
+    await expect(heading).toContainText("December");
+    await expect(day("2026-12-05")).toHaveAttribute("data-selected", "");
+    await page.keyboard.press("Escape");
+    await expect(content).toBeHidden();
+
+    // Cleared, the month stays where it was; a new value moves it again.
+    await page.locator("#date-picker-server-clear").click();
+    await page.locator("#date-picker-server-set").click();
+    await expect(page.locator("#date-picker-server-value")).toHaveText(
+      "2026-10-31"
+    );
+    await trigger.click();
+    await expect(heading).toContainText("October");
+  });
+
   test("open across two server ticks, with focus kept", async ({
     page,
     gotoExample,

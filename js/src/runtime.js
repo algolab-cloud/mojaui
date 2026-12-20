@@ -140,6 +140,21 @@ export function install(win) {
     // On first sight an empty server value leaves the markup's default alone.
     if (initial && next === null) return;
     if (!same(el.value, next)) el.value = next;
+    if (!initial) showMonthOf(el, next);
+  };
+
+  // A calendar given a new value by the server turns to its month, as it does
+  // for a first value; a value in a month already on show leaves the view alone.
+  const showMonthOf = (el, value) => {
+    if (el.localName !== "ui-calendar" || !el.api) return;
+    const first = Array.isArray(value) ? value[0] : value;
+    const month = /^\d{4}-\d{2}/.exec(first || "")?.[0];
+    if (!month) return;
+    const shown = Math.max(1, Number(el.months) || 1);
+    const [y, m] = el.api.getMonth().split("-").map(Number);
+    const at = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7));
+    if (at >= y * 12 + m && at < y * 12 + m + shown) return;
+    el.api.setMonth(month);
   };
 
   const syncOpen = (root, el) => {

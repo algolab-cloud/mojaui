@@ -53,6 +53,16 @@ defmodule MojaUI.Examples.DatePicker.ServerValue do
         <.button
           variant="outline"
           size="sm"
+          id="date-picker-server-december"
+          phx-click="set"
+          phx-value-date="2026-12-05"
+          phx-target={@myself}
+        >
+          {dgettext("examples", "Choose December 5")}
+        </.button>
+        <.button
+          variant="outline"
+          size="sm"
           id="date-picker-server-clear"
           phx-click="set"
           phx-value-date=""
