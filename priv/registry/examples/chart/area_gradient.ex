@@ -42,6 +42,7 @@ defmodule MojaUI.Examples.Chart.AreaGradient do
                 smooth: true,
                 symbol: "none",
                 areaStyle: %{
+                  opacity: 0.4,
                   color: %{
                     type: "linear",
                     x: 0,
@@ -50,7 +51,7 @@ defmodule MojaUI.Examples.Chart.AreaGradient do
                     y2: 1,
                     colorStops: [
                       %{offset: 0, color: "var(--chart-1)"},
-                      %{offset: 1, color: "transparent"}
+                      %{offset: 1, color: "var(--background)"}
                     ]
                   }
                 }

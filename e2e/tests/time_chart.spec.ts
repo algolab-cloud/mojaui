@@ -66,3 +66,29 @@ test.describe("chart", () => {
     await expect(page.getByRole("columnheader", { name: "Saa" })).toBeAttached();
   });
 });
+
+test("each segment of a stack ends at its true value, with a gap of 2 px", async ({ page, gotoExample }) => {
+  await gotoExample("time_chart", "calls_by_hour");
+  const off = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-slot="time-chart-table"] tbody tr')].map((tr) =>
+      [...tr.querySelectorAll("td")].map((td) => Number(td.textContent)),
+    );
+    const axis = 20;
+    const wrong: string[] = [];
+    document.querySelectorAll('[data-slot="time-chart-col"]').forEach((col, i) => {
+      const plot = col.getBoundingClientRect();
+      let sum = 0;
+      const values = rows[i].filter((v) => v > 0);
+      col.querySelectorAll('[data-slot="time-chart-segment"]').forEach((segment, n) => {
+        sum += values[n];
+        const top = segment.getBoundingClientRect().top;
+        const want = plot.bottom - (plot.height * sum) / axis;
+        if (Math.abs(top - want) > 0.5) wrong.push(`${i}.${n}: ${top} is not ${want}`);
+        const gap = getComputedStyle(segment).borderTopWidth;
+        if (gap !== (n ? "2px" : "0px")) wrong.push(`${i}.${n}: gap ${gap}`);
+      });
+    });
+    return wrong;
+  });
+  expect(off).toEqual([]);
+});

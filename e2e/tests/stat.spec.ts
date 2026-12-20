@@ -71,7 +71,7 @@ test.describe("open layout", () => {
 test.describe("languages", () => {
   test("the change and the limit word are in Kiswahili", async ({ page, gotoExample }) => {
     await gotoExample("stat", "open", { locale: "sw" });
-    await expect(page.getByText("Juu 12%")).toHaveCount(1);
+    await expect(page.getByText("Imepanda 12%")).toHaveCount(1);
     await expect(page.getByText("kati ya 16")).toBeVisible();
   });
 });

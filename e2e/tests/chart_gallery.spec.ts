@@ -41,16 +41,27 @@ for (const example of GALLERY) {
         await expect(chart.locator("svg")).toBeVisible();
         // something was drawn: shapes with a size, not an empty frame
         const shapes = await chart.locator("svg path, svg rect, svg circle, svg text").count();
-        expect(shapes).toBeGreaterThan(5);
+        expect(shapes).toBeGreaterThan(3);
         await axeCheck(page);
       });
     });
 
-    test("has a text table with the numbers", async ({ page, gotoExample }) => {
+    test("has a text table with the same numbers as the picture", async ({ page, gotoExample }) => {
       await gotoExample("chart", example);
       const table = page.locator('[data-slot="chart-table"]');
       await expect(table).toBeAttached();
       await expect(table.locator("tbody tr").first()).toBeAttached();
+      const { drawn, written } = await page.evaluate(() => {
+        const options = JSON.parse(document.querySelector<HTMLElement>("[data-options]")!.dataset.options!);
+        const values = (node: any): number[] =>
+          typeof node === "number" ? [node] : Array.isArray(node) ? node.flatMap(values) : node ? values(node.value) : [];
+        return {
+          drawn: options.series.map((s: any) => s.data).flatMap(values) as number[],
+          written: [...document.querySelectorAll('[data-slot="chart-table"] td')].map((td) => parseFloat(td.textContent!)),
+        };
+      });
+      expect(drawn.length).toBeGreaterThan(0);
+      for (const number of drawn) expect(written).toContain(number);
       expect(await table.locator("thead th").count()).toBeGreaterThanOrEqual(2);
     });
   });

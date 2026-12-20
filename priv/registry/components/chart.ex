@@ -36,8 +36,9 @@ defmodule MojaUI.Components.Chart do
   `nil` in a series is a missing value: ECharts leaves a gap. Numbers made by
   `"compact"` and `"percent"` follow the page's `lang`.
 
-  A new `options` value from the server (a LiveView patch) redraws the chart
-  with animation; animation is off under `prefers-reduced-motion`. The chart
+  A new `options` value from the server (a LiveView patch) moves the chart
+  to the new values with animation; the first draw is immediate, so a stack never
+  shows a false value while it grows. Animation is off under `prefers-reduced-motion`. The chart
   fills its container and follows its size; give the container a height with
   `class`.
 
@@ -137,20 +138,22 @@ defmodule MojaUI.Components.Chart do
         >
         </div>
       </div>
-      <table :if={@headers && @rows} class="sr-only" data-slot="chart-table">
-        <caption>{@label}</caption>
-        <thead>
-          <tr>
-            <th :for={h <- @headers} scope="col">{h}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr :for={row <- @rows}>
-            <th scope="row">{List.first(row)}</th>
-            <td :for={cell <- Enum.drop(row, 1)}>{if is_nil(cell), do: "—", else: cell}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div :if={@headers && @rows} class="sr-only" data-slot="chart-table">
+        <table>
+          <caption>{@label}</caption>
+          <thead>
+            <tr>
+              <th :for={h <- @headers} scope="col">{h}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={row <- @rows}>
+              <th scope="row">{List.first(row)}</th>
+              <td :for={cell <- Enum.drop(row, 1)}>{if is_nil(cell), do: "—", else: cell}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Chart">
       // Draws the ECharts options in `data-options`. ECharts is not bundled
@@ -283,9 +286,21 @@ defmodule MojaUI.Components.Chart do
         }
       };
 
-      const themeDefaults = (fontFamily) => ({
+      // One series is named by the chart's label; a legend would repeat it.
+      const needsLegend = (options) => {
+        const series = [].concat(options.series ?? []);
+        return (
+          series.length > 1 ||
+          series.some((s) => ["pie", "radar"].includes(s.type) && s.data?.length > 1)
+        );
+      };
+
+      const themeDefaults = (options, fontFamily) => ({
         color: [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`),
         backgroundColor: "transparent",
+        // The first draw is immediate. ECharts grows each part of a stack from
+        // its own base, so a growing stack shows false values and false gaps.
+        animationDuration: 0,
         textStyle: { color: "var(--muted-foreground)", fontFamily, fontSize: 12 },
         tooltip: {
           backgroundColor: "var(--popover)",
@@ -294,8 +309,8 @@ defmodule MojaUI.Components.Chart do
           textStyle: { color: "var(--popover-foreground)", fontSize: 12 },
           extraCssText: "border-radius: 8px; box-shadow: 0 4px 12px rgb(0 0 0 / 0.12);",
         },
-        legend: { textStyle: { color: "var(--muted-foreground)" }, icon: "circle", itemWidth: 8, itemHeight: 8 },
-        grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+        legend: { show: needsLegend(options), textStyle: { color: "var(--muted-foreground)" }, icon: "circle", itemWidth: 8, itemHeight: 8 },
+        grid: { left: 8, right: 24, top: 24, bottom: 8, containLabel: true },
       });
 
       const axisDefaults = (axis) =>
@@ -381,7 +396,7 @@ defmodule MojaUI.Components.Chart do
           });
 
           const styles = getComputedStyle(this.el);
-          const defaults = themeDefaults(styles.fontFamily);
+          const defaults = themeDefaults(options, styles.fontFamily);
           const tooltip = options.tooltip;
           options = sanitise(options);
           // Drawn as text inside the chart, so there is nothing to escape.

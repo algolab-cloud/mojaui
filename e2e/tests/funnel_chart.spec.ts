@@ -45,3 +45,28 @@ test.describe("funnel", () => {
     await expect(page.getByRole("columnheader", { name: "Sehemu ya hatua ya kwanza" })).toBeAttached();
   });
 });
+
+test("the hidden table never widens a 390 px screen, in Kiswahili too", async ({ page, gotoExample }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const example of EXAMPLES) {
+    await gotoExample("funnel_chart", example, { locale: "sw" });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("each stage is as tall as its share, and the stages stay 4 px apart", async ({ page, gotoExample }) => {
+  await gotoExample("funnel_chart", "basic");
+  const stages = await page.locator("[data-funnel-stage]").evaluateAll((els) =>
+    els.map((el) => {
+      const box = el.getBoundingClientRect();
+      const [, top, bottom] = el.querySelector("path")!.getAttribute("d")!.match(/^M 0 ([\d.]+) .* 0 ([\d.]+) Z$/)!;
+      return { left: box.left, right: box.right, height: Number(bottom) - Number(top) };
+    }),
+  );
+  const values = [1200, 960, 610, 540];
+  stages.forEach((stage, i) => {
+    expect(stage.height / stages[0].height).toBeCloseTo(values[i] / values[0], 2);
+    if (i) expect(stage.left - stages[i - 1].right).toBeCloseTo(4, 1);
+  });
+});

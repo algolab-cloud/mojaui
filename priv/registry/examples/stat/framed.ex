@@ -27,7 +27,11 @@ defmodule MojaUI.Examples.Stat.Framed do
           delta_good="down"
           tone="alert"
         />
-        <.stat label={dgettext("examples", "Average call")} value="3.4" unit="min" />
+        <.stat
+          label={dgettext("examples", "Average call")}
+          value="3.4"
+          unit={dgettext("examples", "min")}
+        />
       </.stat_band>
     </div>
     """

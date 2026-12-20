@@ -74,3 +74,17 @@ test.describe("meter", () => {
     await expect(page.getByRole("meter", { name: "Laini zinazotumika" })).toBeVisible();
   });
 });
+
+test("each bar is as long as its share of the limit", async ({ page, gotoExample }) => {
+  await gotoExample("meter", "levels");
+  const ratios = await page.getByRole("meter").evaluateAll((els) =>
+    Promise.all(
+      els.map(async (el) => {
+        const fill = el.querySelector('[data-slot="meter-fill"]')!;
+        await Promise.all(fill.getAnimations().map((a) => a.finished));
+        return fill.getBoundingClientRect().width / el.getBoundingClientRect().width;
+      }),
+    ),
+  );
+  [6, 9, 14, 16].forEach((value, i) => expect(ratios[i]).toBeCloseTo(value / 16, 2));
+});

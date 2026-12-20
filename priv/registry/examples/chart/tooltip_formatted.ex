@@ -41,7 +41,14 @@ defmodule MojaUI.Examples.Chart.TooltipFormatted do
           grid: %{bottom: 40},
           series:
             Enum.map(series, fn {name, values} ->
-              %{name: name, type: "bar", data: values, barMaxWidth: 28, stack: "total"}
+              %{
+                name: name,
+                type: "bar",
+                data: values,
+                barMaxWidth: 28,
+                stack: "total",
+                itemStyle: %{borderColor: "var(--background)", borderWidth: 1}
+              }
             end)
         }
       )

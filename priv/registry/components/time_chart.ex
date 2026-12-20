@@ -160,21 +160,23 @@ defmodule MojaUI.Components.TimeChart do
         </div>
       </div>
 
-      <table class="sr-only" data-slot="time-chart-table">
-        <caption>{@title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{@x_label}</th>
-            <th :for={s <- @series} scope="col">{s.name}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr :for={col <- @data}>
-            <th scope="row">{col.label}</th>
-            <td :for={{_s, v} <- pairs(@series, col)}>{format(v)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="sr-only" data-slot="time-chart-table">
+        <table>
+          <caption>{@title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{@x_label}</th>
+              <th :for={s <- @series} scope="col">{s.name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={col <- @data}>
+              <th scope="row">{col.label}</th>
+              <td :for={{_s, v} <- pairs(@series, col)}>{format(v)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     """
   end

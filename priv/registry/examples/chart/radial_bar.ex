@@ -24,6 +24,7 @@ defmodule MojaUI.Examples.Chart.RadialBar do
         rows: Enum.zip_with(names, values, fn name, value -> [name, value] end),
         options: %{
           tooltip: %{trigger: "item"},
+          legend: %{bottom: 0},
           angleAxis: %{
             type: "value",
             max: 300,
@@ -34,30 +35,29 @@ defmodule MojaUI.Examples.Chart.RadialBar do
           radiusAxis: %{
             type: "category",
             data: names,
+            inverse: true,
             axisLabel: %{show: false},
             axisLine: %{show: false}
           },
-          polar: %{radius: ["20%", "80%"], center: ["50%", "50%"]},
-          series: [
-            %{
-              type: "bar",
-              coordinateSystem: "polar",
-              roundCap: true,
-              barWidth: 14,
-              data:
-                values
-                |> Enum.with_index()
-                |> Enum.map(fn {value, i} ->
-                  %{
-                    value: value,
-                    name: Enum.at(names, i),
-                    itemStyle: %{color: "var(--chart-#{i + 1})"}
-                  }
-                end),
-              backgroundStyle: %{color: "var(--muted)"},
-              showBackground: true
-            }
-          ]
+          polar: %{radius: ["20%", "75%"], center: ["50%", "43%"]},
+          # One series for each ring, so the legend names the colours.
+          series:
+            names
+            |> Enum.zip(values)
+            |> Enum.with_index()
+            |> Enum.map(fn {{name, value}, i} ->
+              %{
+                name: name,
+                type: "bar",
+                stack: "ring",
+                coordinateSystem: "polar",
+                roundCap: true,
+                barWidth: 12,
+                data: List.replace_at(List.duplicate(nil, length(names)), i, value),
+                showBackground: i == 0,
+                backgroundStyle: %{color: "var(--muted)"}
+              }
+            end)
         }
       )
 

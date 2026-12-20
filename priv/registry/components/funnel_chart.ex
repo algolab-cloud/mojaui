@@ -87,7 +87,7 @@ defmodule MojaUI.Components.FunnelChart do
         >
           <svg
             class={[
-              "absolute inset-x-0 top-0 bottom-6 h-[calc(100%-1.5rem)] w-full overflow-visible",
+              "absolute inset-x-0 top-0 bottom-8 h-[calc(100%-2rem)] w-full overflow-visible",
               color(segment.color)
             ]}
             viewBox="0 0 100 100"
@@ -108,7 +108,7 @@ defmodule MojaUI.Components.FunnelChart do
             aria-hidden="true"
           ></span>
           <div
-            class="absolute inset-x-0 top-0 bottom-6 flex items-center justify-center px-1 text-center"
+            class="absolute inset-x-0 top-0 bottom-8 flex items-center justify-center px-1 text-center"
             aria-hidden="true"
           >
             <span class="flex max-w-full flex-col rounded-md border border-border bg-background px-2 py-1 tabular-nums text-foreground shadow-xs">
@@ -117,30 +117,32 @@ defmodule MojaUI.Components.FunnelChart do
             </span>
           </div>
           <span
-            class="absolute inset-x-0 bottom-0 truncate px-1 text-center text-xs font-medium text-muted-foreground"
+            class="absolute inset-x-0 bottom-0 line-clamp-2 h-8 px-1 text-center wrap-anywhere text-xs font-medium text-muted-foreground"
             aria-hidden="true"
           >
             {segment.label}
           </span>
         </div>
       </div>
-      <table class="sr-only" data-slot="funnel-chart-table">
-        <caption>{@label || dgettext("moja_ui", "Funnel chart")}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{dgettext("moja_ui", "Stage")}</th>
-            <th scope="col">{dgettext("moja_ui", "Value")}</th>
-            <th scope="col">{dgettext("moja_ui", "Share of the first stage")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr :for={segment <- @segments}>
-            <th scope="row">{segment.label}</th>
-            <td>{segment.display_value}</td>
-            <td>{segment.share}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="sr-only" data-slot="funnel-chart-table">
+        <table>
+          <caption>{@label || dgettext("moja_ui", "Funnel chart")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{dgettext("moja_ui", "Stage")}</th>
+              <th scope="col">{dgettext("moja_ui", "Value")}</th>
+              <th scope="col">{dgettext("moja_ui", "Share of the first stage")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={segment <- @segments}>
+              <th scope="row">{segment.label}</th>
+              <td>{segment.display_value}</td>
+              <td>{segment.share}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     """
   end

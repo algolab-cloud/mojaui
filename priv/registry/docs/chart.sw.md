@@ -19,7 +19,9 @@ Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Chart"`), hakuna UI
 
 `options` ni ramani ya kawaida ya chaguo za ECharts. Rangi: andika `"var(--chart-1)"` (tokeni yoyote) popote rangi inapokwenda na hook huitatua, katika mandhari ya sasa na tena mandhari yanapobadilika kati ya mwanga na giza. Mfululizo huanza na `--chart-1` hadi `--chart-5` kwa mpangilio, na mihimili, mistari ya gridi, maandishi na kidokezo hutumia tokeni za muted, border na popover. JSON haiwezi kubeba kazi, kwa hiyo mambo mawili hutajwa kwa jina: `axisLabel: %{formatterKind: "compact" | "percent"}` na `tooltip: %{valueKind: "compact" | "percent"}`.
 
-`options` mpya kutoka kwa seva (kiraka cha LiveView) huchora chati upya kwa uhuishaji; uhuishaji huzimwa chini ya `prefers-reduced-motion`. Chati hujaza kontena yake na kufuata ukubwa wake; ipe kontena urefu kwa `class`.
+Kila kitu ndani ya `options` ni data, si HTML. ECharts huweka `formatter` ya kidokezo kwenye ukurasa kama HTML, kwa hiyo hook huisafisha: `<br/>` (au mstari mpya) pekee huachwa. `link` lazima iwe `http`, `https`, `mailto` au `tel`. `nil` katika mfululizo ni thamani isiyopo: ECharts huacha pengo. Nambari za `"compact"` na `"percent"` hufuata `lang` ya ukurasa.
+
+`options` mpya kutoka kwa seva (kiraka cha LiveView) huisogeza chati hadi thamani mpya kwa uhuishaji; mchoro wa kwanza hutokea papo hapo. Uhuishaji huzimwa chini ya `prefers-reduced-motion`. Chati hujaza kontena yake na kufuata ukubwa wake; ipe kontena urefu kwa `class`.
 
 ## Kuongeza `echarts` kwa mwenyeji
 
@@ -36,6 +38,8 @@ window.echarts = echarts
 ```
 
 Sajili aina za chati unazochora tu. Bila `window.echarts` chati haivunji ukurasa: kontena huonyesha ujumbe mfupi uliotafsiriwa (`data-state="missing"`) na konsoli ya kivinjari husema nini cha kuongeza.
+
+Hakuna kinachohitaji `unsafe-eval`. Chini ya sera ya usalama wa maudhui isiyo na `style-src 'unsafe-inline'`, weka `tooltip: %{renderMode: "richText"}`: kidokezo huchorwa ndani ya chati.
 
 ## Ufikiaji
 
