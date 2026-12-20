@@ -68,7 +68,7 @@ defmodule MojaUI.Components.Questionnaire do
   | `Tab`, `Shift+Tab` | Moves between the question's answers and the buttons |
   | `ArrowDown`, `ArrowUp` | Moves to another answer and chooses it, in a `single` question |
   | `Space` | Chooses the focused answer, or removes it in a `multiple` question |
-  | `Enter` | On an answer, goes to the next question, or submits the last one |
+  | `Enter` | On a choice, goes to the next question, or submits the last one. In a `text` question, starts a new line |
   """
   use MojaUI.Component
   use Gettext, backend: MojaUI.Host.Gettext

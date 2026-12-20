@@ -70,4 +70,4 @@ Mtindo: hakuna
 | `Tab`, `Shift+Tab` | Husogea kati ya majibu ya swali na vitufe |
 | `ArrowDown`, `ArrowUp` | Husogea hadi jibu lingine na kulichagua, katika swali la `single` |
 | `Space` | Huchagua jibu lenye kitovu, au huliondoa katika swali la `multiple` |
-| `Enter` | Kwenye jibu, huenda swali linalofuata, au huwasilisha la mwisho |
+| `Enter` | Kwenye chaguo, huenda swali linalofuata, au huwasilisha la mwisho. Katika swali la `text`, huanza mstari mpya |
