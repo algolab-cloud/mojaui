@@ -95,4 +95,56 @@ defmodule MojaUIDocs.Components.TimeChartTest do
     refute html =~ "red; x"
     assert html =~ "var(--chart-2)"
   end
+
+  test "the axis holds every size in whole steps" do
+    for top <- [1, 3, 9, 41, 101, 399, 1001, 1_234_567, 98_765_432_100] do
+      max = TimeChart.axis_max(top)
+      assert max >= top and rem(max, 4) == 0
+      assert max <= top * 4
+    end
+
+    assert TimeChart.axis_max(1_234_567) == 2_000_000
+  end
+
+  test "zero, negative, missing and left-out values" do
+    assigns = %{
+      series: @series,
+      data: [
+        %{label: "a", values: [0, 0]},
+        %{label: "b", values: [-5, nil]},
+        %{label: "c", values: [12_000]}
+      ]
+    }
+
+    html =
+      rendered_to_string(~H"""
+      <TimeChart.time_chart id="t" title="C" x_label="H" series={@series} data={@data} />
+      """)
+
+    cells = Regex.scan(~r/<td>(.*?)<\/td>/, html, capture: :all_but_first) |> List.flatten()
+    assert cells == ["0", "0", "-5", "—", "12,000", "—"]
+    assert html =~ ~s(title="b: Staff -5, Missed —")
+    # only the 12,000 is drawn, at 60% of an axis that ends at 20,000
+    assert Regex.scan(~r/time-chart-segment/, html) |> length() == 1
+    assert html =~ "height: 60.0%"
+    assert html =~ "20,000"
+  end
+
+  test "a limit above the data stays inside the plot" do
+    assigns = %{series: @series, data: @data}
+
+    html =
+      rendered_to_string(~H"""
+      <TimeChart.time_chart
+        id="t"
+        title="C"
+        x_label="H"
+        series={@series}
+        data={@data}
+        cap={%{value: 16, label: "x"}}
+      />
+      """)
+
+    assert attr_of(html, "[data-slot=time-chart-cap]", "style") =~ "* 0.8)"
+  end
 end

@@ -59,4 +59,29 @@ defmodule MojaUIDocs.Components.FunnelChartTest do
     assert rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@zero} />|)
            |> String.trim() == ""
   end
+
+  test "a larger, a missing and a tiny later stage" do
+    assigns = %{
+      stages: [
+        %{label: "A", value: 1_000_000},
+        %{label: "B", value: 1_500_000},
+        %{label: "C", value: nil},
+        %{label: "D", value: 10}
+      ]
+    }
+
+    html = rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@stages} />|)
+
+    cells = Regex.scan(~r/<td>(.*?)<\/td>/, html, capture: :all_but_first) |> List.flatten()
+    assert cells == ["1,000,000", "100%", "1,500,000", "150%", "—", "—", "10", "&lt;1%"]
+    # never outside the box: the tallest ring starts at 6 of 100
+    assert html =~ "M 0 6.0"
+    refute html =~ ~r/M 0 -/
+  end
+
+  test "a missing first stage draws nothing" do
+    assigns = %{stages: [%{label: "A", value: nil}, %{label: "B", value: 1}]}
+    html = rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@stages} />|)
+    assert String.trim(html) == ""
+  end
 end

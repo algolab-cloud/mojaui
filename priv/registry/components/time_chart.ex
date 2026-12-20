@@ -24,6 +24,10 @@ defmodule MojaUI.Components.TimeChart do
   steps. `cap` draws a dashed limit line with its label. A column shows its
   numbers in a native tooltip when hovered.
 
+  Values are amounts from zero up. `nil` is missing: nothing is drawn and the
+  tooltip and the table show a dash. A value below zero cannot be stacked, so it
+  is not drawn either, but its number is shown.
+
   `x_label` is required (it names the first column of the table below) and
   rendering without it raises an `ArgumentError`. The plot itself is
   `aria-hidden`: a visually hidden table carries the same numbers for screen
@@ -61,7 +65,8 @@ defmodule MojaUI.Components.TimeChart do
   def time_chart(assigns) do
     require_x_label!(assigns)
     totals = Enum.map(assigns.data, &column_total/1)
-    top = Enum.max([assigns.max || 0, Enum.max(totals, fn -> 0 end), 1])
+    cap = if assigns.cap, do: assigns.cap.value, else: 0
+    top = Enum.max([assigns.max || 0, cap, 1 | totals])
     y_max = axis_max(top)
 
     assigns =
@@ -74,7 +79,11 @@ defmodule MojaUI.Components.TimeChart do
       id={@id}
       data-slot="time-chart"
       class={
-        cn(["min-w-0", @framed && "overflow-hidden rounded-xl border border-border p-4", @class])
+        cn([
+          "relative min-w-0",
+          @framed && "overflow-hidden rounded-xl border border-border p-4",
+          @class
+        ])
       }
       {@rest}
     >
@@ -92,11 +101,11 @@ defmodule MojaUI.Components.TimeChart do
 
       <div
         aria-hidden="true"
-        class="relative grid grid-cols-[2rem_1fr]"
+        class="relative grid grid-cols-[auto_1fr] gap-x-2"
         style={"height: #{@height}px"}
       >
-        <div class="flex flex-col-reverse justify-between pb-[18px] text-[10px] tabular-nums text-muted-foreground">
-          <span :for={t <- @ticks}>{t}</span>
+        <div class="-mt-[5px] flex flex-col-reverse justify-between pb-[13px] text-end text-[10px] leading-[10px] tabular-nums text-muted-foreground">
+          <span :for={t <- @ticks}>{format(t)}</span>
         </div>
         <div
           class="relative flex items-end gap-[3px] pb-[18px]"
@@ -162,7 +171,7 @@ defmodule MojaUI.Components.TimeChart do
         <tbody>
           <tr :for={col <- @data}>
             <th scope="row">{col.label}</th>
-            <td :for={v <- col.values}>{v}</td>
+            <td :for={{_s, v} <- pairs(@series, col)}>{format(v)}</td>
           </tr>
         </tbody>
       </table>
@@ -181,29 +190,23 @@ defmodule MojaUI.Components.TimeChart do
   @doc false
   # The largest stack raised to the next step, so the axis has four equal whole-number steps.
   def axis_max(top) do
-    step =
-      cond do
-        top <= 4 -> 1
-        top <= 8 -> 2
-        top <= 20 -> 5
-        top <= 40 -> 10
-        top <= 100 -> 25
-        top <= 400 -> 100
-        true -> 250
-      end
-
-    case ceil(top / (step * 4)) * step * 4 do
-      0 -> 4
-      n -> n
-    end
+    # Steps of 1, 2, 5, 10, 20, 25, 50 and so on.
+    1
+    |> Stream.iterate(&(&1 * 10))
+    |> Stream.flat_map(&[&1, &1 * 2, div(&1 * 5, 2), &1 * 5])
+    |> Enum.find(&(&1 * 4 >= top))
+    |> Kernel.*(4)
   end
+
+  # Each series with its value in this column; a value left out is missing.
+  defp pairs(series, col), do: Enum.with_index(series, &{&1, Enum.at(col.values, &2)})
 
   # Non-zero segments bottom to top, with their index and whether they are the top one.
   defp segments(col, series, y_max) do
     segs =
       series
-      |> Enum.zip(col.values)
-      |> Enum.reject(fn {_s, v} -> v in [0, nil] end)
+      |> pairs(col)
+      |> Enum.filter(fn {_s, v} -> is_number(v) and v > 0 end)
       |> Enum.map(fn {s, v} ->
         %{color: s.color, hatch: Map.get(s, :hatch, false), pct: ratio(v, y_max) * 100}
       end)
@@ -212,7 +215,7 @@ defmodule MojaUI.Components.TimeChart do
     segs |> Enum.with_index() |> Enum.map(fn {seg, i} -> {seg, i, i == last} end)
   end
 
-  defp column_total(col), do: col.values |> Enum.reject(&is_nil/1) |> Enum.sum()
+  defp column_total(col), do: col.values |> Enum.filter(&(is_number(&1) and &1 > 0)) |> Enum.sum()
 
   defp ratio(value, y_max), do: Float.round(value / y_max, 4)
 
@@ -221,10 +224,26 @@ defmodule MojaUI.Components.TimeChart do
 
   defp column_title(col, series) do
     parts =
-      series |> Enum.zip(col.values) |> Enum.map_join(", ", fn {s, v} -> "#{s.name} #{v}" end)
+      series |> pairs(col) |> Enum.map_join(", ", fn {s, v} -> "#{s.name} #{format(v)}" end)
 
     "#{col.label}: #{parts}"
   end
+
+  defp format(nil), do: "—"
+  defp format(n) when is_integer(n) and n < 0, do: "-" <> format(-n)
+  defp format(n) when is_integer(n), do: n |> Integer.to_string() |> group()
+
+  defp format(n) when is_float(n) do
+    [whole | rest] =
+      n |> abs() |> :erlang.float_to_binary([:compact, decimals: 2]) |> String.split(".")
+
+    sign = if n < 0, do: "-", else: ""
+    fraction = if rest in [[], ["0"]], do: "", else: "." <> hd(rest)
+    sign <> group(whole) <> fraction
+  end
+
+  # Thousands are grouped with a comma, as in English and Kiswahili.
+  defp group(digits), do: String.replace(digits, ~r/\B(?=(\d{3})+$)/, ",")
 
   defp segment_style(%{hatch: true} = seg) do
     "height: #{seg.pct}%; background: repeating-linear-gradient(135deg, #{var(seg.color)} 0 2px, transparent 2px 5px)"

@@ -93,7 +93,7 @@ defmodule MojaUIDocs.Components.StatTest do
           ~H|<Stat.stat label="A" value="1" of="16" delta="12%" delta_dir="up" />|
         )
 
-      assert html =~ "Juu 12%"
+      assert html =~ "Imepanda 12%"
       assert html =~ "kati ya 16"
       refute html =~ "Up 12%"
     end)
@@ -108,5 +108,36 @@ defmodule MojaUIDocs.Components.StatTest do
     assert html =~ "TZS"
     assert html =~ "—"
     assert html =~ "%"
+  end
+
+  test "a missing point breaks the line instead of falling to zero" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<Stat.sparkline points={[5, 6, nil, 8, 7]} width={40} height={32} />|)
+
+    assert Regex.scan(~r/<polyline\s+points="([^"]*)"/, html, capture: :all_but_first) == [
+             ["0.0,29.0 10.0,20.33"],
+             ["30.0,3.0 40.0,11.67"]
+           ]
+  end
+
+  test "points that are all equal, single or absent" do
+    assigns = %{}
+    flat = rendered_to_string(~H|<Stat.sparkline points={[0, 0]} width={40} height={32} />|)
+    assert flat =~ "0.0,16.0 40.0,16.0"
+
+    one = rendered_to_string(~H|<Stat.sparkline points={[3]} />|)
+    assert one =~ "<circle"
+
+    for points <- [[], [nil, nil]] do
+      assigns = %{points: points}
+      refute rendered_to_string(~H|<Stat.sparkline points={@points} />|) =~ "<svg"
+    end
+  end
+
+  test "a whole number is grouped in thousands" do
+    assigns = %{}
+    assert rendered_to_string(~H|<Stat.stat label="A" value={-1_234_567} />|) =~ "-1,234,567"
   end
 end

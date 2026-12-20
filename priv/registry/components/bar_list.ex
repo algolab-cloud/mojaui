@@ -19,7 +19,8 @@ defmodule MojaUI.Components.BarList do
   Each item is a map with `:label` and `:value` (a number), and optionally
   `:display` (the value as text, such as "TZS 1.2M") and `:tone` (`"chart-1"`
   to `"chart-5"`, or `"primary"`). The share is the value's part of the sum of
-  all values. With no items, `empty` is shown in place of the list.
+  all values above zero. A `nil` value is missing: it shows a dash, not a zero.
+  A value below zero keeps its number but has no bar and no share. With no items, `empty` is shown in place of the list.
 
   `title` is the heading and also the list's accessible name. The bars are
   decorative: the value and the share are in the text beside them.
@@ -55,8 +56,9 @@ defmodule MojaUI.Components.BarList do
 
   def bar_list(assigns) do
     values = Enum.map(assigns.items, &to_number(&1.value))
-    top = Enum.max([0 | values])
-    sum = Enum.sum(values)
+    positive = Enum.filter(values, &(is_number(&1) and &1 > 0))
+    top = Enum.max([0 | positive])
+    sum = Enum.sum(positive)
 
     rows =
       assigns.items
@@ -66,8 +68,8 @@ defmodule MojaUI.Components.BarList do
           label: item.label,
           display: Map.get(item, :display) || format(value),
           tone: Map.get(item, :tone),
-          width: if(top > 0, do: Float.round(value / top * 100, 2), else: 0),
-          share: if(sum > 0, do: round(value / sum * 100), else: 0)
+          width: if(value in positive, do: Float.round(value / top * 100, 2), else: 0),
+          share: share(value, sum)
         }
       end)
 
@@ -123,7 +125,7 @@ defmodule MojaUI.Components.BarList do
             data-slot="bar-list-share"
             class="w-9 text-end text-xs tabular-nums text-muted-foreground"
           >
-            {row.share}%
+            {row.share}
           </span>
         </li>
       </ul>
@@ -145,13 +147,33 @@ defmodule MojaUI.Components.BarList do
   defp to_number(s) when is_binary(s) do
     case Float.parse(s) do
       {n, _} -> n
-      :error -> 0
+      :error -> nil
     end
   end
 
-  defp to_number(_), do: 0
+  defp to_number(_), do: nil
 
-  defp format(n) when is_float(n) and n == trunc(n), do: Integer.to_string(trunc(n))
-  defp format(n) when is_float(n), do: :erlang.float_to_binary(n, decimals: 1)
-  defp format(n), do: to_string(n)
+  defp share(value, _sum) when is_nil(value) or value < 0, do: "—"
+  defp share(value, _sum) when value == 0, do: "0%"
+
+  defp share(value, sum) do
+    share = value / sum * 100
+    if share < 1, do: "<1%", else: "#{round(share)}%"
+  end
+
+  defp format(nil), do: "—"
+  defp format(n) when is_integer(n) and n < 0, do: "-" <> format(-n)
+  defp format(n) when is_integer(n), do: n |> Integer.to_string() |> group()
+
+  defp format(n) when is_float(n) do
+    [whole | rest] =
+      n |> abs() |> :erlang.float_to_binary([:compact, decimals: 1]) |> String.split(".")
+
+    sign = if n < 0, do: "-", else: ""
+    fraction = if rest in [[], ["0"]], do: "", else: "." <> hd(rest)
+    sign <> group(whole) <> fraction
+  end
+
+  # Thousands are grouped with a comma, as in English and Kiswahili.
+  defp group(digits), do: String.replace(digits, ~r/\B(?=(\d{3})+$)/, ",")
 end

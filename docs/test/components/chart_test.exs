@@ -16,8 +16,9 @@ defmodule MojaUIDocs.Components.ChartTest do
     canvas = "#c-canvas"
     assert attr_of(html, canvas, "phx-hook") =~ "Chart"
     assert attr_of(html, canvas, "phx-update") == "ignore"
-    assert attr_of(html, canvas, "role") == "img"
-    assert attr_of(html, canvas, "aria-label") == "Calls"
+    # the name is on the parent: a patch cannot change an ignored element
+    assert attr_of(html, "#c > [role=img]", "aria-label") == "Calls"
+    assert attr_of(html, canvas, "aria-label") == nil
     assert attr_of(html, canvas, "data-renderer") == "svg"
 
     assert Jason.decode!(attr_of(html, canvas, "data-options")) == %{
@@ -89,5 +90,23 @@ defmodule MojaUIDocs.Components.ChartTest do
     assert_raise ArgumentError, ~r/renderer/, fn ->
       rendered_to_string(~H|<Chart.chart id="c" label="x" options={@options} renderer="webgl" />|)
     end
+  end
+
+  test "a missing cell is a dash, not an empty cell" do
+    assigns = %{options: @options}
+
+    html =
+      rendered_to_string(~H"""
+      <Chart.chart
+        id="c"
+        label="x"
+        options={@options}
+        headers={["D", "N"]}
+        rows={[["a", nil], ["b", 0]]}
+      />
+      """)
+
+    assert html =~ "<td>—</td>"
+    assert html =~ "<td>0</td>"
   end
 end

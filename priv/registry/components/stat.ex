@@ -25,7 +25,11 @@ defmodule MojaUI.Components.Stat do
   `sparkline` is also public. It is a thin line (optionally with a faint area)
   over the numbers, scaled to its own range, ending in a dot. It takes its
   colour from `currentColor`. It is decorative unless you give it a `label`,
-  which makes it an image with that name.
+  which makes it an image with that name. A `nil` point is missing: the line
+  breaks there, it does not fall to zero.
+
+  A stat is a `dt` and `dd` pair, so always put it in a `stat_band`, which is
+  the `dl`.
 
   ## Keyboard
 
@@ -84,7 +88,11 @@ defmodule MojaUI.Components.Stat do
 
   attr :id, :string, default: nil
   attr :label, :string, required: true
-  attr :value, :any, required: true, doc: "A display string or a number. `nil` shows a dash."
+
+  attr :value, :any,
+    required: true,
+    doc: "A display string or a number (thousands are grouped). `nil` shows a dash."
+
   attr :prefix, :string, default: nil, doc: "Set small before the number, such as a currency."
   attr :unit, :string, default: nil, doc: "Set small after the number, such as `%` or `ms`."
   attr :of, :string, default: nil, doc: "A limit, set small after the number (\"of 16\")."
@@ -117,7 +125,7 @@ defmodule MojaUI.Components.Stat do
   def stat(assigns) do
     assigns =
       assign(assigns,
-        spark?: is_list(assigns.spark) and length(assigns.spark) > 1,
+        spark?: is_list(assigns.spark) and Enum.count(assigns.spark, &to_float/1) > 1,
         delta_text: delta_text(assigns)
       )
 
@@ -190,6 +198,12 @@ defmodule MojaUI.Components.Stat do
   end
 
   defp display(nil), do: "—"
+  defp display(value) when is_integer(value) and value < 0, do: "-" <> display(-value)
+
+  # Thousands are grouped with a comma, as in English and Kiswahili.
+  defp display(value) when is_integer(value),
+    do: value |> Integer.to_string() |> String.replace(~r/\B(?=(\d{3})+$)/, ",")
+
   defp display(value), do: value
 
   defp delta_text(%{delta: nil}), do: nil
@@ -207,7 +221,7 @@ defmodule MojaUI.Components.Stat do
   defp delta_color(dir, dir), do: "text-success"
   defp delta_color(_dir, _good), do: "text-destructive"
 
-  attr :points, :list, required: true, doc: "Two or more numbers."
+  attr :points, :list, required: true, doc: "Numbers, with `nil` for a missing one."
   attr :width, :integer, default: 120
   attr :height, :integer, default: 32
   attr :area, :boolean, default: true, doc: "Fill faintly under the line."
@@ -221,32 +235,32 @@ defmodule MojaUI.Components.Stat do
 
   def sparkline(assigns) do
     values = Enum.map(assigns.points, &to_float/1)
-    {min, max} = Enum.min_max(values)
-    span = if max == min, do: 1.0, else: max - min
+    numbers = Enum.reject(values, &is_nil/1)
+    {min, max} = Enum.min_max(numbers, fn -> {0.0, 0.0} end)
     step = assigns.width / max(length(values) - 1, 1)
     pad = 3
 
-    coords =
+    # All points equal: a level line through the middle.
+    level = fn v -> if max == min, do: 0.5, else: (v - min) / (max - min) end
+
+    # One run of points per unbroken stretch of numbers.
+    runs =
       values
       |> Enum.with_index()
-      |> Enum.map(fn {v, i} ->
-        {Float.round(i * step, 2),
-         Float.round(pad + (assigns.height - 2 * pad) * (1 - (v - min) / span), 2)}
+      |> Enum.chunk_by(fn {v, _i} -> is_nil(v) end)
+      |> Enum.reject(fn [{v, _i} | _] -> is_nil(v) end)
+      |> Enum.map(fn run ->
+        Enum.map(run, fn {v, i} ->
+          {Float.round(i * step, 2),
+           Float.round(pad + (assigns.height - 2 * pad) * (1 - level.(v)), 2)}
+        end)
       end)
 
-    {last_x, last_y} = List.last(coords)
-    line = Enum.map_join(coords, " ", fn {x, y} -> "#{x},#{y}" end)
-
-    assigns =
-      assign(assigns,
-        polyline: line,
-        area_points: "0,#{assigns.height} #{line} #{assigns.width},#{assigns.height}",
-        last_x: last_x,
-        last_y: last_y
-      )
+    assigns = assign(assigns, runs: runs, last: runs |> List.last([]) |> List.last())
 
     ~H"""
     <svg
+      :if={@last}
       data-slot="sparkline"
       viewBox={"-3 0 #{@width + 6} #{@height}"}
       width={@width + 6}
@@ -257,9 +271,16 @@ defmodule MojaUI.Components.Stat do
       class={cn(["block overflow-visible", @class])}
       {@rest}
     >
-      <polygon :if={@area} points={@area_points} fill="currentColor" fill-opacity="0.12" />
+      <polygon
+        :for={run <- @runs}
+        :if={@area}
+        points={area_points(run, @height)}
+        fill="currentColor"
+        fill-opacity="0.12"
+      />
       <polyline
-        points={@polyline}
+        :for={run <- @runs}
+        points={line_points(run)}
         fill="none"
         stroke="currentColor"
         stroke-width="2"
@@ -267,21 +288,32 @@ defmodule MojaUI.Components.Stat do
         stroke-linecap="round"
         vector-effect="non-scaling-stroke"
       />
-      <circle cx={@last_x} cy={@last_y} r="2.5" fill="currentColor" />
+      <circle cx={elem(@last, 0)} cy={elem(@last, 1)} r="2.5" fill="currentColor" />
     </svg>
     """
   end
 
-  defp to_float(n) when is_integer(n), do: n * 1.0
-  defp to_float(n) when is_float(n), do: n
+  # A single point is drawn twice, so its round cap shows as a dot.
+  defp line_points([point]), do: line_points([point, point])
+  defp line_points(run), do: Enum.map_join(run, " ", fn {x, y} -> "#{x},#{y}" end)
+
+  defp area_points(run, height) do
+    {first_x, _} = hd(run)
+    {last_x, _} = List.last(run)
+    "#{first_x},#{height} #{line_points(run)} #{last_x},#{height}"
+  end
+
+  # `nil` when there is no number to draw.
+  defp to_float(nil), do: nil
+  defp to_float(n) when is_number(n), do: n * 1.0
   defp to_float(n) when is_struct(n), do: n |> to_string() |> to_float()
 
   defp to_float(n) when is_binary(n) do
     case Float.parse(n) do
       {f, _} -> f
-      :error -> 0.0
+      :error -> nil
     end
   end
 
-  defp to_float(_), do: 0.0
+  defp to_float(_), do: nil
 end

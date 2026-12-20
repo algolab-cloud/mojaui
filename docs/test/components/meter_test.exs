@@ -58,4 +58,29 @@ defmodule MojaUIDocs.Components.MeterTest do
       rendered_to_string(~H|<Meter.meter value={1} max={0} label="x" />|)
     end
   end
+
+  test "over the limit the bar is full but the numbers stay true" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<Meter.meter id="m" value={1200} max={1000} label="L" show_text />|)
+
+    assert attr_of(html, "[data-slot=meter-fill]", "style") == "width: 100.0%"
+    assert attr_of(html, "#m [role=meter]", "aria-valuenow") == "1000"
+    assert attr_of(html, "#m [role=meter]", "aria-valuetext") == "1,200 / 1,000"
+    assert html =~ ~s(<span class="text-foreground">1,200</span> / 1,000)
+  end
+
+  test "zero is empty, and just under the limit is not at the limit" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <Meter.meter id="z" value={0} max={10} label="A" />
+      <Meter.meter id="n" value={9999} max={10_000} label="B" />
+      """)
+
+    assert attr_of(html, "#z [data-slot=meter-fill]", "style") == "width: 0.0%"
+    assert attr_of(html, "#n", "data-state") == "warn"
+  end
 end

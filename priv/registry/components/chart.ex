@@ -29,6 +29,13 @@ defmodule MojaUI.Components.Chart do
   function, so two things are named instead: `axisLabel: %{formatterKind:
   "compact" | "percent"}` and `tooltip: %{valueKind: "compact" | "percent"}`.
 
+  Everything in `options` is data, never markup. ECharts puts a tooltip's
+  `formatter` into the page as HTML, so the hook escapes it: only `<br/>` (or a
+  line break) is kept. A `link` must be `http`, `https`, `mailto` or `tel`.
+
+  `nil` in a series is a missing value: ECharts leaves a gap. Numbers made by
+  `"compact"` and `"percent"` follow the page's `lang`.
+
   A new `options` value from the server (a LiveView patch) redraws the chart
   with animation; animation is off under `prefers-reduced-motion`. The chart
   fills its container and follows its size; give the container a height with
@@ -51,6 +58,11 @@ defmodule MojaUI.Components.Chart do
   Register only the chart types you draw; `import * as echarts from "echarts"`
   works too and is simply larger. Use `SVGRenderer` (the default `renderer`) or
   `CanvasRenderer` with `renderer="canvas"`.
+
+  Nothing here needs `unsafe-eval` or an inline script. ECharts' tooltip does use
+  inline styles; under a content security policy without
+  `style-src 'unsafe-inline'`, set `tooltip: %{renderMode: "richText"}`, which
+  draws the tooltip inside the chart.
 
   Without `window.echarts` the chart does not break the page: the container
   shows a short, translated message (`data-state="missing"`) and the browser
@@ -112,17 +124,18 @@ defmodule MojaUI.Components.Chart do
 
     ~H"""
     <div id={@id} data-slot="chart" class={cn(["relative h-72 w-full", @class])} {@rest}>
-      <div
-        id={"#{@id}-canvas"}
-        phx-hook=".Chart"
-        phx-update="ignore"
-        role="img"
-        aria-label={@label}
-        data-options={@json}
-        data-renderer={@renderer}
-        data-missing={@missing_text}
-        class="h-full w-full"
-      >
+      <%!-- The name sits outside the ignored element, so a patch can change it. --%>
+      <div role="img" aria-label={@label} class="h-full w-full">
+        <div
+          id={"#{@id}-canvas"}
+          phx-hook=".Chart"
+          phx-update="ignore"
+          data-options={@json}
+          data-renderer={@renderer}
+          data-missing={@missing_text}
+          class="h-full w-full"
+        >
+        </div>
       </div>
       <table :if={@headers && @rows} class="sr-only" data-slot="chart-table">
         <caption>{@label}</caption>
@@ -134,7 +147,7 @@ defmodule MojaUI.Components.Chart do
         <tbody>
           <tr :for={row <- @rows}>
             <th scope="row">{List.first(row)}</th>
-            <td :for={cell <- Enum.drop(row, 1)}>{cell}</td>
+            <td :for={cell <- Enum.drop(row, 1)}>{if is_nil(cell), do: "—", else: cell}</td>
           </tr>
         </tbody>
       </table>
@@ -196,21 +209,66 @@ defmodule MojaUI.Components.Chart do
         return out;
       };
 
-      const compact = (value) => {
-        const abs = Math.abs(value);
-        if (abs >= 1e6) return `${+(value / 1e6).toFixed(1)}M`;
-        if (abs >= 1e3) return `${+(value / 1e3).toFixed(1)}K`;
-        return `${+(+value).toFixed(1)}`;
+      // Numbers in the language of the page. A missing value is a dash, not 0.
+      const formatters = (lang) => {
+        const make = (style, suffix = "") => {
+          const number = new Intl.NumberFormat(lang || undefined, {
+            maximumFractionDigits: 1,
+            ...style,
+          });
+          const one = (value) =>
+            value === null || value === "" || !Number.isFinite(+value)
+              ? "—"
+              : number.format(+value) + suffix;
+          return (value) => [].concat(value ?? null).map(one).join(", ");
+        };
+        return { compact: make({ notation: "compact" }), percent: make({}, "%") };
       };
 
-      const FORMATTERS = { compact, percent: (value) => `${+(+value).toFixed(1)}%` };
+      const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+      const escapeHtml = (text) =>
+        text
+          .replace(/[&<>"]/g, (char) => ENTITIES[char])
+          .replace(/&lt;br\s*\/?&gt;|\n/g, "<br/>");
+
+      const safeLink = (link) => {
+        try {
+          const { protocol } = new URL(link, document.baseURI);
+          return ["http:", "https:", "mailto:", "tel:"].includes(protocol) ? link : "";
+        } catch {
+          return "";
+        }
+      };
+
+      // Options are data, but ECharts writes tooltips (and the toolbox's data
+      // view) as HTML and opens links itself. `html` is true inside those.
+      const sanitise = (node, key = "", html = false) => {
+        if (typeof node === "string") {
+          if (key === "link" || key === "sublink") return safeLink(node);
+          if (html) return escapeHtml(node);
+          return /color$/i.test(key) && /["<>]/.test(node) ? "transparent" : node;
+        }
+        if (Array.isArray(node)) return node.map((child) => sanitise(child, key, html));
+        if (!isObject(node)) return node;
+        return Object.fromEntries(
+          Object.entries(node).map(([name, child]) => [
+            name,
+            sanitise(
+              child,
+              name,
+              html || name === "dataView" || (name === "tooltip" && isObject(child)),
+            ),
+          ]),
+        );
+      };
 
       const axes = (options) =>
         ["xAxis", "yAxis", "angleAxis", "radiusAxis"].flatMap((key) =>
           [].concat(options[key] ?? []),
         );
 
-      const applyKinds = (options) => {
+      const applyKinds = (options, lang) => {
+        const FORMATTERS = formatters(lang);
         for (const axis of axes(options)) {
           const kind = axis.axisLabel?.formatterKind;
           if (kind) {
@@ -225,10 +283,10 @@ defmodule MojaUI.Components.Chart do
         }
       };
 
-      const themeDefaults = () => ({
+      const themeDefaults = (fontFamily) => ({
         color: [1, 2, 3, 4, 5].map((n) => `var(--chart-${n})`),
         backgroundColor: "transparent",
-        textStyle: { color: "var(--muted-foreground)", fontFamily: "inherit", fontSize: 12 },
+        textStyle: { color: "var(--muted-foreground)", fontFamily, fontSize: 12 },
         tooltip: {
           backgroundColor: "var(--popover)",
           borderColor: "var(--border)",
@@ -240,23 +298,32 @@ defmodule MojaUI.Components.Chart do
         grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
       });
 
-      const axisDefaults = (axis) => ({
-        axisLine: { lineStyle: { color: "var(--border)" } },
-        axisTick: { show: false },
-        axisLabel: { color: "var(--muted-foreground)" },
-        splitLine: { lineStyle: { color: "var(--border)" } },
-        ...axis,
-      });
+      const axisDefaults = (axis) =>
+        merge(
+          {
+            axisLine: { lineStyle: { color: "var(--border)" } },
+            axisTick: { show: false },
+            axisLabel: { color: "var(--muted-foreground)" },
+            splitLine: { lineStyle: { color: "var(--border)" } },
+          },
+          axis,
+        );
 
       export default {
         mounted() {
           this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-          if (!window.echarts) return this.showMissing();
-          this.start();
+          this.begin();
         },
 
         updated() {
           if (this.chart) this.draw();
+          else this.begin();
+        },
+
+        begin() {
+          if (!window.echarts) return this.showMissing();
+          this.el.replaceChildren();
+          this.start();
         },
 
         destroyed() {
@@ -272,16 +339,18 @@ defmodule MojaUI.Components.Chart do
             "flex h-full items-center justify-center text-center text-sm text-muted-foreground";
           note.textContent = this.el.dataset.missing;
           this.el.replaceChildren(note);
+          if (this.warned) return;
+          this.warned = true;
           console.error(
             `MojaUI chart #${this.el.id}: window.echarts is not defined. Run "npm install echarts" and set window.echarts in your app.js (see the Chart docs).`,
           );
         },
 
         start() {
-          this.resizer = new ResizeObserver(() => this.chart?.resize());
+          this.resizer ??= new ResizeObserver(() => this.chart?.resize());
           this.resizer.observe(this.el);
           // A theme change repaints with the other token values.
-          this.themer = new MutationObserver(() => this.draw(true));
+          this.themer ??= new MutationObserver(() => this.draw(true));
           this.themer.observe(document.documentElement, {
             attributes: true,
             attributeFilter: ["class", "data-theme"],
@@ -290,6 +359,11 @@ defmodule MojaUI.Components.Chart do
         },
 
         draw(recreate = false) {
+          // A patch removes the state, and may bring the same options again.
+          this.el.dataset.state = "ready";
+          if (!recreate && this.drawn === this.el.dataset.options) return;
+          this.drawn = this.el.dataset.options;
+
           let options;
           try {
             options = JSON.parse(this.el.dataset.options);
@@ -306,7 +380,12 @@ defmodule MojaUI.Components.Chart do
             renderer: this.el.dataset.renderer || "svg",
           });
 
-          const defaults = themeDefaults();
+          const styles = getComputedStyle(this.el);
+          const defaults = themeDefaults(styles.fontFamily);
+          const tooltip = options.tooltip;
+          options = sanitise(options);
+          // Drawn as text inside the chart, so there is nothing to escape.
+          if (tooltip?.renderMode === "richText") options.tooltip = tooltip;
           for (const key of ["xAxis", "yAxis", "angleAxis", "radiusAxis"]) {
             if (options[key]) options[key] = [].concat(options[key]).map(axisDefaults);
           }
@@ -319,13 +398,17 @@ defmodule MojaUI.Components.Chart do
               ...radar,
             }));
           }
-          applyKinds(options);
+          applyKinds(options, this.el.closest("[lang]")?.lang);
           options = merge(defaults, options);
-          options = resolveVars(options, getComputedStyle(document.documentElement));
+          options = resolveVars(options, styles);
           options.animation = options.animation ?? !this.reduced.matches;
 
-          this.chart.setOption(options, { notMerge: true });
-          this.el.dataset.state = "ready";
+          try {
+            this.chart.setOption(options, { notMerge: true });
+          } catch (error) {
+            // Most often a chart type or component the host has not registered.
+            console.error(`MojaUI chart #${this.el.id}: ECharts could not draw the options.`, error);
+          }
         },
       };
     </script>

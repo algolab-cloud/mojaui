@@ -10,7 +10,8 @@ defmodule MojaUI.Components.Meter do
       <.meter value={3} max={3} tone="primary" label="Seats" />
 
   `label` is required: a meter has no text of its own, so it becomes the
-  `aria-label`. Rendering without it raises an `ArgumentError`.
+  `aria-label`. Rendering without it raises an `ArgumentError`. So does a `value`
+  that is not a number: show an empty state when the level is unknown.
 
   The fill turns warm from 80% of the limit (`data-state="warn"`) and
   `destructive` at 100% (`data-state="bad"`), whatever its resting `tone`.
@@ -30,7 +31,7 @@ defmodule MojaUI.Components.Meter do
   @moja_ui_name "meter"
 
   attr :id, :string, default: nil
-  attr :value, :any, required: true, doc: "A number from 0 to `max`."
+  attr :value, :any, required: true, doc: "A number, normally from 0 to `max`."
   attr :max, :any, required: true, doc: "The limit. Above 0."
 
   attr :tone, :string,
@@ -44,20 +45,22 @@ defmodule MojaUI.Components.Meter do
 
   attr :show_text, :boolean, default: false, doc: "Write `value / max` beside the track."
   attr :class, :any, default: nil
-  attr :rest, :global, doc: "Spread on the root: `aria-valuetext`, `aria-describedby`."
+  attr :rest, :global, doc: "Spread on the root element."
 
   def meter(assigns) do
     require_label!(assigns)
     max = number!(assigns.max, :max)
-    value = assigns.value |> number!(:value) |> max(0) |> min(max)
-    pct = Float.round(value / max * 100, 1)
+    value = number!(assigns.value, :value)
+    # The bar stops at the ends of the track; the numbers stay true.
+    level = value |> max(0) |> min(max)
 
     assigns =
       assign(assigns,
+        level: level,
         value_text: format(value),
         max_text: format(max),
-        pct: pct,
-        state: state(pct)
+        pct: Float.round(level / max * 100, 1),
+        state: state(level / max)
       )
 
     ~H"""
@@ -72,8 +75,9 @@ defmodule MojaUI.Components.Meter do
         role="meter"
         aria-label={@label}
         aria-valuemin="0"
-        aria-valuemax={@max_text}
-        aria-valuenow={@value_text}
+        aria-valuemax={@max}
+        aria-valuenow={@level}
+        aria-valuetext={"#{@value_text} / #{@max_text}"}
         class="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
       >
         <div
@@ -84,7 +88,7 @@ defmodule MojaUI.Components.Meter do
               fill(@state, @tone)
             ])
           }
-          style={"width: #{format(@pct)}%"}
+          style={"width: #{@pct}%"}
         />
       </div>
       <span :if={@show_text} class="shrink-0 text-sm tabular-nums text-muted-foreground">
@@ -111,9 +115,9 @@ defmodule MojaUI.Components.Meter do
             if(name == :max, do: " above 0", else: "") <> "."
   end
 
-  defp state(pct) when pct >= 100, do: "bad"
-  defp state(pct) when pct >= 80, do: "warn"
-  defp state(_pct), do: "ok"
+  defp state(ratio) when ratio >= 1, do: "bad"
+  defp state(ratio) when ratio >= 0.8, do: "warn"
+  defp state(_ratio), do: "ok"
 
   # A filled status uses destructive or the tone; `warning` is for text and
   # dots only, so the warm state is a lighter destructive.
@@ -122,11 +126,18 @@ defmodule MojaUI.Components.Meter do
   defp fill(_ok, "primary"), do: "bg-primary"
   defp fill(_ok, _neutral), do: "bg-chart-2"
 
-  defp format(number) when is_integer(number), do: Integer.to_string(number)
+  defp format(n) when is_integer(n) and n < 0, do: "-" <> format(-n)
+  defp format(n) when is_integer(n), do: n |> Integer.to_string() |> group()
 
-  defp format(number) when is_float(number) do
-    if number == Float.round(number, 0),
-      do: number |> trunc() |> Integer.to_string(),
-      else: Float.to_string(number)
+  defp format(n) when is_float(n) do
+    [whole | rest] =
+      n |> abs() |> :erlang.float_to_binary([:compact, decimals: 2]) |> String.split(".")
+
+    sign = if n < 0, do: "-", else: ""
+    fraction = if rest in [[], ["0"]], do: "", else: "." <> hd(rest)
+    sign <> group(whole) <> fraction
   end
+
+  # Thousands are grouped with a comma, as in English and Kiswahili.
+  defp group(digits), do: String.replace(digits, ~r/\B(?=(\d{3})+$)/, ",")
 end

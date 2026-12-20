@@ -21,7 +21,9 @@ defmodule MojaUI.Components.FunnelChart do
   A stage is a map with `:label` and `:value`, and optionally `:display_value`
   (the value as text) and `:color` (`"chart-1"` to `"chart-5"`). The funnel
   is read as a share of its first stage, so a first stage of zero or an empty
-  list draws nothing: show an empty state instead.
+  list draws nothing: show an empty state instead. A later stage that is `nil`
+  shows a dash. A stage larger than the first keeps its true share and is drawn
+  at full height.
 
   The drawing is a single image to a screen reader (`label`, which falls back
   to "Funnel chart"), and a visually hidden table lists each stage with its
@@ -106,14 +108,12 @@ defmodule MojaUI.Components.FunnelChart do
             aria-hidden="true"
           ></span>
           <div
-            class="absolute inset-x-0 top-0 bottom-6 flex flex-col items-center justify-center gap-1 px-1 text-center"
+            class="absolute inset-x-0 top-0 bottom-6 flex items-center justify-center px-1 text-center"
             aria-hidden="true"
           >
-            <span class="max-w-full truncate text-sm font-semibold tabular-nums text-foreground">
-              {segment.display_value}
-            </span>
-            <span class="rounded-md border border-border bg-background px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-foreground shadow-xs">
-              {segment.percentage}%
+            <span class="flex max-w-full flex-col rounded-md border border-border bg-background px-2 py-1 tabular-nums text-foreground shadow-xs">
+              <span class="truncate text-sm font-semibold">{segment.display_value}</span>
+              <span class="text-[11px] font-medium text-muted-foreground">{segment.share}</span>
             </span>
           </div>
           <span
@@ -137,7 +137,7 @@ defmodule MojaUI.Components.FunnelChart do
           <tr :for={segment <- @segments}>
             <th scope="row">{segment.label}</th>
             <td>{segment.display_value}</td>
-            <td>{segment.percentage}%</td>
+            <td>{segment.share}</td>
           </tr>
         </tbody>
       </table>
@@ -153,10 +153,10 @@ defmodule MojaUI.Components.FunnelChart do
   defp color(_default), do: "text-chart-2"
 
   defp segments([], _layers), do: []
-  defp segments([%{value: max} | _], _layers) when max <= 0, do: []
+  defp segments([%{value: max} | _], _layers) when not is_number(max) or max <= 0, do: []
 
   defp segments([%{value: max} | _] = stages, layers) do
-    norms = Enum.map(stages, &(&1.value / max))
+    norms = Enum.map(stages, &norm(&1.value, max))
     last = length(stages) - 1
 
     stages
@@ -169,12 +169,23 @@ defmodule MojaUI.Components.FunnelChart do
         index: index,
         label: stage.label,
         color: Map.get(stage, :color),
-        display_value: Map.get(stage, :display_value) || format_value(stage.value),
-        percentage: round(norm_start * 100),
+        display_value: Map.get(stage, :display_value) || format(stage.value),
+        share: share(stage.value, max),
         rings: rings(norm_start, norm_end, layers)
       }
     end)
   end
+
+  # A stage is drawn between nothing and the full height.
+  defp norm(value, max) when is_number(value), do: (value / max) |> max(0.0) |> min(1.0)
+  defp norm(_missing, _max), do: 0.0
+
+  defp share(value, max) when is_number(value) do
+    share = value / max * 100
+    if share > 0 and share < 1, do: "<1%", else: "#{round(share)}%"
+  end
+
+  defp share(_missing, _max), do: "—"
 
   # Rings run outermost first: each step inward shrinks and gains opacity, so
   # the innermost ring reads as the solid body of the funnel.
@@ -203,13 +214,19 @@ defmodule MojaUI.Components.FunnelChart do
 
   defp round2(value), do: Float.round(value * 1.0, 2)
 
-  defp format_value(value) when is_integer(value) do
-    value
-    |> Integer.to_string()
-    |> String.reverse()
-    |> String.replace(~r/(\d{3})(?=\d)/, "\\1,")
-    |> String.reverse()
+  defp format(nil), do: "—"
+  defp format(n) when is_integer(n) and n < 0, do: "-" <> format(-n)
+  defp format(n) when is_integer(n), do: n |> Integer.to_string() |> group()
+
+  defp format(n) when is_float(n) do
+    [whole | rest] =
+      n |> abs() |> :erlang.float_to_binary([:compact, decimals: 1]) |> String.split(".")
+
+    sign = if n < 0, do: "-", else: ""
+    fraction = if rest in [[], ["0"]], do: "", else: "." <> hd(rest)
+    sign <> group(whole) <> fraction
   end
 
-  defp format_value(value), do: to_string(value)
+  # Thousands are grouped with a comma, as in English and Kiswahili.
+  defp group(digits), do: String.replace(digits, ~r/\B(?=(\d{3})+$)/, ",")
 end
