@@ -12,7 +12,7 @@ Daraja A: HTML tu, hakuna JavaScript. Sura ni ya `attachment` ya shadcn/ui new-y
 </.attachment>
 ```
 
-`state` ni `idle` (sanduku la kuangushia lenye mstari mkato), `uploading`, `processing`, `error` au `done`. Kichwa hupepesa wakati faili inapakiwa au inachakatwa; hali hizo mbili huweka `aria-busy="true"`. Hali ya `error` hufanya mpaka na maelezo kuwa mekundu. `attachment_trigger` hufanya kiambatisho kizima kuwa kitufe au kiungo; `label` yake ni lazima kwa sababu haina maandishi yake. `attachment_group` ni safu inayosogea upande.
+`state` ni `idle` (sanduku la kuangushia lenye mstari mkato), `uploading`, `processing`, `error` au `done`. Ikoni hupepesa wakati faili inapakiwa au inachakatwa; hali hizo mbili huweka `aria-busy="true"`. Hali ya `error` hufanya mpaka na maelezo kuwa mekundu. `attachment_trigger` hufanya kiambatisho kizima kuwa kitufe au kiungo; `label` yake ni lazima kwa sababu haina maandishi yake. `attachment_group` ni safu inayosogea upande; hupokea kitovu ili kibodi iweze kuisogeza. Ipe jina kwa `aria-label`.
 
 ## Sifa
 
@@ -26,4 +26,4 @@ Daraja A: HTML tu, hakuna JavaScript. Sura ni ya `attachment` ya shadcn/ui new-y
 
 Mtindo: hakuna
 
-Haina vitufe vyake yenyewe. Kichocheo na vitendo ni vitufe au viungo vya kawaida: `Tab` huvifikia, `Enter` au `Space` huviamilisha.
+Haina vitufe vyake yenyewe. Kichocheo na vitendo ni vitufe au viungo vya kawaida: `Tab` huvifikia, `Enter` au `Space` huviamilisha. `Tab` pia hufikia `attachment_group`, ambayo husogea kwa vitufe vya mishale.

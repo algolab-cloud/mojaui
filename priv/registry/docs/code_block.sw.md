@@ -6,7 +6,7 @@ Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".CodeBlock"`) kwa ki
 <.code_block id="install" code={@code} language="elixir" title="mix.exs" line_numbers />
 ```
 
-Msimbo hutoroshwa kila wakati: huonyeshwa kama maandishi, kamwe si HTML, ukiwa na uangaziaji au bila. `highlight` ni kazi hiari ambayo mwenyeji huipitisha, kwa hiyo uangaziaji hufanyika kwenye seva na hakuna kiangazio cha JavaScript kinachofungwa. Inapokea msimbo na lugha, na hurudisha mistari, kila moja ikiwa orodha ya `{class, text}`. Kijenzi hutorosha maandishi ya kila tokeni.
+Msimbo huonyeshwa kama maandishi kila wakati, kamwe si kama HTML, ukiwa na uangaziaji au bila. `highlight` ni kazi hiari ambayo mwenyeji huipitisha, kwa hiyo uangaziaji hufanyika kwenye seva na hakuna JavaScript ya uangaziaji inayoongezwa. Inapokea msimbo na lugha, na hurudisha mistari, kila moja ikiwa orodha ya `{class, text}`. Maandishi ya kila tokeni pia huonyeshwa kama maandishi tu.
 
 Kitufe cha kunakili hunakili `code` kamili, bila namba wala kichwa. Kisha huonyesha alama ya tiki kwa sekunde mbili, na eneo lililofichwa la `role="status"` husema "Msimbo umenakiliwa" ili kisoma skrini kitangaze. Msimbo ukiwa mpana kuliko kizuizi, husogea upande, na eneo hilo hupokea kitovu.
 

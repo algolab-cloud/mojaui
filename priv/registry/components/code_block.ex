@@ -97,6 +97,7 @@ defmodule MojaUI.Components.CodeBlock do
     <figure
       id={@id}
       phx-hook=".CodeBlock"
+      phx-mounted={JS.ignore_attributes("data-copied")}
       data-slot="code-block"
       data-copied-text={@copied_text}
       data-failed-text={@failed_text}
@@ -122,12 +123,17 @@ defmodule MojaUI.Components.CodeBlock do
         :if={@copy and not @header?}
         code={@code}
         label={@copy_label}
-        class="absolute end-2 top-2 z-10 bg-card/80 backdrop-blur-sm"
+        class="absolute end-2 top-4 z-10 bg-card/80 backdrop-blur-sm"
       />
       <pre
         data-slot="code-block-pre"
         tabindex="0"
-        class="m-0 overflow-x-auto bg-transparent p-4 font-mono text-sm leading-6"
+        class={
+          cn([
+            "m-0 overflow-x-auto bg-transparent p-4 font-mono text-sm leading-6",
+            @copy && !@header? && "pe-12"
+          ])
+        }
       ><code
           data-slot="code-block-code"
           data-line-numbers={@line_numbers && "true"}
@@ -144,7 +150,7 @@ defmodule MojaUI.Components.CodeBlock do
                     "before:text-muted-foreground before:select-none before:content-[counter(line)]"
               ])
             }
-          ><span :for={{token_class, text} <- line} class={token_class}>{text}</span></span></code></pre>
+          ><span :for={{token_class, text} <- line} class={token_class}>{text}</span>{"\n"}</span></code></pre>
       <span
         data-slot="code-block-status"
         role="status"
@@ -199,13 +205,16 @@ defmodule MojaUI.Components.CodeBlock do
           area.setAttribute("readonly", "");
           area.style.position = "fixed";
           area.style.opacity = "0";
-          document.body.appendChild(area);
+          // Inside the block, so a modal dialog around it does not refuse the focus.
+          const focused = document.activeElement;
+          this.el.appendChild(area);
           area.select();
           let ok = false;
           try {
             ok = document.execCommand("copy");
           } catch (_) {}
           area.remove();
+          focused?.focus({ preventScroll: true });
           return ok;
         },
 

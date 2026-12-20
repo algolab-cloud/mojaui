@@ -13,9 +13,10 @@ test.describe("axe", () => {
       await forEachTheme(async (theme) => {
         await gotoExample("attachment", example, { theme });
         await expect(
-          page.locator('[data-slot="attachment"]').first().or(
-            page.getByTestId("pick-file")
-          )
+          page
+            .locator('[data-slot="attachment"]')
+            .first()
+            .or(page.getByTestId("pick-file"))
         ).toBeVisible();
         await axeCheck(page);
       });
@@ -24,6 +25,23 @@ test.describe("axe", () => {
 });
 
 test.describe("states", () => {
+  test("on a phone the group can be scrolled from the keyboard", async ({
+    page,
+    gotoExample,
+    axeCheck,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoExample("attachment", "states");
+    await axeCheck(page);
+    const group = page.locator('[data-slot="attachment-group"]');
+    await group.focus();
+    await expect(group).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => group.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(0);
+  });
+
   test("every state is drawn and the busy ones say so", async ({
     page,
     gotoExample,
@@ -49,6 +67,19 @@ test.describe("upload", () => {
     "base64"
   );
   const input = (page) => page.locator('input[type="file"]');
+
+  test("the focused file input outlines its button", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("attachment", "upload");
+    await page.keyboard.press("Shift");
+    await input(page).focus();
+    await expect(page.getByTestId("pick-file")).toHaveCSS(
+      "outline-style",
+      "solid"
+    );
+  });
 
   test("an accepted file finishes as done and can be removed", async ({
     page,
@@ -85,6 +116,7 @@ test.describe("upload", () => {
     });
     await expect(item).toHaveAttribute("data-state", "error");
     await expect(item).toContainText("This kind of file is not allowed");
+    await expect(item.getByRole("alert")).toBeVisible();
   });
 
   test("a file that is too large is refused and says why", async ({

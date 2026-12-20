@@ -50,13 +50,12 @@ test.describe("copy", () => {
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Copy code" }).click();
 
+    await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
+      "Code copied"
+    );
     await expect(
       block.locator('[data-slot="code-block-status"]')
-    ).toHaveText("Code copied");
-    await expect(block.locator('[data-slot="code-block-status"]')).toHaveAttribute(
-      "role",
-      "status"
-    );
+    ).toHaveAttribute("role", "status");
     expect(await page.evaluate(() => (window as any).__copied)).toEqual([
       'defmodule Greeter do\n  def hello(name), do: "Hello, #{name}!"\nend',
     ]);
@@ -83,9 +82,9 @@ test.describe("copy", () => {
     await gotoExample("code_block", "basic");
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Copy code" }).click();
-    await expect(
-      block.locator('[data-slot="code-block-status"]')
-    ).toHaveText("Could not copy");
+    await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
+      "Could not copy"
+    );
     await expect(block).not.toHaveAttribute("data-copied", "true");
   });
 
@@ -94,9 +93,9 @@ test.describe("copy", () => {
     await gotoExample("code_block", "basic", { locale: "sw" });
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Nakili msimbo" }).click();
-    await expect(
-      block.locator('[data-slot="code-block-status"]')
-    ).toHaveText("Msimbo umenakiliwa");
+    await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
+      "Msimbo umenakiliwa"
+    );
   });
 
   test("the keyboard reaches the button and then the code", async ({
@@ -108,12 +107,71 @@ test.describe("copy", () => {
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Copy code" }).focus();
     await page.keyboard.press("Enter");
-    await expect(
-      block.locator('[data-slot="code-block-status"]')
-    ).toHaveText("Code copied");
+    await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
+      "Code copied"
+    );
     await page.keyboard.press("Tab");
     await expect(block.locator("pre")).toBeFocused();
   });
+});
+
+test.describe("without the async clipboard", () => {
+  test("the copy keeps the focus on the button", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: undefined,
+      });
+      document.execCommand = () => {
+        (window as any).__copied = (
+          document.activeElement as HTMLTextAreaElement
+        ).value;
+        return true;
+      };
+    });
+    await gotoExample("code_block", "basic");
+    const block = page.locator('[data-slot="code-block"]').last();
+    const button = block.getByRole("button", { name: "Copy code" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
+      "Code copied"
+    );
+    expect(await page.evaluate(() => (window as any).__copied)).toBe(
+      "mix moja_ui.add button"
+    );
+    await expect(button).toBeFocused();
+  });
+});
+
+test("the check mark survives a server patch", async ({
+  page,
+  gotoExample,
+  reconnect,
+}) => {
+  await gotoExample("code_block", "basic");
+  const block = page.locator('[data-slot="code-block"]').first();
+  await block.evaluate((el: HTMLElement) => (el.dataset.copied = "true"));
+  await reconnect(page);
+  await expect(block).toHaveAttribute("data-copied", "true");
+});
+
+test("selecting the code by hand keeps its blank lines", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("code_block", "line_numbers");
+  const text = await page
+    .locator('[data-slot="code-block-code"]')
+    .evaluate((el) => {
+      getSelection()!.selectAllChildren(el);
+      return getSelection()!.toString();
+    });
+  expect(text).toContain("</p>\n\n<!--");
+  expect(text).toContain('<p class="note">\n  Tom');
 });
 
 test.describe("the code is escaped", () => {

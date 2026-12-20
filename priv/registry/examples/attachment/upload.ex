@@ -15,7 +15,6 @@ defmodule MojaUI.Examples.Attachment.Upload do
   def mount(socket) do
     {:ok,
      socket
-     |> assign(tick: 0)
      |> allow_upload(:files,
        accept: ~w(.png .jpg .jpeg .txt .pdf),
        max_entries: 3,
@@ -59,15 +58,18 @@ defmodule MojaUI.Examples.Attachment.Upload do
     ~H"""
     <div id={@id} class="flex w-full max-w-md flex-col gap-4 p-6">
       <form id={"#{@id}-form"} phx-change="validate" phx-target={@myself} class="flex flex-col gap-3">
+        <.live_file_input upload={@uploads.files} class="peer sr-only" />
         <label
           for={@uploads.files.ref}
-          class={button_variants(variant: "outline")}
+          class={[
+            button_variants(variant: "outline"),
+            "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+          ]}
           data-testid="pick-file"
         >
           <.icon name="plus" />
           {dgettext("examples", "Choose files")}
         </label>
-        <.live_file_input upload={@uploads.files} class="sr-only" />
         <p class="text-xs text-muted-foreground">
           {dgettext("examples", "Images, text or PDF, up to 200 KB each.")}
         </p>
@@ -95,7 +97,7 @@ defmodule MojaUI.Examples.Attachment.Upload do
           </.attachment_media>
           <.attachment_content>
             <.attachment_title>{entry.client_name}</.attachment_title>
-            <.attachment_description>
+            <.attachment_description role={state(@uploads.files, entry) == "error" && "alert"}>
               {describe(@uploads.files, entry)}
             </.attachment_description>
           </.attachment_content>

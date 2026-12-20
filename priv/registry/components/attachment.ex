@@ -17,7 +17,7 @@ defmodule MojaUI.Components.Attachment do
       </.attachment>
 
   `state` is `idle` (a dashed drop target), `uploading`, `processing`, `error`
-  or `done`. The title pulses while a file is `uploading` or `processing`, and
+  or `done`. The media pulses while a file is `uploading` or `processing`, and
   those two states set `aria-busy="true"`. An `error` state reddens the border,
   the media and the description. `size` is `default`, `sm` or `xs`;
   `orientation` is `horizontal` or `vertical` (a small tile, for images).
@@ -27,10 +27,11 @@ defmodule MojaUI.Components.Attachment do
   attachment one button or link, laid over the content; its `label` is required
   because the trigger has no text of its own. `attachment_actions` and
   `attachment_action` (a ghost `icon-xs` `button`) sit above the trigger, so
-  they stay clickable. `attachment_group` is a row that scrolls sideways.
+  they stay clickable. `attachment_group` is a row that scrolls sideways; it is a
+  tab stop, so a keyboard can scroll it. Name it with `aria-label`.
 
-  Shadcn's `shimmer` on the title is `animate-pulse`, which stops under
-  `prefers-reduced-motion`. It also uses `scroll-fade-x`, which is not a
+  In place of shadcn's `shimmer` on the title, the media has `animate-pulse`, which
+  stops under `prefers-reduced-motion`: a pulsing title fades below 4.5:1 contrast. It also uses `scroll-fade-x`, which is not a
   Tailwind utility; the group scrolls without a fade.
 
   ## Keyboard
@@ -39,6 +40,7 @@ defmodule MojaUI.Components.Attachment do
 
   No keys of its own. The trigger and the actions are ordinary buttons or
   links: `Tab` reaches them, `Enter` or `Space` activates them.
+  `Tab` also reaches an `attachment_group`, which scrolls with the arrow keys.
   """
   use MojaUI.Component
   import MojaUI.Components.Button, only: [button: 1]
@@ -54,7 +56,7 @@ defmodule MojaUI.Components.Attachment do
   # `moja_ui.css` outlines the trigger, which covers the attachment.
   # The description is `text-destructive`, not shadcn's `/80`, which fails 4.5:1 contrast.
   # `shimmer` is not a Tailwind utility: `animate-pulse motion-reduce:animate-none`
-  # in its place. The actions' `right-3` is `end-3` (logical direction).
+  # on the media in its place (on the title it would fade the text below 4.5:1). The actions' `right-3` is `end-3` (logical direction).
   @styles [
     base:
       "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border " <>
@@ -87,6 +89,8 @@ defmodule MojaUI.Components.Attachment do
         "group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 " <>
         "group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-destructive/10 " <>
         "group-data-[state=error]/attachment:text-destructive " <>
+        "group-data-[state=processing]/attachment:animate-pulse " <>
+        "group-data-[state=uploading]/attachment:animate-pulse motion-reduce:animate-none " <>
         "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 " <>
         "group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 " <>
         "group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
@@ -188,17 +192,14 @@ defmodule MojaUI.Components.Attachment do
   attr :rest, :global
   slot :inner_block, required: true
 
-  @doc "The file name. It pulses while the file is uploading or processing."
+  @doc "The file name, cut short when it does not fit."
   def attachment_title(assigns) do
     ~H"""
     <span
       data-slot="attachment-title"
       class={
         cn([
-          "block max-w-full min-w-0 truncate font-medium " <>
-            "group-data-[state=processing]/attachment:animate-pulse " <>
-            "group-data-[state=uploading]/attachment:animate-pulse " <>
-            "motion-reduce:animate-none",
+          "block max-w-full min-w-0 truncate font-medium",
           @class
         ])
       }
@@ -271,7 +272,11 @@ defmodule MojaUI.Components.Attachment do
     doc: "The accessible name. Required for the icon sizes, which show no text."
 
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(navigate patch href), doc: "Spread on the `button`."
+
+  attr :rest, :global,
+    include: ~w(navigate patch href disabled download target rel),
+    doc: "Spread on the `button`."
+
   slot :inner_block, required: true
 
   @doc "A small ghost `button` for the attachment: remove, retry, download."
@@ -298,7 +303,7 @@ defmodule MojaUI.Components.Attachment do
   attr :href, :string, default: nil
   attr :type, :string, default: "button", values: ~w(button submit reset)
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(download target rel)
+  attr :rest, :global, include: ~w(disabled download target rel)
 
   @doc """
   A button or a link laid over the whole attachment (preview, download, open).
@@ -313,7 +318,14 @@ defmodule MojaUI.Components.Attachment do
 
     assigns =
       assigns
-      |> assign(:classes, cn(["absolute inset-0 z-10", assigns.class]))
+      |> assign(
+        :classes,
+        cn([
+          # The radius is the attachment's, so the focus outline follows its corners.
+          "absolute inset-0 z-10 rounded-xl group-data-[size=xs]/attachment:rounded-lg",
+          assigns.class
+        ])
+      )
       |> assign(
         :link_attrs,
         for(
@@ -353,6 +365,8 @@ defmodule MojaUI.Components.Attachment do
     ~H"""
     <div
       data-slot="attachment-group"
+      role="group"
+      tabindex="0"
       class={
         cn([
           "flex min-w-0 snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain " <>

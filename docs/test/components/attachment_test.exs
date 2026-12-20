@@ -96,14 +96,17 @@ defmodule MojaUIDocs.Components.AttachmentTest do
     assert attr_of(html, "#c", "data-slot") == "attachment-content"
     assert attr_of(html, "#t", "data-slot") == "attachment-title"
     assert "truncate" in classes(html, "#t")
-    assert "group-data-[state=uploading]/attachment:animate-pulse" in classes(html, "#t")
-    assert "motion-reduce:animate-none" in classes(html, "#t")
+    # The media pulses, never the title: faded text fails the contrast rule.
+    assert "group-data-[state=uploading]/attachment:animate-pulse" in classes(html, "#m")
+    assert "motion-reduce:animate-none" in classes(html, "#m")
+    refute Enum.any?(classes(html, "#t"), &(&1 =~ "animate-pulse"))
     assert attr_of(html, "#d", "data-slot") == "attachment-description"
     assert "text-muted-foreground" in classes(html, "#d")
     assert attr_of(html, "#s", "data-slot") == "attachment-actions"
     assert "z-20" in classes(html, "#s")
     assert attr_of(html, "#g", "data-slot") == "attachment-group"
     assert "overflow-x-auto" in classes(html, "#g")
+    assert attr_of(html, "#g", "tabindex") == "0"
     refute html =~ "ring-ring/50"
     refute html =~ "rounded-none"
   end
@@ -113,7 +116,7 @@ defmodule MojaUIDocs.Components.AttachmentTest do
 
     html =
       rendered_to_string(~H"""
-      <Attachment.attachment_action id="x" label="Remove" phx-click="remove">
+      <Attachment.attachment_action id="x" label="Remove" phx-click="remove" disabled>
         x
       </Attachment.attachment_action>
       """)
