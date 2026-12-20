@@ -57,7 +57,7 @@ defmodule MojaUI.Components.TimeChart do
   attr :cap, :map, default: nil, doc: "`%{value, label}` for the dashed limit line."
   attr :every, :integer, default: 1, doc: "Show every n-th x label."
   attr :height, :integer, default: 170, doc: "The plot height in pixels."
-  attr :note, :string, default: nil, doc: "Text at the end of the heading."
+  attr :note, :string, default: nil, doc: "Text beside the heading, such as the unit."
   attr :framed, :boolean, default: false, doc: "Draw a border around the chart."
   attr :class, :any, default: nil
   attr :rest, :global
@@ -88,7 +88,10 @@ defmodule MojaUI.Components.TimeChart do
       {@rest}
     >
       <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <h3 class="me-auto text-sm font-medium text-foreground">{@title}</h3>
+        <div class="me-auto flex flex-wrap items-baseline gap-x-2">
+          <h3 class="text-sm font-medium text-foreground">{@title}</h3>
+          <span :if={@note} data-slot="time-chart-note">{@note}</span>
+        </div>
         <span
           :for={s <- @series}
           data-slot="time-chart-legend"
@@ -96,7 +99,6 @@ defmodule MojaUI.Components.TimeChart do
         >
           <i class="inline-block size-2 shrink-0 rounded-full" style={swatch_style(s)}></i>{s.name}
         </span>
-        <span :if={@note}>{@note}</span>
       </div>
 
       <div

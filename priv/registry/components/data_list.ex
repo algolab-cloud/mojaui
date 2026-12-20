@@ -54,7 +54,7 @@ defmodule MojaUI.Components.DataList do
   attr :title, :string, required: true
   attr :value, :string, default: nil, doc: "Shown at the end of the title line."
   attr :sub, :string, default: nil, doc: "A small line under the title."
-  attr :active, :boolean, default: false, doc: "The selected record. Sets `aria-current`."
+  attr :current, :boolean, default: false, doc: "The selected record. Sets `aria-current`."
   attr :navigate, :string, default: nil, doc: "The title links to a new LiveView."
   attr :patch, :string, default: nil, doc: "The title patches the current LiveView."
   attr :href, :string, default: nil, doc: "The title is a plain link."
@@ -79,11 +79,11 @@ defmodule MojaUI.Components.DataList do
     ~H"""
     <li
       data-slot="data-list-item"
-      aria-current={@active && "true"}
+      aria-current={@current && "true"}
       class={
         cn([
           "relative px-4 py-3 transition-colors",
-          @active && "border-s-2 border-s-foreground bg-muted/30 ps-3.5",
+          @current && "border-s-2 border-s-foreground bg-muted/30 ps-3.5",
           @link? && "hover:bg-muted/30",
           @class
         ])

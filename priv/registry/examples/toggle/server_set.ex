@@ -40,7 +40,7 @@ defmodule MojaUI.Examples.Toggle.ServerSet do
       >
         <.icon name="bold" />
       </.toggle>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <.button
           id="toggle-server-on"
           variant="outline"

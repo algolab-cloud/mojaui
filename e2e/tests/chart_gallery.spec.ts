@@ -68,6 +68,22 @@ for (const example of GALLERY) {
 }
 
 test.describe("sizes and languages", () => {
+  // A pie brings its own first-draw animation; the first picture must be the
+  // last one, or the slices show false shares while they sweep in.
+  for (const example of ["pie_basic", "donut", "pie_rose", "tooltip_percent"] as const) {
+    test(`${example} is whole from its first draw`, async ({ page, gotoExample }) => {
+      await gotoExample("chart", example);
+      const shapes = () =>
+        page
+          .locator('[data-slot="chart"] [data-state="ready"] svg path')
+          .evaluateAll((all) => all.map((el) => el.getAttribute("d")).join("|"));
+      await expect.poll(shapes).not.toBe("");
+      const first = await shapes();
+      await page.waitForTimeout(1200);
+      expect(await shapes()).toBe(first);
+    });
+  }
+
   test("a chart fits a 390 px screen without a horizontal scroll", async ({ page, gotoExample }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     for (const example of ["bar_stacked", "donut", "radar_multiple", "radial_bar"]) {

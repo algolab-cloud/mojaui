@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.NavigationMenu.NoViewport do
     ~H"""
     <div id={@id} class="flex min-h-64 w-full items-start justify-center">
       <.navigation_menu id="nav-plain" label={dgettext("examples", "Site")}>
-        <.navigation_menu_list for="nav-plain">
+        <.navigation_menu_list for="nav-plain" class="flex-wrap">
           <.navigation_menu_item for="nav-plain" value="guides">
             <.navigation_menu_trigger for="nav-plain" value="guides">
               {dgettext("examples", "Guides")}

@@ -95,16 +95,15 @@ defmodule MojaUI.Components.BarList do
       >
         {@empty || dgettext("moja_ui", "No data")}
       </p>
-      <ul :if={@rows != []} aria-label={@title} class="grid gap-3">
+      <ul :if={@rows != []} aria-label={@title} class={["grid gap-3", columns(@show_share)]}>
         <li
           :for={row <- @rows}
           data-slot="bar-list-item"
           class={[
-            "grid items-center gap-x-3 gap-y-1 text-sm",
-            if(@show_share,
-              do: "grid-cols-[1fr_auto_auto] sm:grid-cols-[minmax(90px,1fr)_2fr_auto_auto]",
-              else: "grid-cols-[1fr_auto] sm:grid-cols-[minmax(90px,1fr)_2fr_auto]"
-            )
+            "grid items-center gap-x-3 gap-y-1 text-sm sm:col-span-full",
+            if(@show_share, do: "grid-cols-[1fr_auto_auto]", else: "grid-cols-[1fr_auto]"),
+            columns(@show_share),
+            "sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid"
           ]}
         >
           <span class="truncate">{row.label}</span>
@@ -132,6 +131,12 @@ defmodule MojaUI.Components.BarList do
     </div>
     """
   end
+
+  # The list holds the columns and each row takes them over (subgrid), so every
+  # bar starts and ends at the same place. A browser without subgrid lays out
+  # each row on its own with the same columns.
+  defp columns(true), do: "sm:grid-cols-[minmax(90px,1fr)_2fr_auto_auto]"
+  defp columns(false), do: "sm:grid-cols-[minmax(90px,1fr)_2fr_auto]"
 
   # Literal class names, so Tailwind's scanner sees each one.
   defp fill("primary"), do: "bg-primary"

@@ -12,7 +12,8 @@ Daraja C, kupitia `select` na `date_picker` inavyojengwa juu yake. Kichagua cha 
 - `to`: siku ya mwisho, `Date` au maandishi ya ISO.
 - `options`: vipindi vya `{jina, thamani}`, `custom` ikiwemo.
 - `summary`: kipindi kwa maneno, huonyeshwa baada ya vidhibiti.
-- `on_change`: jina la tukio la `phx-change` na `phx-submit`.
+- `on_change`: jina la tukio au `%JS{}`, kwa `phx-change` na `phx-submit`.
+- `rest`: sifa nyingine zinazopelekwa kwenye fomu.
 - `target`: `phx-target` ya tukio.
 - `label`: jina la kichagua. Kawaida ni "Kipindi cha tarehe".
 - `class`: madarasa ya ziada.

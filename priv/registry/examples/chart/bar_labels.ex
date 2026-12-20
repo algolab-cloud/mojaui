@@ -32,7 +32,7 @@ defmodule MojaUI.Examples.Chart.BarLabels do
         options: %{
           tooltip: %{trigger: "item"},
           xAxis: %{type: "category", data: months},
-          yAxis: %{type: "value"},
+          yAxis: %{type: "value", splitLine: %{show: false}},
           series:
             Enum.map(series, fn {name, values} ->
               %{

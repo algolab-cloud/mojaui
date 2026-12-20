@@ -17,7 +17,7 @@ defmodule MojaUI.Examples.FilterChip.ActiveFilters do
         noun={dgettext("examples", "calls")}
         filters={[
           {dgettext("examples", "Status"), dgettext("examples", "Missed"), "?status=missed"},
-          {dgettext("examples", "Line"), dgettext("examples", "Sales"), "?line=sales"}
+          {dgettext("examples", "Phone line"), dgettext("examples", "Sales"), "?line=sales"}
         ]}
         clear_path="?"
       />

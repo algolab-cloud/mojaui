@@ -17,7 +17,7 @@ defmodule MojaUI.Examples.FunnelChart.Basic do
           %{label: dgettext("examples", "Issued"), value: 1200},
           %{label: dgettext("examples", "Opened"), value: 960},
           %{label: dgettext("examples", "Promised"), value: 610},
-          %{label: dgettext("examples", "Paid"), value: 540}
+          %{label: dgettext("examples", "Paid in full"), value: 540}
         ]}
       />
     </div>

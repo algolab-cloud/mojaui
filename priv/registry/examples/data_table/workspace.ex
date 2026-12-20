@@ -260,11 +260,13 @@ defmodule MojaUI.Examples.DataTable.Workspace do
           <:col :let={c} label={dgettext("examples", "Caller")} sort_key="caller" class="font-medium">
             {c.caller}
           </:col>
-          <:col :let={c} label={dgettext("examples", "Phone")}>{c.phone}</:col>
+          <:col :let={c} label={dgettext("examples", "Phone number")}>{c.phone}</:col>
           <:col :let={c} label={dgettext("examples", "Agent")}>{c.agent}</:col>
           <:col :let={c} label={dgettext("examples", "Status")}>
             <.badge variant={if c.missed, do: "outline", else: "secondary"}>
-              {if c.missed, do: dgettext("examples", "Missed"), else: dgettext("examples", "Answered")}
+              {if c.missed,
+                do: dgettext("examples", "Missed call"),
+                else: dgettext("examples", "Answered call")}
             </.badge>
           </:col>
           <:col :let={c} label={dgettext("examples", "Date")} sort_key="date">

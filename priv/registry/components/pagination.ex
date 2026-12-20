@@ -11,7 +11,7 @@ defmodule MojaUI.Components.Pagination do
           <.pagination_item><.pagination_previous patch="?page=1" /></.pagination_item>
           <.pagination_item><.pagination_link patch="?page=1">1</.pagination_link></.pagination_item>
           <.pagination_item>
-            <.pagination_link patch="?page=2" is_active>2</.pagination_link>
+            <.pagination_link patch="?page=2" current>2</.pagination_link>
           </.pagination_item>
           <.pagination_item><.pagination_ellipsis /></.pagination_item>
           <.pagination_item><.pagination_next patch="?page=3" /></.pagination_item>
@@ -100,10 +100,10 @@ defmodule MojaUI.Components.Pagination do
   end
 
   @doc """
-  A link to one page. It is an `outline` button when `is_active` and a `ghost`
+  A link to one page. It is an `outline` button when `current` and a `ghost`
   button otherwise, `icon` sized unless `size` says otherwise.
   """
-  attr :is_active, :boolean,
+  attr :current, :boolean,
     default: false,
     doc: "The current page: `aria-current=\"page\"` and the `outline` look."
 
@@ -128,14 +128,14 @@ defmodule MojaUI.Components.Pagination do
   slot :inner_block, required: true
 
   def pagination_link(assigns) do
-    assigns = link_assigns(assigns, assigns.size, assigns.is_active, nil)
+    assigns = link_assigns(assigns, assigns.size, assigns.current, nil)
 
     ~H"""
     <.page_link
       slot_name="pagination-link"
       link_attrs={@link_attrs}
       disabled={@disabled}
-      is_active={@is_active}
+      current={@current}
       class={@classes}
       {@rest}
     >
@@ -175,7 +175,7 @@ defmodule MojaUI.Components.Pagination do
       slot_name="pagination-previous"
       link_attrs={@link_attrs}
       disabled={@disabled}
-      is_active={false}
+      current={false}
       label={@label || dgettext("moja_ui", "Go to previous page")}
       class={@classes}
       {@rest}
@@ -219,7 +219,7 @@ defmodule MojaUI.Components.Pagination do
       slot_name="pagination-next"
       link_attrs={@link_attrs}
       disabled={@disabled}
-      is_active={false}
+      current={false}
       label={@label || dgettext("moja_ui", "Go to next page")}
       class={@classes}
       {@rest}
@@ -279,7 +279,7 @@ defmodule MojaUI.Components.Pagination do
   attr :slot_name, :string, required: true
   attr :link_attrs, :list, required: true
   attr :disabled, :boolean, required: true
-  attr :is_active, :boolean, required: true
+  attr :current, :boolean, required: true
   attr :label, :string, default: nil
   attr :class, :string, required: true
   attr :rest, :global
@@ -306,10 +306,10 @@ defmodule MojaUI.Components.Pagination do
     ~H"""
     <.link
       {@link_attrs}
-      aria-current={@is_active && "page"}
+      aria-current={@current && "page"}
       aria-label={@label}
       data-slot={@slot_name}
-      data-active={@is_active && "true"}
+      data-active={@current && "true"}
       class={@class}
       {@rest}
     >

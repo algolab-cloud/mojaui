@@ -54,9 +54,9 @@ defmodule MojaUI.Components.DateRangeFilter do
     default: nil,
     doc: "The range in words, shown after the controls."
 
-  attr :on_change, :string,
+  attr :on_change, :any,
     default: "date_range",
-    doc: "The `phx-change` and `phx-submit` event name."
+    doc: "Event name or `%JS{}`, for both `phx-change` and `phx-submit`."
 
   attr :target, :any, default: nil, doc: "`phx-target` for the event."
 
@@ -65,6 +65,7 @@ defmodule MojaUI.Components.DateRangeFilter do
     doc: ~s(The preset select's name. Defaults to the translated "Date range".)
 
   attr :class, :any, default: nil
+  attr :rest, :global
 
   def date_range_filter(assigns) do
     {from, to} = ordered(assigns.from, assigns.to)
@@ -78,6 +79,7 @@ defmodule MojaUI.Components.DateRangeFilter do
       phx-change={@on_change}
       phx-submit={@on_change}
       phx-target={@target}
+      {@rest}
     >
       <div class="w-44">
         <.select

@@ -16,7 +16,7 @@ defmodule MojaUI.Examples.Pagination.Basic do
           <.pagination_item><.pagination_previous href="#" /></.pagination_item>
           <.pagination_item><.pagination_link href="#">1</.pagination_link></.pagination_item>
           <.pagination_item>
-            <.pagination_link href="#" is_active>2</.pagination_link>
+            <.pagination_link href="#" current>2</.pagination_link>
           </.pagination_item>
           <.pagination_item><.pagination_link href="#">3</.pagination_link></.pagination_item>
           <.pagination_item><.pagination_next href="#" /></.pagination_item>

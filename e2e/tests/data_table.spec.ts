@@ -296,7 +296,7 @@ test("the four states, and Try again brings the rows", async ({ page, gotoExampl
   await expect(page.getByRole("table")).toHaveAttribute("aria-busy", "true");
   await page.locator("#show-error").click();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.locator("#calls-row-1")).toContainText("Amina");
+  await expect(page.locator("#state-calls-row-1")).toContainText("Amina");
 });
 
 test("the names in Kiswahili", async ({ page, gotoExample }) => {
@@ -313,7 +313,7 @@ test("the last row of a stream has no line of its own", async ({ page, gotoExamp
   await expect(page.locator("#calls-2")).toHaveCSS("border-bottom-width", "0px");
 });
 
-test("on the docs page a row opens in place", async ({ page, gotoPage }) => {
+test("on the docs page a row opens in place @docs", async ({ page, gotoPage }) => {
   await gotoPage("/components/data_table", { locale: "sw" });
   await page.locator("#people-row-1 td").nth(1).click();
   await expect(page.locator("#opened-person")).toHaveText("Umefungua: Amina");

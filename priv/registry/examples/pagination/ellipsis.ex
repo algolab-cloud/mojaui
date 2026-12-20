@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.Pagination.Ellipsis do
           <.pagination_item><.pagination_ellipsis /></.pagination_item>
           <.pagination_item><.pagination_link href="#">4</.pagination_link></.pagination_item>
           <.pagination_item>
-            <.pagination_link href="#" is_active>5</.pagination_link>
+            <.pagination_link href="#" current>5</.pagination_link>
           </.pagination_item>
           <.pagination_item><.pagination_link href="#">6</.pagination_link></.pagination_item>
           <.pagination_item><.pagination_ellipsis /></.pagination_item>

@@ -26,7 +26,7 @@ defmodule MojaUI.Examples.ScrollArea.Images do
         id="scroll-images"
         orientation="horizontal"
         label={dgettext("examples", "Pictures")}
-        class="w-96 rounded-md border whitespace-nowrap"
+        class="w-96 max-w-full rounded-md border whitespace-nowrap"
       >
         <div class="flex w-max gap-4 p-4">
           <figure :for={{name, color} <- @tiles} class="shrink-0">

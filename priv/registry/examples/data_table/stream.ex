@@ -67,7 +67,9 @@ defmodule MojaUI.Examples.DataTable.Stream do
         <:col :let={c} label={dgettext("examples", "Caller")} class="font-medium">{c.from}</:col>
         <:col :let={c} label={dgettext("examples", "Status")}>
           <.badge variant={if c.missed, do: "outline", else: "secondary"}>
-            {if c.missed, do: dgettext("examples", "Missed"), else: dgettext("examples", "Answered")}
+            {if c.missed,
+              do: dgettext("examples", "Missed call"),
+              else: dgettext("examples", "Answered call")}
           </.badge>
         </:col>
         <:empty

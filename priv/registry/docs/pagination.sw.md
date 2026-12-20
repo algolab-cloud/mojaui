@@ -8,7 +8,7 @@ Daraja A: maandishi ya HTML tu, hakuna JavaScript. Sehemu ni za shadcn/ui new-yo
     <.pagination_item><.pagination_previous patch="?page=1" /></.pagination_item>
     <.pagination_item><.pagination_link patch="?page=1">1</.pagination_link></.pagination_item>
     <.pagination_item>
-      <.pagination_link patch="?page=2" is_active>2</.pagination_link>
+      <.pagination_link patch="?page=2" current>2</.pagination_link>
     </.pagination_item>
     <.pagination_item><.pagination_ellipsis /></.pagination_item>
     <.pagination_item><.pagination_next patch="?page=3" /></.pagination_item>
@@ -45,7 +45,7 @@ Nukta tatu zina maandishi yaliyofichwa "Kurasa zaidi". Kuamua ni kurasa zipi zio
 
 ### pagination_link
 
-- `is_active`: ukurasa wa sasa: `aria-current="page"` na mwonekano wa `outline`.
+- `current`: ukurasa wa sasa: `aria-current="page"` na mwonekano wa `outline`.
 - `size`: ukubwa wa kitufe. `icon` ni mraba wa 36 px.
 - `disabled`: hakuna `href`, kuna `aria-disabled="true"` na hakipati kitovu.
 - `navigate`: unatoa kiungo kinachohamia LiveView mpya.

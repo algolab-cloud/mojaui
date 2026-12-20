@@ -116,7 +116,7 @@ defmodule MojaUI.Examples.MessageScroller.Chat do
             <.message_scroller_button />
           </.message_scroller>
         </.card_content>
-        <.card_footer class="gap-2">
+        <.card_footer class="flex-wrap gap-2">
           <.button id="chat-send" variant="outline" phx-click="send" phx-target={@myself}>
             {dgettext("examples", "Send a message")}
           </.button>

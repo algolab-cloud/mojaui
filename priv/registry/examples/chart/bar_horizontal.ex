@@ -32,7 +32,7 @@ defmodule MojaUI.Examples.Chart.BarHorizontal do
         options: %{
           tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
           xAxis: %{type: "value"},
-          yAxis: %{type: "category", data: months},
+          yAxis: %{type: "category", data: months, inverse: true},
           series:
             Enum.map(series, fn {name, values} ->
               %{

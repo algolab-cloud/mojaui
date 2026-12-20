@@ -17,7 +17,7 @@ defmodule MojaUI.Examples.DataList.Basic do
           value="TZS 120,000"
           sub={dgettext("examples", "2 Dec")}
           patch="?id=1042"
-          active
+          current
         >
           <:meta label={dgettext("examples", "Customer")}>{"Asha"}</:meta>
           <:meta label={dgettext("examples", "Channel")}>{"M-Pesa"}</:meta>

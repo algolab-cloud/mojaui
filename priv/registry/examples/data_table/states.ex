@@ -39,7 +39,7 @@ defmodule MojaUI.Examples.DataTable.States do
         </.button>
       </div>
       <.data_table
-        id="calls"
+        id="state-calls"
         label={dgettext("examples", "Calls")}
         rows={if @state == "rows", do: [%{id: 1, from: "Amina", length: "2:14"}], else: []}
         query={@table}

@@ -34,9 +34,10 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
 
   Fails, writing nothing, on: a part that is not valid, an unknown `depends_on`
   name, a dependency cycle, a msgid used in a source (domain `moja_ui`) or an
-  example (domain `examples`) that has no Kiswahili translation in its `sw` part,
-  two parts that translate the same msgid differently, or a `js` widget missing
-  from the manifest.
+  example (domain `examples`) that is not in its `en` part or has no Kiswahili
+  translation in its `sw` part, a msgid with a context (`dpgettext`), parts that
+  translate the same msgid differently (all of them are listed), or a `js` widget
+  missing from the manifest.
 
   The output is deterministic: the same input gives the same bytes.
 
@@ -335,6 +336,7 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
 
     with {:ok, component_parts} <- read_po_parts(root, Path.join(parts_dir, "*.po")),
          {:ok, example_parts} <- read_po_parts(root, Path.join(parts_dir, "examples/*.po")),
+         :ok <- check_contexts(sources ++ examples),
          :ok <- check_translated(sources, "moja_ui", component_parts, "parts"),
          :ok <- check_translated(examples, "examples", example_parts, "parts/examples"),
          {:ok, moja_ui} <- merge_by_locale(component_parts),
@@ -375,26 +377,43 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
     end)
   end
 
+  # The installer merges a host's translations by msgid alone, so a context would
+  # be lost there. Two meanings take two English texts ("Missed", "Missed call").
+  defp check_contexts(sources) do
+    case Enum.find(sources, fn {_, _, source} -> source =~ ~r/\bd?p(?:n)?gettext\(/ end) do
+      nil -> :ok
+      {_, rel, _} -> {:error, "#{rel}: no gettext contexts; give each meaning its own text"}
+    end
+  end
+
   defp check_translated(sources, domain, po_parts, parts_rel) do
     Enum.reduce_while(sources, :ok, fn {name, rel, source}, :ok ->
-      sw = Enum.find(po_parts, &(&1.name == name and &1.locale == "sw"))
-      translated = if sw, do: translated_ids(sw.messages), else: MapSet.new()
+      part = fn locale -> Enum.find(po_parts, &(&1.name == name and &1.locale == locale)) end
+      translated = ids(part.("sw"), &translated?/1)
+      listed = ids(part.("en"), fn _ -> true end)
+      used = source |> msgids(domain) |> Enum.map(&elem(&1, 0))
+      file = fn locale -> "priv/registry/gettext/#{parts_rel}/#{name}.#{locale}.po" end
 
-      case Enum.find(msgids(source, domain), fn {id, _} -> id not in translated end) do
-        nil ->
-          {:cont, :ok}
-
-        {id, _} ->
+      cond do
+        id = Enum.find(used, &(&1 not in translated)) ->
           {:halt,
            {:error,
-            "#{rel}: msgid #{inspect(id)} has no Kiswahili translation in " <>
-              "priv/registry/gettext/#{parts_rel}/#{name}.sw.po"}}
+            "#{rel}: msgid #{inspect(id)} has no Kiswahili translation in " <> file.("sw")}}
+
+        # The template a host starts from is made of the English parts.
+        id = Enum.find(used, &(&1 not in listed)) ->
+          {:halt, {:error, "#{rel}: msgid #{inspect(id)} is missing from " <> file.("en")}}
+
+        true ->
+          {:cont, :ok}
       end
     end)
   end
 
-  defp translated_ids(messages) do
-    for message <- messages, translated?(message), into: MapSet.new() do
+  defp ids(nil, _keep?), do: MapSet.new()
+
+  defp ids(part, keep?) do
+    for message <- part.messages, keep?.(message), into: MapSet.new() do
       message |> Message.key() |> elem(1)
     end
   end
@@ -414,39 +433,40 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
     |> reduce_ok(fn {locale, parts} ->
       parts
       |> Enum.flat_map(fn part -> Enum.map(part.messages, &{part.path, clean(&1)}) end)
-      |> Enum.reduce_while(%{}, fn {path, message}, acc ->
+      |> Enum.reduce({%{}, []}, fn {path, message}, {merged, clashes} ->
         key = Message.key(message)
 
-        case acc do
-          %{^key => {_, ^message}} ->
-            {:cont, acc}
-
-          %{^key => {other, _}} ->
-            {:halt,
-             {:error,
-              "msgid #{inspect(elem(key, 1))} is translated differently in #{other} and #{path}"}}
-
-          _ ->
-            {:cont, Map.put(acc, key, {path, message})}
+        case merged do
+          %{^key => {_, ^message}} -> {merged, clashes}
+          %{^key => {other, _}} -> {merged, [{elem(key, 1), other, path} | clashes]}
+          _ -> {Map.put(merged, key, {path, message}), clashes}
         end
       end)
       |> case do
-        {:error, _} = error ->
-          error
-
-        merged ->
+        {merged, []} ->
           sorted =
             merged
             |> Enum.sort_by(fn {{ctxt, id}, _} -> {id, ctxt} end)
             |> Enum.map(fn {_, {_, message}} -> message end)
 
           {:ok, {locale, sorted}}
+
+        {_, clashes} ->
+          {:error, clash_message(Enum.reverse(clashes))}
       end
     end)
     |> case do
       {:ok, pairs} -> {:ok, Map.new(pairs)}
       error -> error
     end
+  end
+
+  # Happens after a merge: each branch was right on its own.
+  defp clash_message(clashes) do
+    Enum.map_join(clashes, "\n", fn {id, one, other} ->
+      "msgid #{inspect(id)} is translated differently in #{one} and #{other}"
+    end) <>
+      "\nUse one translation, or give each meaning its own English text."
   end
 
   # Keeps only what the generated files carry: context, ids and translations, as

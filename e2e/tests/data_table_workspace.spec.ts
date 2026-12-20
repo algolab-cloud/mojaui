@@ -61,7 +61,7 @@ test("more filters narrow the list, and the date range changes the month", async
   await page.locator("#workspace-toolbar-more-trigger-button").click();
   await page.locator("#workspace-agent").fill("neema");
   await expect(page.locator("[data-more-count]")).toHaveText("1");
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Show results" }).click();
   await expect(page.locator("#workspace-total")).toContainText("8");
 
   await page.locator("#workspace-toolbar-clear").click();

@@ -416,6 +416,13 @@ defmodule MojaUI.Components.Chart do
           applyKinds(options, this.el.closest("[lang]")?.lang);
           options = merge(defaults, options);
           options = resolveVars(options, styles);
+          // Some series types (a pie) bring their own first-draw animation, which
+          // wins over the chart's. The first draw is immediate for them too.
+          if (options.series) {
+            options.series = []
+              .concat(options.series)
+              .map((series) => ({ animationDuration: options.animationDuration, ...series }));
+          }
           options.animation = options.animation ?? !this.reduced.matches;
 
           try {

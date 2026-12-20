@@ -130,6 +130,28 @@ defmodule MojaUIDocs.Components.TimeChartTest do
     assert html =~ "20,000"
   end
 
+  test "the note follows the title, not the legend, where it would read as a series" do
+    assigns = %{series: @series, data: @data}
+
+    html =
+      rendered_to_string(~H"""
+      <TimeChart.time_chart
+        id="t"
+        title="Busy hours"
+        note="calls"
+        x_label="H"
+        series={@series}
+        data={@data}
+      />
+      """)
+
+    places =
+      for s <- ["<h3", "time-chart-note", "time-chart-legend"],
+          do: elem(:binary.match(html, s), 0)
+
+    assert places == Enum.sort(places)
+  end
+
   test "a limit above the data stays inside the plot" do
     assigns = %{series: @series, data: @data}
 

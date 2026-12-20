@@ -265,6 +265,43 @@ defmodule Mix.Tasks.MojaUi.Registry.BuildTest do
     end
   end
 
+  test "lists every clash between parts, as after a merge", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    parts = Path.join(root, "priv/registry/gettext/parts")
+
+    File.write!(
+      Path.join(parts, "icon.sw.po"),
+      ~s(msgid "Select an option"\nmsgstr "Teua"\n\nmsgid "No \\"results\\""\nmsgstr "Tupu"\n)
+    )
+
+    error = assert_raise Mix.Error, fn -> run_task(root) end
+    assert error.message =~ ~s("Select an option" is translated differently)
+    assert error.message =~ ~r/"No .*results.*" is translated differently/
+  end
+
+  test "fails when a msgid is missing from the en part, which makes the template", %{
+    tmp_dir: tmp_dir
+  } do
+    root = copy_fixture("ok", tmp_dir)
+    File.write!(Path.join(root, "priv/registry/gettext/parts/select.en.po"), "")
+
+    assert_raise Mix.Error, ~r{select\.ex: msgid .* is missing from .*parts/select\.en\.po}, fn ->
+      run_task(root)
+    end
+  end
+
+  test "refuses a gettext context, which a host's merge would lose", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    source = Path.join(root, "priv/registry/components/icon.ex")
+
+    File.write!(
+      source,
+      File.read!(source) <> ~s[\n# dpgettext("moja_ui", "one call", "Missed")\n]
+    )
+
+    assert_raise Mix.Error, ~r{components/icon\.ex: no gettext contexts}, fn -> run_task(root) end
+  end
+
   test "fails on a part with a bad class or a name that is not its file", %{tmp_dir: tmp_dir} do
     root = copy_fixture("ok", tmp_dir)
     part = Path.join(root, "priv/registry/components/icon.json")

@@ -132,3 +132,30 @@ test("with more filters, Clear and an action the row wraps and nothing leaves th
     expect((await page.locator("#more-q").boundingBox())!.width).toBeGreaterThan(150);
   }
 });
+
+test("beside a fixed-width filter the search keeps its own place on a narrow screen", async ({
+  page,
+  gotoExample,
+}) => {
+  for (const [width, locale] of [
+    [390, "en"],
+    [390, "sw"],
+    [320, "sw"],
+    [1440, "en"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoExample("data_table", "workspace", { locale });
+    const search = (await page.locator("#workspace-q").boundingBox())!;
+    const status = (await page.locator("#workspace-status-trigger").boundingBox())!;
+    const apart =
+      search.x + search.width <= status.x + 0.5 ||
+      status.x + status.width <= search.x + 0.5 ||
+      search.y + search.height <= status.y + 0.5 ||
+      status.y + status.height <= search.y + 0.5;
+    expect(apart, `${width} ${locale}: the search and the select share no space`).toBe(true);
+    expect(search.width).toBeGreaterThan(150);
+    // a click on the middle of the search lands in it
+    await page.locator("#workspace-q").click();
+    await expect(page.locator("#workspace-q")).toBeFocused();
+  }
+});

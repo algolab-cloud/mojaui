@@ -27,7 +27,7 @@ defmodule MojaUI.Examples.Collapsible.ServerOwned do
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick={@tick}>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <.button
           id="collapsible-server-open"
           variant="outline"

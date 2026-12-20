@@ -15,7 +15,7 @@ defmodule MojaUI.Examples.Pagination.Disabled do
         <.pagination_content>
           <.pagination_item><.pagination_previous disabled /></.pagination_item>
           <.pagination_item>
-            <.pagination_link href="#" is_active>1</.pagination_link>
+            <.pagination_link href="#" current>1</.pagination_link>
           </.pagination_item>
           <.pagination_item><.pagination_link href="#">2</.pagination_link></.pagination_item>
           <.pagination_item><.pagination_link href="#">3</.pagination_link></.pagination_item>
@@ -28,7 +28,7 @@ defmodule MojaUI.Examples.Pagination.Disabled do
           <.pagination_item><.pagination_link href="#">8</.pagination_link></.pagination_item>
           <.pagination_item><.pagination_link href="#">9</.pagination_link></.pagination_item>
           <.pagination_item>
-            <.pagination_link href="#" is_active>10</.pagination_link>
+            <.pagination_link href="#" current>10</.pagination_link>
           </.pagination_item>
           <.pagination_item><.pagination_next disabled /></.pagination_item>
         </.pagination_content>

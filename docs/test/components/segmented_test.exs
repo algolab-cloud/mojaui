@@ -54,6 +54,11 @@ defmodule MojaUIDocs.Components.SegmentedTest do
       rendered_to_string(~H|<.range_buttons items={@items} />|)
     end
 
+    # An empty name is no name.
+    assert_raise ArgumentError, ~r/label/, fn ->
+      rendered_to_string(~H|<.range_buttons label="" items={@items} />|)
+    end
+
     assert_raise ArgumentError, ~r/label/, fn ->
       rendered_to_string(~H|<.segmented_tabs items={@items} />|)
     end

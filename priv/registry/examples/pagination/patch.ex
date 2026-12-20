@@ -37,7 +37,7 @@ defmodule MojaUI.Examples.Pagination.Patch do
             <.pagination_link
               :if={entry != :gap}
               patch={url(@query, entry)}
-              is_active={entry == @page}
+              current={entry == @page}
             >
               {entry}
             </.pagination_link>

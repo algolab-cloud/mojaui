@@ -109,7 +109,7 @@ defmodule MojaUI.Components.Toolbar do
     >
       <div
         :if={@more != []}
-        class="flex min-w-0 grow basis-48 items-end gap-2 *:first:min-w-0 *:first:flex-1 sm:*:first:max-w-72"
+        class="flex min-w-0 grow basis-48 flex-wrap items-end gap-2 *:first:min-w-0 *:first:grow *:first:basis-48 sm:*:first:max-w-72"
       >
         {render_slot(@inner_block, f)}
       </div>
@@ -134,7 +134,7 @@ defmodule MojaUI.Components.Toolbar do
           <div class="grid gap-4 sm:grid-cols-2">{render_slot(@more, f)}</div>
           <.dialog_footer>
             <.dialog_close for={@more_id}>
-              <.button id={@id <> "-more-done"}>{dgettext("moja_ui", "Done")}</.button>
+              <.button id={@id <> "-more-done"}>{dgettext("moja_ui", "Show results")}</.button>
             </.dialog_close>
           </.dialog_footer>
         </.dialog_content>

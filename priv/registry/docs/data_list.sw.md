@@ -18,7 +18,7 @@ Daraja A: maandishi ya HTML tu. Haijifichi yenyewe: iunganishe na `table`, ipe o
 - `title`: jina.
 - `value`: huonyeshwa mwisho wa mstari wa jina.
 - `sub`: mstari mdogo chini ya jina.
-- `active`: rekodi iliyochaguliwa. Huweka `aria-current`.
+- `current`: rekodi iliyochaguliwa. Huweka `aria-current`.
 - `navigate`: jina linaunganisha na LiveView mpya.
 - `patch`: jina linasasisha LiveView ya sasa.
 - `href`: jina ni kiungo cha kawaida.

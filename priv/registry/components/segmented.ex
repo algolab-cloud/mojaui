@@ -166,7 +166,7 @@ defmodule MojaUI.Components.Segmented do
 
   defp chosen?(item, value), do: not is_nil(value) and to_string(item.value) == to_string(value)
 
-  defp require_label!(%{label: nil}, name),
+  defp require_label!(%{label: label}, name) when label in [nil, ""],
     do: raise(ArgumentError, "#{name} needs a `label`, the accessible name of the group")
 
   defp require_label!(_assigns, _name), do: :ok

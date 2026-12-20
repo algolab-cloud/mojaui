@@ -6,7 +6,7 @@ defmodule MojaUIDocs.Components.DataListTest do
   defp list(assigns) do
     ~H"""
     <.data_list id="dl" framed={@framed} class="md:hidden">
-      <.data_list_item title="INV-1" value="TZS 5" sub="2 Dec" patch="?id=1" active>
+      <.data_list_item title="INV-1" value="TZS 5" sub="2 Dec" patch="?id=1" current>
         <:meta label="Customer">Asha</:meta>
         <:footer_start>Paid</:footer_start>
         <:footer_end>10:42</:footer_end>

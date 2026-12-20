@@ -42,7 +42,7 @@ defmodule MojaUI.Examples.DataTable.Open do
         row_link={&path(@page, @params, &1)}
       >
         <:col :let={c} label={dgettext("examples", "Name")} class="font-medium">{c.name}</:col>
-        <:col :let={c} label={dgettext("examples", "Phone")}>{c.phone}</:col>
+        <:col :let={c} label={dgettext("examples", "Phone number")}>{c.phone}</:col>
         <:col :let={c} label={dgettext("examples", "Calls")} align="end">{c.calls}</:col>
       </.data_table>
       <p :if={@opened} id="opened-person" role="status" class="text-sm text-muted-foreground">

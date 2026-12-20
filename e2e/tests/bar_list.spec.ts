@@ -47,6 +47,19 @@ test.describe("bars", () => {
     await expect(page.getByText("42%")).toBeVisible();
   });
 
+  test("every bar starts and ends at the same place", async ({ page, gotoExample }) => {
+    for (const example of ["basic", "framed"] as const) {
+      await gotoExample("bar_list", example);
+      const boxes = await page.locator('[data-slot="bar-list-track"]').evaluateAll((all) =>
+        all.map((el) => {
+          const box = el.getBoundingClientRect();
+          return `${Math.round(box.left)} ${Math.round(box.right)}`;
+        }),
+      );
+      expect(new Set(boxes).size, boxes.join(", ")).toBe(1);
+    }
+  });
+
   test("a narrow screen puts the bar under its label", async ({ page, gotoExample }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await gotoExample("bar_list", "basic");
