@@ -5,7 +5,11 @@ defmodule MojaUIDocs.Components.DataTableTest do
 
   alias MojaUI.TableQuery
 
-  @rows [%{id: 1, name: "Baraka", n: 3}, %{id: 2, name: "Amina", n: 20}, %{id: 3, name: "Chausiku", n: 1}]
+  @rows [
+    %{id: 1, name: "Baraka", n: 3},
+    %{id: 2, name: "Amina", n: 20},
+    %{id: 3, name: "Chausiku", n: 1}
+  ]
 
   defp table(opts) do
     assigns =
@@ -30,7 +34,10 @@ defmodule MojaUIDocs.Components.DataTableTest do
   end
 
   defp doc(html), do: LazyHTML.from_fragment(html)
-  defp all(html, selector, name), do: html |> doc() |> LazyHTML.query(selector) |> LazyHTML.attribute(name)
+
+  defp all(html, selector, name),
+    do: html |> doc() |> LazyHTML.query(selector) |> LazyHTML.attribute(name)
+
   defp text(html, selector), do: html |> doc() |> LazyHTML.query(selector) |> LazyHTML.text()
   defp row_ids(html), do: all(html, "tbody tr[id]", "id")
 
@@ -94,7 +101,10 @@ defmodule MojaUIDocs.Components.DataTableTest do
       )
 
     assert row_ids(html) == ["t-row-1", "t-row-2", "t-row-3"]
-    assert with_locale("en", fn -> table(query: TableQuery.new(page: 2, page_size: 3), extra: %{total: 7}) end)
+
+    assert with_locale("en", fn ->
+             table(query: TableQuery.new(page: 2, page_size: 3), extra: %{total: 7})
+           end)
            |> text("#t-range") =~ "Showing 4–6 of 7"
   end
 
@@ -134,7 +144,12 @@ defmodule MojaUIDocs.Components.DataTableTest do
   end
 
   test "below 640 px the first column is the title and a hidden column goes" do
+    # `display` changes there, so the roles are written out
     html = table([])
+    assert attr_of(html, "table", "role") == "table"
+    assert attr_of(html, "tbody", "role") == "rowgroup"
+    assert attr_of(html, "#t-row-1", "role") == "row"
+    assert attr_of(html, "#t-row-1-title", "role") == "cell"
     assert "max-sm:order-2" in classes(html, "#t-row-1-title")
     labels = text(html, "#t-row-1 td > span.text-muted-foreground")
     assert labels =~ "Count"
@@ -164,13 +179,13 @@ defmodule MojaUIDocs.Components.DataTableTest do
     en = with_locale("en", fn -> table(query: query) end)
     assert text(en, "#t-range") =~ "Showing 1–2 of 3"
     assert text(en, "#t-bulk") =~ "2 rows selected"
-    assert text(en, "#t-clear") =~ "Clear selection"
+    assert attr_of(en, "#t-clear", "aria-label") == "Clear selection"
     assert attr_of(en, "#t-select-all", "aria-label") == "Select all on this page"
 
     sw = with_locale("sw", fn -> table(query: query) end)
     assert text(sw, "#t-range") =~ "Inaonyesha 1–2 kati ya 3"
     assert text(sw, "#t-bulk") =~ "Safu 2 zimechaguliwa"
-    assert text(sw, "#t-clear") =~ "Ondoa uchaguzi"
+    assert attr_of(sw, "#t-clear", "aria-label") == "Ondoa uchaguzi"
     assert attr_of(sw, "#t-select-all", "aria-label") == "Chagua zote kwenye ukurasa huu"
     assert text(sw, "#t-next") =~ "Inayofuata"
   end

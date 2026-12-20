@@ -182,6 +182,8 @@ defmodule MojaUI.Components.DataTable do
       |> assign(:selectable, selectable)
       |> assign(:selected, TableQuery.selected(query))
       |> assign(:cols, with_roles(assigns.col))
+      # what the header still shows above the cards
+      |> assign(:card_tools, selectable or Enum.any?(assigns.col, & &1[:sort_key]))
       |> assign(
         :colspan,
         length(assigns.col) + if(selectable, do: 1, else: 0) +
@@ -208,7 +210,7 @@ defmodule MojaUI.Components.DataTable do
         >
           <.table_header
             role="rowgroup"
-            class={cn(["max-sm:block", @state != :rows && "max-sm:hidden"])}
+            class={cn(["max-sm:block max-sm:[&_tr]:border-0", (@state != :rows or not @card_tools) && "max-sm:hidden"])}
           >
             <.table_row
               role="row"
@@ -244,7 +246,7 @@ defmodule MojaUI.Components.DataTable do
                 aria-sort={col[:sort_key] && aria_sort(@query, col.sort_key)}
                 class={
                   cn([
-                    "first:ps-4 last:pe-4",
+                    "sm:first:ps-4 sm:last:pe-4",
                     align(col[:align]),
                     if(col[:sort_key], do: "max-sm:h-auto max-sm:p-0", else: "max-sm:hidden")
                   ])
@@ -311,7 +313,7 @@ defmodule MojaUI.Components.DataTable do
               <.table_cell
                 :if={@selectable}
                 role="cell"
-                class="w-10 ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0"
+                class="w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0"
               >
                 <span class="flex items-center">
                   <.checkbox
@@ -333,7 +335,7 @@ defmodule MojaUI.Components.DataTable do
                 phx-click={@row_click && @row_click.(row)}
                 class={
                   cn([
-                    "first:ps-4 last:pe-4",
+                    "sm:first:ps-4 sm:last:pe-4",
                     align(col[:align]),
                     col[:align] == "end" && "tabular-nums",
                     @row_click && "cursor-pointer",
@@ -353,7 +355,7 @@ defmodule MojaUI.Components.DataTable do
               <.table_cell
                 :if={@action != []}
                 role="cell"
-                class="w-0 pe-4 text-end max-sm:order-3 max-sm:w-auto max-sm:p-0"
+                class="w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0"
               >
                 {render_slot(@action, row)}
               </.table_cell>
@@ -375,12 +377,13 @@ defmodule MojaUI.Components.DataTable do
         <.button
           id={"#{@id}-clear"}
           variant="ghost"
-          size="sm"
+          size="icon-sm"
+          label={dgettext("moja_ui", "Clear selection")}
           phx-click={clear(@on_select, "#{@id}-select-all")}
           phx-target={@target}
           phx-value-none="true"
         >
-          {dgettext("moja_ui", "Clear selection")}
+          <.icon name="x" />
         </.button>
       </div>
 
@@ -411,7 +414,7 @@ defmodule MojaUI.Components.DataTable do
                 {dgettext("moja_ui", "Previous")}
               </.page_button>
             </.pagination_item>
-            <.pagination_item class="px-1 text-sm tabular-nums">
+            <.pagination_item class="px-1 text-sm tabular-nums max-sm:hidden">
               {dgettext("moja_ui", "Page %{page} of %{count}",
                 page: @info.page,
                 count: @info.page_count

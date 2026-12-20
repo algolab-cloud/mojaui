@@ -11,27 +11,30 @@ defmodule MojaUI.Examples.DataTable.Basic do
   @impl true
   def title, do: dgettext("examples", "Sort, select and pages")
 
+  # The assign is `table`, because the docs page hands every example its URL as
+  # `query`. Call it what you like.
+
   @impl true
   def mount(socket) do
-    query = TableQuery.new(page_size: 5, sort_keys: ~w(number date amount))
-    {:ok, assign(socket, tick: 0, query: query, invoices: invoices())}
+    table = TableQuery.new(page_size: 5, sort_keys: ~w(number date amount))
+    {:ok, assign(socket, tick: 0, table: table, invoices: invoices())}
   end
 
   @impl true
   def handle_event("sort", params, socket),
-    do: {:noreply, update(socket, :query, &TableQuery.sort(&1, params))}
+    do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
 
   def handle_event("page", params, socket),
-    do: {:noreply, update(socket, :query, &TableQuery.paginate(&1, params))}
+    do: {:noreply, update(socket, :table, &TableQuery.paginate(&1, params))}
 
   def handle_event("select", params, socket),
-    do: {:noreply, update(socket, :query, &TableQuery.select(&1, params))}
+    do: {:noreply, update(socket, :table, &TableQuery.select(&1, params))}
 
   # The keys come from the server's own query, not from the browser.
   def handle_event("delete", _params, socket) do
-    query = socket.assigns.query
-    invoices = Enum.reject(socket.assigns.invoices, &TableQuery.selected?(query, &1.id))
-    {:noreply, assign(socket, invoices: invoices, query: TableQuery.select(query, %{"none" => ""}))}
+    table = socket.assigns.table
+    invoices = Enum.reject(socket.assigns.invoices, &TableQuery.selected?(table, &1.id))
+    {:noreply, assign(socket, invoices: invoices, table: TableQuery.select(table, %{"none" => ""}))}
   end
 
   @impl true
@@ -42,7 +45,7 @@ defmodule MojaUI.Examples.DataTable.Basic do
         id="invoices"
         label={dgettext("examples", "Invoices")}
         rows={@invoices}
-        query={@query}
+        query={@table}
         on_sort="sort"
         on_page="page"
         on_select="select"

@@ -12,7 +12,7 @@ defmodule MojaUI.Examples.DataTable.States do
 
   @impl true
   def mount(socket),
-    do: {:ok, assign(socket, tick: 0, state: "empty", query: TableQuery.new(page_size: 5))}
+    do: {:ok, assign(socket, tick: 0, state: "empty", table: TableQuery.new(page_size: 5))}
 
   @impl true
   def handle_event("show", %{"state" => state}, socket),
@@ -42,7 +42,7 @@ defmodule MojaUI.Examples.DataTable.States do
         id="calls"
         label={dgettext("examples", "Calls")}
         rows={if @state == "rows", do: [%{id: 1, from: "Amina", length: "2:14"}], else: []}
-        query={@query}
+        query={@table}
         loading={@state == "loading"}
         error={@state == "error"}
         on_retry="retry"

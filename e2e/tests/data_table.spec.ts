@@ -30,6 +30,14 @@ test.describe("axe", () => {
         for (const state of ["rows", "error", "loading", "empty"]) {
           await page.locator(`#show-${state}`).click();
           await expect(page.locator(`#show-${state}`)).toHaveAttribute("aria-pressed", "true");
+          // the buttons change colour over 150 ms, and axe would read a colour on the way
+          await expect
+            .poll(() =>
+              page.evaluate(() =>
+                document.getAnimations().some((a) => a instanceof CSSTransition),
+              ),
+            )
+            .toBe(false);
           await axeCheck(page);
         }
       });
