@@ -29,7 +29,10 @@ defmodule MojaUI.Examples.Tabs.Basic do
             <div class="grid gap-1.5 px-6">
               <h3 class="leading-none font-semibold">{dgettext("examples", "Account")}</h3>
               <p class="text-sm text-muted-foreground">
-                {dgettext("examples", "Make changes to your account here. Click save when you're done.")}
+                {dgettext(
+                  "examples",
+                  "Make changes to your account here. Click save when you're done."
+                )}
               </p>
             </div>
             <div class="grid gap-6 px-6">
@@ -52,7 +55,10 @@ defmodule MojaUI.Examples.Tabs.Basic do
             <div class="grid gap-1.5 px-6">
               <h3 class="leading-none font-semibold">{dgettext("examples", "Password")}</h3>
               <p class="text-sm text-muted-foreground">
-                {dgettext("examples", "Change your password here. After saving, you'll be logged out.")}
+                {dgettext(
+                  "examples",
+                  "Change your password here. After saving, you'll be logged out."
+                )}
               </p>
             </div>
             <div class="grid gap-6 px-6">

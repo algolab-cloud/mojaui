@@ -13,7 +13,9 @@ defmodule MojaUI.Examples.Accordion.Basic do
     <div id={@id} class="p-6">
       <.accordion :let={a} id="accordion-basic" type="single" value="delivery" class="w-full max-w-lg">
         <.accordion_item {a} value="delivery">
-          <.accordion_trigger>{dgettext("examples", "How long does delivery take?")}</.accordion_trigger>
+          <.accordion_trigger>
+            {dgettext("examples", "How long does delivery take?")}
+          </.accordion_trigger>
           <.accordion_content>
             {dgettext(
               "examples",

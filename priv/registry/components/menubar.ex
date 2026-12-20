@@ -76,7 +76,8 @@ defmodule MojaUI.Components.Menubar do
                      "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
                      "motion-reduce:transition-none"
 
-  @sub_content_classes String.replace(@content_classes, "min-w-[12rem]", "min-w-[8rem]") |> String.replace("shadow-md", "shadow-lg")
+  @sub_content_classes String.replace(@content_classes, "min-w-[12rem]", "min-w-[8rem]")
+                       |> String.replace("shadow-md", "shadow-lg")
 
   @item_classes "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm " <>
                   "outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " <>
@@ -103,7 +104,6 @@ defmodule MojaUI.Components.Menubar do
                          "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " <>
                          "[&_svg:not([class*='text-'])]:text-muted-foreground"
 
-
   ## Root
 
   @doc """
@@ -117,7 +117,8 @@ defmodule MojaUI.Components.Menubar do
 
   attr :label, :string,
     default: nil,
-    doc: "The bar's accessible name (`aria-label`), from `dgettext`. Name it when a page has more than one."
+    doc:
+      "The bar's accessible name (`aria-label`), from `dgettext`. Name it when a page has more than one."
 
   attr :on_open_change, :any,
     default: nil,
@@ -180,7 +181,9 @@ defmodule MojaUI.Components.Menubar do
   defp put_state(attrs, _name, nil, _fun), do: attrs
 
   defp put_state(attrs, name, map, fun) do
-    encoded = map |> Map.new(fn {key, value} -> {to_string(key), fun.(value)} end) |> JSON.encode!()
+    encoded =
+      map |> Map.new(fn {key, value} -> {to_string(key), fun.(value)} end) |> JSON.encode!()
+
     Map.put(attrs, name, encoded)
   end
 
@@ -549,7 +552,10 @@ defmodule MojaUI.Components.Menubar do
   end
 
   @doc "The popup of a sub-menu. It opens beside its item, its first item level with the trigger."
-  attr :side_offset, :integer, default: 0, doc: "The gap between the trigger and the sub-menu, in px."
+  attr :side_offset, :integer,
+    default: 0,
+    doc: "The gap between the trigger and the sub-menu, in px."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true

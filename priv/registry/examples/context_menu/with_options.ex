@@ -56,7 +56,12 @@ defmodule MojaUI.Examples.ContextMenu.WithOptions do
                 {dgettext("examples", "Create Shortcut...")}
               </.context_menu_item>
               <.context_menu_separator />
-              <.context_menu_item variant="destructive" on_select="choose" value="delete" target={@myself}>
+              <.context_menu_item
+                variant="destructive"
+                on_select="choose"
+                value="delete"
+                target={@myself}
+              >
                 {dgettext("examples", "Delete")}
               </.context_menu_item>
             </.context_menu_sub_content>

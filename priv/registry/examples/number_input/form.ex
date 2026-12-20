@@ -29,7 +29,8 @@ defmodule MojaUI.Examples.NumberInput.Form do
 
     case errors(params) do
       [] ->
-        {:noreply, assign(socket, ordered: params["quantity"], form: to_form(params, as: "order"))}
+        {:noreply,
+         assign(socket, ordered: params["quantity"], form: to_form(params, as: "order"))}
 
       errors ->
         {:noreply,

@@ -18,7 +18,9 @@ defmodule MojaUI.Examples.Accordion.Tick do
     <div id={@id} class="p-6" data-tick={@tick}>
       <.accordion :let={a} id="accordion-tick" type="single" class="w-full max-w-lg">
         <.accordion_item {a} value="counter">
-          <.accordion_trigger>{dgettext("examples", "A counter the server updates")}</.accordion_trigger>
+          <.accordion_trigger>
+            {dgettext("examples", "A counter the server updates")}
+          </.accordion_trigger>
           <.accordion_content>
             <p id="accordion-tick-count">
               {dgettext("examples", "Server updates: %{count}", count: @tick)}
@@ -26,7 +28,9 @@ defmodule MojaUI.Examples.Accordion.Tick do
           </.accordion_content>
         </.accordion_item>
         <.accordion_item {a} value="static">
-          <.accordion_trigger>{dgettext("examples", "A section that never changes")}</.accordion_trigger>
+          <.accordion_trigger>
+            {dgettext("examples", "A section that never changes")}
+          </.accordion_trigger>
           <.accordion_content>
             {dgettext("examples", "Open this one: the first closes by itself.")}
           </.accordion_content>

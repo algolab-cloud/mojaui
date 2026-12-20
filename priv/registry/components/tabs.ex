@@ -143,7 +143,10 @@ defmodule MojaUI.Components.Tabs do
     doc:
       "`automatic` selects a tab as the arrow keys reach it. `manual` waits for `Enter` or `Space`."
 
-  attr :class, :any, default: nil, doc: "Merged onto the tabs element, which lays out the list and panels."
+  attr :class, :any,
+    default: nil,
+    doc: "Merged onto the tabs element, which lays out the list and panels."
+
   attr :rest, :global, doc: "Spread on the wrapper, which is `display: contents`."
   slot :inner_block, required: true, doc: "One `tabs_list` and the `tabs_content` panels."
 
@@ -195,7 +198,8 @@ defmodule MojaUI.Components.Tabs do
   attr :variant, :string,
     default: "default",
     values: ~w(default line),
-    doc: "`default`: the selected tab sits raised on a muted track. `line`: an underline marks it."
+    doc:
+      "`default`: the selected tab sits raised on a muted track. `line`: an underline marks it."
 
   attr :class, :any, default: nil
   attr :rest, :global

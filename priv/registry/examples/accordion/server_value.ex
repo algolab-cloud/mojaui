@@ -57,7 +57,9 @@ defmodule MojaUI.Examples.Accordion.ServerValue do
       </p>
       <.accordion :let={a} id="accordion-server" type="single" value={@open} class="w-full max-w-lg">
         <.accordion_item {a} value="delivery">
-          <.accordion_trigger>{dgettext("examples", "How long does delivery take?")}</.accordion_trigger>
+          <.accordion_trigger>
+            {dgettext("examples", "How long does delivery take?")}
+          </.accordion_trigger>
           <.accordion_content>
             {dgettext(
               "examples",

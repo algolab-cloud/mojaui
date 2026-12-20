@@ -99,7 +99,8 @@ defmodule MojaUI.Components.ToggleGroup do
 
   attr :id, :string,
     required: true,
-    doc: "The group's id, sent in every `on_change`. The wrapper adds a hash when the items change."
+    doc:
+      "The group's id, sent in every `on_change`. The wrapper adds a hash when the items change."
 
   attr :type, :string,
     default: "single",
@@ -114,7 +115,8 @@ defmodule MojaUI.Components.ToggleGroup do
 
   attr :on_change, :any,
     default: nil,
-    doc: ~s|Event name or `%JS{}`, sent when the person presses a button: `%{"id" => id, "value" => value}`.|
+    doc:
+      ~s|Event name or `%JS{}`, sent when the person presses a button: `%{"id" => id, "value" => value}`.|
 
   attr :target, :any, default: nil, doc: "`phx-target` for `on_change`."
 

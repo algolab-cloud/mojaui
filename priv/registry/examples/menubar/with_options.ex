@@ -15,7 +15,8 @@ defmodule MojaUI.Examples.Menubar.WithOptions do
 
   @impl true
   def mount(socket),
-    do: {:ok, assign(socket, tick: 0, bookmarks: false, urls: true, profile: "benoit", changes: 0)}
+    do:
+      {:ok, assign(socket, tick: 0, bookmarks: false, urls: true, profile: "benoit", changes: 0)}
 
   @impl true
   def handle_event("toggle", %{"item" => "bookmarks", "checked" => checked}, socket),

@@ -13,7 +13,12 @@ defmodule MojaUI.Examples.ButtonGroup.Vertical do
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">
-      <.button_group id="group-vertical" orientation="vertical" label={dgettext("examples", "Zoom")} class="h-fit">
+      <.button_group
+        id="group-vertical"
+        orientation="vertical"
+        label={dgettext("examples", "Zoom")}
+        class="h-fit"
+      >
         <.button variant="outline" size="icon" label={dgettext("examples", "Zoom in")}>
           <.icon name="plus" />
         </.button>

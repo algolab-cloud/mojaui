@@ -159,7 +159,9 @@ defmodule MojaUI.Components.ContextMenu do
   defp put_state(attrs, _name, nil, _fun), do: attrs
 
   defp put_state(attrs, name, map, fun) do
-    encoded = map |> Map.new(fn {key, value} -> {to_string(key), fun.(value)} end) |> JSON.encode!()
+    encoded =
+      map |> Map.new(fn {key, value} -> {to_string(key), fun.(value)} end) |> JSON.encode!()
+
     Map.put(attrs, name, encoded)
   end
 
@@ -513,7 +515,10 @@ defmodule MojaUI.Components.ContextMenu do
   end
 
   @doc "The popup of a sub-menu. It opens beside its item, its first item level with the trigger."
-  attr :side_offset, :integer, default: 0, doc: "The gap between the trigger and the sub-menu, in px."
+  attr :side_offset, :integer,
+    default: 0,
+    doc: "The gap between the trigger and the sub-menu, in px."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true

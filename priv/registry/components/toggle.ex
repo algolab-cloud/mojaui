@@ -108,7 +108,10 @@ defmodule MojaUI.Components.Toggle do
     default: nil,
     doc: "The accessible name (`aria-label`). Required when the toggle has no visible text."
 
-  attr :id, :string, default: nil, doc: "Required with no `on_change` (the browser then owns the state)."
+  attr :id, :string,
+    default: nil,
+    doc: "Required with no `on_change` (the browser then owns the state)."
+
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(form name)
   slot :inner_block, required: true

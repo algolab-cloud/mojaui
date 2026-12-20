@@ -41,7 +41,10 @@ defmodule MojaUI.Examples.InputOtp.Form do
   defp errors(%{"code" => ""}), do: [code: {"can't be blank", []}]
 
   defp errors(_params),
-    do: [code: {"should be at least %{count} character(s)", [count: 6, validation: :length, kind: :min]}]
+    do: [
+      code:
+        {"should be at least %{count} character(s)", [count: 6, validation: :length, kind: :min]}
+    ]
 
   @impl true
   def render(assigns) do

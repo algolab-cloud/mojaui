@@ -101,7 +101,9 @@ defmodule MojaUI.Examples.Menubar.Basic do
           </.menubar_content>
         </.menubar_menu>
         <.menubar_menu>
-          <.menubar_trigger id="app-bar-help" disabled>{dgettext("examples", "Help")}</.menubar_trigger>
+          <.menubar_trigger id="app-bar-help" disabled>
+            {dgettext("examples", "Help")}
+          </.menubar_trigger>
           <.menubar_content>
             <.menubar_item>{dgettext("examples", "Documentation")}</.menubar_item>
           </.menubar_content>

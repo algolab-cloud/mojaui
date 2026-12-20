@@ -21,7 +21,10 @@ defmodule MojaUI.Examples.ButtonGroup.Nested do
           </.button>
         </.button_group>
         <.button_group>
-          <.input placeholder={dgettext("examples", "Search…")} aria-label={dgettext("examples", "Search")} />
+          <.input
+            placeholder={dgettext("examples", "Search…")}
+            aria-label={dgettext("examples", "Search")}
+          />
           <.button variant="outline" size="icon" label={dgettext("examples", "Search")}>
             <.icon name="search" />
           </.button>

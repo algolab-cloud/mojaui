@@ -13,7 +13,11 @@ defmodule MojaUI.Examples.ScrollArea.Tags do
 
     ~H"""
     <div id={@id} class="p-6">
-      <.scroll_area id="scroll-tags" label={dgettext("examples", "Release tags")} class="h-72 w-48 rounded-md border">
+      <.scroll_area
+        id="scroll-tags"
+        label={dgettext("examples", "Release tags")}
+        class="h-72 w-48 rounded-md border"
+      >
         <div class="p-4">
           <h2 class="mb-4 text-sm leading-none font-medium">{dgettext("examples", "Tags")}</h2>
           <ul>

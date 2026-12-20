@@ -59,7 +59,8 @@ defmodule MojaUI.Components.Accordion do
 
   attr :id, :string,
     required: true,
-    doc: "Prefixes the ids of the items and, with a token, names the group (the `name` of every `<details>`)."
+    doc:
+      "Prefixes the ids of the items and, with a token, names the group (the `name` of every `<details>`)."
 
   attr :type, :string,
     default: "single",
@@ -122,14 +123,21 @@ defmodule MojaUI.Components.Accordion do
 
   ## Item
 
-  attr :value, :string, required: true, doc: "The item's key, matched against the accordion's `value`."
+  attr :value, :string,
+    required: true,
+    doc: "The item's key, matched against the accordion's `value`."
 
   attr :open, :boolean,
     default: nil,
     doc: "Overrides the open state taken from `open_values`. Leave `nil` inside an accordion."
 
-  attr :name, :string, default: nil, doc: "The `<details name>` group, from the accordion's `:let`."
-  attr :group, :string, default: nil, doc: "The accordion's id and token, from the accordion's `:let`."
+  attr :name, :string,
+    default: nil,
+    doc: "The `<details name>` group, from the accordion's `:let`."
+
+  attr :group, :string,
+    default: nil,
+    doc: "The accordion's id and token, from the accordion's `:let`."
 
   attr :open_values, :list,
     default: [],
