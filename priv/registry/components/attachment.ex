@@ -52,6 +52,7 @@ defmodule MojaUI.Components.Attachment do
   # `focus-within:ring-1 focus-within:ring-ring/50` on the root and
   # `outline-none` on the trigger are removed (CONVENTIONS.md, "Focus"):
   # `moja_ui.css` outlines the trigger, which covers the attachment.
+  # The description is `text-destructive`, not shadcn's `/80`, which fails 4.5:1 contrast.
   # `shimmer` is not a Tailwind utility: `animate-pulse motion-reduce:animate-none`
   # in its place. The actions' `right-3` is `end-3` (logical direction).
   @styles [
@@ -220,7 +221,7 @@ defmodule MojaUI.Components.Attachment do
       class={
         cn([
           "mt-0.5 block min-w-0 max-w-full truncate text-xs text-muted-foreground " <>
-            "group-data-[state=error]/attachment:text-destructive/80",
+            "group-data-[state=error]/attachment:text-destructive",
           @class
         ])
       }
