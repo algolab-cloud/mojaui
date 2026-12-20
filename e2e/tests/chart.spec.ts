@@ -315,7 +315,14 @@ test("a token set on a section colours the charts in it", async ({ page, gotoExa
   await expect(page.locator('[data-slot="chart"] svg path[fill^="rgb(200,0,10"]')).toHaveCount(5);
 });
 
-test("under a strict content security policy the chart draws, with a richText tooltip", async ({ page, gotoExample }) => {
+test("under a strict content security policy the chart draws, with a richText tooltip", async ({
+  page,
+  gotoExample,
+  browserName,
+}) => {
+  // Chromium takes a page whose response a test rewrote for a public one, and
+  // blocks its WebSocket to this machine.
+  if (browserName === "chromium") await page.context().grantPermissions(["local-network-access"]);
   await page.route("**/examples/**", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
