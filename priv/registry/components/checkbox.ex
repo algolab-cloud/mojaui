@@ -7,7 +7,7 @@ defmodule MojaUI.Components.Checkbox do
   reader announces it with no help. The tick is a Lucide `check` icon that CSS
   shows when the input is `:checked` (`peer-checked:`).
 
-  The box is shadcn's: `size-4 rounded-xs border border-input shadow-xs`, with
+  The box is shadcn's: `size-4 rounded-xs border shadow-xs`, with
   `bg-primary` and a tick when checked.
 
   Pass `field={@form[:terms]}` and the id, name and state come from the form
@@ -65,7 +65,9 @@ defmodule MojaUI.Components.Checkbox do
   # Removed on purpose (CONVENTIONS.md, "Focus"): `outline-none`,
   # `focus-visible:border-ring`, `focus-visible:ring-[3px]` and
   # `focus-visible:ring-ring/50`.
-  @base "peer size-4 shrink-0 appearance-none rounded-xs border border-input shadow-xs " <>
+  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1
+  # (docs/decisions/Q2-control-contrast.md).
+  @base "peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs " <>
           "transition-shadow disabled:cursor-not-allowed disabled:opacity-50 " <>
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
           "checked:border-primary checked:bg-primary " <>

@@ -8,7 +8,7 @@ defmodule MojaUI.Components.RadioGroup do
   move to the next or previous radio and choose it, and the group submits as one
   value. The dot is a Lucide `circle` that CSS shows when the radio is `:checked`.
 
-  The radio is shadcn's: `size-4 rounded-full border border-input shadow-xs`, with
+  The radio is shadcn's: `size-4 rounded-full border shadow-xs`, with
   a `size-2` filled dot. `orientation` is `vertical` (`grid gap-3`) or
   `horizontal` (a wrapping row).
 
@@ -66,7 +66,9 @@ defmodule MojaUI.Components.RadioGroup do
   # `focus-visible:border-ring`, `focus-visible:ring-[3px]` and
   # `focus-visible:ring-ring/50`. Added: `appearance-none`, so the native radio
   # can be drawn.
-  @item "peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-input " <>
+  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1
+  # (docs/decisions/Q2-control-contrast.md).
+  @item "peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground " <>
           "text-primary shadow-xs transition-[color,box-shadow] " <>
           "disabled:cursor-not-allowed disabled:opacity-50 " <>
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>

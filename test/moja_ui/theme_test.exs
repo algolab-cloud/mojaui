@@ -153,6 +153,42 @@ defmodule MojaUI.ThemeTest do
     end
   end
 
+  # The outline of an unchosen checkbox and radio, and the track of a switch that is
+  # off (`bg-muted-foreground/80`, dark `/65`): WCAG 1.4.11.
+  test "a control that is off is at least 3:1 on every surface, in both themes", %{
+    root: root,
+    dark: dark
+  } do
+    source = fn name -> File.read!("priv/registry/components/#{name}.ex") end
+    for name <- ~w(checkbox radio_group), do: assert(source.(name) =~ "border-muted-foreground")
+    assert source.("switch") =~ ~r/ bg-muted-foreground\/80 .* dark:bg-muted-foreground\/65 /s
+
+    for {theme, block, alpha} <- [{"light", root, 0.8}, {"dark", dark, 0.65}],
+        decls = declarations(block),
+        surface <- ~w(background card popover muted accent) do
+      behind = value(decls, "--" <> surface)
+      grey = value(decls, "--muted-foreground")
+      track = alpha * srgb(grey) + (1 - alpha) * srgb(behind)
+
+      for {part, light} <- [outline: luminance(grey), track: linear(track)] do
+        [low, high] = Enum.sort([light, luminance(behind)])
+        ratio = (high + 0.05) / (low + 0.05)
+        assert ratio >= 3.0, "#{theme} #{part} is #{Float.round(ratio, 2)}:1 on --#{surface}"
+      end
+    end
+  end
+
+  # A grey's sRGB channel (0..1), in which the browser lays one colour over another.
+  defp srgb(grey) do
+    case luminance(grey) do
+      v when v <= 0.0031308 -> 12.92 * v
+      v -> 1.055 * :math.pow(v, 1 / 2.4) - 0.055
+    end
+  end
+
+  defp linear(v) when v <= 0.04045, do: v / 12.92
+  defp linear(v), do: :math.pow((v + 0.055) / 1.055, 2.4)
+
   # The WCAG contrast of two opaque `oklch(l c h)` values.
   defp contrast(a, b) do
     [low, high] = Enum.sort([luminance(a), luminance(b)])

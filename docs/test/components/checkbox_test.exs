@@ -36,7 +36,8 @@ defmodule MojaUIDocs.Components.CheckboxTest do
       html = render_checkbox(id: "terms", name: "terms")
       classes = classes(html, "input[type=checkbox]")
 
-      for class <- ~w(peer size-4 shrink-0 appearance-none rounded-xs border border-input
+      for class <-
+            ~w(peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground
                       shadow-xs checked:border-primary checked:bg-primary dark:bg-input/30
                       dark:checked:bg-primary) do
         assert class in classes, "missing #{class}"

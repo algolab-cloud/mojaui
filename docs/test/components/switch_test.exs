@@ -29,8 +29,8 @@ defmodule MojaUIDocs.Components.SwitchTest do
       classes = classes(html, "input[type=checkbox]")
 
       for class <- ~w(peer inline-flex shrink-0 appearance-none items-center rounded-full border
-                      border-transparent bg-input shadow-xs h-[1.15rem] w-8 checked:bg-primary
-                      dark:bg-input/80 dark:checked:bg-primary) do
+                      border-transparent bg-muted-foreground/80 shadow-xs h-[1.15rem] w-8 checked:bg-primary
+                      dark:bg-muted-foreground/65 dark:checked:bg-primary) do
         assert class in classes, "missing #{class}"
       end
 

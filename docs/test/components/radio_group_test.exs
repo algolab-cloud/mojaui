@@ -89,7 +89,7 @@ defmodule MojaUIDocs.Components.RadioGroupTest do
       classes = free |> node_attr("class") |> String.split()
 
       for class <- ~w(peer aspect-square size-4 shrink-0 appearance-none rounded-full border
-                      border-input text-primary shadow-xs dark:bg-input/30) do
+                      border-muted-foreground text-primary shadow-xs dark:bg-input/30) do
         assert class in classes, "missing #{class}"
       end
 

@@ -9,7 +9,7 @@ defmodule MojaUI.Components.Switch do
   CSS moves when the input is `:checked`.
 
   The box is shadcn's: `h-[1.15rem] w-8` (`size="sm"`: `h-3.5 w-6`), `bg-primary`
-  when on and `bg-input` when off. The thumb moves the other way in `dir="rtl"`.
+  when on and grey when off. The thumb moves the other way in `dir="rtl"`.
 
   Pass `field={@form[:notifications]}` and the id, name and state come from the
   form field. A switch is a boolean field, so it sends `"false"` from a hidden
@@ -45,14 +45,15 @@ defmodule MojaUI.Components.Switch do
   # (CONVENTIONS.md, "Focus"): `outline-none`, `focus-visible:border-ring`,
   # `focus-visible:ring-[3px]` and `focus-visible:ring-ring/50`. The track's
   # `transition-all` is narrowed to colours and shadow, or the global focus
-  # outline would animate its width in.
+  # outline would animate its width in. Changed: the track when off is
+  # `muted-foreground` for `input`, which was 1.26:1 (docs/decisions/Q2-control-contrast.md).
   @styles [
     base:
       "peer inline-flex shrink-0 appearance-none items-center rounded-full border " <>
-        "border-transparent bg-input shadow-xs transition-[color,background-color,border-color,box-shadow] " <>
+        "border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] " <>
         "disabled:cursor-not-allowed disabled:opacity-50 " <>
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
-        "checked:bg-primary dark:bg-input/80 dark:checked:bg-primary " <>
+        "checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary " <>
         "dark:aria-invalid:ring-destructive/40",
     variants: [
       size: %{
