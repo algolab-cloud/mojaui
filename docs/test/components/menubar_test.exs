@@ -51,6 +51,10 @@ defmodule MojaUIDocs.Components.MenubarTest do
 
   defp html, do: rendered_to_string(bar(%{}))
 
+  test "the content is hidden until UI SDK upgrades it, so it takes no room on the page" do
+    assert attr_of(html(), "ui-menu-content", "hidden") == ""
+  end
+
   describe "root" do
     test "the wrapper is the ignore root; the bar is a ui-menubar named by label" do
       html = html()

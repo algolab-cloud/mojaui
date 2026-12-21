@@ -214,6 +214,7 @@ defmodule MojaUI.Components.ContextMenu do
 
     ~H"""
     <ui-menu-content
+      hidden
       data-slot="context-menu-content"
       side-offset={@side_offset}
       class={@classes}

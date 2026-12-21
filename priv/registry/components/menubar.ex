@@ -248,6 +248,7 @@ defmodule MojaUI.Components.Menubar do
 
     ~H"""
     <ui-menu-content
+      hidden
       data-slot="menubar-content"
       side={@side}
       align={@align}

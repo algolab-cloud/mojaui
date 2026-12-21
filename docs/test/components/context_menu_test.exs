@@ -56,6 +56,10 @@ defmodule MojaUIDocs.Components.ContextMenuTest do
 
   defp html, do: rendered_to_string(menu(%{}))
 
+  test "the content is hidden until UI SDK upgrades it, so it takes no room on the page" do
+    assert attr_of(html(), "ui-menu-content", "hidden") == ""
+  end
+
   describe "root" do
     test "the wrapper has the root id, ignore strategy and the element id derived from it" do
       html = html()

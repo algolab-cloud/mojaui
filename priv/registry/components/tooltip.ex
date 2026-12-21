@@ -123,6 +123,7 @@ defmodule MojaUI.Components.Tooltip do
 
     ~H"""
     <ui-tooltip-content
+      hidden
       side={@side}
       side-offset={@gap}
       class={

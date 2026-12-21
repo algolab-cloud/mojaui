@@ -33,9 +33,13 @@ The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
   On its own, split and gzipped: dialog 91 kB (was 123), drawer 93 (125), calendar 53
   (129), tabs 49 (121), select 109 (122), menu 113 (124).
 - All widgets in one bundle are 161.1 kB gzipped; a test keeps them under 180.
+- The content of dropdown_menu, context_menu, menubar and tooltip is `hidden` until its
+  element is defined, as popover's was. Before, a menu's items took room on the page for
+  a moment after each full load and pushed the layout down.
 
 Re-copy: pagination, data_list, table, toolbar, date_range_filter, chart, bar_list,
-time_chart, segmented, bubble, select, calendar, date_picker.
+time_chart, segmented, bubble, select, calendar, date_picker, dropdown_menu,
+context_menu, menubar, tooltip.
 
 ## 0.1.0-alpha.1 (Phase 1 gate; a tag in the private repository, not on Hex)
 

@@ -205,6 +205,7 @@ defmodule MojaUI.Components.DropdownMenu do
 
     ~H"""
     <ui-menu-content
+      hidden
       data-slot="dropdown-menu-content"
       side={@side}
       align={@align}

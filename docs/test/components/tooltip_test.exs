@@ -22,6 +22,10 @@ defmodule MojaUIDocs.Components.TooltipTest do
     """)
   end
 
+  test "the content is hidden until UI SDK upgrades it, so it takes no room on the page" do
+    assert attr_of(render_tooltip(), "ui-tooltip-content", "hidden") == ""
+  end
+
   describe "the wrapper" do
     test "is a UI SDK root with phx-update=ignore and the element keeps the id" do
       html = render_tooltip()
