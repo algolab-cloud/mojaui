@@ -17,8 +17,14 @@ msgid_plural "%{count} stars"
 msgstr[0] "Nyota %{count}"
 msgstr[1] "Nyota %{count}"
 
+msgid "%{current} of %{total}"
+msgstr "%{current} kati ya %{total}"
+
 msgid "%{index} of %{total}"
 msgstr "%{index} kati ya %{total}"
+
+msgid "%{label} did not load. Try again."
+msgstr "%{label} haikupakia. Jaribu tena."
 
 msgid "%{size} B"
 msgstr "B %{size}"
@@ -69,6 +75,9 @@ msgstr "Vitendo kwa safu zilizochaguliwa"
 
 msgid "Add %{tag}"
 msgstr "Ongeza %{tag}"
+
+msgid "All done"
+msgstr "Zote zimekamilika"
 
 msgid "April"
 msgstr "Aprili"
@@ -139,6 +148,9 @@ msgstr "Funga"
 msgid "Code copied"
 msgstr "Msimbo umenakiliwa"
 
+msgid "Collapsed"
+msgstr "Imefungwa"
+
 msgid "Command palette"
 msgstr "Palet ya amri"
 
@@ -187,6 +199,9 @@ msgstr "Inaonyesha menyu ya pembeni kwenye simu."
 msgid "Done"
 msgstr "Imekamilika"
 
+msgid "Done:"
+msgstr "Imekamilika:"
+
 msgid "Down %{change}"
 msgstr "Imeshuka %{change}"
 
@@ -202,8 +217,14 @@ msgstr "Barua pepe"
 msgid "Enter the %{count}-digit code."
 msgstr "Weka msimbo wa tarakimu %{count}."
 
+msgid "Error:"
+msgstr "Hitilafu:"
+
 msgid "Ethiopia"
 msgstr "Ethiopia"
+
+msgid "Expanded"
+msgstr "Imefunguliwa"
 
 msgid "Failed"
 msgstr "Imeshindwa"
@@ -289,6 +310,9 @@ msgstr "Moja kwa moja"
 msgid "Loading"
 msgstr "Inapakia"
 
+msgid "Loading %{label}"
+msgstr "Inapakia %{label}"
+
 msgid "Main"
 msgstr "Kuu"
 
@@ -328,6 +352,9 @@ msgstr "Msumbiji"
 msgid "Name"
 msgstr "Jina"
 
+msgid "Needs attention: %{step}"
+msgstr "Inahitaji marekebisho: %{step}"
+
 msgid "Netherlands"
 msgstr "Uholanzi"
 
@@ -366,6 +393,9 @@ msgstr "Hakuna matokeo"
 msgid "Nothing here yet"
 msgstr "Hakuna kitu hapa bado"
 
+msgid "Nothing here."
+msgstr "Hakuna kitu hapa."
+
 msgid "Nothing yet"
 msgstr "Hakuna kitu bado"
 
@@ -383,6 +413,9 @@ msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
 
 msgid "October"
 msgstr "Oktoba"
+
+msgid "Optional"
+msgstr "Si lazima"
 
 msgid "PM"
 msgstr "PM"
@@ -534,6 +567,9 @@ msgstr "Kasi ya %{name}"
 msgid "Stage"
 msgstr "Hatua"
 
+msgid "Steps"
+msgstr "Hatua"
+
 msgid "Strong"
 msgstr "Imara"
 
@@ -575,6 +611,9 @@ msgstr "Aina hii ya faili hairuhusiwi"
 
 msgid "This sound could not be played"
 msgstr "Sauti hii haikuweza kuchezwa"
+
+msgid "Timeline"
+msgstr "Matukio kwa mfuatano"
 
 msgid "To"
 msgstr "Hadi"
@@ -658,6 +697,9 @@ msgstr "Dhaifu"
 
 msgid "Year"
 msgstr "Mwaka"
+
+msgid "Yesterday"
+msgstr "Jana"
 
 msgid "Zambia"
 msgstr "Zambia"

@@ -1,0 +1,11 @@
+{
+  "name": "tree",
+  "class": "c",
+  "description": "A nested list whose branches open and close, with one choice, several with their parents, or links, and children sent by the server.",
+  "depends_on": ["icon"],
+  "js": ["tree"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "multiple", "lazy", "links", "states"],
+  "since": "0.1.0",
+  "changed_in": []
+}

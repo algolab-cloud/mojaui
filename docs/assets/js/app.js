@@ -31,6 +31,7 @@ import "../../../js/src/calendar.js"
 import "../../../js/src/date_picker.js"
 import "../../../js/src/navigation_menu.js"
 import "../../../js/src/command.js"
+import "../../../js/src/tree.js"
 
 // Optional: the chart component draws with ECharts, which only the docs bundle.
 import "./echarts.js"
