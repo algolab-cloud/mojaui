@@ -8,6 +8,12 @@ defmodule MojaUI.Examples.PasswordInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Password field")
 
+  # No `phx-change`: the server does not know the password. The example route
+  # sends a tick every second, so browser tests can check that a server patch
+  # leaves it alone.
+  @impl true
+  def tick?, do: true
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -26,6 +32,7 @@ defmodule MojaUI.Examples.PasswordInput.Basic do
           value="acacia"
         />
       </div>
+      <span class="sr-only" id={"#{@id}-tick"}>{@tick}</span>
     </div>
     """
   end

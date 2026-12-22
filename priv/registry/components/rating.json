@@ -1,11 +1,11 @@
 {
   "name": "rating",
-  "class": "a",
+  "class": "b",
   "description": "A row of stars to give a rating with native radios and a clear button, or to show one in half stars.",
   "depends_on": ["icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "readonly", "form", "server_value"],
+  "examples": ["basic", "readonly", "form", "submit", "server_value"],
   "since": "0.1.0",
   "changed_in": []
 }

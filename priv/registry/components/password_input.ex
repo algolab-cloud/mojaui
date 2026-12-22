@@ -254,6 +254,7 @@ defmodule MojaUI.Components.PasswordInput do
             this.paint();
           };
           document.addEventListener("submit", this.onSubmit, true);
+          this.paint();
         },
 
         beforeUpdate() {
@@ -285,6 +286,9 @@ defmodule MojaUI.Components.PasswordInput do
         },
 
         paint() {
+          // LiveView calls the hook only for an element that differs from the
+          // server's rendering, and a typed value is no attribute.
+          this.el.dataset.live = "";
           const type = this.visible ? "text" : "password";
           if (this.input.type !== type) this.input.type = type;
           this.button.setAttribute("aria-pressed", String(this.visible));

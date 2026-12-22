@@ -1,10 +1,16 @@
-// Rating, class A: native radios drawn as stars. The radio group keys, clear,
+// Rating, class B: native radios drawn as stars. The radio group keys, clear,
 // the form, a server-set value, patches, a reconnect, the half star, and axe in
 // both themes.
 import { test, expect } from "../fixtures/moja";
 import type { Page } from "@playwright/test";
 
-const EXAMPLES = ["basic", "readonly", "form", "server_value"] as const;
+const EXAMPLES = [
+  "basic",
+  "readonly",
+  "form",
+  "submit",
+  "server_value",
+] as const;
 
 const star = (page: Page, id: string, n: number) =>
   page.locator(`#${id}-${n}`);
@@ -137,6 +143,30 @@ test.describe("the form and the server", () => {
     await expect(page.locator("#example-changes")).toHaveText("0");
     await page.locator("#example-clear").click();
     await expect(star(page, "example-score", 4)).not.toBeChecked();
+    expect(await filled(page, "example-score")).toBe(0);
+  });
+
+  test("without phx-change a chosen star stays across patches, and is sent", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("rating", "submit");
+    await pick(page, "example-score", 4).click();
+    // LiveView leaves a focused field alone, so the focus goes elsewhere.
+    await star(page, "example-score", 4).blur();
+    await serverTickWhileOpen(page);
+    await expect(star(page, "example-score", 4)).toBeChecked();
+    expect(await filled(page, "example-score")).toBe(4);
+    await reconnect(page);
+    await expect(star(page, "example-score", 4)).toBeChecked();
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.locator("#example-sent")).toContainText("4");
+    // Taken back, it stays empty.
+    await page.locator("label:has(> #example-score-clear)").click();
+    await page.locator("#example-score-clear").blur();
+    await serverTickWhileOpen(page);
     expect(await filled(page, "example-score")).toBe(0);
   });
 

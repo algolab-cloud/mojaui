@@ -104,14 +104,23 @@ defmodule MojaUIDocs.Components.RatingTest do
     assert attr_of(html, "#visit_score-2", "name") == "visit[score]"
   end
 
+  test "the hook compares the server's value, rounded to a star" do
+    html = rating(id: "r", label: "Score", value: "3.6")
+
+    assert attr_of(html, "#r", "phx-hook") =~ "Rating"
+    assert attr_of(html, "#r", "data-moja-value") == "4"
+    assert attr_of(rating(id: "r", label: "Score"), "#r", "data-moja-value") == nil
+  end
+
   test "the examples render" do
-    alias MojaUI.Examples.Rating.{Basic, Form, Readonly, ServerValue}
+    alias MojaUI.Examples.Rating.{Basic, Form, Readonly, ServerValue, Submit}
 
     with_locale("sw", fn ->
       assert render_component(Basic, id: "example") =~ "Chumba"
       assert render_component(Form, id: "example") =~ "Ziara yako"
       assert render_component(Readonly, id: "example") =~ "Maegesho"
       assert render_component(ServerValue, id: "example") =~ "Weka 4"
+      assert render_component(Submit, id: "example") =~ "Alama yako"
     end)
   end
 end

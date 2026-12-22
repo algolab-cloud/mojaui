@@ -1,6 +1,6 @@
 Safu ya nyota za kutoa alama, au za kuionyesha.
 
-Daraja A: HTML tu, bila JavaScript. Nyota ni vitufe vya redio vya kivinjari, kwa hiyo kivinjari hushughulikia kibodi, fomu na mpangilio wa kulia kwenda kushoto.
+Daraja B: HTML pamoja na hook (`.Rating`), bila UI SDK. Nyota ni vitufe vya redio vya kivinjari, kwa hiyo kivinjari hushughulikia kibodi, fomu na mpangilio wa kulia kwenda kushoto; hook hutunza tu nyota iliyochaguliwa seva inapobadilisha ukurasa.
 
 ```heex
 <.field :let={c} field={@form[:score]} label="Alama yako">
@@ -13,6 +13,8 @@ Daraja A: HTML tu, bila JavaScript. Nyota ni vitufe vya redio vya kivinjari, kwa
 ## Kutoa alama
 
 Nyota huanzia 1 hadi `max` (chaguo-msingi `5`), na nyota iliyochaguliwa pamoja na zilizoitangulia hujazwa. Kwa `clearable`, kitufe chenye msalaba hufuata nyota mara moja inapochaguliwa; hurudisha thamani kuwa tupu. Fomu hupokea jina kila wakati, likiwa na `""` kama hakuna kilichochaguliwa.
+
+Nyota iliyochaguliwa hubaki baada ya mabadiliko kutoka kwa seva, hata kwenye fomu inayotumwa kwa kitufe tu. Hubadilishwa thamani ya seva ikiwa imebadilika tangu mara ya mwisho, na hilo halitumi tukio.
 
 ## Kuonyesha alama
 

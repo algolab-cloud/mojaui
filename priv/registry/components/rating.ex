@@ -2,8 +2,9 @@ defmodule MojaUI.Components.Rating do
   @moduledoc """
   A row of stars for giving a rating, or for showing one.
 
-  Class A: markup only, no JavaScript. The stars are native radio buttons, so
-  the browser does the keyboard, the form and the right-to-left order.
+  Class B: markup plus a colocated hook (`.Rating`), no UI SDK. The stars are
+  native radio buttons, so the browser does the keyboard, the form and the
+  right-to-left order; the hook only keeps the chosen star across patches.
 
       <.field :let={c} field={@form[:score]} label="Your rating">
         <.rating {c} clearable aria-labelledby={"\#{c.id}-label"} />
@@ -17,6 +18,10 @@ defmodule MojaUI.Components.Rating do
   before it are filled. With `clearable`, a button with a cross follows the
   stars once one is chosen; it sets the value back to empty. A form always
   receives the name, with `""` when nothing is chosen.
+
+  The chosen star stays after a server patch, also in a form that is sent on
+  submit only. It is replaced when the server's value has changed since the
+  last patch, and that sends no event.
 
   ## Showing a rating
 
@@ -174,10 +179,12 @@ defmodule MojaUI.Components.Rating do
     ~H"""
     <div
       id={@id}
+      phx-hook=".Rating"
       role="radiogroup"
       aria-label={@label}
       aria-disabled={@disabled && "true"}
       data-slot="rating"
+      data-moja-value={@chosen}
       class={cn(["group/rating inline-flex w-fit items-center", @disabled && "opacity-50", @class])}
       {@rest}
     >
@@ -217,6 +224,39 @@ defmodule MojaUI.Components.Rating do
         <.icon name="x" />
       </label>
     </div>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Rating">
+      // A patch sets every radio back to the server's rendering, so a star the
+      // server has not been told of would be lost.
+      export default {
+        mounted() {
+          this.server = this.el.dataset.mojaValue;
+          this.mark();
+        },
+
+        beforeUpdate() {
+          this.kept = this.el.querySelector("input:checked")?.value;
+        },
+
+        updated() {
+          this.mark();
+          const server = this.el.dataset.mojaValue;
+          if (server !== this.server) {
+            this.server = server;
+            return;
+          }
+          for (const input of this.el.querySelectorAll("input[type=radio]")) {
+            const checked = input.value === this.kept;
+            if (input.checked !== checked) input.checked = checked;
+          }
+        },
+
+        // LiveView calls the hook only for an element that differs from the server's
+        // rendering, and a chosen radio does not: the choice is no attribute.
+        mark() {
+          this.el.dataset.live = "";
+        },
+      };
+    </script>
     """
   end
 

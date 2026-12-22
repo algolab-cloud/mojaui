@@ -169,6 +169,20 @@ test.describe("the server", () => {
     );
   });
 
+  test("without phx-change a typed password survives patches", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    await gotoExample("password_input", "basic");
+    const input = field(page, "example-current");
+    await input.fill("hunter22");
+    // LiveView leaves a focused field alone, so the focus goes elsewhere.
+    await input.blur();
+    await serverTickWhileOpen(page);
+    await expect(input).toHaveValue("hunter22");
+  });
+
   test("a typed password survives a reconnect", async ({
     page,
     gotoExample,
