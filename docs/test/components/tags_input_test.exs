@@ -111,6 +111,16 @@ defmodule MojaUIDocs.Components.TagsInputTest do
     assert attr_of(html, "input[data-tags-field]", "aria-invalid") == "true"
   end
 
+  test "the limit example names a day in the page's language" do
+    alias MojaUI.Examples.TagsInput.Limit
+
+    en = with_locale("en", fn -> render_component(Limit, id: "example") end)
+    sw = with_locale("sw", fn -> render_component(Limit, id: "example") end)
+
+    assert attr_of(en, "#example-days", "placeholder") == "Such as Monday"
+    assert attr_of(sw, "#example-days", "placeholder") == "Kama Jumatatu"
+  end
+
   test "the examples render" do
     alias MojaUI.Examples.TagsInput.{Basic, Form, Limit, ServerValue, Suggestions}
 

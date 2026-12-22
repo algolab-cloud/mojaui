@@ -1060,7 +1060,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ec7cab3da2a4cc4ae37be01fbbf62e596be45347f00feffa5a6c8ffdbe67f7a"
+      "sha256": "ff23f9846dc43e1b5564b9f4ff724718d21a84bb120f6082380ee10befd083ab"
     },
     {
       "name": "filter_chip",
@@ -1615,7 +1615,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e13657a9eaab8a34b412828fe03bc9b18f4dba846490e76bcb65863eabb14907"
+      "sha256": "3dc0e12ce2b1fbfea8394e46702391b9db5f8ea3c1461019e940f901d2031cef"
     },
     {
       "name": "phone_input",
@@ -1791,7 +1791,7 @@
     },
     {
       "name": "rating",
-      "class": "a",
+      "class": "b",
       "description": "A row of stars to give a rating with native radios and a clear button, or to show one in half stars.",
       "files": [
         "components/rating.ex"
@@ -1806,6 +1806,7 @@
         "basic",
         "readonly",
         "form",
+        "submit",
         "server_value"
       ],
       "gettext": [
@@ -1815,7 +1816,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "ab6013d5bc57090433e01b31c5e412c5855e67d30d3de0997ba1eabe5cebb6a4"
+      "sha256": "617dec00ccac0644a7d782c682a98fe7194a4780b1fa00bec287c99bb01e60fb"
     },
     {
       "name": "resizable",

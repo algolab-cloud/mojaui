@@ -22,6 +22,8 @@ Weka ukaguzi katika function moja ya component ya programu mwenyeji. Katika `phx
 
 Jozi za makosa kama `{"can't be blank", []}` na `{"should be at least %{count} character(s)", [count: 8]}` hutafsiriwa wakati wa kuchora kutoka kwenye domeni ya `errors` ya Gettext ya programu mwenyeji. Maandishi ya kawaida tayari yametafsiriwa na yanaonyeshwa kama yalivyo, kwa hiyo ujumbe maalum wa programu unapaswa kutengenezwa kwa `dgettext` ya programu kabla ya kufikia `<.field>`.
 
+Ujumbe wa Ecto wenye namba husema "character(s)". Ili Kiingereza kisome "1 character" na "8 characters", jaza `msgstr[0]` na `msgstr[1]` za ujumbe huo kwenye `priv/gettext/en/LC_MESSAGES/errors.po`; Phoenix huziacha tupu.
+
 ## `used_input?` na `_unused_*`
 
 Fomu haipaswi kuanza nyekundu kabla mtu hajagusa kitu. Vidhibiti vya MojaUI na `<.field>` hutumia `Phoenix.Component.used_input?/1`: kosa la uga linaonyeshwa tu baada ya params kuonyesha kuwa uga huo umetumika. LiveView hutuma alama za `_unused_<name>` kwa inputs ambazo mabadiliko ya sasa hayakuzigusa.

@@ -145,7 +145,7 @@ test.describe("settings", () => {
     await bio.press("Tab");
 
     await expect(page.locator("#settings_username-error")).toContainText(
-      "should be at least 3 character(s)"
+      "should be at least 3 characters"
     );
     await expect(page.locator("#settings_bio-error")).toHaveText(
       "Keep the bio under 160 characters."

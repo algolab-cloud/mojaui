@@ -189,7 +189,7 @@ defmodule MojaUIDocs.Components.FormTest do
         })
 
       assert attr_of(html, "#settings_username", "aria-invalid") == "true"
-      assert has_element?(view, "#settings_username-error", "should be at least 3 character(s)")
+      assert has_element?(view, "#settings_username-error", "should be at least 3 characters")
       assert has_element?(view, "#settings_bio-error", "Keep the bio under 160 characters.")
     end
 

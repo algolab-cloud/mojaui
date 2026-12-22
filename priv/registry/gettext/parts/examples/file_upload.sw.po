@@ -32,8 +32,10 @@ msgstr "Ilikuwa ya nini"
 msgid "Send"
 msgstr "Tuma"
 
-msgid "Sent with %{count} files"
-msgstr "Imetumwa na faili %{count}"
+msgid "Sent with %{count} file"
+msgid_plural "Sent with %{count} files"
+msgstr[0] "Imetumwa na faili %{count}"
+msgstr[1] "Imetumwa na faili %{count}"
 
 # The registry description (file_upload.json), shown on the docs site.
 msgid "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews."

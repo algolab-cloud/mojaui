@@ -1,0 +1,13 @@
+# A fixture for the docs app: the host's `errors` domain in English, beside the
+# Kiswahili one, whose header says how it is used. Ecto writes its messages as
+# "character(s)"; only a translation can say "1 character" and "8 characters".
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "should be at least %{count} character"
+msgstr[1] "should be at least %{count} characters"

@@ -65,7 +65,9 @@ defmodule MojaUI.Examples.FileUpload.Form do
       <div class="flex items-center gap-3">
         <.button type="submit" class="max-sm:h-10">{dgettext("examples", "Send")}</.button>
         <p :if={@sent} class="text-sm text-muted-foreground" role="status">
-          {dgettext("examples", "Sent with %{count} files", count: @sent)}
+          {dngettext("examples", "Sent with %{count} file", "Sent with %{count} files", @sent,
+            count: @sent
+          )}
         </p>
       </div>
     </form>

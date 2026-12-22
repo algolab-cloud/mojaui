@@ -22,6 +22,8 @@ Keep validation in one function of the host component. On `phx-change`, rebuild 
 
 Error tuples such as `{"can't be blank", []}` and `{"should be at least %{count} character(s)", [count: 8]}` are translated at render time from the host's Gettext domain `errors`. A plain string is already translated and is shown as it is, so application-specific messages should be produced with the host's own `dgettext` call before they reach `<.field>`.
 
+Ecto's messages with a number say "character(s)". For "1 character" and "8 characters", fill in both `msgstr[0]` and `msgstr[1]` of that message in `priv/gettext/en/LC_MESSAGES/errors.po`; Phoenix leaves them empty.
+
 ## `used_input?` and `_unused_*`
 
 A form should not start red before anyone has touched it. MojaUI controls and `<.field>` use `Phoenix.Component.used_input?/1`: a field error is rendered only after the params say that input was used. LiveView sends `_unused_<name>` markers for inputs the current change did not touch.

@@ -31,8 +31,10 @@ msgstr ""
 msgid "Send"
 msgstr ""
 
-msgid "Sent with %{count} files"
-msgstr ""
+msgid "Sent with %{count} file"
+msgid_plural "Sent with %{count} files"
+msgstr[0] ""
+msgstr[1] ""
 
 # The registry description (file_upload.json), shown on the docs site.
 msgid "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews."

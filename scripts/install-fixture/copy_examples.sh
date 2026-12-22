@@ -32,7 +32,10 @@ for locale in en sw; do
 done
 
 # Ecto's own messages, which a host translates; the form examples show them.
-cp "$root/priv/registry/gettext/sw/LC_MESSAGES/errors.po" "$app/priv/gettext/sw/LC_MESSAGES/errors.po"
+for locale in en sw; do
+  cp "$root/priv/registry/gettext/$locale/LC_MESSAGES/errors.po" \
+    "$app/priv/gettext/$locale/LC_MESSAGES/errors.po"
+done
 
 # The browser tests count the events on the socket. On a busy machine LiveView
 # may fall back to long polling, which has none.

@@ -13,7 +13,12 @@ defmodule MojaUI.Examples.TagsInput.Limit do
     ~H"""
     <div id={@id} class="grid w-full max-w-sm gap-2">
       <.label for={"#{@id}-days"}>{dgettext("examples", "Market days")}</.label>
-      <.tags_input id={"#{@id}-days"} name="days" max={3} />
+      <.tags_input
+        id={"#{@id}-days"}
+        name="days"
+        max={3}
+        placeholder={dgettext("examples", "Such as Monday")}
+      />
       <p class="text-sm text-muted-foreground">{dgettext("examples", "Up to three.")}</p>
     </div>
     """

@@ -3319,8 +3319,13 @@ msgstr "Nitumie jarida"
 msgid "Sent"
 msgstr "Zilizotumwa"
 
-msgid "Sent with %{count} files"
-msgstr "Imetumwa na faili %{count}"
+msgid "Sent on submit only"
+msgstr "Inatumwa kwa kitufe tu"
+
+msgid "Sent with %{count} file"
+msgid_plural "Sent with %{count} files"
+msgstr[0] "Imetumwa na faili %{count}"
+msgstr[1] "Imetumwa na faili %{count}"
 
 msgid "Sent:"
 msgstr "Imetumwa:"
@@ -3684,6 +3689,9 @@ msgstr "Usajili"
 
 msgid "Success"
 msgstr "Imefanikiwa"
+
+msgid "Such as Monday"
+msgstr "Kama Jumatatu"
 
 msgid "Suggestions"
 msgstr "Mapendekezo"
@@ -4602,6 +4610,9 @@ msgstr "Oda yako imeondoka"
 
 msgid "Your profile was updated."
 msgstr "Wasifu wako umesasishwa."
+
+msgid "Your rating"
+msgstr "Alama yako"
 
 msgid "Your username"
 msgstr "Jina lako la mtumiaji"

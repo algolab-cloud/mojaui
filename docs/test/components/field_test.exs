@@ -224,9 +224,13 @@ defmodule MojaUIDocs.Components.FieldTest do
       en = with_locale("en", fn -> render_field(used_with_error(error)) end)
       sw = with_locale("sw", fn -> render_field(used_with_error(error)) end)
 
-      assert en =~ "should be at least 8 character(s)"
+      assert en =~ "should be at least 8 characters"
       assert sw =~ "inapaswa kuwa na angalau herufi 8"
       refute sw =~ "%{count}"
+
+      one = {"should be at least %{count} character(s)", [count: 1, validation: :length]}
+      en = with_locale("en", fn -> render_field(used_with_error(one)) end)
+      assert en =~ ~r/should be at least 1 character(?!s|\()/
     end
 
     test "a message the host has no translation for shows in English" do
@@ -355,7 +359,7 @@ defmodule MojaUIDocs.Components.FieldTest do
       sw = with_locale("sw", fn -> render_component(Errors, id: "example") end)
 
       assert text(en, "[data-slot=field-error]") =~ "can't be blank"
-      assert en =~ "should be at least 8 character(s)"
+      assert en =~ "should be at least 8 characters"
       assert sw =~ "haiwezi kuwa tupu"
       assert sw =~ "inapaswa kuwa na angalau herufi 8"
       assert sw =~ "muundo si sahihi"
