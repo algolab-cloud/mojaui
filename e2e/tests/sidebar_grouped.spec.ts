@@ -78,3 +78,41 @@ test("groups work in the phone sheet", async ({ page, gotoExample }) => {
     page.locator("#example-app-nav-billing-mobile"),
   ).toBeVisible();
 });
+
+// Each count against the row it belongs to, on a phone and on a desktop.
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`a count sits in the middle of its row (${dir})`, async ({
+    page,
+    gotoExample,
+  }) => {
+    const gaps = (scope: string) =>
+      page.locator(`${scope} [data-sidebar=menu-badge]:visible`).evaluateAll(
+        (badges) =>
+          badges.map((badge) => {
+            const row = badge.parentElement!.querySelector(
+              "[data-sidebar=menu-button]",
+            )!;
+            const a = badge.getBoundingClientRect();
+            const b = row.getBoundingClientRect();
+            const rtl = getComputedStyle(badge).direction === "rtl";
+            return {
+              middle: Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)),
+              end: rtl ? a.left - b.left : b.right - a.right,
+            };
+          }),
+      );
+    const check = async (scope: string) => {
+      await expect.poll(async () => (await gaps(scope)).length).toBeGreaterThan(0);
+      for (const gap of await gaps(scope)) {
+        expect(gap.middle).toBeLessThanOrEqual(0.5);
+        expect(gap.end).toBeCloseTo(4, 0);
+      }
+    };
+    await gotoExample("sidebar_grouped", "counts");
+    await page.evaluate((d) => (document.documentElement.dir = d), dir);
+    await check("#example-app-sidebar");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator("button[data-sidebar=trigger]").click();
+    await check("[role=dialog]");
+  });
+}

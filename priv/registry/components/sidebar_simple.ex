@@ -42,7 +42,9 @@ defmodule MojaUI.Components.SidebarSimple do
 
   # 40 px to touch on a phone, where the menu is in a sheet.
   @button "max-md:h-10"
-  @badge "top-1.5 max-md:top-2.5"
+  # `sidebar_menu_badge` places itself by the button's size, so the taller row
+  # needs the same condition to win.
+  @badge "max-md:peer-data-[size=default]/menu-button:top-2.5"
 
   attr :id, :string,
     required: true,
