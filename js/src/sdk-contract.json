@@ -727,6 +727,56 @@
           "events": []
         }
       }
+    },
+    "tree": {
+      "entry": "@ui-sdk/web/tree",
+      "elements": {
+        "ui-tree": {
+          "attributes": [
+            "mode",
+            "default-value",
+            "current",
+            "checkable",
+            "disabled",
+            "keep-mounted"
+          ],
+          "properties": [
+            "value",
+            "checked",
+            "expanded",
+            "loadChildren",
+            "announcement",
+            "api"
+          ],
+          "events": [
+            "valuechange",
+            "checkedchange",
+            "expandedchange"
+          ]
+        },
+        "ui-tree-item": {
+          "attributes": [
+            "value",
+            "label",
+            "branch",
+            "disabled"
+          ]
+        },
+        "ui-tree-item-label": {
+          "attributes": [
+            "as-child"
+          ]
+        },
+        "ui-tree-item-indicator": {
+          "attributes": []
+        },
+        "ui-tree-item-checkbox": {
+          "attributes": []
+        },
+        "ui-tree-group": {
+          "attributes": []
+        }
+      }
     }
   }
 }

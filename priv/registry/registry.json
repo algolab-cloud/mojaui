@@ -1838,6 +1838,38 @@
       "sha256": "6ca1f6bca8c0e2552fbf5437f722b5786fdc5d9b15768fe6d3ba620b743d434d"
     },
     {
+      "name": "stepper",
+      "class": "a",
+      "description": "The numbered steps of a longer task, across or down, showing what is done, where the person is and what needs attention.",
+      "files": [
+        "components/stepper.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "vertical",
+        "links",
+        "states"
+      ],
+      "gettext": [
+        "%{current} of %{total}",
+        "All done",
+        "Done:",
+        "Error:",
+        "Needs attention: %{step}",
+        "Optional",
+        "Steps"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "cfe14b7965c7e7b1562cfbfad8c7cc01d61dd2d1681da45f9127778159ea8519"
+    },
+    {
       "name": "switch",
       "class": "a",
       "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
@@ -1947,6 +1979,46 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "2d4586c965a2ea23692616bc68b588594d6d80a3c253ca19b37e84f2b986a7ab"
+    },
+    {
+      "name": "timeline",
+      "class": "b",
+      "description": "Events in order of time, grouped by day, each with an icon or an avatar, a time and text; works with a stream.",
+      "files": [
+        "components/timeline.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "avatars",
+        "stream",
+        "compact"
+      ],
+      "gettext": [
+        "April",
+        "August",
+        "December",
+        "February",
+        "January",
+        "July",
+        "June",
+        "March",
+        "May",
+        "November",
+        "October",
+        "September",
+        "Timeline",
+        "Today",
+        "Yesterday"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a7e117ec551e4276210a437c591c0549e675e9064d28179250f4746c4b3d5470"
     },
     {
       "name": "toggle",
@@ -2081,6 +2153,39 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "87a5ef664f1b8380fd102518cebda5a61a62a892300e359565d8b449802b13fd"
+    },
+    {
+      "name": "tree",
+      "class": "c",
+      "description": "A nested list whose branches open and close, with one choice, several with their parents, or links, and children sent by the server.",
+      "files": [
+        "components/tree.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [
+        "tree"
+      ],
+      "js_gz_kb": 40.8,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "multiple",
+        "lazy",
+        "links",
+        "states"
+      ],
+      "gettext": [
+        "%{label} did not load. Try again.",
+        "Collapsed",
+        "Expanded",
+        "Loading %{label}",
+        "Nothing here."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "8b2709753dca44844e840c364e19537137feb3b05debd794b3910ffb4901bacd"
     },
     {
       "name": "typography",

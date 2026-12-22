@@ -1,0 +1,11 @@
+{
+  "name": "stepper",
+  "class": "a",
+  "description": "The numbered steps of a longer task, across or down, showing what is done, where the person is and what needs attention.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "vertical", "links", "states"],
+  "since": "0.1.0",
+  "changed_in": []
+}
