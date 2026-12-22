@@ -1,0 +1,11 @@
+{
+  "name": "date_input",
+  "class": "c",
+  "description": "A date typed by its parts, day first, with a calendar beside it when wanted.",
+  "depends_on": ["time_input", "popover", "calendar", "icon"],
+  "js": ["popover", "calendar"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "calendar", "bounds", "form", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}

@@ -661,6 +661,50 @@
       "sha256": "5063d89d7258c7b5fb45093a6ded92fc3e605f920aa3f5e3a0734eae487bd0da"
     },
     {
+      "name": "date_input",
+      "class": "c",
+      "description": "A date typed by its parts, day first, with a calendar beside it when wanted.",
+      "files": [
+        "components/date_input.ex"
+      ],
+      "depends_on": [
+        "time_input",
+        "popover",
+        "calendar",
+        "icon"
+      ],
+      "js": [
+        "popover",
+        "calendar"
+      ],
+      "js_gz_kb": 106.3,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "calendar",
+        "bounds",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "Choose %{date} or earlier.",
+        "Choose %{date} or later.",
+        "Choose a date",
+        "Day",
+        "Finish the date.",
+        "Month",
+        "That date does not exist.",
+        "Year",
+        "dd",
+        "mm",
+        "yyyy",
+        "{day}/{month}/{year}"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0d9295e73cb48f3c2dd095b7b895c746b1a89bbb02d1774fd1260c9007dcb18f"
+    },
+    {
       "name": "date_picker",
       "class": "c",
       "description": "A field that opens a calendar in a popup to choose one date.",
@@ -1418,6 +1462,72 @@
       "sha256": "760bf32129e77516be9e157f1719081a8acfc507e4b9fda78c947b13c38ed238"
     },
     {
+      "name": "phone_input",
+      "class": "c",
+      "description": "A phone number with a searchable country list, shown in groups and sent in the international E.164 form.",
+      "files": [
+        "components/phone_input.ex"
+      ],
+      "depends_on": [
+        "command",
+        "popover",
+        "icon"
+      ],
+      "js": [
+        "popover",
+        "command"
+      ],
+      "js_gz_kb": 113.2,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "countries",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "A %{country} number has %{count} digits.",
+        "A %{country} number has %{min} to %{max} digits.",
+        "Belgium",
+        "Burundi",
+        "Canada",
+        "China",
+        "Country code",
+        "DR Congo",
+        "Egypt",
+        "Ethiopia",
+        "France",
+        "Germany",
+        "Ghana",
+        "India",
+        "Japan",
+        "Kenya",
+        "Malawi",
+        "Mozambique",
+        "Netherlands",
+        "Nigeria",
+        "Pakistan",
+        "Rwanda",
+        "Saudi Arabia",
+        "Search countries",
+        "Somalia",
+        "South Africa",
+        "South Sudan",
+        "Sweden",
+        "Tanzania",
+        "That country code is not in the list.",
+        "Turkey",
+        "Uganda",
+        "United Arab Emirates",
+        "United Kingdom",
+        "United States",
+        "Zambia"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b9f55609dfa545b0a8b1a4be2b28eb241b33d5f903a34d3e6063a009074ebfce"
+    },
+    {
       "name": "popover",
       "class": "c",
       "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
@@ -1947,6 +2057,38 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "2d4586c965a2ea23692616bc68b588594d6d80a3c253ca19b37e84f2b986a7ab"
+    },
+    {
+      "name": "time_input",
+      "class": "b",
+      "description": "A time typed by its parts, on a 24 or 12 hour clock, with a minute step, a lowest and a highest time.",
+      "files": [
+        "components/time_input.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "twelve_hour",
+        "bounds",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "AM",
+        "AM or PM",
+        "Choose %{time} or earlier.",
+        "Choose %{time} or later.",
+        "Finish the time.",
+        "Hour",
+        "Minute",
+        "PM"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "34e6d18559718c9d0e33a137f803111b5e452ea7915340b70e20c0301d3a2e34"
     },
     {
       "name": "toggle",
