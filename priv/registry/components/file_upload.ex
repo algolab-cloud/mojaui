@@ -21,7 +21,8 @@ defmodule MojaUI.Components.FileUpload do
   again. If the browser no longer has the file, the file chooser opens.
 
   `compact` leaves out the drop area: a button and the list, still a drop target.
-  A picture gets a small preview unless `preview={false}`.
+  A picture gets a small preview unless `preview={false}`; one the browser cannot
+  show, such as a HEIC photo in most browsers, gets the icon of its kind.
 
   Entries live in the LiveView process. After a reconnect the list is empty; if
   files were listed, a message says the connection was lost and to choose them
@@ -230,7 +231,19 @@ defmodule MojaUI.Components.FileUpload do
           const keep = (list) => {
             if (list?.length) this.say("");
             for (const file of list || []) this.files.set(key(file), file);
+            // LiveView drops a chosen file without a word when nothing handles the change.
+            if (list?.length && !this.input().form?.hasAttribute(this.liveSocket.binding("change")))
+              console.error(`MojaUI file_upload #${this.el.id}: its form needs a phx-change.`);
           };
+          // A picture the browser cannot show. LiveView ignores the <img> in patches, so
+          // it stays hidden, and the icon after it takes its place. "error" does not bubble.
+          this.el.addEventListener(
+            "error",
+            (e) => {
+              if (e.target.matches("img[data-phx-entry-ref]")) e.target.hidden = true;
+            },
+            true,
+          );
           // "input", not "change": LiveView empties a multiple input before "change".
           this.el.addEventListener("input", (e) => {
             if (e.target.type === "file") keep(e.target.files);
@@ -351,6 +364,12 @@ defmodule MojaUI.Components.FileUpload do
     <.attachment id={@id} state={@state} size={if @compact, do: "sm", else: "default"} class="w-full">
       <.attachment_media variant={if @picture?, do: "image", else: "icon"}>
         <.live_img_preview :if={@picture?} entry={@entry} alt="" />
+        <.icon
+          :if={@picture?}
+          name={kind(@entry.client_type)}
+          class="hidden [[hidden]+&]:block"
+          data-upload-no-preview
+        />
         <.icon :if={!@picture? && @state == "error"} name="circle-alert" />
         <.icon :if={!@picture? && @state != "error"} name={kind(@entry.client_type)} />
       </.attachment_media>

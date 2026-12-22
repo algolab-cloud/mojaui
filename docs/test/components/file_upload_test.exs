@@ -111,6 +111,16 @@ defmodule MojaUIDocs.Components.FileUploadTest do
     end)
   end
 
+  test "a preview brings the icon that stands in when it cannot be shown" do
+    conf =
+      upload([accept: :any], [{"a.heic", 10, "image/heic"}, {"a.pdf", 10, "application/pdf"}])
+
+    html = render_upload_list(conf)
+
+    assert "hidden" in classes(html, "#u-0 img + [data-upload-no-preview]")
+    refute html =~ ~r/id="u-1".*data-upload-no-preview/s
+  end
+
   test "a file without a preview is pictured by its kind" do
     conf =
       upload([accept: :any], [

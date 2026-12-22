@@ -19,7 +19,7 @@ Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `ac
 - `label`: maandishi ya kitufe.
 - `description`: mstari unaoeleza kinachoruhusiwa.
 - `compact`: kitufe na orodha, bila eneo la kuangushia.
-- `preview`: picha ndogo ya faili ya picha.
+- `preview`: picha ndogo ya faili ya picha; ikiwa kivinjari hakiwezi kuionyesha, aikoni huonekana badala yake.
 - `disabled`: imezimwa.
 - `errors`: ujumbe wako mwenyewe wa hitilafu.
 - `error_text`: kitendakazi kinachogeuza hitilafu ya upakiaji kuwa maandishi.

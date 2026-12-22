@@ -61,6 +61,59 @@ test("several files: a picture preview, sizes, and the count said", async ({
   await expect(page.getByRole("status")).toContainText("2 files uploaded");
 });
 
+test("a picture the browser cannot show gets the file's icon, across patches too", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("file_upload", "several");
+  await input(page).setInputFiles([
+    { name: "pixel.png", mimeType: "image/png", buffer: png },
+    file("damaged.png", 100, "image/png"),
+  ]);
+  const damaged = row(page, "damaged.png");
+  const icon = damaged.locator("[data-upload-no-preview]");
+  await expect(icon).toBeVisible();
+  await expect(damaged.locator("img")).toBeHidden();
+  await expect(row(page, "pixel.png").locator("img")).toBeVisible();
+  await expect(
+    row(page, "pixel.png").locator("[data-upload-no-preview]"),
+  ).toBeHidden();
+  // Another file is a server patch of the whole list.
+  await input(page).setInputFiles(file("notes.pdf"));
+  await expect(row(page, "notes.pdf")).toHaveAttribute("data-state", "done");
+  await expect(icon).toBeVisible();
+  await expect(damaged.locator("img")).toBeHidden();
+});
+
+test("a chosen file stays while other fields change, and is sent", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("file_upload", "form");
+  await input(page).setInputFiles(file("receipt.pdf"));
+  await expect(row(page, "receipt.pdf")).toBeVisible();
+  await page.getByLabel("What it was for").pressSequentially("Fuel");
+  await expect(row(page, "receipt.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Sent with 1 file", { exact: true })).toBeVisible();
+});
+
+test("a form without phx-change is reported, for LiveView takes no file there", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("file_upload", "single");
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page
+    .locator("#example-form")
+    .evaluate((form) => form.removeAttribute("phx-change"));
+  await input(page).setInputFiles(file("a.pdf"));
+  await expect
+    .poll(() => errors.join())
+    .toContain("file_upload #example-files: its form needs a phx-change");
+});
+
 test("refusals: wrong kind, too large and too many", async ({
   page,
   gotoExample,
@@ -195,7 +248,7 @@ test("submit consumes the files; with none, it says so", async ({
   // Waiting, not uploading, until the form is submitted.
   await expect(row(page, "receipt.pdf")).toHaveAttribute("data-state", "done");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("Sent with 1 files")).toBeVisible();
+  await expect(page.getByText("Sent with 1 file", { exact: true })).toBeVisible();
   await expect(row(page, "receipt.pdf")).toHaveCount(0);
 });
 
