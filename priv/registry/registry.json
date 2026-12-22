@@ -1754,6 +1754,109 @@
       "sha256": "131a34373dc3d38ba3b74998067efe3dc6067a5d6f6ed13bcf1d235c18bbba52"
     },
     {
+      "name": "sidebar_calendar",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.",
+      "files": [
+        "components/sidebar_calendar.ex"
+      ],
+      "depends_on": [
+        "calendar",
+        "checkbox",
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "plain",
+        "panel"
+      ],
+      "gettext": [
+        "April",
+        "August",
+        "December",
+        "February",
+        "January",
+        "July",
+        "June",
+        "March",
+        "May",
+        "November",
+        "October",
+        "September"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "017c18a665bf0b12e4db3f3fea337e98c7d29b0909dde8283ac2d61663927110"
+    },
+    {
+      "name": "sidebar_columns",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar of two columns: the sections, and the list of the chosen one.",
+      "files": [
+        "components/sidebar_columns.ex"
+      ],
+      "depends_on": [
+        "badge",
+        "data_list",
+        "icon",
+        "input",
+        "sidebar_simple",
+        "switch"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "search",
+        "rail"
+      ],
+      "gettext": [
+        "Nothing yet",
+        "Search",
+        "Sections",
+        "Unread",
+        "Unread only"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f263055b3438d7c86427c8d1ccb0b50d407d621dc488fa6b572f7973edaa927e"
+    },
+    {
+      "name": "sidebar_end",
+      "class": "a",
+      "block": true,
+      "description": "An app's page between the main menu and a second sidebar with the details of what is open.",
+      "files": [
+        "components/sidebar_end.ex"
+      ],
+      "depends_on": [
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "closed",
+        "server"
+      ],
+      "gettext": [
+        "Details",
+        "Toggle details"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "512c33aca6ff8d28212ef8ee564c848461bae0535b77a6378a926a1c92749c09"
+    },
+    {
       "name": "sidebar_floating",
       "class": "a",
       "block": true,
@@ -1857,7 +1960,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6521774369907f92d9182765a25402a418b141be5db2224582bda80e3c42fe03"
+      "sha256": "98ed81592b84e360fbb0abf47e2a6bf73c114cd837e7c2c352cda301228def15"
     },
     {
       "name": "sign_in_simple",

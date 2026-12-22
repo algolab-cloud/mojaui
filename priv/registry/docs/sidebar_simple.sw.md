@@ -32,6 +32,8 @@ Sehemu tayari, daraja A. Imeundwa na `sidebar`, `breadcrumb`, `dropdown_menu` na
 - `collapsible`: jinsi inavyojikunja: nje ya ukurasa, au kuwa safu ya aikoni.
 - `variant`: umbo la menyu ya pembeni.
 - `rail`: ukanda kwenye ukingo wa menyu unaoifungua na kuifunga.
+- `landmark`: `false` pale menyu inataja `<nav>` yake.
+- `width`: upana wa menyu ya pembeni, kama si 16rem.
 - `id`: vitambulisho vya sehemu zake vinatokana nayo. Menyu ya pembeni ni `<id>-sidebar`.
 - `brand`: jina juu ya menyu ya pembeni.
 - `brand_note`: mstari mdogo chini ya `brand`.
@@ -50,6 +52,7 @@ Sehemu tayari, daraja A. Imeundwa na `sidebar`, `breadcrumb`, `dropdown_menu` na
 - `account_menu`: `dropdown_menu_item` za kitufe cha akaunti.
 - `actions`: vitufe mwishoni mwa kichwa.
 - `inner_block`: ukurasa.
+- `beside`: kinachokaa baada ya ukurasa, kama menyu ya pili.
 - `nav`: menyu. `:let` inatoa `%{mobile, suffix}` ya `sidebar`.
 
 ### account_menu

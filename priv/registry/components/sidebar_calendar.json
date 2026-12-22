@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_calendar",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.",
+  "depends_on": ["calendar", "checkbox", "sidebar", "sidebar_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "plain", "panel"],
+  "since": "0.1.0",
+  "changed_in": []
+}

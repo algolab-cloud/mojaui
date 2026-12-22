@@ -117,6 +117,8 @@ defmodule MojaUI.Components.SidebarSimple do
   attr :collapsible, :string, default: "offcanvas", values: ~w(offcanvas icon)
   attr :variant, :string, default: "sidebar", values: ~w(sidebar floating)
   attr :rail, :boolean, default: false, doc: "A strip on the sidebar's edge that toggles it."
+  attr :landmark, :boolean, default: true, doc: "`false` when the menu names its own `<nav>`."
+  attr :width, :string, default: nil, doc: "The sidebar's width, if not 16rem."
 
   attr :id, :string,
     required: true,
@@ -150,11 +152,12 @@ defmodule MojaUI.Components.SidebarSimple do
   slot :actions, doc: "Buttons at the end of the header."
   slot :inner_block, required: true, doc: "The page."
 
+  slot :beside, doc: "What stands after the page, such as a second sidebar."
   slot :nav, required: true, doc: "The menu. `:let` gives the sidebar's `%{mobile, suffix}`."
 
   def sidebar_layout(assigns) do
     ~H"""
-    <.sidebar_provider class={@class} {@rest}>
+    <.sidebar_provider class={@class} style={@width && "--sidebar-width: #{@width};"} {@rest}>
       <.sidebar
         :let={sb}
         id={"#{@id}-sidebar"}
@@ -169,7 +172,7 @@ defmodule MojaUI.Components.SidebarSimple do
         class={@sidebar_class}
       >
         <.sidebar_header :if={@brand}>
-          <div data-slot="sidebar-brand" class="flex h-12 items-center gap-2 overflow-hidden">
+          <div data-slot="sidebar-brand" class="flex h-10 items-center gap-2 overflow-hidden">
             <span class="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:mx-auto">
               <.icon name={@brand_icon} />
             </span>
@@ -182,9 +185,14 @@ defmodule MojaUI.Components.SidebarSimple do
           </div>
         </.sidebar_header>
         <.sidebar_content>
-          <nav aria-label={@label || dgettext("moja_ui", "Main menu")} class="contents">
+          <nav
+            :if={@landmark}
+            aria-label={@label || dgettext("moja_ui", "Main menu")}
+            class="contents"
+          >
             {render_slot(@nav, sb)}
           </nav>
+          {if !@landmark, do: render_slot(@nav, sb)}
         </.sidebar_content>
         <.sidebar_footer :if={@user}>
           <.account_menu id={"#{@id}-account" <> sb.suffix} user={@user}>
@@ -211,6 +219,7 @@ defmodule MojaUI.Components.SidebarSimple do
           {render_slot(@inner_block)}
         </div>
       </.sidebar_inset>
+      {render_slot(@beside)}
     </.sidebar_provider>
     """
   end

@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_end",
+  "class": "a",
+  "block": true,
+  "description": "An app's page between the main menu and a second sidebar with the details of what is open.",
+  "depends_on": ["sidebar", "sidebar_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "closed", "server"],
+  "since": "0.1.0",
+  "changed_in": []
+}

@@ -64,6 +64,8 @@ test("the account menu opens and closes from the keyboard", async ({
   await page.keyboard.press("Enter");
   const out = page.getByRole("menuitem", { name: "Sign out" });
   await expect(out).toBeVisible();
+  // not in the middle of the menu's fade
+  await page.waitForFunction(() => document.getAnimations().length === 0);
   await axeCheck(page);
   await page.keyboard.press("Escape");
   await expect(out).toBeHidden();
