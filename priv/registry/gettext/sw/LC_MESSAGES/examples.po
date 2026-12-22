@@ -124,6 +124,12 @@ msgstr "Safu inayoweza kubadilika yenye picha, kichwa, maelezo na vitendo, ambay
 msgid "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid."
 msgstr "Kidhibiti cha fomu chenye lebo, maelezo na maandishi ya kosa, vilivyounganishwa kwa for, aria-describedby na aria-invalid."
 
+msgid "A form that makes an account beside a picture or a message."
+msgstr "Fomu ya kufungua akaunti kando ya picha au ujumbe."
+
+msgid "A form that makes an account: name, email, password and terms, with errors and other ways in."
+msgstr "Fomu ya kufungua akaunti: jina, barua pepe, nenosiri na masharti, yenye makosa na njia nyingine."
+
 msgid "A form with validation"
 msgstr "Fomu yenye ukaguzi"
 
@@ -144,6 +150,9 @@ msgstr "Kitufe cha kibodi, peke yake au katika mchanganyiko, kama kinavyoandikwa
 
 msgid "A label needs at least 2 characters."
 msgstr "Lebo inahitaji angalau herufi 2."
+
+msgid "A list beside the form"
+msgstr "Orodha kando ya fomu"
 
 msgid "A list of your recent invoices"
 msgstr "Orodha ya ankara zako za hivi karibuni"
@@ -192,6 +201,9 @@ msgstr "Sehemu ya ukurasa yenye kichwa, mwili na chini, yenye fremu au wazi, pam
 
 msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
 msgstr "Paneli inayoteleza juu ya ukurasa kutoka ukingo mmoja wake, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
+
+msgid "A password shorter than 8 characters is refused."
+msgstr "Nenosiri lenye herufi chini ya 8 linakataliwa."
 
 msgid "A plain link"
 msgstr "Kiungo cha kawaida"
@@ -247,6 +259,9 @@ msgstr "Orodha ya ujumbe inayoweza kusogezwa ambayo hufuata ujumbe mpya zaidi, h
 msgid "A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette."
 msgstr "Sehemu ya kutafuta juu ya orodha ya amri, inayochujwa unapoandika; moja kwa moja au ndani ya dirisha kama palet ya amri."
 
+msgid "A second step"
+msgstr "Hatua ya pili"
+
 msgid "A section that never changes"
 msgstr "Sehemu isiyobadilika kamwe"
 
@@ -276,6 +291,12 @@ msgstr "Mfululizo mfupi wa maswali, yanayoulizwa hatua moja kwa wakati, yenye ji
 
 msgid "A shorter input, h-8"
 msgstr "Sehemu fupi zaidi, h-8"
+
+msgid "A sign-in form beside a picture or a message, in one column where the space is narrow."
+msgstr "Fomu ya kuingia kando ya picha au ujumbe, na safu moja pale nafasi ni finyu."
+
+msgid "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in."
+msgstr "Fomu ya kuingia kwenye safu moja nyembamba, yenye hatua ya pili ya msimbo wa mara moja, makosa na njia nyingine za kuingia."
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
@@ -424,6 +445,9 @@ msgstr "Hali zote"
 msgid "All towns"
 msgstr "Miji yote"
 
+msgid "Already have an account?"
+msgstr "Tayari una akaunti?"
+
 msgid "Always Show Bookmarks Bar"
 msgstr "Onyesha upau wa alamisho kila wakati"
 
@@ -444,6 +468,12 @@ msgstr "Kiasi"
 
 msgid "An All option, and an error"
 msgstr "Chaguo la Zote, na kosa"
+
+msgid "An account needs only an email and a password."
+msgstr "Akaunti inahitaji barua pepe na nenosiri tu."
+
+msgid "An account with this email already exists."
+msgstr "Tayari kuna akaunti ya barua pepe hii."
 
 msgid "An action that runs on the server"
 msgstr "Kitendo kinachofanyika kwenye seva"
@@ -567,6 +597,9 @@ msgstr "Ujuzi wa msaidizi"
 
 msgid "At least 8 characters"
 msgstr "Angalau herufi 8"
+
+msgid "At least 8 characters."
+msgstr "Angalau herufi 8."
 
 msgid "Audit log"
 msgstr "Kumbukumbu"
@@ -997,6 +1030,9 @@ msgstr "Tengeneza njia ya mkato..."
 msgid "Create account"
 msgstr "Fungua akaunti"
 
+msgid "Create one"
+msgstr "Fungua moja"
+
 msgid "Create your account"
 msgstr "Fungua akaunti yako"
 
@@ -1174,11 +1210,23 @@ msgstr "Kwa vyovyote, nitatuma matokeo kwenye mjadala huu."
 msgid "Email"
 msgstr "Barua pepe"
 
+msgid "Email and password"
+msgstr "Barua pepe na nenosiri"
+
 msgid "Email digest"
 msgstr "Muhtasari wa barua pepe"
 
 msgid "Email link"
 msgstr "Tuma kiungo kwa barua pepe"
+
+msgid "Email me a sign-in link"
+msgstr "Nitumie kiungo cha kuingia kwa barua pepe"
+
+msgid "Email me a sign-up link"
+msgstr "Nitumie kiungo cha kujisajili kwa barua pepe"
+
+msgid "Email only, with an error"
+msgstr "Barua pepe tu, na hitilafu"
 
 msgid "Email, dimmed with its input"
 msgstr "Barua pepe, inafifia pamoja na sehemu yake"
@@ -1302,6 +1350,9 @@ msgstr "Kwa watumiaji wanaoona, kuhakiki maudhui yaliyo nyuma ya kiungo."
 
 msgid "Force Reload"
 msgstr "Pakia upya kwa nguvu"
+
+msgid "Form and message"
+msgstr "Fomu na ujumbe"
 
 msgid "Forward"
 msgstr "Songa mbele"
@@ -1486,6 +1537,9 @@ msgstr "Unataka kuagiza ngapi, 1 hadi 10."
 msgid "How to install dependencies and structure your app."
 msgstr "Jinsi ya kusakinisha mahitaji na kupanga programu yako."
 
+msgid "I accept the terms of use"
+msgstr "Nakubali masharti ya matumizi"
+
 msgid "I'll flag anything else I find while reading."
 msgstr "Nitaashiria chochote kingine nitakachokipata nikisoma."
 
@@ -1602,6 +1656,9 @@ msgstr "Ankara 0042"
 
 msgid "Invoices"
 msgstr "Ankara"
+
+msgid "Invoices, quotes and receipts in one place."
+msgstr "Ankara, makadirio na risiti mahali pamoja."
 
 msgid "Is there anything else we should know?"
 msgstr "Je, kuna jambo lingine tunalopaswa kujua?"
@@ -1864,6 +1921,9 @@ msgstr "Ujumbe"
 msgid "Message actions"
 msgstr "Vitendo vya ujumbe"
 
+msgid "Message and form"
+msgstr "Ujumbe na fomu"
+
 msgid "Message archived"
 msgstr "Ujumbe umehifadhiwa kwenye kumbukumbu"
 
@@ -1957,6 +2017,9 @@ msgstr "Jina"
 msgid "Name must be at least 2 characters."
 msgstr "Jina liwe na herufi 2 au zaidi."
 
+msgid "Name, email and password"
+msgstr "Jina, barua pepe na nenosiri"
+
 msgid "Native select"
 msgstr "Orodha asilia ya kuchagua"
 
@@ -2007,6 +2070,9 @@ msgstr "Habari"
 
 msgid "Next"
 msgstr "Inayofuata"
+
+msgid "No account yet?"
+msgstr "Bado huna akaunti?"
 
 msgid "No calls match these filters"
 msgstr "Hakuna simu zinazolingana na vichujio hivi"
@@ -2200,6 +2266,9 @@ msgstr "Oda hufika ndani ya siku 3 hadi 5 za kazi. Unapata kiungo cha kufuatilia
 msgid "Other"
 msgstr "Nyingine"
 
+msgid "Other ways to sign in"
+msgstr "Njia nyingine za kuingia"
+
 msgid "Outline"
 msgstr "Ya mstari"
 
@@ -2313,6 +2382,12 @@ msgstr "Chagua angalau 20."
 
 msgid "Picked: %{reply}"
 msgstr "Imechaguliwa: %{reply}"
+
+msgid "Picture and form"
+msgstr "Picha na fomu"
+
+msgid "Picture on the first side"
+msgstr "Picha upande wa kwanza"
 
 msgid "Pictures"
 msgstr "Picha"
@@ -2487,6 +2562,9 @@ msgstr "Lebo za toleo"
 
 msgid "Reload"
 msgstr "Pakia upya"
+
+msgid "Remind late payers"
+msgstr "Wakumbushe wanaochelewa kulipa"
 
 msgid "Remove"
 msgstr "Ondoa"
@@ -2671,6 +2749,9 @@ msgstr "Usalama"
 msgid "Security alerts"
 msgstr "Tahadhari za usalama"
 
+msgid "See what is paid and what is still owed."
+msgstr "Ona kilicholipwa na kinachodaiwa bado."
+
 msgid "Select a food"
 msgstr "Chagua chakula"
 
@@ -2697,6 +2778,9 @@ msgstr "Tuma"
 
 msgid "Send a message"
 msgstr "Tuma ujumbe"
+
+msgid "Send an invoice in a minute"
+msgstr "Tuma ankara kwa dakika moja"
 
 msgid "Send invite"
 msgstr "Tuma mwaliko"
@@ -2817,6 +2901,9 @@ msgstr "Pande"
 
 msgid "Sides and alignment"
 msgstr "Pande na mpangilio"
+
+msgid "Sign in"
+msgstr "Ingia"
 
 msgid "Sign up"
 msgstr "Jisajili"
@@ -3079,6 +3166,15 @@ msgstr "Asante. Sehemu ya uingizaji ndiyo nisiyohakika nayo."
 msgid "That address is taken."
 msgstr "Anwani hiyo imechukuliwa."
 
+msgid "That code is not right."
+msgstr "Msimbo huo si sahihi."
+
+msgid "That is where the host makes the account."
+msgstr "Hapo ndipo mfumo wako unapofungua akaunti."
+
+msgid "That is where the host signs the person in."
+msgstr "Hapo ndipo mfumo wako unapomwingiza mtu."
+
 msgid "The answer grows once a second; the view follows it."
 msgstr "Jibu hukua mara moja kwa sekunde; mwonekano hulifuta."
 
@@ -3093,6 +3189,12 @@ msgstr "Kadi haijaisha muda"
 
 msgid "The card number is correct"
 msgstr "Namba ya kadi ni sahihi"
+
+msgid "The code is in your authenticator app."
+msgstr "Msimbo uko kwenye programu yako ya uthibitishaji."
+
+msgid "The code of this example is 123456."
+msgstr "Msimbo wa mfano huu ni 123456."
 
 msgid "The coloured pill a chat message is written on, with variants and reactions."
 msgstr "Kibonge cha rangi ambacho ujumbe wa gumzo huandikiwa, chenye aina na mitikio."
@@ -3267,6 +3369,9 @@ msgstr "Kataa"
 
 msgid "Thumbs up"
 msgstr "Kubali"
+
+msgid "Tick this box to go on."
+msgstr "Weka alama kwenye kisanduku hiki ili kuendelea."
 
 msgid "Time"
 msgstr "Saa"
@@ -3613,6 +3718,9 @@ msgstr "Yenye kishikio"
 msgid "With a label"
 msgstr "Pamoja na lebo"
 
+msgid "With a second step"
+msgstr "Na hatua ya pili"
+
 msgid "With a separator"
 msgstr "Na kitenganishi"
 
@@ -3649,6 +3757,9 @@ msgstr "Pamoja na aikoni"
 msgid "With presets"
 msgstr "Na machaguo ya haraka"
 
+msgid "With terms and another way in"
+msgstr "Na masharti na njia nyingine"
+
 msgid "With text"
 msgstr "Na maandishi"
 
@@ -3670,6 +3781,9 @@ msgstr "Nchi ya kazi"
 msgid "Works for me."
 msgstr "Inanifaa."
 
+msgid "Works on a phone"
+msgstr "Inafanya kazi kwenye simu"
+
 msgid "Write a message"
 msgstr "Andika ujumbe"
 
@@ -3690,6 +3804,9 @@ msgstr "Andikia timu ya msaada kupitia akaunti yako, au tupigie simu siku za kaz
 
 msgid "Written by"
 msgstr "Imeandikwa na"
+
+msgid "Wrong email or password."
+msgstr "Barua pepe au nenosiri si sahihi."
 
 msgid "Yes — Friday, with a quiet Monday to watch it."
 msgstr "Ndiyo — Ijumaa, na Jumatatu tulivu ya kuiangalia."

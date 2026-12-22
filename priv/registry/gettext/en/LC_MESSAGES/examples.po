@@ -115,6 +115,12 @@ msgstr ""
 msgid "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid."
 msgstr ""
 
+msgid "A form that makes an account beside a picture or a message."
+msgstr ""
+
+msgid "A form that makes an account: name, email, password and terms, with errors and other ways in."
+msgstr ""
+
 msgid "A form with validation"
 msgstr ""
 
@@ -128,6 +134,9 @@ msgid "A key on the keyboard, alone or in a combination, as written in a hint or
 msgstr ""
 
 msgid "A label needs at least 2 characters."
+msgstr ""
+
+msgid "A list beside the form"
 msgstr ""
 
 msgid "A list of your recent invoices"
@@ -176,6 +185,9 @@ msgid "A page section with a header, body and footer, boxed or open, with a band
 msgstr ""
 
 msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
+msgstr ""
+
+msgid "A password shorter than 8 characters is refused."
 msgstr ""
 
 msgid "A plain link"
@@ -229,6 +241,9 @@ msgstr ""
 msgid "A search field over a list of commands, filtered while typing; inline or in a dialog as a command palette."
 msgstr ""
 
+msgid "A second step"
+msgstr ""
+
 msgid "A section that never changes"
 msgstr ""
 
@@ -257,6 +272,12 @@ msgid "A short series of questions, asked one step at a time, with one answer, s
 msgstr ""
 
 msgid "A shorter input, h-8"
+msgstr ""
+
+msgid "A sign-in form beside a picture or a message, in one column where the space is narrow."
+msgstr ""
+
+msgid "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in."
 msgstr ""
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
@@ -403,6 +424,9 @@ msgstr ""
 msgid "All towns"
 msgstr ""
 
+msgid "Already have an account?"
+msgstr ""
+
 msgid "Always Show Bookmarks Bar"
 msgstr ""
 
@@ -422,6 +446,12 @@ msgid "Amount"
 msgstr ""
 
 msgid "An All option, and an error"
+msgstr ""
+
+msgid "An account needs only an email and a password."
+msgstr ""
+
+msgid "An account with this email already exists."
 msgstr ""
 
 msgid "An action that runs on the server"
@@ -542,6 +572,9 @@ msgid "Assistant skills"
 msgstr ""
 
 msgid "At least 8 characters"
+msgstr ""
+
+msgid "At least 8 characters."
 msgstr ""
 
 msgid "Audit log"
@@ -973,6 +1006,9 @@ msgstr ""
 msgid "Create account"
 msgstr ""
 
+msgid "Create one"
+msgstr ""
+
 msgid "Create your account"
 msgstr ""
 
@@ -1150,10 +1186,22 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+msgid "Email and password"
+msgstr ""
+
 msgid "Email digest"
 msgstr ""
 
 msgid "Email link"
+msgstr ""
+
+msgid "Email me a sign-in link"
+msgstr ""
+
+msgid "Email me a sign-up link"
+msgstr ""
+
+msgid "Email only, with an error"
 msgstr ""
 
 msgid "Email, dimmed with its input"
@@ -1277,6 +1325,9 @@ msgid "For sighted users to preview content available behind a link."
 msgstr ""
 
 msgid "Force Reload"
+msgstr ""
+
+msgid "Form and message"
 msgstr ""
 
 msgid "Forward"
@@ -1462,6 +1513,9 @@ msgstr ""
 msgid "How to install dependencies and structure your app."
 msgstr ""
 
+msgid "I accept the terms of use"
+msgstr ""
+
 msgid "I'll flag anything else I find while reading."
 msgstr ""
 
@@ -1577,6 +1631,9 @@ msgid "Invoice 0042"
 msgstr ""
 
 msgid "Invoices"
+msgstr ""
+
+msgid "Invoices, quotes and receipts in one place."
 msgstr ""
 
 msgid "Is there anything else we should know?"
@@ -1840,6 +1897,9 @@ msgstr ""
 msgid "Message actions"
 msgstr ""
 
+msgid "Message and form"
+msgstr ""
+
 msgid "Message archived"
 msgstr ""
 
@@ -1933,6 +1993,9 @@ msgstr ""
 msgid "Name must be at least 2 characters."
 msgstr ""
 
+msgid "Name, email and password"
+msgstr ""
+
 msgid "Native select"
 msgstr ""
 
@@ -1982,6 +2045,9 @@ msgid "News"
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+msgid "No account yet?"
 msgstr ""
 
 msgid "No calls match these filters"
@@ -2176,6 +2242,9 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+msgid "Other ways to sign in"
+msgstr ""
+
 msgid "Outline"
 msgstr ""
 
@@ -2288,6 +2357,12 @@ msgid "Pick at least 20."
 msgstr ""
 
 msgid "Picked: %{reply}"
+msgstr ""
+
+msgid "Picture and form"
+msgstr ""
+
+msgid "Picture on the first side"
 msgstr ""
 
 msgid "Pictures"
@@ -2462,6 +2537,9 @@ msgid "Release tags"
 msgstr ""
 
 msgid "Reload"
+msgstr ""
+
+msgid "Remind late payers"
 msgstr ""
 
 msgid "Remove"
@@ -2647,6 +2725,9 @@ msgstr ""
 msgid "Security alerts"
 msgstr ""
 
+msgid "See what is paid and what is still owed."
+msgstr ""
+
 msgid "Select a food"
 msgstr ""
 
@@ -2672,6 +2753,9 @@ msgid "Send"
 msgstr ""
 
 msgid "Send a message"
+msgstr ""
+
+msgid "Send an invoice in a minute"
 msgstr ""
 
 msgid "Send invite"
@@ -2792,6 +2876,9 @@ msgid "Sides"
 msgstr ""
 
 msgid "Sides and alignment"
+msgstr ""
+
+msgid "Sign in"
 msgstr ""
 
 msgid "Sign up"
@@ -3055,6 +3142,15 @@ msgstr ""
 msgid "That address is taken."
 msgstr ""
 
+msgid "That code is not right."
+msgstr ""
+
+msgid "That is where the host makes the account."
+msgstr ""
+
+msgid "That is where the host signs the person in."
+msgstr ""
+
 msgid "The answer grows once a second; the view follows it."
 msgstr ""
 
@@ -3068,6 +3164,12 @@ msgid "The card has not expired"
 msgstr ""
 
 msgid "The card number is correct"
+msgstr ""
+
+msgid "The code is in your authenticator app."
+msgstr ""
+
+msgid "The code of this example is 123456."
 msgstr ""
 
 msgid "The coloured pill a chat message is written on, with variants and reactions."
@@ -3242,6 +3344,9 @@ msgid "Thumbs down"
 msgstr ""
 
 msgid "Thumbs up"
+msgstr ""
+
+msgid "Tick this box to go on."
 msgstr ""
 
 msgid "Time"
@@ -3589,6 +3694,9 @@ msgstr ""
 msgid "With a label"
 msgstr ""
 
+msgid "With a second step"
+msgstr ""
+
 msgid "With a separator"
 msgstr ""
 
@@ -3625,6 +3733,9 @@ msgstr ""
 msgid "With presets"
 msgstr ""
 
+msgid "With terms and another way in"
+msgstr ""
+
 msgid "With text"
 msgstr ""
 
@@ -3646,6 +3757,9 @@ msgstr ""
 msgid "Works for me."
 msgstr ""
 
+msgid "Works on a phone"
+msgstr ""
+
 msgid "Write a message"
 msgstr ""
 
@@ -3665,6 +3779,9 @@ msgid "Write to the support team from your account, or call us on weekdays betwe
 msgstr ""
 
 msgid "Written by"
+msgstr ""
+
+msgid "Wrong email or password."
 msgstr ""
 
 msgid "Yes — Friday, with a quiet Monday to watch it."

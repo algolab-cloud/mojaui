@@ -1,0 +1,12 @@
+{
+  "name": "sign_in_simple",
+  "class": "a",
+  "block": true,
+  "description": "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in.",
+  "depends_on": ["alert", "button", "checkbox", "field", "icon", "input", "input_otp", "label"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "code_step", "providers"],
+  "since": "0.1.0",
+  "changed_in": []
+}

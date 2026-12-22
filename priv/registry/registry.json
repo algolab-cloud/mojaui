@@ -1715,6 +1715,135 @@
       "sha256": "131a34373dc3d38ba3b74998067efe3dc6067a5d6f6ed13bcf1d235c18bbba52"
     },
     {
+      "name": "sign_in_simple",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in.",
+      "files": [
+        "components/sign_in_simple.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "checkbox",
+        "field",
+        "icon",
+        "input",
+        "input_otp",
+        "label"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "code_step",
+        "providers"
+      ],
+      "gettext": [
+        "Back",
+        "Email",
+        "Enter the %{count}-digit code.",
+        "Forgot password?",
+        "Keep me signed in",
+        "Password",
+        "Sign in",
+        "Two-step check",
+        "Verification code",
+        "Verify",
+        "or"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "efe3a18b575ea22913b491a74d133f1d48fcbf4c5539c64879be094a48abbc1c"
+    },
+    {
+      "name": "sign_in_split",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form beside a picture or a message, in one column where the space is narrow.",
+      "files": [
+        "components/sign_in_split.ex"
+      ],
+      "depends_on": [
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "picture",
+        "end_of_line"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "09688e6247102ae98d03900cca69ef5dc07d3fc9f7c1c95b82ac1df54ee15214"
+    },
+    {
+      "name": "sign_up_simple",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account: name, email, password and terms, with errors and other ways in.",
+      "files": [
+        "components/sign_up_simple.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "checkbox",
+        "field",
+        "icon",
+        "input",
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "terms",
+        "minimal"
+      ],
+      "gettext": [
+        "Create account",
+        "Create an account",
+        "Email",
+        "Name",
+        "Password",
+        "Read the terms"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6789f5c4e64c2be955fab26726cdf6828be18b078cb45102129048ce535eb045"
+    },
+    {
+      "name": "sign_up_split",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account beside a picture or a message.",
+      "files": [
+        "components/sign_up_split.ex"
+      ],
+      "depends_on": [
+        "sign_in_split",
+        "sign_up_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "points",
+        "picture"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a6e34308398bc683c61236963820d1bad5fb9657acba07c1d7b1731fb63df81a"
+    },
+    {
       "name": "skeleton",
       "class": "a",
       "description": "A pulsing placeholder that holds the place of content that is still loading.",
