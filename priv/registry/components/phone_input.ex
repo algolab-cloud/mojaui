@@ -137,11 +137,11 @@ defmodule MojaUI.Components.PhoneInput do
     {aria, rest} = Map.split(assigns.rest, [:"aria-describedby", :"aria-invalid"])
 
     messages = %{
-      one: dgettext("moja_ui", "A %{country} number has %{count} digits.", placeholders()),
+      one: dgettext("moja_ui", "Numbers in %{country} have %{count} digits.", placeholders()),
       range:
         dgettext(
           "moja_ui",
-          "A %{country} number has %{min} to %{max} digits.",
+          "Numbers in %{country} have %{min} to %{max} digits.",
           placeholders()
         ),
       unknown: dgettext("moja_ui", "That country code is not in the list.")
@@ -304,13 +304,41 @@ defmodule MojaUI.Components.PhoneInput do
             if (!e.target.matches("[data-phone-value]")) e.stopPropagation();
           });
           this.el.addEventListener("focusout", (e) => {
-            if (!this.el.contains(e.relatedTarget)) {
-              this.left = true;
-              this.sync();
-            }
+            if (!this.el.contains(e.relatedTarget)) this.leave();
           });
           this.el.addEventListener("moja:select", (e) => this.choose(e.detail.value));
+          this.watchPresses();
           this.sync();
+        },
+
+        // The line with the reason moves what is under the box. Shown while a
+        // button there is still pressed, it would take the button from under
+        // the pointer, so it waits for the press to end.
+        leave() {
+          const show = () => {
+            this.left = true;
+            this.sync();
+          };
+          if (!this.pressing) return show();
+          window.addEventListener("pointerup", () => setTimeout(show), { once: true });
+        },
+
+        // A submit the browser refused: say why, and go to the box.
+        refuse(input) {
+          this.left = true;
+          this.sync();
+          const first = [...(input.form?.elements || [])].find((el) => el.willValidate && !el.validity.valid);
+          if (first === input) input.focus();
+        },
+
+        watchPresses() {
+          this.press = (e) => (this.pressing = e.type === "pointerdown");
+          for (const type of ["pointerdown", "pointerup", "pointercancel"]) window.addEventListener(type, this.press, true);
+          this.el.addEventListener("invalid", (e) => this.refuse(e.target), true);
+        },
+
+        destroyed() {
+          for (const type of ["pointerdown", "pointerup", "pointercancel"]) window.removeEventListener(type, this.press, true);
         },
 
         updated() {
@@ -383,6 +411,18 @@ defmodule MojaUI.Components.PhoneInput do
             this.country = country;
             digits = rest.slice(country.dial.length);
             before = Math.max(0, before - skip - country.dial.length);
+          } else if (!digits.startsWith("0") && digits.length > this.country.max) {
+            // The country code typed without its "+": "255 712 345 678".
+            for (const country of [this.country, this.find(this.el.dataset.defaultCountry)]) {
+              if (!digits.startsWith(country.dial)) continue;
+              const rest = digits.slice(country.dial.length);
+              const length = rest.length - (country.trunk && rest.startsWith("0") ? 1 : 0);
+              if (length < country.min || length > country.max) continue;
+              this.country = country;
+              digits = rest;
+              before = Math.max(0, before - country.dial.length);
+              break;
+            }
           }
 
           digits = digits.slice(0, 15);
@@ -412,11 +452,18 @@ defmodule MojaUI.Components.PhoneInput do
         compose() {
           if (this.unknown) return { value: "", problem: "unknown" };
           let digits = digitsOf(this.number().value);
-          if (digits === "") return { value: "" };
+          // Text with no digit in it, such as a lone "+", is not an empty box.
+          if (digits === "") {
+            return this.number().value.trim() === "" ? { value: "" } : { value: "", problem: "length", short: true };
+          }
           if (this.country.trunk && digits.startsWith("0")) digits = digits.slice(1);
           const { min, max, dial } = this.country;
           if (digits.length < min) return { value: "", problem: "length", short: true };
-          if (digits.length > max) return { value: "", problem: "length" };
+          if (digits.length > max) {
+            // Still on the way to a code typed without its "+".
+            const short = digits.startsWith(dial) && digits.length - dial.length < min;
+            return { value: "", problem: "length", short };
+          }
           return { value: `+${dial}${digits}` };
         },
 

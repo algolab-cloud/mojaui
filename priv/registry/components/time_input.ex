@@ -76,7 +76,8 @@ defmodule MojaUI.Components.TimeInput do
     defaults: [size: @default_size]
   ]
 
-  @segment_class "h-6 rounded-sm bg-transparent p-0 text-center tabular-nums caret-transparent " <>
+  @segment_class "col-start-1 row-start-1 h-6 w-0 min-w-full rounded-sm bg-transparent px-0.5 py-0 " <>
+                   "text-center tabular-nums caret-transparent " <>
                    "outline-none selection:bg-transparent placeholder:text-muted-foreground " <>
                    "focus:bg-accent focus:text-accent-foreground " <>
                    "focus:placeholder:text-accent-foreground disabled:cursor-not-allowed"
@@ -156,7 +157,6 @@ defmodule MojaUI.Components.TimeInput do
         number: shown_hour,
         min: if(cycle == "12", do: 1, else: 0),
         max: if(cycle == "12", do: 12, else: 23),
-        width: "w-7",
         separator: nil
       },
       %{
@@ -167,7 +167,6 @@ defmodule MojaUI.Components.TimeInput do
         number: minute,
         min: 0,
         max: 59,
-        width: "w-8",
         separator: ":"
       }
     ]
@@ -186,8 +185,7 @@ defmodule MojaUI.Components.TimeInput do
               number: period,
               min: 0,
               max: 1,
-              width: "w-9",
-              separator: " "
+              separator: nil
             }
           ]
       else
@@ -305,31 +303,44 @@ defmodule MojaUI.Components.TimeInput do
       >
         <div id={@parts_id} phx-update="ignore" dir="ltr" class="flex min-w-0 items-center">
           <%= for {part, index} <- Enum.with_index(@parts) do %>
-            <span :if={part.separator} aria-hidden="true" class="text-muted-foreground">
+            <span
+              :if={part.separator}
+              data-separator
+              aria-hidden="true"
+              class="px-1 text-muted-foreground"
+            >
               {part.separator}
             </span>
-            <input
-              type="text"
-              id={if index == 0, do: @id, else: "#{@id}-#{part.part}"}
-              role="spinbutton"
-              inputmode={if part.part == "period", do: "text", else: "numeric"}
-              autocomplete="off"
-              spellcheck="false"
-              size="1"
-              value={part.text}
-              placeholder={part.placeholder}
-              aria-label={part.label}
-              aria-valuemin={part.min}
-              aria-valuemax={part.max}
-              aria-valuenow={part.number}
-              aria-valuetext={part.text || part.placeholder}
-              aria-describedby={@describedby}
-              aria-invalid={@invalid && "true"}
-              required={@required}
-              disabled={@disabled}
-              data-part={part.part}
-              class={[@segment_class, part.width]}
-            />
+            <span class={["inline-grid tabular-nums", part.part == "period" && "ms-1.5"]}>
+              <span
+                aria-hidden="true"
+                class="invisible col-start-1 row-start-1 h-0 px-0.5 whitespace-pre"
+              >
+                {part.text || part.placeholder}
+              </span>
+              <input
+                type="text"
+                id={if index == 0, do: @id, else: "#{@id}-#{part.part}"}
+                role="spinbutton"
+                inputmode={if part.part == "period", do: "text", else: "numeric"}
+                autocomplete="off"
+                spellcheck="false"
+                size="1"
+                value={part.text}
+                placeholder={part.placeholder}
+                aria-label={part.label}
+                aria-valuemin={part.min}
+                aria-valuemax={part.max}
+                aria-valuenow={part.number}
+                aria-valuetext={part.text || part.placeholder}
+                aria-describedby={@describedby}
+                aria-invalid={@invalid && "true"}
+                required={@required}
+                disabled={@disabled}
+                data-part={part.part}
+                class={@segment_class}
+              />
+            </span>
           <% end %>
           <input
             type="text"
@@ -390,10 +401,7 @@ defmodule MojaUI.Components.TimeInput do
           });
           this.el.addEventListener("focusout", (e) => {
             if (e.target.matches("[data-part]")) this.settle(e.target);
-            if (!this.el.contains(e.relatedTarget)) {
-              this.left = true;
-              this.sync();
-            }
+            if (!this.el.contains(e.relatedTarget)) this.leave();
           });
           // A press on the box, not on a part, starts at the first empty one.
           this.el.addEventListener("pointerdown", (e) => {
@@ -406,7 +414,38 @@ defmodule MojaUI.Components.TimeInput do
           // The calendar beside a date: it speaks MojaUI's events, not UI SDK's.
           this.el.addEventListener("moja:change", (e) => this.onPicked(e));
           this.el.addEventListener("moja:open-change", (e) => this.onOpen(e));
+          this.watchPresses();
           this.sync();
+        },
+
+        // The line with the reason moves what is under the box. Shown while a
+        // button there is still pressed, it would take the button from under
+        // the pointer, so it waits for the press to end.
+        leave() {
+          const show = () => {
+            this.left = true;
+            this.sync();
+          };
+          if (!this.pressing) return show();
+          window.addEventListener("pointerup", () => setTimeout(show), { once: true });
+        },
+
+        // A submit the browser refused: say why, and go to the box.
+        refuse(input) {
+          this.left = true;
+          this.sync();
+          const first = [...(input.form?.elements || [])].find((el) => el.willValidate && !el.validity.valid);
+          if (first === input) input.focus();
+        },
+
+        watchPresses() {
+          this.press = (e) => (this.pressing = e.type === "pointerdown");
+          for (const type of ["pointerdown", "pointerup", "pointercancel"]) window.addEventListener(type, this.press, true);
+          this.el.addEventListener("invalid", (e) => this.refuse(e.target), true);
+        },
+
+        destroyed() {
+          for (const type of ["pointerdown", "pointerup", "pointercancel"]) window.removeEventListener(type, this.press, true);
         },
 
         updated() {
@@ -481,6 +520,7 @@ defmodule MojaUI.Components.TimeInput do
 
         write(input, text, number) {
           input.value = text;
+          input.previousElementSibling.textContent = text || input.placeholder;
           if (number === null) input.removeAttribute("aria-valuenow");
           else input.setAttribute("aria-valuenow", String(number));
           input.setAttribute("aria-valuetext", text || input.placeholder);

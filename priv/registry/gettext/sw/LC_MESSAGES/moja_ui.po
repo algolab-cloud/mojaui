@@ -18,12 +18,6 @@ msgid_plural "%{count} rows selected"
 msgstr[0] "Safu 1 imechaguliwa"
 msgstr[1] "Safu %{count} zimechaguliwa"
 
-msgid "A %{country} number has %{count} digits."
-msgstr "Namba ya %{country} ina tarakimu %{count}."
-
-msgid "A %{country} number has %{min} to %{max} digits."
-msgstr "Namba ya %{country} ina tarakimu %{min} hadi %{max}."
-
 msgid "AM"
 msgstr "AM"
 
@@ -266,6 +260,12 @@ msgstr "Arifa"
 
 msgid "November"
 msgstr "Novemba"
+
+msgid "Numbers in %{country} have %{count} digits."
+msgstr "Namba za %{country} zina tarakimu %{count}."
+
+msgid "Numbers in %{country} have %{min} to %{max} digits."
+msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
 
 msgid "October"
 msgstr "Oktoba"

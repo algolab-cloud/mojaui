@@ -61,7 +61,7 @@ defmodule MojaUIDocs.Components.PhoneInputTest do
     with_locale("en", fn ->
       html = render_phone([])
       assert html =~ "Search countries"
-      assert attr_of(html, "#tel-root", "data-messages") =~ "number has {count} digits"
+      assert attr_of(html, "#tel-root", "data-messages") =~ "have {count} digits"
     end)
 
     with_locale("sw", fn ->

@@ -11,6 +11,23 @@ const value = (page: Page, id: string) => page.locator(`#${id}-value`);
 const code = (page: Page, id: string) =>
   page.locator(`#${id}-root`).getByRole("button", { name: /^Country code/ });
 
+// Records each submit the browser fires, with what the form would send.
+const watchSubmits = (page: Page, name: string) =>
+  page.evaluate((name) => {
+    const w = window as unknown as { __submits: string[] };
+    w.__submits = [];
+    window.addEventListener(
+      "submit",
+      (e) => {
+        const form = new FormData(e.target as HTMLFormElement);
+        w.__submits.push(String(form.get(name)));
+      },
+      true,
+    );
+  }, name);
+const submits = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __submits: string[] }).__submits);
+
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
     test(`phone_input/${example} passes axe in both themes`, async ({
@@ -83,7 +100,7 @@ test("an impossible length is said plainly", async ({ page, gotoExample }) => {
   await expect(problem).toBeHidden();
   await other.press("Tab");
   await code(page, "example-phone").focus();
-  await expect(problem).toHaveText("A Tanzania number has 9 digits.");
+  await expect(problem).toHaveText("Numbers in Tanzania have 9 digits.");
   await expect(other).toHaveAttribute("aria-invalid", "true");
   await other.fill("7123456789");
   await expect(problem).toBeVisible();
@@ -147,3 +164,61 @@ test("form: errors, submit and a reconnect", async ({
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("#example-saved")).toContainText("+255712345678");
 });
+
+test("Save is stopped while the box holds half a number", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("phone_input", "form");
+  await watchSubmits(page, "booking[phone]");
+  await number(page, "booking_phone").pressSequentially("7123");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#booking_phone-problem")).toHaveText(
+    "Numbers in Tanzania have 9 digits.",
+  );
+  await expect(page.locator("#booking_phone")).toBeFocused();
+  expect(await submits(page)).toEqual([]);
+  // Enter inside the box does not submit it either.
+  await page.keyboard.press("Enter");
+  expect(await submits(page)).toEqual([]);
+});
+
+test("an emptied box is submitted as empty", async ({ page, gotoExample }) => {
+  await gotoExample("phone_input", "form");
+  await watchSubmits(page, "booking[phone]");
+  await number(page, "booking_phone").pressSequentially("712345678");
+  await number(page, "booking_phone").fill("");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#booking_phone-error")).toBeVisible();
+  expect(await submits(page)).toEqual([""]);
+});
+
+test("a box with no digits stops Save", async ({ page, gotoExample }) => {
+  await gotoExample("phone_input", "form");
+  await watchSubmits(page, "booking[phone]");
+  await number(page, "booking_phone").pressSequentially("+");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(number(page, "booking_phone")).toBeFocused();
+  expect(await submits(page)).toEqual([]);
+});
+
+const WAYS = [
+  ["0712 345 678", "+255712345678", "+255"],
+  ["+255712345678", "+255712345678", "+255"],
+  ["255 712 345 678", "+255712345678", "+255"],
+  ["+254 712 345 678", "+254712345678", "+254"],
+  ["+254 0712 345 678", "+254712345678", "+254"],
+] as const;
+
+for (const [text, e164, dial] of WAYS) {
+  for (const way of ["typed", "pasted"]) {
+    test(`${way} ${text} is sent as ${e164}`, async ({ page, gotoExample }) => {
+      await gotoExample("phone_input", "basic");
+      const other = number(page, "example-other");
+      if (way === "typed") await other.pressSequentially(text);
+      else await other.fill(text);
+      await expect(value(page, "example-other")).toHaveValue(e164);
+      await expect(code(page, "example-other")).toContainText(dial);
+    });
+  }
+}

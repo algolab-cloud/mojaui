@@ -702,7 +702,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0d9295e73cb48f3c2dd095b7b895c746b1a89bbb02d1774fd1260c9007dcb18f"
+      "sha256": "8c6fa847ee221d53bc888589bb693e6b7088646d7815e4c29073b204832021b4"
     },
     {
       "name": "date_picker",
@@ -1486,8 +1486,6 @@
         "server_value"
       ],
       "gettext": [
-        "A %{country} number has %{count} digits.",
-        "A %{country} number has %{min} to %{max} digits.",
         "Belgium",
         "Burundi",
         "Canada",
@@ -1506,6 +1504,8 @@
         "Mozambique",
         "Netherlands",
         "Nigeria",
+        "Numbers in %{country} have %{count} digits.",
+        "Numbers in %{country} have %{min} to %{max} digits.",
         "Pakistan",
         "Rwanda",
         "Saudi Arabia",
@@ -1525,7 +1525,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "b9f55609dfa545b0a8b1a4be2b28eb241b33d5f903a34d3e6063a009074ebfce"
+      "sha256": "5c78f9a4cb42815c50153701b30d47cfdfd3d001a38539f38ff8a9abee360228"
     },
     {
       "name": "popover",
@@ -2088,7 +2088,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "34e6d18559718c9d0e33a137f803111b5e452ea7915340b70e20c0301d3a2e34"
+      "sha256": "dc79f139f20afc64c8bee68c00197ae103eebe8e4ccf4e5aa2bdc4ccdcd6f852"
     },
     {
       "name": "toggle",

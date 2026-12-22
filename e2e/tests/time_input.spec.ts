@@ -16,6 +16,56 @@ const part = (page: Page, id: string, name = "hour") =>
   page.locator(name === "hour" ? `#${id}` : `#${id}-${name}`);
 const value = (page: Page, id: string) => page.locator(`#${id}-value`);
 
+// The room on each side of every separator: from the text (or placeholder) of
+// the part before it to the mark, and from the mark to the next part's text.
+const gaps = (page: Page, id: string) =>
+  page.locator(`#${id}-root [data-segments-box]`).evaluate((box) => {
+    const ink = (input: HTMLInputElement) => {
+      const style = getComputedStyle(input);
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.font = `${style.fontSize} ${style.fontFamily}`;
+      const probe = document.createElement("span");
+      probe.textContent = input.value || input.placeholder;
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${style.font};font-variant-numeric:${style.fontVariantNumeric}`;
+      document.body.append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      const r = input.getBoundingClientRect();
+      const middle = r.left + r.width / 2;
+      return { left: middle - width / 2, right: middle + width / 2 };
+    };
+    const inputs = [...box.querySelectorAll<HTMLInputElement>("[data-part]")];
+    return [...box.querySelectorAll("[data-separator]")].map((mark, i) => {
+      const range = document.createRange();
+      range.selectNodeContents(mark.firstChild!);
+      const text = mark.textContent!;
+      range.setStart(mark.firstChild!, text.indexOf(text.trim()));
+      range.setEnd(mark.firstChild!, text.indexOf(text.trim()) + 1);
+      const glyph = range.getBoundingClientRect();
+      return {
+        before: glyph.left - ink(inputs[i]).right,
+        after: ink(inputs[i + 1]).left - glyph.right,
+      };
+    });
+  });
+
+// Records each submit the browser fires, with what the form would send.
+const watchSubmits = (page: Page, name: string) =>
+  page.evaluate((name) => {
+    const w = window as unknown as { __submits: string[] };
+    w.__submits = [];
+    window.addEventListener(
+      "submit",
+      (e) => {
+        const form = new FormData(e.target as HTMLFormElement);
+        w.__submits.push(String(form.get(name)));
+      },
+      true,
+    );
+  }, name);
+const submits = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __submits: string[] }).__submits);
+
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
     test(`time_input/${example} passes axe in both themes`, async ({
@@ -196,4 +246,79 @@ test("form: errors, submit and a reconnect", async ({
   await expect(part(page, "booking_at")).toHaveValue("10");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.locator("#example-saved")).toContainText("10:30");
+});
+
+for (const width of [1280, 390]) {
+  test(`the same room on both sides of every separator at ${width}`, async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoExample("time_input", "basic");
+    for (const filled of [false, true]) {
+      if (filled) {
+        await page.locator("#example-end").click();
+        await page.keyboard.type("0930");
+      }
+      const found = await gaps(page, "example-end");
+      expect(found).toHaveLength(1);
+      for (const gap of found) {
+        expect(Math.abs(gap.before - gap.after)).toBeLessThan(1.5);
+        expect(Math.abs(gap.before - found[0].before)).toBeLessThan(1.5);
+      }
+    }
+  });
+}
+
+for (const width of [1280, 390]) {
+  test(`the same room on both sides of every separator at ${width} on a 12 hour clock`, async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await gotoExample("time_input", "twelve_hour");
+    for (const filled of [false, true]) {
+      if (filled) {
+        await page.locator("#example-call").click();
+        await page.keyboard.type("0445p");
+      }
+      const found = await gaps(page, "example-call");
+      expect(found).toHaveLength(1);
+      for (const gap of found) {
+        expect(Math.abs(gap.before - gap.after)).toBeLessThan(1.5);
+        expect(Math.abs(gap.before - found[0].before)).toBeLessThan(1.5);
+      }
+    }
+  });
+}
+
+test("Save is stopped while the box holds half a time", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("time_input", "form");
+  await watchSubmits(page, "booking[at]");
+  await page.locator("#booking_at").click();
+  await page.keyboard.type("10");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#booking_at-problem")).toHaveText(
+    "Finish the time.",
+  );
+  await expect(page.locator("#booking_at")).toBeFocused();
+  expect(await submits(page)).toEqual([]);
+  // Enter inside the box does not submit it either.
+  await page.keyboard.press("Enter");
+  expect(await submits(page)).toEqual([]);
+});
+
+test("an emptied box is submitted as empty", async ({ page, gotoExample }) => {
+  await gotoExample("time_input", "form");
+  await watchSubmits(page, "booking[at]");
+  await page.locator("#booking_at").click();
+  await page.keyboard.type("1030");
+  await part(page, "booking_at", "minute").press("Delete");
+  await part(page, "booking_at").press("Delete");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#booking_at-error")).toBeVisible();
+  expect(await submits(page)).toEqual([""]);
 });

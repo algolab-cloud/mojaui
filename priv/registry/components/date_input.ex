@@ -132,8 +132,7 @@ defmodule MojaUI.Components.DateInput do
         text: value && pad(value.day),
         number: value && value.day,
         min: 1,
-        max: 31,
-        width: "w-8"
+        max: 31
       },
       "m" => %{
         part: "month",
@@ -142,8 +141,7 @@ defmodule MojaUI.Components.DateInput do
         text: value && pad(value.month),
         number: value && value.month,
         min: 1,
-        max: 12,
-        width: "w-8"
+        max: 12
       },
       "y" => %{
         part: "year",
@@ -152,8 +150,7 @@ defmodule MojaUI.Components.DateInput do
         text: value && Integer.to_string(value.year),
         number: value && value.year,
         min: 1,
-        max: 9999,
-        width: "w-14"
+        max: 9999
       }
     }
 
