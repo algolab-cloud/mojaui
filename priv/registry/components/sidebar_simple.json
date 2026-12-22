@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_simple",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar, a header with a breadcrumb and an account menu.",
+  "depends_on": ["avatar", "breadcrumb", "dropdown_menu", "icon", "separator", "sidebar"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "header", "plain"],
+  "since": "0.1.0",
+  "changed_in": []
+}

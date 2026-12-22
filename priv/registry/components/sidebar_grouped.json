@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_grouped",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar whose groups open and close, with counts.",
+  "depends_on": ["collapsible", "icon", "sidebar", "sidebar_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "counts", "server"],
+  "since": "0.1.0",
+  "changed_in": []
+}

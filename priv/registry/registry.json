@@ -599,6 +599,45 @@
       "sha256": "12ee706cd942a5c6240fa43d0eb26808057f9777750f3c383858ae4f502a6186"
     },
     {
+      "name": "dashboard_simple",
+      "class": "a",
+      "block": true,
+      "description": "A dashboard with figures, a chart over time, a searchable table and a short list, beside a sidebar.",
+      "files": [
+        "components/dashboard_simple.ex"
+      ],
+      "depends_on": [
+        "data_list",
+        "data_table",
+        "empty",
+        "sidebar_simple",
+        "skeleton",
+        "stat",
+        "time_chart",
+        "toolbar"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading",
+        "empty"
+      ],
+      "gettext": [
+        "Dashboard",
+        "No data",
+        "No records yet",
+        "Nothing yet",
+        "Recent",
+        "Records",
+        "Search"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c937c88fe1a8a3b50df61b2a8e8c636566c04a513de1163e1bae06a86f575d7c"
+    },
+    {
       "name": "data_list",
       "class": "a",
       "description": "A stacked list of records for a narrow screen, with a title, a value, pairs of facts and a footer.",
@@ -1713,6 +1752,112 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "131a34373dc3d38ba3b74998067efe3dc6067a5d6f6ed13bcf1d235c18bbba52"
+    },
+    {
+      "name": "sidebar_floating",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar that floats beside it in a bordered panel.",
+      "files": [
+        "components/sidebar_floating.ex"
+      ],
+      "depends_on": [
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "rail",
+        "plain"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3321fc502520db0354723deefec37ea220bf6a5c31ee957bb7b61842bd18cfe5"
+    },
+    {
+      "name": "sidebar_grouped",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar whose groups open and close, with counts.",
+      "files": [
+        "components/sidebar_grouped.ex"
+      ],
+      "depends_on": [
+        "collapsible",
+        "icon",
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "counts",
+        "server"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e47f5cddedadbdea4d9f4a24193d035bcbd6d406ac5e7393e82d2db58c21d4e2"
+    },
+    {
+      "name": "sidebar_icons",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar that collapses to a rail of icons with tooltips.",
+      "files": [
+        "components/sidebar_icons.ex"
+      ],
+      "depends_on": [
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "rail",
+        "server"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a893700e9ee9e31996940ed3007bcabe5b8dbde5fe0f35280023bd9b941718b8"
+    },
+    {
+      "name": "sidebar_simple",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar, a header with a breadcrumb and an account menu.",
+      "files": [
+        "components/sidebar_simple.ex"
+      ],
+      "depends_on": [
+        "avatar",
+        "breadcrumb",
+        "dropdown_menu",
+        "icon",
+        "separator",
+        "sidebar"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "header",
+        "plain"
+      ],
+      "gettext": [
+        "Main menu"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6521774369907f92d9182765a25402a418b141be5db2224582bda80e3c42fe03"
     },
     {
       "name": "sign_in_simple",
