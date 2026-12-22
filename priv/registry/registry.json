@@ -599,6 +599,45 @@
       "sha256": "12ee706cd942a5c6240fa43d0eb26808057f9777750f3c383858ae4f502a6186"
     },
     {
+      "name": "dashboard_simple",
+      "class": "a",
+      "block": true,
+      "description": "A dashboard with figures, a chart over time, a searchable table and a short list, beside a sidebar.",
+      "files": [
+        "components/dashboard_simple.ex"
+      ],
+      "depends_on": [
+        "data_list",
+        "data_table",
+        "empty",
+        "sidebar_simple",
+        "skeleton",
+        "stat",
+        "time_chart",
+        "toolbar"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading",
+        "empty"
+      ],
+      "gettext": [
+        "Dashboard",
+        "No data",
+        "No records yet",
+        "Nothing yet",
+        "Recent",
+        "Records",
+        "Search"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c937c88fe1a8a3b50df61b2a8e8c636566c04a513de1163e1bae06a86f575d7c"
+    },
+    {
       "name": "data_list",
       "class": "a",
       "description": "A stacked list of records for a narrow screen, with a title, a value, pairs of facts and a footer.",
@@ -1713,6 +1752,344 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "131a34373dc3d38ba3b74998067efe3dc6067a5d6f6ed13bcf1d235c18bbba52"
+    },
+    {
+      "name": "sidebar_calendar",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.",
+      "files": [
+        "components/sidebar_calendar.ex"
+      ],
+      "depends_on": [
+        "calendar",
+        "checkbox",
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "plain",
+        "panel"
+      ],
+      "gettext": [
+        "April",
+        "August",
+        "December",
+        "February",
+        "January",
+        "July",
+        "June",
+        "March",
+        "May",
+        "November",
+        "October",
+        "September"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "017c18a665bf0b12e4db3f3fea337e98c7d29b0909dde8283ac2d61663927110"
+    },
+    {
+      "name": "sidebar_columns",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar of two columns: the sections, and the list of the chosen one.",
+      "files": [
+        "components/sidebar_columns.ex"
+      ],
+      "depends_on": [
+        "badge",
+        "data_list",
+        "icon",
+        "input",
+        "sidebar_simple",
+        "switch"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "search",
+        "rail"
+      ],
+      "gettext": [
+        "Nothing yet",
+        "Search",
+        "Sections",
+        "Unread",
+        "Unread only"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f263055b3438d7c86427c8d1ccb0b50d407d621dc488fa6b572f7973edaa927e"
+    },
+    {
+      "name": "sidebar_end",
+      "class": "a",
+      "block": true,
+      "description": "An app's page between the main menu and a second sidebar with the details of what is open.",
+      "files": [
+        "components/sidebar_end.ex"
+      ],
+      "depends_on": [
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "closed",
+        "server"
+      ],
+      "gettext": [
+        "Details",
+        "Toggle details"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "512c33aca6ff8d28212ef8ee564c848461bae0535b77a6378a926a1c92749c09"
+    },
+    {
+      "name": "sidebar_floating",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar that floats beside it in a bordered panel.",
+      "files": [
+        "components/sidebar_floating.ex"
+      ],
+      "depends_on": [
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "rail",
+        "plain"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3321fc502520db0354723deefec37ea220bf6a5c31ee957bb7b61842bd18cfe5"
+    },
+    {
+      "name": "sidebar_grouped",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar whose groups open and close, with counts.",
+      "files": [
+        "components/sidebar_grouped.ex"
+      ],
+      "depends_on": [
+        "collapsible",
+        "icon",
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "counts",
+        "server"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e47f5cddedadbdea4d9f4a24193d035bcbd6d406ac5e7393e82d2db58c21d4e2"
+    },
+    {
+      "name": "sidebar_icons",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar that collapses to a rail of icons with tooltips.",
+      "files": [
+        "components/sidebar_icons.ex"
+      ],
+      "depends_on": [
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "rail",
+        "server"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a893700e9ee9e31996940ed3007bcabe5b8dbde5fe0f35280023bd9b941718b8"
+    },
+    {
+      "name": "sidebar_simple",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar, a header with a breadcrumb and an account menu.",
+      "files": [
+        "components/sidebar_simple.ex"
+      ],
+      "depends_on": [
+        "avatar",
+        "breadcrumb",
+        "dropdown_menu",
+        "icon",
+        "separator",
+        "sidebar"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "header",
+        "plain"
+      ],
+      "gettext": [
+        "Main menu"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "98ed81592b84e360fbb0abf47e2a6bf73c114cd837e7c2c352cda301228def15"
+    },
+    {
+      "name": "sign_in_simple",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in.",
+      "files": [
+        "components/sign_in_simple.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "checkbox",
+        "field",
+        "icon",
+        "input",
+        "input_otp",
+        "label"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "code_step",
+        "providers"
+      ],
+      "gettext": [
+        "Back",
+        "Email",
+        "Enter the %{count}-digit code.",
+        "Forgot password?",
+        "Keep me signed in",
+        "Password",
+        "Sign in",
+        "Two-step check",
+        "Verification code",
+        "Verify",
+        "or"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "efe3a18b575ea22913b491a74d133f1d48fcbf4c5539c64879be094a48abbc1c"
+    },
+    {
+      "name": "sign_in_split",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form beside a picture or a message, in one column where the space is narrow.",
+      "files": [
+        "components/sign_in_split.ex"
+      ],
+      "depends_on": [
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "picture",
+        "end_of_line"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "09688e6247102ae98d03900cca69ef5dc07d3fc9f7c1c95b82ac1df54ee15214"
+    },
+    {
+      "name": "sign_up_simple",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account: name, email, password and terms, with errors and other ways in.",
+      "files": [
+        "components/sign_up_simple.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "checkbox",
+        "field",
+        "icon",
+        "input",
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "terms",
+        "minimal"
+      ],
+      "gettext": [
+        "Create account",
+        "Create an account",
+        "Email",
+        "Name",
+        "Password",
+        "Read the terms"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6789f5c4e64c2be955fab26726cdf6828be18b078cb45102129048ce535eb045"
+    },
+    {
+      "name": "sign_up_split",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account beside a picture or a message.",
+      "files": [
+        "components/sign_up_split.ex"
+      ],
+      "depends_on": [
+        "sign_in_split",
+        "sign_up_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "points",
+        "picture"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a6e34308398bc683c61236963820d1bad5fb9657acba07c1d7b1731fb63df81a"
     },
     {
       "name": "skeleton",

@@ -166,7 +166,11 @@ defmodule MojaUIDocsWeb.ComponentLive do
           <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "Examples")}</h2>
           <div :for={ex <- @examples} id={"example-" <> ex.name} class="space-y-3">
             <h3 :if={ex.module} class="text-lg font-medium">{ex.module.title()}</h3>
-            <div class="flex min-h-40 items-center justify-center rounded-xl border p-10">
+            <%!-- A block is a screen's width: no padding that would squeeze it. --%>
+            <div class={[
+              "flex min-h-40 items-center justify-center rounded-xl border",
+              if(@entry && @entry["block"], do: "overflow-hidden p-0", else: "p-10")
+            ]}>
               <.live_component
                 :if={ex.module}
                 module={ex.module}

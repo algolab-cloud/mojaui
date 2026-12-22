@@ -1,0 +1,12 @@
+{
+  "name": "sign_in_split",
+  "class": "a",
+  "block": true,
+  "description": "A sign-in form beside a picture or a message, in one column where the space is narrow.",
+  "depends_on": ["sign_in_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "picture", "end_of_line"],
+  "since": "0.1.0",
+  "changed_in": []
+}

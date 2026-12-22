@@ -1,0 +1,12 @@
+{
+  "name": "sign_up_simple",
+  "class": "a",
+  "block": true,
+  "description": "A form that makes an account: name, email, password and terms, with errors and other ways in.",
+  "depends_on": ["alert", "button", "checkbox", "field", "icon", "input", "sign_in_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "terms", "minimal"],
+  "since": "0.1.0",
+  "changed_in": []
+}

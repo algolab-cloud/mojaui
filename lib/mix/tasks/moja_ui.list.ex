@@ -11,6 +11,9 @@ defmodule Mix.Tasks.MojaUi.List do
   (class C), the version this app installed it from, and its state: `edited`
   when the copy's hash differs from `moja_ui.json`, `missing` when a recorded
   file is gone.
+
+  Blocks, the registry's ready-made sections of a screen, are listed after the
+  components under "Blocks:", with the same columns.
   """
 
   use Mix.Task
@@ -41,25 +44,39 @@ defmodule Mix.Tasks.MojaUi.List do
 
     {root, manifest} = host_manifest()
 
-    rows =
+    {blocks, components} =
       registry["components"]
       |> Enum.sort_by(& &1["name"])
-      |> Enum.map(fn entry ->
-        installed = manifest && Manifest.component(manifest, entry["name"])
+      |> Enum.split_with(& &1["block"])
 
-        [
-          entry["name"],
-          String.upcase(entry["class"] || "?"),
-          size(entry),
-          (installed && installed["version"]) || "-",
-          state(root, installed)
-        ]
-      end)
+    print_table([@headers | Enum.map(components, &row(&1, root, manifest))])
 
-    print_table([@headers | rows])
+    if blocks != [] do
+      Mix.shell().info("\nBlocks:")
+      print_table([@headers | Enum.map(blocks, &row(&1, root, manifest))])
+    end
 
     count = if manifest, do: length(Manifest.installed(manifest)), else: 0
-    Mix.shell().info("\n#{length(rows)} components, #{count} installed.")
+
+    total =
+      case blocks do
+        [] -> "#{length(components)} components"
+        _ -> "#{length(components)} components and #{length(blocks)} blocks"
+      end
+
+    Mix.shell().info("\n#{total}, #{count} installed.")
+  end
+
+  defp row(entry, root, manifest) do
+    installed = manifest && Manifest.component(manifest, entry["name"])
+
+    [
+      entry["name"],
+      String.upcase(entry["class"] || "?"),
+      size(entry),
+      (installed && installed["version"]) || "-",
+      state(root, installed)
+    ]
   end
 
   # The app's manifest, when this is a Mix project that has one.

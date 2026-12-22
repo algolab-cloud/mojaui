@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_floating",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar that floats beside it in a bordered panel.",
+  "depends_on": ["sidebar_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "rail", "plain"],
+  "since": "0.1.0",
+  "changed_in": []
+}

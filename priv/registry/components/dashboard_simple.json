@@ -1,0 +1,12 @@
+{
+  "name": "dashboard_simple",
+  "class": "a",
+  "block": true,
+  "description": "A dashboard with figures, a chart over time, a searchable table and a short list, beside a sidebar.",
+  "depends_on": ["data_list", "data_table", "empty", "sidebar_simple", "skeleton", "stat", "time_chart", "toolbar"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "loading", "empty"],
+  "since": "0.1.0",
+  "changed_in": []
+}

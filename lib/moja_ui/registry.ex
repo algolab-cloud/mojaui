@@ -15,6 +15,8 @@ defmodule MojaUI.Registry do
     * `since`, `changed_in`, `sha256` (of the source, line endings normalised)
     * `docs_only`: `true` on a reference entry with examples but no installable
       source (`files` is empty and `sha256` is nil)
+    * `block`: `true` on a block, a ready-made section of a screen built from
+      components; installed like any other entry
 
   The installer tasks use `resolve/2` to order components, `rewrite/2` to move a
   source into the host's namespace, and `hash/1` to tell whether the host has

@@ -211,6 +211,36 @@ defmodule Mix.Tasks.MojaUi.Registry.BuildTest do
     assert_raise Mix.Error, ~r{"docs_only" must be a boolean}, fn -> run_task(root) end
   end
 
+  test "a block is built like a component and marked", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    part = Path.join(root, "priv/registry/components/icon.json")
+
+    File.write!(
+      part,
+      String.replace(File.read!(part), ~s("class": "a"), ~s("class": "a", "block": true))
+    )
+
+    run_task(root)
+
+    %{"components" => [icon, select]} = JSON.decode!(read!(root, "priv/registry/registry.json"))
+    assert icon["block"] == true
+    assert icon["files"] == ["components/icon.ex"]
+    assert icon["sha256"]
+    refute Map.has_key?(select, "block")
+  end
+
+  test "a non-boolean block is refused", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    part = Path.join(root, "priv/registry/components/icon.json")
+
+    File.write!(
+      part,
+      String.replace(File.read!(part), ~s("class": "a"), ~s("class": "a", "block": "yes"))
+    )
+
+    assert_raise Mix.Error, ~r{"block" must be a boolean}, fn -> run_task(root) end
+  end
+
   test "an empty tree gives an empty registry", %{tmp_dir: tmp_dir} do
     run_task(tmp_dir)
 

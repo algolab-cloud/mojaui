@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_columns",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar of two columns: the sections, and the list of the chosen one.",
+  "depends_on": ["badge", "data_list", "icon", "input", "sidebar_simple", "switch"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "search", "rail"],
+  "since": "0.1.0",
+  "changed_in": []
+}

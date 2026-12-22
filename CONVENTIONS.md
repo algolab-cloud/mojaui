@@ -18,6 +18,7 @@ Contents: [Classes](#classes-a-b-and-c) ·
 [5.6 Theme and icons](#56-theme-and-icons) ·
 [Shapes](#shapes) · [Focus](#focus) · [Direction](#direction) ·
 [Parts: the files a component owns](#parts-the-files-a-component-owns) ·
+[Blocks](#blocks) ·
 [A worked example](#a-worked-example-a-class-a-component) ·
 [Pull request checklist](#pull-request-checklist)
 
@@ -367,6 +368,30 @@ file. A component owns exactly these files, and nothing else is hand-edited for 
 `priv/registry/gettext/moja_ui.pot`, `priv/registry/gettext/*/LC_MESSAGES/*.po`,
 `js/src/sdk-contract.json`, and everything under `priv/static/moja_ui/`. The docs
 navigation is generated from `registry.json`.
+
+---
+
+## Blocks
+
+A block is a ready-made section of a screen (a sign-in form, a sidebar, a
+dashboard) built from components. It is an ordinary registry entry marked as a
+block, and nothing more:
+
+- `"block": true` in its JSON part. Its files, parts, tests, text in both
+  languages and `priv/registry/docs/<name>.sw.md` are a component's (see
+  "Parts"), and it has the module `MojaUI.Components.<Name>`.
+- `depends_on` names every component and block its source uses, so that
+  `mix moja_ui.add <name>` brings them. It copies the block like a component,
+  and the host owns the copy and changes it.
+- `class` follows from what the block itself adds: `a` when it is only markup
+  over components, even over class C ones.
+- A block is made of registry components. It does not draw its own button,
+  field or menu, and a block that shows another block's part calls it.
+- A block holds no data and does nothing on the host's behalf. Forms are markup
+  with events (`on_submit`, `on_change`, …); the host checks, saves and signs
+  in. Data comes in as attributes and slots.
+- The docs navigation lists blocks in a group of their own, and
+  `mix moja_ui.list` under "Blocks:".
 
 ---
 

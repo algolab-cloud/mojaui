@@ -1,0 +1,12 @@
+{
+  "name": "sign_up_split",
+  "class": "a",
+  "block": true,
+  "description": "A form that makes an account beside a picture or a message.",
+  "depends_on": ["sign_in_split", "sign_up_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "points", "picture"],
+  "since": "0.1.0",
+  "changed_in": []
+}
