@@ -391,9 +391,15 @@ defmodule MojaUI.Components.Chart do
             this.chart.dispose();
             this.chart = null;
           }
-          this.chart ??= window.echarts.init(this.el, null, {
-            renderer: this.el.dataset.renderer || "svg",
-          });
+          if (!this.chart) {
+            this.chart = window.echarts.init(this.el, null, {
+              renderer: this.el.dataset.renderer || "svg",
+            });
+            // Observing again reports the size once more. The box may have been
+            // hidden just now and be back before the observer looks, unchanged.
+            this.resizer.unobserve(this.el);
+            this.resizer.observe(this.el);
+          }
 
           const styles = getComputedStyle(this.el);
           const defaults = themeDefaults(options, styles.fontFamily);

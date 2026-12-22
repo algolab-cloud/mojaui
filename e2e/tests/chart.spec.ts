@@ -267,6 +267,23 @@ test.describe("lifecycle", () => {
       .toBe(0);
   });
 
+  // Between two frames the box looks unchanged to a ResizeObserver.
+  test("a chart hidden, redrawn and shown within one frame gets its size", async ({ page, gotoExample }) => {
+    await gotoExample("chart", "bar");
+    const root = page.locator('[data-slot="chart"]');
+    await expect(root.locator("svg")).toBeVisible();
+    await root.evaluate(async (el) => {
+      await new Promise(requestAnimationFrame);
+      el.style.display = "none";
+      document.documentElement.classList.toggle("dark");
+      await Promise.resolve();
+      el.style.display = "";
+    });
+    await expect
+      .poll(async () => Math.round((await root.locator("svg").boundingBox())!.width - (await root.boundingBox())!.width))
+      .toBe(0);
+  });
+
   test("live navigation disposes every chart @docs", async ({ page, gotoPage }) => {
     await page.addInitScript(() => {
       let library: any;
