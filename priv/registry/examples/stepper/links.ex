@@ -17,6 +17,10 @@ defmodule MojaUI.Examples.Stepper.Links do
     end
   end
 
+  defp step_name("time"), do: dgettext("examples", "Time")
+  defp step_name("confirm"), do: dgettext("examples", "Confirm")
+  defp step_name(_), do: dgettext("examples", "Details")
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -27,7 +31,7 @@ defmodule MojaUI.Examples.Stepper.Links do
         <:step value="confirm" label={dgettext("examples", "Confirm")} patch="?step=confirm" />
       </.stepper>
       <p id="stepper-links-step" class="text-sm text-muted-foreground">
-        {dgettext("examples", "Open step: %{step}", step: @step)}
+        {dgettext("examples", "Open step: %{step}", step: step_name(@step))}
       </p>
     </div>
     """

@@ -23,7 +23,7 @@ test("a step that is a link is reached and followed by keyboard", async ({
   await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(page.getByRole("link", { name: "Time" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#stepper-links-step")).toHaveText("Open step: time");
+  await expect(page.locator("#stepper-links-step")).toHaveText("Open step: Time");
   await expect(
     page.locator('#stepper-links li[aria-current="step"]'),
   ).toContainText("Time");

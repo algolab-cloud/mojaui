@@ -14,6 +14,17 @@ defmodule MojaUI.Examples.Tree.Basic do
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, folder: "letters", open: [])}
 
+  # `?open=office,staff` shows those folders open from the first render.
+  @impl true
+  def update(assigns, socket) do
+    socket = assign(socket, assigns)
+
+    case assigns do
+      %{params: %{"open" => open}} -> {:ok, assign(socket, :open, String.split(open, ","))}
+      _ -> {:ok, socket}
+    end
+  end
+
   @impl true
   def handle_event("pick", %{"value" => value}, socket),
     do: {:noreply, assign(socket, folder: value)}
@@ -25,6 +36,14 @@ defmodule MojaUI.Examples.Tree.Basic do
 
   def handle_event("all", _params, socket),
     do: {:noreply, assign(socket, open: ~w(office staff field))}
+
+  defp name(items, value) do
+    Enum.find_value(items, fn
+      %{value: ^value, label: label} -> label
+      %{children: children} -> name(children, value)
+      _ -> nil
+    end)
+  end
 
   defp items do
     [
@@ -68,7 +87,7 @@ defmodule MojaUI.Examples.Tree.Basic do
         target={@myself}
       />
       <p class="text-sm text-muted-foreground">
-        {dgettext("examples", "Chosen:")} <span id="tree-basic-value">{@folder}</span>
+        {dgettext("examples", "Chosen:")} <span id="tree-basic-value">{name(items(), @folder)}</span>
         <span id="tree-basic-tick" class="sr-only">{@tick}</span>
       </p>
       <p class="text-sm text-muted-foreground">

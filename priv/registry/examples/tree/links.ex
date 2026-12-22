@@ -17,6 +17,14 @@ defmodule MojaUI.Examples.Tree.Links do
     end
   end
 
+  defp title_of(items, value) do
+    Enum.find_value(items, fn
+      %{value: ^value, label: label} -> label
+      %{children: children} -> title_of(children, value)
+      _ -> nil
+    end)
+  end
+
   defp items do
     [
       %{
@@ -49,7 +57,7 @@ defmodule MojaUI.Examples.Tree.Links do
         value={@page}
       />
       <p id="tree-links-page" class="text-sm text-muted-foreground">
-        {dgettext("examples", "Open page: %{page}", page: @page)}
+        {dgettext("examples", "Open page: %{page}", page: title_of(items(), @page))}
       </p>
     </div>
     """

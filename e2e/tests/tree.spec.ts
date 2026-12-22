@@ -32,7 +32,7 @@ test("arrows, Home, End, typing and Enter", async ({ page, gotoExample }) => {
   await page.keyboard.press("ArrowDown");
   await expect(at("invoices")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#tree-basic-value")).toHaveText("invoices");
+  await expect(page.locator("#tree-basic-value")).toHaveText("Invoices");
   await expect(at("invoices")).toHaveAttribute("aria-selected", "true");
 
   await page.keyboard.press("ArrowLeft");
@@ -57,7 +57,7 @@ test("the server sets the value with no echo; open branches and the choice stay"
   await row(page, "tree-basic", "office").click();
   await expect(item(page, "tree-basic", "letters")).toBeVisible();
   await row(page, "tree-basic", "invoices").click();
-  await expect(page.locator("#tree-basic-value")).toHaveText("invoices");
+  await expect(page.locator("#tree-basic-value")).toHaveText("Invoices");
 
   await serverTickWhileOpen(page, { ticks: 2 });
   await expect(item(page, "tree-basic", "invoices")).toBeVisible();
@@ -73,7 +73,7 @@ test("the server sets the value with no echo; open branches and the choice stay"
   await serverTickWhileOpen(page, { ticks: 1 });
   await expect(item(page, "tree-basic", "letters")).toBeVisible();
   await row(page, "tree-basic", "invoices").click();
-  await expect(page.locator("#tree-basic-value")).toHaveText("invoices");
+  await expect(page.locator("#tree-basic-value")).toHaveText("Invoices");
 });
 
 test("the server keeps the open branches, and opens them itself", async ({
@@ -103,6 +103,54 @@ test("the server keeps the open branches, and opens them itself", async ({
   ).toEqual([]);
 });
 
+// Where the chevron really points: its own `rotate` and `scale` applied to
+// "right". CSS scales first, then rotates.
+const chevron = (page: Page, tree: string, value: string) =>
+  item(page, tree, value)
+    .locator(":scope > ui-tree-item-label ui-tree-item-indicator svg")
+    .first()
+    .evaluate((el) => {
+      const s = getComputedStyle(el);
+      const flip = s.scale === "none" ? 1 : parseFloat(s.scale);
+      const turn = s.rotate === "none" ? 0 : (parseFloat(s.rotate) * Math.PI) / 180;
+      const x = Math.round(flip * Math.cos(turn));
+      const y = Math.round(flip * Math.sin(turn));
+      return y === 1 ? "down" : y === -1 ? "up" : x === 1 ? "right" : "left";
+    });
+
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`the chevron turns down when open, ${dir}`, async ({
+    page,
+    gotoPage,
+    serverTickWhileOpen,
+  }) => {
+    const closed = dir === "ltr" ? "right" : "left";
+    await gotoPage("/examples/tree/basic?open=office");
+    await ready(page, "tree-basic");
+    await page.evaluate((d) => (document.documentElement.dir = d), dir);
+    // The turn and the mirroring are both animated: measure when they are over.
+    await page.waitForTimeout(400);
+    const at = (value: string) => () => chevron(page, "tree-basic", value);
+
+    // Open from the first render.
+    await expect.poll(at("office")).toBe("down");
+    await expect.poll(at("field")).toBe(closed);
+    // Opened by a click.
+    await row(page, "tree-basic", "field").click();
+    await expect.poll(at("field")).toBe("down");
+    // Closed again.
+    await row(page, "tree-basic", "field").click();
+    await expect.poll(at("field")).toBe(closed);
+    // After a patch from the server.
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await expect.poll(at("office")).toBe("down");
+    await expect.poll(at("field")).toBe(closed);
+    await page.locator("#tree-basic-all").click();
+    await expect.poll(at("field")).toBe("down");
+    await expect.poll(at("staff")).toBe("down");
+  });
+}
+
 test("checkboxes: parent state, the form's values and the server's", async ({
   page,
   gotoExample,
@@ -116,6 +164,8 @@ test("checkboxes: parent state, the form's values and the server's", async ({
       .locator('#tree-form input[name="role[areas][]"]')
       .evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value));
 
+  await expect(page.locator("#tree-saved")).toHaveCount(0);
+  await expect(page.getByText("Saved:")).toHaveCount(0);
   await expect(at("records")).toHaveAttribute("aria-checked", "mixed");
   await at("records").focus();
   await page.keyboard.press("Space");
@@ -133,12 +183,12 @@ test("checkboxes: parent state, the form's values and the server's", async ({
   await expect.poll(inputs).toEqual(["read", "write", "money"]);
   await expect(page.locator("#tree-areas-tree")).not.toHaveAttribute("aria-invalid", "true");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#tree-saved")).toHaveText("read, write, money");
+  await expect(page.locator("#tree-saved")).toHaveText("Read, Change, Payments");
 
   await reconnect(page);
   await expect(at("money")).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#tree-saved")).toHaveText("read, write, money");
+  await expect(page.locator("#tree-saved")).toHaveText("Read, Change, Payments");
 });
 
 test("the server checks everything", async ({ page, gotoExample }) => {
@@ -196,7 +246,7 @@ test("links: the current page is marked and Enter follows", async ({
   await page.keyboard.press("ArrowDown");
   await expect(at("guests")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#tree-links-page")).toHaveText("Open page: guests");
+  await expect(page.locator("#tree-links-page")).toHaveText("Open page: Guests");
   await expect(page.locator("#tree-links-tree [aria-current=page]")).toContainText("Guests");
 });
 

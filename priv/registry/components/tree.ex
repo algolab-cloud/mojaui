@@ -463,7 +463,7 @@ defmodule MojaUI.Components.Tree do
     >
       <.icon
         name="chevron-right"
-        class="transition-transform group-data-expanded/toggle:rotate-90 group-data-failed/toggle:hidden group-data-loading/toggle:hidden rtl:-scale-x-100 motion-reduce:transition-none"
+        class="transition-transform group-data-expanded/toggle:rotate-90 group-data-failed/toggle:hidden group-data-loading/toggle:hidden rtl:-scale-x-100 rtl:group-data-expanded/toggle:-rotate-90 motion-reduce:transition-none"
       />
       <.icon
         name="loader-circle"

@@ -25,11 +25,23 @@ defmodule MojaUI.Examples.Tree.Multiple do
   def handle_event("save", %{"role" => params}, socket) do
     params = Map.reject(params, fn {key, _} -> String.starts_with?(key, "_unused_") end)
 
-    {:noreply, assign(socket, form: role_form(params), saved: Enum.join(chosen(params), ", "))}
+    {:noreply, assign(socket, form: role_form(params), saved: saved(chosen(params)))}
   end
 
   def handle_event("all", _params, socket),
     do: {:noreply, assign(socket, form: role_form(%{"areas" => ~w(read write money)}))}
+
+  defp saved([]), do: nil
+
+  defp saved(values) do
+    names =
+      for item <- items(),
+          leaf <- Map.get(item, :children, [item]),
+          into: %{},
+          do: {leaf.value, leaf.label}
+
+    Enum.map_join(values, ", ", &names[&1])
+  end
 
   defp chosen(params), do: params |> Map.get("areas", []) |> Enum.reject(&(&1 == ""))
 
@@ -87,7 +99,7 @@ defmodule MojaUI.Examples.Tree.Multiple do
             {dgettext("examples", "Choose all")}
           </.button>
         </div>
-        <p class="text-sm text-muted-foreground">
+        <p :if={@saved} class="text-sm text-muted-foreground">
           {dgettext("examples", "Saved:")} <span id="tree-saved">{@saved}</span>
         </p>
       </.form>
