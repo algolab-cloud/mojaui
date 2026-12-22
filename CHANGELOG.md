@@ -31,7 +31,7 @@
   size. Before, it could stay narrow.
 - Rebuild your bundle: the calendar's fix after a lost connection is in the JavaScript of
   the package, not in a copy.
-- All widgets in one bundle are now 170.8 kB gzipped (the limit stays 180).
+- All widgets in one bundle are now 170.9 kB gzipped (the limit stays 180).
 - Browser tests: server ticks and pushed events are counted over long polling too.
 
 Re-copy: icon, select, calendar, chart, sidebar.

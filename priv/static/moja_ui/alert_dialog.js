@@ -1,1 +1,1 @@
-import{a as r}from"./chunk-NRNT4IC3.js";r("alert_dialog",()=>import("./chunk-XS7XT2JN.js"),"ui-alert-dialog");
+import{a as r}from"./chunk-FUIUHTTO.js";r("alert_dialog",()=>import("./chunk-XS7XT2JN.js"),"ui-alert-dialog");

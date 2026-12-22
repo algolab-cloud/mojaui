@@ -441,7 +441,13 @@ export function install(win) {
     if (!ready || !REJOIN.includes(e.detail?.kind)) return;
     for (const root of doc.querySelectorAll(ROOT)) {
       const el = elementOf(root);
-      if (el) state(el).stale = true;
+      if (!el) continue;
+      const st = state(el);
+      st.stale = true;
+      // A choice the server has not answered (LiveView's mark on the element
+      // that pushed) is lost with the socket. The rendered value never changed
+      // for it, so the rejoin may bring no change to notice either.
+      if (root.hasAttribute("data-phx-ref-src")) st.missed = true;
     }
   });
   win.addEventListener("phx:page-loading-stop", (e) => {
@@ -457,8 +463,11 @@ export function install(win) {
         st.stale = false;
         // A calendar has no form value to give back to the new process, so a day
         // that process does not know would stay marked: it shows the server's.
-        if (st.missed && el.localName === "ui-calendar")
-          sync(root, ["data-moja-value"]);
+        // Written again, the value reaches all who follow it, such as the text
+        // on a date picker's button.
+        const shown = root.getAttribute("data-moja-value");
+        if (st.missed && el.localName === "ui-calendar" && shown !== null)
+          root.setAttribute("data-moja-value", shown);
         st.missed = false;
         if (el.name && el.value != null && (el.value !== "" || emptyOption(el)))
           el.dispatchEvent(new win.Event("input", { bubbles: true }));

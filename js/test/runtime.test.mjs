@@ -475,6 +475,12 @@ test("a rejoin gives a calendar the server's day", async () => {
   assert.equal(el.value, "2026-10-16");
   await rejoin("");
   assert.equal(el.value, null);
+  // A day pushed and never answered is lost, though the rendered one is the same.
+  await rejoin("2026-10-16");
+  el._value = "2026-10-20";
+  p.$("#r").setAttribute("data-phx-ref-src", "phx-1");
+  await rejoin();
+  assert.equal(el.value, "2026-10-16");
 });
 
 test("a dropped socket (kind error) keeps the value through the rejoin", async () => {

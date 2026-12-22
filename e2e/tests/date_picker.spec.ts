@@ -282,6 +282,32 @@ test.describe("server state", () => {
     );
   });
 
+  test("a day whose answer was lost with the connection is not kept", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    // The server's answers to the first socket, once a day is chosen.
+    let lost = false;
+    let sockets = 0;
+    await page.routeWebSocket(/\/live\/websocket/, (ws) => {
+      const first = ++sockets === 1;
+      const server = ws.connectToServer();
+      ws.onMessage((message) => server.send(message));
+      server.onMessage((message) => {
+        if (!(first && lost)) ws.send(message);
+      });
+    });
+    await gotoExample("date_picker", "server_value");
+    const { trigger, label, day } = dp(page, "date-picker-server");
+    await trigger.click();
+    lost = true;
+    await day("2026-10-20").click();
+    await expect(label).toHaveText("October 20, 2026");
+    await reconnect(page);
+    await expect(label).toHaveText("October 16, 2026");
+  });
+
   test("ARIA survives a reconnect and a live navigation away and back", async ({
     page,
     gotoExample,
