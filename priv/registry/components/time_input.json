@@ -1,0 +1,11 @@
+{
+  "name": "time_input",
+  "class": "b",
+  "description": "A time typed by its parts, on a 24 or 12 hour clock, with a minute step, a lowest and a highest time.",
+  "depends_on": [],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "twelve_hour", "bounds", "form", "server_value"],
+  "since": "0.1.0",
+  "changed_in": []
+}

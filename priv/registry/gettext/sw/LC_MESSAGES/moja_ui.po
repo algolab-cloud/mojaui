@@ -35,6 +35,12 @@ msgid_plural "%{count} rows selected"
 msgstr[0] "Safu 1 imechaguliwa"
 msgstr[1] "Safu %{count} zimechaguliwa"
 
+msgid "AM"
+msgstr "AM"
+
+msgid "AM or PM"
+msgstr "AM au PM"
+
 msgid "Actions"
 msgstr "Vitendo"
 
@@ -53,11 +59,38 @@ msgstr "Agosti"
 msgid "Back"
 msgstr "Rudi nyuma"
 
+msgid "Belgium"
+msgstr "Ubelgiji"
+
 msgid "Breadcrumb"
 msgstr "Njia ya ukurasa"
 
+msgid "Burundi"
+msgstr "Burundi"
+
+msgid "Canada"
+msgstr "Kanada"
+
 msgid "Caps Lock is on"
 msgstr "Caps Lock imewashwa"
+
+msgid "China"
+msgstr "China"
+
+msgid "Choose %{date} or earlier."
+msgstr "Chagua %{date} au kabla yake."
+
+msgid "Choose %{date} or later."
+msgstr "Chagua %{date} au baadaye."
+
+msgid "Choose %{time} or earlier."
+msgstr "Chagua %{time} au mapema zaidi."
+
+msgid "Choose %{time} or later."
+msgstr "Chagua %{time} au baadaye."
+
+msgid "Choose a date"
+msgstr "Chagua tarehe"
 
 msgid "Clear filters"
 msgstr "Futa vichujio"
@@ -86,17 +119,26 @@ msgstr "Haikuweza kunakili"
 msgid "Could not load. Check the connection and try again."
 msgstr "Imeshindwa kupakia. Angalia mtandao kisha ujaribu tena."
 
+msgid "Country code"
+msgstr "Msimbo wa nchi"
+
 msgid "Create account"
 msgstr "Fungua akaunti"
 
 msgid "Create an account"
 msgstr "Fungua akaunti"
 
+msgid "DR Congo"
+msgstr "DR Kongo"
+
 msgid "Dashboard"
 msgstr "Dashibodi"
 
 msgid "Date range"
 msgstr "Kipindi cha tarehe"
+
+msgid "Day"
+msgstr "Siku"
 
 msgid "December"
 msgstr "Desemba"
@@ -116,11 +158,17 @@ msgstr "Imekamilika"
 msgid "Down %{change}"
 msgstr "Imeshuka %{change}"
 
+msgid "Egypt"
+msgstr "Misri"
+
 msgid "Email"
 msgstr "Barua pepe"
 
 msgid "Enter the %{count}-digit code."
 msgstr "Weka msimbo wa tarakimu %{count}."
+
+msgid "Ethiopia"
+msgstr "Ethiopia"
 
 msgid "Failed"
 msgstr "Imeshindwa"
@@ -134,17 +182,32 @@ msgstr "Februari"
 msgid "Filters"
 msgstr "Vichujio"
 
+msgid "Finish the date."
+msgstr "Kamilisha tarehe."
+
+msgid "Finish the time."
+msgstr "Kamilisha saa."
+
 msgid "Forgot password?"
 msgstr "Umesahau nenosiri?"
 
 msgid "Fr"
 msgstr "Iju"
 
+msgid "France"
+msgstr "Ufaransa"
+
 msgid "From"
 msgstr "Kuanzia"
 
 msgid "Funnel chart"
 msgstr "Chati ya faneli"
+
+msgid "Germany"
+msgstr "Ujerumani"
+
+msgid "Ghana"
+msgstr "Ghana"
 
 msgid "Go to next page"
 msgstr "Nenda kwenye ukurasa unaofuata"
@@ -155,11 +218,20 @@ msgstr "Nenda kwenye ukurasa uliotangulia"
 msgid "Good"
 msgstr "Nzuri"
 
+msgid "Hour"
+msgstr "Saa"
+
 msgid "Increase"
 msgstr "Ongeza"
 
+msgid "India"
+msgstr "India"
+
 msgid "January"
 msgstr "Januari"
+
+msgid "Japan"
+msgstr "Japani"
 
 msgid "July"
 msgstr "Julai"
@@ -169,6 +241,9 @@ msgstr "Juni"
 
 msgid "Keep me signed in"
 msgstr "Nikumbuke"
+
+msgid "Kenya"
+msgstr "Kenya"
 
 msgid "Live"
 msgstr "Moja kwa moja"
@@ -182,11 +257,17 @@ msgstr "Kuu"
 msgid "Main menu"
 msgstr "Menyu kuu"
 
+msgid "Malawi"
+msgstr "Malawi"
+
 msgid "March"
 msgstr "Machi"
 
 msgid "May"
 msgstr "Mei"
+
+msgid "Minute"
+msgstr "Dakika"
 
 msgid "Mo"
 msgstr "Jtt"
@@ -203,8 +284,14 @@ msgstr "Vichujio zaidi"
 msgid "More pages"
 msgstr "Kurasa zaidi"
 
+msgid "Mozambique"
+msgstr "Msumbiji"
+
 msgid "Name"
 msgstr "Jina"
+
+msgid "Netherlands"
+msgstr "Uholanzi"
 
 msgid "Next"
 msgstr "Inayofuata"
@@ -214,6 +301,9 @@ msgstr "Mwezi ujao"
 
 msgid "Next slide"
 msgstr "Slaidi inayofuata"
+
+msgid "Nigeria"
+msgstr "Nigeria"
 
 msgid "No change, %{change}"
 msgstr "Hakuna mabadiliko, %{change}"
@@ -247,14 +337,26 @@ msgstr "Arifa"
 msgid "November"
 msgstr "Novemba"
 
+msgid "Numbers in %{country} have %{count} digits."
+msgstr "Namba za %{country} zina tarakimu %{count}."
+
+msgid "Numbers in %{country} have %{min} to %{max} digits."
+msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
+
 msgid "October"
 msgstr "Oktoba"
+
+msgid "PM"
+msgstr "PM"
 
 msgid "Page %{page} of %{count}"
 msgstr "Ukurasa wa %{page} kati ya %{count}"
 
 msgid "Pagination"
 msgstr "Kurasa"
+
+msgid "Pakistan"
+msgstr "Pakistani"
 
 msgid "Partly selected"
 msgstr "Imechaguliwa kwa sehemu"
@@ -301,8 +403,14 @@ msgstr "Badilisha ukubwa"
 msgid "Running"
 msgstr "Inaendelea"
 
+msgid "Rwanda"
+msgstr "Rwanda"
+
 msgid "Sa"
 msgstr "Jmo"
+
+msgid "Saudi Arabia"
+msgstr "Saudi Arabia"
 
 msgid "Scroll to end"
 msgstr "Sogeza mwishoni"
@@ -315,6 +423,9 @@ msgstr "Eneo linaloweza kusogezwa"
 
 msgid "Search"
 msgstr "Tafuta"
+
+msgid "Search countries"
+msgstr "Tafuta nchi"
 
 msgid "Search for a command to run"
 msgstr "Tafuta amri ya kuendesha"
@@ -358,6 +469,15 @@ msgstr "Ingia"
 msgid "Skip"
 msgstr "Ruka"
 
+msgid "Somalia"
+msgstr "Somalia"
+
+msgid "South Africa"
+msgstr "Afrika Kusini"
+
+msgid "South Sudan"
+msgstr "Sudan Kusini"
+
 msgid "Stage"
 msgstr "Hatua"
 
@@ -373,8 +493,20 @@ msgstr "Wasilisha"
 msgid "Suggestions"
 msgstr "Mapendekezo"
 
+msgid "Sweden"
+msgstr "Uswidi"
+
+msgid "Tanzania"
+msgstr "Tanzania"
+
 msgid "Th"
 msgstr "Alh"
+
+msgid "That country code is not in the list."
+msgstr "Msimbo huo wa nchi haumo kwenye orodha."
+
+msgid "That date does not exist."
+msgstr "Tarehe hiyo haipo."
 
 msgid "The chart could not be drawn because the chart library is not loaded."
 msgstr "Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."
@@ -397,11 +529,26 @@ msgstr "Jaribu tena"
 msgid "Tu"
 msgstr "Jnn"
 
+msgid "Turkey"
+msgstr "Uturuki"
+
 msgid "Two-step check"
 msgstr "Uthibitisho wa hatua mbili"
 
 msgid "Type a command or search…"
 msgstr "Andika amri au tafuta…"
+
+msgid "Uganda"
+msgstr "Uganda"
+
+msgid "United Arab Emirates"
+msgstr "Falme za Kiarabu"
+
+msgid "United Kingdom"
+msgstr "Uingereza"
+
+msgid "United States"
+msgstr "Marekani"
 
 msgid "Unread"
 msgstr "Haijasomwa"
@@ -433,6 +580,15 @@ msgstr "Dhaifu"
 msgid "Year"
 msgstr "Mwaka"
 
+msgid "Zambia"
+msgstr "Zambia"
+
+msgid "dd"
+msgstr "sk"
+
+msgid "mm"
+msgstr "mw"
+
 msgid "of"
 msgstr "kati ya"
 
@@ -444,6 +600,12 @@ msgstr "matokeo"
 
 msgid "to"
 msgstr "hadi"
+
+msgid "yyyy"
+msgstr "mwaka"
+
+msgid "{day}/{month}/{year}"
+msgstr "{day}/{month}/{year}"
 
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"
