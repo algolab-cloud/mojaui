@@ -23,10 +23,6 @@ const EXAMPLES = [
   ["tags_input", "basic"],
   ["password_input", "basic"],
   ["rating", "basic"],
-  ["timeline", "basic"],
-  ["timeline", "avatars"],
-  ["timeline", "compact"],
-  ["timeline", "stream"],
   ["command", "inline"],
   ["command", "dialog"],
   ["tabs", "basic"],
@@ -36,7 +32,7 @@ const EXAMPLES = [
 ] as const;
 
 // Here nothing comes late either: what shows with the script was there before.
-const COMPLETE = ["timeline", "command", "tabs"];
+const COMPLETE = ["command", "tabs"];
 
 type Box = { x: number; y: number; width: number; height: number };
 

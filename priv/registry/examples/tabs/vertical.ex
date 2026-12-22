@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.Tabs.Vertical do
             {dgettext("examples", "Integrations")}
           </.tabs_trigger>
         </.tabs_list>
-        <.tabs_content for="tabs-vertical" value="general" class="text-sm">
+        <.tabs_content for="tabs-vertical" value="general" class="text-sm" selected>
           {dgettext("examples", "Choose your language, time zone and the page you start on.")}
         </.tabs_content>
         <.tabs_content for="tabs-vertical" value="security" class="text-sm">

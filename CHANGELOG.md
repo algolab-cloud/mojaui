@@ -10,8 +10,8 @@
   install command, the other examples, the explanation, the class and script size, and
   the tables follow. Code samples in the explanations are code blocks, and pages fit a
   phone.
-- `timeline`, `command` (also `command_dialog`) and `tabs`: nothing moves or comes late
-  when the script arrives.
+- `command` (also `command_dialog`): nothing moves when the script arrives. `tabs`: nothing
+  moves, and `selected` on `tabs_content` shows that panel before the script.
 
 ### Batch 6: more components, and blocks
 

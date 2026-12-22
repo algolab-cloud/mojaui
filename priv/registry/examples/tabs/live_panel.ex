@@ -39,7 +39,7 @@ defmodule MojaUI.Examples.Tabs.LivePanel do
             {dgettext("examples", "Activity")}
           </.tabs_trigger>
         </.tabs_list>
-        <.tabs_content for="tabs-live" value="notes" class="pt-2">
+        <.tabs_content for="tabs-live" value="notes" class="pt-2" selected>
           <p id="tabs-live-elapsed" class="mb-4 text-sm text-muted-foreground">
             {dgettext("examples", "Call time: %{s} s", s: @tick)}
           </p>

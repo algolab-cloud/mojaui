@@ -239,6 +239,52 @@ test.describe("server state", () => {
     await expect(page.locator("#tabs-server-changes")).toHaveText("2");
   });
 
+  // `selected` and `hidden` in the server's markup are for the time before the
+  // script. Afterwards no patch or rejoin may bring back or take away a panel.
+  test("one panel shows through server patches of `selected` and a reconnect", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    const only = async (id: string, value: string) => {
+      const shown = page.locator(`[id^="${id}-content-"]:visible`);
+      await expect(shown).toHaveCount(1);
+      await expect(shown).toHaveId(`${id}-content-${value}`);
+    };
+    const settled = async (id: string, value: string) => {
+      await only(id, value);
+      await serverTickWhileOpen(page, { ticks: 2 });
+      await only(id, value);
+      await reconnect(page);
+      await serverTickWhileOpen(page, { ticks: 1 });
+      await only(id, value);
+    };
+
+    // `selected` follows the server's value here.
+    await gotoExample("tabs", "server_value");
+    await settled("tabs-server", "overview");
+    await page.locator("#tabs-server-set-reports").click();
+    await settled("tabs-server", "reports");
+    // The rejoined server says "overview" again and the widget keeps its tab, so
+    // the server has to move away and back for a change to reach it.
+    await page.locator("#tabs-server-set-reports").click();
+    await expect(page.locator("#tabs-server-value")).toHaveText("reports");
+    await page.locator("#tabs-server-set-overview").click();
+    await settled("tabs-server", "overview");
+    await tab(page, "tabs-server", "analytics").click();
+    await settled("tabs-server", "analytics");
+
+    // Here it stays on the first panel, and only that panel is patched.
+    await gotoExample("tabs", "live_panel");
+    await tab(page, "tabs-live", "activity").click();
+    await only("tabs-live", "activity");
+    await settled("tabs-live", "activity");
+    await tab(page, "tabs-live", "notes").click();
+    await page.locator("#tabs-live-note").fill("ab");
+    await settled("tabs-live", "notes");
+  });
+
   test("selection and ARIA survive server ticks, a reconnect and live navigation", async ({
     page,
     gotoExample,

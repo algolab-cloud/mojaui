@@ -22,10 +22,7 @@ defmodule MojaUI.Components.Timeline do
       </.timeline>
 
   Every item carries the heading of its day, and the hook shows it only on the
-  first item of each day, also after items are added, moved or taken away. Until
-  the script has come, a style rule hides the repeated headings, so the list does
-  not move. It tells days apart by their number modulo 37: two days that far
-  apart, next to each other, show one heading until then.
+  first item of each day, also after items are added, moved or taken away.
 
   Times are shown as they are given: hand over `at` in the reader's time zone,
   and `today` too when that zone's date may differ from UTC's.
@@ -41,49 +38,6 @@ defmodule MojaUI.Components.Timeline do
   import MojaUI.Components.Icon, only: [icon: 1]
 
   @moja_ui_name "timeline"
-
-  # One rule per value of `data-key`: before the hook has run, an item with the
-  # same day as the one before it shows no heading. Written out in full, as
-  # Tailwind reads class names from the source.
-  @repeat_classes {
-    "[ol:not([data-marked])_li[data-key='0']+li[data-key='0']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='1']+li[data-key='1']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='2']+li[data-key='2']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='3']+li[data-key='3']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='4']+li[data-key='4']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='5']+li[data-key='5']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='6']+li[data-key='6']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='7']+li[data-key='7']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='8']+li[data-key='8']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='9']+li[data-key='9']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='10']+li[data-key='10']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='11']+li[data-key='11']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='12']+li[data-key='12']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='13']+li[data-key='13']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='14']+li[data-key='14']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='15']+li[data-key='15']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='16']+li[data-key='16']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='17']+li[data-key='17']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='18']+li[data-key='18']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='19']+li[data-key='19']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='20']+li[data-key='20']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='21']+li[data-key='21']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='22']+li[data-key='22']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='23']+li[data-key='23']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='24']+li[data-key='24']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='25']+li[data-key='25']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='26']+li[data-key='26']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='27']+li[data-key='27']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='28']+li[data-key='28']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='29']+li[data-key='29']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='30']+li[data-key='30']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='31']+li[data-key='31']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='32']+li[data-key='32']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='33']+li[data-key='33']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='34']+li[data-key='34']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='35']+li[data-key='35']>&]:hidden",
-    "[ol:not([data-marked])_li[data-key='36']+li[data-key='36']>&]:hidden"
-  }
 
   attr :id, :string, required: true
 
@@ -120,8 +74,6 @@ defmodule MojaUI.Components.Timeline do
             attributeFilter: ["data-day", "hidden"],
           });
           this.mark();
-          // From here the hook decides; the attribute stays through patches.
-          this.js().setAttribute(this.el, "data-marked", "");
         },
         updated() {
           this.mark();
@@ -171,28 +123,15 @@ defmodule MojaUI.Components.Timeline do
     assigns =
       assigns
       |> assign(:day, Date.to_iso8601(date))
-      |> assign(:key, Integer.mod(Date.to_gregorian_days(date), 37))
       |> assign(:heading, assigns.day_label || day_label(date, assigns.today || Date.utc_today()))
       |> assign(:time, assigns.time_label || time)
       |> assign(:datetime, datetime(assigns.at))
 
-    assigns = assign(assigns, :repeat_class, elem(@repeat_classes, assigns.key))
-
     ~H"""
-    <li
-      id={@id}
-      data-slot="timeline-item"
-      data-day={@day}
-      data-key={@key}
-      class={cn(["group/event", @class])}
-      {@rest}
-    >
+    <li id={@id} data-slot="timeline-item" data-day={@day} class={cn(["group/event", @class])} {@rest}>
       <h3
         data-slot="timeline-day"
-        class={[
-          "pb-3 text-xs font-medium text-muted-foreground group-not-first/event:pt-1",
-          @repeat_class
-        ]}
+        class="pb-3 text-xs font-medium text-muted-foreground group-not-first/event:pt-1"
       >
         {@heading}
       </h3>

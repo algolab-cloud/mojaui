@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.Tabs.Basic do
             {dgettext("examples", "Password")}
           </.tabs_trigger>
         </.tabs_list>
-        <.tabs_content for="tabs-basic" value="account">
+        <.tabs_content for="tabs-basic" value="account" selected>
           <div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
             <div class="grid gap-1.5 px-6">
               <h3 class="leading-none font-semibold">{dgettext("examples", "Account")}</h3>

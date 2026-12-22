@@ -148,30 +148,26 @@ defmodule MojaUIDocs.Components.TabsTest do
       end
     end
 
-    test "panels stay mounted and all but the selected one start hidden" do
+    test "panels stay mounted and start hidden until UI SDK shows the selected one" do
       html = render_tabs(%{})
-      assert attr_of(html, "#settings-content-account", "hidden") == nil
+      assert attr_of(html, "#settings-content-account", "hidden") == ""
       assert attr_of(html, "#settings-content-account", "keep-mounted") == ""
       assert attr_of(html, "#settings-content-password", "hidden") == ""
     end
 
-    test "without a value the first panel is the one shown" do
+    test "a panel with selected is not hidden" do
       assigns = %{}
 
       html =
         rendered_to_string(~H"""
         <.tabs id="t">
-          <.tabs_list for="t">
-            <.tabs_trigger for="t" value="a">A</.tabs_trigger>
-            <.tabs_trigger for="t" value="b">B</.tabs_trigger>
-          </.tabs_list>
           <.tabs_content for="t" value="a">a</.tabs_content>
-          <.tabs_content for="t" value="b">b</.tabs_content>
+          <.tabs_content for="t" value="b" selected>b</.tabs_content>
         </.tabs>
         """)
 
-      assert attr_of(html, "#t-content-a", "hidden") == nil
-      assert attr_of(html, "#t-content-b", "hidden") == ""
+      assert attr_of(html, "#t-content-a", "hidden") == ""
+      assert attr_of(html, "#t-content-b", "hidden") == nil
     end
 
     test "a disabled tab is marked on its part, not on its button" do

@@ -44,6 +44,7 @@ defmodule MojaUI.Examples.Tabs.ServerValue do
           :for={{value, text} <- panels()}
           for="tabs-server"
           value={value}
+          selected={value == @value}
           class="rounded-xl border p-4 text-sm"
         >
           <p>{text}</p>
