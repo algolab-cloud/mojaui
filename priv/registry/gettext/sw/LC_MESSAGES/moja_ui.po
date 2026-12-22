@@ -4,6 +4,11 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: sw\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} file uploaded"
+msgid_plural "%{count} files uploaded"
+msgstr[0] "Faili %{count} imepakiwa"
+msgstr[1] "Faili %{count} zimepakiwa"
+
 msgid "%{count} results"
 msgstr "Matokeo %{count}"
 
@@ -15,6 +20,18 @@ msgstr[1] "Nyota %{count}"
 msgid "%{index} of %{total}"
 msgstr "%{index} kati ya %{total}"
 
+msgid "%{size} B"
+msgstr "B %{size}"
+
+msgid "%{size} GB"
+msgstr "GB %{size}"
+
+msgid "%{size} KB"
+msgstr "KB %{size}"
+
+msgid "%{size} MB"
+msgstr "MB %{size}"
+
 msgid "%{tag} added"
 msgstr "%{tag} imeongezwa"
 
@@ -23,6 +40,9 @@ msgstr "%{tag} imeshaongezwa"
 
 msgid "%{tag} removed"
 msgstr "%{tag} imeondolewa"
+
+msgid "%{time} of %{total}"
+msgstr "%{time} kati ya %{total}"
 
 msgid "%{value} out of %{max}"
 msgstr "%{value} kati ya %{max}"
@@ -53,6 +73,9 @@ msgstr "Ongeza %{tag}"
 msgid "April"
 msgstr "Aprili"
 
+msgid "At most %{count} files, up to %{size} each"
+msgstr "Faili zisizozidi %{count}, hadi %{size} kila moja"
+
 msgid "August"
 msgstr "Agosti"
 
@@ -70,6 +93,9 @@ msgstr "Burundi"
 
 msgid "Canada"
 msgstr "Kanada"
+
+msgid "Cancel %{name}"
+msgstr "Sitisha %{name}"
 
 msgid "Caps Lock is on"
 msgstr "Caps Lock imewashwa"
@@ -91,6 +117,12 @@ msgstr "Chagua %{time} au baadaye."
 
 msgid "Choose a date"
 msgstr "Chagua tarehe"
+
+msgid "Choose a file"
+msgstr "Chagua faili"
+
+msgid "Choose files"
+msgstr "Chagua faili"
 
 msgid "Clear filters"
 msgstr "Futa vichujio"
@@ -157,6 +189,9 @@ msgstr "Imekamilika"
 
 msgid "Down %{change}"
 msgstr "Imeshuka %{change}"
+
+msgid "Download %{name}"
+msgstr "Pakua %{name}"
 
 msgid "Egypt"
 msgstr "Misri"
@@ -244,6 +279,9 @@ msgstr "Nikumbuke"
 
 msgid "Kenya"
 msgstr "Kenya"
+
+msgid "Larger than %{size}"
+msgstr "Kubwa kuliko %{size}"
 
 msgid "Live"
 msgstr "Moja kwa moja"
@@ -367,8 +405,17 @@ msgstr "Nenosiri"
 msgid "Password strength:"
 msgstr "Nguvu ya nenosiri:"
 
+msgid "Pause %{name}"
+msgstr "Sitisha %{name}"
+
 msgid "Pick a date"
 msgstr "Chagua tarehe"
+
+msgid "Play %{name}"
+msgstr "Cheza %{name}"
+
+msgid "Position in %{name}"
+msgstr "Mahali katika %{name}"
 
 msgid "Previous"
 msgstr "Iliyotangulia"
@@ -390,6 +437,9 @@ msgstr "Za karibuni"
 
 msgid "Records"
 msgstr "Rekodi"
+
+msgid "Remove %{name}"
+msgstr "Ondoa %{name}"
 
 msgid "Remove %{tag}"
 msgstr "Ondoa %{tag}"
@@ -478,6 +528,9 @@ msgstr "Afrika Kusini"
 msgid "South Sudan"
 msgstr "Sudan Kusini"
 
+msgid "Speed of %{name}"
+msgstr "Kasi ya %{name}"
+
 msgid "Stage"
 msgstr "Hatua"
 
@@ -511,6 +564,18 @@ msgstr "Tarehe hiyo haipo."
 msgid "The chart could not be drawn because the chart library is not loaded."
 msgstr "Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."
 
+msgid "The connection was lost. Choose the files again."
+msgstr "Muunganisho ulipotea. Chagua faili tena."
+
+msgid "The upload failed"
+msgstr "Upakiaji umeshindikana"
+
+msgid "This kind of file is not allowed"
+msgstr "Aina hii ya faili hairuhusiwi"
+
+msgid "This sound could not be played"
+msgstr "Sauti hii haikuweza kuchezwa"
+
 msgid "To"
 msgstr "Hadi"
 
@@ -522,6 +587,14 @@ msgstr "Fungua au funga menyu ya pembeni"
 
 msgid "Toggle details"
 msgstr "Fungua au funga maelezo"
+
+msgid "Too many files. Choose only %{count}."
+msgid_plural "Too many files. Choose at most %{count}."
+msgstr[0] "Faili ni nyingi mno. Chagua %{count} tu."
+msgstr[1] "Faili ni nyingi mno. Chagua zisizozidi %{count}."
+
+msgid "Try %{name} again"
+msgstr "Jaribu %{name} tena"
 
 msgid "Try again"
 msgstr "Jaribu tena"
@@ -559,6 +632,12 @@ msgstr "Zisizosomwa tu"
 msgid "Up %{change}"
 msgstr "Imepanda %{change}"
 
+msgid "Up to %{size}"
+msgstr "Hadi %{size}"
+
+msgid "Uploading %{name}"
+msgstr "Inapakia %{name}"
+
 msgid "Value"
 msgstr "Thamani"
 
@@ -594,6 +673,12 @@ msgstr "kati ya"
 
 msgid "or"
 msgstr "au"
+
+msgid "or drop it here"
+msgstr "au iangushe hapa"
+
+msgid "or drop them here"
+msgstr "au ziangushe hapa"
 
 msgid "results"
 msgstr "matokeo"

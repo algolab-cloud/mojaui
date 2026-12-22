@@ -4,6 +4,11 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} file uploaded"
+msgid_plural "%{count} files uploaded"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%{count} results"
 msgstr ""
 
@@ -15,6 +20,18 @@ msgstr[1] ""
 msgid "%{index} of %{total}"
 msgstr ""
 
+msgid "%{size} B"
+msgstr ""
+
+msgid "%{size} GB"
+msgstr ""
+
+msgid "%{size} KB"
+msgstr ""
+
+msgid "%{size} MB"
+msgstr ""
+
 msgid "%{tag} added"
 msgstr ""
 
@@ -22,6 +39,9 @@ msgid "%{tag} is already added"
 msgstr ""
 
 msgid "%{tag} removed"
+msgstr ""
+
+msgid "%{time} of %{total}"
 msgstr ""
 
 msgid "%{value} out of %{max}"
@@ -53,6 +73,9 @@ msgstr ""
 msgid "April"
 msgstr ""
 
+msgid "At most %{count} files, up to %{size} each"
+msgstr ""
+
 msgid "August"
 msgstr ""
 
@@ -69,6 +92,9 @@ msgid "Burundi"
 msgstr ""
 
 msgid "Canada"
+msgstr ""
+
+msgid "Cancel %{name}"
 msgstr ""
 
 msgid "Caps Lock is on"
@@ -90,6 +116,12 @@ msgid "Choose %{time} or later."
 msgstr ""
 
 msgid "Choose a date"
+msgstr ""
+
+msgid "Choose a file"
+msgstr ""
+
+msgid "Choose files"
 msgstr ""
 
 msgid "Clear filters"
@@ -156,6 +188,9 @@ msgid "Done"
 msgstr ""
 
 msgid "Down %{change}"
+msgstr ""
+
+msgid "Download %{name}"
 msgstr ""
 
 msgid "Egypt"
@@ -243,6 +278,9 @@ msgid "Keep me signed in"
 msgstr ""
 
 msgid "Kenya"
+msgstr ""
+
+msgid "Larger than %{size}"
 msgstr ""
 
 msgid "Live"
@@ -367,7 +405,16 @@ msgstr ""
 msgid "Password strength:"
 msgstr ""
 
+msgid "Pause %{name}"
+msgstr ""
+
 msgid "Pick a date"
+msgstr ""
+
+msgid "Play %{name}"
+msgstr ""
+
+msgid "Position in %{name}"
 msgstr ""
 
 msgid "Previous"
@@ -389,6 +436,9 @@ msgid "Recent"
 msgstr ""
 
 msgid "Records"
+msgstr ""
+
+msgid "Remove %{name}"
 msgstr ""
 
 msgid "Remove %{tag}"
@@ -478,6 +528,9 @@ msgstr ""
 msgid "South Sudan"
 msgstr ""
 
+msgid "Speed of %{name}"
+msgstr ""
+
 msgid "Stage"
 msgstr ""
 
@@ -511,6 +564,18 @@ msgstr ""
 msgid "The chart could not be drawn because the chart library is not loaded."
 msgstr ""
 
+msgid "The connection was lost. Choose the files again."
+msgstr ""
+
+msgid "The upload failed"
+msgstr ""
+
+msgid "This kind of file is not allowed"
+msgstr ""
+
+msgid "This sound could not be played"
+msgstr ""
+
 msgid "To"
 msgstr ""
 
@@ -521,6 +586,14 @@ msgid "Toggle Sidebar"
 msgstr ""
 
 msgid "Toggle details"
+msgstr ""
+
+msgid "Too many files. Choose only %{count}."
+msgid_plural "Too many files. Choose at most %{count}."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Try %{name} again"
 msgstr ""
 
 msgid "Try again"
@@ -559,6 +632,12 @@ msgstr ""
 msgid "Up %{change}"
 msgstr ""
 
+msgid "Up to %{size}"
+msgstr ""
+
+msgid "Uploading %{name}"
+msgstr ""
+
 msgid "Value"
 msgstr ""
 
@@ -593,6 +672,12 @@ msgid "of"
 msgstr ""
 
 msgid "or"
+msgstr ""
+
+msgid "or drop it here"
+msgstr ""
+
+msgid "or drop them here"
 msgstr ""
 
 msgid "results"

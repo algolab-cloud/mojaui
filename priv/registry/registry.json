@@ -118,6 +118,42 @@
       "sha256": "532eb2a502be037e71ab78d7d71f85a52d9ae6102cb5971faad0e0cb7cd7ca99"
     },
     {
+      "name": "audio_player",
+      "class": "b",
+      "description": "A sound player with play and pause, a position slider, the time, speed and download, and a compact row for lists. One plays at a time.",
+      "files": [
+        "components/audio_player.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "native_select",
+        "slider"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "list",
+        "states"
+      ],
+      "gettext": [
+        "%{time} of %{total}",
+        "Download %{name}",
+        "Loading",
+        "Pause %{name}",
+        "Play %{name}",
+        "Position in %{name}",
+        "Speed of %{name}",
+        "This sound could not be played",
+        "Try again"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "fae15c4a68525047174c7a7c2f265444c7dc78396efab594884c2d4b50879795"
+    },
+    {
       "name": "avatar",
       "class": "a",
       "description": "A round picture of a person, with initials that show when there is no picture or it fails to load.",
@@ -978,6 +1014,55 @@
       "sha256": "1780840cc349bef5c1b860cab98fe8b4b3c0a05c96d1915e0e035046e6bf50bd"
     },
     {
+      "name": "file_upload",
+      "class": "b",
+      "description": "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews.",
+      "files": [
+        "components/file_upload.ex"
+      ],
+      "depends_on": [
+        "attachment",
+        "button",
+        "icon",
+        "progress"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "several",
+        "single",
+        "compact",
+        "retry",
+        "form"
+      ],
+      "gettext": [
+        "%{count} file uploaded",
+        "%{size} B",
+        "%{size} GB",
+        "%{size} KB",
+        "%{size} MB",
+        "At most %{count} files, up to %{size} each",
+        "Cancel %{name}",
+        "Choose a file",
+        "Choose files",
+        "Larger than %{size}",
+        "Remove %{name}",
+        "The connection was lost. Choose the files again.",
+        "The upload failed",
+        "This kind of file is not allowed",
+        "Too many files. Choose only %{count}.",
+        "Try %{name} again",
+        "Up to %{size}",
+        "Uploading %{name}",
+        "or drop it here",
+        "or drop them here"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0ec7cab3da2a4cc4ae37be01fbbf62e596be45347f00feffa5a6c8ffdbe67f7a"
+    },
+    {
       "name": "filter_chip",
       "class": "a",
       "description": "A button that shows one filter and its value, and the list of filters in force as removable chips.",
@@ -1086,7 +1171,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8fa984bd68e36c0b38ab4930edb5705357bce9172f2eacb1167bc9b64f9557b7"
+      "sha256": "5e478344077e0c7cfb14e62e6c3f3bdda3826d07caf986c648572b966030d114"
     },
     {
       "name": "input",
