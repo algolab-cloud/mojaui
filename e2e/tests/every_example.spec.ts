@@ -30,14 +30,17 @@ for (const { name, examples } of registry.components) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(`${page.url()} ${error.message}`));
     page.on("console", (message) => {
-      // The avatar example asks for a picture that is not there, on purpose.
-      if (message.location().url.endsWith("/images/missing-avatar.png")) return;
-      // Firefox writes an error for a socket that was given up while it opened:
-      // the development server's reload socket when the test goes on, and
+      // Two examples ask for a file that is not there, on purpose: a picture
+      // of the avatar and a sound of the player.
+      if (/\/(images\/missing-avatar\.png|missing-recording\.wav)$/.test(message.location().url))
+        return;
+      // Firefox and WebKit write an error for a socket that was given up while
+      // it opened: the development server's reload socket when the test goes on, and
       // LiveView's own when it changes to long polling. gotoExample has already
       // failed if the page did not connect.
       if (/(establish a connection to the server at|The connection to) wss?:\/\//.test(message.text()))
         return;
+      if (/WebSocket is closed before the connection is established/.test(message.text())) return;
       if (message.type() === "error") errors.push(`${page.url()} ${message.text()}`);
     });
     await page.setViewportSize({ width: 390, height: 844 });
