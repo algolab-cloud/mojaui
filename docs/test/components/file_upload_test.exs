@@ -111,6 +111,37 @@ defmodule MojaUIDocs.Components.FileUploadTest do
     end)
   end
 
+  test "a file without a preview is pictured by its kind" do
+    conf =
+      upload([accept: :any], [
+        {"a.pdf", 10, "application/pdf"},
+        {"a.png", 10, "image/png"},
+        {"a.mp3", 10, "audio/mpeg"}
+      ])
+
+    assigns = %{upload: conf}
+
+    html =
+      rendered_to_string(~H"""
+      <FileUpload.file_upload id="u" upload={@upload} on_cancel="cancel" preview={false} />
+      """)
+
+    icon = fn name ->
+      assigns = %{name: name}
+
+      ~H"<MojaUI.Components.Icon.icon name={@name} />"
+      |> rendered_to_string()
+      |> then(&Regex.run(~r/ d="([^"]+)"/, &1))
+      |> Enum.at(1)
+    end
+
+    for {ref, name} <- [{"0", "file-text"}, {"1", "image"}, {"2", "file-audio"}] do
+      [_, row] = String.split(html, ~s(id="u-#{ref}"), parts: 2)
+      [row | _] = String.split(row, "attachment-actions")
+      assert row =~ icon.(name), "row #{ref} is not #{name}"
+    end
+  end
+
   test "Kiswahili" do
     with_locale("sw", fn ->
       html = render_upload_list(upload([], [{"x.exe", 10, "application/octet-stream"}]))

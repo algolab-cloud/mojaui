@@ -188,7 +188,7 @@ test("submit consumes the files; with none, it says so", async ({
 }) => {
   await gotoExample("file_upload", "form");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Attach the receipt");
+  await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toHaveText("Attach the receipt");
 
   await page.getByLabel("What it was for").fill("Fuel");
   await input(page).setInputFiles(file("receipt.pdf"));
@@ -199,19 +199,34 @@ test("submit consumes the files; with none, it says so", async ({
   await expect(row(page, "receipt.pdf")).toHaveCount(0);
 });
 
-test("after a reconnect the list is empty and a file can be chosen again", async ({
-  page,
-  gotoExample,
-  reconnect,
-}) => {
-  await gotoExample("file_upload", "several");
-  await input(page).setInputFiles(file("a.pdf"));
-  await expect(row(page, "a.pdf")).toBeVisible();
-  await reconnect(page);
-  await expect(row(page, "a.pdf")).toHaveCount(0);
-  await input(page).setInputFiles(file("b.pdf"));
-  await expect(row(page, "b.pdf")).toHaveAttribute("data-state", "done");
-});
+for (const [locale, message] of [
+  ["en", "The connection was lost. Choose the files again."],
+  ["sw", "Muunganisho ulipotea. Chagua faili tena."],
+] as const) {
+  test(`files lost with the connection are said so (${locale})`, async ({
+    page,
+    gotoExample,
+    reconnect,
+    axeCheck,
+  }) => {
+    await gotoExample("file_upload", "several", { locale });
+    // With no file listed, a reconnect says nothing.
+    await reconnect(page);
+    await expect(page.getByText(message)).toHaveCount(0);
+
+    await input(page).setInputFiles(file("a.pdf"));
+    await expect(row(page, "a.pdf")).toHaveAttribute("data-state", "done");
+    await reconnect(page);
+    await expect(row(page, "a.pdf")).toHaveCount(0);
+    await expect(page.getByRole("alert").filter({ hasText: message })).toBeVisible();
+    await axeCheck(page);
+
+    // It stays through a patch, and goes when files are chosen again.
+    await input(page).setInputFiles(file("b.pdf"));
+    await expect(row(page, "b.pdf")).toHaveAttribute("data-state", "done");
+    await expect(page.getByText(message)).toHaveCount(0);
+  });
+}
 
 test("on a phone the buttons are 40 px high", async ({ page, gotoExample }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -232,4 +247,34 @@ test("Kiswahili", async ({ page, gotoExample }) => {
     "Aina hii ya faili hairuhusiwi"
   );
   await expect(page.getByRole("button", { name: "Ondoa x.exe" })).toBeVisible();
+});
+
+test("right-to-left: a size keeps its order and progress runs from the right", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("file_upload", "retry");
+  await page.evaluate(() => (document.documentElement.dir = "rtl"));
+  await input(page).setInputFiles(file("long.pdf", 1_500_000));
+  const item = row(page, "long.pdf");
+  const bar = item.getByRole("progressbar");
+  await expect(bar).toBeVisible();
+  // The size is set apart from the page's direction, so "1.5 MB" stays so.
+  await expect(item.locator("bdi").last()).toHaveText("1.5 MB");
+  const track = (await bar.boundingBox())!;
+  const fill = (await bar.locator(":scope > *").boundingBox())!;
+  expect(
+    Math.abs(fill.x + fill.width - (track.x + track.width))
+  ).toBeLessThanOrEqual(1);
+});
+
+test("the line for a lost connection takes no room until it says something", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("file_upload", "several");
+  await expect(page.locator('[data-slot="file-upload-lost"]')).toHaveCSS(
+    "display",
+    "none"
+  );
 });

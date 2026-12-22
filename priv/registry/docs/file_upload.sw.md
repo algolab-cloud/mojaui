@@ -8,7 +8,7 @@ Daraja B: HTML na hook yetu (`.FileUpload`), bila UI SDK. Inaonyesha `allow_uplo
 </form>
 ```
 
-Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `accept`, `max_file_size`). Faili kubwa mno, ya aina isiyoruhusiwa au iliyozidi idadi huorodheshwa pamoja na sababu. Faili iliyoshindikana kupakiwa ina kitufe cha kujaribu tena. Kama kivinjari hakina tena faili hiyo, kichagua faili hufunguka. `compact` huonyesha kitufe na orodha tu. Baada ya kuunganishwa upya orodha huwa tupu na faili huchaguliwa tena.
+Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `accept`, `max_file_size`). Faili kubwa mno, ya aina isiyoruhusiwa au iliyozidi idadi huorodheshwa pamoja na sababu. Faili iliyoshindikana kupakiwa ina kitufe cha kujaribu tena. Kama kivinjari hakina tena faili hiyo, kichagua faili hufunguka. `compact` huonyesha kitufe na orodha tu. Baada ya kuunganishwa upya orodha huwa tupu; kama faili zilikuwa zimeorodheshwa, ujumbe unasema muunganisho ulipotea na zichaguliwe tena.
 
 ## Sifa
 

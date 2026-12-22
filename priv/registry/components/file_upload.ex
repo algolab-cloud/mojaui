@@ -23,8 +23,9 @@ defmodule MojaUI.Components.FileUpload do
   `compact` leaves out the drop area: a button and the list, still a drop target.
   A picture gets a small preview unless `preview={false}`.
 
-  Entries live in the LiveView process. After a reconnect the list is empty and
-  the files are chosen again.
+  Entries live in the LiveView process. After a reconnect the list is empty; if
+  files were listed, a message says the connection was lost and to choose them
+  again.
 
   ## Keyboard
 
@@ -122,6 +123,7 @@ defmodule MojaUI.Components.FileUpload do
       data-slot="file-upload"
       data-name={@upload.name}
       data-auto={@upload.auto_upload? && "true"}
+      data-lost={dgettext("moja_ui", "The connection was lost. Choose the files again.")}
       data-compact={@compact && "true"}
       data-disabled={@disabled && "true"}
       class={cn(["flex w-full min-w-0 flex-col gap-3", @class])}
@@ -139,21 +141,7 @@ defmodule MojaUI.Components.FileUpload do
           ])
         }
       >
-        <svg
-          :if={!@compact}
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="size-5 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        >
-          <path d="M12 3v12" /><path d="m17 8-5-5-5 5" />
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        </svg>
+        <.icon :if={!@compact} name="upload" class="size-5 text-muted-foreground" />
         <span class="inline-flex">
           <.live_file_input
             upload={@upload}
@@ -184,7 +172,7 @@ defmodule MojaUI.Components.FileUpload do
         <p :if={!@compact} class="text-xs text-muted-foreground max-sm:hidden" aria-hidden="true">
           {@drop_hint}
         </p>
-        <p :if={@hint} id={@hint_id} class="text-xs text-muted-foreground">{@hint}</p>
+        <p :if={@hint} id={@hint_id} dir="auto" class="text-xs text-muted-foreground">{@hint}</p>
       </div>
 
       <div :if={@all_errors != []} id={@errors_id} role="alert" class="text-sm text-destructive">
@@ -212,6 +200,16 @@ defmodule MojaUI.Components.FileUpload do
         </li>
       </ul>
 
+      <%!-- Filled by the hook: after a reconnect the server knows of no files to say this of. --%>
+      <div id={"#{@id}-lost"} phx-update="ignore" class="contents">
+        <p
+          role="alert"
+          data-slot="file-upload-lost"
+          class="text-sm text-destructive empty:hidden"
+          phx-no-format
+        ></p>
+      </div>
+
       <p class="sr-only" role="status">
         {if @done > 0,
           do:
@@ -230,9 +228,11 @@ defmodule MojaUI.Components.FileUpload do
         mounted() {
           this.files = new Map();
           const keep = (list) => {
+            if (list?.length) this.say("");
             for (const file of list || []) this.files.set(key(file), file);
           };
-          this.el.addEventListener("change", (e) => {
+          // "input", not "change": LiveView empties a multiple input before "change".
+          this.el.addEventListener("input", (e) => {
             if (e.target.type === "file") keep(e.target.files);
           });
           this.el.addEventListener("drop", (e) => keep(e.dataTransfer?.files));
@@ -240,6 +240,7 @@ defmodule MojaUI.Components.FileUpload do
             const button = e.target.closest("[data-upload-action]");
             if (!button) return;
             const item = button.closest("[data-ref]");
+            this.had = false;
             this.removing = {
               ref: item.dataset.ref,
               index: this.items().indexOf(item),
@@ -254,7 +255,28 @@ defmodule MojaUI.Components.FileUpload do
           });
         },
 
+        // LiveView drops the entries with the connection, so the person is told.
+        disconnected() {
+          this.had ||= this.items().length > 0;
+        },
+
+        reconnected() {
+          this.tellLost();
+        },
+
+        tellLost() {
+          if (!this.had || this.items().length) return;
+          this.had = false;
+          this.say(this.el.dataset.lost);
+        },
+
+        say(text) {
+          const line = this.el.querySelector('[data-slot="file-upload-lost"]');
+          if (line.textContent !== text) line.textContent = text;
+        },
+
         updated() {
+          this.tellLost();
           const gone = this.removing;
           if (!gone || this.items().some((i) => i.dataset.ref === gone.ref)) return;
           this.removing = null;
@@ -330,7 +352,7 @@ defmodule MojaUI.Components.FileUpload do
       <.attachment_media variant={if @picture?, do: "image", else: "icon"}>
         <.live_img_preview :if={@picture?} entry={@entry} alt="" />
         <.icon :if={!@picture? && @state == "error"} name="circle-alert" />
-        <.icon :if={!@picture? && @state != "error"} name="scroll-text" />
+        <.icon :if={!@picture? && @state != "error"} name={kind(@entry.client_type)} />
       </.attachment_media>
       <.attachment_content>
         <.attachment_title>{@entry.client_name}</.attachment_title>
@@ -339,9 +361,9 @@ defmodule MojaUI.Components.FileUpload do
             <% @error -> %>
               {message(@error, @upload, @error_text)}
             <% @state == "uploading" -> %>
-              <span dir="ltr">{@entry.progress}%</span> · {size(@entry.client_size)}
+              <bdi>{@entry.progress}%</bdi> · <bdi>{size(@entry.client_size)}</bdi>
             <% true -> %>
-              {size(@entry.client_size)}
+              <bdi>{size(@entry.client_size)}</bdi>
           <% end %>
         </.attachment_description>
         <.progress
@@ -362,18 +384,7 @@ defmodule MojaUI.Components.FileUpload do
           phx-value-ref={@entry.ref}
           phx-target={@target}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />
-          </svg>
+          <.icon name="rotate-ccw" />
         </.attachment_action>
         <.attachment_action
           label={
@@ -394,6 +405,11 @@ defmodule MojaUI.Components.FileUpload do
     </.attachment>
     """
   end
+
+  # The picture of a file with no preview.
+  defp kind("image/" <> _), do: "image"
+  defp kind("audio/" <> _), do: "file-audio"
+  defp kind(_), do: "file-text"
 
   defp default_label(true), do: dgettext("moja_ui", "Choose files")
   defp default_label(false), do: dgettext("moja_ui", "Choose a file")

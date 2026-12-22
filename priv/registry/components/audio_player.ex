@@ -83,7 +83,7 @@ defmodule MojaUI.Components.AudioPlayer do
       assigns
       |> assign(:length, length)
       |> assign(:off, off)
-      |> assign(:speeds, Enum.map(@speeds, &{"#{&1}×", &1}))
+      |> assign(:speeds, Enum.map(@speeds, &{speed_label(&1), &1}))
       |> assign(:time, clock(0) <> " / " <> if(length, do: clock(length), else: "–:––"))
 
     ~H"""
@@ -106,7 +106,6 @@ defmodule MojaUI.Components.AudioPlayer do
       class={
         cn([
           "group/audio flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1",
-          @disabled && "opacity-50",
           @class
         ])
       }
@@ -122,35 +121,16 @@ defmodule MojaUI.Components.AudioPlayer do
         disabled={@off || @error != nil}
         data-audio-toggle
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="size-4 group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden"
+        <.icon
+          name="play"
+          class="group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden"
           data-icon="play"
-          aria-hidden="true"
-        >
-          <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
-        </svg>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="hidden size-4 group-data-[state=playing]/audio:block"
+        />
+        <.icon
+          name="pause"
+          class="hidden group-data-[state=playing]/audio:block"
           data-icon="pause"
-          aria-hidden="true"
-        >
-          <rect x="14" y="3" width="5" height="18" rx="1" />
-          <rect x="5" y="3" width="5" height="18" rx="1" />
-        </svg>
+        />
         <.icon
           name="loader-circle"
           class="hidden animate-spin motion-reduce:animate-none group-data-[state=loading]/audio:block"
@@ -197,7 +177,13 @@ defmodule MojaUI.Components.AudioPlayer do
           data-slot="audio-error"
         >
           <span role="alert" data-message={dgettext("moja_ui", "This sound could not be played")}></span>
-          <.button variant="outline" size="sm" class="max-sm:h-10" data-audio-retry>
+          <.button
+            variant="outline"
+            size="sm"
+            class="max-sm:h-10"
+            disabled={@disabled}
+            data-audio-retry
+          >
             {dgettext("moja_ui", "Try again")}
           </.button>
         </div>
@@ -252,20 +238,7 @@ defmodule MojaUI.Components.AudioPlayer do
           data-slot="audio-download"
           class={cn([button_variants(variant: "ghost", size: "icon"), "max-sm:size-10"])}
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-4"
-            aria-hidden="true"
-          >
-            <path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <path d="m7 10 5 5 5-5" />
-          </svg>
+          <.icon name="download" />
         </a>
       </div>
     </div>
@@ -452,6 +425,9 @@ defmodule MojaUI.Components.AudioPlayer do
     </script>
     """
   end
+
+  # Isolated, or a right-to-left page shows "×1".
+  defp speed_label(speed), do: "\u2066#{speed}×\u2069"
 
   defp seconds(value) when is_number(value) and value > 0, do: value
   defp seconds(_), do: nil

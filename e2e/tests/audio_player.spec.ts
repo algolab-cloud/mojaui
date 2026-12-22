@@ -41,6 +41,24 @@ const ready = (page: Page, id: string) =>
     .poll(() => audio(page, id).evaluate((a: HTMLAudioElement) => a.readyState))
     .toBeGreaterThan(0);
 
+/**
+ * These tests run on people's own machines, so nothing may reach the speaker.
+ * Every `play()` mutes its element first; muted sound still runs its clock, so
+ * playing, the time and one-at-a-time are still really tested. It covers the
+ * sounds made here and the examples' own. (Headless Chromium is also started
+ * with `--mute-audio`; WebKit has no such switch.)
+ */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.muted = true;
+      this.volume = 0;
+      return play.call(this);
+    };
+  });
+});
+
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
     test(`audio_player/${example} passes axe in both themes`, async ({
@@ -73,6 +91,8 @@ test("play and pause from the keyboard, and the button says which", async ({
   const toggle = root.getByRole("button", { name: "Play Voice note" });
   await toggle.press("Enter");
   await expect(root).toHaveAttribute("data-state", "playing");
+  // No test may be heard: see `silence` above.
+  await expect(audio(page, "example-one")).toHaveJSProperty("muted", true);
   await expect.poll(() => currentTime(page, "example-one")).toBeGreaterThan(0.3);
   await root.getByRole("button", { name: "Pause Voice note" }).press("Space");
   await expect(root).toHaveAttribute("data-state", "paused");
@@ -244,4 +264,24 @@ test("Kiswahili", async ({ page, gotoExample }) => {
     page.getByRole("button", { name: "Cheza Ujumbe wa sauti" })
   ).toBeVisible();
   await expect(page.getByLabel("Kasi ya Ujumbe wa sauti")).toBeVisible();
+});
+
+test("right-to-left: the speed reads 1×, the slider runs from the right, play is not mirrored", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("audio_player", "basic");
+  await ready(page, "example-one");
+  await page.evaluate(() => (document.documentElement.dir = "rtl"));
+  const root = player(page, "example-one");
+  // An isolate keeps the number before the sign.
+  expect(await root.locator("option:checked").textContent()).toBe(
+    "\u20661×\u2069"
+  );
+  await expect(position(page, "example-one")).toHaveCSS("direction", "rtl");
+  await expect(root.locator('[data-icon="play"]')).toHaveCSS(
+    "transform",
+    "none"
+  );
+  await expect(root.locator('[data-icon="play"]')).toHaveCSS("scale", "none");
 });

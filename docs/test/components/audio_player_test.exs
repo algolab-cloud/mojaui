@@ -38,6 +38,14 @@ defmodule MojaUIDocs.Components.AudioPlayerTest do
     assert attr_of(player(loading: true), "#p", "aria-busy") == "true"
   end
 
+  test "disabled dims each control once and not the name too" do
+    html = player(disabled: true)
+
+    refute "opacity-50" in classes(html, "#p")
+    assert attr_of(html, "button[data-audio-retry]", "disabled") != nil
+    assert attr_of(player(), "button[data-audio-retry]", "disabled") == nil
+  end
+
   test "a server error replaces the track and offers a retry" do
     html = player(error: "Not ready", on_retry: "again")
     assert html =~ "Not ready"

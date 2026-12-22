@@ -45,6 +45,7 @@ defmodule MojaUI.Components.Icon do
     layout-dashboard phone list-checks contact route users bot
     calculator credit-card scroll-text settings log-out
     smile user
+    file-text image file-audio play pause download rotate-ccw upload
   )
 
   attr :name, :string,
@@ -636,6 +637,84 @@ defmodule MojaUI.Components.Icon do
     <.lucide class={@classes} {@rest}>
       <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "file-text"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "image"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "file-audio"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M4 6.835V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-.343" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M2 19a2 2 0 0 1 4 0v1a2 2 0 0 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 0 1-4 0v-1a2 2 0 0 1 4 0" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "play"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "pause"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <rect x="14" y="3" width="5" height="18" rx="1" />
+      <rect x="5" y="3" width="5" height="18" rx="1" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "download"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12 15V3" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "rotate-ccw"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "upload"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12 3v12" />
+      <path d="m17 8-5-5-5 5" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     </.lucide>
     """
   end
