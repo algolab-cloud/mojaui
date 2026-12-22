@@ -23,11 +23,16 @@
   download, rotate-ccw and upload.
 - `calendar` and `date_picker`: after a lost connection they show the day the server
   holds. Before, a day the server had forgotten stayed marked.
-- Rebuild your bundle: the fix above is in the JavaScript of the package, not in a copy.
+- `select`: until the script has come, the value or the placeholder stands at the start of
+  the button, not in its middle. `calendar` keeps the room of its days, so the page under it
+  does not move.
+- `sidebar`: a count or an action beside a button with a `tooltip` sits in its own row.
+- Rebuild your bundle: the calendar's fix after a lost connection is in the JavaScript of
+  the package, not in a copy.
 - All widgets in one bundle are now 170.8 kB gzipped (the limit stays 180).
 - Browser tests: server ticks and pushed events are counted over long polling too.
 
-Re-copy: icon.
+Re-copy: icon, select, calendar, sidebar.
 
 ### The Phase 2 and Phase 3 gates
 

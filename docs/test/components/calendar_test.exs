@@ -35,6 +35,17 @@ defmodule MojaUIDocs.Components.CalendarTest do
       assert attr_of(html, "ui-calendar-grid", "id") == "due-grid"
     end
 
+    test "the grid keeps the room of the rows it will have" do
+      weeks = fn attrs -> attr_of(calendar_html(attrs), "ui-calendar > div", "style") end
+
+      for {month, sunday, monday} <- [{"2026-02", 4, 5}, {"2026-03", 5, 6}, {"2026-05", 6, 5}] do
+        assert weeks.(month: month, week_starts_on: 0) == "--weeks:#{sunday}"
+        assert weeks.(month: month, week_starts_on: 1) == "--weeks:#{monday}"
+      end
+
+      assert weeks.(month: "2026-02", week_starts_on: 0, fixed_weeks: true) == "--weeks:6"
+    end
+
     test "the caption's month and year lists are named, nameless for the form, and optional" do
       refute calendar_html() =~ "data-moja-caption"
 

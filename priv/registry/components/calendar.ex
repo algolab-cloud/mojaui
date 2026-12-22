@@ -89,7 +89,11 @@ defmodule MojaUI.Components.Calendar do
 
   # `month_grid`, `weekdays`, `weekday`. UI SDK makes the rows a table; the
   # classes make them shadcn's flex rows.
-  @grid_class "flex w-full flex-col"
+  # UI SDK writes the days, so until it is defined the grid keeps their room:
+  # the weekday row and `--weeks` rows of a cell and its margin.
+  @grid_class "flex w-full flex-col " <>
+                "in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] " <>
+                "in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]"
   @weekdays_row_class "flex"
   @weekday_class "flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal " <>
                    "text-muted-foreground select-none"
@@ -270,6 +274,7 @@ defmodule MojaUI.Components.Calendar do
       |> assign(:names, names_json())
       |> assign(:unavailable_attr, Enum.join(assigns.unavailable, ","))
       |> assign(:heading, heading_text(assigns.month || assigns.value || assigns.today))
+      |> assign(:weeks, weeks(assigns))
       |> assign(:root_class, cn([@root_class, assigns.class]))
       |> assign(:nav_button_class, nav_button_class())
       |> assign(:nav_class, @nav_class)
@@ -308,7 +313,7 @@ defmodule MojaUI.Components.Calendar do
       class={@root_class}
       {@rest}
     >
-      <div class="relative flex flex-col gap-4">
+      <div class="relative flex flex-col gap-4" style={"--weeks:#{@weeks}"}>
         <div class={[
           @nav_class,
           @caption == "dropdown" && "pointer-events-none *:pointer-events-auto"
@@ -446,6 +451,21 @@ defmodule MojaUI.Components.Calendar do
 
   defp heading_text(<<year::binary-size(4), "-", month::binary-size(2), _::binary>>) do
     "#{Enum.at(month_names(), String.to_integer(month) - 1)} #{year}"
+  end
+
+  # How many rows the month on show has.
+  defp weeks(%{fixed_weeks: true}), do: 6
+
+  defp weeks(assigns) do
+    first =
+      case assigns.month || assigns.value || assigns.today do
+        <<month::binary-size(7), _::binary>> -> Date.from_iso8601!(month <> "-01")
+        nil -> Date.beginning_of_month(Date.utc_today())
+      end
+
+    # Days of the month before in the first row; 0 is Sunday.
+    lead = Integer.mod(Date.day_of_week(first) - assigns.week_starts_on, 7)
+    ceil((lead + Date.days_in_month(first)) / 7)
   end
 
   @doc false

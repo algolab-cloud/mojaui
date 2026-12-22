@@ -64,6 +64,8 @@ defmodule MojaUI.Components.PhoneInput do
   @default_size MojaUI.default(:size, "default")
   @default_country MojaUI.default(:country, "TZ")
 
+  # The country's popover and trigger have no box of their own once they are
+  # defined; without one before that too, the button keeps its height.
   @box [
     base:
       "flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input " <>
@@ -75,7 +77,8 @@ defmodule MojaUI.Components.PhoneInput do
         "has-[input[aria-invalid=true]]:ring-destructive/20 " <>
         "has-[input[aria-invalid=true]:focus-visible]:ring-destructive " <>
         "dark:has-[input[aria-invalid=true]]:ring-destructive/40 " <>
-        "data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50",
+        "data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 " <>
+        "[&_ui-popover]:contents [&_ui-popover-trigger]:contents",
     variants: [size: %{"default" => "h-9", "sm" => "h-8"}],
     defaults: [size: @default_size]
   ]

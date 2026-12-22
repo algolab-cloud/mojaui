@@ -312,12 +312,12 @@ defmodule MojaUI.Components.TimeInput do
               {part.separator}
             </span>
             <span class={["inline-grid tabular-nums", part.part == "period" && "ms-1.5"]}>
+              <%!-- It gives the part its width, so it holds no space of the template. --%>
               <span
                 aria-hidden="true"
                 class="invisible col-start-1 row-start-1 h-0 px-0.5 whitespace-pre"
-              >
-                {part.text || part.placeholder}
-              </span>
+                phx-no-format
+              >{part.text || part.placeholder}</span>
               <input
                 type="text"
                 id={if index == 0, do: @id, else: "#{@id}-#{part.part}"}

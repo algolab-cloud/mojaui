@@ -83,11 +83,12 @@ defmodule MojaUI.Components.Select do
     defaults: [size: @default_size]
   ]
 
-  @value_class "line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground"
-
   # UI SDK fills `ui-select-value` only when it is empty. Until the element is
-  # defined (the LiveView has not joined yet), this span shows the server's
-  # label or the placeholder in its place.
+  # defined (the LiveView has not joined yet), the span after it shows the
+  # server's label or the placeholder in its place, and the empty value is
+  # hidden: as a third item it would push the text to the middle.
+  @value_class "line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground " <>
+                 "in-[ui-select:not(:defined)]:hidden"
 
   # `SelectContent` and its popper viewport: as wide as the trigger
   # (`--anchor-width`, UI SDK's name for Radix's trigger width), never
