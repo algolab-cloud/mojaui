@@ -6,7 +6,7 @@
 // on one page.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, onServerMessage } from "../fixtures/moja";
 
 const registry = JSON.parse(
   readFileSync(join(process.env.E2E_REPO_ROOT ?? join(__dirname, "../.."), "priv/registry/registry.json"), "utf8"),
@@ -79,11 +79,9 @@ for (const { name, examples } of registry.components) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(`${page.url()} ${error.message}`));
     // What LiveView tells the page when its process on the server has crashed.
-    page.on("websocket", (socket) =>
-      socket.on("framereceived", ({ payload }) => {
-        if (String(payload).includes('"phx_error"')) errors.push(`${page.url()} crashed`);
-      }),
-    );
+    onServerMessage(page, (raw) => {
+      if (raw.includes('"phx_error"')) errors.push(`${page.url()} crashed`);
+    });
     for (const example of examples) {
       await gotoExample(name, example);
       const parts = () =>

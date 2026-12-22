@@ -44,8 +44,8 @@
  *   - `serverTickWhileOpen(page, { ticks = 2 })` waits until the server has
  *     sent two more LiveView diffs (the example's one-second tick, `tick?/0`)
  *     than when it was called. Assert the widget is still open after it: that
- *     is "open across a server patch". It counts `diff` frames on the
- *     LiveView socket, so it needs no help from the page.
+ *     is "open across a server patch". It counts `diff` messages on the
+ *     LiveView socket, WebSocket or long polling, so it needs no help from the page.
  *
  * Geometry (shape checks against shadcn/ui)
  *   - `expectAligned(popup, trigger, { side, offset, matchWidth, align, tolerance })`
@@ -221,24 +221,44 @@ export async function pushCount(page: Page): Promise<number> {
   return count;
 }
 
-// LiveView `diff` frames received per page, counted from the socket itself.
+/**
+ * Calls `fn` with every message the page's Phoenix sockets receive, over a
+ * WebSocket or over long polling: on a busy machine a WebSocket that opens or
+ * answers too late (`longPollFallbackMs`) makes Phoenix carry on over long
+ * polling, and a listener on WebSocket frames alone then hears nothing more.
+ */
+export function onServerMessage(page: Page, fn: (raw: string) => void): void {
+  page.on("websocket", (ws) => {
+    ws.on("framereceived", ({ payload }) => {
+      if (typeof payload === "string") fn(payload);
+    });
+  });
+  page.on("response", async (response) => {
+    if (!new URL(response.url()).pathname.endsWith("/longpoll")) return;
+    try {
+      const { messages = [] } = await response.json();
+      for (const raw of messages) if (typeof raw === "string") fn(raw);
+    } catch {
+      // the page went away before the poll was read
+    }
+  });
+}
+
+// LiveView `diff` messages received per page, counted from the socket itself.
 const diffFrames = new WeakMap<Page, { count: number }>();
 
 function trackSocket(page: Page): void {
   if (diffFrames.has(page)) return;
   const counter = { count: 0 };
   diffFrames.set(page, counter);
-  page.on("websocket", (ws) => {
-    ws.on("framereceived", ({ payload }) => {
-      if (typeof payload !== "string") return;
-      try {
-        // Phoenix serializer v2: [join_ref, ref, topic, event, payload]
-        const msg = JSON.parse(payload);
-        if (Array.isArray(msg) && msg[3] === "diff") counter.count += 1;
-      } catch {
-        // not a Phoenix message
-      }
-    });
+  onServerMessage(page, (raw) => {
+    try {
+      // Phoenix serializer v2: [join_ref, ref, topic, event, payload]
+      const msg = JSON.parse(raw);
+      if (Array.isArray(msg) && msg[3] === "diff") counter.count += 1;
+    } catch {
+      // not a Phoenix message
+    }
   });
 }
 

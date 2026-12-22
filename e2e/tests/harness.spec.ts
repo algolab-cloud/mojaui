@@ -43,6 +43,30 @@ test.describe("navigation and the socket", () => {
     ).toBe(true);
   });
 
+  // On a busy machine the WebSocket may open or answer too late, and Phoenix
+  // then carries on over long polling. The ticks still arrive, so they count.
+  test("server ticks and pushes count over long polling too", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    pushCount,
+  }) => {
+    await page.addInitScript(() =>
+      sessionStorage.setItem("phx:fallback:LongPoll", "true"),
+    );
+    await gotoExample("rating", "server_value");
+    expect(
+      await page.evaluate(
+        () => (window as any).liveSocket.socket.transport.name,
+      ),
+    ).toMatch(/LongPoll/);
+    await serverTickWhileOpen(page);
+    const before = await pushCount(page);
+    await page.locator("#example-set").click();
+    await expect(page.locator("#example-score-4")).toBeChecked();
+    expect(await pushCount(page)).toBe(before + 1);
+  });
+
   test("pushCount reads window.__mojaPushes", async ({
     page,
     gotoPage,

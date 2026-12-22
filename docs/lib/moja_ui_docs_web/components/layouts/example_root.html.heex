@@ -22,18 +22,26 @@
         root.style.colorScheme = theme;
       })();
       // window.__mojaPushes counts the LiveView events this page pushes to the
-      // server (the "event" messages on the socket), for no-echo checks.
+      // server (the "event" messages on the socket), for no-echo checks. A slow
+      // WebSocket makes Phoenix go on over long polling, which posts one message
+      // a line.
       (() => {
         window.__mojaPushes = 0;
+        const count = (raw) => {
+          try {
+            const msg = JSON.parse(raw);
+            if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
+          } catch (_) {}
+        };
         const send = WebSocket.prototype.send;
         WebSocket.prototype.send = function (data) {
-          try {
-            if (typeof data === "string") {
-              const msg = JSON.parse(data);
-              if (Array.isArray(msg) && msg[3] === "event") window.__mojaPushes += 1;
-            }
-          } catch (_) {}
+          if (typeof data === "string") count(data);
           return send.call(this, data);
+        };
+        const post = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.send = function (body) {
+          if (typeof body === "string") body.split("\n").forEach(count);
+          return post.call(this, body);
         };
       })();
     </script>
