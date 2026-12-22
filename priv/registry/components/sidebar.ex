@@ -849,7 +849,13 @@ defmodule MojaUI.Components.Sidebar do
       |> assign(:link?, !!(assigns.navigate || assigns.patch || assigns.href))
 
     ~H"""
-    <.tooltip_trigger :if={@tooltip} class="flex w-full" {tooltip_trigger_attrs(@id)}>
+    <.tooltip_trigger
+      :if={@tooltip}
+      class="peer/menu-button flex w-full"
+      data-size={@size}
+      data-active={to_string(@current)}
+      {tooltip_trigger_attrs(@id)}
+    >
       {menu_button(assigns)}
     </.tooltip_trigger>
     <.tooltip :if={@tooltip} id={"#{@id}-tooltip"} type="description" class="absolute">
@@ -864,7 +870,9 @@ defmodule MojaUI.Components.Sidebar do
   # tooltip it would sit under `phx-update="ignore"`, `current` could not
   # change, and a remount loses LiveView's skipped parts (the icon). UI SDK
   # writes the description on the button and its own attributes on the
-  # trigger, which a patch must keep.
+  # trigger, which a patch must keep. The trigger is also the `peer` that the
+  # row's badge and action place themselves by: they are its siblings, not the
+  # button's.
   defp tooltip_trigger_attrs(id) do
     %{
       "for" => "#{id}-tooltip",

@@ -79,9 +79,14 @@ test("groups work in the phone sheet", async ({ page, gotoExample }) => {
   ).toBeVisible();
 });
 
-// Each count against the row it belongs to, on a phone and on a desktop.
+// Each count against the row it belongs to, on a phone and on a desktop. The
+// buttons of `sidebar_icons` have a tooltip, which wraps them.
+for (const [block, example] of [
+  ["sidebar_grouped", "counts"],
+  ["sidebar_icons", "basic"],
+] as const)
 for (const dir of ["ltr", "rtl"] as const) {
-  test(`a count sits in the middle of its row (${dir})`, async ({
+  test(`${block}: a count sits in the middle of its row (${dir})`, async ({
     page,
     gotoExample,
   }) => {
@@ -108,7 +113,7 @@ for (const dir of ["ltr", "rtl"] as const) {
         expect(gap.end).toBeCloseTo(4, 0);
       }
     };
-    await gotoExample("sidebar_grouped", "counts");
+    await gotoExample(block, example);
     await page.evaluate((d) => (document.documentElement.dir = d), dir);
     await check("#example-app-sidebar");
     await page.setViewportSize({ width: 390, height: 844 });

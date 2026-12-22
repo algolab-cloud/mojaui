@@ -14,8 +14,7 @@ defmodule MojaUI.Components.Tree do
 
     * `value` (unique in the tree) and `label`;
     * `children`: a list of items, which makes a branch;
-    * `lazy: true` in place of `children`: a branch whose children the server
-      sends when it first opens;
+    * `lazy: true` in place of `children`: the server sends them on first open;
     * `failed`: set it when loading the children went wrong;
     * `disabled`, `icon` (a Lucide name);
     * `navigate`, `patch` or `href`, with `choice="none"`.
