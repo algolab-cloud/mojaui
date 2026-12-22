@@ -146,6 +146,7 @@ export function install(win) {
   const syncValue = (root, el, st, initial) => {
     // While the LiveView rejoins, the new process renders a value that form
     // recovery could not give it; the element keeps its own (M0-03).
+    if (st.stale) st.missed = true;
     if (st.stale || !("value" in el)) return;
     const raw = root.getAttribute("data-moja-value");
     if (raw === null) return;
@@ -428,7 +429,8 @@ export function install(win) {
   };
 
   // A rejoin renders the page again from a new process. Mark the roots stale
-  // for its patch; afterwards re-send each form value (M0-03). A dropped
+  // for its patch; afterwards re-send each form value (M0-03), and give a
+  // calendar the value the server rendered meanwhile. A dropped
   // socket starts with kind "error" (LiveView's displayError) and no "initial"
   // start: the channel rejoins by itself and the join's original stop callback
   // fires again, with kind "initial". So both kinds mark the roots stale, and
@@ -453,6 +455,11 @@ export function install(win) {
         const st = el && states.get(el);
         if (!st || !st.stale) continue;
         st.stale = false;
+        // A calendar has no form value to give back to the new process, so a day
+        // that process does not know would stay marked: it shows the server's.
+        if (st.missed && el.localName === "ui-calendar")
+          sync(root, ["data-moja-value"]);
+        st.missed = false;
         if (el.name && el.value != null && (el.value !== "" || emptyOption(el)))
           el.dispatchEvent(new win.Event("input", { bubbles: true }));
       }

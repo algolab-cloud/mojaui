@@ -70,6 +70,8 @@ function page(body, { liveView = true } = {}) {
     loads.push("fake");
     if (!win.customElements.get("ui-fake"))
       win.customElements.define("ui-fake", UiFake);
+    if (!win.customElements.get("ui-calendar"))
+      win.customElements.define("ui-calendar", class extends UiFake {});
   });
   const $ = (sel) => doc.querySelector(sel);
   const connect = () =>
@@ -447,6 +449,32 @@ test("a rejoin keeps the element's value and re-sends it to the form", async () 
   p.$("#r").setAttribute("data-moja-value", "pear");
   await settle();
   assert.equal(el.value, "pear");
+});
+
+test("a rejoin gives a calendar the server's day", async () => {
+  const p = page(ROOT().replaceAll("ui-fake", "ui-calendar"));
+  p.connect();
+  await settle();
+  const el = p.$("ui-calendar");
+  el._value = "2026-10-20";
+  const rejoin = async (value) => {
+    const send = (type) =>
+      p.win.dispatchEvent(
+        new p.win.CustomEvent(type, { detail: { kind: "initial" } }),
+      );
+    send("phx:page-loading-start");
+    if (value !== undefined) p.$("#r").setAttribute("data-moja-value", value);
+    send("phx:page-loading-stop");
+    await settle();
+  };
+  // The server said nothing new: a choice only the browser knows stays.
+  await rejoin();
+  assert.equal(el.value, "2026-10-20");
+  // The new process has another day, or none: nothing re-sends the old one.
+  await rejoin("2026-10-16");
+  assert.equal(el.value, "2026-10-16");
+  await rejoin("");
+  assert.equal(el.value, null);
 });
 
 test("a dropped socket (kind error) keeps the value through the rejoin", async () => {

@@ -243,6 +243,31 @@ test.describe("server state", () => {
     await expect(page.locator("#calendar-server-changes")).toHaveText("1");
   });
 
+  test("after a reconnect the calendar shows the server's day, not a forgotten one", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    await gotoExample("calendar", "server_value");
+    const { day } = cal(page, "calendar-server");
+    await day("2026-10-20").click();
+    await expect(page.locator("#calendar-server-value")).toHaveText(
+      "2026-10-20"
+    );
+    // The new process starts from its own day again.
+    await reconnect(page);
+    await expect(page.locator("#calendar-server-value")).toHaveText(
+      "2026-10-16"
+    );
+    await expect(day("2026-10-16")).toHaveAttribute("aria-selected", "true");
+    await expect(day("2026-10-20")).not.toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+    expect(await valueOf(page, "calendar-server")).toBe("2026-10-16");
+    await expect(page.locator("#calendar-server-changes")).toHaveText("0");
+  });
+
   test("ARIA and focus survive two ticks, a reconnect and a live navigation", async ({
     page,
     gotoExample,
