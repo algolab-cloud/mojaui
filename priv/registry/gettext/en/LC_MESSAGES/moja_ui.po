@@ -4,10 +4,30 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} file uploaded"
+msgid_plural "%{count} files uploaded"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%{count} results"
 msgstr ""
 
 msgid "%{index} of %{total}"
+msgstr ""
+
+msgid "%{size} B"
+msgstr ""
+
+msgid "%{size} GB"
+msgstr ""
+
+msgid "%{size} KB"
+msgstr ""
+
+msgid "%{size} MB"
+msgstr ""
+
+msgid "%{time} of %{total}"
 msgstr ""
 
 msgid "1 result"
@@ -27,10 +47,22 @@ msgstr ""
 msgid "April"
 msgstr ""
 
+msgid "At most %{count} files, up to %{size} each"
+msgstr ""
+
 msgid "August"
 msgstr ""
 
 msgid "Breadcrumb"
+msgstr ""
+
+msgid "Cancel %{name}"
+msgstr ""
+
+msgid "Choose a file"
+msgstr ""
+
+msgid "Choose files"
 msgstr ""
 
 msgid "Clear filters"
@@ -78,6 +110,9 @@ msgstr ""
 msgid "Down %{change}"
 msgstr ""
 
+msgid "Download %{name}"
+msgstr ""
+
 msgid "Failed"
 msgstr ""
 
@@ -112,6 +147,9 @@ msgid "July"
 msgstr ""
 
 msgid "June"
+msgstr ""
+
+msgid "Larger than %{size}"
 msgstr ""
 
 msgid "Live"
@@ -183,7 +221,16 @@ msgstr ""
 msgid "Partly selected"
 msgstr ""
 
+msgid "Pause %{name}"
+msgstr ""
+
 msgid "Pick a date"
+msgstr ""
+
+msgid "Play %{name}"
+msgstr ""
+
+msgid "Position in %{name}"
 msgstr ""
 
 msgid "Previous"
@@ -196,6 +243,9 @@ msgid "Previous slide"
 msgstr ""
 
 msgid "Question %{step} of %{total}"
+msgstr ""
+
+msgid "Remove %{name}"
 msgstr ""
 
 msgid "Remove filter %{label}: %{value}"
@@ -252,6 +302,9 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
+msgid "Speed of %{name}"
+msgstr ""
+
 msgid "Stage"
 msgstr ""
 
@@ -267,6 +320,15 @@ msgstr ""
 msgid "The chart could not be drawn because the chart library is not loaded."
 msgstr ""
 
+msgid "The upload failed"
+msgstr ""
+
+msgid "This kind of file is not allowed"
+msgstr ""
+
+msgid "This sound could not be played"
+msgstr ""
+
 msgid "To"
 msgstr ""
 
@@ -274,6 +336,14 @@ msgid "Today"
 msgstr ""
 
 msgid "Toggle Sidebar"
+msgstr ""
+
+msgid "Too many files. Choose only %{count}."
+msgid_plural "Too many files. Choose at most %{count}."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Try %{name} again"
 msgstr ""
 
 msgid "Try again"
@@ -286,6 +356,12 @@ msgid "Type a command or search…"
 msgstr ""
 
 msgid "Up %{change}"
+msgstr ""
+
+msgid "Up to %{size}"
+msgstr ""
+
+msgid "Uploading %{name}"
 msgstr ""
 
 msgid "Value"
@@ -301,6 +377,12 @@ msgid "Year"
 msgstr ""
 
 msgid "of"
+msgstr ""
+
+msgid "or drop it here"
+msgstr ""
+
+msgid "or drop them here"
 msgstr ""
 
 msgid "results"

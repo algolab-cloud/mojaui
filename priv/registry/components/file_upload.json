@@ -1,0 +1,11 @@
+{
+  "name": "file_upload",
+  "class": "b",
+  "description": "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews.",
+  "depends_on": ["attachment", "button", "icon", "progress"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["several", "single", "compact", "retry", "form"],
+  "since": "0.1.0",
+  "changed_in": []
+}

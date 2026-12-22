@@ -91,6 +91,9 @@ msgstr "Nakala ya simu"
 msgid "A chat"
 msgstr "Gumzo"
 
+msgid "A compact form"
+msgstr "Umbo dogo"
+
 msgid "A conversation"
 msgstr "Mazungumzo"
 
@@ -102,6 +105,9 @@ msgstr "Dirisha linalofunguliwa na njia ya mkato"
 
 msgid "A disabled field dims its label."
 msgstr "Uga uliozimwa hufifisha lebo yake."
+
+msgid "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews."
+msgstr "Eneo la kuangushia na kitufe cha upakiaji wa LiveView, chenye orodha ya faili, maendeleo, kusitisha, kujaribu tena, saizi, kukataliwa na picha ndogo."
 
 msgid "A few habits that save an hour every week."
 msgstr "Tabia chache zinazookoa saa moja kila wiki."
@@ -280,6 +286,9 @@ msgstr "Sehemu fupi zaidi, h-8"
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
 
+msgid "A slow upload that fails once"
+msgstr "Upakiaji wa polepole unaoshindikana mara moja"
+
 msgid "A small one"
 msgstr "Ndogo"
 
@@ -288,6 +297,9 @@ msgstr "Lebo ndogo ya duara katika aina sita, inayokuwa kiungo ukiweka navigate,
 
 msgid "A soft fill."
 msgstr "Rangi laini ya ndani."
+
+msgid "A sound player with play and pause, a position slider, the time, speed and download, and a compact row for lists. One plays at a time."
+msgstr "Kicheza sauti chenye kucheza na kusitisha, kitelezi cha mahali, muda, kasi na kupakua, na safu ndogo kwa orodha. Kimoja tu hucheza kwa wakati mmoja."
 
 msgid "A spinning ring that says something is loading, read out as a status with a translated label."
 msgstr "Pete inayozunguka inayoonyesha kuwa kitu kinapakiwa, inasomwa kama hali yenye lebo iliyotafsiriwa."
@@ -567,6 +579,12 @@ msgstr "Ujuzi wa msaidizi"
 
 msgid "At least 8 characters"
 msgstr "Angalau herufi 8"
+
+msgid "Attach"
+msgstr "Ambatisha"
+
+msgid "Attach the receipt"
+msgstr "Ambatisha risiti"
 
 msgid "Audit log"
 msgstr "Kumbukumbu"
@@ -948,6 +966,9 @@ msgstr "Command"
 
 msgid "Compact"
 msgstr "Wa kubana"
+
+msgid "Compact rows in a list"
+msgstr "Safu ndogo katika orodha"
 
 msgid "Component library"
 msgstr "Maktaba ya vijenzi"
@@ -1537,6 +1558,9 @@ msgstr "Ndani ya uga"
 msgid "In a form"
 msgstr "Ndani ya fomu"
 
+msgid "In a form, sent on submit"
+msgstr "Ndani ya fomu, hutumwa unapowasilisha"
+
 msgid "In a hint"
 msgstr "Ndani ya kidokezo"
 
@@ -1786,6 +1810,9 @@ msgstr "Pakia ya zamani"
 msgid "Loading"
 msgstr "Inapakia"
 
+msgid "Loading, errors and no download"
+msgstr "Kupakia, hitilafu na bila kupakua"
+
 msgid "Loading, failed, empty and rows"
 msgstr "Inapakia, imeshindwa, tupu na yenye safu"
 
@@ -1860,6 +1887,9 @@ msgstr "Wastani"
 
 msgid "Message"
 msgstr "Ujumbe"
+
+msgid "Message %{n}"
+msgstr "Ujumbe %{n}"
 
 msgid "Message actions"
 msgstr "Vitendo vya ujumbe"
@@ -2086,14 +2116,23 @@ msgstr "Namba na njia"
 msgid "Of course — sharing them now."
 msgstr "Bila shaka — ninayagawana sasa hivi."
 
+msgid "Old message"
+msgstr "Ujumbe wa zamani"
+
 msgid "One"
 msgstr "Moja"
 
 msgid "One at a time"
 msgstr "Kimoja kwa wakati"
 
+msgid "One file"
+msgstr "Faili moja"
+
 msgid "One more thing — the notes mention a dry run on Wednesday."
 msgstr "Jambo moja zaidi — maelezo yanataja jaribio la Jumatano."
+
+msgid "One recording"
+msgstr "Rekodi moja"
 
 msgid "One series, framed"
 msgstr "Mfululizo mmoja, wenye fremu"
@@ -2316,6 +2355,9 @@ msgstr "Imechaguliwa: %{reply}"
 
 msgid "Pictures"
 msgstr "Picha"
+
+msgid "Pictures, PDF or text. Up to 3 files of 2 MB."
+msgstr "Picha, PDF au maandishi. Hadi faili 3 za MB 2."
 
 msgid "Pie"
 msgstr "Pai"
@@ -2704,6 +2746,9 @@ msgstr "Tuma mwaliko"
 msgid "Send me the newsletter"
 msgstr "Nitumie jarida"
 
+msgid "Sent with %{count} files"
+msgstr "Imetumwa na faili %{count}"
+
 msgid "Separator and border"
 msgstr "Kitenganishi na mpaka"
 
@@ -2739,6 +2784,9 @@ msgstr "Mpangilio"
 
 msgid "Several at once"
 msgstr "Vingi kwa pamoja"
+
+msgid "Several files, with picture previews"
+msgstr "Faili kadhaa, na picha ndogo"
 
 msgid "Several open at once"
 msgstr "Kadhaa zimefunguliwa kwa wakati mmoja"
@@ -3139,6 +3187,9 @@ msgstr "Picha haikupakia: herufi za kwanza zinabaki."
 msgid "The question is about opening hours, so the notes and the calendar should have the answer."
 msgstr "Swali ni kuhusu saa za kufungua, kwa hiyo madokezo na kalenda vinapaswa kuwa na jibu."
 
+msgid "The recording is not ready yet"
+msgstr "Rekodi bado haijawa tayari"
+
 msgid "The server can open this card too."
 msgstr "Seva nayo inaweza kufungua kadi hii."
 
@@ -3490,11 +3541,17 @@ msgstr "Wageni kwa mwezi, ngazi"
 msgid "Visually or semantically separates content."
 msgstr "Hutenganisha maudhui kwa mwonekano au kwa maana."
 
+msgid "Voice note"
+msgstr "Ujumbe wa sauti"
+
 msgid "Volume"
 msgstr "Sauti"
 
 msgid "Volume, locked"
 msgstr "Sauti, imefungwa"
+
+msgid "Waiting music"
+msgstr "Muziki wa kusubiri"
 
 msgid "Walk me through the rollout plan."
 msgstr "Nipitie mpango wa usambazaji."
@@ -3552,6 +3609,9 @@ msgstr "Nini kitatokea uingizaji ukichelewa tena?"
 
 msgid "What is not written down did not happen."
 msgstr "Kisichoandikwa hakikutokea."
+
+msgid "What it was for"
+msgstr "Ilikuwa ya nini"
 
 msgid "What the assistant did"
 msgstr "Alichofanya msaidizi"
