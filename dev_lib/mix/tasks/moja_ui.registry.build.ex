@@ -17,6 +17,8 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       `sdk_strategy` (`ignore` | `attrs` | null), `examples`, `since` and
       `changed_in`, beside its source `priv/registry/components/<name>.ex`.
       A part with `"docs_only": true` is a reference entry and has no `.ex`.
+      A part with `"block": true` is a block (CONVENTIONS.md, "Blocks"): built
+      and copied like a component, and listed apart.
     * `priv/registry/gettext/parts/<name>.<locale>.po` and
       `priv/registry/gettext/parts/examples/<name>.<locale>.po`
     * `priv/static/moja_ui/manifest.json`, for the widgets' gzipped sizes
@@ -159,6 +161,12 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       not is_boolean(Map.get(part, "docs_only", false)) ->
         {:error, "\"docs_only\" must be a boolean"}
 
+      not is_boolean(Map.get(part, "block", false)) ->
+        {:error, "\"block\" must be a boolean"}
+
+      part["block"] == true and part["docs_only"] == true ->
+        {:error, "a block has a source, so it cannot be \"docs_only\""}
+
       true ->
         :ok
     end
@@ -226,7 +234,9 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       [
         {"name", name},
         {"class", part["class"]}
-      ] ++ if(docs_only?, do: [{"docs_only", true}], else: [])
+      ] ++
+        if(part["block"] == true, do: [{"block", true}], else: []) ++
+        if(docs_only?, do: [{"docs_only", true}], else: [])
 
     head ++
       [

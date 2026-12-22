@@ -57,16 +57,21 @@ defmodule MojaUIDocs.Registry do
   def description(_entry), do: nil
 
   @doc """
-  The components grouped by class, in the order A, B, C:
-  `[{"a", [entry]}, {"b", [entry]}, {"c", [entry]}]`, empty groups left out.
+  The components grouped by class, in the order A, B, C, then the blocks:
+  `[{"a", [entry]}, {"b", [entry]}, {"c", [entry]}, {"blocks", [entry]}]`,
+  empty groups left out. A block is in `"blocks"` only, whatever its class.
   """
   @spec groups() :: [{String.t(), [map()]}]
   def groups do
-    by_class = Enum.group_by(components(), &(&1["class"] || "a"))
+    {blocks, plain} = Enum.split_with(components(), & &1["block"])
+    by_class = Enum.group_by(plain, &(&1["class"] || "a"))
 
-    for class <- @class_order ++ (Map.keys(by_class) -- @class_order),
-        entries = Map.get(by_class, class, []),
-        entries != [],
-        do: {class, entries}
+    classes =
+      for class <- @class_order ++ (Map.keys(by_class) -- @class_order),
+          entries = Map.get(by_class, class, []),
+          entries != [],
+          do: {class, entries}
+
+    if blocks == [], do: classes, else: classes ++ [{"blocks", blocks}]
   end
 end

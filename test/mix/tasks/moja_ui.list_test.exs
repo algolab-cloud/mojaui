@@ -56,4 +56,27 @@ defmodule Mix.Tasks.MojaUi.ListTest do
     File.rm!(path)
     assert row(list!(fixture), "select") =~ ~r/missing$/
   end
+
+  test "lists blocks apart, and counts them", fixture do
+    path = Path.join(fixture.registry, "registry.json")
+    registry = JSON.decode!(File.read!(path))
+
+    components =
+      Enum.map(registry["components"], fn
+        %{"name" => "select"} = entry -> Map.put(entry, "block", true)
+        entry -> entry
+      end)
+
+    File.write!(path, JSON.encode!(%{registry | "components" => components}))
+
+    HostFixture.run!(fixture.root, Add, ["--registry", fixture.registry, "select", "--yes"])
+    output = list!(fixture)
+
+    heading = Enum.find_index(output, &(&1 =~ ~r/^\s*Blocks:/))
+    assert heading
+    assert Enum.find_index(output, &String.starts_with?(&1, "select ")) > heading
+    assert Enum.find_index(output, &String.starts_with?(&1, "kbd ")) < heading
+    assert row(output, "select") =~ ~r/installed$/
+    assert List.last(output) =~ "2 components and 1 blocks, 2 installed."
+  end
 end

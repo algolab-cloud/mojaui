@@ -8,7 +8,9 @@ defmodule Mix.Tasks.MojaUi.Add do
       mix moja_ui.add --all
 
   Names are the registry's (`mix moja_ui.list`); a dash may stand for the
-  underscore (`dropdown-menu` is `dropdown_menu`).
+  underscore (`dropdown-menu` is `dropdown_menu`). A block (a ready-made
+  section of a screen, such as a sign-in form) is added the same way, and the
+  components it is built from come with it.
 
   For each component, dependencies first:
 
@@ -34,7 +36,7 @@ defmodule Mix.Tasks.MojaUi.Add do
 
   ## Options
 
-    * `--all`: every installable component in the registry
+    * `--all`: every installable component and block in the registry
     * `--force`: overwrite edited copies and files `add` did not write
     * `--yes`: do not ask before installing dependencies that were not named
     * `--dry-run`: print every write, write nothing

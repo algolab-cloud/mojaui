@@ -13,7 +13,8 @@ defmodule MojaUIDocsWeb.Layouts do
 
   @doc """
   The frame of a docs page: header with the theme and language switches, the
-  navigation (guides, then components grouped by class from `registry.json`)
+  navigation (guides, then components grouped by class, then the blocks, from
+  `registry.json`)
   and the page content.
 
       <Layouts.app locale={@locale} current_path={@current_path}>
@@ -139,10 +140,11 @@ defmodule MojaUIDocsWeb.Layouts do
     """
   end
 
-  @doc "The heading of a class group in the navigation."
+  @doc "The heading of a class group, or of the blocks, in the navigation."
   @spec class_title(String.t()) :: String.t()
   def class_title("a"), do: dgettext("docs", "Markup")
   def class_title("b"), do: dgettext("docs", "With a hook")
   def class_title("c"), do: dgettext("docs", "Widgets")
+  def class_title("blocks"), do: dgettext("docs", "Blocks")
   def class_title(other), do: other
 end
