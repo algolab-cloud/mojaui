@@ -1003,7 +1003,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8d1471c3f87adae0d29421d6e5973ac9c0190d0f733e678f2cd8fcd738106ab5"
+      "sha256": "8fa984bd68e36c0b38ab4930edb5705357bce9172f2eacb1167bc9b64f9557b7"
     },
     {
       "name": "input",
@@ -1418,6 +1418,38 @@
       "sha256": "760bf32129e77516be9e157f1719081a8acfc507e4b9fda78c947b13c38ed238"
     },
     {
+      "name": "password_input",
+      "class": "b",
+      "description": "A password field with show and hide, a Caps Lock notice and an optional strength line whose level the server gives.",
+      "files": [
+        "components/password_input.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "strength",
+        "form",
+        "disabled"
+      ],
+      "gettext": [
+        "Caps Lock is on",
+        "Fair",
+        "Good",
+        "Password strength:",
+        "Show password",
+        "Strong",
+        "Weak"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e13657a9eaab8a34b412828fe03bc9b18f4dba846490e76bcb65863eabb14907"
+    },
+    {
       "name": "popover",
       "class": "c",
       "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
@@ -1522,6 +1554,34 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "764e704e3106db9e26d6a21deae12eb8904d084c665cc7daa8dcdf00e4e2e210"
+    },
+    {
+      "name": "rating",
+      "class": "a",
+      "description": "A row of stars to give a rating with native radios and a clear button, or to show one in half stars.",
+      "files": [
+        "components/rating.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "readonly",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "%{count} star",
+        "%{value} out of %{max}",
+        "No rating"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "ab6013d5bc57090433e01b31c5e412c5855e67d30d3de0997ba1eabe5cebb6a4"
     },
     {
       "name": "resizable",
@@ -1905,6 +1965,39 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "41ec7bd071993850200bf790c73e2bd555f3743005ee0c0889dbe09d1fcd7ce9"
+    },
+    {
+      "name": "tags_input",
+      "class": "b",
+      "description": "A field for a list of tags: add with Enter, a comma or a pasted list, remove with a button or Backspace, with a limit and server suggestions.",
+      "files": [
+        "components/tags_input.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "limit",
+        "suggestions",
+        "form",
+        "server_value"
+      ],
+      "gettext": [
+        "%{tag} added",
+        "%{tag} is already added",
+        "%{tag} removed",
+        "Add %{tag}",
+        "No more than %{count} tag",
+        "Remove %{tag}",
+        "Suggestions"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "05881f6a038f7f70c78f87e608024e73abba23552d1d0b35e2f4d9cf469f9ba1"
     },
     {
       "name": "textarea",

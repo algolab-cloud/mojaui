@@ -7,7 +7,24 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 msgid "%{count} results"
 msgstr ""
 
+msgid "%{count} star"
+msgid_plural "%{count} stars"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%{index} of %{total}"
+msgstr ""
+
+msgid "%{tag} added"
+msgstr ""
+
+msgid "%{tag} is already added"
+msgstr ""
+
+msgid "%{tag} removed"
+msgstr ""
+
+msgid "%{value} out of %{max}"
 msgstr ""
 
 msgid "1 result"
@@ -24,6 +41,9 @@ msgstr ""
 msgid "Actions on the selected rows"
 msgstr ""
 
+msgid "Add %{tag}"
+msgstr ""
+
 msgid "April"
 msgstr ""
 
@@ -31,6 +51,9 @@ msgid "August"
 msgstr ""
 
 msgid "Breadcrumb"
+msgstr ""
+
+msgid "Caps Lock is on"
 msgstr ""
 
 msgid "Clear filters"
@@ -81,6 +104,9 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
+msgid "Fair"
+msgstr ""
+
 msgid "February"
 msgstr ""
 
@@ -100,6 +126,9 @@ msgid "Go to next page"
 msgstr ""
 
 msgid "Go to previous page"
+msgstr ""
+
+msgid "Good"
 msgstr ""
 
 msgid "Increase"
@@ -159,6 +188,14 @@ msgstr ""
 msgid "No data"
 msgstr ""
 
+msgid "No more than %{count} tag"
+msgid_plural "No more than %{count} tags"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No rating"
+msgstr ""
+
 msgid "No results"
 msgstr ""
 
@@ -183,6 +220,9 @@ msgstr ""
 msgid "Partly selected"
 msgstr ""
 
+msgid "Password strength:"
+msgstr ""
+
 msgid "Pick a date"
 msgstr ""
 
@@ -196,6 +236,9 @@ msgid "Previous slide"
 msgstr ""
 
 msgid "Question %{step} of %{total}"
+msgstr ""
+
+msgid "Remove %{tag}"
 msgstr ""
 
 msgid "Remove filter %{label}: %{value}"
@@ -240,6 +283,9 @@ msgstr ""
 msgid "Share of the first stage"
 msgstr ""
 
+msgid "Show password"
+msgstr ""
+
 msgid "Show results"
 msgstr ""
 
@@ -255,10 +301,16 @@ msgstr ""
 msgid "Stage"
 msgstr ""
 
+msgid "Strong"
+msgstr ""
+
 msgid "Su"
 msgstr ""
 
 msgid "Submit"
+msgstr ""
+
+msgid "Suggestions"
 msgstr ""
 
 msgid "Th"
@@ -295,6 +347,9 @@ msgid "Waiting"
 msgstr ""
 
 msgid "We"
+msgstr ""
+
+msgid "Weak"
 msgstr ""
 
 msgid "Year"
