@@ -10,7 +10,7 @@ Daraja B: alama pamoja na hook iliyo ndani ya kijenzi (`phx-hook=".Timeline"`), 
 </.timeline>
 ```
 
-Ukitumia mtiririko (stream) wa LiveView, weka `phx-update="stream"` kwenye `timeline` na upe kila tukio `id` ya DOM ya mtiririko. Kila tukio lina kichwa cha siku yake, na hook hukionyesha kwenye tukio la kwanza tu la kila siku, hata matukio yanapoongezwa, kuhamishwa au kuondolewa.
+Ukitumia mtiririko (stream) wa LiveView, weka `phx-update="stream"` kwenye `timeline` na upe kila tukio `id` ya DOM ya mtiririko. Kila tukio lina kichwa cha siku yake, na hook hukionyesha kwenye tukio la kwanza tu la kila siku, hata matukio yanapoongezwa, kuhamishwa au kuondolewa. Kabla hati (script) haijafika, sheria ya mtindo huficha vichwa vinavyojirudia, kwa hiyo orodha haisogei. Inatofautisha siku kwa namba yake modulo 37: siku mbili zilizotengana hivyo, zikiwa kando kwa kando, zinaonyesha kichwa kimoja hadi wakati huo.
 
 Saa zinaonyeshwa kama zilivyotolewa: toa `at` kwa saa za eneo la msomaji, na `today` pia pale tarehe ya eneo hilo inapoweza kutofautiana na ya UTC.
 

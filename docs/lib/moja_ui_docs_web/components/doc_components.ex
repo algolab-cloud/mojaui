@@ -5,7 +5,7 @@ defmodule MojaUIDocsWeb.DocComponents do
   the few Lucide icons the site chrome draws itself.
 
   The renderer covers what moduledocs and the guide stubs use: headings,
-  paragraphs, fenced code, lists, tables, `code`, **bold** and links. The docs
+  paragraphs, fenced and indented code, lists, tables, `code`, **bold** and links. The docs
   app has no Markdown dependency (`ex_doc` is not one of its dependencies).
   """
   use Phoenix.Component
@@ -19,23 +19,30 @@ defmodule MojaUIDocsWeb.DocComponents do
   @doc "Renders Markdown text as HTML."
   attr :text, :string, required: true
   attr :class, :any, default: nil
+  attr :demote, :boolean, default: false, doc: "Headings one level down, under a page's own."
 
   def markdown(assigns) do
     ~H"""
-    <div class={["space-y-4 leading-7", @class]}>{render_markdown(@text)}</div>
+    <div class={["space-y-4 leading-7 wrap-break-word", @class]}>
+      {render_markdown(@text, if(@demote, do: 1, else: 0))}
+    </div>
     """
   end
 
   @doc "Converts Markdown to safe HTML. Raw HTML in the input is escaped."
-  @spec render_markdown(String.t() | nil) :: Phoenix.HTML.safe()
-  def render_markdown(nil), do: {:safe, ""}
+  @spec render_markdown(String.t() | nil, 0..1) :: Phoenix.HTML.safe()
+  def render_markdown(text, demote \\ 0)
+  def render_markdown(nil, _demote), do: {:safe, ""}
 
-  def render_markdown(text) when is_binary(text) do
+  def render_markdown(text, demote) when is_binary(text) do
     html =
       text
       |> String.split(~r/\r?\n/)
       |> blocks([])
-      |> Enum.map_join("\n", &block_html/1)
+      |> Enum.map_join("\n", fn
+        {:heading, level, title} -> block_html({:heading, min(level + demote, 4), title})
+        block -> block_html(block)
+      end)
 
     {:safe, html}
   end
@@ -48,6 +55,10 @@ defmodule MojaUIDocsWeb.DocComponents do
     cond do
       trimmed == "" ->
         blocks(rest, acc)
+
+      indented?(line) ->
+        {body, rest} = Enum.split_while(lines, &(indented?(&1) or String.trim(&1) == ""))
+        blocks(rest, [{:code, "", dedent(body)} | acc])
 
       String.starts_with?(trimmed, "```") ->
         lang = trimmed |> String.trim_leading("`") |> String.trim()
@@ -64,8 +75,7 @@ defmodule MojaUIDocsWeb.DocComponents do
 
       list_item(trimmed) ->
         {kind, _} = list_item(trimmed)
-        {items, rest} = Enum.split_while(lines, &match?({^kind, _}, list_item(String.trim(&1))))
-        texts = Enum.map(items, fn l -> l |> String.trim() |> list_item() |> elem(1) end)
+        {texts, rest} = list_items(lines, kind, [])
         blocks(rest, [{kind, texts} | acc])
 
       true ->
@@ -74,6 +84,40 @@ defmodule MojaUIDocsWeb.DocComponents do
         blocks(rest, [{:p, text} | acc])
     end
   end
+
+  defp indented?(line), do: String.starts_with?(line, "    ") and String.trim(line) != ""
+
+  # Without the indentation the lines share, and the blank lines at the end.
+  defp dedent(lines) do
+    indent =
+      lines
+      |> Enum.reject(&(String.trim(&1) == ""))
+      |> Enum.map(&(String.length(&1) - String.length(String.trim_leading(&1, " "))))
+      |> Enum.min()
+
+    lines |> Enum.map_join("\n", &String.slice(&1, indent..-1//1)) |> String.trim_trailing()
+  end
+
+  # The items of one list. An indented line under an item goes on with its text.
+  defp list_items([line | rest] = lines, kind, acc) do
+    trimmed = String.trim(line)
+
+    case {list_item(trimmed), acc} do
+      {{^kind, text}, _} ->
+        list_items(rest, kind, [text | acc])
+
+      {nil, [last | done]} ->
+        if trimmed != "" and String.starts_with?(line, "  ") and
+             not String.starts_with?(trimmed, "```"),
+           do: list_items(rest, kind, [last <> " " <> trimmed | done]),
+           else: {Enum.reverse(acc), lines}
+
+      _ ->
+        {Enum.reverse(acc), lines}
+    end
+  end
+
+  defp list_items([], _kind, acc), do: {Enum.reverse(acc), []}
 
   defp paragraph_line?(line) do
     t = String.trim(line)
@@ -120,7 +164,7 @@ defmodule MojaUIDocsWeb.DocComponents do
   defp block_html({:p, text}), do: "<p>#{inline(text)}</p>"
 
   defp block_html({:code, _lang, body}) do
-    ~s(<pre class="overflow-x-auto rounded-lg border bg-muted p-4 text-sm"><code>) <>
+    ~s(<pre class="overflow-x-auto rounded-lg border bg-muted p-4 text-sm leading-6 text-foreground"><code>) <>
       escape(body) <> "</code></pre>"
   end
 

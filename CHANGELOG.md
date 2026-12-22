@@ -4,6 +4,15 @@
 
 104 registry entries (92 components, 12 blocks), 19 widgets, 369 examples.
 
+### Component pages
+
+- A component or block page shows its live example right under the description; the
+  install command, the other examples, the explanation, the class and script size, and
+  the tables follow. Code samples in the explanations are code blocks, and pages fit a
+  phone.
+- `timeline`, `command` (also `command_dialog`) and `tabs`: nothing moves or comes late
+  when the script arrives.
+
 ### Batch 6: more components, and blocks
 
 - Blocks: a block is a ready-made section of a screen built from components. It is an

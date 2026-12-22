@@ -34,8 +34,8 @@ defmodule MojaUI.Components.Tabs do
   - `activation="manual"` moves focus with the arrow keys and selects on
     `Enter` or `Space`, for panels that are slow to show.
   - Before the LiveView has connected, UI SDK's elements are not defined yet:
-    the triggers show no selection and every panel is hidden. The selected
-    panel shows as soon as the page connects.
+    the triggers show no selection, but the panel of `value` is already there
+    (without a `value`, the first panel).
 
   ## Links that look like tabs
 
@@ -109,7 +109,8 @@ defmodule MojaUI.Components.Tabs do
       "group-data-[variant=line]/tabs-list:data-selected:after:opacity-100"
   ]
 
-  @content "flex-1"
+  # `block`: UI SDK's element is inline until it is defined. `[hidden]` wins.
+  @content "block flex-1"
 
   ## Root
 
@@ -158,6 +159,10 @@ defmodule MojaUI.Components.Tabs do
       assigns
       |> assign(:value, normalize(assigns.value))
       |> assign(:root, @root)
+
+    # The parts render after this, in the same process. They read which panel to
+    # show until UI SDK takes over; `:first` is the first panel.
+    Process.put({__MODULE__, assigns.id}, assigns.value || :first)
 
     ~H"""
     <.sdk_root
@@ -246,6 +251,7 @@ defmodule MojaUI.Components.Tabs do
 
     ~H"""
     <ui-tabs-tab
+      class="contents"
       id={@part}
       value={@value}
       disabled={@disabled}
@@ -282,15 +288,21 @@ defmodule MojaUI.Components.Tabs do
       |> assign(:value, normalize(assigns.value))
       |> assign(:content, @content)
 
+    # Without a `value` on `tabs`, the first panel is the one that shows.
+    if selected(assigns.for) == :first,
+      do: Process.put({__MODULE__, assigns.for}, assigns.value)
+
+    assigns = assign(assigns, :hidden, selected(assigns.for) != assigns.value)
+
     # `keep-mounted`: a hidden panel stays in the page, so the server keeps
-    # patching it and a form inside keeps its state. `hidden` until UI SDK
-    # shows the selected one; the attribute is UI SDK's after mount.
+    # patching it and a form inside keeps its state. All but the selected one
+    # are `hidden`; the attribute is UI SDK's after mount.
     ~H"""
     <ui-tabs-panel
       id={"#{@for}-content-#{id_part(@value)}"}
       value={@value}
       keep-mounted
-      hidden
+      hidden={@hidden}
       class={cn([@content, @class])}
       {MojaUI.SDK.part_attrs()}
       {@rest}
@@ -369,6 +381,8 @@ defmodule MojaUI.Components.Tabs do
     </nav>
     """
   end
+
+  defp selected(id), do: Process.get({__MODULE__, id})
 
   defp choice!(component, name, value, allowed) do
     unless value in allowed do

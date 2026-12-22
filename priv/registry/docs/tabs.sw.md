@@ -20,7 +20,7 @@ Kila sehemu inapokea `for`, yaani `id` ya `tabs` yake. Vijenzi vya kazi havishir
 - Seva ndiyo inayomiliki `value`. Ikibadilisha, kichupo hicho huchaguliwa bila tukio lolote kurudi kwa seva (`pushCount` haibadiliki).
 - Mtumiaji akichagua kichupo (kwa kubofya, au kwa kitufe cha mshale uchaguzi ukiwa wa moja kwa moja), `on_change` inapokea `%{"id" => "account-tabs", "value" => "password"}`, ili hali ya seva ifuate. Bila `on_change` seva haiambiwi, na uchaguzi unabaki kwenye kivinjari.
 - `activation="manual"` husogeza kitovu kwa vitufe vya mishale na huchagua kwa `Enter` au `Space`, kwa paneli zinazochelewa kuonekana.
-- Kabla LiveView haijaunganishwa, vipengele vya UI SDK bado havijafafanuliwa: vichupo havionyeshi uchaguzi na kila paneli imefichwa. Paneli iliyochaguliwa huonekana mara ukurasa unapounganishwa.
+- Kabla LiveView haijaunganishwa, vipengele vya UI SDK bado havijafafanuliwa: vichupo havionyeshi uchaguzi, lakini paneli ya `value` tayari inaonekana (bila `value`, paneli ya kwanza).
 
 ## Viungo vyenye umbo la vichupo
 

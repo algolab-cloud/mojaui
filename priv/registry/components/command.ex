@@ -104,9 +104,11 @@ defmodule MojaUI.Components.Command do
 
   # CommandList; CommandGroup carries the padding, so items line up with the
   # empty message.
-  @list_class "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto"
-  @group_class "overflow-hidden p-1 text-foreground"
-  @group_label_class "px-2 py-1.5 text-xs font-medium text-muted-foreground"
+  # UI SDK's elements are inline until they are defined: those that hold rows
+  # are `block` here, so nothing shifts when the script arrives.
+  @list_class "block max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto"
+  @group_class "block overflow-hidden p-1 text-foreground"
+  @group_label_class "block px-2 py-1.5 text-xs font-medium text-muted-foreground"
 
   # CommandEmpty. UI SDK keeps the part in the page and marks it `data-empty`
   # while nothing matches.
@@ -264,12 +266,14 @@ defmodule MojaUI.Components.Command do
       {@rest}
     >
       <ui-dialog
+        class="contents"
         data-moja-el
         id={"#{@id}-dialog"}
         pending-announcement={dgettext("moja_ui", "Loading")}
         {MojaUI.SDK.part_attrs()}
       >
         <ui-dialog-trigger
+          class="contents"
           id={"#{@id}-trigger"}
           shortcut={@shortcut}
           {MojaUI.SDK.part_attrs()}

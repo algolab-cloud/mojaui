@@ -23,7 +23,20 @@ const EXAMPLES = [
   ["tags_input", "basic"],
   ["password_input", "basic"],
   ["rating", "basic"],
+  ["timeline", "basic"],
+  ["timeline", "avatars"],
+  ["timeline", "compact"],
+  ["timeline", "stream"],
+  ["command", "inline"],
+  ["command", "dialog"],
+  ["tabs", "basic"],
+  ["tabs", "live_panel"],
+  ["tabs", "server_value"],
+  ["tabs", "vertical"],
 ] as const;
+
+// Here nothing comes late either: what shows with the script was there before.
+const COMPLETE = ["timeline", "command", "tabs"];
 
 type Box = { x: number; y: number; width: number; height: number };
 
@@ -99,4 +112,11 @@ for (const [name, example] of EXAMPLES)
         () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
       );
       expect(await moved()).toEqual([]);
+      if (COMPLETE.includes(name)) {
+        // The keys of a shortcut are written by the script, at the end of a row.
+        const late = Object.keys(await boxes(page)).filter(
+          (key) => !(key in before) && !/^text .*(⌘|Ctrl)/.test(key),
+        );
+        expect(late).toEqual([]);
+      }
     });

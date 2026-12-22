@@ -52,9 +52,60 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
     assert has_element?(view, "#attrs-docs_fixture th", "Chaguo-msingi")
   end
 
+  describe "the order of a page" do
+    test "the first example comes before everything else", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/components/button")
+
+      assert order(render(view), [
+               ~s(id="component-description"),
+               ~s(id="preview"),
+               ~s(id="example-variants"),
+               ~s(id="install"),
+               ~s(id="examples"),
+               ~s(id="about"),
+               ~s(id="component-meta"),
+               ~s(id="api"),
+               ~s(id="keyboard")
+             ])
+
+      assert has_element?(view, "#preview #example-variants details pre")
+      refute has_element?(view, "#preview h3")
+    end
+
+    test "a block shows its preview first, in both languages", %{conn: conn} do
+      for locale <- ~w(en sw) do
+        {:ok, view, _html} = live(conn, "/components/sign_in_simple?locale=#{locale}")
+
+        assert order(render(view), [
+                 ~s(id="component-description"),
+                 ~s(id="preview"),
+                 ~s(id="install"),
+                 ~s(id="about")
+               ])
+      end
+    end
+
+    test "the description is not said a second time below", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/components/select?locale=en")
+      refute has_element?(view, "#about", "A button that opens a list of options")
+      assert has_element?(view, "#about", "Class C. Strategy: ignore.")
+
+      {:ok, view, _html} = live(build_conn(), "/components/select?locale=sw")
+      refute has_element?(view, "#about", "Kitufe kinachofungua orodha ya machaguo")
+      assert has_element?(view, "#about", "Daraja C. Mkakati: ignore.")
+    end
+
+    test "code samples of the moduledoc are code blocks", %{conn: conn} do
+      for locale <- ~w(en sw) do
+        {:ok, view, _html} = live(conn, "/components/command?locale=#{locale}")
+        assert has_element?(view, "#about pre code", ~s(<.command_input for="palette" />))
+        refute has_element?(view, "#about p", "<.command_input for=")
+      end
+    end
+  end
+
   test "the icon page shows its example, its source and its registry facts", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/components/icon")
-    assert has_element?(view, "#example-basic h3", "Built-in icons")
     assert has_element?(view, "#example-basic svg")
     assert has_element?(view, "#example-basic pre", "MojaUI.Examples.Icon.Basic")
     assert has_element?(view, "#component-meta [data-class=a]")
@@ -111,6 +162,31 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
     test "is nil when the moduledoc has none" do
       assert {"X.", nil} = DocComponents.split_keyboard("X.")
     end
+  end
+
+  test "markdown keeps the lines of an indented sample and joins a list item's" do
+    html =
+      "Text:\n\n    <.a>\n      <.b />\n\n    </.a>\n\n- one\n  more\n- two"
+      |> DocComponents.render_markdown()
+      |> Phoenix.HTML.safe_to_string()
+
+    assert html =~ "<code>&lt;.a&gt;\n  &lt;.b /&gt;\n\n&lt;/.a&gt;</code></pre>"
+    assert html =~ "<li>one more</li><li>two</li>"
+  end
+
+  test "only the first sentence of a prose lead is left out" do
+    alias MojaUIDocsWeb.ComponentLive
+
+    assert ComponentLive.drop_lead("A `a.b` box, e.g. One. It grows.\n\nMore.") ==
+             "It grows.\n\nMore."
+
+    assert ComponentLive.drop_lead("A box.\n\nMore.\n") == "More.\n"
+    assert ComponentLive.drop_lead("    code. Here") == "    code. Here"
+  end
+
+  defp order(html, marks) do
+    places = Enum.map(marks, &(html |> :binary.match(&1) |> elem(0)))
+    places == Enum.sort(places)
   end
 
   test "markdown escapes raw HTML and renders code, bold and lists" do
