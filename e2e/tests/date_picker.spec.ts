@@ -262,6 +262,26 @@ test.describe("server state", () => {
     expect(await aria(page, "date-picker-basic")).toEqual(open);
   });
 
+  test("after a reconnect the calendar and the trigger show the server's day", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, label, day } = dp(page, "date-picker-server");
+    await trigger.click();
+    await day("2026-10-20").click();
+    await expect(label).toHaveText("October 20, 2026");
+    await reconnect(page);
+    await expect(label).toHaveText("October 16, 2026");
+    await trigger.click();
+    await expect(day("2026-10-16")).toHaveAttribute("aria-selected", "true");
+    await expect(day("2026-10-20")).not.toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+  });
+
   test("ARIA survives a reconnect and a live navigation away and back", async ({
     page,
     gotoExample,

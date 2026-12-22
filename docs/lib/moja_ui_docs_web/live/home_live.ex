@@ -11,7 +11,18 @@ defmodule MojaUIDocsWeb.HomeLive do
     {:ok,
      socket
      |> assign(:page_title, dgettext("docs", "Home"))
-     |> assign(:components, MojaUIDocs.Registry.components())}
+     |> assign(:groups, groups())}
+  end
+
+  # The components, then the blocks.
+  defp groups do
+    {blocks, components} =
+      Enum.split_with(MojaUIDocs.Registry.components(), & &1["block"])
+
+    [
+      {"home-components", dgettext("docs", "Components"), components},
+      {"home-blocks", dgettext("docs", "Blocks"), blocks}
+    ]
   end
 
   @impl true
@@ -45,13 +56,13 @@ defmodule MojaUIDocsWeb.HomeLive do
         </div>
       </section>
 
-      <section id="home-components" class="space-y-4 border-t py-8">
-        <h2 class="text-2xl font-semibold tracking-tight">{dgettext("docs", "Components")}</h2>
-        <p :if={@components == []} class="text-muted-foreground">
+      <section :for={{id, title, entries} <- @groups} id={id} class="space-y-4 border-t py-8">
+        <h2 class="text-2xl font-semibold tracking-tight">{title}</h2>
+        <p :if={entries == []} class="text-muted-foreground">
           {dgettext("docs", "No components yet.")}
         </p>
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <li :for={c <- @components}>
+          <li :for={c <- entries}>
             <.link
               navigate={"/components/" <> c["name"]}
               class="block rounded-xl border bg-card p-4 text-card-foreground shadow-sm hover:bg-accent"

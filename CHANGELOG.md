@@ -2,7 +2,36 @@
 
 ## Unreleased
 
-The Phase 2 and Phase 3 gates: 81 registry entries, 18 widgets, 281 examples.
+104 registry entries (92 components, 12 blocks), 19 widgets, 369 examples.
+
+### Batch 6: more components, and blocks
+
+- Blocks: a block is a ready-made section of a screen built from components. It is an
+  ordinary registry entry marked `"block": true`; `mix moja_ui.add` copies it with
+  everything it uses, `mix moja_ui.list` and the docs list blocks apart.
+- New blocks: `sign_in_simple`, `sign_in_split`, `sign_up_simple`, `sign_up_split`,
+  `sidebar_simple`, `sidebar_grouped`, `sidebar_icons`, `sidebar_floating`,
+  `sidebar_columns`, `sidebar_end`, `sidebar_calendar` and `dashboard_simple`.
+- New for forms: `password_input` (show and hide, Caps Lock notice, a strength line whose
+  level the server gives), `tags_input`, `rating`, `time_input`, `date_input` (typed by
+  parts, with a calendar if wanted) and `phone_input` (country list, sent as E.164).
+- New for files and sound: `file_upload` around a LiveView `allow_upload`, and
+  `audio_player`.
+- New for order and structure: `stepper`, `timeline` (also with a stream) and `tree`
+  (class C: one or several choices, children loaded from the server).
+- `icon` draws the icons these use: star, file-text, image, file-audio, play, pause,
+  download, rotate-ccw and upload.
+- `calendar` and `date_picker`: after a lost connection they show the day the server
+  holds. Before, a day the server had forgotten stayed marked.
+- Rebuild your bundle: the fix above is in the JavaScript of the package, not in a copy.
+- All widgets in one bundle are now 170.8 kB gzipped (the limit stays 180).
+- Browser tests: server ticks and pushed events are counted over long polling too.
+
+Re-copy: icon.
+
+### The Phase 2 and Phase 3 gates
+
+81 registry entries, 18 widgets, 281 examples.
 
 - Components: every class A, B and C component of the plan, the chat set, the data
   components (data-table, toolbar, filter-chip, date-range-filter, list-state,
