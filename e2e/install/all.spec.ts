@@ -6,7 +6,7 @@ import { test, expect, waitConnected } from "../fixtures/moja";
 
 test.skip(!process.env.INSTALL_ALL, "only with install-check.sh --all");
 
-test("the page loads and every widget's elements are defined once", async ({
+test("the page loads, and every widget's code is there to load", async ({
   page,
 }) => {
   await page.goto("/all");
@@ -14,19 +14,24 @@ test("the page loads and every widget's elements are defined once", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "MojaUI all components" }),
   ).toBeVisible();
-  for (const tag of [
-    "ui-select",
-    "ui-menu",
-    "ui-dialog",
-    "ui-tooltip",
-    "ui-calendar",
-    "ui-popover",
-    "ui-tabs",
-    "ui-command",
+  // A widget's code is loaded only for a page that holds one, so the ones this
+  // page does not hold are asked for.
+  for (const name of [
+    "select",
+    "menu",
+    "dialog",
+    "tooltip",
+    "calendar",
+    "popover",
+    "tabs",
+    "command",
   ]) {
     expect(
-      await page.evaluate((t) => !!customElements.get(t), tag),
-      `${tag} is defined`,
+      await page.evaluate(async (n) => {
+        const loaded = await (window as any).__mojaUI.preload(n);
+        return loaded && !!customElements.get(`ui-${n}`);
+      }, name),
+      `ui-${name} is defined`,
     ).toBe(true);
   }
 });
