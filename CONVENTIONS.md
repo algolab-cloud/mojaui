@@ -233,6 +233,13 @@ shadcn's names, unchanged: `--background`, `--foreground`, `--card`,
 MojaUI adds four: `--success`, `--warning`, `--info` (each with a foreground) and
 `--link` (defaults to `--primary`).
 
+Tokens for the look as a whole: `--density` (one step of space), `--border-width`,
+`--elevation-1` to `--elevation-4` (behind `shadow-xs` to `shadow-lg`), `--font-body`,
+`--font-heading`, and `--menu` with its `--menu-*` for menus and select lists. A component keeps
+using `h-9`, `border`, `shadow-md` and `bg-popover`; the theme file maps them. So never write a
+length or a shadow by hand, and give the title of a part a `data-slot` that ends in `-title`. See
+`docs/decisions/M4-09-theme-presets.md`.
+
 - Defaults are shadcn's neutral new-york values, light and dark (`.dark` and
   `[data-theme="dark"]`), with `--radius: 0.625rem`.
 - **Components use semantic utilities only:** `bg-primary`,
