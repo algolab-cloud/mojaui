@@ -8,19 +8,19 @@ defmodule MojaUI.Examples.DataTable.Basic do
 
   alias MojaUI.TableQuery
 
-  @impl true
   def title, do: dgettext("examples", "Sort, select and pages")
+
+  def description,
+    do: dgettext("examples", "Sorting, selection, pages and a bulk action, all on the server.")
 
   # The assign is `table`, because the docs page hands every example its URL as
   # `query`. Call it what you like.
 
-  @impl true
   def mount(socket) do
     table = TableQuery.new(page_size: 5, sort_keys: ~w(number date amount))
     {:ok, assign(socket, tick: 0, table: table, invoices: invoices())}
   end
 
-  @impl true
   def handle_event("sort", params, socket),
     do: {:noreply, update(socket, :table, &TableQuery.sort(&1, params))}
 
@@ -40,7 +40,6 @@ defmodule MojaUI.Examples.DataTable.Basic do
      assign(socket, invoices: invoices, table: TableQuery.select(table, %{"none" => ""}))}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full p-6">

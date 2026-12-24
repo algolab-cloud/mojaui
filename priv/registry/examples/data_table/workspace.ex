@@ -19,13 +19,14 @@ defmodule MojaUI.Examples.DataTable.Workspace do
   @callers ~w(Amina Baraka Chausiku Daudi Eshe Faraji Goma Hadija)
   @agents ~w(Neema Joel Rehema)
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Calls: filters, pages and a bulk action")
+
+  def description,
+    do: dgettext("examples", "A full screen of calls with filters, pages and bulk actions.")
 
   # One page, many parts. The toolbar, the date range and the table all change the
   # same list; the figures and the chart above are worked out from that list, so
   # they follow it. The table pages the rows it is given.
-  @impl true
   def mount(socket) do
     table =
       TableQuery.new(
@@ -50,7 +51,6 @@ defmodule MojaUI.Examples.DataTable.Workspace do
      )}
   end
 
-  @impl true
   def handle_event("filter", %{"filters" => f}, socket) do
     {:noreply,
      socket
@@ -149,7 +149,6 @@ defmodule MojaUI.Examples.DataTable.Workspace do
     end
   end
 
-  @impl true
   def render(assigns) do
     rows = filtered(assigns)
     missed = Enum.count(rows, & &1.missed)

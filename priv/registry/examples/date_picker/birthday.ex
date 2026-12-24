@@ -4,17 +4,16 @@ defmodule MojaUI.Examples.DatePicker.Birthday do
 
   import MojaUI.Components.DatePicker
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Month and year lists")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Month and year lists for dates far back.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil, changes: 0)}
 
-  @impl true
   def handle_event("changed", %{"born_on" => value}, socket),
     do: {:noreply, socket |> assign(:value, value) |> update(:changes, &(&1 + 1))}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

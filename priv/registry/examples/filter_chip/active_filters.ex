@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.FilterChip.ActiveFilters do
 
   import MojaUI.Components.FilterChip
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Filters in force")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The filters in force, each with a way to remove it.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

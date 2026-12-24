@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.FunnelChart.Colors do
 
   def title, do: dgettext("examples", "Stage colours and text values")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Stage colours and values written as text.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full p-6">

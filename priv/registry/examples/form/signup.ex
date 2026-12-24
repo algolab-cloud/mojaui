@@ -11,7 +11,9 @@ defmodule MojaUI.Examples.Form.Signup do
 
   def title, do: dgettext("examples", "Sign up")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A sign-up form with `field`, validation and translated errors.")
+
   def update(assigns, socket) do
     {:ok,
      socket
@@ -20,7 +22,6 @@ defmodule MojaUI.Examples.Form.Signup do
      |> assign_new(:saved, fn -> nil end)}
   end
 
-  @impl true
   def handle_event("validate", %{"signup" => params}, socket) do
     {:noreply,
      assign(socket,
@@ -73,7 +74,6 @@ defmodule MojaUI.Examples.Form.Signup do
   defp accepted("true"), do: nil
   defp accepted(_value), do: dgettext("examples", "You must accept the terms.")
 
-  @impl true
   def render(assigns) do
     assigns =
       assign(assigns, :countries, [

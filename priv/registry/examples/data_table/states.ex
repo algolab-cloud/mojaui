@@ -7,20 +7,19 @@ defmodule MojaUI.Examples.DataTable.States do
 
   alias MojaUI.TableQuery
 
-  @impl true
   def title, do: dgettext("examples", "Loading, failed, empty and rows")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Loading, failed, empty and filled.")
+
   def mount(socket),
     do: {:ok, assign(socket, tick: 0, state: "empty", table: TableQuery.new(page_size: 5))}
 
-  @impl true
   def handle_event("show", %{"state" => state}, socket),
     do: {:noreply, assign(socket, :state, state)}
 
   def handle_event("retry", _params, socket), do: {:noreply, assign(socket, :state, "rows")}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full flex-col gap-4 p-6">

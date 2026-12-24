@@ -9,7 +9,9 @@ defmodule MojaUI.Examples.FileUpload.Form do
 
   def title, do: dgettext("examples", "In a form, sent on submit")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Files are sent when the form is submitted.")
+
   def mount(socket) do
     {:ok,
      socket
@@ -21,7 +23,6 @@ defmodule MojaUI.Examples.FileUpload.Form do
      )}
   end
 
-  @impl true
   def handle_event("validate", %{"subject" => subject}, socket),
     do: {:noreply, assign(socket, subject: subject, errors: [], sent: nil)}
 
@@ -41,7 +42,6 @@ defmodule MojaUI.Examples.FileUpload.Form do
     end
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <form

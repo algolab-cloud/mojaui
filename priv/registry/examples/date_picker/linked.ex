@@ -5,18 +5,17 @@ defmodule MojaUI.Examples.DatePicker.Linked do
   import MojaUI.Components.Button
   import MojaUI.Components.DatePicker
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Two pickers that limit each other")
+
+  def description,
+    do: dgettext("examples", "The end cannot be before the start.")
 
   # A tick every second: the end picker stays open while the server changes
   # its earliest date.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, from: "2026-10-05", to: "2026-10-25")}
 
-  @impl true
   def handle_event("range", %{"start" => from, "end" => to}, socket),
     do: {:noreply, assign(socket, from: date(from), to: date(to))}
 
@@ -30,7 +29,6 @@ defmodule MojaUI.Examples.DatePicker.Linked do
     end
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

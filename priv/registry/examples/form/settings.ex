@@ -11,7 +11,9 @@ defmodule MojaUI.Examples.Form.Settings do
 
   def title, do: dgettext("examples", "Settings")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Settings saved with several kinds of control.")
+
   def update(assigns, socket) do
     {:ok,
      socket
@@ -20,7 +22,6 @@ defmodule MojaUI.Examples.Form.Settings do
      |> assign_new(:saved, fn -> nil end)}
   end
 
-  @impl true
   def handle_event("validate", %{"settings" => params}, socket) do
     {:noreply,
      assign(socket,
@@ -74,7 +75,6 @@ defmodule MojaUI.Examples.Form.Settings do
       else: dgettext("examples", "Keep the bio under 160 characters.")
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xl">

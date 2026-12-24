@@ -6,14 +6,15 @@ defmodule MojaUI.Examples.DataTable.Stream do
   import MojaUI.Components.Button
   import MojaUI.Components.DataTable
 
-  @impl true
   def title, do: dgettext("examples", "Rows from a stream")
+
+  def description,
+    do: dgettext("examples", "Rows from a LiveView stream.")
 
   # Calls come in one at a time, so they are a stream. The table does not sort,
   # select or page them: it has no `query`. `row_click` gives the name a button,
   # and `row_attrs` marks the row that is open. A stream row is drawn when it is
   # inserted, so opening a call inserts that row again, and the one that was open.
-  @impl true
   def mount(socket) do
     calls = [
       %{id: 1, from: "Amina", missed: false},
@@ -23,7 +24,6 @@ defmodule MojaUI.Examples.DataTable.Stream do
     {:ok, socket |> assign(tick: 0, next: 3, open: nil, calls: calls) |> stream(:calls, calls)}
   end
 
-  @impl true
   def handle_event("add", _params, socket) do
     id = socket.assigns.next
     call = %{id: id, from: Enum.at(~w(Chausiku Daudi Eshe), rem(id, 3)), missed: rem(id, 2) == 0}
@@ -45,7 +45,6 @@ defmodule MojaUI.Examples.DataTable.Stream do
     {:noreply, socket}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full flex-col gap-4 p-6">

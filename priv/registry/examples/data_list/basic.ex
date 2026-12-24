@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.DataList.Basic do
 
   import MojaUI.Components.DataList
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Stacked records")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Records as stacked rows, with details and a footer on each.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="max-w-md p-6">

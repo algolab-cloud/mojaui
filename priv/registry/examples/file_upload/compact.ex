@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.FileUpload.Compact do
 
   def title, do: dgettext("examples", "A compact form")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A small version for a row in a form.")
+
   def mount(socket) do
     {:ok,
      allow_upload(socket, :files,
@@ -17,13 +19,11 @@ defmodule MojaUI.Examples.FileUpload.Compact do
      )}
   end
 
-  @impl true
   def handle_event("validate", _params, socket), do: {:noreply, socket}
 
   def handle_event("cancel", %{"ref" => ref}, socket),
     do: {:noreply, cancel_upload(socket, :files, ref)}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <form id={"#{@id}-form"} class="w-full max-w-md p-6" phx-change="validate" phx-target={@myself}>

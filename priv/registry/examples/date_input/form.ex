@@ -6,10 +6,11 @@ defmodule MojaUI.Examples.DateInput.Form do
   import MojaUI.Components.DateInput
   import MojaUI.Components.Field
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Submitted with a form and validated.")
+
   def update(assigns, socket) do
     {:ok,
      socket
@@ -18,7 +19,6 @@ defmodule MojaUI.Examples.DateInput.Form do
      |> assign_new(:saved, fn -> nil end)}
   end
 
-  @impl true
   def handle_event("validate", %{"booking" => params}, socket) do
     {:noreply, assign(socket, form: to_form(params, as: "booking", errors: errors(params)))}
   end
@@ -40,7 +40,6 @@ defmodule MojaUI.Examples.DateInput.Form do
   defp errors(%{"on" => ""}), do: [on: {"can't be blank", []}]
   defp errors(_params), do: []
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xs">

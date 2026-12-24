@@ -8,7 +8,9 @@ defmodule MojaUI.Examples.Empty.NoResults do
 
   def title, do: dgettext("examples", "No results")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "After a search that found nothing, with a way back.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full p-6">

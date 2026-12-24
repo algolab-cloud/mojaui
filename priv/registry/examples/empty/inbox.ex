@@ -8,7 +8,9 @@ defmodule MojaUI.Examples.Empty.Inbox do
 
   def title, do: dgettext("examples", "Empty inbox")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A dashed box with an icon, a title and an action.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full p-6">

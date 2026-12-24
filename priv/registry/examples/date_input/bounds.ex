@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.DateInput.Bounds do
   import MojaUI.Components.DateInput
   import MojaUI.Components.Label
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Within a range")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Only dates within a range are accepted.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xs gap-2">

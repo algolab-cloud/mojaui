@@ -7,15 +7,15 @@ defmodule MojaUI.Examples.DatePicker.Form do
   import MojaUI.Components.Field
   import MojaUI.Components.Input
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Inside a form, with validation.")
+
   def mount(socket) do
     {:ok, assign(socket, tick: 0, form: person_form(%{}))}
   end
 
-  @impl true
   def handle_event("validate", %{"person" => params}, socket) do
     {:noreply, assign(socket, :form, person_form(params))}
   end
@@ -36,7 +36,6 @@ defmodule MojaUI.Examples.DatePicker.Form do
     to_form(params, as: :person, errors: errors)
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Field.Errors do
 
   def title, do: dgettext("examples", "Errors")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A field with an error marks its control.")
+
   def render(assigns) do
     # Pairs are `{message, options}`, as Ecto gives them. The field translates
     # them from the host's `errors` domain; the last one carries a count.

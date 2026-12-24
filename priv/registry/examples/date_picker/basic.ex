@@ -4,23 +4,21 @@ defmodule MojaUI.Examples.DatePicker.Basic do
 
   import MojaUI.Components.DatePicker
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Basic")
+
+  def description,
+    do: dgettext("examples", "A button that opens a calendar.")
 
   # The example route sends a tick every second, so browser tests can check
   # that the popup stays open across a server patch.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil, changes: 0)}
 
-  @impl true
   def handle_event("changed", %{"value" => value}, socket) do
     {:noreply, assign(socket, value: value, changes: socket.assigns.changes + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

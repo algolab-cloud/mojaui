@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.DateInput.Calendar do
   import MojaUI.Components.DateInput
   import MojaUI.Components.Label
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With a calendar")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A typed field with a calendar beside it.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xs gap-2">

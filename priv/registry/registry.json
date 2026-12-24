@@ -789,7 +789,9 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
-        "open"
+        "calls",
+        "open",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -816,11 +818,16 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "formatting",
+        "row_actions",
+        "filtering",
+        "visibility",
+        "open",
         "patch",
         "states",
-        "open",
         "stream",
-        "workspace"
+        "workspace",
+        "rtl"
       ],
       "gettext": [
         "1 row selected",
@@ -862,7 +869,8 @@
         "calendar",
         "bounds",
         "form",
-        "server_value"
+        "server_value",
+        "rtl"
       ],
       "gettext": [
         "Choose %{date} or earlier.",
@@ -903,11 +911,13 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "form",
         "presets",
-        "server_value",
+        "birthday",
         "linked",
-        "birthday"
+        "date_time",
+        "form",
+        "server_value",
+        "rtl"
       ],
       "gettext": [
         "Pick a date",
@@ -937,7 +947,10 @@
       "js_gz_kb": 209.6,
       "sdk_strategy": "ignore",
       "examples": [
-        "basic"
+        "basic",
+        "custom",
+        "summary",
+        "rtl"
       ],
       "gettext": [
         "Date range",
@@ -1100,8 +1113,14 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "inbox",
+        "outline",
+        "background",
+        "avatar",
+        "avatar_group",
+        "input_group",
         "no_results",
-        "inbox"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1124,9 +1143,21 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "form",
+        "input",
+        "textarea",
+        "select",
+        "slider",
+        "fieldset",
+        "checkbox",
+        "radio",
+        "switch",
+        "choice_card",
+        "group",
+        "responsive",
         "description",
-        "errors"
+        "errors",
+        "form",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1150,11 +1181,12 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "several",
         "single",
+        "several",
         "compact",
+        "form",
         "retry",
-        "form"
+        "rtl"
       ],
       "gettext": [
         "%{count} file uploaded",
@@ -1197,7 +1229,9 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
-        "active_filters"
+        "toggles",
+        "active_filters",
+        "rtl"
       ],
       "gettext": [
         "Clear filters",
@@ -1220,7 +1254,8 @@
       "sdk_strategy": null,
       "examples": [
         "signup",
-        "settings"
+        "settings",
+        "contact"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1240,7 +1275,8 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
-        "colors"
+        "colors",
+        "rtl"
       ],
       "gettext": [
         "Funnel chart",

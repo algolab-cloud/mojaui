@@ -9,13 +9,14 @@ defmodule MojaUI.Examples.DataTable.Patch do
 
   @contacts ~w(Amina Baraka Chausiku Daudi Eshe Faraji Goma Hadija Imara)
 
-  @impl true
   def title, do: dgettext("examples", "Sort and page in the URL")
+
+  def description,
+    do: dgettext("examples", "The sort and page are kept in the URL.")
 
   # The headers and the pager are links that patch. The LiveView hands the query
   # string down, and `put_params/2` reads the sort and the page from it. The rows
   # are one page, as a database would give them, so the table gets `total`.
-  @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)
     params = socket.assigns[:query] || %{}
@@ -27,7 +28,6 @@ defmodule MojaUI.Examples.DataTable.Patch do
     {:ok, assign(socket, params: params, table: table, rows: rows, total: info.total)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full p-6">

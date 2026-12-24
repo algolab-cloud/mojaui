@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.DateInput.Basic do
   import MojaUI.Components.DateInput
   import MojaUI.Components.Label
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A date")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Type a date, one part at a time.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xs gap-6">

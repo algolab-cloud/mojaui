@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.FunnelChart.Basic do
 
   def title, do: dgettext("examples", "Bills from issued to paid")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "How many get through each step, with the share that stays.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full p-6">
