@@ -1,0 +1,176 @@
+defmodule MojaUIDocs.Nav do
+  @moduledoc """
+  What the site holds and in what order: the header links, the sections of the
+  navigation, the pages before and after a page, and the entries of the search.
+
+  A header or chart link is listed only while the router has its page, so the
+  site never links to a page that does not exist.
+  """
+  use Gettext, backend: MojaUIDocs.Gettext
+
+  alias MojaUIDocs.{Guides, Registry}
+
+  @type page :: %{path: String.t(), title: String.t()}
+
+  @charts ~w(area bar line pie radar radial tooltip)
+
+  @doc "The links of the header, those whose page exists."
+  @spec header() :: [page()]
+  def header do
+    [
+      page("/docs/installation", dgettext("docs", "Docs")),
+      page("/components", dgettext("docs", "Components")),
+      page("/blocks", dgettext("docs", "Blocks")),
+      page("/charts/area", dgettext("docs", "Charts")),
+      page("/themes", dgettext("docs", "Themes")),
+      page("/colors", dgettext("docs", "Colours"))
+    ]
+    |> Enum.filter(&route?(&1.path))
+  end
+
+  @doc "Whether the header link `path` is where `current` belongs."
+  @spec within?(String.t(), String.t() | nil) :: boolean()
+  def within?(_path, nil), do: false
+
+  def within?(path, current) do
+    ["", section | _] = String.split(path, "/")
+    current == "/" <> section or String.starts_with?(current, "/" <> section <> "/")
+  end
+
+  @doc "The left navigation: `[{id, title, [page]}]`."
+  @spec sections() :: [{String.t(), String.t(), [page()]}]
+  def sections do
+    [
+      {"guides", dgettext("docs", "Getting started"), guides()},
+      {"components", dgettext("docs", "Components"), components()},
+      {"blocks", dgettext("docs", "Blocks"), blocks()}
+    ]
+    |> Enum.reject(fn {_, _, pages} -> pages == [] end)
+  end
+
+  @doc "The guides, in reading order."
+  def guides, do: for({slug, title} <- Guides.pages(), do: page("/docs/" <> slug, title))
+
+  @doc "The components, A to Z by readable title."
+  def components, do: registry_pages(false)
+
+  @doc "The blocks, A to Z by readable title."
+  def blocks, do: registry_pages(true)
+
+  defp registry_pages(block?) do
+    Registry.components()
+    |> Enum.filter(&(!!&1["block"] == block?))
+    |> Enum.map(&page("/components/" <> &1["name"], Registry.title(&1["name"])))
+    |> Enum.sort_by(&String.downcase(&1.title))
+  end
+
+  @doc "The chart gallery's pages, while the router has them."
+  def charts do
+    for type <- @charts, route?("/charts/" <> type), do: page("/charts/" <> type, chart(type))
+  end
+
+  defp chart("area"), do: dgettext("docs", "Area charts")
+  defp chart("bar"), do: dgettext("docs", "Bar charts")
+  defp chart("line"), do: dgettext("docs", "Line charts")
+  defp chart("pie"), do: dgettext("docs", "Pie charts")
+  defp chart("radar"), do: dgettext("docs", "Radar charts")
+  defp chart("radial"), do: dgettext("docs", "Radial charts")
+  defp chart("tooltip"), do: dgettext("docs", "Chart tooltips")
+
+  @doc "The pages before and after `path` in reading order, `nil` at the ends."
+  @spec neighbours(String.t()) :: {page() | nil, page() | nil}
+  def neighbours(path) do
+    index = page("/components", dgettext("docs", "Components"))
+    pages = guides() ++ [index] ++ components() ++ blocks()
+
+    case Enum.find_index(pages, &(&1.path == path)) do
+      nil -> {nil, nil}
+      0 -> {nil, Enum.at(pages, 1)}
+      i -> {Enum.at(pages, i - 1), Enum.at(pages, i + 1)}
+    end
+  end
+
+  @doc "Every page of the site, once."
+  @spec all() :: [page()]
+  def all do
+    index = [page("/", dgettext("docs", "Home")) | header()]
+
+    (index ++ guides() ++ components() ++ blocks() ++ charts())
+    |> Enum.uniq_by(& &1.path)
+  end
+
+  @doc """
+  The search entries, `[{id, title, [entry]}]`. An entry has its `path`,
+  `title`, `description` and `keywords`: its title and description in both
+  languages and its name as it is typed in code.
+  """
+  def search do
+    [
+      {"pages", dgettext("docs", "Pages"), plain(own_pages(), "header")},
+      {"guides", dgettext("docs", "Guides"), guide_entries()},
+      {"components", dgettext("docs", "Components"), registry_entries(components())},
+      {"blocks", dgettext("docs", "Blocks"), registry_entries(blocks())},
+      {"charts", dgettext("docs", "Charts"), plain(charts(), "charts")}
+    ]
+    |> Enum.reject(fn {_, _, entries} -> entries == [] end)
+  end
+
+  # The header's pages that no other group has: an address is listed once.
+  defp own_pages do
+    others = MapSet.new(guides() ++ charts(), & &1.path)
+    Enum.reject(header(), &(&1.path in others))
+  end
+
+  defp plain(pages, kind) do
+    others = other_locale(fn -> if kind == "header", do: own_pages(), else: charts() end)
+
+    for {page, other} <- Enum.zip(pages, others),
+        do: Map.merge(page, %{description: nil, keywords: [other.title]})
+  end
+
+  defp guide_entries do
+    others = other_locale(fn -> Enum.map(guides(), &guide_entry/1) end)
+
+    for {entry, other} <- Enum.zip(Enum.map(guides(), &guide_entry/1), others) do
+      Map.put(entry, :keywords, words([entry.description, other.title, other.description]))
+    end
+  end
+
+  defp guide_entry(%{path: "/docs/" <> slug} = page),
+    do: Map.put(page, :description, Guides.load(slug, locale()).description)
+
+  defp registry_entries(pages) do
+    describe = fn ->
+      Map.new(Registry.components(), &{"/components/" <> &1["name"], Registry.description(&1)})
+    end
+
+    own = describe.()
+    other = other_locale(describe)
+
+    for %{path: "/components/" <> name = path} = page <- pages do
+      Map.merge(page, %{
+        description: own[path],
+        keywords: words([name, own[path], other[path]])
+      })
+    end
+  end
+
+  defp words(texts), do: Enum.reject(texts, &(&1 in [nil, ""]))
+
+  defp locale, do: Gettext.get_locale(MojaUIDocs.Gettext)
+
+  defp other_locale(fun) do
+    other = if locale() == "sw", do: "en", else: "sw"
+
+    Gettext.with_locale(MojaUIDocs.Gettext, other, fn ->
+      Gettext.with_locale(MojaUI.Host.Gettext, other, fun)
+    end)
+  end
+
+  @doc "Whether the site has a page at `path`."
+  @spec route?(String.t()) :: boolean()
+  def route?(path),
+    do: Phoenix.Router.route_info(MojaUIDocsWeb.Router, "GET", path, "localhost") != :error
+
+  defp page(path, title), do: %{path: path, title: title}
+end
