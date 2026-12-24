@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.NumberInput.Decimal do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Decimal step")
 
+  def description,
+    do: dgettext("examples", "A step smaller than one for weights and prices.")
+
   @impl true
   def render(assigns) do
     ~H"""

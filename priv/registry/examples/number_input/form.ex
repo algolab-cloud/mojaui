@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.NumberInput.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  def description,
+    do: dgettext("examples", "The server validates the number on submit.")
+
   @impl true
   def update(assigns, socket) do
     {:ok,

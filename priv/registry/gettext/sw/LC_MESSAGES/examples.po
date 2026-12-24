@@ -154,6 +154,9 @@ msgstr "Mazungumzo yenye picha, majina, majibu yaliyowekwa pamoja na hali ya kua
 msgid "A counter the server updates"
 msgstr "Kihesabu ambacho seva inasasisha"
 
+msgid "A country code and a number sent as one international value."
+msgstr "Msimbo wa nchi na namba vinatumwa kama thamani moja ya kimataifa."
+
 msgid "A dashboard with figures, a chart over time, a searchable table and a short list, beside a sidebar."
 msgstr "Dashibodi yenye takwimu, chati ya muda, jedwali linalotafutika na orodha fupi, kando ya menyu ya pembeni."
 
@@ -199,6 +202,9 @@ msgstr "Maneno machache kukuhusu."
 msgid "A field for a list of tags: add with Enter, a comma or a pasted list, remove with a button or Backspace, with a limit and server suggestions."
 msgstr "Sehemu ya orodha ya lebo: ongeza kwa Enter, koma au orodha iliyobandikwa, ondoa kwa kitufe au Backspace, kwa kikomo na mapendekezo ya seva."
 
+msgid "A fieldset names the group for everyone, with a legend in view."
+msgstr "Fieldset inalipa kundi jina kwa kila mtu, na legend inayoonekana."
+
 msgid "A figure with a label, a change, a note and a small inline graph, open by default and framed on request."
 msgstr "Takwimu yenye jina, badiliko, maelezo na grafu ndogo ndani ya mstari, wazi kwa kawaida na yenye fremu ukiomba."
 
@@ -225,6 +231,9 @@ msgstr "Safu ya chini ya kidhibiti, kwa hesabu na kitendo kikuu."
 
 msgid "A form control with its label, description and error text, wired with for, aria-describedby and aria-invalid."
 msgstr "Kidhibiti cha fomu chenye lebo, maelezo na maandishi ya kosa, vilivyounganishwa kwa for, aria-describedby na aria-invalid."
+
+msgid "A form inside a popover, saved by the server."
+msgstr "Fomu ndani ya popover, inayohifadhiwa na seva."
 
 msgid "A form that makes an account beside a picture or a message."
 msgstr "Fomu ya kufungua akaunti kando ya picha au ujumbe."
@@ -331,6 +340,12 @@ msgstr "Kumbuka kuhusu pesa za simu"
 msgid "A number field with a button to step down and one to step up, bounded by min and max, with the arrow and page keys."
 msgstr "Sehemu ya namba yenye kitufe cha kushusha hatua moja na cha kupandisha hatua moja, yenye kikomo cha chini na cha juu, na vitufe vya mshale na vya ukurasa."
 
+msgid "A number set by the server picks its country."
+msgstr "Namba iliyowekwa na seva inachagua nchi yake."
+
+msgid "A number with a step down and a step up button, in two sizes."
+msgstr "Namba yenye kitufe cha kupunguza na cha kuongeza, kwa ukubwa mbili."
+
 msgid "A one-row filter form with a search field, range buttons, actions and a window for the filters that do not fit."
 msgstr "Fomu ya safu moja ya kuchuja, yenye utafutaji, vitufe vya kipindi, vitendo na dirisha la vichujio vingine."
 
@@ -342,6 +357,9 @@ msgstr "Sehemu ya ukurasa yenye kichwa, mwili na chini, yenye fremu au wazi, pam
 
 msgid "A panel that slides over the page from one of its edges and keeps its content live while it is open."
 msgstr "Paneli inayoteleza juu ya ukurasa kutoka ukingo mmoja wake, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
+
+msgid "A panel with a heading, rows of facts and a footer."
+msgstr "Paneli yenye kichwa, safu za taarifa na sehemu ya chini."
 
 msgid "A password field with show and hide, a Caps Lock notice and an optional strength line whose level the server gives."
 msgstr "Sehemu ya nenosiri yenye kuonyesha na kuficha, tahadhari ya Caps Lock na mstari wa hiari wa nguvu ambao kiwango chake kinatoka kwa seva."
@@ -379,8 +397,20 @@ msgstr "Muhtasari wa wasifu"
 msgid "A pulsing placeholder that holds the place of content that is still loading."
 msgstr "Kishikilia nafasi kinachodunda kinachoshika mahali pa maudhui yanayoendelea kupakiwa."
 
+msgid "A question answered in the person's own words."
+msgstr "Swali linalojibiwa kwa maneno ya mtu mwenyewe."
+
+msgid "A question appears only when an earlier answer calls for it."
+msgstr "Swali linatokea tu jibu la awali likilihitaji."
+
 msgid "A question over the page that must be answered before the person goes on, such as confirming a deletion."
 msgstr "Swali juu ya ukurasa linalopaswa kujibiwa kabla mtumiaji hajaendelea, kama kuthibitisha kufuta."
+
+msgid "A question that accepts several answers."
+msgstr "Swali linalokubali majibu kadhaa."
+
+msgid "A question that is not required can be skipped, and its answer is dropped."
+msgstr "Swali lisilo la lazima linaweza kurukwa, na jibu lake linaondolewa."
 
 msgid "A quiet fill for secondary content."
 msgstr "Rangi tulivu kwa maudhui ya pili."
@@ -472,6 +502,9 @@ msgstr "Dokezo fupi kwa timu yako."
 msgid "A short series of questions, asked one step at a time, with one answer, several answers or free text."
 msgstr "Mfululizo mfupi wa maswali, yanayoulizwa hatua moja kwa wakati, yenye jibu moja, majibu kadhaa au maandishi huru."
 
+msgid "A short survey opened from a button."
+msgstr "Utafiti mfupi unaofunguliwa kwa kitufe."
+
 msgid "A shortcut beside the thing it does."
 msgstr "Njia ya mkato kando ya kitendo chake."
 
@@ -493,11 +526,17 @@ msgstr "Upakiaji wa polepole unaoshindikana mara moja"
 msgid "A small one"
 msgstr "Ndogo"
 
+msgid "A small panel of settings next to its button."
+msgstr "Paneli ndogo ya mipangilio kando ya kitufe chake."
+
 msgid "A small round label in six variants, which becomes a link with navigate, patch or href."
 msgstr "Lebo ndogo ya duara katika aina sita, inayokuwa kiungo ukiweka navigate, patch au href."
 
 msgid "A soft fill."
 msgstr "Rangi laini ya ndani."
+
+msgid "A soft frame around one or more inner panels."
+msgstr "Fremu laini kuzunguka paneli moja au zaidi za ndani."
 
 msgid "A sound player with play and pause, a position slider, the time, speed and download, and a compact row for lists. One plays at a time."
 msgstr "Kicheza sauti chenye kucheza na kusitisha, kitelezi cha mahali, muda, kasi na kupakua, na safu ndogo kwa orodha. Kimoja tu hucheza kwa wakati mmoja."
@@ -516,6 +555,9 @@ msgstr "Orodha ya rekodi zilizopangwa kwa skrini nyembamba, yenye kichwa, thaman
 
 msgid "A stacked-column chart over time drawn on the server, with a limit line and a hidden table for screen readers."
 msgstr "Chati ya safu zilizopangwa juu ya nyingine kwa wakati, inayochorwa kwenye seva, yenye mstari wa kikomo na jedwali lililofichwa kwa visoma-skrini."
+
+msgid "A step smaller than one for weights and prices."
+msgstr "Hatua ndogo kuliko moja kwa uzito na bei."
 
 msgid "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen."
 msgstr "Jedwali lenye kupanga, kuchagua, vitendo kwa safu nyingi na kurasa, linalokuwa kadi kwenye skrini nyembamba."
@@ -546,6 +588,9 @@ msgstr "Kidokezo kinaweza kutaja kitendo na njia yake ya mkato."
 
 msgid "A two-state button with aria-pressed, in two variants and three sizes."
 msgstr "Kitufe chenye hali mbili chenye aria-pressed, katika aina mbili na ukubwa tatu."
+
+msgid "A visible label and percentage above the bar."
+msgstr "Lebo na asilimia zinazoonekana juu ya upau."
 
 msgid "A whole row can be a link."
 msgstr "Safu nzima inaweza kuwa kiungo."
@@ -652,6 +697,9 @@ msgstr "Viambatisho vya aikoni, maandishi na kitufe kuzunguka sehemu moja ya kua
 msgid "Admin"
 msgstr "Msimamizi"
 
+msgid "Afternoon"
+msgstr "Mchana"
+
 msgid "Agent"
 msgstr "Wakala"
 
@@ -663,6 +711,9 @@ msgstr "Dirisha la Tahadhari"
 
 msgid "Alex Morgan"
 msgstr "Alex Morgan"
+
+msgid "Align"
+msgstr "Mpangilio"
 
 msgid "Align centre"
 msgstr "Panga katikati"
@@ -841,6 +892,9 @@ msgstr "Majibu kwa wateja"
 msgid "Anything else to line up before then?"
 msgstr "Kuna kingine cha kuandaa kabla ya hapo?"
 
+msgid "Anything else we should know?"
+msgstr "Kuna jambo lingine tujue?"
+
 msgid "App sidebar"
 msgstr "Menyu ya pembeni ya programu"
 
@@ -886,11 +940,17 @@ msgstr "Eneo"
 msgid "Area with a gradient"
 msgstr "Eneo lenye mwinuko wa rangi"
 
+msgid "Arrows and rows per page"
+msgstr "Mishale na safu kwa ukurasa"
+
 msgid "As a link"
 msgstr "Kama kiungo"
 
 msgid "Ask a question"
 msgstr "Uliza swali"
+
+msgid "Ask for a call back"
+msgstr "Omba kupigiwa"
 
 msgid "Asked when the water comes back."
 msgstr "Aliuliza maji yatarudi lini."
@@ -969,6 +1029,9 @@ msgstr "Paa zenye maandishi"
 
 msgid "Baraka Mushi"
 msgstr "Baraka Mushi"
+
+msgid "Bars at several stages."
+msgstr "Upau katika hatua kadhaa."
 
 msgid "Basic"
 msgstr "Msingi"
@@ -1080,6 +1143,9 @@ msgstr "Kitufe"
 
 msgid "Button group"
 msgstr "Kundi la vitufe"
+
+msgid "Buttons change the value on the server and the bar follows."
+msgstr "Vitufe vinabadilisha thamani kwenye seva na upau unafuata."
 
 msgid "Buttons under a reply, each with its own name."
 msgstr "Vitufe chini ya jibu, kila kimoja na jina lake."
@@ -1207,10 +1273,16 @@ msgstr "Fedha taslimu"
 msgid "Cash is only for paid orders"
 msgstr "Fedha taslimu ni kwa oda zilizolipwa tu"
 
+msgid "Cash on delivery"
+msgstr "Taslimu ukipokea"
+
 msgid "Cassava"
 msgstr "Muhogo"
 
 msgid "Center"
+msgstr "Katikati"
+
+msgid "Centre"
 msgstr "Katikati"
 
 msgid "Ceramic mug"
@@ -1267,6 +1339,9 @@ msgstr "Vipengee vya kisanduku cha kuteua na vya redio"
 msgid "Checkbox items, radio items and a sub-menu"
 msgstr "Vipengee vya kisanduku cha kuteua, vya redio na menyu ndogo"
 
+msgid "Checked on the server"
+msgstr "Inakaguliwa na seva"
+
 msgid "Checking"
 msgstr "Inakagua"
 
@@ -1275,6 +1350,9 @@ msgstr "Vitu kutoka kwa seva"
 
 msgid "Chips"
 msgstr "Vichujio vidogo"
+
+msgid "Choice cards"
+msgstr "Kadi za kuchagua"
 
 msgid "Choices on a muted track as links or buttons, a group of range buttons, and a pulsing live dot."
 msgstr "Chaguo kwenye njia ya kijivu kama viungo au vitufe, kikundi cha vitufe vya kipindi, na nukta ya moja kwa moja."
@@ -1315,6 +1393,9 @@ msgstr "Chagua mji."
 msgid "Choose all"
 msgstr "Chagua zote"
 
+msgid "Choose all that apply."
+msgstr "Chagua zote zinazohusika."
+
 msgid "Choose an answer to continue."
 msgstr "Chagua jibu ili kuendelea."
 
@@ -1323,6 +1404,9 @@ msgstr "Chagua nyingi upendavyo."
 
 msgid "Choose files"
 msgstr "Chagua faili"
+
+msgid "Choose how to pay."
+msgstr "Chagua njia ya kulipa."
 
 msgid "Choose mango"
 msgstr "Chagua embe"
@@ -1405,6 +1489,9 @@ msgstr "Kunja kutoka kwa seva"
 msgid "Collapses to icons"
 msgstr "Inajikunja kuwa aikoni"
 
+msgid "Collect from the shop"
+msgstr "Chukua dukani"
+
 msgid "Colour"
 msgstr "Rangi"
 
@@ -1428,6 +1515,9 @@ msgstr "Maktaba ya vijenzi"
 
 msgid "Components"
 msgstr "Vijenzi"
+
+msgid "Conditional questions"
+msgstr "Maswali yenye masharti"
 
 msgid "Confirm"
 msgstr "Thibitisha"
@@ -1464,6 +1554,9 @@ msgstr "Endelea bila kuhifadhi"
 
 msgid "Contracts"
 msgstr "Mikataba"
+
+msgid "Controlled by the server"
+msgstr "Inayoendeshwa na seva"
 
 msgid "Copy"
 msgstr "Nakili"
@@ -1627,6 +1720,9 @@ msgstr "Msongamano"
 msgid "Description and orientation"
 msgstr "Maelezo na mwelekeo"
 
+msgid "Descriptions"
+msgstr "Maelezo"
+
 msgid "Design"
 msgstr "Ubunifu"
 
@@ -1717,6 +1813,9 @@ msgstr "Inatakiwa Ijumaa."
 msgid "Duplicate"
 msgstr "Nakili"
 
+msgid "Each choice can explain itself in a second line."
+msgstr "Kila chaguo linaweza kujieleza kwenye mstari wa pili."
+
 msgid "Each panel opens under its own trigger."
 msgstr "Kila paneli inafunguka chini ya kichochezi chake."
 
@@ -1801,6 +1900,9 @@ msgstr "Makosa"
 msgid "Errors and optional steps"
 msgstr "Hitilafu na hatua zisizo za lazima"
 
+msgid "Evening"
+msgstr "Jioni"
+
 msgid "Evening round"
 msgstr "Mzunguko wa jioni"
 
@@ -1818,6 +1920,9 @@ msgstr "Matukio kwa mpangilio wa muda, yaliyopangwa kwa siku, kila moja likiwa n
 
 msgid "Every sale, however small"
 msgstr "Kila mauzo, hata madogo"
+
+msgid "Every side and alignment."
+msgstr "Kila upande na mpangilio."
 
 msgid "Expand"
 msgstr "Panua"
@@ -1863,6 +1968,9 @@ msgstr "Kundi la uga"
 
 msgid "Field work"
 msgstr "Kazi za nje"
+
+msgid "Fieldset"
+msgstr "Kundi lenye kichwa"
 
 msgid "Figures, a chart, a table and a list"
 msgstr "Takwimu, chati, jedwali na orodha"
@@ -1939,6 +2047,9 @@ msgstr "Chakula, kutoka kwa chaguo"
 msgid "Food, from parts"
 msgstr "Chakula, kutoka kwa vipande"
 
+msgid "For a table: how many rows to show, and arrows only."
+msgstr "Kwa jedwali: safu ngapi za kuonyesha, na mishale tu."
+
 msgid "For example, Corner Supplies"
 msgstr "Kwa mfano, Vifaa vya Kona"
 
@@ -1968,6 +2079,9 @@ msgstr "Yenye fremu, thamani za maandishi"
 
 msgid "Free"
 msgstr "Bure"
+
+msgid "Free text answer"
+msgstr "Jibu la maandishi"
 
 msgid "Fri"
 msgstr "Ijm"
@@ -2028,6 +2142,9 @@ msgstr "Jina kamili"
 
 msgid "Gallery"
 msgstr "Ghala la picha"
+
+msgid "Gaps stand for the pages left out."
+msgstr "Nafasi zinawakilisha kurasa zilizoachwa."
 
 msgid "General"
 msgstr "Jumla"
@@ -2167,6 +2284,9 @@ msgstr "Ninaweza kukusaidiaje leo?"
 msgid "How do I reach support?"
 msgstr "Ninawezaje kuwasiliana na msaada?"
 
+msgid "How do you want your receipt?"
+msgstr "Unataka risiti yako vipi?"
+
 msgid "How long does delivery take?"
 msgstr "Uwasilishaji huchukua muda gani?"
 
@@ -2175,6 +2295,9 @@ msgstr "Sauti ya king'ora."
 
 msgid "How many to order, 1 to 10."
 msgstr "Unataka kuagiza ngapi, 1 hadi 10."
+
+msgid "How should we reach you?"
+msgstr "Tukufikie vipi?"
 
 msgid "How to install dependencies and structure your app."
 msgstr "Jinsi ya kusakinisha mahitaji na kupanga programu yako."
@@ -2233,8 +2356,14 @@ msgstr "Baada ya siku 3"
 msgid "In a card"
 msgstr "Ndani ya kadi"
 
+msgid "In a dialog"
+msgstr "Ndani ya dirisha"
+
 msgid "In a field"
 msgstr "Ndani ya uga"
+
+msgid "In a field with a label, help text and an error."
+msgstr "Ndani ya uga wenye lebo, maelezo na kosa."
 
 msgid "In a field, with its error."
 msgstr "Ndani ya uga, pamoja na kosa lake."
@@ -2392,6 +2521,9 @@ msgstr "Kipengee %{number}"
 msgid "Items from the server"
 msgstr "Vipengee kutoka kwa seva"
 
+msgid "Items side by side."
+msgstr "Vipengee bega kwa bega."
+
 msgid "Items that stay ticked until pressed again."
 msgstr "Vipengee vinavyobaki vimeteuliwa hadi vibonyezwe tena."
 
@@ -2536,8 +2668,14 @@ msgstr "Namba za mistari na maandishi hatari"
 msgid "Line only"
 msgstr "Mstari tu"
 
+msgid "Line the panel up with the start, centre or end of its button."
+msgstr "Panga paneli mwanzoni, katikati au mwishoni mwa kitufe chake."
+
 msgid "Line with dots"
 msgstr "Mstari wenye vitone"
+
+msgid "Lined up with its button."
+msgstr "Imepangwa na kitufe chake."
 
 msgid "Lines busy"
 msgstr "Laini zinazotumika"
@@ -2743,6 +2881,9 @@ msgstr "Simu zilizokosa, siku saba zilizopita"
 msgid "Mobile"
 msgstr "Simu"
 
+msgid "Mobile money"
+msgstr "Pesa za simu"
+
 msgid "Mobile money number"
 msgstr "Namba ya pesa mtandaoni"
 
@@ -2785,6 +2926,9 @@ msgstr "Vichujio zaidi kwenye dirisha"
 msgid "More options"
 msgstr "Chaguo zaidi"
 
+msgid "Morning"
+msgstr "Asubuhi"
+
 msgid "Morning round"
 msgstr "Mzunguko wa asubuhi"
 
@@ -2799,6 +2943,9 @@ msgstr "Mlima"
 
 msgid "Move goal"
 msgstr "Lengo la mazoezi"
+
+msgid "Multiple choice"
+msgstr "Chaguo nyingi"
 
 msgid "Multiple lines"
 msgstr "Mistari mingi"
@@ -2893,6 +3040,9 @@ msgstr "Habari"
 msgid "Next"
 msgstr "Inayofuata"
 
+msgid "Next page"
+msgstr "Ukurasa unaofuata"
+
 msgid "No account yet?"
 msgstr "Bado huna akaunti?"
 
@@ -2919,6 +3069,9 @@ msgstr "Hakuna ankara bado"
 
 msgid "No picture: the initials show."
 msgstr "Hakuna picha: herufi za kwanza zinaonekana."
+
+msgid "No receipt"
+msgstr "Bila risiti"
 
 msgid "No results"
 msgstr "Hakuna matokeo"
@@ -2989,8 +3142,14 @@ msgstr "Sehemu ya namba"
 msgid "Numbers and routes"
 msgstr "Namba na njia"
 
+msgid "Numbers only."
+msgstr "Namba tu."
+
 msgid "Of course — sharing them now."
 msgstr "Bila shaka — ninayagawana sasa hivi."
+
+msgid "Offer only the countries you serve."
+msgstr "Toa nchi unazohudumia tu."
 
 msgid "Office"
 msgstr "Ofisi"
@@ -3007,6 +3166,9 @@ msgstr "Ujumbe wa zamani unaingizwa juu na mstari uliokuwa unasoma unabaki palep
 msgid "Oldest first"
 msgstr "Za zamani kwanza"
 
+msgid "On the first and last page one of the arrows is off."
+msgstr "Kwenye ukurasa wa kwanza na wa mwisho mshale mmoja umezimwa."
+
 msgid "On the way"
 msgstr "Iko njiani"
 
@@ -3015,6 +3177,9 @@ msgstr "Moja"
 
 msgid "One at a time"
 msgstr "Kimoja kwa wakati"
+
+msgid "One choice out of a few."
+msgstr "Chaguo moja kati ya machache."
 
 msgid "One choice out of several."
 msgstr "Chaguo moja kati ya kadhaa."
@@ -3027,6 +3192,9 @@ msgstr "Faili moja"
 
 msgid "One more thing — the notes mention a dry run on Wednesday."
 msgstr "Jambo moja zaidi — maelezo yanataja jaribio la Jumatano."
+
+msgid "One person answers calls."
+msgstr "Mtu mmoja anajibu simu."
 
 msgid "One recording"
 msgstr "Rekodi moja"
@@ -3154,6 +3322,9 @@ msgstr "Shughuli"
 msgid "Optional"
 msgstr "Si lazima"
 
+msgid "Optional question"
+msgstr "Swali la hiari"
+
 msgid "Options under headings."
 msgstr "Chaguo chini ya vichwa."
 
@@ -3174,6 +3345,9 @@ msgstr "Oda A-1041 iko tayari?"
 
 msgid "Order actions"
 msgstr "Vitendo vya oda"
+
+msgid "Order before 11:00."
+msgstr "Agiza kabla ya saa 5:00 asubuhi."
 
 msgid "Order number"
 msgstr "Namba ya oda"
@@ -3240,6 +3414,9 @@ msgstr "PNG au SVG, hadi MB 1."
 
 msgid "Packed"
 msgstr "Imefungashwa"
+
+msgid "Packing the order"
+msgstr "Kufunga oda"
 
 msgid "Page %{n}"
 msgstr "Ukurasa %{n}"
@@ -3355,6 +3532,9 @@ msgstr "Kipindi"
 msgid "Phone"
 msgstr "Simu"
 
+msgid "Phone call"
+msgstr "Simu"
+
 msgid "Phone line"
 msgstr "Laini"
 
@@ -3453,6 +3633,15 @@ msgstr "Kubonyeza lebo kunateua kisanduku."
 
 msgid "Previous"
 msgstr "Iliyotangulia"
+
+msgid "Previous page"
+msgstr "Ukurasa uliotangulia"
+
+msgid "Previous sits at the right and the arrows turn round."
+msgstr "Iliyotangulia inakaa kulia na mishale inageuka."
+
+msgid "Previous, page numbers and next."
+msgstr "Iliyotangulia, namba za kurasa na inayofuata."
 
 msgid "Price in shillings"
 msgstr "Bei kwa shilingi"
@@ -3574,6 +3763,9 @@ msgstr "Inasoma faili"
 msgid "Readings"
 msgstr "Vipimo"
 
+msgid "Ready in one hour."
+msgstr "Tayari baada ya saa moja."
+
 msgid "Reason"
 msgstr "Sababu"
 
@@ -3646,6 +3838,9 @@ msgstr "Weka upya chaguo"
 msgid "Resolved"
 msgstr "Zilizotatuliwa"
 
+msgid "Resume where you left off"
+msgstr "Endelea ulipoishia"
+
 msgid "Revenue"
 msgstr "Mapato"
 
@@ -3685,6 +3880,9 @@ msgstr "Safu"
 msgid "Rows from a stream"
 msgstr "Safu kutoka kwenye stream"
 
+msgid "Rows per page"
+msgstr "Safu kwa ukurasa"
+
 msgid "Rows streamed in"
 msgstr "Safu zinazoingia"
 
@@ -3711,6 +3909,9 @@ msgstr "Mauzo ya leo"
 
 msgid "Sales, delivery and accounts."
 msgstr "Mauzo, usafirishaji na hesabu."
+
+msgid "Same day"
+msgstr "Siku hiyo hiyo"
 
 msgid "Same room, and the same checklist as last time."
 msgstr "Chumba kilekile, na orodha ileile ya ukaguzi kama mara iliyopita."
@@ -3741,6 +3942,9 @@ msgstr "Hifadhi mipangilio"
 
 msgid "Save with"
 msgstr "Hifadhi kwa"
+
+msgid "Saved answers and the step are given back, so the person carries on."
+msgstr "Majibu yaliyohifadhiwa na hatua vinarudishwa, ili mtu aendelee."
 
 msgid "Saved searches"
 msgstr "Utafutaji uliohifadhiwa"
@@ -4260,6 +4464,9 @@ msgstr "Wafanyakazi"
 msgid "Stage colours and text values"
 msgstr "Rangi za hatua na thamani za maandishi"
 
+msgid "Standard"
+msgstr "Kawaida"
+
 msgid "Starred repositories"
 msgstr "Hazina zilizowekwa nyota"
 
@@ -4271,6 +4478,9 @@ msgstr "Anza tena"
 
 msgid "Start and end addons swap sides with the reading direction."
 msgstr "Viambatisho vya mwanzo na mwisho vinabadilishana pande kulingana na mwelekeo wa kusoma."
+
+msgid "Start and end follow the reading direction."
+msgstr "Mwanzo na mwisho vinafuata mwelekeo wa kusoma."
 
 msgid "Start on October 20"
 msgstr "Anza tarehe 20 Oktoba"
@@ -4443,6 +4653,9 @@ msgstr "Muundo wa maandishi"
 msgid "Text link"
 msgstr "Kiungo cha maandishi"
 
+msgid "Text message"
+msgstr "Ujumbe mfupi"
+
 msgid "Text starts at the right and the label follows it."
 msgstr "Maandishi yanaanzia kulia na lebo inayafuata."
 
@@ -4494,6 +4707,9 @@ msgstr "Orodha ya kuchagua ya kivinjari chenyewe katika umbo la shadcn, yenye ki
 msgid "The browser's own select in shadcn's box."
 msgstr "Orodha ya kivinjari yenyewe ndani ya umbo la shadcn."
 
+msgid "The buttons stop at the lowest and highest value."
+msgstr "Vitufe vinasimama kwenye thamani ya chini na ya juu kabisa."
+
 msgid "The calendar alone"
 msgstr "Kalenda peke yake"
 
@@ -4512,6 +4728,9 @@ msgstr "Namba ya kadi ni sahihi"
 msgid "The chat was given to the front desk"
 msgstr "Mazungumzo yamekabidhiwa mapokezi"
 
+msgid "The circles move to the right and arrow keys follow."
+msgstr "Duara zinahamia kulia na vitufe vya mishale vinafuata."
+
 msgid "The code is in your authenticator app."
 msgstr "Msimbo uko kwenye programu yako ya uthibitishaji."
 
@@ -4520,6 +4739,9 @@ msgstr "Msimbo wa mfano huu ni 123456."
 
 msgid "The coloured pill a chat message is written on, with variants and reactions."
 msgstr "Kibonge cha rangi ambacho ujumbe wa gumzo huandikiwa, chenye aina na mitikio."
+
+msgid "The content keeps updating while it is open."
+msgstr "Maudhui yanaendelea kusasishwa ikiwa wazi."
 
 msgid "The day you would like to come."
 msgstr "Siku ambayo ungependa kuja."
@@ -4538,6 +4760,9 @@ msgstr "Rasimu iko tayari kwa mapitio."
 
 msgid "The driver will call first."
 msgstr "Dereva atapiga simu kwanza."
+
+msgid "The error is linked to the group and read out."
+msgstr "Kosa limeunganishwa na kundi na linasomwa."
 
 msgid "The field component writes the label for you and links it."
 msgstr "Kijenzi cha uga kinakuandikia lebo na kuiunganisha."
@@ -4590,6 +4815,9 @@ msgstr "Ujumbe wa mwingine unaanzia kulia, wako unaishia kushoto."
 msgid "The page goes here."
 msgstr "Ukurasa unakaa hapa."
 
+msgid "The page number lives in the address and the links patch the LiveView."
+msgstr "Namba ya ukurasa ipo kwenye anwani na viungo vinafanya patch ya LiveView."
+
 msgid "The parcel left this morning."
 msgstr "Kifurushi kimeondoka asubuhi."
 
@@ -4614,6 +4842,9 @@ msgstr "Picha haikupakia: herufi za kwanza zinabaki."
 msgid "The question is about opening hours, so the notes and the calendar should have the answer."
 msgstr "Swali ni kuhusu saa za kufungua, kwa hiyo madokezo na kalenda vinapaswa kuwa na jibu."
 
+msgid "The questions inside a card with a title."
+msgstr "Maswali ndani ya kadi yenye kichwa."
+
 msgid "The recording is not ready yet"
 msgstr "Rekodi bado haijawa tayari"
 
@@ -4632,8 +4863,14 @@ msgstr "Mwendeshaji ameondoka dukani."
 msgid "The room"
 msgstr "Chumba"
 
+msgid "The same content without the box."
+msgstr "Maudhui yale yale bila kisanduku."
+
 msgid "The server can open this card too."
 msgstr "Seva nayo inaweza kufungua kadi hii."
+
+msgid "The server can set the value and the input follows."
+msgstr "Seva inaweza kuweka thamani na sehemu ya kuandika inafuata."
 
 msgid "The server checks as you type and on submit, and shows errors under the field."
 msgstr "Seva inakagua unapoandika na unapotuma, na kuonyesha makosa chini ya uga."
@@ -4647,11 +4884,17 @@ msgstr "Seva imeikunja."
 msgid "The server has it expanded."
 msgstr "Seva imeiweka wazi."
 
+msgid "The server keeps the step until the answer is good, and says why."
+msgstr "Seva inabaki kwenye hatua hadi jibu liwe sawa, na kusema kwa nini."
+
 msgid "The server keeps what is open"
 msgstr "Seva inakumbuka yaliyofunguliwa"
 
 msgid "The server knows which panel is open."
 msgstr "Seva inajua paneli ipi iko wazi."
+
+msgid "The server opens and closes it."
+msgstr "Seva inaifungua na kuifunga."
 
 msgid "The server opens nothing."
 msgstr "Seva haifungui chochote."
@@ -4710,6 +4953,12 @@ msgstr "Seva inaona kitufe kimebonyezwa."
 msgid "The server validates the code and shows the error under the field."
 msgstr "Seva inakagua msimbo na kuonyesha kosa chini ya uga."
 
+msgid "The server validates the number in a form."
+msgstr "Seva inakagua namba ndani ya fomu."
+
+msgid "The server validates the number on submit."
+msgstr "Seva inakagua namba unapotuma."
+
 msgid "The shared box changes size as you move between panels."
 msgstr "Kisanduku cha pamoja kinabadilika ukubwa unapohama kati ya paneli."
 
@@ -4739,6 +4988,12 @@ msgstr "Thamani inaweza kuandikwa chini ya upau."
 
 msgid "The view follows a reply as the server streams more of it."
 msgstr "Mwonekano unafuata jibu kadiri seva inavyotuma sehemu zaidi."
+
+msgid "The whole card is the label, so it can be pressed anywhere."
+msgstr "Kadi nzima ni lebo, kwa hiyo inaweza kubonyezwa popote."
+
+msgid "The whole group or one item can be off."
+msgstr "Kundi zima au kipengee kimoja kinaweza kuzimwa."
 
 msgid "The whole row is the link."
 msgstr "Safu nzima ni kiungo."
@@ -4796,6 +5051,9 @@ msgstr "Watu watatu wanaweza kuhariri akaunti hii."
 
 msgid "Three questions"
 msgstr "Maswali matatu"
+
+msgid "Three questions, one at a time, with the step held by the server."
+msgstr "Maswali matatu, moja moja, hatua ikishikiliwa na seva."
 
 msgid "Three teams"
 msgstr "Timu tatu"
@@ -4905,6 +5163,12 @@ msgstr "Katoni mbili, ziachwe mapokezi."
 msgid "Two pickers that limit each other"
 msgstr "Vichagua viwili vinavyopimana"
 
+msgid "Two short questions."
+msgstr "Maswali mawili mafupi."
+
+msgid "Two to three days."
+msgstr "Siku mbili hadi tatu."
+
 msgid "Type and watch it grow…"
 msgstr "Andika uone inavyokua…"
 
@@ -4950,6 +5214,9 @@ msgstr "Hadi herufi 160"
 msgid "Up to 2 December"
 msgstr "Hadi tarehe 2 Desemba"
 
+msgid "Up to ten people."
+msgstr "Hadi watu kumi."
+
 msgid "Up to three."
 msgstr "Hadi tatu."
 
@@ -4982,6 +5249,9 @@ msgstr "Matumizi na malipo"
 
 msgid "Usage in a card"
 msgstr "Matumizi ndani ya kadi"
+
+msgid "Use the four digits on your receipt."
+msgstr "Tumia tarakimu nne zilizo kwenye risiti."
 
 msgid "Username"
 msgstr "Jina la mtumiaji"
@@ -5175,8 +5445,14 @@ msgstr "Unafanya kazi gani zaidi?"
 msgid "What happens if the import slips again?"
 msgstr "Nini kitatokea uingizaji ukichelewa tena?"
 
+msgid "What is it about?"
+msgstr "Inahusu nini?"
+
 msgid "What is not written down did not happen."
 msgstr "Kisichoandikwa hakikutokea."
+
+msgid "What is your order number?"
+msgstr "Namba yako ya oda ni ipi?"
 
 msgid "What it was for"
 msgstr "Ilikuwa ya nini"
@@ -5201,6 +5477,9 @@ msgstr "Cha kuonyesha pale orodha au ukurasa hauna kitu bado: aikoni, kichwa, ms
 
 msgid "WhatsApp"
 msgstr "WhatsApp"
+
+msgid "When should we call?"
+msgstr "Tupige simu lini?"
 
 msgid "When we should collect the parcel."
 msgstr "Tuchukue kifurushi saa ngapi."
@@ -5312,6 +5591,9 @@ msgstr "Na ikoni"
 
 msgid "With icons"
 msgstr "Pamoja na aikoni"
+
+msgid "With no value the bar moves to show that work goes on."
+msgstr "Bila thamani upau unasogea kuonyesha kazi inaendelea."
 
 msgid "With presets"
 msgstr "Na machaguo ya haraka"

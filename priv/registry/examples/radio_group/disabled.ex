@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.RadioGroup.Disabled do
 
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "The whole group or one item can be off.")
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Pagination.Ellipsis do
   @impl true
   def title, do: dgettext("examples", "With an ellipsis")
 
+  def description,
+    do: dgettext("examples", "Gaps stand for the pages left out.")
+
   @impl true
   def render(assigns) do
     ~H"""

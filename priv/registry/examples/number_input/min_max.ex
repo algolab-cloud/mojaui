@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.NumberInput.MinMax do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Minimum and maximum")
 
+  def description,
+    do: dgettext("examples", "The buttons stop at the lowest and highest value.")
+
   @impl true
   def render(assigns) do
     ~H"""

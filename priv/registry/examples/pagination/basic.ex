@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Pagination.Basic do
   @impl true
   def title, do: dgettext("examples", "Basic")
 
+  def description,
+    do: dgettext("examples", "Previous, page numbers and next.")
+
   @impl true
   def render(assigns) do
     ~H"""

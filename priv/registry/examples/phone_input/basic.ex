@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.PhoneInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A phone number")
 
+  def description,
+    do: dgettext("examples", "A country code and a number sent as one international value.")
+
   @impl true
   def render(assigns) do
     ~H"""

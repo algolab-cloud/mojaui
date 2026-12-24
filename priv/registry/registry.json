@@ -1624,10 +1624,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
         "ellipsis",
+        "basic",
+        "simple",
+        "icons_only",
         "disabled",
-        "patch"
+        "patch",
+        "rtl"
       ],
       "gettext": [
         "Go to next page",
@@ -1780,10 +1783,12 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "placement",
+        "align",
         "form",
         "server_open",
         "live_content",
-        "placement"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1802,9 +1807,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "with_label",
         "values",
+        "controlled",
         "indeterminate",
-        "with_label"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1828,7 +1835,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "card",
+        "multiple",
+        "freeform",
+        "skip",
+        "validation",
+        "conditional",
+        "resume",
+        "dialog"
       ],
       "gettext": [
         "Next",
@@ -1856,10 +1871,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "description",
         "basic",
+        "horizontal",
+        "choice_card",
+        "fieldset",
         "disabled",
+        "invalid",
         "with_field",
-        "horizontal"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

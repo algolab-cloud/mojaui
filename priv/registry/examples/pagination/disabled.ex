@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Pagination.Disabled do
   @impl true
   def title, do: dgettext("examples", "First and last page")
 
+  def description,
+    do: dgettext("examples", "On the first and last page one of the arrows is off.")
+
   @impl true
   def render(assigns) do
     ~H"""

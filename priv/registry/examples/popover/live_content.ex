@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Popover.LiveContent do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Content the server updates")
 
+  def description,
+    do: dgettext("examples", "The content keeps updating while it is open.")
+
   # Each tick the server changes the text and the list inside the open
   # popover, while the person types a note in it.
   @impl MojaUIDocs.Example

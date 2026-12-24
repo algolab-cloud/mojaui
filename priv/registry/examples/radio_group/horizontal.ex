@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.RadioGroup.Horizontal do
 
   def title, do: dgettext("examples", "Horizontal")
 
+  def description,
+    do: dgettext("examples", "Items side by side.")
+
   @impl true
   def render(assigns) do
     ~H"""

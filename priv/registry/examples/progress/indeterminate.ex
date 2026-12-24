@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Progress.Indeterminate do
 
   def title, do: dgettext("examples", "Indeterminate")
 
+  def description,
+    do: dgettext("examples", "With no value the bar moves to show that work goes on.")
+
   @impl true
   def render(assigns) do
     ~H"""

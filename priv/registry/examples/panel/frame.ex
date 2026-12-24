@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Panel.Frame do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A frame around panels")
 
+  def description,
+    do: dgettext("examples", "A soft frame around one or more inner panels.")
+
   @impl true
   def render(assigns) do
     ~H"""

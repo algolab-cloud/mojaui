@@ -9,6 +9,13 @@ defmodule MojaUI.Examples.Pagination.Patch do
   @impl true
   def title, do: dgettext("examples", "Driven by the URL")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "The page number lives in the address and the links patch the LiveView."
+      )
+
   # The page lives in the URL: `?page=3`. The links `patch`, the LiveView gets
   # the new query and passes it down as `query`, and no page reloads.
   @impl true
