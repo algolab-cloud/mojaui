@@ -20,13 +20,13 @@ defmodule MojaUI.Examples.Empty.AvatarGroup do
           <.empty_media>
             <.avatar_group>
               <.avatar>
-                <.avatar_fallback>AJ</.avatar_fallback>
+                <.avatar_fallback>{"AJ"}</.avatar_fallback>
               </.avatar>
               <.avatar>
-                <.avatar_fallback>BM</.avatar_fallback>
+                <.avatar_fallback>{"BM"}</.avatar_fallback>
               </.avatar>
               <.avatar>
-                <.avatar_fallback>NK</.avatar_fallback>
+                <.avatar_fallback>{"NK"}</.avatar_fallback>
               </.avatar>
             </.avatar_group>
           </.empty_media>

@@ -16,8 +16,8 @@ defmodule MojaUI.Examples.Attachment.Rtl do
       <.attachment class="w-full">
         <.attachment_media><.icon name="file-text" /></.attachment_media>
         <.attachment_content>
-          <.attachment_title>contract.pdf</.attachment_title>
-          <.attachment_description>1.2 MB</.attachment_description>
+          <.attachment_title>{"contract.pdf"}</.attachment_title>
+          <.attachment_description>{"1.2 MB"}</.attachment_description>
         </.attachment_content>
         <.attachment_actions>
           <.attachment_action label={dgettext("examples", "Remove")}>

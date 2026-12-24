@@ -21,7 +21,7 @@ defmodule MojaUI.Examples.Card.Rtl do
             <.button variant="link">{dgettext("examples", "Details")}</.button>
           </.card_action>
         </.card_header>
-        <.card_content class="text-2xl font-semibold">TZS 1,240,000</.card_content>
+        <.card_content class="text-2xl font-semibold">{"TZS 1,240,000"}</.card_content>
       </.card>
     </div>
     """

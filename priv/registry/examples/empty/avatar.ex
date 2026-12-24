@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.Empty.Avatar do
         <.empty_header>
           <.empty_media>
             <.avatar size="lg">
-              <.avatar_fallback>NK</.avatar_fallback>
+              <.avatar_fallback>{"NK"}</.avatar_fallback>
             </.avatar>
           </.empty_media>
           <.empty_title>{dgettext("examples", "Neema is offline")}</.empty_title>

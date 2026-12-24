@@ -544,7 +544,7 @@ msgstr ""
 msgid "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in."
 msgstr ""
 
-msgid "A sign-up form with `field`, validation and translated errors."
+msgid "A sign-up form with field, validation and translated errors."
 msgstr ""
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
@@ -2821,7 +2821,7 @@ msgstr ""
 msgid "Label"
 msgstr ""
 
-msgid "Label, description and error from `field`."
+msgid "Label, description and error from field."
 msgstr ""
 
 msgid "Labels and help start on the right."
@@ -3643,7 +3643,7 @@ msgstr ""
 msgid "Operations"
 msgstr ""
 
-msgid "Options under headings, from the same shapes `options_for_select` takes."
+msgid "Options under headings, from the same shapes options_for_select takes."
 msgstr ""
 
 msgid "Orange"
@@ -4602,7 +4602,7 @@ msgstr ""
 msgid "Several slides"
 msgstr ""
 
-msgid "Several slides at once with `basis` classes."
+msgid "Several slides at once with basis classes."
 msgstr ""
 
 msgid "Several things switched on and off, kept on the server."
@@ -4881,7 +4881,7 @@ msgstr ""
 msgid "Square and 4/3"
 msgstr ""
 
-msgid "Square buttons with an icon alone. Each needs a `label`."
+msgid "Square buttons with an icon alone. Each needs a label."
 msgstr ""
 
 msgid "Stacked area"
@@ -5214,7 +5214,7 @@ msgstr ""
 msgid "The card number is correct"
 msgstr ""
 
-msgid "The cell size is one CSS variable, `--cell-size`."
+msgid "The cell size is one CSS variable, --cell-size."
 msgstr ""
 
 msgid "The code is in your authenticator app."
@@ -5448,7 +5448,7 @@ msgstr ""
 msgid "The server opened the file."
 msgstr ""
 
-msgid "The server opens and closes it with `open`."
+msgid "The server opens and closes it with open."
 msgstr ""
 
 msgid "The server opens nothing."
@@ -5457,7 +5457,7 @@ msgstr ""
 msgid "The server opens the details"
 msgstr ""
 
-msgid "The server opens the question by assigning `open`."
+msgid "The server opens the question by assigning open."
 msgstr ""
 
 msgid "The server opens: %{item}"
@@ -5556,10 +5556,10 @@ msgstr ""
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr ""
 
-msgid "The theme's success, warning and info colours through `class`."
+msgid "The theme's success, warning and info colours through class."
 msgstr ""
 
-msgid "The theme's success, warning and info tokens colour an alert through `class`."
+msgid "The theme's success, warning and info tokens colour an alert through class."
 msgstr ""
 
 msgid "The three states of a list without rows: nothing to show, failed to load with a retry, and loading."
@@ -6147,15 +6147,6 @@ msgstr ""
 msgid "Width"
 msgstr ""
 
-msgid "With `dir=\"rtl\"` the headings start on the right and the arrows move to the left."
-msgstr ""
-
-msgid "With `navigate`, `patch` or `href` the button is a real link."
-msgstr ""
-
-msgid "With `type=\"multiple\"`, any number of sections stay open together."
-msgstr ""
-
 msgid "With a background"
 msgstr ""
 
@@ -6258,6 +6249,9 @@ msgstr ""
 msgid "With details"
 msgstr ""
 
+msgid "With dir=\"rtl\" the headings start on the right and the arrows move to the left."
+msgstr ""
+
 msgid "With groups"
 msgstr ""
 
@@ -6265,6 +6259,9 @@ msgid "With icon"
 msgstr ""
 
 msgid "With icons"
+msgstr ""
+
+msgid "With navigate, patch or href the button is a real link."
 msgstr ""
 
 msgid "With presets"
@@ -6277,6 +6274,9 @@ msgid "With text"
 msgstr ""
 
 msgid "With the numbers"
+msgstr ""
+
+msgid "With type=\"multiple\", any number of sections stay open together."
 msgstr ""
 
 msgid "Within a range"
@@ -6435,58 +6435,7 @@ msgstr ""
 msgid "Zoom, %{size}"
 msgstr ""
 
-msgid "`align=\"start\"` or `\"end\"` puts a bubble on its side of the column."
-msgstr ""
-
-msgid "`attachment_trigger` makes the whole file one control while its remove button stays separate."
-msgstr ""
-
-msgid "`button_group_separator` divides buttons that have no border of their own."
-msgstr ""
-
-msgid "`caption=\"dropdown\"` gives lists of months and years, for dates far away."
-msgstr ""
-
-msgid "`card_action` sits at the end of the header."
-msgstr ""
-
-msgid "`default`, `sm` and `xs`."
-msgstr ""
-
-msgid "`highlight` colours the code on the server, with no highlighter in the browser."
-msgstr ""
-
-msgid "`loading` shows a spinner and stops a second press."
-msgstr ""
-
-msgid "`navigate` and `patch` move between LiveViews without a full page load."
-msgstr ""
-
-msgid "`orientation=\"vertical\"` stacks the buttons."
-msgstr ""
-
-msgid "`size=\"sm\"` for toolbars and rows."
-msgstr ""
-
-msgid "`size=\"sm\"` gives a narrow dialog with two equal buttons, good for a yes or no."
-msgstr ""
-
-msgid "`sm`, `default` and `lg`."
-msgstr ""
-
-msgid "`title` names the file and `line_numbers` counts the lines."
-msgstr ""
-
-msgid "`unavailable` lists days that are shown struck through and cannot be chosen."
-msgstr ""
-
-msgid "`variant=\"destructive\"` marks what cannot be undone."
-msgstr ""
-
-msgid "`variant=\"image\"` shows the picture itself, as a tile above its name."
-msgstr ""
-
-msgid "`xs`, `sm`, the default and `lg`."
+msgid "align=\"start\" or \"end\" puts a bubble on its side of the column."
 msgstr ""
 
 msgid "amina"
@@ -6495,7 +6444,28 @@ msgstr ""
 msgid "and ship Friday morning while traffic is quiet. "
 msgstr ""
 
+msgid "attachment_trigger makes the whole file one control while its remove button stays separate."
+msgstr ""
+
+msgid "button_group_separator divides buttons that have no border of their own."
+msgstr ""
+
 msgid "calls"
+msgstr ""
+
+msgid "caption=\"dropdown\" gives lists of months and years, for dates far away."
+msgstr ""
+
+msgid "card_action sits at the end of the header."
+msgstr ""
+
+msgid "default, sm and xs."
+msgstr ""
+
+msgid "highlight colours the code on the server, with no highlighter in the browser."
+msgstr ""
+
+msgid "loading shows a spinner and stops a second press."
 msgstr ""
 
 msgid "min"
@@ -6504,20 +6474,50 @@ msgstr ""
 msgid "name@example.com"
 msgstr ""
 
+msgid "navigate and patch move between LiveViews without a full page load."
+msgstr ""
+
 msgid "off"
 msgstr ""
 
 msgid "on"
 msgstr ""
 
+msgid "orientation=\"vertical\" stacks the buttons."
+msgstr ""
+
 msgid "page, and use it for everything."
+msgstr ""
+
+msgid "size=\"sm\" for toolbars and rows."
+msgstr ""
+
+msgid "size=\"sm\" gives a narrow dialog with two equal buttons, good for a yes or no."
+msgstr ""
+
+msgid "sm, default and lg."
 msgstr ""
 
 msgid "then the import check runs against a copy of last week's data. "
 msgstr ""
 
+msgid "title names the file and line_numbers counts the lines."
+msgstr ""
+
 msgid "to open the search."
 msgstr ""
 
+msgid "unavailable lists days that are shown struck through and cannot be chosen."
+msgstr ""
+
+msgid "variant=\"destructive\" marks what cannot be undone."
+msgstr ""
+
+msgid "variant=\"image\" shows the picture itself, as a tile above its name."
+msgstr ""
+
 msgid "write the first one"
+msgstr ""
+
+msgid "xs, sm, the default and lg."
 msgstr ""

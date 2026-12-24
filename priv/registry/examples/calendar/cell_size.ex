@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Calendar.CellSize do
   def title, do: dgettext("examples", "Larger cells")
 
   def description,
-    do: dgettext("examples", "The cell size is one CSS variable, `--cell-size`.")
+    do: dgettext("examples", "The cell size is one CSS variable, --cell-size.")
 
   def render(assigns) do
     ~H"""

@@ -28,7 +28,7 @@ defmodule MojaUI.Examples.DropdownMenu.Complex do
             <.dropdown_menu_label>{dgettext("examples", "This conversation")}</.dropdown_menu_label>
             <.dropdown_menu_item>
               <.icon name="user" />{dgettext("examples", "Assign to me")}
-              <.dropdown_menu_shortcut>⌘A</.dropdown_menu_shortcut>
+              <.dropdown_menu_shortcut>{"⌘A"}</.dropdown_menu_shortcut>
             </.dropdown_menu_item>
             <.dropdown_menu_item>
               <.icon name="mail" />{dgettext("examples", "Mark as unread")}

@@ -562,8 +562,8 @@ msgstr "Fomu ya kuingia kando ya picha au ujumbe, na safu moja pale nafasi ni fi
 msgid "A sign-in form in one narrow column, with a second step for a one-time code, errors and other ways in."
 msgstr "Fomu ya kuingia kwenye safu moja nyembamba, yenye hatua ya pili ya msimbo wa mara moja, makosa na njia nyingine za kuingia."
 
-msgid "A sign-up form with `field`, validation and translated errors."
-msgstr "Fomu ya kujisajili yenye `field`, ukaguzi na makosa yaliyotafsiriwa."
+msgid "A sign-up form with field, validation and translated errors."
+msgstr "Fomu ya kujisajili yenye field, ukaguzi na makosa yaliyotafsiriwa."
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
@@ -2845,8 +2845,8 @@ msgstr "Njia za mkato za kibodi"
 msgid "Label"
 msgstr "Lebo"
 
-msgid "Label, description and error from `field`."
-msgstr "Lebo, maelezo na kosa kutoka `field`."
+msgid "Label, description and error from field."
+msgstr "Lebo, maelezo na kosa kutoka field."
 
 msgid "Labels and help start on the right."
 msgstr "Lebo na maelezo yanaanzia kulia."
@@ -3667,8 +3667,8 @@ msgstr "Hufunguka baada ya ms %{open}, hufungwa ms %{close} baada ya kuondoka."
 msgid "Operations"
 msgstr "Shughuli"
 
-msgid "Options under headings, from the same shapes `options_for_select` takes."
-msgstr "Chaguo chini ya vichwa, kwa mtindo uleule wa `options_for_select`."
+msgid "Options under headings, from the same shapes options_for_select takes."
+msgstr "Chaguo chini ya vichwa, kwa mtindo uleule wa options_for_select."
 
 msgid "Orange"
 msgstr "Chungwa"
@@ -4626,8 +4626,8 @@ msgstr "Kadhaa zimefunguliwa kwa wakati mmoja"
 msgid "Several slides"
 msgstr "Slaidi kadhaa"
 
-msgid "Several slides at once with `basis` classes."
-msgstr "Slaidi kadhaa kwa pamoja kwa madarasa ya `basis`."
+msgid "Several slides at once with basis classes."
+msgstr "Slaidi kadhaa kwa pamoja kwa madarasa ya basis."
 
 msgid "Several things switched on and off, kept on the server."
 msgstr "Mambo kadhaa yanayowashwa na kuzimwa, yanayohifadhiwa kwenye seva."
@@ -4905,8 +4905,8 @@ msgstr "Lahajedwali"
 msgid "Square and 4/3"
 msgstr "Mraba na 4/3"
 
-msgid "Square buttons with an icon alone. Each needs a `label`."
-msgstr "Vitufe vya mraba vyenye ikoni tu. Kila kimoja kinahitaji `label`."
+msgid "Square buttons with an icon alone. Each needs a label."
+msgstr "Vitufe vya mraba vyenye ikoni tu. Kila kimoja kinahitaji label."
 
 msgid "Stacked area"
 msgstr "Eneo lililorundikwa"
@@ -5238,8 +5238,8 @@ msgstr "Kadi haijaisha muda"
 msgid "The card number is correct"
 msgstr "Namba ya kadi ni sahihi"
 
-msgid "The cell size is one CSS variable, `--cell-size`."
-msgstr "Ukubwa wa seli ni kigezo kimoja cha CSS, `--cell-size`."
+msgid "The cell size is one CSS variable, --cell-size."
+msgstr "Ukubwa wa seli ni kigezo kimoja cha CSS, --cell-size."
 
 msgid "The code is in your authenticator app."
 msgstr "Msimbo uko kwenye programu yako ya uthibitishaji."
@@ -5472,8 +5472,8 @@ msgstr "Seva inakumbuka yaliyofunguliwa"
 msgid "The server opened the file."
 msgstr "Seva imefungua faili."
 
-msgid "The server opens and closes it with `open`."
-msgstr "Seva inalifungua na kulifunga kwa `open`."
+msgid "The server opens and closes it with open."
+msgstr "Seva inalifungua na kulifunga kwa open."
 
 msgid "The server opens nothing."
 msgstr "Seva haifungui chochote."
@@ -5481,8 +5481,8 @@ msgstr "Seva haifungui chochote."
 msgid "The server opens the details"
 msgstr "Seva inafungua maelezo"
 
-msgid "The server opens the question by assigning `open`."
-msgstr "Seva inafungua swali kwa kuweka `open`."
+msgid "The server opens the question by assigning open."
+msgstr "Seva inafungua swali kwa kuweka open."
 
 msgid "The server opens: %{item}"
 msgstr "Seva inafungua: %{item}"
@@ -5580,11 +5580,11 @@ msgstr "Maandishi yanaanzia kulia."
 msgid "The text that names a form control, dimmed next to a disabled one."
 msgstr "Maandishi yanayotaja kidhibiti cha fomu, yanafifia kando ya kilichozimwa."
 
-msgid "The theme's success, warning and info colours through `class`."
-msgstr "Rangi za mandhari za mafanikio, onyo na taarifa kupitia `class`."
+msgid "The theme's success, warning and info colours through class."
+msgstr "Rangi za mandhari za mafanikio, onyo na taarifa kupitia class."
 
-msgid "The theme's success, warning and info tokens colour an alert through `class`."
-msgstr "Rangi za mandhari za mafanikio, onyo na taarifa huipa tahadhari rangi kupitia `class`."
+msgid "The theme's success, warning and info tokens colour an alert through class."
+msgstr "Rangi za mandhari za mafanikio, onyo na taarifa huipa tahadhari rangi kupitia class."
 
 msgid "The three states of a list without rows: nothing to show, failed to load with a retry, and loading."
 msgstr "Hali tatu za orodha isiyo na safu: hakuna cha kuonyesha, imeshindwa kupakia na kitufe cha kujaribu tena, na inapakia."
@@ -6171,15 +6171,6 @@ msgstr "Wi-Fi"
 msgid "Width"
 msgstr "Upana"
 
-msgid "With `dir=\"rtl\"` the headings start on the right and the arrows move to the left."
-msgstr "Kwa `dir=\"rtl\"` vichwa vinaanzia kulia na mishale inahamia kushoto."
-
-msgid "With `navigate`, `patch` or `href` the button is a real link."
-msgstr "Kwa `navigate`, `patch` au `href` kitufe ni kiungo halisi."
-
-msgid "With `type=\"multiple\"`, any number of sections stay open together."
-msgstr "Kwa `type=\"multiple\"`, sehemu kadhaa hubaki wazi pamoja."
-
 msgid "With a background"
 msgstr "Na mandharinyuma"
 
@@ -6282,6 +6273,9 @@ msgstr "Na mipaka"
 msgid "With details"
 msgstr "Na maelezo"
 
+msgid "With dir=\"rtl\" the headings start on the right and the arrows move to the left."
+msgstr "Kwa dir=\"rtl\" vichwa vinaanzia kulia na mishale inahamia kushoto."
+
 msgid "With groups"
 msgstr "Pamoja na makundi"
 
@@ -6290,6 +6284,9 @@ msgstr "Na ikoni"
 
 msgid "With icons"
 msgstr "Pamoja na aikoni"
+
+msgid "With navigate, patch or href the button is a real link."
+msgstr "Kwa navigate, patch au href kitufe ni kiungo halisi."
 
 msgid "With presets"
 msgstr "Na machaguo ya haraka"
@@ -6302,6 +6299,9 @@ msgstr "Na maandishi"
 
 msgid "With the numbers"
 msgstr "Pamoja na nambari"
+
+msgid "With type=\"multiple\", any number of sections stay open together."
+msgstr "Kwa type=\"multiple\", sehemu kadhaa hubaki wazi pamoja."
 
 msgid "Within a range"
 msgstr "Ndani ya kipindi"
@@ -6459,59 +6459,8 @@ msgstr "Punguza"
 msgid "Zoom, %{size}"
 msgstr "Ukuzaji, %{size}"
 
-msgid "`align=\"start\"` or `\"end\"` puts a bubble on its side of the column."
-msgstr "`align=\"start\"` au `\"end\"` huweka kiputo upande wake wa safu."
-
-msgid "`attachment_trigger` makes the whole file one control while its remove button stays separate."
-msgstr "`attachment_trigger` hufanya faili lote kuwa kidhibiti kimoja huku kitufe cha kuondoa kikibaki peke yake."
-
-msgid "`button_group_separator` divides buttons that have no border of their own."
-msgstr "`button_group_separator` hugawanya vitufe visivyo na mpaka wao."
-
-msgid "`caption=\"dropdown\"` gives lists of months and years, for dates far away."
-msgstr "`caption=\"dropdown\"` hutoa orodha za miezi na miaka, kwa tarehe za mbali."
-
-msgid "`card_action` sits at the end of the header."
-msgstr "`card_action` hukaa mwishoni mwa kichwa."
-
-msgid "`default`, `sm` and `xs`."
-msgstr "`default`, `sm` na `xs`."
-
-msgid "`highlight` colours the code on the server, with no highlighter in the browser."
-msgstr "`highlight` hupaka msimbo rangi kwenye seva, bila kipaka rangi kwenye kivinjari."
-
-msgid "`loading` shows a spinner and stops a second press."
-msgstr "`loading` inaonyesha kizunguko na kuzuia bonyezo la pili."
-
-msgid "`navigate` and `patch` move between LiveViews without a full page load."
-msgstr "`navigate` na `patch` huhama kati ya LiveView bila kupakia ukurasa wote."
-
-msgid "`orientation=\"vertical\"` stacks the buttons."
-msgstr "`orientation=\"vertical\"` hupanga vitufe wima."
-
-msgid "`size=\"sm\"` for toolbars and rows."
-msgstr "`size=\"sm\"` kwa zana na mistari."
-
-msgid "`size=\"sm\"` gives a narrow dialog with two equal buttons, good for a yes or no."
-msgstr "`size=\"sm\"` hutoa dirisha jembamba lenye vitufe viwili vinavyolingana, linafaa kwa ndiyo au hapana."
-
-msgid "`sm`, `default` and `lg`."
-msgstr "`sm`, `default` na `lg`."
-
-msgid "`title` names the file and `line_numbers` counts the lines."
-msgstr "`title` inataja faili na `line_numbers` inahesabu mistari."
-
-msgid "`unavailable` lists days that are shown struck through and cannot be chosen."
-msgstr "`unavailable` inaorodhesha siku zinazoonyeshwa zimekatwa na haziwezi kuchaguliwa."
-
-msgid "`variant=\"destructive\"` marks what cannot be undone."
-msgstr "`variant=\"destructive\"` inaweka alama kwa kisichoweza kutenduliwa."
-
-msgid "`variant=\"image\"` shows the picture itself, as a tile above its name."
-msgstr "`variant=\"image\"` huonyesha picha yenyewe, kama kigae juu ya jina lake."
-
-msgid "`xs`, `sm`, the default and `lg`."
-msgstr "`xs`, `sm`, ya kawaida na `lg`."
+msgid "align=\"start\" or \"end\" puts a bubble on its side of the column."
+msgstr "align=\"start\" au \"end\" huweka kiputo upande wake wa safu."
 
 msgid "amina"
 msgstr "amina"
@@ -6519,8 +6468,29 @@ msgstr "amina"
 msgid "and ship Friday morning while traffic is quiet. "
 msgstr "na kusambaza Ijumaa asubuhi trafiki ikiwa tulivu. "
 
+msgid "attachment_trigger makes the whole file one control while its remove button stays separate."
+msgstr "attachment_trigger hufanya faili lote kuwa kidhibiti kimoja huku kitufe cha kuondoa kikibaki peke yake."
+
+msgid "button_group_separator divides buttons that have no border of their own."
+msgstr "button_group_separator hugawanya vitufe visivyo na mpaka wao."
+
 msgid "calls"
 msgstr "simu"
+
+msgid "caption=\"dropdown\" gives lists of months and years, for dates far away."
+msgstr "caption=\"dropdown\" hutoa orodha za miezi na miaka, kwa tarehe za mbali."
+
+msgid "card_action sits at the end of the header."
+msgstr "card_action hukaa mwishoni mwa kichwa."
+
+msgid "default, sm and xs."
+msgstr "default, sm na xs."
+
+msgid "highlight colours the code on the server, with no highlighter in the browser."
+msgstr "highlight hupaka msimbo rangi kwenye seva, bila kipaka rangi kwenye kivinjari."
+
+msgid "loading shows a spinner and stops a second press."
+msgstr "loading inaonyesha kizunguko na kuzuia bonyezo la pili."
 
 msgid "min"
 msgstr "dak."
@@ -6528,20 +6498,50 @@ msgstr "dak."
 msgid "name@example.com"
 msgstr "jina@mfano.com"
 
+msgid "navigate and patch move between LiveViews without a full page load."
+msgstr "navigate na patch huhama kati ya LiveView bila kupakia ukurasa wote."
+
 msgid "off"
 msgstr "imezimwa"
 
 msgid "on"
 msgstr "imewashwa"
 
+msgid "orientation=\"vertical\" stacks the buttons."
+msgstr "orientation=\"vertical\" hupanga vitufe wima."
+
 msgid "page, and use it for everything."
 msgstr "na uutumie kwa kila kitu."
+
+msgid "size=\"sm\" for toolbars and rows."
+msgstr "size=\"sm\" kwa zana na mistari."
+
+msgid "size=\"sm\" gives a narrow dialog with two equal buttons, good for a yes or no."
+msgstr "size=\"sm\" hutoa dirisha jembamba lenye vitufe viwili vinavyolingana, linafaa kwa ndiyo au hapana."
+
+msgid "sm, default and lg."
+msgstr "sm, default na lg."
 
 msgid "then the import check runs against a copy of last week's data. "
 msgstr "kisha ukaguzi wa uingizaji huendeshwa dhidi ya nakala ya data ya wiki iliyopita. "
 
+msgid "title names the file and line_numbers counts the lines."
+msgstr "title inataja faili na line_numbers inahesabu mistari."
+
 msgid "to open the search."
 msgstr "ili kufungua utafutaji."
 
+msgid "unavailable lists days that are shown struck through and cannot be chosen."
+msgstr "unavailable inaorodhesha siku zinazoonyeshwa zimekatwa na haziwezi kuchaguliwa."
+
+msgid "variant=\"destructive\" marks what cannot be undone."
+msgstr "variant=\"destructive\" inaweka alama kwa kisichoweza kutenduliwa."
+
+msgid "variant=\"image\" shows the picture itself, as a tile above its name."
+msgstr "variant=\"image\" huonyesha picha yenyewe, kama kigae juu ya jina lake."
+
 msgid "write the first one"
 msgstr "kuandika wa kwanza"
+
+msgid "xs, sm, the default and lg."
+msgstr "xs, sm, ya kawaida na lg."

@@ -11,7 +11,7 @@ defmodule MojaUI.Examples.Alert.CustomColors do
     do:
       dgettext(
         "examples",
-        "The theme's success, warning and info tokens colour an alert through `class`."
+        "The theme's success, warning and info tokens colour an alert through class."
       )
 
   def render(assigns) do

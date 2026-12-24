@@ -29,7 +29,7 @@ defmodule MojaUI.Examples.Avatar.Badge do
       >
         <.avatar size={size}>
           <.avatar_image src={picture(215)} alt={dgettext("examples", "Amina Juma, available")} />
-          <.avatar_fallback>AJ</.avatar_fallback>
+          <.avatar_fallback>{"AJ"}</.avatar_fallback>
         </.avatar>
         <span
           class={["absolute end-0 bottom-0 rounded-full bg-success ring-2 ring-background", dot]}

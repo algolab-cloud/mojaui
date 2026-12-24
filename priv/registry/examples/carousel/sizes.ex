@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Carousel.Sizes do
   def title, do: dgettext("examples", "Several slides")
 
   def description,
-    do: dgettext("examples", "Several slides at once with `basis` classes.")
+    do: dgettext("examples", "Several slides at once with basis classes.")
 
   def render(assigns) do
     ~H"""

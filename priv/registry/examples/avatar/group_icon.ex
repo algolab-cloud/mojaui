@@ -27,15 +27,15 @@ defmodule MojaUI.Examples.Avatar.GroupIcon do
       <.avatar_group>
         <.avatar>
           <.avatar_image src={picture(215)} alt="Amina Juma" />
-          <.avatar_fallback>AJ</.avatar_fallback>
+          <.avatar_fallback>{"AJ"}</.avatar_fallback>
         </.avatar>
         <.avatar>
           <.avatar_image src={picture(160)} alt="Baraka Mushi" />
-          <.avatar_fallback>BM</.avatar_fallback>
+          <.avatar_fallback>{"BM"}</.avatar_fallback>
         </.avatar>
         <.avatar>
           <.avatar_image src={picture(25)} alt="Neema Kileo" />
-          <.avatar_fallback>NK</.avatar_fallback>
+          <.avatar_fallback>{"NK"}</.avatar_fallback>
         </.avatar>
         <.avatar_group_count>
           <.icon name="plus" />

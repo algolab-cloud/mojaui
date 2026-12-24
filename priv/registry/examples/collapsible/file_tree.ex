@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.Collapsible.FileTree do
           <.icon
             name="chevron-right"
             class="transition-transform group-open:rotate-90 rtl:-scale-x-100"
-          />lib
+          />{"lib"}
         </.collapsible_trigger>
         <.collapsible_content class="ms-4 border-s ps-2">
           <.collapsible id="collapsible-tree-web" class="group/web">
@@ -26,15 +26,17 @@ defmodule MojaUI.Examples.Collapsible.FileTree do
               <.icon
                 name="chevron-right"
                 class="transition-transform group-open/web:rotate-90 rtl:-scale-x-100"
-              />web
+              />{"web"}
             </.collapsible_trigger>
             <.collapsible_content class="ms-4 border-s ps-2">
               <p class="flex items-center gap-2 px-2 py-1 text-sm">
-                <.icon name="file-text" />router.ex
+                <.icon name="file-text" />{"router.ex"}
               </p>
             </.collapsible_content>
           </.collapsible>
-          <p class="flex items-center gap-2 px-2 py-1 text-sm"><.icon name="file-text" />app.ex</p>
+          <p class="flex items-center gap-2 px-2 py-1 text-sm">
+            <.icon name="file-text" />{"app.ex"}
+          </p>
         </.collapsible_content>
       </.collapsible>
     </div>

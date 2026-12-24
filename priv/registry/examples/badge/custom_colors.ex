@@ -8,7 +8,7 @@ defmodule MojaUI.Examples.Badge.CustomColors do
   def title, do: dgettext("examples", "Status colours")
 
   def description,
-    do: dgettext("examples", "The theme's success, warning and info colours through `class`.")
+    do: dgettext("examples", "The theme's success, warning and info colours through class.")
 
   def render(assigns) do
     ~H"""

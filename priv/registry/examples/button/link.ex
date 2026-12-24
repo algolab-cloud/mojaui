@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Button.Link do
   def title, do: dgettext("examples", "As a link")
 
   def description,
-    do: dgettext("examples", "With `navigate`, `patch` or `href` the button is a real link.")
+    do: dgettext("examples", "With navigate, patch or href the button is a real link.")
 
   def render(assigns) do
     ~H"""

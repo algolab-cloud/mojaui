@@ -15,8 +15,8 @@ defmodule MojaUI.Examples.CodeBlock.Tabs do
     <div id={@id} class="w-full max-w-xl p-6">
       <.tabs id="code-block-tabs" value="mix">
         <.tabs_list for="code-block-tabs" label={dgettext("examples", "Ways to install")}>
-          <.tabs_trigger for="code-block-tabs" value="mix">Mix</.tabs_trigger>
-          <.tabs_trigger for="code-block-tabs" value="npm">npm</.tabs_trigger>
+          <.tabs_trigger for="code-block-tabs" value="mix">{"Mix"}</.tabs_trigger>
+          <.tabs_trigger for="code-block-tabs" value="npm">{"npm"}</.tabs_trigger>
         </.tabs_list>
         <.tabs_content for="code-block-tabs" value="mix">
           <.code_block id="code-block-tab-mix" code="mix deps.get" />

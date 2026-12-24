@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Calendar.Booked do
     do:
       dgettext(
         "examples",
-        "`unavailable` lists days that are shown struck through and cannot be chosen."
+        "unavailable lists days that are shown struck through and cannot be chosen."
       )
 
   def render(assigns) do

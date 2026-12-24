@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Combobox.Small do
   def title, do: dgettext("examples", "Small")
 
   def description,
-    do: dgettext("examples", "`size=\"sm\"` for toolbars and rows.")
+    do: dgettext("examples", "size=\"sm\" for toolbars and rows.")
 
   defp people do
     [

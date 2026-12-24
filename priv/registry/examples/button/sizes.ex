@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Button.Sizes do
   def title, do: dgettext("examples", "Sizes")
 
   def description,
-    do: dgettext("examples", "`xs`, `sm`, the default and `lg`.")
+    do: dgettext("examples", "xs, sm, the default and lg.")
 
   def render(assigns) do
     ~H"""

@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Accordion.Rtl do
     do:
       dgettext(
         "examples",
-        "With `dir=\"rtl\"` the headings start on the right and the arrows move to the left."
+        "With dir=\"rtl\" the headings start on the right and the arrows move to the left."
       )
 
   def render(assigns) do

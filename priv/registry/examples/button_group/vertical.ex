@@ -9,7 +9,7 @@ defmodule MojaUI.Examples.ButtonGroup.Vertical do
   def title, do: dgettext("examples", "Vertical")
 
   def description,
-    do: dgettext("examples", "`orientation=\"vertical\"` stacks the buttons.")
+    do: dgettext("examples", "orientation=\"vertical\" stacks the buttons.")
 
   def render(assigns) do
     ~H"""

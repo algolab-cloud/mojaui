@@ -35,12 +35,12 @@ defmodule MojaUI.Examples.Avatar.Dropdown do
           >
             <.avatar>
               <.avatar_image src={picture(215)} alt="Amina Juma" />
-              <.avatar_fallback>AJ</.avatar_fallback>
+              <.avatar_fallback>{"AJ"}</.avatar_fallback>
             </.avatar>
           </.button>
         </.dropdown_menu_trigger>
         <.dropdown_menu_content align="start" class="w-48">
-          <.dropdown_menu_label>Amina Juma</.dropdown_menu_label>
+          <.dropdown_menu_label>{"Amina Juma"}</.dropdown_menu_label>
           <.dropdown_menu_separator />
           <.dropdown_menu_item>{dgettext("examples", "Profile")}</.dropdown_menu_item>
           <.dropdown_menu_item>{dgettext("examples", "Settings")}</.dropdown_menu_item>

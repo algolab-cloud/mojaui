@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Attachment.Image do
     do:
       dgettext(
         "examples",
-        "`variant=\"image\"` shows the picture itself, as a tile above its name."
+        "variant=\"image\" shows the picture itself, as a tile above its name."
       )
 
   # A small landscape drawn here, so the example needs no network.
@@ -35,7 +35,7 @@ defmodule MojaUI.Examples.Attachment.Image do
           <.attachment_media variant="image"><img src={scene(hue)} alt="" /></.attachment_media>
           <.attachment_content>
             <.attachment_title>{name}</.attachment_title>
-            <.attachment_description>JPG</.attachment_description>
+            <.attachment_description>{"JPG"}</.attachment_description>
           </.attachment_content>
           <.attachment_trigger label={dgettext("examples", "Open %{name}", name: name)} />
         </.attachment>

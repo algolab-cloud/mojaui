@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Button.Loading do
   def title, do: dgettext("examples", "Loading")
 
   def description,
-    do: dgettext("examples", "`loading` shows a spinner and stops a second press.")
+    do: dgettext("examples", "loading shows a spinner and stops a second press.")
 
   def render(assigns) do
     ~H"""

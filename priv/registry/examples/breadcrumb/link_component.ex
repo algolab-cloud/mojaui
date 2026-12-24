@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Breadcrumb.LinkComponent do
     do:
       dgettext(
         "examples",
-        "`navigate` and `patch` move between LiveViews without a full page load."
+        "navigate and patch move between LiveViews without a full page load."
       )
 
   def render(assigns) do

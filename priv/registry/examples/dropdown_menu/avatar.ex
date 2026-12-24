@@ -23,11 +23,11 @@ defmodule MojaUI.Examples.DropdownMenu.Avatar do
             class="rounded-full"
             label={dgettext("examples", "Open account menu")}
           ><.avatar>
-            <.avatar_fallback>AJ</.avatar_fallback>
+            <.avatar_fallback>{"AJ"}</.avatar_fallback>
           </.avatar></.button>
         </.dropdown_menu_trigger>
         <.dropdown_menu_content align="start" class="w-52">
-          <.dropdown_menu_label>Amina Juma</.dropdown_menu_label>
+          <.dropdown_menu_label>{"Amina Juma"}</.dropdown_menu_label>
           <.dropdown_menu_separator />
           <.dropdown_menu_item>
             <.icon name="user" />{dgettext("examples", "Profile")}

@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Bubble.Alignment do
     do:
       dgettext(
         "examples",
-        "`align=\"start\"` or `\"end\"` puts a bubble on its side of the column."
+        "align=\"start\" or \"end\" puts a bubble on its side of the column."
       )
 
   def render(assigns) do

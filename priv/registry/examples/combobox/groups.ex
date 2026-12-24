@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Combobox.Groups do
     do:
       dgettext(
         "examples",
-        "Options under headings, from the same shapes `options_for_select` takes."
+        "Options under headings, from the same shapes options_for_select takes."
       )
 
   def render(assigns) do

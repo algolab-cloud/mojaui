@@ -8,7 +8,7 @@ defmodule MojaUI.Examples.ContextMenu.Destructive do
   def title, do: dgettext("examples", "Destructive")
 
   def description,
-    do: dgettext("examples", "`variant=\"destructive\"` marks what cannot be undone.")
+    do: dgettext("examples", "variant=\"destructive\" marks what cannot be undone.")
 
   def render(assigns) do
     ~H"""

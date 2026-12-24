@@ -12,7 +12,7 @@ defmodule MojaUI.Examples.Form.Signup do
   def title, do: dgettext("examples", "Sign up")
 
   def description,
-    do: dgettext("examples", "A sign-up form with `field`, validation and translated errors.")
+    do: dgettext("examples", "A sign-up form with field, validation and translated errors.")
 
   def update(assigns, socket) do
     {:ok,

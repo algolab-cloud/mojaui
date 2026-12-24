@@ -11,7 +11,7 @@ defmodule MojaUI.Examples.AlertDialog.Small do
     do:
       dgettext(
         "examples",
-        "`size=\"sm\"` gives a narrow dialog with two equal buttons, good for a yes or no."
+        "size=\"sm\" gives a narrow dialog with two equal buttons, good for a yes or no."
       )
 
   def render(assigns) do

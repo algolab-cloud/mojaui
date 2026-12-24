@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.Calendar.MonthYear do
     do:
       dgettext(
         "examples",
-        "`caption=\"dropdown\"` gives lists of months and years, for dates far away."
+        "caption=\"dropdown\" gives lists of months and years, for dates far away."
       )
 
   def render(assigns) do

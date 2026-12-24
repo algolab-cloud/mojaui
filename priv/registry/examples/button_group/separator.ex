@@ -11,7 +11,7 @@ defmodule MojaUI.Examples.ButtonGroup.Separator do
     do:
       dgettext(
         "examples",
-        "`button_group_separator` divides buttons that have no border of their own."
+        "button_group_separator divides buttons that have no border of their own."
       )
 
   def render(assigns) do

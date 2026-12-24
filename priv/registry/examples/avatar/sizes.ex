@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.Avatar.Sizes do
   def title, do: dgettext("examples", "Sizes")
 
   def description,
-    do: dgettext("examples", "`sm`, `default` and `lg`.")
+    do: dgettext("examples", "sm, default and lg.")
 
   def render(assigns) do
     ~H"""

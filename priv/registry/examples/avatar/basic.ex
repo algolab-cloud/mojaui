@@ -25,18 +25,18 @@ defmodule MojaUI.Examples.Avatar.Basic do
     <div id={@id} class="flex items-center gap-4 p-6">
       <.avatar>
         <.avatar_image src={picture(215)} alt="Amina Juma" />
-        <.avatar_fallback>AJ</.avatar_fallback>
+        <.avatar_fallback>{"AJ"}</.avatar_fallback>
       </.avatar>
       <.avatar>
-        <.avatar_fallback>BM</.avatar_fallback>
+        <.avatar_fallback>{"BM"}</.avatar_fallback>
       </.avatar>
       <div class="flex items-center gap-3">
         <.avatar size="lg">
           <.avatar_image src={picture(25)} alt="Neema Kileo" />
-          <.avatar_fallback>NK</.avatar_fallback>
+          <.avatar_fallback>{"NK"}</.avatar_fallback>
         </.avatar>
         <div class="text-sm leading-tight">
-          <p class="font-medium">Neema Kileo</p>
+          <p class="font-medium">{"Neema Kileo"}</p>
           <p class="text-muted-foreground">{dgettext("examples", "Support lead")}</p>
         </div>
       </div>

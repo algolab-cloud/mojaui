@@ -8,7 +8,7 @@ defmodule MojaUI.Examples.AlertDialog.ServerOpen do
   def title, do: dgettext("examples", "Opened by the server")
 
   def description,
-    do: dgettext("examples", "The server opens the question by assigning `open`.")
+    do: dgettext("examples", "The server opens the question by assigning open.")
 
   def tick?, do: true
 

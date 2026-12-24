@@ -21,8 +21,8 @@ defmodule MojaUI.Examples.Attachment.Group do
         <.attachment :for={n <- 1..6} size="sm" class="w-52 shrink-0">
           <.attachment_media><.icon name="file-text" /></.attachment_media>
           <.attachment_content>
-            <.attachment_title>{dgettext("examples", "Report %{n}", n: n)}.pdf</.attachment_title>
-            <.attachment_description>{n * 140} KB</.attachment_description>
+            <.attachment_title>{dgettext("examples", "Report %{n}", n: n)}{".pdf"}</.attachment_title>
+            <.attachment_description>{n * 140}{" KB"}</.attachment_description>
           </.attachment_content>
         </.attachment>
       </.attachment_group>

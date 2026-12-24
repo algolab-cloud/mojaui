@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.CodeBlock.LineNumbers do
   def title, do: dgettext("examples", "Line numbers and unsafe text")
 
   def description,
-    do: dgettext("examples", "`title` names the file and `line_numbers` counts the lines.")
+    do: dgettext("examples", "title names the file and line_numbers counts the lines.")
 
   @code """
   <script>alert("not run")</script>

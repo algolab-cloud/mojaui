@@ -11,7 +11,7 @@ defmodule MojaUI.Examples.Attachment.Trigger do
     do:
       dgettext(
         "examples",
-        "`attachment_trigger` makes the whole file one control while its remove button stays separate."
+        "attachment_trigger makes the whole file one control while its remove button stays separate."
       )
 
   def mount(socket), do: {:ok, assign(socket, tick: 0, opened: false)}
@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.Attachment.Trigger do
       <.attachment class="w-full">
         <.attachment_media><.icon name="file-text" /></.attachment_media>
         <.attachment_content>
-          <.attachment_title>contract.pdf</.attachment_title>
+          <.attachment_title>{"contract.pdf"}</.attachment_title>
           <.attachment_description>{dgettext("examples", "Press to open")}</.attachment_description>
         </.attachment_content>
         <.attachment_actions>

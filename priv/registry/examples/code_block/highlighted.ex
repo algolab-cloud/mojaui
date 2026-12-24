@@ -10,7 +10,7 @@ defmodule MojaUI.Examples.CodeBlock.Highlighted do
     do:
       dgettext(
         "examples",
-        "`highlight` colours the code on the server, with no highlighter in the browser."
+        "highlight colours the code on the server, with no highlighter in the browser."
       )
 
   @code """

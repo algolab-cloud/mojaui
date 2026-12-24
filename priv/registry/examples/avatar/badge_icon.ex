@@ -27,7 +27,7 @@ defmodule MojaUI.Examples.Avatar.BadgeIcon do
       <div class="relative inline-flex">
         <.avatar size="lg">
           <.avatar_image src={picture(160)} alt={dgettext("examples", "Baraka Mushi, verified")} />
-          <.avatar_fallback>BM</.avatar_fallback>
+          <.avatar_fallback>{"BM"}</.avatar_fallback>
         </.avatar>
         <span class="absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
           <.icon name="check" class="size-3" />
@@ -36,7 +36,7 @@ defmodule MojaUI.Examples.Avatar.BadgeIcon do
       <div class="relative inline-flex">
         <.avatar size="lg">
           <.avatar_image src={picture(25)} alt={dgettext("examples", "Neema Kileo, add a photo")} />
-          <.avatar_fallback>NK</.avatar_fallback>
+          <.avatar_fallback>{"NK"}</.avatar_fallback>
         </.avatar>
         <span class="absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background">
           <.icon name="plus" class="size-3" />
