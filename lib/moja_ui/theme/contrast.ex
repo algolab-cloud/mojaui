@@ -140,7 +140,8 @@ defmodule MojaUI.Theme.Contrast do
   The nearest colour that makes a failing pair pass, for the token that is
   easiest to move: `{token, "#rrggbb"}`, or `nil` when neither side alone can.
 
-  The colour offered makes no pair fail that passed before it.
+  Where one colour can mend every failing pair the token is in, that one is offered, so
+  one step is enough. Otherwise it is one that makes no pair fail that passed before.
   """
   @spec suggest(Theme.t(), pair()) :: {String.t(), String.t()} | nil
   def suggest(%Theme{} = theme, %{mode: mode} = pair) do
@@ -161,21 +162,28 @@ defmodule MojaUI.Theme.Contrast do
           Enum.any?([text | List.wrap(on)], &(token_of(&1) in sharing))
         end)
 
-      found =
+      nearest = fn allowed? ->
         Color.nearest(start, fn candidate ->
           tried = Enum.reduce(sharing, colours, &Map.put(&2, &1, candidate))
 
           ratio(tried, pair.text, pair.on) >= pair.needs and
             Enum.all?(mine, fn {text, on, needs, before} ->
-              before < needs or ratio(tried, text, on) >= needs
+              ratio(tried, text, on) >= needs or allowed?.(before < needs)
             end)
         end)
+      end
 
-      if found, do: [{Color.distance(start, found), token, Color.to_hex(found)}], else: []
+      # All of the token's pairs first; else those that failed may go on failing.
+      all = nearest.(fn _failed -> false end)
+      found = all || nearest.(& &1)
+
+      if found,
+        do: [{if(all, do: 0, else: 1), Color.distance(start, found), token, Color.to_hex(found)}],
+        else: []
     end)
     |> Enum.sort()
     |> case do
-      [{_, token, hex} | _] -> {token, hex}
+      [{_, _, token, hex} | _] -> {token, hex}
       [] -> nil
     end
   end

@@ -203,8 +203,8 @@ defmodule MojaUI.ThemePresetTest do
       # `--link` is `var(--primary)`, so the primary is what has to move.
       assert {"primary", hex} = Contrast.suggest(theme, failure)
       {:ok, mended} = Theme.put_own(theme, :light, "primary", hex)
-      refute Enum.any?(Contrast.failures(mended), &(&1.text == "link"))
-      assert length(Contrast.failures(mended)) < length(failures)
+      # One colour can mend them all, so one step does.
+      assert Contrast.failures(mended) == []
     end
 
     test "following the offers ends with no failure" do

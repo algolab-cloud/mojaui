@@ -235,7 +235,7 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
   def render(%{scene: "forms"} = assigns) do
     ~H"""
     <main id="scene-forms" class="grid items-start gap-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-3">
-      <h1 class="sr-only">{dgettext("docs", "Forms and menus")}</h1>
+      <h1 class="sr-only">{dgettext("docs", "Forms")}</h1>
       <.card>
         <.card_header>
           <.card_title>{dgettext("docs", "New customer")}</.card_title>

@@ -125,7 +125,7 @@ test("keys work on the page and in the preview, never while typing @docs", async
 
 test("opening a scene leaves the focus on the page @docs", async ({ page }) => {
   await open(page);
-  const forms = page.getByRole("button", { name: "Forms and menus" });
+  const forms = page.getByRole("button", { name: "Forms", exact: true });
   await forms.focus();
   await page.keyboard.press("Enter");
   await expect(frame(page, "light", "forms").getByRole("menuitem", { name: "Mark as paid" })).toBeVisible();

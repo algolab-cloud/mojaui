@@ -408,7 +408,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
 
   defp scene_name("cards"), do: dgettext("docs", "Cards")
   defp scene_name("dashboard"), do: dgettext("docs", "Dashboard")
-  defp scene_name("forms"), do: dgettext("docs", "Forms and menus")
+  defp scene_name("forms"), do: dgettext("docs", "Forms")
 
   ## The panel, once beside the preview and once in the phone's drawer
 
@@ -1084,62 +1084,73 @@ defmodule MojaUIDocsWeb.ThemesLive do
               </.tabs_trigger>
             </.tabs_list>
           </div>
-          <.tabs_content for="get-code-tabs" value="new" selected class="space-y-3 pt-2 text-sm">
-            <p>
-              {dgettext(
-                "docs",
-                "Add MojaUI to the app as the installation guide says, but give init the preset:"
-              )}
-              <.link
-                href="/docs/installation"
-                class="font-medium text-link underline underline-offset-4"
-              >{dgettext("docs", "Installation")}</.link>
-            </p>
-            <.code_block id="code-new" code={ThemeBuilder.new_app(@code)} language="sh" />
-            <.font_steps :if={@fonts != []} id="new" theme={@theme} fonts={@fonts} />
-          </.tabs_content>
-          <.tabs_content for="get-code-tabs" value="existing" class="space-y-3 pt-2 text-sm">
-            <p>
-              {dgettext(
-                "docs",
-                "This changes token values in assets/css/moja_ui.css and nothing else."
-              )}
-            </p>
-            <.code_block id="code-existing" code={ThemeBuilder.existing_app(@code)} language="sh" />
-            <p class="text-muted-foreground">
-              {dgettext(
-                "docs",
-                "Values you have edited yourself are listed and kept. Add --replace-edits to take the preset's, or --dry-run to look first."
-              )}
-            </p>
-            <.font_steps :if={@fonts != []} id="existing" theme={@theme} fonts={@fonts} />
-          </.tabs_content>
-          <.tabs_content for="get-code-tabs" value="css" class="space-y-3 pt-2 text-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <p>{dgettext("docs", "The whole file, for assets/css/moja_ui.css.")}</p>
-              <.button variant="outline" size="sm" href={"/theme/#{@code}/moja_ui.css"} download>
-                <.glyph name="download" /> {dgettext("docs", "Download")}
-              </.button>
+          <.tabs_content for="get-code-tabs" value="new" selected class="pt-2 text-sm">
+            <div class="grid min-w-0 gap-4">
+              <p>
+                {dgettext(
+                  "docs",
+                  "Add MojaUI to the app as the installation guide says, but give init the preset:"
+                )}
+                <.link
+                  href="/docs/installation"
+                  class="font-medium text-link underline underline-offset-4"
+                >{dgettext("docs", "Installation")}</.link>
+              </p>
+              <.code_block id="code-new" code={ThemeBuilder.new_app(@code)} language="sh" />
+              <.font_steps :if={@fonts != []} id="new" theme={@theme} fonts={@fonts} />
             </div>
-            <.code_block
-              id="code-css"
-              code={ThemeBuilder.file(@theme)}
-              language="css"
-              title="moja_ui.css"
-              class="[&_pre]:max-h-80 [&_pre]:overflow-y-auto"
-            />
-            <.font_steps :if={@fonts != []} id="css" theme={@theme} fonts={@fonts} />
           </.tabs_content>
-          <.tabs_content for="get-code-tabs" value="prompt" class="space-y-3 pt-2 text-sm">
-            <p>
-              {dgettext("docs", "Give this to the AI tool that works in your app. It is in English.")}
-            </p>
-            <.code_block
-              id="code-prompt"
-              code={ThemeBuilder.prompt(@theme, @code)}
-              title="prompt.md"
-              class="[&_code]:w-auto [&_pre]:max-h-80 [&_pre]:overflow-y-auto [&_pre]:whitespace-pre-wrap"
-            />
+          <.tabs_content for="get-code-tabs" value="existing" class="pt-2 text-sm">
+            <div class="grid min-w-0 gap-4">
+              <p>
+                {dgettext(
+                  "docs",
+                  "This changes token values in assets/css/moja_ui.css and nothing else."
+                )}
+              </p>
+              <.code_block id="code-existing" code={ThemeBuilder.existing_app(@code)} language="sh" />
+              <p class="text-muted-foreground">
+                {dgettext(
+                  "docs",
+                  "Values you have edited yourself are listed and kept. Add --replace-edits to take the preset's, or --dry-run to look first."
+                )}
+              </p>
+              <.font_steps :if={@fonts != []} id="existing" theme={@theme} fonts={@fonts} />
+            </div>
+          </.tabs_content>
+          <.tabs_content for="get-code-tabs" value="css" class="pt-2 text-sm">
+            <div class="grid min-w-0 gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p>{dgettext("docs", "The whole file, for assets/css/moja_ui.css.")}</p>
+                <.button variant="outline" size="sm" href={"/theme/#{@code}/moja_ui.css"} download>
+                  <.glyph name="download" /> {dgettext("docs", "Download")}
+                </.button>
+              </div>
+              <.code_block
+                id="code-css"
+                code={ThemeBuilder.file(@theme)}
+                language="css"
+                title="moja_ui.css"
+                class="[&_pre]:max-h-80 [&_pre]:overflow-y-auto"
+              />
+              <.font_steps :if={@fonts != []} id="css" theme={@theme} fonts={@fonts} />
+            </div>
+          </.tabs_content>
+          <.tabs_content for="get-code-tabs" value="prompt" class="pt-2 text-sm">
+            <div class="grid min-w-0 gap-4">
+              <p>
+                {dgettext(
+                  "docs",
+                  "Give this to the AI tool that works in your app. It is in English."
+                )}
+              </p>
+              <.code_block
+                id="code-prompt"
+                code={ThemeBuilder.prompt(@theme, @code)}
+                title="prompt.md"
+                class="[&_code]:w-auto [&_pre]:max-h-80 [&_pre]:overflow-y-auto [&_pre]:whitespace-pre-wrap"
+              />
+            </div>
           </.tabs_content>
         </.tabs>
       </.dialog_content>
@@ -1153,7 +1164,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
 
   defp font_steps(assigns) do
     ~H"""
-    <section class="space-y-3 border-t pt-4">
+    <section class="grid min-w-0 gap-3 border-t pt-4">
       <h3 class="font-medium">
         {dgettext("docs", "The font: %{names}", names: Enum.map_join(@fonts, ", ", & &1.name))}
       </h3>
