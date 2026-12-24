@@ -19,7 +19,7 @@ defmodule MojaUIDocs.UsageGToZTest do
 
   # Components still waiting for their examples and usage pages.
   @pending @components --
-             ~w(hover_card icon input input_group input_otp item kbd label list_state marker menubar message message_scroller meter native_select navigation_menu number_input pagination panel phone_input popover progress questionnaire radio_group resizable scroll_area segmented select separator sheet)
+             ~w(hover_card icon input input_group input_otp item kbd label list_state marker menubar message message_scroller meter native_select navigation_menu number_input pagination panel phone_input popover progress questionnaire radio_group resizable scroll_area segmented select separator sheet sidebar)
 
   for name <- @components -- @pending do
     test "#{name}: examples render, described, in both languages" do
