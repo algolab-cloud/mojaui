@@ -22,6 +22,10 @@ for (const name of GUIDES)
       await forEachTheme(async (theme) => {
         await gotoPage(`/docs/${name}`, { theme, locale });
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+        // Nothing in the text pushes it wider than its column either.
+        const [inner, outer] = await page.locator("#guide").evaluate((e) => [e.scrollWidth, e.clientWidth]);
+        expect(inner).toBeLessThanOrEqual(outer);
+        expect(outer).toBeLessThanOrEqual(390);
         await axeCheck(page);
       });
     });
@@ -31,7 +35,8 @@ test("the table in the data table guide keeps its page in the address @docs", as
   await waitConnected(page);
   const example = page.locator('figure[data-example="data_table/patch"]');
   const first = example.locator("tbody tr").first();
-  const before = await first.innerText();
+  await expect(first).toBeVisible();
+  const before = (await first.textContent())!.replace(/\s+/g, " ").trim();
   await example.getByRole("link", { name: /next/i }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(first).not.toHaveText(before);
