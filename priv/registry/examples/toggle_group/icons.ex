@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.ToggleGroup.Icons do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With icons")
 
+  def description,
+    do: dgettext("examples", "Icons only, each with a name.")
+
   # An icon-only item needs `label`, its accessible name.
   @impl true
   def render(assigns) do

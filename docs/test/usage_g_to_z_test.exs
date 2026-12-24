@@ -1,6 +1,6 @@
 defmodule MojaUIDocs.UsageGToZTest do
   @moduledoc """
-  For the components from hover_card to typography: every example renders in
+  For the components from hover_card to typography (blocks left out): every example renders in
   both languages with a title and a description, and every HEEx sample of the
   usage pages compiles when pasted.
   """
@@ -10,18 +10,16 @@ defmodule MojaUIDocs.UsageGToZTest do
 
   @root Path.expand("../../priv/registry", __DIR__)
 
+  # The blocks (`"block": true`) belong to the blocks pages.
   @components @root
               |> Path.join("components/*.json")
               |> Path.wildcard()
+              |> Enum.reject(&(File.read!(&1) =~ ~s("block": true)))
               |> Enum.map(&Path.basename(&1, ".json"))
               |> Enum.filter(&(&1 >= "hover_card"))
               |> Enum.sort()
 
-  # Components still waiting for their examples and usage pages.
-  @pending @components --
-             ~w(hover_card icon input input_group input_otp item kbd label list_state marker menubar message message_scroller meter native_select navigation_menu number_input pagination panel phone_input popover progress questionnaire radio_group resizable scroll_area segmented select separator sheet sidebar skeleton slider sonner spinner stat switch table tabs textarea time_chart time_input)
-
-  for name <- @components -- @pending do
+  for name <- @components do
     test "#{name}: examples render, described, in both languages" do
       json = File.read!(Path.join(@root, "components/#{unquote(name)}.json"))
       [_, list] = Regex.run(~r/"examples":\s*\[([^\]]*)\]/, json)

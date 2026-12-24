@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Tree.States do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Disabled, wrong and empty")
 
+  def description,
+    do: dgettext("examples", "Disabled, wrong and empty trees.")
+
   defp items do
     [
       %{value: "monthly", label: dgettext("examples", "Monthly")},

@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Rating.Submit do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Sent on submit only")
 
+  def description,
+    do: dgettext("examples", "The value is sent when the form is submitted.")
+
   # The form has no `phx-change`, so the server does not know the stars until it
   # is sent. The example route sends a tick every second, so browser tests can
   # check that a server patch leaves them alone.

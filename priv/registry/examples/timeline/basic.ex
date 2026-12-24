@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Timeline.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A case history")
 
+  def description,
+    do: dgettext("examples", "What happened on a case, newest or oldest first as you give it.")
+
   @impl true
   def render(assigns) do
     ~H"""

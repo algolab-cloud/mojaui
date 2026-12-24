@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.PasswordInput.Disabled do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "A field that cannot be used.")
+
   @impl true
   def render(assigns) do
     ~H"""

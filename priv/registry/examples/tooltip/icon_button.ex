@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Tooltip.IconButton do
   @impl true
   def title, do: dgettext("examples", "Icon buttons")
 
+  def description,
+    do: dgettext("examples", "The usual place: a button with only an icon.")
+
   @impl true
   def render(assigns) do
     ~H"""

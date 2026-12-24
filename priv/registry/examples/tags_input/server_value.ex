@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.TagsInput.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
 
+  def description,
+    do: dgettext("examples", "The server sets the tags.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the added tags stay across a server patch.
   @impl true

@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.ToggleGroup.Multiple do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Several at once")
 
+  def description,
+    do: dgettext("examples", "Any number can be pressed.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: ["bold"])}
 

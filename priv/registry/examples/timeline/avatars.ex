@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Timeline.Avatars do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Who did what")
 
+  def description,
+    do: dgettext("examples", "Each entry shows who did it.")
+
   @impl true
   def render(assigns) do
     ~H"""

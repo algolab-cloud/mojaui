@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.TagsInput.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  def description,
+    do: dgettext("examples", "The tags are sent with the form and checked by the server.")
+
   @impl true
   def mount(socket) do
     {:ok, assign(socket, tick: 0, saved: nil, form: to_form(%{"tags" => []}, as: "post"))}

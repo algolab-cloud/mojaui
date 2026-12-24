@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Toggle.Outline do
   @impl true
   def title, do: dgettext("examples", "Outline")
 
+  def description,
+    do: dgettext("examples", "With a border.")
+
   @impl true
   def render(assigns) do
     ~H"""

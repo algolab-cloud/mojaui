@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Toggle.Icon do
   @impl true
   def title, do: dgettext("examples", "Icons")
 
+  def description,
+    do: dgettext("examples", "A button that stays pressed, with only an icon.")
+
   # Ticked once a second: the toggles are the browser's, so a press must hold
   # while the server patches the page.
   @impl true

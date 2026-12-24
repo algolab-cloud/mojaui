@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Rating.Readonly do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Show a rating")
 
+  def description,
+    do: dgettext("examples", "A score that is only shown.")
+
   @impl true
   def render(assigns) do
     ~H"""

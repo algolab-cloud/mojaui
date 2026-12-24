@@ -2875,12 +2875,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "icon",
         "with_text",
+        "icon",
         "outline",
         "sizes",
         "disabled",
-        "server_set"
+        "server_set",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2904,10 +2905,14 @@
       "sdk_strategy": "ignore",
       "examples": [
         "single",
-        "multiple",
         "outline",
+        "multiple",
         "icons",
-        "disabled"
+        "size",
+        "spacing",
+        "custom",
+        "disabled",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2932,6 +2937,7 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "search",
         "more"
       ],
       "gettext": [
@@ -2961,9 +2967,12 @@
       "js_gz_kb": 50.7,
       "sdk_strategy": "ignore",
       "examples": [
+        "icon_button",
         "basic",
         "sides",
-        "icon_button"
+        "shortcut",
+        "disabled_button",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2985,7 +2994,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "status",
+        "collapsible",
+        "sources",
+        "dialog",
+        "sheet",
+        "rtl"
       ],
       "gettext": [
         "Done",
@@ -3043,7 +3058,9 @@
       "sdk_strategy": null,
       "examples": [
         "article",
-        "text_styles"
+        "text_styles",
+        "table",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

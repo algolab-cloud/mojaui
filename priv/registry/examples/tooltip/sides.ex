@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Tooltip.Sides do
   @impl true
   def title, do: dgettext("examples", "Sides")
 
+  def description,
+    do: dgettext("examples", "On any of the four sides.")
+
   @impl true
   def render(assigns) do
     ~H"""

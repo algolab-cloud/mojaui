@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Rating.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  def description,
+    do: dgettext("examples", "In a form checked by the server.")
+
   @impl true
   def mount(socket) do
     {:ok, assign(socket, tick: 0, sent: nil, form: to_form(%{"score" => ""}, as: "visit"))}

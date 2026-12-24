@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Toggle.Sizes do
   @impl true
   def title, do: dgettext("examples", "Sizes")
 
+  def description,
+    do: dgettext("examples", "Small, default and large.")
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.TagsInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Tags")
 
+  def description,
+    do: dgettext("examples", "Type a word and press Enter to add it.")
+
   @impl true
   def render(assigns) do
     ~H"""

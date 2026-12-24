@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.PasswordInput.Strength do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Strength from the server")
 
+  def description,
+    do: dgettext("examples", "The server judges the password and the bar shows the result.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the shown password stays across a server patch.
   @impl true

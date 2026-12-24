@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.ToggleGroup.Single do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "One at a time")
 
+  def description,
+    do: dgettext("examples", "One of a set stays pressed.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the pressed button survives server patches.
   @impl MojaUIDocs.Example

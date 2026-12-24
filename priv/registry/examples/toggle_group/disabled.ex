@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.ToggleGroup.Disabled do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "The group or one item can be off.")
+
   @impl true
   def render(assigns) do
     ~H"""

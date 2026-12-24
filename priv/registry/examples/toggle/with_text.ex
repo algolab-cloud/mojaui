@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Toggle.WithText do
   @impl true
   def title, do: dgettext("examples", "With text")
 
+  def description,
+    do: dgettext("examples", "An icon and a word.")
+
   @impl true
   def render(assigns) do
     ~H"""

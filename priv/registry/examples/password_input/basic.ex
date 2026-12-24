@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.PasswordInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Password field")
 
+  def description,
+    do: dgettext("examples", "A password field with a button that shows what was typed.")
+
   # No `phx-change`: the server does not know the password. The example route
   # sends a tick every second, so browser tests can check that a server patch
   # leaves it alone.

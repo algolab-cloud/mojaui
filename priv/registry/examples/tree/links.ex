@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Tree.Links do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Pages to go to")
 
+  def description,
+    do: dgettext("examples", "A tree of pages to go to.")
+
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns) |> assign_new(:page, fn -> "settings" end)

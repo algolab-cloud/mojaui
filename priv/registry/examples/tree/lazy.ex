@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Tree.Lazy do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Children from the server")
 
+  def description,
+    do: dgettext("examples", "Children are loaded from the server when a branch opens.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, loaded: %{}, failed: %{}, asked: 0)}
 

@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Toggle.ServerSet do
   @impl true
   def title, do: dgettext("examples", "Owned by the server")
 
+  def description,
+    do: dgettext("examples", "The server presses and releases it.")
+
   # Ticked once a second, so the browser tests can check that the pressed state
   # holds across server patches.
   @impl true

@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Timeline.Compact do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Short lines only")
 
+  def description,
+    do: dgettext("examples", "One short line for each entry.")
+
   @impl true
   def render(assigns) do
     ~H"""

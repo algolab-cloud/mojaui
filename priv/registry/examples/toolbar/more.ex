@@ -11,6 +11,9 @@ defmodule MojaUI.Examples.Toolbar.More do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "More filters in a window")
 
+  def description,
+    do: dgettext("examples", "Extra filters folded into a More button with their count.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, q: "", owner: "", city: "")}
 

@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Toggle.Disabled do
   @impl true
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "A toggle that cannot be pressed.")
+
   @impl true
   def render(assigns) do
     ~H"""
