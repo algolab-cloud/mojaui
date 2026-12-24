@@ -351,11 +351,12 @@ defmodule MojaUIDocsWeb.ThemesLive do
         </section>
 
         <div class="flex items-center gap-2 border-t bg-background p-3 md:hidden">
-          <.drawer id="settings">
+          <%!-- No veil: the preview above is what the person came to see. --%>
+          <.drawer id="settings" class="[&_#settings-backdrop]:bg-transparent">
             <.drawer_trigger for="settings" class="flex-1">
               <.glyph name="sliders-horizontal" /> {dgettext("docs", "Change")}
             </.drawer_trigger>
-            <.drawer_content for="settings" show_close class="h-[70svh]">
+            <.drawer_content for="settings" show_close class="h-[62svh] shadow-lg">
               <.drawer_header class="pb-0 text-start">
                 <.drawer_title for="settings">{dgettext("docs", "Theme settings")}</.drawer_title>
               </.drawer_header>

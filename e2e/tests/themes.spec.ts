@@ -210,6 +210,9 @@ test("on a phone the settings are in a drawer over the preview @docs", async ({ 
   await page.getByRole("button", { name: "Change" }).click();
   const drawer = page.getByRole("dialog", { name: "Theme settings" });
   await expect(drawer).toBeVisible();
+  // What changes stays in its true colours above the drawer.
+  await expect(page.locator("#settings-backdrop")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect((await drawer.boundingBox())!.y).toBeGreaterThan(300);
   await drawer.locator("#sheet-accent").getByRole("button").first().click();
   await page.locator('#sheet-accent-form label:has(input[value="teal"])').click();
   await expect.poll(() => colour(page)).not.toBe(before);
@@ -218,4 +221,15 @@ test("on a phone the settings are in a drawer over the preview @docs", async ({ 
   await expect(drawer).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
+});
+
+test("on a phone the open menu does not lie over the form @docs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/themes?scene=forms");
+  const forms = frame(page, "light", "forms");
+  const item = forms.getByRole("menuitem", { name: "Cancel the order" });
+  await expect(item).toBeVisible();
+  const menu = (await item.boundingBox())!;
+  const form = (await forms.locator("#customer-form").boundingBox())!;
+  expect(menu.y + menu.height).toBeLessThan(form.y);
 });

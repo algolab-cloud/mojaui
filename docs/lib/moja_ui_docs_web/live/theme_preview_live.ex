@@ -235,50 +235,8 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
   def render(%{scene: "forms"} = assigns) do
     ~H"""
     <main id="scene-forms" class="grid items-start gap-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-3">
+      <%!-- The open menu comes first: in one column it would cover the form above it. --%>
       <h1 class="sr-only">{dgettext("docs", "Forms")}</h1>
-      <.card>
-        <.card_header>
-          <.card_title>{dgettext("docs", "New customer")}</.card_title>
-          <.card_description>
-            {dgettext("docs", "Name and number are enough to begin.")}
-          </.card_description>
-        </.card_header>
-        <.card_content>
-          <form id="customer-form" phx-submit="save" class="grid gap-5">
-            <.field :let={c} id="customer-name" label={dgettext("docs", "Full name")}>
-              <Input.input {c} placeholder={dgettext("docs", "As on the invoice")} />
-            </.field>
-            <.field
-              :let={c}
-              id="customer-phone"
-              label={dgettext("docs", "Phone")}
-              description={dgettext("docs", "We send the receipt here.")}
-            >
-              <Input.input {c} type="tel" value="0712 000 000" />
-            </.field>
-            <.field
-              :let={c}
-              id="customer-mail"
-              label={dgettext("docs", "E-mail")}
-              errors={[dgettext("docs", "This is not an e-mail address.")]}
-            >
-              <Input.input {c} value="asha@" />
-            </.field>
-            <.field :let={c} id="customer-note" label={dgettext("docs", "Note")}>
-              <.textarea {c} placeholder={dgettext("docs", "Where to deliver, when to call")} />
-            </.field>
-            <label class="flex items-center gap-2 text-sm">
-              <.checkbox id="customer-agree" name="agree" checked />
-              {dgettext("docs", "May get news from us")}
-            </label>
-            <div class="flex flex-wrap justify-end gap-2">
-              <.button variant="ghost">{dgettext("docs", "Cancel")}</.button>
-              <.button type="submit">{dgettext("docs", "Save")}</.button>
-            </div>
-          </form>
-        </.card_content>
-      </.card>
-
       <div class="grid gap-6">
         <.card>
           <.card_header>
@@ -328,6 +286,49 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
           </.card_content>
         </.card>
       </div>
+
+      <.card>
+        <.card_header>
+          <.card_title>{dgettext("docs", "New customer")}</.card_title>
+          <.card_description>
+            {dgettext("docs", "Name and number are enough to begin.")}
+          </.card_description>
+        </.card_header>
+        <.card_content>
+          <form id="customer-form" phx-submit="save" class="grid gap-5">
+            <.field :let={c} id="customer-name" label={dgettext("docs", "Full name")}>
+              <Input.input {c} placeholder={dgettext("docs", "As on the invoice")} />
+            </.field>
+            <.field
+              :let={c}
+              id="customer-phone"
+              label={dgettext("docs", "Phone")}
+              description={dgettext("docs", "We send the receipt here.")}
+            >
+              <Input.input {c} type="tel" value="0712 000 000" />
+            </.field>
+            <.field
+              :let={c}
+              id="customer-mail"
+              label={dgettext("docs", "E-mail")}
+              errors={[dgettext("docs", "This is not an e-mail address.")]}
+            >
+              <Input.input {c} value="asha@" />
+            </.field>
+            <.field :let={c} id="customer-note" label={dgettext("docs", "Note")}>
+              <.textarea {c} placeholder={dgettext("docs", "Where to deliver, when to call")} />
+            </.field>
+            <label class="flex items-center gap-2 text-sm">
+              <.checkbox id="customer-agree" name="agree" checked />
+              {dgettext("docs", "May get news from us")}
+            </label>
+            <div class="flex flex-wrap justify-end gap-2">
+              <.button variant="ghost">{dgettext("docs", "Cancel")}</.button>
+              <.button type="submit">{dgettext("docs", "Save")}</.button>
+            </div>
+          </form>
+        </.card_content>
+      </.card>
 
       <div class="grid gap-6">
         <.card>
