@@ -3,11 +3,17 @@ msgstr ""
 "Language: sw\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} are paid"
+msgstr ""
+
 msgid "%{count} blocks"
 msgstr "Sehemu tayari %{count}"
 
 msgid "%{count} components"
 msgstr "Vijenzi %{count}"
+
+msgid "%{open} of %{all} tasks are still open."
+msgstr ""
 
 msgid "1 to 2 days"
 msgstr "Siku 1 hadi 2"
@@ -21,8 +27,17 @@ msgstr "Oda 267"
 msgid "3 m"
 msgstr "Miezi 3"
 
+msgid "30 d"
+msgstr ""
+
 msgid "6 m"
 msgstr "Miezi 6"
+
+msgid "7 d"
+msgstr ""
+
+msgid "90 d"
+msgstr ""
 
 msgid "Account"
 msgstr "Akaunti"
@@ -33,14 +48,35 @@ msgstr "Hesabu"
 msgid "Actions"
 msgstr "Vitendo"
 
+msgid "Actions for T-%{number}"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add a task"
+msgstr ""
+
 msgid "Alerts"
 msgstr "Arifa"
 
 msgid "All"
 msgstr "Zote"
 
+msgid "Amount, TZS"
+msgstr ""
+
+msgid "Answer the messages from the weekend"
+msgstr ""
+
+msgid "Any email and a password of 8 characters or more."
+msgstr ""
+
 msgid "Area charts"
 msgstr "Chati za eneo"
+
+msgid "Ask customers what they miss"
+msgstr ""
 
 msgid "Asked for a delivery date, 4 min"
 msgstr "Aliuliza tarehe ya kuletewa, dakika 4"
@@ -59,6 +95,9 @@ msgstr "Kutoka benki"
 
 msgid "Bar charts"
 msgstr "Chati za paa"
+
+msgid "Best customers"
+msgstr ""
 
 msgid "Billing"
 msgstr "Malipo"
@@ -90,6 +129,9 @@ msgstr "Tazama rangi"
 msgid "Call minutes"
 msgstr "Dakika za simu"
 
+msgid "Call the supplier about the late delivery"
+msgstr ""
+
 msgid "Calls today"
 msgstr "Simu za leo"
 
@@ -105,6 +147,9 @@ msgstr "Kadi"
 msgid "Card number"
 msgstr "Namba ya kadi"
 
+msgid "Change the prices in the window"
+msgstr ""
+
 msgid "Channel"
 msgstr "Njia"
 
@@ -116,6 +161,9 @@ msgstr "Chati kwa rangi zako"
 
 msgid "Chat"
 msgstr "Ujumbe"
+
+msgid "Check the fire extinguishers"
+msgstr ""
 
 msgid "Check your phone"
 msgstr "Angalia simu yako"
@@ -132,6 +180,9 @@ msgstr "Chagua namna ya kuandikwa, kisha bofya rangi ili uinakili."
 msgid "Class"
 msgstr "Darasa"
 
+msgid "Clean the cold room"
+msgstr ""
+
 msgid "Code"
 msgstr "Msimbo"
 
@@ -140,6 +191,9 @@ msgstr "Namba kutoka kwenye ujumbe"
 
 msgid "Colours"
 msgstr "Rangi"
+
+msgid "Compare the quotes for a new van"
+msgstr ""
 
 msgid "Computer width"
 msgstr "Upana wa kompyuta"
@@ -159,11 +213,20 @@ msgstr "Nakili amri"
 msgid "Copy: %{text}"
 msgstr "Nakili: %{text}"
 
+msgid "Corner shop"
+msgstr ""
+
 msgid "Could not copy"
 msgstr "Imeshindikana kunakili"
 
+msgid "Count the stock in the back room"
+msgstr ""
+
 msgid "Credit or debit"
 msgstr "Ya mkopo au ya akiba"
+
+msgid "Customer"
+msgstr ""
 
 msgid "Customers"
 msgstr "Wateja"
@@ -171,11 +234,17 @@ msgstr "Wateja"
 msgid "Dashboard"
 msgstr "Dashibodi"
 
+msgid "Date"
+msgstr ""
+
 msgid "Delete"
 msgstr "Futa"
 
 msgid "Deliveries"
 msgstr "Usafirishaji"
+
+msgid "Done"
+msgstr ""
 
 msgid "Download"
 msgstr "Pakua"
@@ -185,6 +254,9 @@ msgstr "Rasimu"
 
 msgid "Drawn by Apache ECharts in the colours of your theme, light and dark. Each brings its numbers as a table for screen readers."
 msgstr "Zinachorwa na Apache ECharts kwa rangi za mandhari yako, nyeupe na nyeusi. Kila moja huja na takwimu zake kama jedwali kwa visoma skrini."
+
+msgid "Due"
+msgstr ""
 
 msgid "Due in 3 days"
 msgstr "Mwisho ni baada ya siku 3"
@@ -198,6 +270,15 @@ msgstr "Barua pepe"
 msgid "Every Tailwind colour, one click away"
 msgstr "Kila rangi ya Tailwind, kwa kubofya mara moja"
 
+msgid "Every priority"
+msgstr ""
+
+msgid "Every status"
+msgstr ""
+
+msgid "Example pages"
+msgstr ""
+
 msgid "Expiry date"
 msgstr "Tarehe ya mwisho wa kadi"
 
@@ -209,6 +290,9 @@ msgstr "Faili"
 
 msgid "Files"
 msgstr "Faili"
+
+msgid "Fix the light over the entrance"
+msgstr ""
 
 msgid "From a button to a data table, each with live examples."
 msgstr "Kuanzia kitufe hadi jedwali la data, kila kimoja na mifano inayofanya kazi."
@@ -228,6 +312,9 @@ msgstr "Habari! Tukusaidie nini leo?"
 msgid "Help desk"
 msgstr "Huduma kwa wateja"
 
+msgid "High"
+msgstr ""
+
 msgid "How a colour is written"
 msgstr "Rangi inavyoandikwa"
 
@@ -243,8 +330,14 @@ msgstr "Namna ya kuzitumia"
 msgid "How was the visit?"
 msgstr "Huduma ilikuwaje?"
 
+msgid "In progress"
+msgstr ""
+
 msgid "In your colours, with a table for screen readers."
 msgstr "Kwa rangi zako, na jedwali kwa wanaotumia kisoma skrini."
+
+msgid "It goes to the top of the list."
+msgstr ""
 
 msgid "Jul"
 msgstr "Jul"
@@ -257,6 +350,9 @@ msgstr "Aina za sehemu"
 
 msgid "Kinds of charts"
 msgstr "Aina za chati"
+
+msgid "Label the new boxes"
+msgstr ""
 
 msgid "Language"
 msgstr "Lugha"
@@ -273,11 +369,23 @@ msgstr "Chati za mstari"
 msgid "Load again"
 msgstr "Pakia tena"
 
+msgid "Low"
+msgstr ""
+
 msgid "MM / YY"
 msgstr "MM / YY"
 
+msgid "Main branch"
+msgstr ""
+
 msgid "Make a copy"
 msgstr "Tengeneza nakala"
+
+msgid "Make a list of what sells slowly"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
 
 msgid "Message"
 msgstr "Ujumbe"
@@ -309,11 +417,20 @@ msgstr "Miezi inayoonyeshwa"
 msgid "More actions"
 msgstr "Vitendo zaidi"
 
+msgid "Move the drinks next to the till"
+msgstr ""
+
 msgid "New"
 msgstr "Mpya"
 
 msgid "New orders"
 msgstr "Oda mpya"
+
+msgid "No orders found"
+msgstr ""
+
+msgid "No tasks found"
+msgstr ""
 
 msgid "Note"
 msgstr "Maelezo"
@@ -323,6 +440,9 @@ msgstr "Nov"
 
 msgid "Oct"
 msgstr "Okt"
+
+msgid "Office"
+msgstr ""
 
 msgid "On its way"
 msgstr "Iko njiani"
@@ -342,11 +462,26 @@ msgstr "Mtandaoni"
 msgid "Open in a new tab"
 msgstr "Fungua kwenye kichupo kipya"
 
+msgid "Open the dashboard"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
 msgid "Order 2087"
 msgstr "Oda 2087"
 
 msgid "Order confirmed, 2 min"
 msgstr "Oda imethibitishwa, dakika 2"
+
+msgid "Order more printer paper"
+msgstr ""
+
+msgid "Orders"
+msgstr ""
+
+msgid "Orders: %{count}"
+msgstr ""
 
 msgid "Out for delivery"
 msgstr "Inaletwa sasa"
@@ -381,6 +516,12 @@ msgstr "Lipa ankara 1042"
 msgid "Pay now"
 msgstr "Lipa sasa"
 
+msgid "Pay the electricity bill"
+msgstr ""
+
+msgid "Payment"
+msgstr ""
+
 msgid "Payment received"
 msgstr "Malipo yamepokelewa"
 
@@ -389,6 +530,9 @@ msgstr "Asilimia"
 
 msgid "Perfect, thank you."
 msgstr "Safi sana, asante."
+
+msgid "Period"
+msgstr ""
 
 msgid "Phone"
 msgstr "Simu"
@@ -402,6 +546,9 @@ msgstr "Upana wa simu"
 msgid "Pie charts"
 msgstr "Chati za pai"
 
+msgid "Plan the opening hours for the holidays"
+msgstr ""
+
 msgid "Plan usage"
 msgstr "Matumizi ya kifurushi"
 
@@ -410,6 +557,9 @@ msgstr "Tazama"
 
 msgid "Preview or code"
 msgstr "Mwonekano au msimbo"
+
+msgid "Priority"
+msgstr ""
 
 msgid "Products"
 msgstr "Bidhaa"
@@ -432,11 +582,20 @@ msgstr "Kumbukumbu"
 msgid "Remember"
 msgstr "Kumbuka"
 
+msgid "Renew the business licence"
+msgstr ""
+
 msgid "Renews on 1 December."
 msgstr "Kitaanza upya tarehe 1 Desemba."
 
+msgid "Repair the second scale"
+msgstr ""
+
 msgid "Reports"
 msgstr "Ripoti"
+
+msgid "Return the empty crates"
+msgstr ""
 
 msgid "Role of %{name}"
 msgstr "Wajibu wa %{name}"
@@ -444,11 +603,20 @@ msgstr "Wajibu wa %{name}"
 msgid "Sales"
 msgstr "Mauzo"
 
+msgid "Sales by day, in thousands"
+msgstr ""
+
 msgid "Save"
 msgstr "Hifadhi"
 
 msgid "Search customers"
 msgstr "Tafuta wateja"
+
+msgid "Search orders"
+msgstr ""
+
+msgid "Search tasks"
+msgstr ""
 
 msgid "Security"
 msgstr "Usalama"
@@ -462,8 +630,14 @@ msgstr "Tazama vijenzi"
 msgid "Send"
 msgstr "Tuma"
 
+msgid "Send the November invoices"
+msgstr ""
+
 msgid "Sep"
 msgstr "Sep"
+
+msgid "Set up the card reader"
+msgstr ""
 
 msgid "Share"
 msgstr "Shiriki"
@@ -489,6 +663,9 @@ msgstr "Menyu za pembeni, kurasa za kuingia na dashibodi, tayari kubadilishwa."
 msgid "Sign in"
 msgstr "Kuingia"
 
+msgid "Sign out"
+msgstr ""
+
 msgid "Sign up"
 msgstr "Kujisajili"
 
@@ -504,6 +681,15 @@ msgstr "Kikomo cha matumizi"
 msgid "Stars"
 msgstr "Nyota"
 
+msgid "Start again"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Stock"
+msgstr ""
+
 msgid "Storage"
 msgstr "Hifadhi ya faili"
 
@@ -515,6 +701,24 @@ msgstr "TZS 84,000 kwa ankara 1042. Huu ni mfano tu: hakuna pesa iliyotumwa."
 
 msgid "Tablet width"
 msgstr "Upana wa tableti"
+
+msgid "Take photos of the new shelves"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Task added: %{title}"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "Tasks changed: %{count}"
+msgstr ""
+
+msgid "Tasks deleted: %{count}"
+msgstr ""
 
 msgid "Team"
 msgstr "Timu"
@@ -531,8 +735,14 @@ msgstr "Asante, namba imethibitishwa."
 msgid "The block"
 msgstr "Sehemu yenyewe"
 
+msgid "The code has 6 numbers."
+msgstr ""
+
 msgid "The code works for 10 minutes."
 msgstr "Namba hii inafanya kazi kwa dakika 10."
+
+msgid "The day's sales, stock and tasks in one place."
+msgstr ""
 
 msgid "The driver has 3 stops before you."
 msgstr "Dereva ana vituo 3 kabla yako."
@@ -552,11 +762,41 @@ msgstr "Huu ni msimbo ulio kwenye rejista. Amri inaweka majina ya moduli za prog
 msgid "This month"
 msgstr "Mwezi huu"
 
+msgid "This page is an example. What you type is not kept."
+msgstr ""
+
+msgid "Throw out goods past their date"
+msgstr ""
+
 msgid "Time"
 msgstr "Saa"
 
+msgid "Title"
+msgstr ""
+
+msgid "To do"
+msgstr ""
+
 msgid "Tooltips"
 msgstr "Vidokezo"
+
+msgid "Train the new cashier"
+msgstr ""
+
+msgid "Try another word or another status."
+msgstr ""
+
+msgid "Try another word, or a longer period."
+msgstr ""
+
+msgid "Try them: they sort, search, count and check as a real app does."
+msgstr ""
+
+msgid "Type a password of 8 characters or more. Any will do here."
+msgstr ""
+
+msgid "Type any 6 numbers: this is only an example."
+msgstr ""
 
 msgid "Type the 6 digits we sent. Any six will do here."
 msgstr "Andika tarakimu 6 tulizotuma. Hapa zozote sita zinafaa."
@@ -573,6 +813,12 @@ msgstr "Tazama msimbo: %{title}"
 msgid "Viewer"
 msgstr "Msomaji"
 
+msgid "Waiting"
+msgstr ""
+
+msgid "Waiting for payment"
+msgstr ""
+
 msgid "We stop and ask you before going over it."
 msgstr "Tunasimama na kukuuliza kabla ya kukizidi."
 
@@ -582,14 +828,23 @@ msgstr "Muhtasari wa wiki"
 msgid "What it is built of"
 msgstr "Imejengwa kwa"
 
+msgid "What must be done"
+msgstr ""
+
 msgid "Where customers reach us"
 msgstr "Wateja wanatufikia wapi"
 
 msgid "Which calls"
 msgstr "Simu zipi"
 
+msgid "Which orders"
+msgstr ""
+
 msgid "Who can see and change what."
 msgstr "Nani anaona na kubadilisha nini."
+
+msgid "Whole pages, made of these parts"
+msgstr ""
 
 msgid "Whole screens, ready to change"
 msgstr "Skrini nzima, tayari kubadilishwa"
@@ -603,11 +858,17 @@ msgstr "Andika maelezo"
 msgid "Write a number of at least 9 digits."
 msgstr "Andika namba yenye tarakimu 9 au zaidi."
 
+msgid "Write what must be done, in 3 letters or more."
+msgstr ""
+
 msgid "Yes. Friday, between 9 and 12. We call when we are close."
 msgstr "Ndiyo. Ijumaa, kati ya saa 3 na saa 6. Tutapiga simu tukikaribia."
 
 msgid "You approve it on your phone."
 msgstr "Utathibitisha kwenye simu yako."
+
+msgid "You are in"
+msgstr ""
 
 msgid "Your own component library for LiveView"
 msgstr "Maktaba yako mwenyewe ya vijenzi vya LiveView"
