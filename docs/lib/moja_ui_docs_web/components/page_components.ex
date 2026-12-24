@@ -86,9 +86,14 @@ defmodule MojaUIDocsWeb.PageComponents do
   """
   attr :id, :string, required: true
   attr :text, :string, required: true, doc: "What is copied."
-  attr :label, :string, required: true, doc: "The button's name."
+  attr :label, :string, default: nil, doc: "The button's name. Required, unless it is plain."
   attr :variant, :string, default: "ghost"
   attr :size, :string, default: "sm"
+
+  attr :plain, :boolean,
+    default: false,
+    doc: "No looks, icons or name of its own: the inner block has them."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block
@@ -103,11 +108,11 @@ defmodule MojaUIDocsWeb.PageComponents do
       data-copy={@text}
       data-copied-text={dgettext("pages", "Copied")}
       data-failed-text={dgettext("pages", "Could not copy")}
-      aria-label={@label}
-      title={@label}
+      aria-label={!@plain && @label}
+      title={!@plain && @label}
       class={
         cn([
-          button_variants(variant: @variant, size: @size),
+          !@plain && button_variants(variant: @variant, size: @size),
           "group/copy",
           @inner_block == [] && "size-8 p-0",
           @class
@@ -115,8 +120,8 @@ defmodule MojaUIDocsWeb.PageComponents do
       }
       {@rest}
     >
-      <.icon name="copy" class="group-data-copied/copy:hidden" />
-      <.icon name="check" class="hidden group-data-copied/copy:block" />
+      <.icon :if={!@plain} name="copy" class="group-data-copied/copy:hidden" />
+      <.icon :if={!@plain} name="check" class="hidden group-data-copied/copy:block" />
       {render_slot(@inner_block)}
     </button>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".CopyText">
