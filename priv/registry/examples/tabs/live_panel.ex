@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Tabs.LivePanel do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Panels the server updates")
 
+  def description,
+    do: dgettext("examples", "A panel that keeps updating from the server.")
+
   # Each tick the server changes the text in the panel, while the person types
   # in the form inside it; validation patches it too.
   @impl MojaUIDocs.Example

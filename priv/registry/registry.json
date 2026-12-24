@@ -2671,9 +2671,12 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "actions",
         "footer",
+        "checkbox",
+        "stream",
         "caption",
-        "checkbox"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2695,10 +2698,14 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "line",
+        "vertical",
+        "icons",
+        "disabled",
         "server_value",
         "live_panel",
-        "vertical",
-        "nav"
+        "nav",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2750,10 +2757,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
-        "disabled",
         "with_field",
-        "counter"
+        "basic",
+        "counter",
+        "button",
+        "invalid",
+        "disabled",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2773,7 +2783,8 @@
       "sdk_strategy": null,
       "examples": [
         "calls_by_hour",
-        "single_series"
+        "single_series",
+        "empty_days"
       ],
       "gettext": [],
       "since": "0.1.0",

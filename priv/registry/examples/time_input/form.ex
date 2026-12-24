@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.TimeInput.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  def description,
+    do: dgettext("examples", "In a form checked by the server.")
+
   @impl true
   def update(assigns, socket) do
     {:ok,

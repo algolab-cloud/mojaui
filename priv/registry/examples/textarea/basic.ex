@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Textarea.Basic do
 
   def title, do: dgettext("examples", "Textarea")
 
+  def description,
+    do: dgettext("examples", "A field for several lines.")
+
   @impl true
   def render(assigns) do
     ~H"""

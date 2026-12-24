@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Tabs.Vertical do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Vertical, manual activation")
 
+  def description,
+    do: dgettext("examples", "Tabs down the side.")
+
   # Up and Down move focus; Enter or Space selects. Integrations is disabled.
   @impl true
   def render(assigns) do

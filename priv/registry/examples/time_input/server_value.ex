@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.TimeInput.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
 
+  def description,
+    do: dgettext("examples", "The server sets the time.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the typed text stays across a server patch.
   @impl true

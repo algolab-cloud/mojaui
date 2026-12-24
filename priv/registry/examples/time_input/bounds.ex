@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.TimeInput.Bounds do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Opening hours and steps")
 
+  def description,
+    do: dgettext("examples", "Only times inside the opening hours are accepted.")
+
   @impl true
   def render(assigns) do
     ~H"""

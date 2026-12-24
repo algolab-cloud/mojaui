@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Table.Checkbox do
   @impl true
   def title, do: dgettext("examples", "With a checkbox column")
 
+  def description,
+    do: dgettext("examples", "Rows that can be ticked, with the selection on the server.")
+
   # A native checkbox stands in for the `checkbox` component: the row carries
   # `data-state="selected"` and the table does the rest.
   @impl true

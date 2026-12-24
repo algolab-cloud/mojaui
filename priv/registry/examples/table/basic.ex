@@ -14,6 +14,9 @@ defmodule MojaUI.Examples.Table.Basic do
   @impl true
   def title, do: dgettext("examples", "Basic")
 
+  def description,
+    do: dgettext("examples", "Rows of records with their amounts at the end of the line.")
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :invoices, @invoices)
