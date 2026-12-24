@@ -249,7 +249,7 @@ defmodule MojaUIDocsWeb.DocComponents do
     do: ~s(<p class="mt-5 leading-7 first:mt-0">#{inline(text)}</p>)
 
   defp block_html({:code, _lang, body}) do
-    ~s(<pre class="overflow-x-auto rounded-lg border bg-muted p-4 text-sm leading-6 text-foreground"><code>) <>
+    ~s(<pre tabindex="0" class="overflow-x-auto rounded-lg border bg-muted p-4 text-sm leading-6 text-foreground"><code>) <>
       escape(body) <> "</code></pre>"
   end
 

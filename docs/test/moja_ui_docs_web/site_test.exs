@@ -141,6 +141,19 @@ defmodule MojaUIDocsWeb.SiteTest do
     end
   end
 
+  test "every box of code or cells that can scroll is reached with the keyboard" do
+    text =
+      "Read:\n\n```elixir\nlong()\n```\n\n```\nplain\n```\n\n| A | B |\n|---|---|\n| 1 | 2 |\n"
+
+    html =
+      render_component(&MojaUIDocsWeb.DocComponents.markdown/1, id: "m", text: text) <>
+        Phoenix.HTML.safe_to_string(MojaUIDocsWeb.DocComponents.render_markdown(text))
+
+    boxes = html |> LazyHTML.from_fragment() |> LazyHTML.query(".overflow-x-auto")
+    assert Enum.count(boxes) == 6
+    assert LazyHTML.attribute(boxes, "tabindex") == List.duplicate("0", 6)
+  end
+
   # The text of the site is written by hand in both files (no gettext.extract).
   test "every text of the site is in both languages" do
     root = Path.expand("../..", __DIR__)

@@ -147,6 +147,13 @@ defmodule MojaUIDocsWeb.SearchLive do
             this.clear();
           };
           window.addEventListener("phx:page-loading-start", this.onLeave);
+          // Safari gives a clicked button no focus, and the dialog gives the focus
+          // back to what had it when it opened.
+          this.onOpen = ({ target }) => {
+            if (target.id === "docs-search" && document.activeElement === document.body)
+              document.getElementById("search-button")?.focus({ preventScroll: true });
+          };
+          window.addEventListener("moja:open", this.onOpen, true);
           this.onClose = ({ target, detail }) => {
             if (target.id === "docs-search" && !detail?.open) this.clear();
           };
@@ -154,6 +161,7 @@ defmodule MojaUIDocsWeb.SearchLive do
           this.visit();
         },
         destroyed() {
+          window.removeEventListener("moja:open", this.onOpen, true);
           window.removeEventListener("phx:navigate", this.onNavigate);
           window.removeEventListener("phx:page-loading-start", this.onLeave);
         },
