@@ -111,7 +111,8 @@ defmodule MojaUIDocsWeb.GuidesTest do
         for %{"name" => name} <- Registry.components(),
             path = Path.join(Path.dirname(Registry.path()), "components/#{name}.ex"),
             File.exists?(path),
-            [function] <- Regex.scan(~r/^  def (\w+)\(/m, File.read!(path), capture: :all_but_first),
+            [function] <-
+              Regex.scan(~r/^  def (\w+)\(/m, File.read!(path), capture: :all_but_first),
             into: MapSet.new(~w(form link live_component)),
             do: function
 

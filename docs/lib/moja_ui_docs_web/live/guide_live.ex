@@ -19,6 +19,7 @@ defmodule MojaUIDocsWeb.GuideLive do
 
   import MojaUIDocsWeb.DocComponents
 
+  alias MojaUI.Components.Icon
   alias MojaUIDocs.Examples
 
   @sections [
@@ -179,8 +180,12 @@ defmodule MojaUIDocsWeb.GuideLive do
           {dgettext("docs", "More examples")}
         </.link>
       </figcaption>
-      <details class="rounded-lg border">
-        <summary class="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium">
+      <details class="group/source rounded-lg border">
+        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          <Icon.icon
+            name="chevron-right"
+            class="size-4 text-muted-foreground group-open/source:rotate-90 rtl:-scale-x-100"
+          />
           {dgettext("docs", "Source")}
         </summary>
         <pre
