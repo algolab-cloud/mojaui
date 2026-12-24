@@ -282,7 +282,7 @@ defmodule Mix.Tasks.MojaUi.Init do
   ## Output
 
   defp print_next_steps(project, manual, registry_dir) do
-    web_rel = "lib/#{project.app}_web.ex"
+    web_rel = "lib/#{project.web}.ex"
     web_source = Writer.read(project.root, web_rel) || ""
     use_line = "use #{project.namespace}"
 
@@ -337,7 +337,7 @@ defmodule Mix.Tasks.MojaUi.Init do
   end
 
   defp core_components(project) do
-    default = "lib/#{project.app}_web/components/core_components.ex"
+    default = "lib/#{project.web}/components/core_components.ex"
     module = project.web_module <> ".CoreComponents"
 
     rel =
@@ -356,20 +356,22 @@ defmodule Mix.Tasks.MojaUi.Init do
   end
 
   # Decision M0-02: esbuild finds `moja_ui/<widget>` by folder name on
-  # NODE_PATH. A Hex or git dependency lands in `deps/moja_ui`, which the
-  # default Phoenix config has on NODE_PATH; a path dependency stays where it is.
+  # NODE_PATH, which the default Phoenix config points at the deps folder. A Hex
+  # or git dependency lands in `deps/moja_ui`; a path dependency stays where it
+  # is, whatever its folder is called, so it needs a link there.
   defp node_path_note(project) do
-    with mix_exs when is_binary(mix_exs) <- Writer.read(project.root, "mix.exs"),
-         path when is_binary(path) <- Init.path_dep(mix_exs),
+    mix_exs = Writer.read(project.root, "mix.exs") || ""
+    deps = Init.deps_path(mix_exs)
+
+    with path when is_binary(path) <- Init.path_dep(mix_exs),
          full = Path.expand(path, project.root),
-         true <- Path.basename(full) != "moja_ui" do
+         link = Path.expand(Path.join(deps, "moja_ui"), project.root),
+         false <- full == link or File.exists?(link) do
       Mix.shell().info([
         :yellow,
-        "\nmoja_ui is a path dependency in a folder named #{inspect(Path.basename(full))}. " <>
-          "esbuild finds packages by folder name on NODE_PATH, so " <>
-          ~s{`import "moja_ui/<widget>"` will not resolve. Link it under its own name } <>
-          "in deps/, which the esbuild config has on NODE_PATH:\n\n" <>
-          "    ln -s #{full} deps/moja_ui",
+        "\nmoja_ui is a path dependency, and esbuild looks for it in #{deps}/, so " <>
+          ~s{`import "moja_ui/<widget>"` will not resolve. Link it there:\n\n} <>
+          "    ln -s #{full} #{Path.join(deps, "moja_ui")}",
         :reset
       ])
     else
