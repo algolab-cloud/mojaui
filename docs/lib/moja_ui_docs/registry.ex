@@ -41,6 +41,20 @@ defmodule MojaUIDocs.Registry do
     Enum.find(components(), &(MojaUIDocs.Examples.normalize(&1["name"] || "") == key))
   end
 
+  # Words of a name that are not simply capitalised.
+  @words %{"otp" => "OTP", "ui" => "UI", "sdk" => "SDK", "rtl" => "RTL"}
+
+  @doc """
+  The readable title of a component name: `"alert_dialog"` is `"Alert Dialog"`,
+  `"input_otp"` is `"Input OTP"`. The same in every language, as the name is.
+  """
+  @spec title(String.t()) :: String.t()
+  def title(name) when is_binary(name) do
+    name
+    |> String.split(["_", "-"], trim: true)
+    |> Enum.map_join(" ", &(@words[&1] || String.capitalize(&1)))
+  end
+
   @doc """
   The entry's description in the current locale, or `nil`.
 
