@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.TooltipCrosshair do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Tooltip with a crosshair")
+  def description, do: dgettext("examples", "Answered and missed calls, January to June")
 
   @impl true
   def render(assigns) do
@@ -17,44 +19,63 @@ defmodule MojaUI.Examples.Chart.TooltipCrosshair do
       dgettext("examples", "Jun")
     ]
 
-    series = [
-      {dgettext("examples", "Desktop"), [186, 305, 237, 73, 209, 214]},
-      {dgettext("examples", "Mobile"), [80, 200, 120, 190, 130, 140]}
-    ]
-
-    x_label = dgettext("examples", "Month")
+    answered = [420, 510, 468, 590, 640, 702]
+    missed = [96, 142, 118, 71, 88, 52]
 
     assigns =
       assign(assigns,
-        headers: [x_label | Enum.map(series, &elem(&1, 0))],
-        rows:
-          months
-          |> Enum.with_index()
-          |> Enum.map(fn {month, i} ->
-            [month | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [
+          dgettext("examples", "Month"),
+          dgettext("examples", "Answered"),
+          dgettext("examples", "Missed")
+        ],
+        rows: Enum.zip_with([months, answered, missed], & &1),
         options: %{
           tooltip: %{trigger: "axis", axisPointer: %{type: "cross", label: %{show: false}}},
-          xAxis: %{type: "category", data: months},
-          yAxis: %{type: "value"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
           legend: %{bottom: 0},
-          grid: %{bottom: 40},
-          series:
-            Enum.map(series, fn {name, values} ->
-              %{name: name, type: "line", data: values, symbol: "none", lineStyle: %{width: 2}}
-            end)
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: dgettext("examples", "Answered"),
+              type: "line",
+              data: answered,
+              symbol: "none",
+              lineStyle: %{width: 2}
+            },
+            %{
+              name: dgettext("examples", "Missed"),
+              type: "line",
+              data: missed,
+              symbol: "none",
+              lineStyle: %{width: 2}
+            }
+          ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Visitors by device, crosshair")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Answered and missed calls, January to June")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "Two lines cross where the pointer is.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

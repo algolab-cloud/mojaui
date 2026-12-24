@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.BarStacked do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Stacked bar")
+  def description, do: dgettext("examples", "Visitors by device, January to June")
 
   @impl true
   def render(assigns) do
@@ -17,51 +19,65 @@ defmodule MojaUI.Examples.Chart.BarStacked do
       dgettext("examples", "Jun")
     ]
 
-    series = [
-      {dgettext("examples", "Desktop"), [186, 305, 237, 73, 209, 214]},
-      {dgettext("examples", "Mobile"), [80, 200, 120, 190, 130, 140]}
-    ]
-
-    x_label = dgettext("examples", "Month")
+    desktop = [310, 342, 298, 365, 402, 420]
+    mobile = [280, 325, 390, 455, 510, 588]
 
     assigns =
       assign(assigns,
-        headers: [x_label | Enum.map(series, &elem(&1, 0))],
-        rows:
-          months
-          |> Enum.with_index()
-          |> Enum.map(fn {month, i} ->
-            [month | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [
+          dgettext("examples", "Month"),
+          dgettext("examples", "Desktop"),
+          dgettext("examples", "Mobile")
+        ],
+        rows: Enum.zip_with([months, desktop, mobile], & &1),
         options: %{
           tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
-          xAxis: %{type: "category", data: months},
-          yAxis: %{type: "value"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
           legend: %{bottom: 0},
-          grid: %{bottom: 40},
-          series:
-            Enum.map(series, fn {name, values} ->
-              %{
-                name: name,
-                type: "bar",
-                data: values,
-                barMaxWidth: 28,
-                stack: "total",
-                itemStyle: %{borderColor: "var(--background)", borderWidth: 1}
-              }
-            end)
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: dgettext("examples", "Desktop"),
+              type: "bar",
+              data: desktop,
+              stack: "total",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            },
+            %{
+              name: dgettext("examples", "Mobile"),
+              type: "bar",
+              data: mobile,
+              stack: "total",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            }
+          ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Visitors by device, stacked")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Visitors by device, January to June")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "More visitors come on a mobile phone since March.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

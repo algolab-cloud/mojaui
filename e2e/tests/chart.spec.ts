@@ -303,11 +303,13 @@ test.describe("lifecycle", () => {
     });
     await gotoPage("/components/chart?locale=en");
     const alive = () => page.evaluate(() => (window as any).__charts.filter((c: any) => !c.isDisposed()).length);
-    await expect.poll(alive).toBe(23);
+    const count = await page.locator('[data-slot="chart"]').count();
+    expect(count).toBeGreaterThan(20);
+    await expect.poll(alive).toBe(count);
     // a theme flip replaces the instances and leaves none behind
     await page.evaluate(() => document.documentElement.classList.toggle("dark"));
-    await expect.poll(() => page.evaluate(() => (window as any).__charts.length)).toBeGreaterThanOrEqual(46);
-    await expect.poll(alive).toBe(23);
+    await expect.poll(() => page.evaluate(() => (window as any).__charts.length)).toBeGreaterThanOrEqual(2 * count);
+    await expect.poll(alive).toBe(count);
 
     await page.locator('a[href*="/components/meter"]').first().click();
     await expect(page.locator('[data-slot="meter"]').first()).toBeVisible();

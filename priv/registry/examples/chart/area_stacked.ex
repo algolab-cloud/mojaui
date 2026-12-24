@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.AreaStacked do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Stacked area")
+  def description, do: dgettext("examples", "Answered calls, by staff and by the assistant")
 
   @impl true
   def render(assigns) do
@@ -17,52 +19,67 @@ defmodule MojaUI.Examples.Chart.AreaStacked do
       dgettext("examples", "Jun")
     ]
 
-    series = [
-      {dgettext("examples", "Desktop"), [186, 305, 237, 73, 209, 214]},
-      {dgettext("examples", "Mobile"), [80, 200, 120, 190, 130, 140]}
-    ]
-
-    x_label = dgettext("examples", "Month")
+    staff = [290, 345, 258, 350, 335, 354]
+    assistant = [130, 165, 210, 240, 305, 348]
 
     assigns =
       assign(assigns,
-        headers: [x_label | Enum.map(series, &elem(&1, 0))],
-        rows:
-          months
-          |> Enum.with_index()
-          |> Enum.map(fn {month, i} ->
-            [month | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [
+          dgettext("examples", "Month"),
+          dgettext("examples", "Staff"),
+          dgettext("examples", "Assistant")
+        ],
+        rows: Enum.zip_with([months, staff, assistant], & &1),
         options: %{
           tooltip: %{trigger: "axis"},
-          xAxis: %{type: "category", data: months, boundaryGap: false},
-          yAxis: %{type: "value"},
+          grid: %{left: 16, right: 16, top: 12, bottom: 32},
           legend: %{bottom: 0},
-          grid: %{bottom: 40},
-          series:
-            Enum.map(series, fn {name, values} ->
-              %{
-                name: name,
-                type: "line",
-                data: values,
-                smooth: true,
-                symbol: "none",
-                stack: "total",
-                areaStyle: %{opacity: 0.18}
-              }
-            end)
+          xAxis: %{type: "category", data: months, boundaryGap: false, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: dgettext("examples", "Staff"),
+              type: "line",
+              data: staff,
+              stack: "calls",
+              smooth: true,
+              symbol: "none",
+              areaStyle: %{opacity: 0.35}
+            },
+            %{
+              name: dgettext("examples", "Assistant"),
+              type: "line",
+              data: assistant,
+              stack: "calls",
+              smooth: true,
+              symbol: "none",
+              areaStyle: %{opacity: 0.35}
+            }
+          ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Visitors by device")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Answered calls, by staff and by the assistant")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "The assistant took half of the calls in June.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.RadialBar do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Radial bar")
+  def description, do: dgettext("examples", "900 calls in June, by channel")
 
   @impl true
   def render(assigns) do
@@ -16,18 +18,18 @@ defmodule MojaUI.Examples.Chart.RadialBar do
       dgettext("examples", "Other")
     ]
 
-    values = [275, 200, 187, 173, 90]
+    values = [312, 268, 174, 96, 50]
 
     assigns =
       assign(assigns,
         headers: [dgettext("examples", "Channel"), dgettext("examples", "Calls")],
-        rows: Enum.zip_with(names, values, fn name, value -> [name, value] end),
+        rows: Enum.zip_with([names, values], & &1),
         options: %{
           tooltip: %{trigger: "item"},
-          legend: %{bottom: 0},
+          legend: %{bottom: 0, itemGap: 8},
           angleAxis: %{
             type: "value",
-            max: 300,
+            max: 360,
             axisLabel: %{show: false},
             splitLine: %{show: false},
             axisLine: %{show: false}
@@ -37,22 +39,22 @@ defmodule MojaUI.Examples.Chart.RadialBar do
             data: names,
             inverse: true,
             axisLabel: %{show: false},
-            axisLine: %{show: false}
+            axisLine: %{show: false},
+            splitLine: %{show: false}
           },
-          polar: %{radius: ["20%", "75%"], center: ["50%", "43%"]},
+          polar: %{radius: ["22%", "78%"], center: ["50%", "43%"]},
           # One series for each ring, so the legend names the colours.
           series:
             names
             |> Enum.zip(values)
-            |> Enum.with_index()
-            |> Enum.map(fn {{name, value}, i} ->
+            |> Enum.with_index(fn {name, value}, i ->
               %{
                 name: name,
                 type: "bar",
                 stack: "ring",
                 coordinateSystem: "polar",
                 roundCap: true,
-                barWidth: 12,
+                barWidth: 14,
                 data: List.replace_at(List.duplicate(nil, length(names)), i, value),
                 showBackground: i == 0,
                 backgroundStyle: %{color: "var(--muted)"}
@@ -62,14 +64,26 @@ defmodule MojaUI.Examples.Chart.RadialBar do
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Calls by channel, radial")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={dgettext("examples", "900 calls in June, by channel")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "The phone brings 35% of the calls.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

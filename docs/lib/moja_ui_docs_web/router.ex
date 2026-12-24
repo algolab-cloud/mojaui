@@ -27,6 +27,7 @@ defmodule MojaUIDocsWeb.Router do
       live "/", HomeLive
       live "/blocks", BlocksLive
       live "/blocks/:group", BlocksLive
+      live "/charts/:type", ChartsLive
       live "/docs/:page", GuideLive
       live "/components/:name", ComponentLive
     end
