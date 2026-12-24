@@ -226,6 +226,10 @@ defmodule MojaUI.ThemeTest do
     assert stripped =~ "@apply bg-background text-foreground"
   end
 
+  test "html has the page's colour too, over daisyUI's :root rule", %{stripped: stripped} do
+    assert stripped =~ ~r/html:root\s*\{\s*background-color:\s*var\(--background\);\s*\}/
+  end
+
   test "no hex colour in the file", %{stripped: stripped} do
     refute stripped =~ ~r/#[0-9a-fA-F]{3,8}\b/
   end
