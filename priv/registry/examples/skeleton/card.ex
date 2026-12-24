@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Skeleton.Card do
 
   def title, do: dgettext("examples", "Profile")
 
+  def description,
+    do: dgettext("examples", "Grey shapes where a card will appear.")
+
   @impl true
   def render(assigns) do
     ~H"""

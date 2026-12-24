@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Sonner.PromiseLike do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Loading, then done")
 
+  def description,
+    do:
+      dgettext("examples", "A loading toast that turns into the result when the server finishes.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, saving: false)}
 

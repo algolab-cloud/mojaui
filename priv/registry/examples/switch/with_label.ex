@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Switch.WithLabel do
 
   def title, do: dgettext("examples", "With a label")
 
+  def description,
+    do: dgettext("examples", "A switch and the words that name it.")
+
   @impl true
   def render(assigns) do
     ~H"""

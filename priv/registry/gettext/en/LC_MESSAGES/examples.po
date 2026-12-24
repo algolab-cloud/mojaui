@@ -22,6 +22,9 @@ msgstr ""
 msgid "%{number} s"
 msgstr ""
 
+msgid "%{n} minutes"
+msgstr ""
+
 msgid "%{pushes} updates from the browser"
 msgstr ""
 
@@ -137,6 +140,9 @@ msgid "A chat"
 msgstr ""
 
 msgid "A chat that opens at the latest message and keeps your place while you read back."
+msgstr ""
+
+msgid "A circle and two lines for a person still loading."
 msgstr ""
 
 msgid "A colleague added a note"
@@ -298,10 +304,19 @@ msgstr ""
 msgid "A live form"
 msgstr ""
 
+msgid "A loading button shows the spinner and cannot be pressed again."
+msgstr ""
+
+msgid "A loading toast that turns into the result when the server finishes."
+msgstr ""
+
 msgid "A long list in a short box with its own scroll bar."
 msgstr ""
 
 msgid "A long list scrolls inside its box."
+msgstr ""
+
+msgid "A lowest and a highest value chosen with two sliders."
 msgstr ""
 
 msgid "A menu and a sidebar of details"
@@ -454,6 +469,9 @@ msgstr ""
 msgid "A reply that streams"
 msgstr ""
 
+msgid "A required setting that is still off."
+msgstr ""
+
 msgid "A round picture of a person, with initials that show when there is no picture or it fails to load."
 msgstr ""
 
@@ -511,6 +529,9 @@ msgstr ""
 msgid "A set of layered sections of content, known as tab panels, that are displayed one at a time."
 msgstr ""
 
+msgid "A settings row: what it does on one side, the switch on the other."
+msgstr ""
+
 msgid "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open."
 msgstr ""
 
@@ -550,7 +571,13 @@ msgstr ""
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr ""
 
+msgid "A slider that cannot be moved."
+msgstr ""
+
 msgid "A slow upload that fails once"
+msgstr ""
+
+msgid "A small line chart without axes."
 msgstr ""
 
 msgid "A small one"
@@ -562,6 +589,9 @@ msgstr ""
 msgid "A small round label in six variants, which becomes a link with navigate, patch or href."
 msgstr ""
 
+msgid "A small spinner inside a badge for work in progress."
+msgstr ""
+
 msgid "A soft fill."
 msgstr ""
 
@@ -569,6 +599,12 @@ msgid "A soft frame around one or more inner panels."
 msgstr ""
 
 msgid "A sound player with play and pause, a position slider, the time, speed and download, and a compact row for lists. One plays at a time."
+msgstr ""
+
+msgid "A spinner beside the words it belongs to."
+msgstr ""
+
+msgid "A spinner inside an input while the server searches."
 msgstr ""
 
 msgid "A spinning ring that says something is loading, read out as a status with a translated label."
@@ -589,7 +625,16 @@ msgstr ""
 msgid "A styled list of choices under a trigger."
 msgstr ""
 
+msgid "A switch and the words that name it."
+msgstr ""
+
+msgid "A switch that cannot be changed."
+msgstr ""
+
 msgid "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen."
+msgstr ""
+
+msgid "A text colour class changes the colour; an animation class changes the speed."
 msgstr ""
 
 msgid "A text field with icons, text or buttons inside its border, built on input, textarea and button."
@@ -613,6 +658,9 @@ msgstr ""
 msgid "A titled block"
 msgstr ""
 
+msgid "A toast with a button, such as undo."
+msgstr ""
+
 msgid "A toolbar and a footer around several lines of text."
 msgstr ""
 
@@ -629,6 +677,9 @@ msgid "A visible label and percentage above the bar."
 msgstr ""
 
 msgid "A whole app shell: grouped links with counts, an icon rail, a user menu, and a sheet on the phone."
+msgstr ""
+
+msgid "A whole area waiting for its first result."
 msgstr ""
 
 msgid "A whole row can be a link."
@@ -1051,6 +1102,9 @@ msgstr ""
 msgid "Backup code"
 msgstr ""
 
+msgid "Badge"
+msgstr ""
+
 msgid "Badges and actions"
 msgstr ""
 
@@ -1243,6 +1297,9 @@ msgstr ""
 msgid "Caller %{n}"
 msgstr ""
 
+msgid "Callers are told first."
+msgstr ""
+
 msgid "Calls"
 msgstr ""
 
@@ -1411,6 +1468,9 @@ msgstr ""
 msgid "Chips"
 msgstr ""
 
+msgid "Choice card"
+msgstr ""
+
 msgid "Choice cards"
 msgstr ""
 
@@ -1565,6 +1625,9 @@ msgid "Collect from the shop"
 msgstr ""
 
 msgid "Colour"
+msgstr ""
+
+msgid "Colour and speed"
 msgstr ""
 
 msgid "Combinations"
@@ -1748,6 +1811,9 @@ msgid "Default, outline and muted."
 msgstr ""
 
 msgid "Default, separator and border."
+msgstr ""
+
+msgid "Default, success, info, warning and error."
 msgstr ""
 
 msgid "Delays"
@@ -1951,6 +2017,9 @@ msgstr ""
 msgid "Empty inbox"
 msgstr ""
 
+msgid "Empty state"
+msgstr ""
+
 msgid "End"
 msgstr ""
 
@@ -2146,6 +2215,9 @@ msgstr ""
 msgid "Force Reload"
 msgstr ""
 
+msgid "Form"
+msgstr ""
+
 msgid "Form and message"
 msgstr ""
 
@@ -2275,6 +2347,9 @@ msgstr ""
 msgid "Greeting"
 msgstr ""
 
+msgid "Grey shapes where a card will appear."
+msgstr ""
+
 msgid "Grid"
 msgstr ""
 
@@ -2392,6 +2467,9 @@ msgstr ""
 msgid "How to install dependencies and structure your app."
 msgstr ""
 
+msgid "I accept the terms"
+msgstr ""
+
 msgid "I accept the terms of use"
 msgstr ""
 
@@ -2452,7 +2530,13 @@ msgstr ""
 msgid "In a field"
 msgstr ""
 
+msgid "In a field with a label and help text."
+msgstr ""
+
 msgid "In a field with a label, help text and an error."
+msgstr ""
+
+msgid "In a field with help text and an error."
 msgstr ""
 
 msgid "In a field, with its error."
@@ -2683,6 +2767,9 @@ msgstr ""
 msgid "Kenya"
 msgstr ""
 
+msgid "Key figures in a row, without boxes."
+msgstr ""
+
 msgid "Key names stay as printed while the sentence runs right to left."
 msgstr ""
 
@@ -2702,6 +2789,9 @@ msgid "Label"
 msgstr ""
 
 msgid "Label in a field"
+msgstr ""
+
+msgid "Labels, inputs and a button before the form arrives."
 msgstr ""
 
 msgid "Language"
@@ -2797,6 +2887,9 @@ msgstr ""
 msgid "Lines in use"
 msgstr ""
 
+msgid "Lines of different lengths look like a paragraph."
+msgstr ""
+
 msgid "Link"
 msgstr ""
 
@@ -2825,6 +2918,9 @@ msgid "List with actions"
 msgstr ""
 
 msgid "Live"
+msgstr ""
+
+msgid "LiveView flash messages shown as toasts."
 msgstr ""
 
 msgid "Load earlier messages"
@@ -3286,6 +3382,9 @@ msgstr ""
 msgid "Office"
 msgstr ""
 
+msgid "Office hours only"
+msgstr ""
+
 msgid "Old files"
 msgstr ""
 
@@ -3296,6 +3395,9 @@ msgid "Older messages are streamed in at the top and the line you were reading s
 msgstr ""
 
 msgid "Oldest first"
+msgstr ""
+
+msgid "On or off, in two sizes."
 msgstr ""
 
 msgid "On the first and last page one of the arrows is off."
@@ -3691,6 +3793,9 @@ msgstr ""
 msgid "Photos"
 msgstr ""
 
+msgid "Pick a value by dragging, with or without steps."
+msgstr ""
+
 msgid "Pick at least 20."
 msgstr ""
 
@@ -3922,6 +4027,9 @@ msgstr ""
 msgid "Recent invoices"
 msgstr ""
 
+msgid "Record calls"
+msgstr ""
+
 msgid "Record the fee as its own line, so your profit stays honest."
 msgstr ""
 
@@ -3956,6 +4064,9 @@ msgid "Reload"
 msgstr ""
 
 msgid "Remind late payers"
+msgstr ""
+
+msgid "Remind me before"
 msgstr ""
 
 msgid "Remove"
@@ -4009,6 +4120,9 @@ msgstr ""
 msgid "Right, that stays. Same room?"
 msgstr ""
 
+msgid "Ring outside hours is off."
+msgstr ""
+
 msgid "Rising, from 3 to 12"
 msgstr ""
 
@@ -4021,6 +4135,9 @@ msgstr ""
 msgid "Rows"
 msgstr ""
 
+msgid "Rows and columns in the size of the real table, so nothing jumps."
+msgstr ""
+
 msgid "Rows from a stream"
 msgstr ""
 
@@ -4028,6 +4145,9 @@ msgid "Rows per page"
 msgstr ""
 
 msgid "Rows streamed in"
+msgstr ""
+
+msgid "Rows with a round picture and two lines."
 msgstr ""
 
 msgid "Rows with an icon, a title, a line of help and an action."
@@ -4259,6 +4379,9 @@ msgid "Send me price changes"
 msgstr ""
 
 msgid "Send me the newsletter"
+msgstr ""
+
+msgid "Sending"
 msgstr ""
 
 msgid "Sent"
@@ -4542,6 +4665,9 @@ msgstr ""
 msgid "Small buttons that pick a time range, and a dot for live data."
 msgstr ""
 
+msgid "Small, default, large and extra large."
+msgstr ""
+
 msgid "Small, with an icon"
 msgstr ""
 
@@ -4764,6 +4890,9 @@ msgstr ""
 msgid "Tab chosen by the server"
 msgstr ""
 
+msgid "Table"
+msgstr ""
+
 msgid "Table options"
 msgstr ""
 
@@ -4819,6 +4948,9 @@ msgid "Text link"
 msgstr ""
 
 msgid "Text message"
+msgstr ""
+
+msgid "Text message alerts"
 msgstr ""
 
 msgid "Text starts at the right and the label follows it."
@@ -4962,6 +5094,9 @@ msgstr ""
 msgid "The invoice was sent."
 msgstr ""
 
+msgid "The knob moves towards the left when on."
+msgstr ""
+
 msgid "The label aligns with the start of its control."
 msgstr ""
 
@@ -4972,6 +5107,9 @@ msgid "The list opens aligned to the right."
 msgstr ""
 
 msgid "The list starts at the right and panels follow."
+msgstr ""
+
+msgid "The low end is on the right."
 msgstr ""
 
 msgid "The name is checked as you type."
@@ -5049,6 +5187,9 @@ msgstr ""
 msgid "The same content without the box."
 msgstr ""
 
+msgid "The same figures inside one frame."
+msgstr ""
+
 msgid "The scroll bar moves to the left."
 msgstr ""
 
@@ -5092,6 +5233,12 @@ msgid "The server opens: %{item}"
 msgstr ""
 
 msgid "The server owns the value and can fill or clear it."
+msgstr ""
+
+msgid "The server pushes a toast from any event."
+msgstr ""
+
+msgid "The server receives each change and shows the value."
 msgstr ""
 
 msgid "The server sees the card closed."
@@ -5151,6 +5298,9 @@ msgstr ""
 msgid "The server validates the number on submit."
 msgstr ""
 
+msgid "The shapes mirror the content they stand for."
+msgstr ""
+
 msgid "The shared box changes size as you move between panels."
 msgstr ""
 
@@ -5167,6 +5317,9 @@ msgid "The sidebar stands at the start of the line, which is the right."
 msgstr ""
 
 msgid "The small size for dense lists."
+msgstr ""
+
+msgid "The small size for dense rows."
 msgstr ""
 
 msgid "The text scrolls; the title and the buttons stay."
@@ -5190,6 +5343,9 @@ msgstr ""
 msgid "The whole card is the label, so it can be pressed anywhere."
 msgstr ""
 
+msgid "The whole card turns the switch."
+msgstr ""
+
 msgid "The whole group or one item can be off."
 msgstr ""
 
@@ -5197,6 +5353,9 @@ msgid "The whole row is the link."
 msgstr ""
 
 msgid "The whole select or one choice can be off."
+msgstr ""
+
+msgid "The words follow the spinner from the right."
 msgstr ""
 
 msgid "The written record of a call, one turn after another."
@@ -5221,6 +5380,9 @@ msgid "Thinking…"
 msgstr ""
 
 msgid "This action cannot be undone. This will permanently delete your account and remove your data from our servers."
+msgstr ""
+
+msgid "This can take a minute. You can leave the page."
 msgstr ""
 
 msgid "This card sits above its button."
@@ -5607,6 +5769,9 @@ msgstr ""
 msgid "We sent it to your phone."
 msgstr ""
 
+msgid "We tell you when a call is missed."
+msgstr ""
+
 msgid "We use it to send your receipt."
 msgstr ""
 
@@ -5749,6 +5914,9 @@ msgid "With a checkbox column"
 msgstr ""
 
 msgid "With a counter"
+msgstr ""
+
+msgid "With a description"
 msgstr ""
 
 msgid "With a dropdown menu"

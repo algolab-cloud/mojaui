@@ -14,6 +14,9 @@ defmodule MojaUI.Examples.Sonner.Flash do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "From the flash")
 
+  def description,
+    do: dgettext("examples", "LiveView flash messages shown as toasts.")
+
   @impl true
   def handle_event("flash", %{"kind" => kind}, socket) when kind in ~w(info success error) do
     {:noreply, socket |> put_flash(kind, message(kind)) |> push_navigate(to: here(socket))}

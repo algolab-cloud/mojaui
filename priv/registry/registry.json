@@ -2476,7 +2476,12 @@
       "sdk_strategy": null,
       "examples": [
         "card",
-        "list"
+        "avatar",
+        "text",
+        "form",
+        "table",
+        "list",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2495,10 +2500,12 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
-        "disabled",
         "with_field",
-        "range"
+        "basic",
+        "range",
+        "controlled",
+        "disabled",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2520,11 +2527,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "flash",
-        "push_event",
-        "variants",
         "action",
-        "promise_like"
+        "variants",
+        "promise_like",
+        "push_event",
+        "flash"
       ],
       "gettext": [
         "Close",
@@ -2548,8 +2555,14 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "inline",
         "sizes",
-        "inline"
+        "button",
+        "badge",
+        "input_group",
+        "empty",
+        "custom",
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -2630,10 +2643,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "description",
         "basic",
+        "with_label",
+        "choice_card",
+        "size",
         "disabled",
+        "invalid",
         "with_field",
-        "with_label"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

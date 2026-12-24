@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Sonner.Action do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With an action")
 
+  def description,
+    do: dgettext("examples", "A toast with a button, such as undo.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, archived: 0, undone: 0)}
 
