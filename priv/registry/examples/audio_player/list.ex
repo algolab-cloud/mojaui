@@ -6,7 +6,13 @@ defmodule MojaUI.Examples.AudioPlayer.List do
 
   def title, do: dgettext("examples", "Compact rows in a list")
 
-  @impl true
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "Compact rows for a list of recordings: starting one stops the others."
+      )
+
   def mount(socket), do: {:ok, assign(socket, :src, tune(6))}
 
   # A short run of soft notes, made here so the example needs no sound file.
@@ -28,7 +34,6 @@ defmodule MojaUI.Examples.AudioPlayer.List do
     "data:audio/wav;base64," <> Base.encode64(header <> samples)
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <ul id={@id} class="flex w-full max-w-xl flex-col divide-y p-6">

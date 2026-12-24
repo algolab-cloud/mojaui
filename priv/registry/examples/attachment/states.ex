@@ -8,7 +8,13 @@ defmodule MojaUI.Examples.Attachment.States do
 
   def title, do: dgettext("examples", "States, sizes and orientation")
 
-  @impl true
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "Every state of a file, the three sizes and the tile shape on one screen."
+      )
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-xl flex-col gap-6 p-6">

@@ -6,17 +6,17 @@ defmodule MojaUI.Examples.Bubble.Reactions do
 
   def title, do: dgettext("examples", "Reactions")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Emoji or buttons pinned to a corner of the bubble.")
+
   def mount(socket) do
     {:ok, assign(socket, liked: false)}
   end
 
-  @impl true
   def handle_event("like", _params, socket) do
     {:noreply, update(socket, :liked, &(!&1))}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-lg flex-col gap-8 p-6">

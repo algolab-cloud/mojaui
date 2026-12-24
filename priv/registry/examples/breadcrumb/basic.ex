@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Breadcrumb.Basic do
 
   import MojaUI.Components.Breadcrumb
 
-  @impl true
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Where the person is, with a link back to each level above.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

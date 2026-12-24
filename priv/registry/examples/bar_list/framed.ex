@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.BarList.Framed do
 
   def title, do: dgettext("examples", "Framed, with text values")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A bordered list whose values are written as money.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xl p-6">

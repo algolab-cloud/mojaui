@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Bubble.Variants do
 
   def title, do: dgettext("examples", "Variants")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The seven surfaces, from primary to a plain ghost for long text.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-lg flex-col gap-8 p-6">

@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Badge.Icon do
 
   def title, do: dgettext("examples", "With an icon")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "An icon before the text.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-4 p-6">

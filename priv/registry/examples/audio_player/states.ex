@@ -6,14 +6,15 @@ defmodule MojaUI.Examples.AudioPlayer.States do
 
   def title, do: dgettext("examples", "Loading, errors and no download")
 
-  @impl true
+  def description,
+    do:
+      dgettext("examples", "While the address is fetched, when it fails, and without a download.")
+
   def mount(socket), do: {:ok, assign(socket, :asked, 0)}
 
-  @impl true
   def handle_event("retry", _params, socket),
     do: {:noreply, update(socket, :asked, &(&1 + 1))}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-xl flex-col gap-6 p-6">

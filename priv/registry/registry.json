@@ -123,8 +123,14 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "demo",
+        "image",
         "states",
-        "upload"
+        "sizes",
+        "group",
+        "trigger",
+        "upload",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -150,7 +156,8 @@
       "examples": [
         "basic",
         "list",
-        "states"
+        "states",
+        "rtl"
       ],
       "gettext": [
         "%{time} of %{total}",
@@ -179,10 +186,17 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "basic",
         "image",
         "fallback",
         "sizes",
-        "group"
+        "badge",
+        "badge_icon",
+        "group",
+        "group_count",
+        "group_icon",
+        "dropdown",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -203,7 +217,10 @@
       "examples": [
         "variants",
         "icon",
-        "link"
+        "with_spinner",
+        "link",
+        "custom_colors",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -224,7 +241,9 @@
       "examples": [
         "basic",
         "framed",
-        "empty"
+        "live",
+        "empty",
+        "rtl"
       ],
       "gettext": [
         "No data"
@@ -249,8 +268,11 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "separator",
         "ellipsis",
-        "separator"
+        "dropdown",
+        "link_component",
+        "rtl"
       ],
       "gettext": [
         "Breadcrumb",
@@ -272,9 +294,16 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "demo",
         "variants",
+        "alignment",
+        "group",
+        "link",
         "reactions",
-        "link"
+        "collapsible",
+        "tooltip",
+        "popover",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

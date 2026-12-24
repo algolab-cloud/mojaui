@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Avatar.Fallback do
 
   def title, do: dgettext("examples", "Fallback")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Initials show when there is no picture or it fails to load.")
+
   def render(assigns) do
     # A user without a photo has no URL.
     assigns = assign(assigns, :photo_url, nil)
