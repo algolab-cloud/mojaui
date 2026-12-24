@@ -39,7 +39,7 @@ defmodule MojaUIDocsWeb.RegistryControllerTest do
     test "serves that file and builds the navigation by class", %{conn: conn} do
       assert %{"components" => [_, _, _]} = conn |> get("/r/registry.json") |> json_response(200)
 
-      {:ok, view, _html} = live(build_conn(), "/?locale=en")
+      {:ok, view, _html} = live(build_conn(), "/docs/installation?locale=en")
       assert has_element?(view, "#docs-nav [data-class=a] a[href='/components/alpha']")
       assert has_element?(view, "#docs-nav [data-class=c] a[href='/components/zeta']")
       assert has_element?(view, "#docs-nav [data-class=c] h2", "Widgets")
@@ -52,7 +52,7 @@ defmodule MojaUIDocsWeb.RegistryControllerTest do
       assert has_element?(view, "#docs-nav [data-class=blocks] h2", "Blocks")
       refute has_element?(view, "#docs-nav [data-class=a] a[href='/components/page_block']")
 
-      {:ok, view, _html} = live(build_conn(), "/?locale=sw")
+      {:ok, view, _html} = live(build_conn(), "/docs/installation?locale=sw")
       assert has_element?(view, "#docs-nav [data-class=blocks] h2", "Sehemu tayari")
     end
   end

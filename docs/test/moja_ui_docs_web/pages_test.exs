@@ -31,12 +31,8 @@ defmodule MojaUIDocsWeb.PagesTest do
       english = "An inline Lucide icon for the names the library itself uses"
       kiswahili = "Aikoni ya Lucide ndani ya ukurasa"
 
-      {:ok, view, _html} = live(conn, "/?locale=en")
-      assert has_element?(view, "#home-components [data-description]", english)
-
-      {:ok, view, html} = live(build_conn(), "/?locale=sw")
-      assert has_element?(view, "#home-components [data-description]", kiswahili)
-      refute html =~ english
+      {:ok, view, _html} = live(conn, "/components/icon?locale=en")
+      assert has_element?(view, "#component-description", english)
 
       {:ok, view, html} = live(build_conn(), "/components/icon?locale=sw")
       assert has_element?(view, "#component-description", kiswahili)
