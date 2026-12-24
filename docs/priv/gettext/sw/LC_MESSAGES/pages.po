@@ -57,6 +57,12 @@ msgstr "Kutoka benki"
 msgid "Billing"
 msgstr "Malipo"
 
+msgid "Blocks"
+msgstr "Sehemu tayari"
+
+msgid "Blocks: %{group}"
+msgstr "Sehemu tayari: %{group}"
+
 msgid "Book %{time}"
 msgstr "Weka nafasi ya %{time}"
 
@@ -65,6 +71,9 @@ msgstr "Weka nafasi"
 
 msgid "Bringing in customers"
 msgstr "Tunaingiza wateja"
+
+msgid "Browse the blocks"
+msgstr "Tazama sehemu"
 
 msgid "Call minutes"
 msgstr "Dakika za simu"
@@ -103,16 +112,25 @@ msgid "Choose a time"
 msgstr "Chagua saa"
 
 msgid "Code"
-msgstr "Namba ya siri"
+msgstr "Msimbo"
+
+msgid "Code from the message"
+msgstr "Namba kutoka kwenye ujumbe"
 
 msgid "Colours"
 msgstr "Rangi"
+
+msgid "Computer width"
+msgstr "Upana wa kompyuta"
 
 msgid "Copied"
 msgstr "Imenakiliwa"
 
 msgid "Copy the command"
 msgstr "Nakili amri"
+
+msgid "Copy: %{text}"
+msgstr "Nakili: %{text}"
 
 msgid "Could not copy"
 msgstr "Imeshindikana kunakili"
@@ -122,6 +140,9 @@ msgstr "Ya mkopo au ya akiba"
 
 msgid "Customers"
 msgstr "Wateja"
+
+msgid "Dashboard"
+msgstr "Dashibodi"
 
 msgid "Delete"
 msgstr "Futa"
@@ -147,6 +168,15 @@ msgstr "Barua pepe"
 msgid "Expiry date"
 msgstr "Tarehe ya mwisho wa kadi"
 
+msgid "Featured"
+msgstr "Zilizochaguliwa"
+
+msgid "File"
+msgstr "Faili"
+
+msgid "Files"
+msgstr "Faili"
+
 msgid "From a button to a data table, each with live examples."
 msgstr "Kuanzia kitufe hadi jedwali la data, kila kimoja na mifano inayofanya kazi."
 
@@ -168,6 +198,9 @@ msgstr "Huduma kwa wateja"
 msgid "How to pay"
 msgstr "Njia ya kulipa"
 
+msgid "How to use it"
+msgstr "Namna ya kuitumia"
+
 msgid "How was the visit?"
 msgstr "Huduma ilikuwaje?"
 
@@ -180,6 +213,9 @@ msgstr "Jul"
 msgid "Jun"
 msgstr "Jun"
 
+msgid "Kinds of blocks"
+msgstr "Aina za sehemu"
+
 msgid "Language"
 msgstr "Lugha"
 
@@ -188,6 +224,9 @@ msgstr "Kubwa"
 
 msgid "Left a voice message"
 msgstr "Aliacha ujumbe wa sauti"
+
+msgid "Load again"
+msgstr "Pakia tena"
 
 msgid "MM / YY"
 msgstr "MM / YY"
@@ -255,6 +294,9 @@ msgstr "Gusa mara moja tu."
 msgid "Online"
 msgstr "Mtandaoni"
 
+msgid "Open in a new tab"
+msgstr "Fungua kwenye kichupo kipya"
+
 msgid "Order 2087"
 msgstr "Oda 2087"
 
@@ -306,11 +348,17 @@ msgstr "Simu"
 msgid "Phone number"
 msgstr "Namba ya simu"
 
+msgid "Phone width"
+msgstr "Upana wa simu"
+
 msgid "Plan usage"
 msgstr "Matumizi ya kifurushi"
 
 msgid "Preview"
 msgstr "Tazama"
+
+msgid "Preview or code"
+msgstr "Mwonekano au msimbo"
 
 msgid "Products"
 msgstr "Bidhaa"
@@ -372,8 +420,20 @@ msgstr "Mgawanyo wa mawasiliano, siku 30 zilizopita"
 msgid "Shop"
 msgstr "Duka"
 
+msgid "Sidebar"
+msgstr "Menyu ya pembeni"
+
+msgid "Sidebars, sign-in pages and a dashboard, built from the components. Add one to your app, then change the code as you like."
+msgstr "Menyu za pembeni, kurasa za kuingia na dashibodi, zilizojengwa kwa vijenzi. Ongeza moja kwenye programu yako, kisha badilisha msimbo upendavyo."
+
 msgid "Sidebars, sign-in pages and a dashboard, ready to change."
 msgstr "Menyu za pembeni, kurasa za kuingia na dashibodi, tayari kubadilishwa."
+
+msgid "Sign in"
+msgstr "Kuingia"
+
+msgid "Sign up"
+msgstr "Kujisajili"
 
 msgid "Size"
 msgstr "Ukubwa"
@@ -396,6 +456,9 @@ msgstr "Imewashwa"
 msgid "TZS 84,000 for invoice 1042. This is a demo: no money moved."
 msgstr "TZS 84,000 kwa ankara 1042. Huu ni mfano tu: hakuna pesa iliyotumwa."
 
+msgid "Tablet width"
+msgstr "Upana wa tableti"
+
 msgid "Team"
 msgstr "Timu"
 
@@ -408,6 +471,9 @@ msgstr "Asante kwa kutuambia."
 msgid "Thank you, the number is confirmed."
 msgstr "Asante, namba imethibitishwa."
 
+msgid "The block"
+msgstr "Sehemu yenyewe"
+
 msgid "The code works for 10 minutes."
 msgstr "Namba hii inafanya kazi kwa dakika 10."
 
@@ -419,6 +485,9 @@ msgstr "Msimbo unaingia kwenye programu yako, kwenye folda yako, kwa lugha yako.
 
 msgid "The whole Tailwind palette, one click to copy."
 msgstr "Rangi zote za Tailwind, bofya mara moja kunakili."
+
+msgid "This is the source in the registry. The command puts your app's own module names in it."
+msgstr "Huu ni msimbo ulio kwenye rejista. Amri inaweka majina ya moduli za programu yako."
 
 msgid "This month"
 msgstr "Mwezi huu"
@@ -441,6 +510,9 @@ msgstr "Tunasimama na kukuuliza kabla ya kukizidi."
 msgid "Weekly summary"
 msgstr "Muhtasari wa wiki"
 
+msgid "What it is built of"
+msgstr "Imejengwa kwa"
+
 msgid "Where customers reach us"
 msgstr "Wateja wanatufikia wapi"
 
@@ -449,6 +521,9 @@ msgstr "Simu zipi"
 
 msgid "Who can see and change what."
 msgstr "Nani anaona na kubadilisha nini."
+
+msgid "Whole screens, ready to change"
+msgstr "Skrini nzima, tayari kubadilishwa"
 
 msgid "Write a message"
 msgstr "Andika ujumbe"

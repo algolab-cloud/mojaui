@@ -881,7 +881,7 @@ defmodule MojaUIDocsWeb.HomeWall do
           id={"#{@id}-otp"}
           name="otp"
           length={6}
-          label={dgettext("pages", "Code")}
+          label={dgettext("pages", "Code from the message")}
           on_complete="code"
           target={@myself}
         />
