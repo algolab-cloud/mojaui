@@ -212,6 +212,9 @@ Further rules:
   fails when a registry component has no file. The component's description
   (`<name>.json`) is translated in its `examples` part, as before. The reader is
   `MojaUIDocs.SwDoc`.
+- **A guide on the component page is optional:** `priv/registry/docs/<name>.usage.md`
+  and `<name>.usage.sw.md`, shown between the installation and the examples. Each
+  `##` in them is listed in "On this page".
 - **A host without Gettext** runs `mix moja_ui.init --no-gettext`, and the
   installer swaps the `use Gettext` line for a shim that returns the English text.
   Components never need to know.

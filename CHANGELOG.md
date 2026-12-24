@@ -4,6 +4,17 @@
 
 104 registry entries (92 components, 12 blocks), 19 widgets, 369 examples.
 
+### The docs site
+
+- A new frame: a header with a search (Cmd or Ctrl K) over guides, components and blocks in
+  both languages, a navigation of components from A to Z, "On this page", previous and next,
+  and a menu with everything on a phone. `/components` lists them all.
+- The code of an example is coloured on the server, folded under its preview, and written as
+  it goes into an application. Installation has a Command and a Manual tab.
+- Every page is also Markdown at `<path>.md`, and there are `/llms.txt` and `/sitemap.xml`.
+- `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
+  page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
+
 ### Component pages
 
 - A component or block page shows its live example right under the description; the
