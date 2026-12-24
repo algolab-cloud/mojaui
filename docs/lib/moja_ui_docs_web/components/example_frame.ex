@@ -18,10 +18,14 @@ defmodule MojaUIDocsWeb.ExampleFrame do
     ~H"""
     <div class={["rounded-xl border", @class]} data-example-frame>
       <%!-- A block is a screen's width: no padding that would squeeze it. --%>
-      <div class={[
-        "flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto",
-        if(@example.full?, do: "overflow-hidden rounded-t-xl", else: "p-4 sm:p-10")
-      ]}>
+      <div
+        id={"#{@prefix}preview-#{@example.name}"}
+        phx-hook=".Reach"
+        class={[
+          "flex min-h-72 items-center justify-center-safe max-sm:overflow-x-auto",
+          if(@example.full?, do: "overflow-hidden rounded-t-xl", else: "p-4 sm:p-10")
+        ]}
+      >
         <.live_component
           :if={@example.module}
           module={@example.module}
@@ -38,6 +42,31 @@ defmodule MojaUIDocsWeb.ExampleFrame do
         />
       </div>
     </div>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Reach">
+      // A preview too wide for a phone scrolls. If nothing in it takes the focus,
+      // it takes it itself; one that does not scroll is no stop for the Tab key.
+      const FOCUS = 'a[href],button:not([disabled]),input,select,textarea,[tabindex="0"]';
+      export default {
+        mounted() {
+          this.check = () => {
+            const box = this.el;
+            const alone = box.scrollWidth > box.clientWidth && !box.querySelector(FOCUS);
+            if (alone === (box.getAttribute("tabindex") === "0")) return;
+            if (alone) this.js().setAttribute(box, "tabindex", "0");
+            else this.js().removeAttribute(box, "tabindex");
+          };
+          this.sizes = new ResizeObserver(this.check);
+          this.sizes.observe(this.el);
+          if (this.el.firstElementChild) this.sizes.observe(this.el.firstElementChild);
+        },
+        updated() {
+          this.check();
+        },
+        destroyed() {
+          this.sizes.disconnect();
+        },
+      };
+    </script>
     """
   end
 end

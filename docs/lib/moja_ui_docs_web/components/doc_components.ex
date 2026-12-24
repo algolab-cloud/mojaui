@@ -503,7 +503,7 @@ defmodule MojaUIDocsWeb.DocComponents do
         {dgettext("docs", "Copy page")}
       </.button>
       <span class="h-4 w-px bg-border" aria-hidden="true"></span>
-      <DropdownMenu.dropdown_menu id="page-menu">
+      <DropdownMenu.dropdown_menu id="docs-page-menu">
         <DropdownMenu.dropdown_menu_trigger>
           <.button
             variant="ghost"

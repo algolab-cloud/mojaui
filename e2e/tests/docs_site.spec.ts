@@ -83,7 +83,7 @@ test("the page is copied and shown as Markdown @docs", async ({ page, context, b
   await expect(page.locator("#copy-page-status")).toHaveText("Page copied");
   if (browserName === "chromium")
     expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^# Badge\n/);
-  await page.locator("#page-menu button").click();
+  await page.locator("#docs-page-menu button").click();
   const view = page.getByRole("menuitem", { name: "View as Markdown" });
   await expect(view).toBeVisible();
   await expect(view).toHaveAttribute("href", /\/components\/badge\.md\?locale=en/);
@@ -202,4 +202,16 @@ test("right to left: the navigation is on the right, and nothing overflows @docs
   const toc = (await page.locator("#toc").boundingBox())!;
   expect(nav.x).toBeGreaterThan(toc.x);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+});
+
+test("a preview that scrolls on a phone is reached with the keyboard @docs", async ({ page, axeCheck }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/components/skeleton?locale=en");
+  const box = page.locator('[id^=preview-][tabindex="0"]').first();
+  await expect(box).toBeAttached();
+  expect(await box.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  await axeCheck(page);
+  // Nothing scrolls on a wide screen, so there is nothing to stop at.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator('[id^=preview-][tabindex="0"]')).toHaveCount(0);
 });
