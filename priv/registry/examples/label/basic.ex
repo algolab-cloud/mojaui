@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Label.Basic do
 
   def title, do: dgettext("examples", "Label")
 
+  def description,
+    do: dgettext("examples", "A label linked to its control with for.")
+
   @impl true
   def render(assigns) do
     ~H"""

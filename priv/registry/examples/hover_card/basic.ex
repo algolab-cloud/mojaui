@@ -8,6 +8,13 @@ defmodule MojaUI.Examples.HoverCard.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A profile preview")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A card with a short profile opens when the pointer rests on a name or the keyboard reaches it."
+      )
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Item.Outline do
 
   def title, do: dgettext("examples", "Variants and sizes")
 
+  def description,
+    do: dgettext("examples", "A bordered or filled row that stands on its own.")
+
   @impl true
   def render(assigns) do
     ~H"""

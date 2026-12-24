@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.InputOtp.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  def description,
+    do: dgettext("examples", "The server validates the code and shows the error under the field.")
+
   @impl true
   def update(assigns, socket) do
     {:ok,

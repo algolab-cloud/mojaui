@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.InputOtp.Separator do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With a separator")
 
+  def description,
+    do: dgettext("examples", "Split a long code into groups that are easier to read.")
+
   @impl true
   def render(assigns) do
     ~H"""

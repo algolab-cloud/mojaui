@@ -1147,7 +1147,10 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "delays"
+        "delays",
+        "positioning",
+        "sides",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1166,7 +1169,10 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "buttons",
+        "sizes",
+        "colours"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1185,9 +1191,21 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "field",
+        "field_group",
         "basic",
         "types",
-        "disabled"
+        "disabled",
+        "invalid",
+        "file",
+        "inline",
+        "grid",
+        "required",
+        "badge",
+        "input_group",
+        "button_group",
+        "form",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1212,9 +1230,22 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "inline_start",
+        "inline_end",
+        "block_start",
+        "block_end",
+        "icon",
+        "text",
+        "button",
+        "kbd",
+        "dropdown",
+        "spinner",
+        "textarea",
+        "custom_input",
         "disabled",
         "with_field",
-        "addons"
+        "addons",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1237,9 +1268,14 @@
       "examples": [
         "basic",
         "separator",
+        "four_digits",
         "alphanumeric",
+        "pattern",
+        "disabled",
+        "invalid",
         "form",
-        "server_value"
+        "server_value",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1260,7 +1296,16 @@
       "examples": [
         "list",
         "outline",
-        "links"
+        "variants",
+        "sizes",
+        "icon",
+        "avatar",
+        "image",
+        "group",
+        "header",
+        "links",
+        "dropdown",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1281,7 +1326,12 @@
       "examples": [
         "keys",
         "combination",
-        "hint"
+        "group",
+        "hint",
+        "button",
+        "tooltip",
+        "input_group",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1300,7 +1350,10 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "in_field",
+        "basic",
+        "checkbox",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

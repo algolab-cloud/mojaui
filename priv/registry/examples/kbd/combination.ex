@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Kbd.Combination do
 
   def title, do: dgettext("examples", "Combinations")
 
+  def description,
+    do: dgettext("examples", "Keys pressed together.")
+
   @impl true
   def render(assigns) do
     ~H"""

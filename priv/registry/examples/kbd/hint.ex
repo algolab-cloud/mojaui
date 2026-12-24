@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Kbd.Hint do
 
   def title, do: dgettext("examples", "In a hint")
 
+  def description,
+    do: dgettext("examples", "A shortcut beside the thing it does.")
+
   @impl true
   def render(assigns) do
     ~H"""

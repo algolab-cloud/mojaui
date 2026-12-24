@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Input.Types do
 
   def title, do: dgettext("examples", "Input types")
 
+  def description,
+    do: dgettext("examples", "One component covers the text-like input types of the browser.")
+
   @impl true
   def render(assigns) do
     assigns =
