@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Accordion.Basic do
 
   import MojaUI.Components.Accordion
 
-  @impl true
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "One question open at a time, the first opened by the server.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

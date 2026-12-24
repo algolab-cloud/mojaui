@@ -5,7 +5,7 @@
   "depends_on": ["button", "field", "input"],
   "js": ["alert_dialog"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "server_open", "live_action"],
+  "examples": ["basic", "destructive", "small", "media", "small_media", "live_action", "server_open", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

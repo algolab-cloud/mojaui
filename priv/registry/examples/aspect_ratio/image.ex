@@ -6,6 +6,10 @@ defmodule MojaUI.Examples.AspectRatio.Image do
 
   def title, do: dgettext("examples", "Image, 16/9")
 
+  def description,
+    do:
+      dgettext("examples", "A picture held at 16 by 9 while it loads, so the page does not jump.")
+
   # A picture drawn in the page, so the example needs no network.
   defp picture do
     svg =
@@ -17,7 +21,6 @@ defmodule MojaUI.Examples.AspectRatio.Image do
     "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
   end
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :picture, picture())
 

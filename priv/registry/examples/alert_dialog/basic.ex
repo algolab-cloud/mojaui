@@ -5,10 +5,12 @@ defmodule MojaUI.Examples.AlertDialog.Basic do
   import MojaUI.Components.AlertDialog
   import MojaUI.Components.Button
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Confirm a deletion")
 
-  @impl true
+  def description,
+    do:
+      dgettext("examples", "Asks before something that cannot be undone. Focus starts on Cancel.")
+
   def render(assigns) do
     ~H"""
     <div id={@id}>

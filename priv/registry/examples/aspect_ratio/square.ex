@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.AspectRatio.Square do
 
   def title, do: dgettext("examples", "Square and 4/3")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The same box as a square and as 4 by 3.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-start gap-6 p-6">

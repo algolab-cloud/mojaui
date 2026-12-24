@@ -9,20 +9,23 @@ defmodule MojaUI.Examples.AlertDialog.LiveAction do
 
   @project "garden"
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "An action that runs on the server")
+
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "The action runs on the server and is enabled only when the project's name is typed."
+      )
 
   # The server sends a tick every second, so the dialog is patched while the
   # person types the project's name.
-  @impl MojaUIDocs.Example
   def tick?, do: true
 
-  @impl true
   def mount(socket) do
     {:ok, assign(socket, tick: 0, open: false, typed: "", deleted: 0, project: @project)}
   end
 
-  @impl true
   def handle_event("open-change", %{"open" => open}, socket) do
     # A fresh question each time it opens. Not on close: the action's own
     # click and the close may reach the server in either order.
@@ -41,7 +44,6 @@ defmodule MojaUI.Examples.AlertDialog.LiveAction do
     end
   end
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :matches, assigns.typed == assigns.project)
 

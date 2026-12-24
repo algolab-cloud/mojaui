@@ -15,8 +15,12 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "card",
+        "borders",
         "multiple",
+        "disabled",
         "server_value",
+        "rtl",
         "tick"
       ],
       "gettext": [],
@@ -38,7 +42,10 @@
       "examples": [
         "basic",
         "destructive",
-        "notice"
+        "action",
+        "custom_colors",
+        "notice",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -64,8 +71,13 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "destructive",
+        "small",
+        "media",
+        "small_media",
+        "live_action",
         "server_open",
-        "live_action"
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -87,7 +99,9 @@
       "sdk_strategy": null,
       "examples": [
         "image",
-        "square"
+        "square",
+        "portrait",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

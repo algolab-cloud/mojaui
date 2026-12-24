@@ -5,17 +5,20 @@ defmodule MojaUI.Examples.Accordion.ServerValue do
   import MojaUI.Components.Accordion
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Opened by the server")
 
-  @impl true
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "The server decides which section is open: each button assigns a new value."
+      )
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, open: "delivery")}
 
-  @impl true
   def handle_event("open", %{"item" => item}, socket), do: {:noreply, assign(socket, :open, item)}
   def handle_event("close-all", _params, socket), do: {:noreply, assign(socket, :open, nil)}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">
