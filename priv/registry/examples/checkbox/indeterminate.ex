@@ -7,9 +7,11 @@ defmodule MojaUI.Examples.Checkbox.Indeterminate do
 
   def title, do: dgettext("examples", "Indeterminate")
 
+  def description,
+    do: dgettext("examples", "A third state for \"some of the items\".")
+
   @rows ~w(mon tue wed)
 
-  @impl true
   def update(assigns, socket) do
     {:ok,
      socket
@@ -19,7 +21,6 @@ defmodule MojaUI.Examples.Checkbox.Indeterminate do
 
   # The server owns the state: "all" is on when every row is, off when none is,
   # and indeterminate in between.
-  @impl true
   def handle_event("toggle_all", _params, socket) do
     picked =
       if MapSet.size(socket.assigns.picked) == length(@rows),
@@ -40,7 +41,6 @@ defmodule MojaUI.Examples.Checkbox.Indeterminate do
     {:noreply, assign(socket, :picked, picked)}
   end
 
-  @impl true
   def render(assigns) do
     count = MapSet.size(assigns.picked)
 

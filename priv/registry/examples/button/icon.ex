@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Button.Icon do
 
   def title, do: dgettext("examples", "Icon")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Square buttons with an icon alone. Each needs a `label`.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col gap-6 p-6">

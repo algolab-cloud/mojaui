@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.ButtonGroup.Basic do
   import MojaUI.Components.ButtonGroup
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Joined buttons for related actions.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-6 p-6">

@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.CodeBlock.LineNumbers do
 
   def title, do: dgettext("examples", "Line numbers and unsafe text")
 
+  def description,
+    do: dgettext("examples", "`title` names the file and `line_numbers` counts the lines.")
+
   @code """
   <script>alert("not run")</script>
   <p class="note">
@@ -15,7 +18,6 @@ defmodule MojaUI.Examples.CodeBlock.LineNumbers do
   <!-- a very long line that is wider than the block, so the code scrolls sideways instead of wrapping around -->
   """
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :code, String.trim_trailing(@code))
 

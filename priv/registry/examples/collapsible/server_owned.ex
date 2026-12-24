@@ -6,16 +6,15 @@ defmodule MojaUI.Examples.Collapsible.ServerOwned do
   import MojaUI.Components.Button
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Owned by the server")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The server owns the open state.")
+
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, open: false, changes: 0)}
 
-  @impl true
   def handle_event("open-change", %{"open" => open}, socket) do
     {:noreply, assign(socket, open: open == "true", changes: socket.assigns.changes + 1)}
   end
@@ -23,7 +22,6 @@ defmodule MojaUI.Examples.Collapsible.ServerOwned do
   def handle_event("server-open", _params, socket), do: {:noreply, assign(socket, :open, true)}
   def handle_event("server-close", _params, socket), do: {:noreply, assign(socket, :open, false)}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick={@tick}>

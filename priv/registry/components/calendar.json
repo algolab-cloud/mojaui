@@ -5,7 +5,7 @@
   "depends_on": ["button", "icon"],
   "js": ["calendar"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "min_max", "server_value"],
+  "examples": ["basic", "month_year", "presets", "date_time", "booked", "min_max", "cell_size", "server_value", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

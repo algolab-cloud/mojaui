@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Carousel.Sizes do
 
   import MojaUI.Components.Carousel
 
-  @impl true
   def title, do: dgettext("examples", "Several slides")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Several slides at once with `basis` classes.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center justify-center p-6 px-16">

@@ -7,10 +7,11 @@ defmodule MojaUI.Examples.ButtonGroup.Nested do
   import MojaUI.Components.Icon
   import MojaUI.Components.Input
 
-  @impl true
   def title, do: dgettext("examples", "Nested")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Groups inside a group, with a gap between them.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

@@ -6,6 +6,13 @@ defmodule MojaUI.Examples.CodeBlock.Highlighted do
 
   def title, do: dgettext("examples", "Highlighted on the server")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "`highlight` colours the code on the server, with no highlighter in the browser."
+      )
+
   @code """
   def total(items) do
     # add up the prices
@@ -33,7 +40,6 @@ defmodule MojaUI.Examples.CodeBlock.Highlighted do
     end)
   end
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :code, String.trim_trailing(@code))
 

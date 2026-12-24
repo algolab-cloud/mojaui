@@ -4,15 +4,15 @@ defmodule MojaUI.Examples.Carousel.Basic do
 
   import MojaUI.Components.Carousel
 
-  @impl true
   def title, do: dgettext("examples", "Basic")
+
+  def description,
+    do: dgettext("examples", "One slide at a time, with previous and next buttons.")
 
   # The page re-renders every second, so the buttons and slide labels that the
   # hook sets show that a server patch does not undo them.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} data-tick={@tick} class="flex items-center justify-center p-6 px-16">

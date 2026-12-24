@@ -6,13 +6,15 @@ defmodule MojaUI.Examples.CodeBlock.Basic do
 
   def title, do: dgettext("examples", "A titled block")
 
+  def description,
+    do: dgettext("examples", "Code with a copy button.")
+
   @code """
   defmodule Greeter do
     def hello(name), do: "Hello, \#{name}!"
   end
   """
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :code, String.trim_trailing(@code))
 

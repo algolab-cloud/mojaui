@@ -324,11 +324,21 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "variants",
+        "demo",
         "sizes",
+        "default",
+        "outline",
+        "secondary",
+        "ghost",
+        "destructive",
+        "text_link",
         "icon",
+        "with_icon",
         "loading",
-        "link"
+        "button_group",
+        "link",
+        "variants",
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -350,10 +360,17 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
-        "with_input",
-        "with_dropdown",
         "vertical",
-        "nested"
+        "size",
+        "nested",
+        "separator",
+        "split",
+        "with_input",
+        "input_group",
+        "with_dropdown",
+        "select",
+        "popover",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -378,8 +395,14 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "month_year",
+        "presets",
+        "date_time",
+        "booked",
         "min_max",
-        "server_value"
+        "cell_size",
+        "server_value",
+        "rtl"
       ],
       "gettext": [
         "April",
@@ -425,7 +448,10 @@
       "examples": [
         "basic",
         "action",
-        "plain"
+        "image",
+        "spacing",
+        "plain",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -449,8 +475,9 @@
       "examples": [
         "basic",
         "sizes",
-        "server_index",
+        "spacing",
         "vertical",
+        "server_index",
         "rtl"
       ],
       "gettext": [
@@ -520,9 +547,15 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "checked_state",
+        "description",
+        "invalid",
         "disabled",
+        "indeterminate",
+        "group",
+        "table",
         "with_field",
-        "indeterminate"
+        "rtl"
       ],
       "gettext": [
         "Partly selected"
@@ -547,8 +580,18 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "header",
         "line_numbers",
-        "highlighted"
+        "highlighted",
+        "highlighted_lines",
+        "diff",
+        "wrap",
+        "height",
+        "size",
+        "destructive",
+        "tabs",
+        "message",
+        "rtl"
       ],
       "gettext": [
         "Code copied",
@@ -572,8 +615,11 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "settings",
+        "file_tree",
+        "server_owned",
         "tick",
-        "server_owned"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

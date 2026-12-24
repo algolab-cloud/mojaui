@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Carousel.Rtl do
 
   import MojaUI.Components.Carousel
 
-  @impl true
   def title, do: dgettext("examples", "Right to left")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Slides run from right to left.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" class="flex items-center justify-center p-6 px-16">

@@ -6,15 +6,15 @@ defmodule MojaUI.Examples.Collapsible.Tick do
   import MojaUI.Components.Button, only: [button_variants: 1]
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Open across server updates")
+
+  def description,
+    do: dgettext("examples", "Stays open while the server updates the page.")
 
   # The docs route ticks this example once a second, so the browser tests can
   # check that an open section stays open while the server patches it.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6" data-tick={@tick}>

@@ -7,10 +7,11 @@ defmodule MojaUI.Examples.ButtonGroup.WithDropdown do
   import MojaUI.Components.DropdownMenu
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "With a dropdown menu")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A main action with more in a menu.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

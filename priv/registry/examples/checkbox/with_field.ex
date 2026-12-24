@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Checkbox.WithField do
 
   def title, do: dgettext("examples", "In a field")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Label, description and error from `field`.")
+
   def render(assigns) do
     assigns = assign(assigns, :errors, [dgettext("examples", "You must accept the terms.")])
 

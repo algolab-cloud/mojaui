@@ -80,3 +80,105 @@ msgstr "Kiungo kilichozimwa"
 # The registry description (button.json), shown on the docs site.
 msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
 msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane na hali ya kupakia."
+
+msgid "Buttons"
+msgstr "Vitufe"
+
+msgid "The actions of a form: one primary, the rest quieter."
+msgstr "Vitendo vya fomu: kimoja cha msingi, vingine vya utulivu."
+
+msgid "Send quote"
+msgstr "Tuma nukuu"
+
+msgid "Save draft"
+msgstr "Hifadhi rasimu"
+
+msgid "Discard"
+msgstr "Tupa"
+
+msgid "The primary action of a screen. Use one."
+msgstr "Kitendo kikuu cha skrini. Tumia kimoja."
+
+msgid "Create order"
+msgstr "Unda oda"
+
+msgid "A secondary action with a border."
+msgstr "Kitendo cha pili chenye mpaka."
+
+msgid "Export"
+msgstr "Hamisha"
+
+msgid "A filled but quiet action."
+msgstr "Kitendo kilichojazwa lakini cha utulivu."
+
+msgid "Preview"
+msgstr "Hakiki"
+
+msgid "No surface until hovered, for toolbars and rows."
+msgstr "Hakina mandhari hadi mshale upite, kwa zana na mistari."
+
+msgid "Skip for now"
+msgstr "Ruka kwa sasa"
+
+msgid "For actions that remove something."
+msgstr "Kwa vitendo vinavyoondoa kitu."
+
+msgid "Delete account"
+msgstr "Futa akaunti"
+
+msgid "A button that looks like a text link."
+msgstr "Kitufe kinachoonekana kama kiungo cha maandishi."
+
+msgid "Read the terms"
+msgstr "Soma masharti"
+
+msgid "Square buttons with an icon alone. Each needs a `label`."
+msgstr "Vitufe vya mraba vyenye ikoni tu. Kila kimoja kinahitaji `label`."
+
+msgid "With an icon"
+msgstr "Na aikoni"
+
+msgid "An icon before or after the text."
+msgstr "Ikoni kabla au baada ya maandishi."
+
+msgid "New contact"
+msgstr "Mwasiliani mpya"
+
+msgid "Download"
+msgstr "Pakua"
+
+msgid "Next step"
+msgstr "Hatua inayofuata"
+
+msgid "Button group"
+msgstr "Kundi la vitufe"
+
+msgid "Related actions joined into one control."
+msgstr "Vitendo vinavyohusiana vilivyounganishwa kuwa kidhibiti kimoja."
+
+msgid "Message actions"
+msgstr "Vitendo vya ujumbe"
+
+msgid "Reply"
+msgstr "Jibu"
+
+msgid "Forward"
+msgstr "Songa mbele"
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "Icons stay on the leading side and arrows flip."
+msgstr "Ikoni zinabaki upande wa mwanzo na mishale inageuka."
+
+msgid "All six variants side by side."
+msgstr "Mitindo yote sita kando kwa kando."
+
+msgid "`xs`, `sm`, the default and `lg`."
+msgstr "`xs`, `sm`, ya kawaida na `lg`."
+
+msgid "`loading` shows a spinner and stops a second press."
+msgstr "`loading` inaonyesha kizunguko na kuzuia bonyezo la pili."
+
+msgid "With `navigate`, `patch` or `href` the button is a real link."
+msgstr "Kwa `navigate`, `patch` au `href` kitufe ni kiungo halisi."
