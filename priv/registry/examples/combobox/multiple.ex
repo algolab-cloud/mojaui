@@ -4,18 +4,17 @@ defmodule MojaUI.Examples.Combobox.Multiple do
 
   import MojaUI.Components.Combobox
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Several values")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Several choices; the list stays open.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: ["mango"])}
 
-  @impl true
   def handle_event("changed", %{"value" => value}, socket) do
     {:noreply, assign(socket, :value, value || [])}
   end
 
-  @impl true
   def render(assigns) do
     assigns =
       assign(assigns, :fruits, [

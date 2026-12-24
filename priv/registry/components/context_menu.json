@@ -5,7 +5,7 @@
   "depends_on": ["icon"],
   "js": ["context_menu"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "with_options", "with_shortcuts"],
+  "examples": ["basic", "submenu", "with_shortcuts", "groups", "icons", "with_options", "destructive", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

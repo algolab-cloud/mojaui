@@ -6,21 +6,20 @@ defmodule MojaUI.Examples.DropdownMenu.Remount do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Items from the server")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The menu mounts again when the server changes its items.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, projects: [project(1), project(2)])}
 
   defp project(n), do: dgettext("examples", "Project %{n}", n: n)
 
-  @impl true
   def handle_event("add", _params, socket) do
     projects = socket.assigns.projects
     {:noreply, assign(socket, :projects, projects ++ [project(length(projects) + 1)])}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-4">

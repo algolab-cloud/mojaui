@@ -5,12 +5,13 @@ defmodule MojaUI.Examples.Combobox.ServerSearch do
   import MojaUI.Components.Combobox
   import MojaUI.Components.Button
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Searched on the server")
+
+  def description,
+    do: dgettext("examples", "The server searches while the person types.")
 
   # The example route sends a tick every second, so browser tests can check
   # that the list stays open across a server patch.
-  @impl true
   def tick?, do: true
 
   @towns [
@@ -87,7 +88,6 @@ defmodule MojaUI.Examples.Combobox.ServerSearch do
   # older ones that land after it.
   defp delay(query), do: max(0, 5 - String.length(query)) * 600
 
-  @impl true
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -101,7 +101,6 @@ defmodule MojaUI.Examples.Combobox.ServerSearch do
      )}
   end
 
-  @impl true
   def update(%{reply: {seq, query}}, socket) do
     {:ok,
      assign(socket,
@@ -112,7 +111,6 @@ defmodule MojaUI.Examples.Combobox.ServerSearch do
 
   def update(assigns, socket), do: {:ok, assign(socket, assigns)}
 
-  @impl true
   def handle_event("search", %{"q" => query, "seq" => seq}, socket) do
     send_update_after(__MODULE__, [id: socket.assigns.id, reply: {seq, query}], delay(query))
     {:noreply, assign(socket, :searches, socket.assigns.searches + 1)}
@@ -132,7 +130,6 @@ defmodule MojaUI.Examples.Combobox.ServerSearch do
   defp label(nil), do: nil
   defp label(value), do: Enum.find_value(search(""), &(&1.value == value && &1.label))
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col gap-4 p-6">

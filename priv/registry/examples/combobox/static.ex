@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Combobox.Static do
 
   import MojaUI.Components.Combobox
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Type to filter a list held in the page.")
+
   def render(assigns) do
     assigns =
       assign(assigns, :fruits, [

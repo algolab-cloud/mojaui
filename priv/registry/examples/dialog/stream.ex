@@ -4,19 +4,18 @@ defmodule MojaUI.Examples.Dialog.Stream do
 
   import MojaUI.Components.Dialog
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Rows streamed in")
 
+  def description,
+    do: dgettext("examples", "A stream inside keeps updating while the dialog is open.")
+
   # A new row arrives with each server tick, once a second.
-  @impl MojaUIDocs.Example
   def tick?, do: true
 
-  @impl true
   def mount(socket) do
     {:ok, socket |> assign(tick: 0, count: 0) |> stream(:rows, [])}
   end
 
-  @impl true
   def update(%{tick: tick}, socket) do
     row = %{id: tick, at: tick}
 
@@ -28,7 +27,6 @@ defmodule MojaUI.Examples.Dialog.Stream do
 
   def update(assigns, socket), do: {:ok, assign(socket, assigns)}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id}>

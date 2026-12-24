@@ -8,20 +8,19 @@ defmodule MojaUI.Examples.Drawer.Basic do
 
   @step 10
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Move goal")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A sheet from the bottom that can be dragged down to close.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, goal: 350)}
 
-  @impl true
   def handle_event("less", _params, socket),
     do: {:noreply, assign(socket, :goal, max(200, socket.assigns.goal - @step))}
 
   def handle_event("more", _params, socket),
     do: {:noreply, assign(socket, :goal, min(400, socket.assigns.goal + @step))}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id}>

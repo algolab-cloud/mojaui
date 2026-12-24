@@ -7,25 +7,23 @@ defmodule MojaUI.Examples.DropdownMenuExtras.SubMenu do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Sub-menus")
+
+  def description,
+    do: dgettext("examples", "Menus inside a menu.")
 
   # The docs route ticks this example once a second, so the browser tests can
   # check that the menu and its open sub-menu stay open across server patches.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, chosen: nil, count: 0)}
 
-  @impl true
   def handle_event("choose", %{"value" => value}, socket) do
     {:noreply, assign(socket, chosen: value, count: socket.assigns.count + 1)}
   end
 
   # Shortcut hints are key symbols, the same in every language, so they are
   # not translated.
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4" data-tick={@tick}>

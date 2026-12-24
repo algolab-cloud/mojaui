@@ -7,20 +7,19 @@ defmodule MojaUI.Examples.Combobox.Filter do
 
   @towns ~w(Arusha Dodoma Iringa Kigoma Mbeya Morogoro Moshi Mwanza Tabora Tanga)
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A filter with an All option")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A combobox that filters what the page shows.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, town: "")}
 
-  @impl true
   def handle_event("change", %{"town" => town}, socket),
     do: {:noreply, assign(socket, town: town)}
 
   def handle_event("change", _params, socket), do: {:noreply, socket}
   def handle_event("reset", _params, socket), do: {:noreply, assign(socket, town: "")}
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :towns, Enum.map(@towns, &{&1, String.downcase(&1)}))
 

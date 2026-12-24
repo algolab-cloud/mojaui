@@ -5,14 +5,14 @@ defmodule MojaUI.Examples.ContextMenu.WithOptions do
   import MojaUI.Components.ContextMenu
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Checkbox items, radio items and a sub-menu")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Checkbox and radio items that the server keeps.")
+
   def mount(socket),
     do: {:ok, assign(socket, tick: 0, bookmarks: true, urls: false, person: "amina", chosen: nil)}
 
-  @impl true
   def handle_event("toggle", %{"item" => "bookmarks", "checked" => checked}, socket),
     do: {:noreply, assign(socket, :bookmarks, checked)}
 
@@ -29,7 +29,6 @@ defmodule MojaUI.Examples.ContextMenu.WithOptions do
   def handle_event("reset", _params, socket),
     do: {:noreply, assign(socket, bookmarks: false, urls: true, person: "juma")}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4">

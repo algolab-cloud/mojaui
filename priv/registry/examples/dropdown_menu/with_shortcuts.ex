@@ -6,12 +6,13 @@ defmodule MojaUI.Examples.DropdownMenu.WithShortcuts do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Groups and shortcuts")
+
+  def description,
+    do: dgettext("examples", "Each item shows its key combination.")
 
   # Shortcut hints are key symbols, the same in every language, so they are
   # not translated.
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id}>

@@ -7,15 +7,15 @@ defmodule MojaUI.Examples.Dialog.Form do
   import MojaUI.Components.Field
   import MojaUI.Components.Input
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A live form")
+
+  def description,
+    do: dgettext("examples", "The server validates the form and closes the dialog when it saves.")
 
   # The server sends a tick every second, so the form is patched while the
   # person types in it.
-  @impl MojaUIDocs.Example
   def tick?, do: true
 
-  @impl true
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -27,7 +27,6 @@ defmodule MojaUI.Examples.Dialog.Form do
      )}
   end
 
-  @impl true
   def handle_event("open-change", %{"open" => open}, socket) do
     {:noreply, assign(socket, :open, open)}
   end
@@ -66,7 +65,6 @@ defmodule MojaUI.Examples.Dialog.Form do
     end)
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-3">

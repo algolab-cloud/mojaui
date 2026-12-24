@@ -646,10 +646,15 @@
       "sdk_strategy": "ignore",
       "examples": [
         "static",
-        "server_search",
-        "form",
         "multiple",
-        "filter"
+        "groups",
+        "server_search",
+        "filter",
+        "form",
+        "invalid",
+        "disabled",
+        "small",
+        "rtl"
       ],
       "gettext": [
         "%{count} results",
@@ -682,7 +687,11 @@
       "sdk_strategy": "attrs",
       "examples": [
         "inline",
-        "dialog"
+        "dialog",
+        "groups",
+        "shortcuts",
+        "scrollable",
+        "rtl"
       ],
       "gettext": [
         "Command palette",
@@ -713,8 +722,13 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "submenu",
+        "with_shortcuts",
+        "groups",
+        "icons",
         "with_options",
-        "with_shortcuts"
+        "destructive",
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -957,9 +971,13 @@
       "examples": [
         "basic",
         "form",
+        "custom_close",
+        "no_close",
+        "sticky_footer",
+        "scroll",
         "server_open",
         "stream",
-        "scroll"
+        "rtl"
       ],
       "gettext": [
         "Close",
@@ -988,9 +1006,13 @@
       "js_gz_kb": 66.3,
       "sdk_strategy": "attrs",
       "examples": [
+        "demo",
         "basic",
         "form",
-        "server_open"
+        "scrollable",
+        "tall",
+        "server_open",
+        "rtl"
       ],
       "gettext": [
         "Close",
@@ -1018,10 +1040,19 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "icons",
+        "submenu",
         "with_shortcuts",
+        "checkboxes",
+        "checkbox_icons",
+        "radio_group",
+        "radio_icons",
         "destructive",
         "links",
-        "remount"
+        "avatar",
+        "complex",
+        "remount",
+        "rtl"
       ],
       "gettext": [
         "Loading"

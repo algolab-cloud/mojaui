@@ -5,7 +5,7 @@
   "depends_on": ["button", "field", "icon", "input"],
   "js": ["drawer"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "form", "server_open"],
+  "examples": ["demo", "basic", "form", "scrollable", "tall", "server_open", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }
