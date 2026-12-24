@@ -11,7 +11,7 @@ defmodule MojaUI.Examples.Card.Spacing do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex justify-center p-6">
+    <div id={@id} class="flex w-full justify-center p-6">
       <.card class="w-full max-w-xs gap-3 py-4">
         <.card_header class="px-4">
           <.card_title>{dgettext("examples", "Compact card")}</.card_title>

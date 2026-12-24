@@ -12,7 +12,7 @@ defmodule MojaUI.Examples.Card.Rtl do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} dir="rtl" class="flex justify-center p-6">
+    <div id={@id} dir="rtl" class="flex w-full justify-center p-6">
       <.card class="w-full max-w-sm">
         <.card_header>
           <.card_title>{dgettext("examples", "Balance")}</.card_title>
