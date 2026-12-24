@@ -9,13 +9,15 @@ defmodule MojaUIDocsWeb.Layouts do
 
   import MojaUIDocsWeb.DocComponents
 
+  alias MojaUI.Components.{Button, Icon, Kbd, Sheet}
+  alias MojaUIDocs.Nav
+
   embed_templates "layouts/*"
 
   @doc """
-  The frame of a docs page: header with the theme and language switches, the
-  navigation (guides, then components grouped by class, then the blocks, from
-  `registry.json`)
-  and the page content.
+  The frame of a page: the header (links, search, language, theme, and on a
+  phone a menu with everything), the navigation (guides, components A to Z,
+  blocks) and the page's content.
 
       <Layouts.app locale={@locale} current_path={@current_path}>
         <h1>…</h1>
@@ -28,10 +30,7 @@ defmodule MojaUIDocsWeb.Layouts do
   slot :inner_block, required: true
 
   def app(assigns) do
-    assigns =
-      assigns
-      |> assign(:guides, MojaUIDocsWeb.GuideLive.pages())
-      |> assign(:groups, MojaUIDocs.Registry.groups())
+    assigns = assign(assigns, header: Nav.header(), sections: Nav.sections())
 
     ~H"""
     <div class="min-h-svh bg-background text-foreground">
@@ -41,28 +40,63 @@ defmodule MojaUIDocsWeb.Layouts do
       >
         {dgettext("docs", "Skip to content")}
       </a>
-      <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div class="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
-          <a
-            href="/"
+      <header class="sticky top-0 z-40 bg-background">
+        <div class="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-4 lg:px-6">
+          <.mobile_menu
+            header={@header}
+            sections={@sections}
+            current_path={@current_path}
+            locale={@locale}
+          />
+          <.link
+            navigate="/"
             id="brand"
-            class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold"
+            class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2"
           >
-            <span class="inline-flex size-6 items-center justify-center rounded-md bg-primary text-xs text-primary-foreground">
+            <span class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
               M
             </span>
             <span>MojaUI</span>
-          </a>
-          <nav aria-label={dgettext("docs", "Main")} class="hidden items-center gap-1 text-sm sm:flex">
+          </.link>
+          <nav aria-label={dgettext("docs", "Main")} class="hidden items-center text-sm lg:flex">
             <.link
-              navigate="/docs/installation"
-              class="inline-flex h-8 items-center rounded-md px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+              :for={page <- @header}
+              navigate={page.path}
+              aria-current={Nav.within?(page.path, @current_path) && "true"}
+              class="inline-flex h-8 items-center rounded-md px-2.5 font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
             >
-              {dgettext("docs", "Docs")}
+              {page.title}
             </.link>
           </nav>
-          <div class="ms-auto flex items-center gap-2">
-            <.language_switch locale={@locale} path={@current_path} />
+          <div class="ms-auto flex items-center gap-1">
+            <button
+              type="button"
+              id="search-button"
+              phx-click={MojaUI.JS.open("#docs-search")}
+              aria-haspopup="dialog"
+              class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-2 sm:h-8 sm:w-56 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 xl:w-64"
+            >
+              <Icon.icon name="search" class="sm:hidden" />
+              <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
+                {dgettext("docs", "Search documentation…")}
+              </span>
+              <Kbd.kbd aria-hidden="true" class="hidden bg-background sm:inline-flex">
+                <span class="hidden [[data-mac]_&]:inline">⌘K</span>
+                <span class="[[data-mac]_&]:hidden">Ctrl K</span>
+              </Kbd.kbd>
+            </button>
+            <Button.button
+              :if={repository_url()}
+              href={repository_url()}
+              variant="ghost"
+              size="sm"
+              class="hidden sm:inline-flex"
+            >
+              {dgettext("docs", "Source code")} <Icon.icon name="external-link" />
+            </Button.button>
+            <div class="hidden sm:block">
+              <.language_switch locale={@locale} path={@current_path} />
+            </div>
             <.theme_toggle />
           </div>
         </div>
@@ -71,38 +105,38 @@ defmodule MojaUIDocsWeb.Layouts do
       <main :if={!@sidebar} id="content" class="min-w-0">
         {render_slot(@inner_block)}
       </main>
-      <div :if={@sidebar} class="mx-auto flex max-w-7xl gap-10 px-4 sm:px-6">
-        <aside class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 md:block">
-          <nav id="docs-nav" aria-label={dgettext("docs", "Documentation")} class="space-y-6 text-sm">
-            <div>
-              <h2 class="mb-2 px-2 text-xs font-medium text-muted-foreground">
-                {dgettext("docs", "Getting started")}
-              </h2>
-              <ul class="space-y-0.5">
-                <li :for={{slug, title} <- @guides}>
-                  <.nav_link path={"/docs/" <> slug} current={@current_path}>{title}</.nav_link>
-                </li>
-              </ul>
-            </div>
-            <div :for={{class, entries} <- @groups} data-class={class}>
-              <h2 class="mb-2 px-2 text-xs font-medium text-muted-foreground">
-                {class_title(class)}
-              </h2>
-              <ul class="space-y-0.5">
-                <li :for={entry <- entries}>
-                  <.nav_link path={"/components/" <> entry["name"]} current={@current_path}>
-                    {entry["name"]}
-                  </.nav_link>
-                </li>
-              </ul>
-            </div>
-            <p :if={@groups == []} class="px-2 text-muted-foreground">
-              {dgettext("docs", "No components yet.")}
-            </p>
+      <div :if={@sidebar} class="mx-auto flex max-w-[90rem] gap-6 px-4 lg:px-6">
+        <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
+          <nav
+            id="docs-nav"
+            phx-hook=".NavScroll"
+            aria-label={dgettext("docs", "Documentation")}
+            class="docs-fade-y h-full overflow-y-auto overscroll-contain py-10 text-sm"
+          >
+            <.nav_sections sections={@sections} current_path={@current_path} />
           </nav>
-        </aside>
+          <%!-- Before the first paint; the hook does it after a live navigation. --%>
+          <script>
+            window.mojaDocsNav && window.mojaDocsNav()
+          </script>
+          <script :type={Phoenix.LiveView.ColocatedHook} name=".NavScroll">
+            // The navigation is a new element on each page: it takes the place
+            // the reader left it at, and brings the current page into view.
+            export default {
+              mounted() {
+                window.mojaDocsNav?.();
+                this.onScroll = () => {
+                  try {
+                    sessionStorage.setItem("moja-docs:nav", String(this.el.scrollTop));
+                  } catch (_) {}
+                };
+                this.el.addEventListener("scroll", this.onScroll, { passive: true });
+              },
+            };
+          </script>
+        </div>
 
-        <main id="content" class="min-w-0 flex-1 py-8">
+        <main id="content" class="min-w-0 flex-1">
           {render_slot(@inner_block)}
         </main>
       </div>
@@ -122,33 +156,202 @@ defmodule MojaUIDocsWeb.Layouts do
     """
   end
 
-  attr :path, :string, required: true
-  attr :current, :string, default: nil
-  slot :inner_block, required: true
+  @doc """
+  The address of the source repository, or `nil`: then nothing links to it.
+  Set with `config :moja_ui_docs, :repository_url, "https://…"`.
+  """
+  def repository_url, do: Application.get_env(:moja_ui_docs, :repository_url)
 
-  defp nav_link(assigns) do
+  attr :sections, :list, required: true
+  attr :current_path, :string, default: nil
+
+  # The classes of the links are on the list: a hundred links stay small.
+  defp nav_sections(assigns) do
     ~H"""
-    <.link
-      navigate={@path}
-      aria-current={@path == @current && "page"}
-      class={[
-        "flex h-8 items-center rounded-md px-2",
-        if(@path == @current,
-          do: "bg-accent font-medium text-accent-foreground",
-          else: "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        )
-      ]}
-    >
-      {render_slot(@inner_block)}
-    </.link>
+    <div class={[
+      "space-y-8 [&_a]:flex [&_a]:w-fit [&_a]:items-center [&_a]:rounded-md [&_a]:px-2 [&_a]:font-medium",
+      "[&_a]:transition-colors [&_a:hover]:bg-accent [&_a[aria-current]]:bg-accent",
+      "[&_a]:h-7.5 [&_a]:text-[0.8125rem] [&_a]:text-foreground"
+    ]}>
+      <section :for={{id, title, pages} <- @sections} data-section={id}>
+        <h2 class="mb-1.5 px-2 text-xs font-medium text-muted-foreground">{title}</h2>
+        <ul class="space-y-0.5">
+          <li :for={page <- pages}>
+            <.link navigate={page.path} aria-current={page.path == @current_path && "page"}>{page.title}</.link>
+          </li>
+        </ul>
+      </section>
+    </div>
     """
   end
 
-  @doc "The heading of a class group, or of the blocks, in the navigation."
+  attr :header, :list, required: true
+  attr :sections, :list, required: true
+  attr :current_path, :string, required: true
+  attr :locale, :string, required: true
+
+  defp mobile_menu(assigns) do
+    ~H"""
+    <div class="lg:hidden">
+      <Sheet.sheet id="site-menu" side="start">
+        <Sheet.sheet_trigger
+          for="site-menu"
+          variant="ghost"
+          size="icon"
+          label={dgettext("docs", "Menu")}
+          class="-ms-2"
+        >
+          <.lucide name="menu" class="size-5" />
+        </Sheet.sheet_trigger>
+        <Sheet.sheet_content
+          for="site-menu"
+          class="gap-0 data-[side=left]:w-80 data-[side=right]:w-80 max-w-[85vw]"
+        >
+          <Sheet.sheet_header class="border-b px-5">
+            <Sheet.sheet_title for="site-menu">{dgettext("docs", "Menu")}</Sheet.sheet_title>
+            <Sheet.sheet_description for="site-menu" class="sr-only">
+              {dgettext("docs", "The pages of the site, and its language.")}
+            </Sheet.sheet_description>
+          </Sheet.sheet_header>
+          <div class="min-h-0 flex-1 space-y-8 overflow-y-auto overscroll-contain px-3 py-5 [&_a]:h-9! [&_a]:w-full! [&_a]:text-base!">
+            <nav aria-label={dgettext("docs", "Main")}>
+              <.nav_sections
+                sections={[
+                  {"main", dgettext("docs", "Menu"),
+                   [%{path: "/", title: dgettext("docs", "Home")} | @header]}
+                ]}
+                current_path={@current_path}
+              />
+            </nav>
+            <nav aria-label={dgettext("docs", "Documentation")}>
+              <.nav_sections sections={@sections} current_path={@current_path} />
+            </nav>
+          </div>
+          <Sheet.sheet_footer class="flex-row items-center border-t px-5">
+            <span id="menu-language" class="text-sm text-muted-foreground">
+              {dgettext("docs", "Language")}
+            </span>
+            <nav aria-labelledby="menu-language" class="ms-auto flex gap-1">
+              <Button.button
+                :for={{code, name} <- languages()}
+                href={@current_path <> "?locale=" <> code}
+                size="sm"
+                variant={if code == @locale, do: "secondary", else: "ghost"}
+                lang={code}
+                hreflang={code}
+                aria-current={code == @locale && "true"}
+              >
+                {name}
+              </Button.button>
+            </nav>
+          </Sheet.sheet_footer>
+        </Sheet.sheet_content>
+      </Sheet.sheet>
+    </div>
+    """
+  end
+
+  @doc """
+  The script in the document's head. The theme is set before the first paint: the
+  stored choice, else the system's. The switch dispatches
+  `moja-docs:toggle-theme`.
+  """
+  def theme_script(assigns) do
+    ~H"""
+    <script>
+      (() => {
+        const KEY = "moja-docs:theme";
+        const root = document.documentElement;
+        const read = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+        const write = (t) => { try { localStorage.setItem(KEY, t); } catch (_) {} };
+        const apply = (t) => {
+          root.classList.toggle("dark", t === "dark");
+          root.setAttribute("data-theme", t);
+          root.style.colorScheme = t;
+        };
+        const system = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const stored = read();
+        apply(stored === "dark" || stored === "light" ? stored : system());
+        window.addEventListener("moja-docs:toggle-theme", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          write(next);
+          apply(next);
+        });
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+        });
+        // The key of a shortcut is named as the machine names it.
+        if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
+        // The left navigation: back to where the reader left it, with the
+        // current page in view.
+        window.mojaDocsNav = () => {
+          const nav = document.getElementById("docs-nav");
+          if (!nav || !nav.clientHeight) return;
+          try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
+          const link = nav.querySelector("[aria-current]");
+          if (!link) return;
+          const box = nav.getBoundingClientRect();
+          const at = link.getBoundingClientRect();
+          if (at.top < box.top + 40 || at.bottom > box.bottom - 40)
+            nav.scrollTop += at.top - box.top - nav.clientHeight / 2;
+        };
+      })();
+    </script>
+    """
+  end
+
+  attr :title, :string, default: nil
+  attr :description, :string, default: nil
+  attr :path, :string, required: true
+
+  @doc "What a search engine or a chat shows of a page: description, address, languages."
+  def social(assigns) do
+    base = MojaUIDocsWeb.Endpoint.url()
+
+    assigns =
+      assign(assigns,
+        title:
+          if(assigns.title in [nil, "MojaUI"], do: "MojaUI", else: assigns.title <> " · MojaUI"),
+        description: assigns.description || site_description(),
+        url: base <> assigns.path,
+        image: base <> "/images/social.png",
+        markdown:
+          MojaUIDocs.Markdown.page?(assigns.path) && MojaUIDocs.Markdown.path(assigns.path)
+      )
+
+    ~H"""
+    <meta name="description" content={@description} />
+    <link rel="canonical" href={@url} />
+    <link
+      :for={{code, _name} <- languages()}
+      rel="alternate"
+      hreflang={code}
+      href={@url <> "?locale=" <> code}
+    />
+    <link :if={@markdown} rel="alternate" type="text/markdown" href={@markdown} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MojaUI" />
+    <meta property="og:title" content={@title} />
+    <meta property="og:description" content={@description} />
+    <meta property="og:url" content={@url} />
+    <meta property="og:image" content={@image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    """
+  end
+
+  defp site_description do
+    dgettext(
+      "docs",
+      "Components for Phoenix LiveView in the look of shadcn/ui. Copy them into your app and make them your own."
+    )
+  end
+
+  @doc "What a component's class means, in a few words."
   @spec class_title(String.t()) :: String.t()
   def class_title("a"), do: dgettext("docs", "Markup")
   def class_title("b"), do: dgettext("docs", "With a hook")
   def class_title("c"), do: dgettext("docs", "Widgets")
-  def class_title("blocks"), do: dgettext("docs", "Blocks")
   def class_title(other), do: other
 end

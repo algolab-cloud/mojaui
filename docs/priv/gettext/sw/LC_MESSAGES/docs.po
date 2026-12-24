@@ -4,11 +4,23 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: sw\n"
 
+msgid "About"
+msgstr "Kuhusu"
+
 msgid "Action"
 msgstr "Kitendo"
 
-msgid "API"
-msgstr "API"
+msgid "Add the components it is built from:"
+msgstr "Ongeza vijenzi kinavyovitegemea:"
+
+msgid "All components"
+msgstr "Vijenzi vyote"
+
+msgid "API Reference"
+msgstr "Marejeo ya API"
+
+msgid "Area charts"
+msgstr "Chati za eneo"
 
 msgid "Attribute"
 msgstr "Sifa"
@@ -16,11 +28,29 @@ msgstr "Sifa"
 msgid "Attributes"
 msgstr "Sifa"
 
+msgid "Bar charts"
+msgstr "Chati za pau"
+
+msgid "Blocks"
+msgstr "Sehemu tayari"
+
 msgid "Browser support"
 msgstr "Vivinjari vinavyotumika"
 
+msgid "Chart tooltips"
+msgstr "Vidokezo vya chati"
+
+msgid "Charts"
+msgstr "Chati"
+
 msgid "Class"
 msgstr "Daraja"
+
+msgid "Colours"
+msgstr "Rangi"
+
+msgid "Command"
+msgstr "Amri"
 
 msgid "Components"
 msgstr "Vijenzi"
@@ -30,6 +60,18 @@ msgstr "Vijenzi vya Phoenix LiveView vyenye mwonekano wa shadcn/ui. Vinakili kwe
 
 msgid "Connection lost. Reconnecting…"
 msgstr "Muunganisho umekatika. Inaunganisha tena…"
+
+msgid "Copy as Markdown"
+msgstr "Nakili kama Markdown"
+
+msgid "Copy page"
+msgstr "Nakili ukurasa"
+
+msgid "Copy the source into `lib/my_app_web/components/ui/%{file}`, and put your app's name in place of `MyAppWeb`:"
+msgstr "Nakili msimbo kwenye `lib/my_app_web/components/ui/%{file}`, kisha weka jina la programu yako badala ya `MyAppWeb`:"
+
+msgid "Could not copy the page"
+msgstr "Imeshindwa kunakili ukurasa"
 
 msgid "Dark mode"
 msgstr "Hali ya giza"
@@ -46,6 +88,9 @@ msgstr "Nyaraka"
 msgid "Documentation"
 msgstr "Nyaraka"
 
+msgid "Every component in the library. Copy the ones you need into your app."
+msgstr "Vijenzi vyote vya maktaba. Nakili unavyohitaji kwenye programu yako."
+
 msgid "Examples"
 msgstr "Mifano"
 
@@ -58,8 +103,20 @@ msgstr "Anza"
 msgid "Getting started"
 msgstr "Kuanza"
 
+msgid "Guides"
+msgstr "Miongozo"
+
+msgid "Hide code"
+msgstr "Ficha msimbo"
+
 msgid "Home"
 msgstr "Mwanzo"
+
+msgid "Import it where you use it, or in `html_helpers` for the whole app:"
+msgstr "Kiingize (`import`) pale unapokitumia, au kwenye `html_helpers` kwa programu nzima:"
+
+msgid "Import its script in `assets/js/moja_ui.js`:"
+msgstr "Ingiza hati yake kwenye `assets/js/moja_ui.js`:"
 
 msgid "Installation"
 msgstr "Usakinishaji"
@@ -79,23 +136,95 @@ msgstr "Lugha"
 msgid "Languages"
 msgstr "Lugha"
 
+msgid "Line charts"
+msgstr "Chati za mstari"
+
 msgid "Main"
 msgstr "Kuu"
+
+msgid "Manual"
+msgstr "Kwa mkono"
 
 msgid "Markup"
 msgstr "Alama tu"
 
+msgid "Menu"
+msgstr "Menyu"
+
+msgid "More ways to read this page"
+msgstr "Njia nyingine za kusoma ukurasa huu"
+
+msgid "Move"
+msgstr "Sogea"
+
+msgid "Next page: %{title}"
+msgstr "Ukurasa unaofuata: %{title}"
+
 msgid "No components yet."
 msgstr "Bado hakuna vijenzi."
+
+msgid "No page found."
+msgstr "Hakuna ukurasa uliopatikana."
+
+msgid "On this page"
+msgstr "Kwenye ukurasa huu"
+
+msgid "Open the page"
+msgstr "Fungua ukurasa"
+
+msgid "Page copied"
+msgstr "Ukurasa umenakiliwa"
+
+msgid "Page not found"
+msgstr "Ukurasa haupatikani"
+
+msgid "Pages"
+msgstr "Kurasa"
 
 msgid "Pattern"
 msgstr "Mtindo"
 
+msgid "Pie charts"
+msgstr "Chati za duara"
+
 msgid "Pre-alpha, not ready for use."
 msgstr "Toleo la awali kabisa, bado halifai kutumika."
 
+msgid "Preview"
+msgstr "Onyesho"
+
+msgid "Previous and next page"
+msgstr "Ukurasa uliotangulia na unaofuata"
+
+msgid "Previous page: %{title}"
+msgstr "Ukurasa uliotangulia: %{title}"
+
+msgid "Radar charts"
+msgstr "Chati za rada"
+
+msgid "Radial charts"
+msgstr "Chati za mzunguko"
+
+msgid "Read the docs"
+msgstr "Soma nyaraka"
+
+msgid "Recent"
+msgstr "Za hivi karibuni"
+
 msgid "Required"
 msgstr "Inahitajika"
+
+msgid "Search documentation…"
+msgstr "Tafuta kwenye nyaraka…"
+
+msgid "Search the documentation"
+msgstr "Tafuta kwenye nyaraka"
+
+msgid "See the components"
+msgstr "Tazama vijenzi"
+
+msgid "Set up the library once, as the installation guide shows."
+msgstr "Sakinisha maktaba mara moja, kama mwongozo wa usakinishaji unavyoonyesha."
 
 msgid "Skip to content"
 msgstr "Ruka hadi maudhui"
@@ -103,32 +232,53 @@ msgstr "Ruka hadi maudhui"
 msgid "Slot"
 msgstr "Nafasi"
 
-msgid "Source"
+msgid "Something went wrong"
+msgstr "Hitilafu imetokea"
+
+msgid "Source code"
 msgstr "Msimbo"
 
 msgid "Testing"
 msgstr "Majaribio"
 
+msgid "The page could not be shown. Try again in a moment."
+msgstr "Ukurasa haukuweza kuonyeshwa. Jaribu tena baada ya muda mfupi."
+
+msgid "The pages of the site, and its language."
+msgstr "Kurasa za tovuti, na lugha yake."
+
+msgid "Themes"
+msgstr "Mandhari"
+
 msgid "Theming"
 msgstr "Mandhari"
+
+msgid "There is no page at this address. It may have moved, or the link is wrong."
+msgstr "Hakuna ukurasa kwenye anwani hii. Huenda umehamishwa, au kiungo si sahihi."
 
 msgid "Toggle theme"
 msgstr "Badilisha mandhari"
 
+msgid "Try another word, such as the name of a component."
+msgstr "Jaribu neno lingine, kama jina la kijenzi."
+
 msgid "Type"
 msgstr "Aina"
 
+msgid "Type to find a page, then press Enter to open it."
+msgstr "Andika ili kupata ukurasa, kisha bonyeza Enter kuufungua."
+
 msgid "UI SDK"
 msgstr "UI SDK"
+
+msgid "View as Markdown"
+msgstr "Tazama kama Markdown"
+
+msgid "View code"
+msgstr "Tazama msimbo"
 
 msgid "Widgets"
 msgstr "Vidhibiti"
 
 msgid "With a hook"
 msgstr "Pamoja na hook"
-
-msgid "Blocks"
-msgstr "Sehemu tayari"
-
-msgid "About"
-msgstr "Kuhusu"

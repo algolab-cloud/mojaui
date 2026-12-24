@@ -242,7 +242,7 @@ defmodule MojaUIDocs.Components.FormTest do
       assert has_element?(view, "#component[data-component=form]")
       assert has_element?(view, "#example-signup")
       assert has_element?(view, "#example-settings")
-      assert has_element?(view, "#example-signup pre", "defmodule MojaUI.Examples.Form.Signup")
+      assert has_element?(view, "#example-signup pre", "defmodule MyAppWeb.FormSignup")
       refute has_element?(view, "#install")
       refute has_element?(view, "#component-meta")
     end

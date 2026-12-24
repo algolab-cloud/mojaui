@@ -38,6 +38,13 @@ defmodule MojaUIDocsWeb.Plugs.Locale do
   end
 
   @doc false
+  # The search of the root layout is a LiveView with no route, so it has no path.
+  def on_mount(:default, :not_mounted_at_router, session, socket) do
+    locale = pick(nil, session["locale"])
+    put_locale(locale)
+    {:cont, Phoenix.Component.assign(socket, :locale, locale)}
+  end
+
   def on_mount(:default, params, session, socket) do
     params = if is_map(params), do: params, else: %{}
     locale = pick(params["locale"], session["locale"])

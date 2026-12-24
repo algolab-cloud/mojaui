@@ -26,6 +26,7 @@ defmodule MojaUIDocsWeb.Router do
     live_session :docs, on_mount: MojaUIDocsWeb.Plugs.Locale do
       live "/", HomeLive
       live "/docs/:page", GuideLive
+      live "/components", ComponentsLive
       live "/components/:name", ComponentLive
     end
   end
@@ -38,6 +39,12 @@ defmodule MojaUIDocsWeb.Router do
       root_layout: {MojaUIDocsWeb.Layouts, :example_root} do
       live "/examples/:component/:example", ExampleLive
     end
+  end
+
+  scope "/", MojaUIDocsWeb do
+    get "/llms.txt", SiteController, :llms
+    get "/sitemap.xml", SiteController, :sitemap
+    get "/robots.txt", SiteController, :robots
   end
 
   scope "/r", MojaUIDocsWeb do

@@ -46,5 +46,6 @@ defmodule MojaUIDocsWeb.Endpoint do
   plug Plug.MethodOverride
   plug Plug.Head
   plug Plug.Session, @session_options
+  plug MojaUIDocsWeb.Plugs.Markdown
   plug MojaUIDocsWeb.Router
 end

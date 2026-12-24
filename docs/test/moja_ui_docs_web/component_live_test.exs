@@ -68,7 +68,7 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
                ~s(id="keyboard")
              ])
 
-      assert has_element?(view, "#preview #example-variants details pre")
+      assert has_element?(view, "#preview #example-variants #code-variants-start pre")
       refute has_element?(view, "#preview h3")
     end
 
@@ -107,9 +107,46 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
   test "the icon page shows its example, its source and its registry facts", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/components/icon")
     assert has_element?(view, "#example-basic svg")
-    assert has_element?(view, "#example-basic pre", "MojaUI.Examples.Icon.Basic")
+    assert has_element?(view, "#example-basic pre", "MyAppWeb.IconBasic")
     assert has_element?(view, "#component-meta [data-class=a]")
     assert has_element?(view, "#docs-nav a[href='/components/icon']")
+  end
+
+  test "the source of an example is folded until it is asked for", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/dialog?locale=en")
+    refute has_element?(view, "#example-basic pre", "dialog_footer")
+    assert has_element?(view, "#code-basic-toggle[aria-expanded=false]", "View code")
+
+    view |> element("#code-basic-toggle") |> render_click()
+    assert has_element?(view, "#code-basic-toggle[aria-expanded=true]", "Hide code")
+    assert has_element?(view, "#code-basic-source pre", "dialog_footer")
+    assert has_element?(view, "#code-basic-source .hl-k", "defmodule")
+    # The other examples stay as they were.
+    assert has_element?(view, "#code-form-toggle[aria-expanded=false]")
+
+    view |> element("#code-basic-toggle") |> render_click()
+    refute has_element?(view, "#code-basic-source")
+  end
+
+  test "manual installation names what the component needs", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/dialog?locale=en")
+    assert has_element?(view, "#install-manual a[href='/components/button']", "Button")
+    assert has_element?(view, "#install-scripts", ~s(import "moja_ui/dialog"))
+    assert has_element?(view, "#install-manual", "lib/my_app_web/components/ui/dialog.ex")
+
+    view |> element("#install-source-toggle") |> render_click()
+    assert has_element?(view, "#install-source", "defmodule MyAppWeb.Components.UI.Dialog")
+    assert has_element?(view, "#install-source", "backend: MyAppWeb.Gettext")
+    refute has_element?(view, "#install-source", "MojaUI.Host.Gettext")
+  end
+
+  test "every entry of On this page has its place on the page", %{conn: conn} do
+    for path <- ~w(/components /components/dialog /components/sidebar /docs/forms) do
+      {:ok, view, _html} = live(conn, path)
+      ids = Regex.scan(~r/href="#([^"]+)" data-level/, view |> element("#toc") |> render())
+      assert ids != []
+      for [_, id] <- ids, do: assert(has_element?(view, "[id='#{id}']"), "#{path}: no ##{id}")
+    end
   end
 
   test "an unknown component is a 404", %{conn: conn} do
@@ -175,13 +212,13 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
   end
 
   test "only the first sentence of a prose lead is left out" do
-    alias MojaUIDocsWeb.ComponentLive
+    alias MojaUIDocs.ComponentPage
 
-    assert ComponentLive.drop_lead("A `a.b` box, e.g. One. It grows.\n\nMore.") ==
+    assert ComponentPage.drop_lead("A `a.b` box, e.g. One. It grows.\n\nMore.") ==
              "It grows.\n\nMore."
 
-    assert ComponentLive.drop_lead("A box.\n\nMore.\n") == "More.\n"
-    assert ComponentLive.drop_lead("    code. Here") == "    code. Here"
+    assert ComponentPage.drop_lead("A box.\n\nMore.\n") == "More.\n"
+    assert ComponentPage.drop_lead("    code. Here") == "    code. Here"
   end
 
   defp order(html, marks) do

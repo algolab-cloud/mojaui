@@ -28,31 +28,30 @@ defmodule MojaUIDocsWeb.GuideLive do
   def mount(%{"page" => page}, _session, socket) do
     unless page in @slugs, do: raise(MojaUIDocs.NotFoundError, "no guide page #{inspect(page)}")
 
+    guide = MojaUIDocs.Guides.load(page, socket.assigns.locale)
+
     {:ok,
      socket
      |> assign(:page, page)
-     |> assign(:page_title, title(page))
-     |> assign(:body, read(socket.assigns.locale, page))}
-  end
-
-  defp read(locale, page) do
-    dir = Application.app_dir(:moja_ui_docs, "priv/guides")
-
-    Enum.find_value([locale, "en"], "", fn l ->
-      case File.read(Path.join([dir, l, page <> ".md"])) do
-        {:ok, body} -> body
-        {:error, _} -> nil
-      end
-    end)
+     |> assign(:guide, guide)
+     |> assign(:page_title, guide.title)
+     |> assign(:page_description, guide.description)}
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app locale={@locale} current_path={@current_path}>
-      <article id="guide" data-page={@page} class="max-w-3xl">
-        <.markdown text={@body} />
-      </article>
+    <Layouts.app locale={@locale} current_path={@current_path} flash={@flash}>
+      <.doc_page
+        id="guide"
+        data-page={@page}
+        title={@guide.title}
+        description={@guide.description}
+        path={"/docs/" <> @page}
+        toc={toc(@guide.body)}
+      >
+        <.markdown text={@guide.body} id="guide" />
+      </.doc_page>
     </Layouts.app>
     """
   end

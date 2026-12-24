@@ -166,7 +166,8 @@ defmodule MojaUIDocsWeb.PagesTest do
     end
 
     test "every registry file writes the pattern as Mtindo:; Muundo: is still read" do
-      for path <- Path.wildcard(Path.join(SwDoc.dir(), "*.sw.md")) do
+      for path <- Path.wildcard(Path.join(SwDoc.dir(), "*.sw.md")),
+          not String.ends_with?(path, ".usage.sw.md") do
         text = File.read!(path)
         refute text =~ ~r/^Muundo:/m, "#{Path.basename(path)} uses Muundo:, write Mtindo:"
         assert text =~ ~r/^Mtindo: \S/m, "#{Path.basename(path)} has no Mtindo: line"
