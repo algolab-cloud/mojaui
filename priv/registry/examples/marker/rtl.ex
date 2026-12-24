@@ -15,11 +15,11 @@ defmodule MojaUI.Examples.Marker.Rtl do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-3">
       <.marker variant="separator">
-        <.marker_content>اليوم</.marker_content>
+        <.marker_content>{"اليوم"}</.marker_content>
       </.marker>
       <.marker>
         <.marker_icon><.icon name="check" /></.marker_icon>
-        <.marker_content>تم تسليم الطلب</.marker_content>
+        <.marker_content>{"تم تسليم الطلب"}</.marker_content>
       </.marker>
     </div>
     """

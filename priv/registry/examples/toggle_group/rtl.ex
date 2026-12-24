@@ -20,8 +20,8 @@ defmodule MojaUI.Examples.ToggleGroup.Rtl do
         value="one"
         label="العرض"
       >
-        <:item value="one">يوم</:item>
-        <:item value="two">أسبوع</:item>
+        <:item value="one">{"يوم"}</:item>
+        <:item value="two">{"أسبوع"}</:item>
       </.toggle_group>
     </div>
     """

@@ -15,14 +15,14 @@ defmodule MojaUI.Examples.Tabs.Rtl do
     <div id={@id} dir="rtl" lang="ar" class="w-full max-w-sm">
       <.tabs id={"#{@id}-tabs"} value="one">
         <.tabs_list for={"#{@id}-tabs"} label="الطلبات">
-          <.tabs_trigger for={"#{@id}-tabs"} value="one">الكل</.tabs_trigger>
-          <.tabs_trigger for={"#{@id}-tabs"} value="two">مفتوحة</.tabs_trigger>
+          <.tabs_trigger for={"#{@id}-tabs"} value="one">{"الكل"}</.tabs_trigger>
+          <.tabs_trigger for={"#{@id}-tabs"} value="two">{"مفتوحة"}</.tabs_trigger>
         </.tabs_list>
         <.tabs_content for={"#{@id}-tabs"} value="one" selected>
-          <p class="py-4 text-sm">كل الطلبات.</p>
+          <p class="py-4 text-sm">{"كل الطلبات."}</p>
         </.tabs_content>
         <.tabs_content for={"#{@id}-tabs"} value="two">
-          <p class="py-4 text-sm">الطلبات المفتوحة.</p>
+          <p class="py-4 text-sm">{"الطلبات المفتوحة."}</p>
         </.tabs_content>
       </.tabs>
     </div>

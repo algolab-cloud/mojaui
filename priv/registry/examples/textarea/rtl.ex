@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.Textarea.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
-      <.label for={"#{@id}-note"}>ملاحظة</.label>
+      <.label for={"#{@id}-note"}>{"ملاحظة"}</.label>
       <.textarea id={"#{@id}-note"} name="note_ar" placeholder="اكتب ملاحظتك" />
     </div>
     """

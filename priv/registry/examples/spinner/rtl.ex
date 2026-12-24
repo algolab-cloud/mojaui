@@ -13,7 +13,7 @@ defmodule MojaUI.Examples.Spinner.Rtl do
   def render(assigns) do
     ~H"""
     <p id={@id} dir="rtl" lang="ar" class="flex items-center gap-2 text-sm">
-      <.spinner label="جارٍ التحميل" />جارٍ تجهيز الطلب
+      <.spinner label="جارٍ التحميل" />{"جارٍ تجهيز الطلب"}
     </p>
     """
   end

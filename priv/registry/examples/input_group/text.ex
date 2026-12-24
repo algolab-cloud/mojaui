@@ -19,7 +19,7 @@ defmodule MojaUI.Examples.InputGroup.Text do
     <div id={@id} class="grid w-full max-w-sm gap-4">
       <.input_group>
         <.input_group_addon>
-          <.input_group_text>TZS</.input_group_text>
+          <.input_group_text>{"TZS"}</.input_group_text>
         </.input_group_addon>
         <.input_group_input
           name="price"
@@ -35,7 +35,7 @@ defmodule MojaUI.Examples.InputGroup.Text do
           placeholder={dgettext("examples", "your-shop")}
         />
         <.input_group_addon align="inline-end">
-          <.input_group_text>.example.com</.input_group_text>
+          <.input_group_text>{".example.com"}</.input_group_text>
         </.input_group_addon>
       </.input_group>
     </div>

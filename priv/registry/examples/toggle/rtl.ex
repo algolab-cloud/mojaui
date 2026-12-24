@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.Toggle.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar">
-      <.toggle id={"#{@id}-bold"} variant="outline"><.icon name="bold" />عريض</.toggle>
+      <.toggle id={"#{@id}-bold"} variant="outline"><.icon name="bold" />{"عريض"}</.toggle>
     </div>
     """
   end

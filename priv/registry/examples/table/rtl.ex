@@ -16,7 +16,9 @@ defmodule MojaUI.Examples.Table.Rtl do
       <.table label="الفواتير">
         <.table_header>
           <.table_row>
-            <.table_head>الفاتورة</.table_head><.table_head class="text-end">المبلغ</.table_head>
+            <.table_head>{"الفاتورة"}</.table_head><.table_head class="text-end">
+              {"المبلغ"}
+            </.table_head>
           </.table_row>
         </.table_header>
         <.table_body>

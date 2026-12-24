@@ -21,14 +21,14 @@ defmodule MojaUI.Examples.Message.Rtl do
       <.message>
         <.message_content>
           <.bubble variant="muted">
-            <.bubble_content>هل المتجر مفتوح يوم الأحد؟</.bubble_content>
+            <.bubble_content>{"هل المتجر مفتوح يوم الأحد؟"}</.bubble_content>
           </.bubble>
         </.message_content>
       </.message>
       <.message align="end">
         <.message_content>
           <.bubble>
-            <.bubble_content>نعم، من العاشرة.</.bubble_content>
+            <.bubble_content>{"نعم، من العاشرة."}</.bubble_content>
           </.bubble>
         </.message_content>
       </.message>

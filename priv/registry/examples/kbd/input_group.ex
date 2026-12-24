@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.Kbd.InputGroup do
         />
         <.input_group_addon align="inline-end">
           <.kbd_group>
-            <.kbd>Ctrl</.kbd><.kbd>K</.kbd>
+            <.kbd>{"Ctrl"}</.kbd><.kbd>{"K"}</.kbd>
           </.kbd_group>
         </.input_group_addon>
       </.input_group>

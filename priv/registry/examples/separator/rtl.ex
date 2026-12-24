@@ -13,10 +13,10 @@ defmodule MojaUI.Examples.Separator.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="w-full max-w-sm text-sm">
-      <p class="font-medium">مركز المساعدة</p>
-      <p class="text-muted-foreground">إجابات قصيرة.</p>
+      <p class="font-medium">{"مركز المساعدة"}</p>
+      <p class="text-muted-foreground">{"إجابات قصيرة."}</p>
       <.separator class="my-4" />
-      <p>اتصل بنا في أي وقت.</p>
+      <p>{"اتصل بنا في أي وقت."}</p>
     </div>
     """
   end

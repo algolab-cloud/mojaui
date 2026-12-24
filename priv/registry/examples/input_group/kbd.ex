@@ -23,7 +23,7 @@ defmodule MojaUI.Examples.InputGroup.Kbd do
           placeholder={dgettext("examples", "Search the help pages")}
         />
         <.input_group_addon align="inline-end">
-          <.kbd>Ctrl K</.kbd>
+          <.kbd>{"Ctrl K"}</.kbd>
         </.input_group_addon>
       </.input_group>
     </div>

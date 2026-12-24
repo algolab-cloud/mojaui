@@ -15,7 +15,7 @@ defmodule MojaUI.Examples.Switch.Rtl do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="flex items-center gap-2">
       <.switch id={"#{@id}-on"} name="on_ar" checked />
-      <.label for={"#{@id}-on"}>تنبيهات الرسائل</.label>
+      <.label for={"#{@id}-on"}>{"تنبيهات الرسائل"}</.label>
     </div>
     """
   end

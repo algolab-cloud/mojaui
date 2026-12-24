@@ -21,7 +21,7 @@ defmodule MojaUI.Examples.InputGroup.InlineEnd do
           placeholder="0.0"
         />
         <.input_group_addon align="inline-end">
-          <.input_group_text>kg</.input_group_text>
+          <.input_group_text>{"kg"}</.input_group_text>
         </.input_group_addon>
       </.input_group>
     </div>

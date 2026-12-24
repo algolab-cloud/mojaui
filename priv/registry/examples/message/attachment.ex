@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.Message.Attachment do
             <.attachment_media><.icon name="file-text" /></.attachment_media>
             <.attachment_content>
               <.attachment_title>{dgettext("examples", "receipt-1042.pdf")}</.attachment_title>
-              <.attachment_description>PDF · 120 KB</.attachment_description>
+              <.attachment_description>{"PDF · 120 KB"}</.attachment_description>
             </.attachment_content>
           </.attachment>
           <.bubble>

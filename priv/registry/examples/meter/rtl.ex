@@ -13,7 +13,7 @@ defmodule MojaUI.Examples.Meter.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
-      <p class="text-sm">مساحة التخزين</p>
+      <p class="text-sm">{"مساحة التخزين"}</p>
       <.meter id={"#{@id}-meter"} value={6} max={10} label="مساحة التخزين" />
     </div>
     """

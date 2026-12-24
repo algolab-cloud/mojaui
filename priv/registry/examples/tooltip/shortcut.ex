@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.Tooltip.Shortcut do
         </.tooltip_trigger>
         <.tooltip_content>
           {dgettext("examples", "Save")}
-          <.kbd>Ctrl S</.kbd>
+          <.kbd>{"Ctrl S"}</.kbd>
         </.tooltip_content>
       </.tooltip>
     </div>

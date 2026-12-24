@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.Kbd.Tooltip do
         </.tooltip_trigger>
         <.tooltip_content>
           {dgettext("examples", "Copy")}
-          <.kbd>Ctrl C</.kbd>
+          <.kbd>{"Ctrl C"}</.kbd>
         </.tooltip_content>
       </.tooltip>
     </div>

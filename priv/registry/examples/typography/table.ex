@@ -31,12 +31,12 @@ defmodule MojaUI.Examples.Typography.Table do
             <.table_row>
               <.table_cell>{dgettext("examples", "City centre")}</.table_cell><.table_cell>
                 {dgettext("examples", "Same day")}
-              </.table_cell><.table_cell class="text-end">TZS 3,000</.table_cell>
+              </.table_cell><.table_cell class="text-end">{"TZS 3,000"}</.table_cell>
             </.table_row>
             <.table_row>
               <.table_cell>{dgettext("examples", "Outer areas")}</.table_cell><.table_cell>
                 {dgettext("examples", "Next day")}
-              </.table_cell><.table_cell class="text-end">TZS 6,000</.table_cell>
+              </.table_cell><.table_cell class="text-end">{"TZS 6,000"}</.table_cell>
             </.table_row>
           </.table_body>
         </.table>

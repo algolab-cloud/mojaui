@@ -15,9 +15,9 @@ defmodule MojaUI.Examples.Kbd.Button do
     ~H"""
     <div id={@id} class="flex gap-2">
       <.button variant="outline">{dgettext("examples", "Accept")}
-      <.kbd>Enter</.kbd></.button>
+      <.kbd>{"Enter"}</.kbd></.button>
       <.button variant="outline">{dgettext("examples", "Cancel")}
-      <.kbd>Esc</.kbd></.button>
+      <.kbd>{"Esc"}</.kbd></.button>
     </div>
     """
   end

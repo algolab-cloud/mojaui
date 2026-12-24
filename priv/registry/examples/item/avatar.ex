@@ -19,7 +19,7 @@ defmodule MojaUI.Examples.Item.Avatar do
       <.item variant="outline">
         <.item_media>
           <.avatar>
-            <.avatar_fallback>FD</.avatar_fallback>
+            <.avatar_fallback>{"FD"}</.avatar_fallback>
           </.avatar>
         </.item_media>
         <.item_content>
@@ -36,13 +36,13 @@ defmodule MojaUI.Examples.Item.Avatar do
         <.item_media>
           <.avatar_group>
             <.avatar>
-              <.avatar_fallback>SA</.avatar_fallback>
+              <.avatar_fallback>{"SA"}</.avatar_fallback>
             </.avatar>
             <.avatar>
-              <.avatar_fallback>DL</.avatar_fallback>
+              <.avatar_fallback>{"DL"}</.avatar_fallback>
             </.avatar>
             <.avatar>
-              <.avatar_fallback>AC</.avatar_fallback>
+              <.avatar_fallback>{"AC"}</.avatar_fallback>
             </.avatar>
           </.avatar_group>
         </.item_media>

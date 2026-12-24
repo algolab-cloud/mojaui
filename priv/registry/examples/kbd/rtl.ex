@@ -13,9 +13,9 @@ defmodule MojaUI.Examples.Kbd.Rtl do
   def render(assigns) do
     ~H"""
     <p id={@id} dir="rtl" lang="ar" class="text-sm text-muted-foreground">
-      للحفظ اضغط
+      {"للحفظ اضغط"}
       <.kbd_group>
-        <.kbd>Ctrl</.kbd><.kbd>S</.kbd>
+        <.kbd>{"Ctrl"}</.kbd><.kbd>{"S"}</.kbd>
       </.kbd_group>
     </p>
     """

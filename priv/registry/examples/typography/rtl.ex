@@ -13,11 +13,11 @@ defmodule MojaUI.Examples.Typography.Rtl do
   def render(assigns) do
     ~H"""
     <article id={@id} dir="rtl" lang="ar" class="w-full max-w-md">
-      <.typography_h3>دليل الاستخدام</.typography_h3>
-      <.typography_p>هذه فقرة قصيرة لتجربة الخط.</.typography_p>
-      <.typography_blockquote>الوضوح أهم من الزخرفة.</.typography_blockquote>
+      <.typography_h3>{"دليل الاستخدام"}</.typography_h3>
+      <.typography_p>{"هذه فقرة قصيرة لتجربة الخط."}</.typography_p>
+      <.typography_blockquote>{"الوضوح أهم من الزخرفة."}</.typography_blockquote>
       <.typography_list>
-        <li>سهل القراءة</li><li>متوازن</li>
+        <li>{"سهل القراءة"}</li><li>{"متوازن"}</li>
       </.typography_list>
     </article>
     """

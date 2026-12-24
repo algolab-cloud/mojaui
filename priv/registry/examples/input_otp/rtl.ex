@@ -17,7 +17,7 @@ defmodule MojaUI.Examples.InputOtp.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="flex flex-col items-center gap-2">
-      <p class="text-sm">رمز التحقق</p>
+      <p class="text-sm">{"رمز التحقق"}</p>
       <div dir="ltr">
         <.input_otp
           id={"#{@id}-code"}

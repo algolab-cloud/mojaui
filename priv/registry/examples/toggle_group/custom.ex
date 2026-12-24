@@ -22,19 +22,19 @@ defmodule MojaUI.Examples.ToggleGroup.Custom do
         class="[&>*]:h-auto [&>*]:flex-col [&>*]:px-5 [&>*]:py-3"
       >
         <:item value="light">
-          <span class="text-2xl font-light">Aa</span><span class="text-xs">{dgettext(
+          <span class="text-2xl font-light">{"Aa"}</span><span class="text-xs">{dgettext(
             "examples",
             "Light"
           )}</span>
         </:item>
         <:item value="medium">
-          <span class="text-2xl font-medium">Aa</span><span class="text-xs">{dgettext(
+          <span class="text-2xl font-medium">{"Aa"}</span><span class="text-xs">{dgettext(
             "examples",
             "Medium"
           )}</span>
         </:item>
         <:item value="bold">
-          <span class="text-2xl font-bold">Aa</span><span class="text-xs">{dgettext(
+          <span class="text-2xl font-bold">{"Aa"}</span><span class="text-xs">{dgettext(
             "examples",
             "Bold"
           )}</span>

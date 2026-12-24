@@ -18,10 +18,10 @@ defmodule MojaUI.Examples.Item.Rtl do
       <.item variant="outline">
         <.item_media variant="icon"><.icon name="bell" /></.item_media>
         <.item_content>
-          <.item_title>التنبيهات</.item_title>
-          <.item_description>اختر ما نخبرك به.</.item_description>
+          <.item_title>{"التنبيهات"}</.item_title>
+          <.item_description>{"اختر ما نخبرك به."}</.item_description>
         </.item_content>
-        <.item_actions><.button size="sm" variant="outline">إدارة</.button></.item_actions>
+        <.item_actions><.button size="sm" variant="outline">{"إدارة"}</.button></.item_actions>
       </.item>
     </div>
     """

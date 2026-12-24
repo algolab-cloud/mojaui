@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.Label.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
-      <.label for={"#{@id}-name"}>الاسم الكامل</.label>
+      <.label for={"#{@id}-name"}>{"الاسم الكامل"}</.label>
       <.input id={"#{@id}-name"} name="name_ar" />
     </div>
     """

@@ -13,7 +13,7 @@ defmodule MojaUI.Examples.Progress.Rtl do
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
-      <p class="text-sm">جارٍ الرفع</p>
+      <p class="text-sm">{"جارٍ الرفع"}</p>
       <.progress id={"#{@id}-bar"} value={66} label="جارٍ الرفع" />
     </div>
     """

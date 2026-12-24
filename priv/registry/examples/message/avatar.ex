@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.Message.Avatar do
       <.message>
         <.message_avatar>
           <.avatar>
-            <.avatar_fallback>CU</.avatar_fallback>
+            <.avatar_fallback>{"CU"}</.avatar_fallback>
           </.avatar>
         </.message_avatar>
         <.message_content>
@@ -30,7 +30,7 @@ defmodule MojaUI.Examples.Message.Avatar do
       <.message align="end">
         <.message_avatar>
           <.avatar>
-            <.avatar_fallback>FD</.avatar_fallback>
+            <.avatar_fallback>{"FD"}</.avatar_fallback>
           </.avatar>
         </.message_avatar>
         <.message_content>

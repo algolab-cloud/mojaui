@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.InputGroup.Rtl do
           placeholder="ابحث في الطلبات"
         />
         <.input_group_addon align="inline-end">
-          <.input_group_button variant="secondary">بحث</.input_group_button>
+          <.input_group_button variant="secondary">{"بحث"}</.input_group_button>
         </.input_group_addon>
       </.input_group>
     </div>

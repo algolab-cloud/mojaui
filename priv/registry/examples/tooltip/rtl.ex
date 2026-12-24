@@ -15,8 +15,8 @@ defmodule MojaUI.Examples.Tooltip.Rtl do
     ~H"""
     <div id={@id} dir="rtl" lang="ar" class="flex justify-center p-12">
       <.tooltip id={"#{@id}-tip"}>
-        <.tooltip_trigger><.button variant="outline">مرر هنا</.button></.tooltip_trigger>
-        <.tooltip_content>إضافة إلى القائمة</.tooltip_content>
+        <.tooltip_trigger><.button variant="outline">{"مرر هنا"}</.button></.tooltip_trigger>
+        <.tooltip_content>{"إضافة إلى القائمة"}</.tooltip_content>
       </.tooltip>
     </div>
     """

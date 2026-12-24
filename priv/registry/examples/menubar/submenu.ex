@@ -21,8 +21,8 @@ defmodule MojaUI.Examples.Menubar.Submenu do
             <.menubar_sub>
               <.menubar_sub_trigger>{dgettext("examples", "Export as")}</.menubar_sub_trigger>
               <.menubar_sub_content>
-                <.menubar_item>PDF</.menubar_item>
-                <.menubar_item>CSV</.menubar_item>
+                <.menubar_item>{"PDF"}</.menubar_item>
+                <.menubar_item>{"CSV"}</.menubar_item>
               </.menubar_sub_content>
             </.menubar_sub>
           </.menubar_content>
