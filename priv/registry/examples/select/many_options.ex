@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Select.ManyOptions do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Many options")
 
+  def description,
+    do: dgettext("examples", "A long list scrolls inside its box.")
+
   @impl true
   def render(assigns) do
     assigns =

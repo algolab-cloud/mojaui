@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Resizable.Nested do
   @impl true
   def title, do: dgettext("examples", "Nested")
 
+  def description,
+    do: dgettext("examples", "A group inside a panel makes three areas.")
+
   @impl true
   def render(assigns) do
     ~H"""

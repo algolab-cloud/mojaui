@@ -1929,11 +1929,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "with_handle",
         "horizontal",
         "vertical",
-        "with_handle",
-        "server_sizes",
         "nested",
+        "server_sizes",
         "rtl"
       ],
       "gettext": [
@@ -1956,7 +1956,9 @@
       "sdk_strategy": null,
       "examples": [
         "tags",
-        "images"
+        "images",
+        "chat",
+        "rtl"
       ],
       "gettext": [
         "Scrollable region"
@@ -1978,6 +1980,7 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "dashboard",
         "range"
       ],
       "gettext": [
@@ -2005,11 +2008,14 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "form",
         "groups",
-        "server_value",
         "many_options",
-        "filter"
+        "disabled",
+        "invalid",
+        "form",
+        "server_value",
+        "filter",
+        "rtl"
       ],
       "gettext": [
         "Select an option"
@@ -2032,7 +2038,10 @@
       "examples": [
         "horizontal",
         "vertical",
-        "semantic"
+        "menu",
+        "list",
+        "semantic",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2062,8 +2071,10 @@
         "basic",
         "sides",
         "form",
+        "scroll",
+        "no_close",
         "server_open",
-        "scroll"
+        "rtl"
       ],
       "gettext": [
         "Close",

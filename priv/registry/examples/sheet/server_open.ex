@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Sheet.ServerOpen do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Opened by the server")
 
+  def description,
+    do: dgettext("examples", "The server opens and closes it.")
+
   @impl MojaUIDocs.Example
   def tick?, do: true
 

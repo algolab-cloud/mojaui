@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.ScrollArea.Tags do
   @impl true
   def title, do: dgettext("examples", "Tags")
 
+  def description,
+    do: dgettext("examples", "A long list in a short box with its own scroll bar.")
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :tags, for(n <- 50..1//-1, do: "v1.2.0-beta.#{n}"))

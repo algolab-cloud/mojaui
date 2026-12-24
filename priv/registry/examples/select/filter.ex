@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Select.Filter do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "An All option, and an error")
 
+  def description,
+    do: dgettext("examples", "A select that filters a list on the page.")
+
   @impl true
   def mount(socket) do
     {:ok, assign(socket, tick: 0, form: to_form(%{"status" => "paid", "method" => nil}))}

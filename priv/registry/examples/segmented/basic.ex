@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Segmented.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Links and buttons")
 
+  def description,
+    do: dgettext("examples", "Tabs drawn as one control, with the choice held by the server.")
+
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)

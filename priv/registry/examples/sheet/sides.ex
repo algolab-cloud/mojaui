@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Sheet.Sides do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Sides")
 
+  def description,
+    do: dgettext("examples", "It can come from any of the four sides.")
+
   @impl true
   def render(assigns) do
     assigns =

@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Resizable.Horizontal do
   @impl true
   def title, do: dgettext("examples", "Horizontal")
 
+  def description,
+    do: dgettext("examples", "Two panels side by side that the person can drag.")
+
   @impl true
   def render(assigns) do
     ~H"""
