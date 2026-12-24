@@ -24,6 +24,11 @@ defmodule MojaUIDocsWeb.Layouts do
   attr :locale, :string, required: true
   attr :current_path, :string, default: "/"
   attr :flash, :map, default: %{}, doc: "The page's flash, shown as toasts."
+
+  attr :sidebar, :boolean,
+    default: true,
+    doc: "`false` is a full-width page, without the navigation."
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -67,7 +72,10 @@ defmodule MojaUIDocsWeb.Layouts do
         </div>
       </header>
 
-      <div class="mx-auto flex max-w-7xl gap-10 px-4 sm:px-6">
+      <main :if={!@sidebar} id="content" class="min-w-0">
+        {render_slot(@inner_block)}
+      </main>
+      <div :if={@sidebar} class="mx-auto flex max-w-7xl gap-10 px-4 sm:px-6">
         <aside class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 md:block">
           <nav id="docs-nav" aria-label={dgettext("docs", "Documentation")} class="space-y-6 text-sm">
             <div>
