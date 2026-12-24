@@ -18,7 +18,8 @@ defmodule MojaUIDocs.UsageGToZTest do
               |> Enum.sort()
 
   # Components still waiting for their examples and usage pages.
-  @pending @components -- ~w(hover_card icon input input_group input_otp item kbd label)
+  @pending @components --
+             ~w(hover_card icon input input_group input_otp item kbd label list_state marker menubar message message_scroller meter native_select navigation_menu)
 
   for name <- @components -- @pending do
     test "#{name}: examples render, described, in both languages" do

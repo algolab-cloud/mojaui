@@ -7,6 +7,13 @@ defmodule MojaUI.Examples.Marker.Status do
 
   def title, do: dgettext("examples", "Status")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A running task, a finished one and a link, as quiet rows in a conversation."
+      )
+
   @impl true
   def render(assigns) do
     ~H"""

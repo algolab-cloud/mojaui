@@ -11,6 +11,9 @@ defmodule MojaUI.Examples.MessageScroller.Streaming do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A reply that grows")
 
+  def description,
+    do: dgettext("examples", "The view follows a reply as the server streams more of it.")
+
   # A new part of the answer arrives with each server tick, once a second.
   @impl MojaUIDocs.Example
   def tick?, do: true

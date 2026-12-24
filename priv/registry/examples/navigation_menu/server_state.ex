@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.NavigationMenu.ServerState do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Current page and open panel from the server")
 
+  def description,
+    do: dgettext("examples", "The server knows which panel is open.")
+
   # The example route sends a tick every second, so browser tests can check
   # that an open panel survives server patches. The links patch the URL
   # (`?page=…`); the route passes the query as `params`, and the link for that

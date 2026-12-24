@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.ListState.Empty do
   @impl true
   def title, do: dgettext("examples", "Nothing to show")
 
+  def description,
+    do: dgettext("examples", "What to show when a list has no rows, with the next step.")
+
   @impl true
   def render(assigns) do
     ~H"""
