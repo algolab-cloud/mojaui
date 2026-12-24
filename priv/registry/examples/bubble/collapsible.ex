@@ -21,7 +21,12 @@ defmodule MojaUI.Examples.Bubble.Collapsible do
               {dgettext("examples", "Show more or less")}
             </.collapsible_trigger>
             <.collapsible_content>
-              <p class="mt-2">{dgettext("examples", "Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.")}</p>
+              <p class="mt-2">
+                {dgettext(
+                  "examples",
+                  "Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it."
+                )}
+              </p>
             </.collapsible_content>
           </.collapsible>
         </.bubble_content>
