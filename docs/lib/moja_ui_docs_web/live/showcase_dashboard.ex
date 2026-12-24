@@ -41,7 +41,7 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
     table =
       TableQuery.new(
         page_size: 8,
-        sort_by: "date",
+        sort_by: "number",
         sort_dir: "desc",
         sort_keys: ~w(number date customer amount)
       )
@@ -114,7 +114,9 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
             <.icon name="log-out" />{dgettext("pages", "Sign out")}
           </.dropdown_menu_item>
         </:account_menu>
-        <:actions>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-semibold tracking-tight">{heading(@view)}</h2>
           <.range_buttons
             items={[
               %{value: "7", label: dgettext("pages", "7 d")},
@@ -126,16 +128,16 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
             on_change="range"
             target={@myself}
           />
-        </:actions>
+        </div>
 
         <div :if={@view == "overview"} class="flex min-w-0 flex-col gap-8">
           <.stat_band id={"#{@id}-stats"}>
             <.stat :for={stat <- @stats} {stat} />
           </.stat_band>
           <section aria-labelledby={"#{@id}-sales"} class="min-w-0">
-            <h2 id={"#{@id}-sales"} class="text-sm font-medium">
+            <h3 id={"#{@id}-sales"} class="text-sm font-medium">
               {dgettext("pages", "Sales by day, in thousands")}
-            </h2>
+            </h3>
             <.chart
               id={"#{@id}-chart"}
               class="mt-3 h-64"
@@ -145,15 +147,18 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
           </section>
         </div>
 
-        <div class={["grid min-w-0 gap-8", @view == "overview" && "xl:grid-cols-[minmax(0,1fr)_17rem]"]}>
+        <div class={[
+          "grid min-w-0 gap-8",
+          @view == "overview" && "xl:grid-cols-[minmax(0,1fr)_17rem]"
+        ]}>
           <section
             :if={@view != "customers"}
             aria-labelledby={"#{@id}-orders-title"}
             class="min-w-0 space-y-3"
           >
-            <h2 id={"#{@id}-orders-title"} class="text-sm font-medium">
+            <h3 id={"#{@id}-orders-title"} class="text-sm font-medium">
               {dgettext("pages", "Orders")}
-            </h2>
+            </h3>
             <.toolbar
               for={to_form(%{"q" => @search}, as: "orders")}
               id={"#{@id}-toolbar"}
@@ -214,7 +219,12 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
                   {if order.paid, do: dgettext("pages", "Paid"), else: dgettext("pages", "Waiting")}
                 </.badge>
               </:col>
-              <:col :let={order} label={dgettext("pages", "Amount, TZS")} sort_key="amount" align="end">
+              <:col
+                :let={order}
+                label={dgettext("pages", "Amount, TZS")}
+                sort_key="amount"
+                align="end"
+              >
                 {thousands(order.amount)}
               </:col>
               <:empty
@@ -229,12 +239,14 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
             aria-labelledby={"#{@id}-best"}
             class={["min-w-0", @view == "customers" && "max-w-2xl"]}
           >
-            <h2 id={"#{@id}-best"} class="text-sm font-medium">
+            <h3 id={"#{@id}-best"} class="text-sm font-medium">
               {dgettext("pages", "Best customers")}
-            </h2>
+            </h3>
             <ol class="mt-2 divide-y">
               <li
-                :for={{name, count, total} <- if(@view == "customers", do: customers(@now), else: @best)}
+                :for={
+                  {name, count, total} <- if(@view == "customers", do: customers(@now), else: @best)
+                }
                 class="flex items-center gap-3 py-3"
               >
                 <.avatar class="size-8">
@@ -255,6 +267,10 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
     </div>
     """
   end
+
+  defp heading("overview"), do: dgettext("pages", "Overview")
+  defp heading("orders"), do: dgettext("pages", "Orders")
+  defp heading("customers"), do: dgettext("pages", "Customers")
 
   defp menu(count) do
     [
@@ -320,7 +336,14 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
     {paid, waiting} = {sum.(true), sum.(false)}
 
     series = fn name, data ->
-      %{name: name, type: "bar", stack: "sales", data: data, barMaxWidth: 28, barCategoryGap: "25%"}
+      %{
+        name: name,
+        type: "bar",
+        stack: "sales",
+        data: data,
+        barMaxWidth: 28,
+        barCategoryGap: "25%"
+      }
     end
 
     %{
@@ -366,7 +389,10 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
   end
 
   defp between(orders, from, to) do
-    Enum.filter(orders, &(Date.compare(&1.date, from) != :lt and Date.compare(&1.date, to) != :gt))
+    Enum.filter(
+      orders,
+      &(Date.compare(&1.date, from) != :lt and Date.compare(&1.date, to) != :gt)
+    )
   end
 
   defp total(orders), do: orders |> Enum.map(& &1.amount) |> Enum.sum()

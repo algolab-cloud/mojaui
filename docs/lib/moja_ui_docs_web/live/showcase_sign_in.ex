@@ -13,13 +13,14 @@ defmodule MojaUIDocsWeb.ShowcaseSignIn do
   @impl true
   def mount(socket), do: {:ok, start(socket)}
 
-  defp start(socket), do: assign(socket, form: form(), step: "credentials", error: nil, email: nil)
+  defp start(socket),
+    do: assign(socket, form: entry(), step: "credentials", error: nil, email: nil)
 
-  defp form(params \\ %{}), do: to_form(params, as: "entry")
+  defp entry(params \\ %{}), do: to_form(params, as: "entry")
 
   @impl true
   def handle_event("change", %{"entry" => params}, socket),
-    do: {:noreply, assign(socket, form: form(params))}
+    do: {:noreply, assign(socket, form: entry(params))}
 
   def handle_event("sign_in", %{"entry" => params}, %{assigns: %{step: "code"}} = socket) do
     if (params["code"] || "") =~ ~r/\A\d{6}\z/,
@@ -31,11 +32,11 @@ defmodule MojaUIDocsWeb.ShowcaseSignIn do
     if String.length(params["password"] || "") < 8 do
       {:noreply,
        assign(socket,
-         form: form(params),
+         form: entry(params),
          error: dgettext("pages", "Type a password of 8 characters or more. Any will do here.")
        )}
     else
-      {:noreply, assign(socket, step: "code", email: params["email"], form: form(), error: nil)}
+      {:noreply, assign(socket, step: "code", email: params["email"], form: entry(), error: nil)}
     end
   end
 
@@ -91,5 +92,7 @@ defmodule MojaUIDocsWeb.ShowcaseSignIn do
   end
 
   defp description("code"), do: dgettext("pages", "Type any 6 numbers: this is only an example.")
-  defp description(_step), do: dgettext("pages", "Any email and a password of 8 characters or more.")
+
+  defp description(_step),
+    do: dgettext("pages", "Any email and a password of 8 characters or more.")
 end

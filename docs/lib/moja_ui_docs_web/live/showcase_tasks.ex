@@ -117,7 +117,11 @@ defmodule MojaUIDocsWeb.ShowcaseTasks do
   # A filter changes which rows there are, so the selection ends with it.
   defp first_page(socket),
     do:
-      update(socket, :table, &(&1 |> TableQuery.paginate(1) |> TableQuery.select(%{"none" => ""})))
+      update(
+        socket,
+        :table,
+        &(&1 |> TableQuery.paginate(1) |> TableQuery.select(%{"none" => ""}))
+      )
 
   defp selected(socket) do
     socket.assigns.table
@@ -130,7 +134,10 @@ defmodule MojaUIDocsWeb.ShowcaseTasks do
       Enum.map(socket.assigns.tasks, &if(to_string(&1.id) in ids, do: fun.(&1), else: &1))
 
     socket
-    |> assign(tasks: tasks, said: dgettext("pages", "Tasks changed: %{count}", count: length(ids)))
+    |> assign(
+      tasks: tasks,
+      said: dgettext("pages", "Tasks changed: %{count}", count: length(ids))
+    )
     |> update(:table, &TableQuery.select(&1, %{"none" => ""}))
   end
 
@@ -246,6 +253,7 @@ defmodule MojaUIDocsWeb.ShowcaseTasks do
         />
         <.native_select
           id={"#{@id}-state"}
+          wrapper_class="w-full sm:w-44"
           name="filters[state]"
           value={@state}
           aria-label={dgettext("pages", "Status")}
@@ -253,6 +261,7 @@ defmodule MojaUIDocsWeb.ShowcaseTasks do
         />
         <.native_select
           id={"#{@id}-filter-level"}
+          wrapper_class="w-full sm:w-44"
           name="filters[level]"
           value={@level}
           aria-label={dgettext("pages", "Priority")}

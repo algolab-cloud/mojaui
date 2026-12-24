@@ -105,6 +105,8 @@ defmodule MojaUIDocsWeb.HomeLive do
        dgettext("pages", "From a button to a data table, each with live examples.")},
       {"/blocks", dgettext("pages", "%{count} blocks", count: counts.blocks),
        dgettext("pages", "Sidebars, sign-in pages and a dashboard, ready to change.")},
+      {"/examples/dashboard", dgettext("pages", "Whole pages"),
+       dgettext("pages", "A dashboard, a list of tasks and a sign-in page, to try.")},
       {"/charts/area", dgettext("pages", "Charts"),
        dgettext("pages", "In your colours, with a table for screen readers.")},
       {"/colors", dgettext("pages", "Colours"),
