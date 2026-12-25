@@ -34,8 +34,15 @@ defmodule SliceAppWeb.ExamplesLive do
        theme: if(params["theme"] in ~w(light dark), do: params["theme"]),
        page_title: module.title(),
        tick: 0,
+       # The two paths the docs app gives an example that navigates.
+       this_page: "/examples/#{component}/#{example}",
+       next_page: "/examples/#{component}/#{last_of(component)}",
        query: %{}
      ), layout: false}
+  end
+
+  defp last_of(component) do
+    Enum.max(for {{^component, example}, _module} <- @modules, do: example)
   end
 
   @impl true
@@ -55,7 +62,13 @@ defmodule SliceAppWeb.ExamplesLive do
   def render(assigns) do
     ~H"""
     <main id="example-root" class="p-6">
-      <.live_component module={@module} id="example" query={@query} />
+      <.live_component
+        module={@module}
+        id="example"
+        query={@query}
+        this_page={@this_page}
+        next_page={@next_page}
+      />
     </main>
     <.toaster id="toaster" flash={@flash} />
     """
