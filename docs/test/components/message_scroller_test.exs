@@ -76,6 +76,18 @@ defmodule MojaUIDocs.Components.MessageScrollerTest do
     end
   end
 
+  test "the log is quiet with announce={false}" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<MessageScroller.message_scroller_content id="c" announce={false}>
+  x
+</MessageScroller.message_scroller_content>|)
+
+    assert attr_of(html, "#c", "role") == "log"
+    assert attr_of(html, "#c", "aria-live") == "off"
+  end
+
   test "items reserve offscreen space and can anchor the view" do
     assigns = %{}
 

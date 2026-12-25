@@ -13,10 +13,11 @@ defmodule MojaUIDocs.Application do
       {Phoenix.PubSub, name: MojaUIDocs.PubSub},
       # cn/1 and variants/2 read tw_merge's cache table; tw_merge has no
       # application callback, so the host starts it.
-      TwMerge.Cache,
-      # Start to serve requests, typically the last entry
-      MojaUIDocsWeb.Endpoint
+      TwMerge.Cache
+      # The endpoint serves requests, so it is the last entry.
     ]
+
+    children = children ++ MojaUIDocs.PretendChat.children() ++ [MojaUIDocsWeb.Endpoint]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options

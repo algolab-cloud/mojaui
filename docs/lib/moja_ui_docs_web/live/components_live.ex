@@ -11,6 +11,7 @@ defmodule MojaUIDocsWeb.ComponentsLive do
   def mount(_params, _session, socket) do
     groups = [
       {"all-components", dgettext("docs", "All components"), Nav.components()},
+      {"all-ai", dgettext("docs", "AI"), Nav.ai()},
       {"all-blocks", dgettext("docs", "Blocks"), Nav.blocks()}
     ]
 
@@ -35,6 +36,15 @@ defmodule MojaUIDocsWeb.ComponentsLive do
         <div class="space-y-12">
           <section :for={{id, title, pages} <- @groups} id={id} class="scroll-m-20">
             <.section_heading to={id}>{title}</.section_heading>
+            <p :if={id == "all-ai"} class="mt-2 leading-7 text-muted-foreground">
+              {dgettext("docs", "Pieces for a chat with an assistant, made of the components above.")}
+              <.link
+                navigate="/docs/ai-chat"
+                class="font-medium text-foreground underline underline-offset-4"
+              >
+                {dgettext("docs", "How they work together")}
+              </.link>
+            </p>
             <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
               <li :for={page <- pages}>
                 <.link navigate={page.path} class="font-medium underline-offset-4 hover:underline">

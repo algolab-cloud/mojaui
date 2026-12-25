@@ -20,6 +20,8 @@ defmodule MojaUIDocs.Markdown do
       "# " <> dgettext("docs", "Components"),
       index_description(),
       list(Nav.components()),
+      "## " <> dgettext("docs", "AI"),
+      list(Nav.ai()),
       "## " <> dgettext("docs", "Blocks"),
       list(Nav.blocks())
     ])
@@ -169,7 +171,7 @@ defmodule MojaUIDocs.Markdown do
       page.install? &&
         [
           "## " <> dgettext("docs", "Installation"),
-          "```bash\nmix moja_ui.add #{page.name}\n```"
+          "```bash\n#{page.command}\n```"
         ],
       page.usage,
       if more != [] do

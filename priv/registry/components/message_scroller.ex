@@ -42,7 +42,9 @@ defmodule MojaUI.Components.MessageScroller do
 
   The content is `role="log"` with `aria-live="polite"`: new messages are
   announced by screen readers. A `marker` with `role="status"` inside it —
-  "Thinking…" — is announced the same way.
+  "Thinking…" — is announced the same way. An answer that streams in would be
+  read out piece by piece: set `announce={false}` on the content, and say
+  that it is ready in a `role="status"` outside the list.
 
   ## Keyboard
 
@@ -345,6 +347,12 @@ defmodule MojaUI.Components.MessageScroller do
     default: nil,
     doc: "Set when the content is a LiveView stream container (`phx-update=\"stream\"`)."
 
+  attr :announce, :boolean,
+    default: true,
+    doc:
+      "Whether a screen reader is told what is added. Turn it off while text streams in, " <>
+        "and say in a `role=\"status\"` of your own when the answer is ready."
+
   attr :class, :any, default: nil
 
   attr :rest, :global, doc: "Spread on the list: `phx-update`, `aria-label`."
@@ -362,7 +370,7 @@ defmodule MojaUI.Components.MessageScroller do
       id={@id}
       data-slot="message-scroller-content"
       role="log"
-      aria-live="polite"
+      aria-live={if @announce, do: "polite", else: "off"}
       aria-relevant="additions text"
       class={cn(["flex h-max min-h-full flex-col gap-8", @class])}
       {@rest}

@@ -1,0 +1,13 @@
+{
+  "name": "inline_citation",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "A number in the text that shows the source of a sentence.",
+  "depends_on": ["hover_card", "badge"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

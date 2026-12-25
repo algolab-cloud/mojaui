@@ -34,15 +34,17 @@ Hook inashika sheria tatu:
 Mwangaza wa chini wa mwonekano hufifia kwa uwiano na umbali uliosalia —
 `scroll-fade-b` ya shadcn kama `mask-image` inayofuatwa na hook. Maudhui ni
 `role="log"` yenye `aria-live="polite"`: ujumbe mpya hutangazwa na visoma
-skrini.
+skrini. Jibu linalotiririka lingesomwa kipande kwa kipande: weka
+`announce={false}` kwenye maudhui, na useme kwamba liko tayari katika
+`role="status"` nje ya orodha.
 
 ## Sifa
 
 - `message_scroller`: `id` (lazima), `auto_scroll` (kweli kawaida),
   `threshold` (pikseli 40), `class`, `rest`, `inner_block`.
 - `message_scroller_viewport`: `class`, `rest`, `inner_block`.
-- `message_scroller_content`: `id` (kwa `phx-update="stream"`), `class`,
-  `rest`, `inner_block`.
+- `message_scroller_content`: `id` (kwa `phx-update="stream"`),
+  `announce` (kweli kawaida; `false` maandishi yanapotiririka), `class`, `rest`, `inner_block`.
 - `message_scroller_item`: `id`, `scroll_anchor` (uongo kawaida), `class`,
   `rest`, `inner_block`.
 - `message_scroller_button`: `direction` (`end`/`start`), `variant`

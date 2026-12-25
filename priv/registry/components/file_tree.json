@@ -1,0 +1,13 @@
+{
+  "name": "file_tree",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "The files an assistant changed, as folders, with the chosen one beside them.",
+  "depends_on": ["tree", "code_block"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

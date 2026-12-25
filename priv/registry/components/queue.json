@@ -1,0 +1,13 @@
+{
+  "name": "queue",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "What an assistant still has to do and what is done, as two lists that fold.",
+  "depends_on": ["trace", "button"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

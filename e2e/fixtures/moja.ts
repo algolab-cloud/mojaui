@@ -173,8 +173,8 @@ export async function gotoExample(
 // ---------------------------------------------------------------------------
 // Accessibility
 
-export async function axeCheck(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+export async function axeCheck(page: Page, { without = [] as string[] } = {}) {
+  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).disableRules(without).analyze();
   const blocking = results.violations.filter((v) =>
     BLOCKING.has(v.impact ?? ""),
   );

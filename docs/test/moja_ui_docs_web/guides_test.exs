@@ -10,7 +10,7 @@ defmodule MojaUIDocsWeb.GuidesTest do
 
   @locales ~w(en sw)
   # Pages of the site that are not guides, components or blocks.
-  @site_pages ~w(/themes /charts/area)
+  @site_pages ~w(/themes /charts/area /examples/chat)
 
   defp guides, do: for({slug, _title} <- GuideLive.pages(), l <- @locales, do: {l, slug})
 

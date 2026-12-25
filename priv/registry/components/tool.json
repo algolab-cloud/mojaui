@@ -1,0 +1,13 @@
+{
+  "name": "tool",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "A call to a tool, from the moment it starts to its result or its failure.",
+  "depends_on": ["trace", "code_block"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "states", "input_output"],
+  "since": "0.1.0",
+  "changed_in": []
+}

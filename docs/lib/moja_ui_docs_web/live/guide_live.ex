@@ -26,7 +26,7 @@ defmodule MojaUIDocsWeb.GuideLive do
   @sections [
     start: ~w(introduction installation cli blocks),
     look: ~w(theming dark-mode rtl languages),
-    build: ~w(forms data-table charts javascript),
+    build: ~w(forms data-table charts ai-chat javascript),
     keep: ~w(testing accessibility browser-support updating registry ai),
     more: ~w(faq changelog)
   ]
@@ -60,6 +60,7 @@ defmodule MojaUIDocsWeb.GuideLive do
   defp title("forms"), do: dgettext("docs", "Forms")
   defp title("data-table"), do: dgettext("docs", "Data table")
   defp title("charts"), do: dgettext("docs", "Charts")
+  defp title("ai-chat"), do: dgettext("docs", "AI chat")
   defp title("javascript"), do: dgettext("docs", "JavaScript and hooks")
   defp title("testing"), do: dgettext("docs", "Testing")
   defp title("accessibility"), do: dgettext("docs", "Accessibility")

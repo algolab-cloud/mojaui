@@ -1,0 +1,13 @@
+{
+  "name": "chain_of_thought",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "One line that sums up what an assistant did, and opens to the steps behind it.",
+  "depends_on": ["trace"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "open"],
+  "since": "0.1.0",
+  "changed_in": []
+}
