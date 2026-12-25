@@ -186,7 +186,7 @@ defmodule MojaUI.Components.AppSettings do
       data-slot="save-bar"
       class="sticky bottom-4 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md"
     >
-      <p role="status" class="min-w-0 flex-1">
+      <p role="status" class="min-w-0 flex-1 max-sm:basis-full">
         {@text || dgettext("moja_ui", "You have changes that are not saved.")}
       </p>
       <div class="ms-auto flex gap-2">
