@@ -2,7 +2,7 @@
 
 MojaUI hainakili maktaba ya fomu wala maktaba ya schemas kwenye programu yako. Fomu ni ya programu mwenyeji: Phoenix inamiliki `<.form>`, `to_form/2`, params na ukaguzi; MojaUI inamiliki vidhibiti na jinsi vinavyopewa lebo na kutangazwa.
 
-Mifano miwili kwenye [ukurasa wa marejeo wa form](/components/form) ni LiveComponents kamili. Fungua sehemu ya **Source** chini ya kila mfano: msimbo huo ndio faili lilelile linaloendesha mfano.
+Mifano miwili kwenye [ukurasa wa marejeo wa form](/components/form) ni LiveComponents kamili. Chagua **Tazama msimbo** chini ya kila mfano: ndio msimbo unaoendesha ukurasa, wenye majina ya programu yako.
 
 ## Umbo
 

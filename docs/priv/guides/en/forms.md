@@ -2,7 +2,7 @@
 
 MojaUI does not copy a form library or a schema library into your application. A form belongs to the host: Phoenix owns `<.form>`, `to_form/2`, the params and validation; MojaUI owns the controls and the way they are labelled and announced.
 
-The two examples on the [form reference page](/components/form) are complete LiveComponents. Open the **Source** disclosure under each one: that source is the same file the page is running.
+The two examples on the [form reference page](/components/form) are complete LiveComponents. Choose **View code** under each one: it is the code the page is running, with the names of your application.
 
 ## The shape
 

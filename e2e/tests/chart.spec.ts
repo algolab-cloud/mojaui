@@ -309,7 +309,7 @@ test.describe("lifecycle", () => {
     await expect.poll(() => page.evaluate(() => (window as any).__charts.length)).toBeGreaterThanOrEqual(46);
     await expect.poll(alive).toBe(23);
 
-    await page.locator('a[href*="/components/meter"]').first().click();
+    await page.locator('#docs-nav a[href="/components/meter"]').click();
     await expect(page.locator('[data-slot="meter"]').first()).toBeVisible();
     expect(await alive()).toBe(0);
   });
