@@ -143,7 +143,8 @@ defmodule MojaUI.Components.Slider do
 
   attr :rest, :global,
     include: ~w(autocomplete form list required),
-    doc: "Spread on the `input`: `aria-label`, `aria-valuetext`, other `aria-*`, `phx-*`. With several handles the `aria-*` go to the group."
+    doc:
+      "Spread on the `input`: `aria-label`, `aria-valuetext`, other `aria-*`, `phx-*`. With several handles the `aria-*` go to the group."
 
   def slider(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []

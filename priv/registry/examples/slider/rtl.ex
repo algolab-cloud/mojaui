@@ -25,7 +25,8 @@ defmodule MojaUI.Examples.Slider.Rtl do
         id={"#{@id}-price"}
         name="price"
         value={[10, 40]}
-        aria-label="السعر" labels={["أدنى سعر", "أعلى سعر"]}
+        aria-label="السعر"
+        labels={["أدنى سعر", "أعلى سعر"]}
       />
     </div>
     """
