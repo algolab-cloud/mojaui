@@ -339,7 +339,9 @@ defmodule MojaUI.Components.DatePicker do
 
   defp date_of(%NaiveDateTime{} = at), do: NaiveDateTime.to_date(at)
   defp date_of(%DateTime{} = at), do: DateTime.to_date(at)
-  defp time_of(%struct{} = at), do: at |> struct.to_time() |> Time.to_iso8601() |> binary_part(0, 5)
+
+  defp time_of(%struct{} = at),
+    do: at |> struct.to_time() |> Time.to_iso8601() |> binary_part(0, 5)
 
   # The periods the browser works out from its own today.
   @periods ~w(today yesterday last_7_days last_30_days this_month last_month this_year)
@@ -375,7 +377,10 @@ defmodule MojaUI.Components.DatePicker do
   end
 
   defp input_names(%{mode: "range", name: nil}), do: [nil, nil]
-  defp input_names(%{mode: "range", end_name: nil, name: name}), do: ["#{name}[from]", "#{name}[to]"]
+
+  defp input_names(%{mode: "range", end_name: nil, name: name}),
+    do: ["#{name}[from]", "#{name}[to]"]
+
   defp input_names(%{mode: "range", name: name, end_name: last}), do: [name, last]
   defp input_names(%{name: name}), do: [name]
 
@@ -420,8 +425,10 @@ defmodule MojaUI.Components.DatePicker do
       |> assign(:invalid, invalid)
       |> Calendar.prepare()
 
-    placeholder = assigns.placeholder ||
+    placeholder =
+      assigns.placeholder ||
         if(range, do: dgettext("moja_ui", "Pick dates"), else: dgettext("moja_ui", "Pick a date"))
+
     pattern = Calendar.date_pattern()
 
     presets =
@@ -461,11 +468,14 @@ defmodule MojaUI.Components.DatePicker do
           assigns.content_class
         ])
       )
-      |> assign(:preset_class, cn([
-        button_variants(variant: "outline", size: "sm"),
-        "w-full aria-pressed:bg-accent aria-pressed:text-accent-foreground",
-        range && "sm:justify-start sm:border-transparent sm:bg-transparent sm:shadow-none"
-      ]))
+      |> assign(
+        :preset_class,
+        cn([
+          button_variants(variant: "outline", size: "sm"),
+          "w-full aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+          range && "sm:justify-start sm:border-transparent sm:bg-transparent sm:shadow-none"
+        ])
+      )
 
     assigns =
       assigns

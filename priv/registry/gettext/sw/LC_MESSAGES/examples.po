@@ -4,6 +4,9 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: sw\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{count} calls"
+msgstr "Simu %{count}"
+
 msgid "%{count} of %{limit} characters"
 msgstr "herufi %{count} kati ya %{limit}"
 
@@ -195,6 +198,12 @@ msgstr "Tarehe inayoandikwa sehemu kwa sehemu, siku kwanza, yenye kalenda pemben
 
 msgid "A day from the calendar and a time from a native time field."
 msgstr "Siku kutoka kalenda na saa kutoka sehemu ya saa ya kawaida."
+
+msgid "A dialog in the middle from 768 px up, a drawer from the bottom on a phone."
+msgstr "Dirisha la katikati kuanzia px 768, droo kutoka chini kwenye simu."
+
+msgid "A dialog on a wide screen"
+msgstr "Dirisha kwenye skrini pana"
 
 msgid "A dialog, opened by a shortcut"
 msgstr "Dirisha linalofunguliwa na njia ya mkato"
@@ -1453,6 +1462,12 @@ msgstr "Maudhui ya katikati yanasomwa kutoka kulia."
 msgid "Change"
 msgstr "Kubadilisha"
 
+msgid "Change the name"
+msgstr "Badili jina"
+
+msgid "Change your details, then save them."
+msgstr "Badili taarifa zako, kisha zihifadhi."
+
 msgid "Change your password here. After saving, you'll be logged out."
 msgstr "Badilisha nenosiri lako hapa. Ukihifadhi, utatolewa kwenye akaunti."
 
@@ -1659,6 +1674,9 @@ msgstr "Funga kwenye kivinjari"
 
 msgid "Close it with Escape, the overlay or the button below."
 msgstr "Ifunge kwa Escape, kwa kubofya nje au kwa kitufe kilicho chini."
+
+msgid "Closed"
+msgstr "Tumefunga"
 
 msgid "Closed by the person: %{count}"
 msgstr "Imefungwa na mtumiaji: %{count}"
@@ -2644,6 +2662,9 @@ msgstr "Unataka kuagiza ngapi, 1 hadi 10."
 msgid "How often do you want a report?"
 msgstr "Unataka ripoti mara ngapi?"
 
+msgid "How others see you."
+msgstr "Jinsi wengine wanavyokuona."
+
 msgid "How to install dependencies and structure your app."
 msgstr "Jinsi ya kusakinisha mahitaji na kupanga programu yako."
 
@@ -2850,6 +2871,9 @@ msgstr "Inafunguka upande huu wa kitufe."
 
 msgid "It reads 4,821."
 msgstr "Inasoma 4,821."
+
+msgid "It rests at 40%, 70% or the full height. Drag it, or press the handle."
+msgstr "Hutulia kwenye asilimia 40, 70 au urefu wote. Ivute, au bonyeza kishikio."
 
 msgid "Italic"
 msgstr "Mlazo"
@@ -3259,6 +3283,9 @@ msgstr "Jtatu"
 msgid "Monday"
 msgstr "Jumatatu"
 
+msgid "Monday to Friday"
+msgstr "Jumatatu hadi Ijumaa"
+
 msgid "Monday, 09:12"
 msgstr "Jumatatu, 09:12"
 
@@ -3604,6 +3631,9 @@ msgstr "Faili moja"
 msgid "One file, chosen or dropped."
 msgstr "Faili moja, iliyochaguliwa au kudondoshwa."
 
+msgid "One inside another"
+msgstr "Moja ndani ya nyingine"
+
 msgid "One month to choose a date from."
 msgstr "Mwezi mmoja wa kuchagua tarehe."
 
@@ -3760,11 +3790,17 @@ msgstr "Kimefunguliwa kutoka kwa seva"
 msgid "Opened the call from %{name}"
 msgstr "Umefungua simu ya %{name}"
 
+msgid "Opening hours"
+msgstr "Saa za kazi"
+
 msgid "Opening hours and steps"
 msgstr "Saa za kazi na hatua za dakika"
 
 msgid "Opens after %{open} ms, closes %{close} ms after you leave."
 msgstr "Hufunguka baada ya ms %{open}, hufungwa ms %{close} baada ya kuondoka."
+
+msgid "Opens at %{percent}% of the screen"
+msgstr "Hufunguka kwa asilimia %{percent} ya skrini"
 
 msgid "Operations"
 msgstr "Shughuli"
@@ -4135,6 +4171,9 @@ msgstr "Zilizoahidiwa"
 msgid "Public holidays"
 msgstr "Sikukuu"
 
+msgid "Pull up to see more of them."
+msgstr "Vuta juu kuona zaidi."
+
 msgid "Quantity"
 msgstr "Idadi"
 
@@ -4333,6 +4372,9 @@ msgstr "Zilizotatuliwa"
 msgid "Responsive layout"
 msgstr "Mpangilio unaobadilika"
 
+msgid "Resting heights"
+msgstr "Urefu wa kupumzika"
+
 msgid "Retry after (minutes)"
 msgstr "Jaribu tena baada ya (dakika)"
 
@@ -4431,6 +4473,9 @@ msgstr "Chumba kilekile, na orodha ileile ya ukaguzi kama mara iliyopita."
 
 msgid "Sat"
 msgstr "Jmosi"
+
+msgid "Saturday"
+msgstr "Jumamosi"
 
 msgid "Saturday, 9:00, at the north site."
 msgstr "Jumamosi, saa 3:00, eneo la kaskazini."
@@ -4833,6 +4878,9 @@ msgstr "Onyesha zote"
 msgid "Show all results"
 msgstr "Onyesha matokeo yote"
 
+msgid "Show branches"
+msgstr "Onyesha matawi"
+
 msgid "Show details"
 msgstr "Onyesha maelezo"
 
@@ -5190,6 +5238,9 @@ msgstr "Mapendekezo kutoka kwa seva"
 msgid "Sun"
 msgstr "Jpili"
 
+msgid "Sunday"
+msgstr "Jumapili"
+
 msgid "Sunday, December 03, 2023 at 9:00 AM"
 msgstr "Jumapili, 3 Desemba 2023 saa 3:00 asubuhi"
 
@@ -5436,6 +5487,9 @@ msgstr "Vichujio vinavyotumika, kila kimoja na njia ya kukiondoa."
 msgid "The first and the last day are two fields of the form."
 msgstr "Siku ya kwanza na ya mwisho ni sehemu mbili za fomu."
 
+msgid "The first drawer steps back while the second is open. Escape closes one at a time."
+msgstr "Droo ya kwanza hurudi nyuma ya pili ikiwa wazi. Escape hufunga moja kwa wakati."
+
 msgid "The first field marks the first match, so Enter takes it. The second waits for the arrow keys."
 msgstr "Sehemu ya kwanza huweka alama kwenye linalolingana kwanza, kwa hiyo Enter hulichukua. Ya pili husubiri vitufe vya mishale."
 
@@ -5579,6 +5633,9 @@ msgstr "Kisanduku kilekile kama mraba na kama 4 kwa 3."
 
 msgid "The same choices with an icon each."
 msgstr "Chaguo zilezile kila moja na ikoni."
+
+msgid "The same drawer from each edge. Drag it back towards its edge to close it."
+msgstr "Droo ileile kutoka kila ukingo. Ivute kurudi kwenye ukingo wake kuifunga."
 
 msgid "The same list without a frame."
 msgstr "Orodha ileile bila fremu."
@@ -6281,6 +6338,9 @@ msgstr "Cha kuonyesha pale orodha au ukurasa hauna kitu bado: aikoni, kichwa, ms
 
 msgid "WhatsApp"
 msgstr "WhatsApp"
+
+msgid "When someone answers the phone."
+msgstr "Muda ambao simu inapokelewa."
 
 msgid "When we should collect the parcel."
 msgstr "Tuchukue kifurushi saa ngapi."

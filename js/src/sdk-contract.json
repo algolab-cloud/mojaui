@@ -305,14 +305,19 @@
       "elements": {
         "ui-drawer": {
           "attributes": [
+            "dismissible",
+            "driver",
             "pending-announcement",
-            "side"
+            "side",
+            "snap-point",
+            "snap-points"
           ],
           "properties": [
             "open"
           ],
           "events": [
-            "openchange"
+            "openchange",
+            "snappointchange"
           ]
         },
         "ui-drawer-trigger": {
@@ -325,6 +330,9 @@
           "attributes": []
         },
         "ui-drawer-content": {
+          "attributes": []
+        },
+        "ui-drawer-handle": {
           "attributes": []
         },
         "ui-drawer-title": {

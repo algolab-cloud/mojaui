@@ -658,7 +658,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 92,
+      "js_gz_kb": 92.2,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -690,7 +690,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "86b29c3dc0b89280c3256ad8044cf9e24bc547ae2857c58d080c502c20be66ce"
+      "sha256": "439a7d42db2b3b78cff4a6d2b1e3f6b832f54898ea1310a1c21239108358d0b9"
     },
     {
       "name": "command",
@@ -963,7 +963,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "cf1529948f8193365c003cb9aa80c228aaf70714cb4387fd500c58667cd41a28"
+      "sha256": "abe9009d50bec6c31064cd15188e247fc01346234b77ad0e1018afda09691d96"
     },
     {
       "name": "date_range_filter",
@@ -1041,7 +1041,7 @@
     {
       "name": "drawer",
       "class": "c",
-      "description": "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open.",
+      "description": "A sheet that slides in from an edge of the screen, can be dragged away, rests at the heights you choose, and keeps its content live while it is open.",
       "files": [
         "components/drawer.ex"
       ],
@@ -1054,24 +1054,29 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.3,
+      "js_gz_kb": 66.7,
       "sdk_strategy": "attrs",
       "examples": [
         "demo",
         "basic",
         "form",
+        "sides",
+        "snap_points",
+        "nested",
+        "responsive",
         "scrollable",
         "tall",
         "server_open",
         "rtl"
       ],
       "gettext": [
+        "Change the height",
         "Close",
         "Loading"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "729fd410cd5d0734ce827fd37d00dfbbd400636a9373e6c9afbee824c16be308"
+      "sha256": "502b70c951d992bc3394c3688db36cea4335e814ad871da9a1774bb4d5a7657e"
     },
     {
       "name": "dropdown_menu",
@@ -2153,7 +2158,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.3,
+      "js_gz_kb": 66.7,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",

@@ -25,10 +25,19 @@ drawer
       └─ drawer_close
 ```
 
+## Urefu wa kupumzika
+
+```heex
+<.drawer id="places" snap_points={[0.4, 0.7, 1]} on_snap_change="height">
+  <.drawer_trigger for="places">Onyesha mahali</.drawer_trigger>
+  <.drawer_content for="places" size="full" handle="button">…</.drawer_content>
+</.drawer>
+```
+
 ## Ufikikaji
 
-Kuburuta si njia pekee ya kufunga: Escape na `drawer_close` pia hufanya kazi.
+Kuvuta si njia pekee: Escape na `drawer_close` pia huifunga, na kwa `handle="button"` urefu hubadilishwa kwa kubonyeza au kwa vitufe vya mishale.
 
 ## Drawer au dialog
 
-Drawer inafaa simu na kidole gumba. Dialog inafaa skrini pana.
+Drawer inafaa simu na kidole gumba. Dialog inafaa skrini pana. `desktop="dialog"` hukupa zote mbili kwa msimbo mmoja, na hutunza kilichoandikwa upana wa dirisha ukibadilika.

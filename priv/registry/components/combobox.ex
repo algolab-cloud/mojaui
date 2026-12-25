@@ -350,7 +350,7 @@ defmodule MojaUI.Components.Combobox do
       on_change={@on_change}
       target={@target}
       data-moja-combobox={@variant}
-      data-moja-remove-text={@input? and @multiple && @texts["remove"]}
+      data-moja-remove-text={(@input? and @multiple) && @texts["remove"]}
       data-moja-text={@encoded_texts}
       data-moja-value-label={@server_label}
       data-moja-on-search={@on_search_js}
@@ -394,32 +394,32 @@ defmodule MojaUI.Components.Combobox do
           </ui-combobox-trigger>
         </div>
         <div :if={not @input?} class={@trigger_box_class || "contents"}>
-        <ui-combobox-trigger>
-          <button
-            type="button"
-            id={"#{@id}-trigger"}
-            data-size={@size}
-            data-placeholder={is_nil(@shown)}
-            data-moja-placeholder={@texts["placeholder"]}
-            aria-labelledby={"#{@id}-label #{@id}-trigger"}
-            aria-invalid={@invalid}
-            aria-describedby={@describedby}
-            disabled={@disabled}
-            class={@trigger_class}
-          >
-            <span data-moja-combobox-value class="truncate">{@shown || @texts["placeholder"]}</span>
-            <.icon
-              name="chevrons-up-down"
-              class={["size-4 opacity-50", @clearable && "ms-7"]}
-            />
-          </button>
-        </ui-combobox-trigger>
-        <%!-- Beside the button, over its room: a button cannot hold another. --%>
-        <.combobox_clear
-          :if={@clearable}
-          id={@id}
-          class={[@classes.icon_button, "absolute end-8 top-1/2 -translate-y-1/2"]}
-        />
+          <ui-combobox-trigger>
+            <button
+              type="button"
+              id={"#{@id}-trigger"}
+              data-size={@size}
+              data-placeholder={is_nil(@shown)}
+              data-moja-placeholder={@texts["placeholder"]}
+              aria-labelledby={"#{@id}-label #{@id}-trigger"}
+              aria-invalid={@invalid}
+              aria-describedby={@describedby}
+              disabled={@disabled}
+              class={@trigger_class}
+            >
+              <span data-moja-combobox-value class="truncate">{@shown || @texts["placeholder"]}</span>
+              <.icon
+                name="chevrons-up-down"
+                class={["size-4 opacity-50", @clearable && "ms-7"]}
+              />
+            </button>
+          </ui-combobox-trigger>
+          <%!-- Beside the button, over its room: a button cannot hold another. --%>
+          <.combobox_clear
+            :if={@clearable}
+            id={@id}
+            class={[@classes.icon_button, "absolute end-8 top-1/2 -translate-y-1/2"]}
+          />
         </div>
         <ui-combobox-content
           id={"#{@id}-content"}

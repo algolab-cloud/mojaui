@@ -1,11 +1,11 @@
 {
   "name": "drawer",
   "class": "c",
-  "description": "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open.",
+  "description": "A sheet that slides in from an edge of the screen, can be dragged away, rests at the heights you choose, and keeps its content live while it is open.",
   "depends_on": ["button", "field", "icon", "input"],
   "js": ["drawer"],
   "sdk_strategy": "attrs",
-  "examples": ["demo", "basic", "form", "scrollable", "tall", "server_open", "rtl"],
+  "examples": ["demo", "basic", "form", "sides", "snap_points", "nested", "responsive", "scrollable", "tall", "server_open", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

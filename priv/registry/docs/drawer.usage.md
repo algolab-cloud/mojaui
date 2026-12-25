@@ -25,10 +25,19 @@ drawer
       └─ drawer_close
 ```
 
+## Resting heights
+
+```heex
+<.drawer id="places" snap_points={[0.4, 0.7, 1]} on_snap_change="height">
+  <.drawer_trigger for="places">Show places</.drawer_trigger>
+  <.drawer_content for="places" size="full" handle="button">…</.drawer_content>
+</.drawer>
+```
+
 ## Accessibility
 
-Dragging is never the only way to close: Escape and a `drawer_close` work too.
+Dragging is never the only way: Escape and a `drawer_close` close it too, and with `handle="button"` the resting height is changed by a press or the arrow keys.
 
 ## Drawer or dialog
 
-A drawer suits a phone and a thumb. A dialog suits a wide screen.
+A drawer suits a phone and a thumb. A dialog suits a wide screen. `desktop="dialog"` gives you both from one piece of markup, and keeps what was typed when the window changes its width.
