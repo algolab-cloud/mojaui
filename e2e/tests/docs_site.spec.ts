@@ -235,6 +235,10 @@ test("right to left: the navigation is on the right, and nothing overflows @docs
 test("a preview that scrolls on a phone is reached with the keyboard @docs", async ({ page, axeCheck }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/components/skeleton?locale=en");
+  // The examples fit a phone, so one is made wider here.
+  const first = page.locator("[id^=preview-]").first();
+  await expect(first).not.toHaveAttribute("tabindex", "0");
+  await first.evaluate((el) => ((el.firstElementChild as HTMLElement).style.minWidth = "450px"));
   const box = page.locator('[id^=preview-][tabindex="0"]').first();
   await expect(box).toBeAttached();
   expect(await box.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
