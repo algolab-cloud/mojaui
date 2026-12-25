@@ -1,6 +1,6 @@
-Kitelezi kinachochagua namba moja kutoka kwenye kiwango.
+Kitelezi kinachochagua namba moja kutoka kwenye kiwango, au namba mbili na zaidi.
 
-HTML tu, hakuna JavaScript. Kinatoa `<input type="range">` asilia, kwa hiyo vitufe vya mshale, `Home`, `End` na `PageUp`/`PageDown` vinakisogeza, mguso unakiburuza, fomu inakituma, na kisoma-skrini kinatangaza thamani yake bila msaada wowote. Njia na kitovu vinachorwa kwa pseudo-elements za vitelezi za kivinjari.
+Kikiwa na namba moja ni HTML tu, hakuna JavaScript. Kinatoa `<input type="range">` asilia, kwa hiyo vitufe vya mshale, `Home`, `End` na `PageUp`/`PageDown` vinakisogeza, mguso unakiburuza, fomu inakituma, na kisoma-skrini kinatangaza thamani yake bila msaada wowote. Njia na kitovu vinachorwa kwa pseudo-elements za vitelezi za kivinjari.
 
 Umbo ni la shadcn: njia ya `h-1.5` yenye pembe za duara kwa `bg-muted`, sehemu iliyojazwa ya `bg-primary` hadi kitovuni, na kitovu cha duara cha `size-4` chenye mpaka wa `border-primary`.
 
@@ -16,11 +16,27 @@ Ukiweka `field={@form[:volume]}`, id, jina na thamani vinatoka kwenye uga wa fom
 </.field>
 ```
 
-## Kisichofanya
+## Vishikio viwili au zaidi
 
-Input ya range asilia ina kitovu kimoja, kwa hiyo hakuna kitelezi chenye vitovu viwili, na ni cha mlalo tu. Chagua kiwango kwa vitelezi viwili (cha chini na cha juu).
+Toa orodha, na kila namba ndani yake hupata kishikio chake:
+
+```heex
+<.slider id="price" name="price" value={[20, 80]} min_distance={5} aria-label="Bei" />
+```
+
+Kila kishikio pia ni input asilia ya range, kwa hiyo vitufe, fomu na kisoma-skrini hufanya kazi vilevile. Fomu hupata orodha: jina hutumwa kama `price[]`, thamani moja kwa kila kishikio, ndogo kwanza. Ukitumia `field`, uga wa fomu uwe na orodha. Kishikio husimama kwa jirani yake, au `min_distance` kabla yake.
+
+Hook ndogo iliyowekwa pamoja (`phx-hook=".Slider"`) husogeza vishikio na sehemu iliyojazwa ndani ya kivinjari, na kubonyeza njia huchukua kishikio kilicho karibu zaidi. Kwa hiyo vitelezi hivi vinahitaji `id`. `id` ni ya input ya kwanza, kwa ajili ya lebo; zinazofuata ni `<id>-2`, `<id>-3`, na kisanduku kinachozizunguka ni `<id>-slider`.
+
+`aria-label` hulipa kundi jina, na kila kishikio kina jina ndani yake: "Thamani ndogo zaidi" na "Thamani kubwa zaidi" vikiwa viwili. `labels` hutoa majina yako mwenyewe.
+
+## Wima
+
+`orientation="vertical"` husimamisha kitelezi, thamani ndogo zaidi ikiwa chini. Hujaza urefu wa kisanduku chake na huwa na angalau 11rem; `class` huweka urefu mwingine (`h-60 min-h-0`).
 
 ## Sehemu iliyojazwa
+
+Hii inahusu kitelezi cha mlalo chenye kishikio kimoja; vingine hurekebisha sehemu iliyojazwa vyenyewe.
 
 Firefox inachora sehemu iliyojazwa ya njia yenyewe, na inaiweka chini ya kitovu kinaposogea. Chrome na Safari hazina pseudo-element kama hiyo, kwa hiyo sehemu iliyojazwa inafuata thamani ambayo seva ilichora mwisho. Kwenye fomu ya LiveView yenye `phx-change` hiyo ni kila mwendo wa kitovu, kwa hiyo vyote viwili vinakubaliana daima; kwenye fomu ya kawaida isiyo na `phx-change`, sehemu iliyojazwa inabaki mahali thamani ilipoanzia hadi ukurasa uchorwe tena. Ili kuonyesha namba kando ya kitelezi, ichore kutoka tukio lile lile la `phx-change`: kivinjari hakina cha kuonyesha namba nacho.
 
@@ -28,13 +44,16 @@ Kitelezi kinahitaji jina: `<.label for={id}>`, `<.field>`, au `aria-label` kweny
 
 ## Sifa
 
-- `id`: id ya kitelezi. Ukiweka `field`, inachukuliwa kutoka kwenye uga.
+- `id`: id ya kitelezi. Inahitajika kwa vishikio kadhaa na kwa wima. Ukiweka `field`, inachukuliwa kutoka kwenye uga.
 - `name`: jina ambalo kivinjari kinatuma. Ukiweka `field`, linatoka kwenye uga.
-- `value`: namba ya sasa. Bila hiyo kitovu kinaanzia katikati, kama cha kivinjari. Ukiweka `field`, inatoka kwenye uga.
+- `value`: namba ya sasa, au orodha ya namba, kishikio kimoja kwa kila moja. Bila hiyo kitovu kinaanzia katikati, kama cha kivinjari. Ukiweka `field`, inatoka kwenye uga.
 - `field`: uga wa fomu, kama `@form[:volume]`. Unatoa id, jina, thamani na `aria-invalid`.
 - `min`: thamani ya chini (kawaida 0).
 - `max`: thamani ya juu (kawaida 100).
 - `step`: hatua ya kila mwendo (kawaida 1).
+- `orientation`: `horizontal` (kawaida) au `vertical`.
+- `min_distance`: umbali mdogo zaidi kati ya vishikio viwili jirani (kawaida 0). Tumia kizidishio cha `step`.
+- `labels`: majina ya vishikio, kidogo kwanza.
 - `disabled`: inazima kitelezi.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye `input`: `aria-label`, `aria-valuetext`, `aria-*` nyingine, `phx-*`.
@@ -50,3 +69,4 @@ Mtindo: Slider
 | `Home` | Huweka thamani ya chini |
 | `End` | Huweka thamani ya juu |
 | `PageUp`, `PageDown` | Huongeza au kupunguza thamani kwa hatua kubwa zaidi |
+| `Tab` | Huenda kwenye kishikio kinachofuata, vikiwa kadhaa |

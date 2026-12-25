@@ -216,8 +216,116 @@ defmodule MojaUIDocs.Components.SliderTest do
     end
   end
 
+  describe "several handles" do
+    test "a list gives a native input for each number, sent as a list, lowest first" do
+      html = render_slider(id: "price", name: "price", value: [80, 20], step: 5)
+
+      assert attr_of(html, "#price-slider", "role") == "group"
+      assert attr_of(html, "#price-slider", "style") == "--low: 0.2; --high: 0.8"
+      assert attr_of(html, "#price", "value") == "20"
+      assert attr_of(html, "#price-2", "value") == "80"
+
+      for id <- ["#price", "#price-2"] do
+        assert attr_of(html, id, "type") == "range"
+        assert attr_of(html, id, "name") == "price[]"
+        assert attr_of(html, id, "step") == "5"
+      end
+
+      # a name that already asks for a list stays as it is
+      html = render_slider(id: "price", name: "price[]", value: [1, 2])
+      assert attr_of(html, "#price", "name") == "price[]"
+    end
+
+    test "each handle has a name, in English and Kiswahili, or one of the caller's" do
+      names = fn locale, extra ->
+        html =
+          with_locale(locale, fn -> render_slider([id: "v", value: [1, 2]] ++ extra) end)
+
+        {attr_of(html, "#v", "aria-label"), attr_of(html, "#v-2", "aria-label")}
+      end
+
+      assert names.("en", []) == {"Lowest value", "Highest value"}
+      assert names.("sw", []) == {"Thamani ndogo zaidi", "Thamani kubwa zaidi"}
+      assert names.("en", labels: ["From", "To"]) == {"From", "To"}
+
+      three = with_locale("en", fn -> render_slider(id: "v", value: [1, 2, 3]) end)
+      assert attr_of(three, "#v-3", "aria-label") == "Value 3 of 3"
+    end
+
+    test "a form field with a list gives names and values; the field's label names the group" do
+      html =
+        render_field_form(user_form(%{"volume" => ["10", "60"]}, volume: {"is too low", []}))
+
+      assert attr_of(html, "#user_volume", "name") == "user[volume][]"
+      assert attr_of(html, "#user_volume", "value") == "10"
+      assert attr_of(html, "#user_volume-2", "value") == "60"
+      assert attr_of(html, "#user_volume-slider", "aria-labelledby") == "user_volume-label"
+      assert attr_of(html, "#user_volume-slider", "aria-describedby") == "user_volume-error"
+      assert attr_of(html, "#user_volume-slider", "aria-invalid") == nil
+      assert attr_of(html, "#user_volume-2", "aria-invalid") == "true"
+    end
+
+    test "a name goes to the group, phx-* and form to every input" do
+      html =
+        render_slider(
+          id: "v",
+          value: [1, 2],
+          form: "f",
+          "aria-label": "Price",
+          "phx-debounce": "300"
+        )
+
+      assert attr_of(html, "#v-slider", "aria-label") == "Price"
+      assert attr_of(html, "#v-slider", "phx-debounce") == nil
+      assert attr_of(html, "#v", "phx-debounce") == "300"
+      assert attr_of(html, "#v-2", "phx-debounce") == "300"
+      assert attr_of(html, "#v-2", "form") == "f"
+    end
+
+    test "disabled turns every handle off" do
+      html = render_slider(id: "v", value: [1, 2], disabled: true)
+      assert attr_of(html, "#v", "disabled") == ""
+      assert attr_of(html, "#v-2", "disabled") == ""
+      assert "opacity-50" in classes(html, "#v-slider")
+    end
+
+    test "an id is needed" do
+      assert_raise ArgumentError, ~r/needs an :id/, fn -> render_slider(value: [1, 2]) end
+
+      assert_raise ArgumentError, ~r/needs an :id/, fn ->
+        render_slider(orientation: "vertical")
+      end
+    end
+  end
+
+  describe "vertical" do
+    test "one handle is one named input, no group" do
+      html =
+        render_slider(id: "v", name: "v", value: 25, orientation: "vertical", "aria-label": "Low")
+
+      assert attr_of(html, "#v", "aria-orientation") == "vertical"
+      assert attr_of(html, "#v", "aria-label") == "Low"
+      assert attr_of(html, "#v", "name") == "v"
+      assert attr_of(html, "#v-slider", "role") == nil
+      assert attr_of(html, "#v-slider", "style") == "--low: 0.25; --high: 0.25"
+      assert "min-h-44" in classes(html, "#v-slider")
+      assert "bottom-0" in classes(html, "[data-slot=slider-range]")
+    end
+
+    test "class sets another height" do
+      classes =
+        [id: "v", orientation: "vertical", class: "h-24 min-h-0"]
+        |> render_slider()
+        |> classes("#v-slider")
+
+      assert "h-24" in classes
+      refute "min-h-44" in classes
+    end
+  end
+
   describe "the examples" do
     alias MojaUI.Examples.Slider.{Basic, Disabled, Range, WithField}
+    alias MojaUI.Examples.Slider.{Rtl, Several, TwoHandles, Vertical}
 
     test "basic names its sliders, in English and in Kiswahili" do
       en = with_locale("en", fn -> render_component(Basic, id: "example") end)
@@ -250,7 +358,7 @@ defmodule MojaUIDocs.Components.SliderTest do
     end
 
     test "every example is Kiswahili on request" do
-      for module <- [Basic, Disabled, Range, WithField] do
+      for module <- [Basic, Disabled, Range, WithField, TwoHandles, Several, Vertical, Rtl] do
         en = with_locale("en", fn -> render_component(module, id: "example") end)
         sw = with_locale("sw", fn -> render_component(module, id: "example") end)
         assert en != sw, "#{inspect(module)} did not change with the locale"

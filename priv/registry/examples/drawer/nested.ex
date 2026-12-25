@@ -10,6 +10,7 @@ defmodule MojaUI.Examples.Drawer.Nested do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "One inside another")
 
+  @impl true
   def description,
     do:
       dgettext(

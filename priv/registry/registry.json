@@ -2634,8 +2634,8 @@
     },
     {
       "name": "slider",
-      "class": "a",
-      "description": "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state.",
+      "class": "b",
+      "description": "A slider for one number, or two or more, flat or upright, on native range inputs that a form reads.",
       "files": [
         "components/slider.ex"
       ],
@@ -2647,12 +2647,20 @@
         "basic",
         "disabled",
         "with_field",
-        "range"
+        "range",
+        "two_handles",
+        "several",
+        "vertical",
+        "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "Highest value",
+        "Lowest value",
+        "Value %{number} of %{count}"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ddc8824c263d5f5465335de0d5a5dd40a2aba88d568e06526d16a60000e4692"
+      "sha256": "c769b740ea2d625d657e4602892071971e40836eba5575d96509d6a71b42999c"
     },
     {
       "name": "sonner",

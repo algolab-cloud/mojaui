@@ -349,6 +349,9 @@ msgstr "Mstari chini ya lebo unaeleza kinachotokea ukiweka alama."
 msgid "A list beside the form"
 msgstr "Orodha kando ya fomu"
 
+msgid "A list of two numbers gives a range. The form sends both, lowest first."
+msgstr "Orodha ya namba mbili hutoa kiwango. Fomu hutuma zote mbili, ndogo kwanza."
+
 msgid "A list of your recent invoices"
 msgstr "Orodha ya ankara zako za hivi karibuni"
 
@@ -402,9 +405,6 @@ msgstr "Sehemu ya kuandika ya mistari mingi katika umbo la shadcn, yenye id, jin
 
 msgid "A native checkbox in shadcn's box, with the form field's id, name, state and error state."
 msgstr "Kisanduku cha kuteua asilia katika umbo la shadcn, chenye id, jina, hali na hali ya kosa kutoka kwa uga wa fomu."
-
-msgid "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state."
-msgstr "Kitelezi asilia (input ya range) katika njia na kitovu cha shadcn, chenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
 
 msgid "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state."
 msgstr "Swichi asilia (kisanduku cha kuteua chenye role switch) katika umbo la shadcn, yenye id, jina, hali na hali ya kosa kutoka kwa uga wa fomu."
@@ -618,6 +618,9 @@ msgstr "Fomu ya kujisajili yenye field, ukaguzi na makosa yaliyotafsiriwa."
 
 msgid "A single-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika mstari mmoja katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
+
+msgid "A slider for one number, or two or more, flat or upright, on native range inputs that a form reads."
+msgstr "Kitelezi cha namba moja, au mbili na zaidi, cha mlalo au wima, juu ya input asilia za range ambazo fomu huzisoma."
 
 msgid "A slot draws each option. Typing also matches its keywords, here the user name."
 msgstr "Slot huchora kila chaguo. Kuandika pia hulinganisha maneno yake muhimu, hapa jina la mtumiaji."
@@ -2320,6 +2323,9 @@ msgstr "Uhandisi"
 msgid "English"
 msgstr "Kiingereza"
 
+msgid "Enough"
+msgstr "Zinatosha"
+
 msgid "Enter a valid email address."
 msgstr "Andika anwani sahihi ya barua pepe."
 
@@ -2566,6 +2572,9 @@ msgstr "Ijm"
 msgid "From"
 msgstr "Kuanzia"
 
+msgid "From %{low} to %{high} thousand shillings."
+msgstr "Kuanzia shilingi elfu %{low} hadi elfu %{high}."
+
 msgid "From 0 to 10."
 msgstr "Kuanzia 0 hadi 10."
 
@@ -2751,6 +2760,9 @@ msgstr "Imefichwa"
 
 msgid "Hide details"
 msgstr "Ficha maelezo"
+
+msgid "High tones"
+msgstr "Sauti nyembamba"
 
 msgid "Highlight"
 msgstr "Nukta muhimu"
@@ -3352,6 +3364,9 @@ msgstr "Muda mrefu"
 msgid "Long lines wrap instead of scrolling sideways."
 msgstr "Mistari mirefu inakunjwa badala ya kusogea pembeni."
 
+msgid "Low tones"
+msgstr "Sauti nene"
+
 msgid "Main branch"
 msgstr "Tawi kuu"
 
@@ -3871,6 +3886,9 @@ msgstr "Faili moja"
 msgid "One file, chosen or dropped."
 msgstr "Faili moja, iliyochaguliwa au kudondoshwa."
 
+msgid "One handle for each number in the list, each with a name of its own."
+msgstr "Kishikio kimoja kwa kila namba ya orodha, kila kimoja na jina lake."
+
 msgid "One inside another"
 msgstr "Moja ndani ya nyingine"
 
@@ -4080,6 +4098,9 @@ msgstr "Oda A-1041"
 
 msgid "Order A-1041 is ready?"
 msgstr "Oda A-1041 iko tayari?"
+
+msgid "Order again"
+msgstr "Agiza tena"
 
 msgid "Order details"
 msgstr "Maelezo ya oda"
@@ -4401,6 +4422,9 @@ msgstr "Hakiki"
 
 msgid "Previous"
 msgstr "Iliyotangulia"
+
+msgid "Price"
+msgstr "Bei"
 
 msgid "Prices"
 msgstr "Bei"
@@ -5118,6 +5142,9 @@ msgstr "Faili kadhaa zenye hakikisho la picha."
 msgid "Several files, with picture previews"
 msgstr "Faili kadhaa, na picha ndogo"
 
+msgid "Several handles"
+msgstr "Vishikio kadhaa"
+
 msgid "Several messages from one person sit close together."
 msgstr "Ujumbe kadhaa wa mtu mmoja unakaa karibu."
 
@@ -5529,6 +5556,9 @@ msgstr "Bado Alhamisi, tukisambaza Ijumaa asubuhi."
 msgid "Stock count"
 msgstr "Kuhesabu bidhaa"
 
+msgid "Stock levels"
+msgstr "Viwango vya bidhaa"
+
 msgid "Stock that came in"
 msgstr "Bidhaa zilizoingia"
 
@@ -5666,6 +5696,9 @@ msgstr "Niambie kuhusu"
 
 msgid "Tell us about yourself."
 msgstr "Tuambie kukuhusu."
+
+msgid "Temperature"
+msgstr "Joto"
 
 msgid "Terminal"
 msgstr "Kituo cha amri"
@@ -5906,6 +5939,12 @@ msgstr "Kiungo kinabaki vilevile."
 
 msgid "The list and the chevron follow the direction."
 msgstr "Orodha na mshale vinafuata mwelekeo."
+
+msgid "The lowest value is at the bottom. One handle or several."
+msgstr "Thamani ndogo zaidi iko chini. Kishikio kimoja au kadhaa."
+
+msgid "The lowest value is on the right, and a drag follows the pointer."
+msgstr "Thamani ndogo zaidi iko kulia, na kuburuta hufuata kielekezi."
 
 msgid "The media moves to the right and the actions to the left."
 msgstr "Ikoni inahamia kulia na vitendo vinahamia kushoto."
@@ -6315,6 +6354,9 @@ msgstr "Toni"
 msgid "Too many files"
 msgstr "Faili ni nyingi mno"
 
+msgid "Too much"
+msgstr "Nyingi mno"
+
 msgid "Toolbar"
 msgstr "Upau wa zana"
 
@@ -6377,6 +6419,9 @@ msgstr "Washa hii ili kuendelea."
 
 msgid "Two"
 msgstr "Mbili"
+
+msgid "Two handles"
+msgstr "Vishikio viwili"
 
 msgid "Two items, delivered on Friday."
 msgstr "Bidhaa mbili, zinafika Ijumaa."

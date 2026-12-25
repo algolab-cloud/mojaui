@@ -11,7 +11,16 @@ const macWebkit = () =>
 const tab = (shift = false) =>
   `${macWebkit() ? "Alt+" : ""}${shift ? "Shift+" : ""}Tab`;
 
-const EXAMPLES = ["basic", "disabled", "with_field", "range"] as const;
+const EXAMPLES = [
+  "basic",
+  "disabled",
+  "with_field",
+  "range",
+  "two_handles",
+  "several",
+  "vertical",
+  "rtl",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -158,7 +167,9 @@ test.describe("the server shows the value", () => {
     const slider = page.locator("#example-budget");
     const fraction = () =>
       slider.evaluate((el) =>
-        parseFloat(getComputedStyle(el).getPropertyValue("--moja-slider-fraction")),
+        parseFloat(
+          getComputedStyle(el).getPropertyValue("--moja-slider-fraction"),
+        ),
       );
     expect(await fraction()).toBeCloseTo(0.5, 2);
     await slider.focus();
@@ -193,10 +204,222 @@ test.describe("in a field", () => {
   }) => {
     await gotoExample("slider", "with_field");
     const volume = page.getByRole("slider", { name: "Volume" });
-    await expect(volume).toHaveAccessibleDescription("How loud the alarm rings.");
+    await expect(volume).toHaveAccessibleDescription(
+      "How loud the alarm rings.",
+    );
     await expect(volume).not.toHaveAttribute("aria-invalid", "true");
     const radius = page.getByRole("slider", { name: "Search radius" });
     await expect(radius).toHaveAttribute("aria-invalid", "true");
     await expect(radius).toHaveAccessibleDescription("Pick at least 20.");
+  });
+});
+
+test.describe("several handles", () => {
+  type Page = import("@playwright/test").Page;
+  const values = (page: Page, id: string) =>
+    page
+      .locator(`#${id}-slider input`)
+      .evaluateAll((els) =>
+        els.map((el) => Number((el as HTMLInputElement).value)),
+      );
+  // The middle of a thumb, and a point at a share of the way along the track.
+  const thumb = async (page: Page, id: string) => {
+    const box = (await page.locator(`#${id}`).locator("..").boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const track = async (page: Page, id: string) =>
+    (await page.locator(`#${id}-slider`).boundingBox())!;
+
+  test("two named sliders in a named group", async ({ page, gotoExample }) => {
+    await gotoExample("slider", "two_handles");
+    const group = page.getByRole("group", { name: "Price" });
+    await expect(
+      group.getByRole("slider", { name: "Lowest value" }),
+    ).toHaveValue("20");
+    await expect(
+      group.getByRole("slider", { name: "Highest value" }),
+    ).toHaveValue("65");
+    await expect(group).toHaveAccessibleDescription(
+      "From 20 to 65 thousand shillings.",
+    );
+  });
+
+  test("the form gets both numbers, and the server's text follows a drag", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "two_handles");
+    const box = await track(page, "example-price");
+    const at = await thumb(page, "example-price");
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x + (box.width - 16) * 0.1, at.y, { steps: 4 });
+    await page.mouse.up();
+    expect(await values(page, "example-price")).toEqual([30, 65]);
+    await expect(page.locator("#example-price-description")).toHaveText(
+      "From 30 to 65 thousand shillings.",
+    );
+    await expect(page.locator("#example-price")).toBeFocused();
+    // the thumb and the filled part stand where the value is, after the server's answer too
+    const after = await thumb(page, "example-price");
+    expect(after.x).toBeCloseTo(box.x + 8 + (box.width - 16) * 0.3, 0);
+    const range = (await page
+      .locator('[data-slot="slider-range"]')
+      .boundingBox())!;
+    expect(range.x).toBeCloseTo(after.x, 0);
+  });
+
+  test("the keys move a handle, and it stops before its neighbour", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "two_handles");
+    await page.locator("#example-price").focus();
+    await page.keyboard.press("ArrowRight");
+    expect(await values(page, "example-price")).toEqual([25, 65]);
+    await page.keyboard.press("End");
+    expect(await values(page, "example-price")).toEqual([55, 65]);
+    await expect(page.locator("#example-price-description")).toHaveText(
+      "From 55 to 65 thousand shillings.",
+    );
+    await page.keyboard.press(tab());
+    await expect(page.locator("#example-price-2")).toBeFocused();
+    await page.keyboard.press("Home");
+    expect(await values(page, "example-price")).toEqual([55, 65]);
+    await page.keyboard.press("End");
+    await expect(page.locator("#example-price-description")).toHaveText(
+      "From 55 to 100 thousand shillings.",
+    );
+  });
+
+  test("the focused thumb has the 2 px outline", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "two_handles");
+    await page.keyboard.press(tab());
+    await expect(page.locator("#example-price")).toBeFocused();
+    const style = await page
+      .locator("#example-price")
+      .locator("..")
+      .evaluate((el) => [
+        getComputedStyle(el).outlineWidth,
+        getComputedStyle(el).outlineStyle,
+      ]);
+    expect(style).toEqual(["2px", "solid"]);
+  });
+
+  test("a press on the track moves the nearest handle", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "several");
+    const box = await track(page, "example-levels");
+    const press = (part: number) =>
+      page.mouse.click(
+        box.x + 8 + (box.width - 16) * part,
+        box.y + box.height / 2,
+      );
+    await press(0.95);
+    expect(await values(page, "example-levels")).toEqual([15, 40, 95]);
+    await press(0.5);
+    expect(await values(page, "example-levels")).toEqual([15, 50, 95]);
+    await press(0.02);
+    expect(await values(page, "example-levels")).toEqual([2, 50, 95]);
+  });
+
+  test("handles on one spot come apart both ways", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "several");
+    await page.locator("#example-levels-2").focus();
+    await page.keyboard.press("End");
+    expect(await values(page, "example-levels")).toEqual([15, 80, 80]);
+    for (const [move, wanted] of [
+      [-60, 1],
+      [30, 2],
+    ] as const) {
+      const at = await thumb(page, "example-levels-3");
+      const before = await values(page, "example-levels");
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.down();
+      await page.mouse.move(at.x + move, at.y, { steps: 3 });
+      await page.mouse.up();
+      const after = await values(page, "example-levels");
+      expect(Math.sign(after[wanted] - before[wanted])).toBe(Math.sign(move));
+      await page.locator("#example-levels-2").focus();
+      await page.keyboard.press("End");
+    }
+  });
+
+  test("upright: up is more, by pointer and by key", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "vertical");
+    const low = page.getByRole("slider", { name: "Low tones" });
+    await expect(low).toHaveAttribute("aria-orientation", "vertical");
+    await low.focus();
+    await page.keyboard.press("ArrowUp");
+    await expect(low).toHaveValue("61");
+    const box = await track(page, "example-low");
+    expect(box.height).toBeGreaterThanOrEqual(176);
+    await page.mouse.click(box.x + 8, box.y + 8 + (box.height - 16) * 0.1);
+    await expect(low).toHaveValue("90");
+    const at = await thumb(page, "example-low");
+    expect(at.y).toBeCloseTo(box.y + 8 + (box.height - 16) * 0.1, 0);
+  });
+
+  test("right to left: the lowest value is on the right", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "rtl");
+    const box = await track(page, "example-price");
+    await page.mouse.click(
+      box.x + 8 + (box.width - 16) * 0.1,
+      box.y + box.height / 2,
+    );
+    expect(await values(page, "example-price")).toEqual([10, 90]);
+    expect((await thumb(page, "example-price")).x).toBeGreaterThan(
+      (await thumb(page, "example-price-2")).x,
+    );
+  });
+
+  test("the values survive a lost connection", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("slider", "two_handles");
+    await page.locator("#example-price-2").focus();
+    await page.keyboard.press("End");
+    await expect(page.locator("#example-price-description")).toHaveText(
+      "From 20 to 100 thousand shillings.",
+    );
+    await page.evaluate(() => (window as any).liveSocket.disconnect());
+    await page.waitForTimeout(200);
+    await page.evaluate(() => (window as any).liveSocket.connect());
+    await expect(page.locator("[data-phx-main].phx-connected")).toBeAttached();
+    await expect(page.locator("#example-price-description")).toHaveText(
+      "From 20 to 100 thousand shillings.",
+    );
+    expect(await values(page, "example-price")).toEqual([20, 100]);
+  });
+
+  test("at 390 px it fits, and a touch on it does not scroll the page", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await gotoExample("slider", "two_handles");
+    expect(
+      await page
+        .locator("#example-price-slider")
+        .evaluate((el) => getComputedStyle(el).touchAction),
+    ).toBe("none");
+    const box = await track(page, "example-price");
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
 });

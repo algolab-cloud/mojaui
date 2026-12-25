@@ -10,6 +10,7 @@ defmodule MojaUI.Examples.Drawer.Responsive do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A dialog on a wide screen")
 
+  @impl true
   def description,
     do:
       dgettext(

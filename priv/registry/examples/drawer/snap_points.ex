@@ -7,6 +7,7 @@ defmodule MojaUI.Examples.Drawer.SnapPoints do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Resting heights")
 
+  @impl true
   def description,
     do:
       dgettext(

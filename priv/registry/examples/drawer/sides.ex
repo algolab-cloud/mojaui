@@ -8,6 +8,7 @@ defmodule MojaUI.Examples.Drawer.Sides do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Sides")
 
+  @impl true
   def description,
     do:
       dgettext(
