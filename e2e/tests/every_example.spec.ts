@@ -29,7 +29,7 @@ const inspect = () => {
 
 // A component with many examples (the charts) is tested in parts, so that no
 // test needs more than its time.
-const PART = 25;
+const PART = 10;
 const parts = registry.components.flatMap(({ name, examples }) =>
   Array.from(
     { length: Math.max(1, Math.ceil(examples.length / PART)) },
