@@ -12,6 +12,8 @@ for (const example of EXAMPLES)
       await page.setViewportSize({ width, height: 900 });
       await gotoExample("sidebar_files", example, { theme, locale: theme === "dark" ? "sw" : "en" });
       await expect(page.locator("#example-root, [id^=example]").first()).toBeAttached();
+      // The colours fade from one theme to the other.
+      await page.waitForTimeout(250);
       // All but axe's experimental name rule, as in tree.spec.ts: it reads an
       // open folder's whole subtree as its visible label.
       const { violations } = await new AxeBuilder({ page })

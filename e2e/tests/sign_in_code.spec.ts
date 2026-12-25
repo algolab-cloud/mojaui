@@ -11,6 +11,8 @@ for (const example of EXAMPLES)
       await page.setViewportSize({ width, height: 900 });
       await gotoExample("sign_in_code", example, { theme, locale: theme === "dark" ? "sw" : "en" });
       await expect(page.locator("#example-root, [id^=example]").first()).toBeAttached();
+      // The colours fade from one theme to the other.
+      await page.waitForTimeout(250);
       await axeCheck(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     });
