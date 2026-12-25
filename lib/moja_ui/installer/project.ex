@@ -8,7 +8,8 @@ defmodule MojaUI.Installer.Project do
 
     * the OTP app, from `app: :my_app` in `mix.exs`
     * the web module, from `defmodule MyAppWeb` in `lib/my_app_web.ex`
-      (default `MyAppWeb`)
+      (default `MyAppWeb`). In an umbrella the web app is itself called
+      `my_app_web`, with its module in `lib/my_app_web.ex`
     * the Gettext backend, the module that has `use Gettext.Backend`
       (`lib/my_app_web/gettext.ex` first, then any file under `lib/`), or `nil`
     * `assets/css/app.css` and `assets/js/app.js`, when they exist
@@ -20,6 +21,7 @@ defmodule MojaUI.Installer.Project do
 
   defstruct root: nil,
             app: nil,
+            web: nil,
             web_module: nil,
             gettext: nil,
             app_css: nil,
@@ -30,6 +32,7 @@ defmodule MojaUI.Installer.Project do
   @type t :: %__MODULE__{
           root: Path.t(),
           app: String.t(),
+          web: String.t(),
           web_module: String.t(),
           gettext: String.t() | nil,
           app_css: Path.t() | nil,
@@ -50,18 +53,20 @@ defmodule MojaUI.Installer.Project do
     root = Path.expand(root)
 
     with {:ok, app} <- detect_app(root) do
-      web_module = detect_web_module(root, app)
+      web = detect_web(root, app)
+      web_module = detect_web_module(root, web)
 
       {:ok,
        %__MODULE__{
          root: root,
          app: app,
+         web: web,
          web_module: web_module,
-         gettext: detect_gettext(root, app),
+         gettext: detect_gettext(root, web),
          app_css: existing(root, "assets/css/app.css"),
          app_js: existing(root, "assets/js/app.js"),
          namespace: opts[:namespace] || default_namespace(web_module),
-         path: opts[:path] || default_path(app)
+         path: opts[:path] || default_path(web)
        }}
     end
   end
@@ -70,9 +75,9 @@ defmodule MojaUI.Installer.Project do
   @spec default_namespace(String.t()) :: String.t()
   def default_namespace(web_module), do: web_module <> ".Components.UI"
 
-  @doc "The default component path for an app: `lib/<app>_web/components/ui`."
+  @doc "The default component path for a web folder: `lib/<web>/components/ui`."
   @spec default_path(String.t()) :: Path.t()
-  def default_path(app), do: "lib/#{app}_web/components/ui"
+  def default_path(web), do: "lib/#{web}/components/ui"
 
   @doc "An absolute path inside the project for a path relative to its root."
   @spec abs(t(), Path.t()) :: Path.t()
@@ -93,17 +98,27 @@ defmodule MojaUI.Installer.Project do
     end
   end
 
-  defp detect_web_module(root, app) do
-    with {:ok, body} <- File.read(Path.join(root, "lib/#{app}_web.ex")),
+  # The web folder and file under `lib/`: `my_app_web`. The web app of an umbrella
+  # is an app of that name, so nothing is added to it.
+  defp detect_web(root, app) do
+    if String.ends_with?(app, "_web") and
+         File.regular?(Path.join(root, "lib/#{app}.ex")) and
+         not File.regular?(Path.join(root, "lib/#{app}_web.ex")),
+       do: app,
+       else: app <> "_web"
+  end
+
+  defp detect_web_module(root, web) do
+    with {:ok, body} <- File.read(Path.join(root, "lib/#{web}.ex")),
          [_, module] <- Regex.run(~r/^\s*defmodule\s+([A-Z][\w.]*)\s+do/m, body) do
       module
     else
-      _ -> Macro.camelize(app) <> "Web"
+      _ -> Macro.camelize(web)
     end
   end
 
-  defp detect_gettext(root, app) do
-    preferred = Path.join(root, "lib/#{app}_web/gettext.ex")
+  defp detect_gettext(root, web) do
+    preferred = Path.join(root, "lib/#{web}/gettext.ex")
 
     others =
       root

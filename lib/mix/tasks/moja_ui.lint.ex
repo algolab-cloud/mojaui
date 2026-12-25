@@ -6,7 +6,8 @@ defmodule Mix.Tasks.MojaUi.Lint do
 
       mix moja_ui.lint [paths] [--registry] [--format text|json]
 
-  With no paths, it lints the host's `lib/<app>_web/components/ui` directory.
+  With no paths, it lints the directory the components are in: the `path` of
+  `moja_ui.json`, or `lib/<app>_web/components/ui`.
   With `--registry`, it lints `priv/registry/components` and
   `priv/registry/examples` (this is what the repository's own CI runs). Paths
   may be files or directories; `.ex` and `.heex` files are read.
@@ -30,6 +31,7 @@ defmodule Mix.Tasks.MojaUi.Lint do
 
   use Mix.Task
 
+  alias MojaUI.Installer.{Manifest, Project}
   alias MojaUI.Lint
 
   @registry_paths ["priv/registry/components", "priv/registry/examples"]
@@ -65,8 +67,13 @@ defmodule Mix.Tasks.MojaUi.Lint do
   defp target_paths([], true), do: Enum.filter(@registry_paths, &File.dir?/1)
 
   defp target_paths([], false) do
-    app = Mix.Project.config()[:app]
-    ["lib/#{app}_web/components/ui"]
+    with {:ok, project} <- Project.detect(File.cwd!()),
+         {:ok, manifest, _exists?} <- Manifest.load(project),
+         {:ok, project} <- Manifest.apply_to(manifest, project) do
+      [project.path]
+    else
+      {:error, reason} -> Mix.raise("moja_ui.lint: #{reason}")
+    end
   end
 
   defp target_paths(paths, _registry), do: paths

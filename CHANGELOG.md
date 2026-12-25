@@ -15,6 +15,23 @@
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
   page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
 
+### Guides
+
+- Twenty guides in English and Kiswahili: introduction, installation, commands, blocks,
+  theming, dark mode, right to left, languages, forms, data table, charts, JavaScript and
+  hooks, testing, accessibility, browser support, updating, the registry, AI tools, questions
+  and answers, and a changelog in plain words. Their steps were run in fresh Phoenix apps. A
+  guide shows a live example where a line says `<!-- example: component/name -->`.
+- `mix moja_ui.init` works in the web app of an umbrella. Before, it wrote to
+  `lib/shop_web_web` with the module `ShopWebWeb`.
+- With a path dependency, `init` prints the link that esbuild needs whatever the folder is
+  called. Before, it said nothing when the folder was already named `moja_ui`.
+- `mix moja_ui.lint` without a path reads the folder that `moja_ui.json` names.
+- The theme gives `html` the page's colour, so an app that still has daisyUI shows one colour
+  below the body too. Already installed: copy the `html:root` rule into your
+  `assets/css/moja_ui.css`.
+- The help of `add`, `diff`, `list` and `update` names `--registry`.
+
 ### Component pages
 
 - A component or block page shows its live example right under the description; the

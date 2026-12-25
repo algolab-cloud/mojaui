@@ -53,6 +53,16 @@ defmodule MojaUIDocs.ComponentPage do
     Map.put(page, :toc, toc(page))
   end
 
+  @doc "One example as `example_frame` takes it, or `nil`."
+  @spec example(String.t(), String.t()) :: map() | nil
+  def example(component, name) do
+    entry = Registry.get(component)
+
+    with %{module: module} = example when module != nil <-
+           Enum.find(Examples.for_component(component), &(&1.name == name)),
+         do: describe(example, component, !!(entry && entry["block"]))
+  end
+
   defp describe(example, component, block?) do
     module = example.module
 

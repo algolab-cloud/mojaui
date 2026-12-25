@@ -11,7 +11,7 @@ defmodule MojaUIDocs.Markdown do
   @doc "The Markdown of the page at `path` in `locale`, or `nil` when it has none."
   @spec page(String.t(), String.t()) :: String.t() | nil
   def page("/docs/" <> slug, locale) do
-    if List.keymember?(Guides.pages(), slug, 0), do: Guides.read(slug, locale)
+    if List.keymember?(Guides.pages(), slug, 0), do: slug |> Guides.read(locale) |> guide()
   end
 
   def page("/components", _locale) do
@@ -101,6 +101,17 @@ defmodule MojaUIDocs.Markdown do
     do: Guides.load(slug, Gettext.get_locale(MojaUIDocs.Gettext)).description
 
   defp description(_path, _), do: nil
+
+  # A live example of a guide is its code here.
+  defp guide(text) do
+    text
+    |> MojaUIDocsWeb.GuideLive.segments()
+    |> Enum.map(fn
+      {:markdown, text} -> text
+      {:example, component, name} -> fence(ComponentPage.example(component, name).code)
+    end)
+    |> join()
+  end
 
   # ---------------------------------------------------------------------------
   # A component

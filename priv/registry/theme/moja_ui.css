@@ -190,6 +190,12 @@
     outline-offset: 2px;
   }
 
+  /* The page under and past the body too. `mix phx.new` ships daisyUI, which
+     paints `:root` in a colour of its own; `html:root` outranks it. */
+  html:root {
+    background-color: var(--background);
+  }
+
   body {
     @apply bg-background text-foreground;
   }

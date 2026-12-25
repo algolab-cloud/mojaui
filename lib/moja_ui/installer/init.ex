@@ -184,6 +184,18 @@ defmodule MojaUI.Installer.Init do
     end
   end
 
+  @doc """
+  The host's deps folder, relative to its root: `deps_path:` in `mix.exs` (an app
+  in an umbrella has `"../../deps"`), or `"deps"`.
+  """
+  @spec deps_path(String.t()) :: String.t()
+  def deps_path(mix_exs) do
+    case Regex.run(~r/^\s*deps_path:\s*"([^"]+)"/m, mix_exs) do
+      [_, path] -> path
+      nil -> "deps"
+    end
+  end
+
   defp last_index(list, fun) do
     list
     |> Enum.with_index()

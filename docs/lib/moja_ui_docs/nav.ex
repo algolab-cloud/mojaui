@@ -40,16 +40,22 @@ defmodule MojaUIDocs.Nav do
   @doc "The left navigation: `[{id, title, [page]}]`."
   @spec sections() :: [{String.t(), String.t(), [page()]}]
   def sections do
-    [
-      {"guides", dgettext("docs", "Getting started"), guides()},
-      {"components", dgettext("docs", "Components"), components()},
-      {"blocks", dgettext("docs", "Blocks"), blocks()}
-    ]
+    guides =
+      for {id, title, pages} <- MojaUIDocsWeb.GuideLive.sections(),
+          do: {"guides-#{id}", title, Enum.map(pages, &guide/1)}
+
+    (guides ++
+       [
+         {"components", dgettext("docs", "Components"), components()},
+         {"blocks", dgettext("docs", "Blocks"), blocks()}
+       ])
     |> Enum.reject(fn {_, _, pages} -> pages == [] end)
   end
 
   @doc "The guides, in reading order."
-  def guides, do: for({slug, title} <- Guides.pages(), do: page("/docs/" <> slug, title))
+  def guides, do: Enum.map(Guides.pages(), &guide/1)
+
+  defp guide({slug, title}), do: page("/docs/" <> slug, title)
 
   @doc "The components, A to Z by readable title."
   def components, do: registry_pages(false)

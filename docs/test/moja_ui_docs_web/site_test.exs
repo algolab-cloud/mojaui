@@ -15,7 +15,7 @@ defmodule MojaUIDocsWeb.SiteTest do
     end
 
     test "previous and next follow the reading order" do
-      assert {nil, %{}} = Nav.neighbours("/docs/installation")
+      assert {nil, %{}} = Nav.neighbours("/docs/introduction")
 
       assert {%{title: "Alert"}, %{title: "Aspect Ratio"}} =
                Nav.neighbours("/components/alert_dialog")
