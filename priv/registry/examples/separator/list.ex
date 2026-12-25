@@ -13,19 +13,19 @@ defmodule MojaUI.Examples.Separator.List do
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-sm text-sm">
-      <dl>
+      <div>
         <div class="flex justify-between py-2">
-          <dt>{dgettext("examples", "Goods")}</dt><dd class="tabular-nums">{"TZS 24,000"}</dd>
+          <span>{dgettext("examples", "Goods")}</span><span class="tabular-nums">{"TZS 24,000"}</span>
         </div>
         <.separator />
         <div class="flex justify-between py-2">
-          <dt>{dgettext("examples", "Delivery")}</dt><dd class="tabular-nums">{"TZS 3,000"}</dd>
+          <span>{dgettext("examples", "Delivery")}</span><span class="tabular-nums">{"TZS 3,000"}</span>
         </div>
         <.separator />
         <div class="flex justify-between py-2 font-medium">
-          <dt>{dgettext("examples", "Total")}</dt><dd class="tabular-nums">{"TZS 27,000"}</dd>
+          <span>{dgettext("examples", "Total")}</span><span class="tabular-nums">{"TZS 27,000"}</span>
         </div>
-      </dl>
+      </div>
     </div>
     """
   end

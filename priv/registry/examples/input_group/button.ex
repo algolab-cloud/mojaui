@@ -19,7 +19,7 @@ defmodule MojaUI.Examples.InputGroup.Button do
           name="link"
           readonly
           value="https://example.com/r/4821"
-          aria-label={dgettext("examples", "Share link")}
+          aria-label={dgettext("examples", "Link to share")}
         />
         <.input_group_addon align="inline-end">
           <.input_group_button size="icon-xs" label={dgettext("examples", "Copy link")}><.icon name="copy" /></.input_group_button>

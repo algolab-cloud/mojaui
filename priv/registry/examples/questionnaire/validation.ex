@@ -4,7 +4,7 @@ defmodule MojaUI.Examples.Questionnaire.Validation do
 
   import MojaUI.Components.Questionnaire
 
-  def title, do: dgettext("examples", "Checked on the server")
+  def title, do: dgettext("examples", "Validated on the server")
 
   def description,
     do: dgettext("examples", "The server keeps the step until the answer is good, and says why.")

@@ -27,7 +27,6 @@ defmodule MojaUI.Examples.Select.Invalid do
         <.select
           {c}
           name="branch"
-          label={dgettext("examples", "Branch")}
           placeholder={dgettext("examples", "Choose a branch")}
           options={["Kariakoo", "Mlimani", "Posta"]}
           class="w-full"

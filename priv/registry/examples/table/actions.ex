@@ -37,11 +37,14 @@ defmodule MojaUI.Examples.Table.Actions do
             <.table_cell class="text-end tabular-nums">{price}</.table_cell>
             <.table_cell>
               <.dropdown_menu id={"#{@id}-#{key}"}>
-                <.dropdown_menu_trigger
-                  label={dgettext("examples", "Actions for %{name}", name: name)}
-                  class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
-                >
-                  <.icon name="ellipsis" />
+                <.dropdown_menu_trigger>
+                  <button
+                    type="button"
+                    aria-label={dgettext("examples", "Actions for %{name}", name: name)}
+                    class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+                  >
+                    <.icon name="ellipsis" />
+                  </button>
                 </.dropdown_menu_trigger>
                 <.dropdown_menu_content align="end">
                   <.dropdown_menu_item>{dgettext("examples", "Edit")}</.dropdown_menu_item>

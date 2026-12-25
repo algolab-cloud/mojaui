@@ -41,17 +41,19 @@ defmodule MojaUI.Examples.Toolbar.Search do
           target={@myself}
         />
       </.toolbar>
-      <ul class="grid gap-1 text-sm" role="status">
-        <li :for={
-          town <-
-            Enum.filter(
-              ["Arusha", "Dodoma", "Mbeya", "Morogoro", "Mwanza", "Tanga"],
-              &String.contains?(String.downcase(&1), String.downcase(@q))
-            )
-        }>
-          {town}
-        </li>
-      </ul>
+      <div role="status">
+        <ul class="grid gap-1 text-sm">
+          <li :for={
+            town <-
+              Enum.filter(
+                ["Arusha", "Dodoma", "Mbeya", "Morogoro", "Mwanza", "Tanga"],
+                &String.contains?(String.downcase(&1), String.downcase(@q))
+              )
+          }>
+            {town}
+          </li>
+        </ul>
+      </div>
     </div>
     """
   end

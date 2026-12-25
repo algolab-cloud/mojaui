@@ -22,11 +22,14 @@ defmodule MojaUI.Examples.Item.Dropdown do
         </.item_content>
         <.item_actions>
           <.dropdown_menu id={"#{@id}-menu"}>
-            <.dropdown_menu_trigger
-              label={dgettext("examples", "Invoice actions")}
-              class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
-            >
-              <.icon name="ellipsis" />
+            <.dropdown_menu_trigger>
+              <button
+                type="button"
+                aria-label={dgettext("examples", "Invoice actions")}
+                class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+              >
+                <.icon name="ellipsis" />
+              </button>
             </.dropdown_menu_trigger>
             <.dropdown_menu_content align="end">
               <.dropdown_menu_item>{dgettext("examples", "Send a reminder")}</.dropdown_menu_item>

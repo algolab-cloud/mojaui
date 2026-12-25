@@ -383,7 +383,7 @@ msgid "A menu and a sidebar of details"
 msgstr "Menyu na menyu ya pembeni ya maelezo"
 
 msgid "A menu at the end of each row."
-msgstr "Menyu mwishoni mwa kila safu."
+msgstr "Menyu mwishoni mwa kila mstari."
 
 msgid "A menu in the actions of a row."
 msgstr "Menyu kwenye vitendo vya safu."
@@ -1589,7 +1589,7 @@ msgid "Checkbox"
 msgstr "Kisanduku cha kuteua"
 
 msgid "Checkbox and radio items that the server keeps."
-msgstr "Vipengee vya kuteua na vya kuchagua kimoja ambavyo seva inavitunza."
+msgstr "Vipengee vya kuchagua ambavyo seva inavihifadhi."
 
 msgid "Checkbox items"
 msgstr "Vipengee vya kisanduku cha kuteua"
@@ -1599,9 +1599,6 @@ msgstr "Vipengee vya kisanduku cha kuteua na vya redio"
 
 msgid "Checkbox items, radio items and a sub-menu"
 msgstr "Vipengee vya kisanduku cha kuteua, vya redio na menyu ndogo"
-
-msgid "Checked on the server"
-msgstr "Inakaguliwa na seva"
 
 msgid "Checked the phone numbers"
 msgstr "Kukagua namba za simu"
@@ -1619,7 +1616,7 @@ msgid "Chips"
 msgstr "Vichujio vidogo"
 
 msgid "Choice card"
-msgstr "Kadi ya kuchagua"
+msgstr "Kadi za kuchagua"
 
 msgid "Choice cards"
 msgstr "Kadi za kuchagua"
@@ -2306,13 +2303,13 @@ msgid "Field"
 msgstr "Uga wenye lebo"
 
 msgid "Field group"
-msgstr "Kundi la uga"
+msgstr "Kundi la fomu"
 
 msgid "Field work"
 msgstr "Kazi za nje"
 
 msgid "Fieldset"
-msgstr "Kundi lenye kichwa"
+msgstr "Kundi la sehemu"
 
 msgid "Figures, a chart, a table and a list"
 msgstr "Takwimu, chati, jedwali na orodha"
@@ -3123,6 +3120,9 @@ msgstr "Kiungo"
 
 msgid "Link and button"
 msgstr "Kiungo na kitufe"
+
+msgid "Link to share"
+msgstr "Kiungo cha kushiriki"
 
 msgid "Links"
 msgstr "Viungo"
@@ -4445,7 +4445,7 @@ msgid "Rooms"
 msgstr "Vyumba"
 
 msgid "Row actions"
-msgstr "Vitendo vya safu"
+msgstr "Vitendo vya mstari"
 
 msgid "Rows"
 msgstr "Safu"
@@ -4823,9 +4823,6 @@ msgstr "Thamani kadhaa"
 
 msgid "Share"
 msgstr "Shiriki"
-
-msgid "Share link"
-msgstr "Kiungo cha kushiriki"
 
 msgid "Share of calls"
 msgstr "Sehemu ya simu"
@@ -6063,6 +6060,9 @@ msgstr "Tumia tarakimu nne zilizo kwenye risiti."
 msgid "Username"
 msgstr "Jina la mtumiaji"
 
+msgid "Validated on the server"
+msgstr "Inakaguliwa na seva"
+
 msgid "Value"
 msgstr "Thamani"
 
@@ -6352,7 +6352,7 @@ msgid "With LiveView links"
 msgstr "Pamoja na viungo vya LiveView"
 
 msgid "With a badge"
-msgstr "Pamoja na alama"
+msgstr "Na alama"
 
 msgid "With a border."
 msgstr "Chenye mpaka."
@@ -6376,7 +6376,7 @@ msgid "With a counter"
 msgstr "Pamoja na kihesabu"
 
 msgid "With a description"
-msgstr "Pamoja na maelezo"
+msgstr "Na maelezo"
 
 msgid "With a dropdown menu"
 msgstr "Na menyu ya kushuka"
