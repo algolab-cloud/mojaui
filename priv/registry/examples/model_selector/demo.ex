@@ -94,7 +94,7 @@ defmodule MojaUI.Examples.ModelSelector.Demo do
     <div id={@id} class="grid w-full max-w-lg gap-3">
       <.prompt_input id={"#{@id}-ask"} on_submit="ask" target={@myself}>
         <:tools>
-          <div class="ms-auto flex">
+          <div class="flex">
             <.choice
               id={"#{@id}-model"}
               label={dgettext("examples", "Model")}

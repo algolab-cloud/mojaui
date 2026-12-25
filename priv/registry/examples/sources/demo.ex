@@ -12,9 +12,9 @@ defmodule MojaUI.Examples.Sources.Demo do
 
   defp sources do
     [
-      {dgettext("examples", "Planting calendar for the highlands"), "farming.example"},
-      {dgettext("examples", "Rain in March, ten years"), "weather.example"},
-      {dgettext("examples", "Maize seed and how deep to sow it"), "seeds.example"}
+      {dgettext("examples", "Planting calendar for the highlands"), "planting"},
+      {dgettext("examples", "Rain in March, ten years"), "rain"},
+      {dgettext("examples", "Maize seed and how deep to sow it"), "seeds"}
     ]
   end
 
@@ -38,15 +38,15 @@ defmodule MojaUI.Examples.Sources.Demo do
           open
         >
           <ul class="grid gap-2">
-            <li :for={{title, site} <- @sources}>
+            <li :for={{title, page} <- @sources}>
               <a
-                href={"https://" <> site}
+                href={"https://example.com/?page=" <> page}
                 target="_blank"
                 rel="noreferrer"
                 class="inline-flex max-w-full items-center gap-1.5 rounded-sm hover:text-foreground hover:underline hover:underline-offset-4"
               >
                 <span class="truncate">{title}</span>
-                <span class="shrink-0 max-sm:sr-only">{site}</span>
+                <span class="shrink-0 max-sm:sr-only">{"example.com"}</span>
                 <.icon name="external-link" class="size-3.5" />
               </a>
             </li>

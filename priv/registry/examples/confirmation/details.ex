@@ -55,12 +55,14 @@ defmodule MojaUI.Examples.Confirmation.Details do
             <.label for={"#{@id}-always"} class="me-auto font-normal">
               {dgettext("examples", "Do not ask again for this command")}
             </.label>
-            <.button type="submit" name="answer" value="no" variant="outline" size="sm">
-              {dgettext("examples", "Refuse")}
-            </.button>
-            <.button type="submit" name="answer" value="yes" variant="destructive" size="sm">
-              {dgettext("examples", "Run it")}
-            </.button>
+            <div class="ms-auto flex gap-2">
+              <.button type="submit" name="answer" value="no" variant="outline" size="sm">
+                {dgettext("examples", "Refuse")}
+              </.button>
+              <.button type="submit" name="answer" value="yes" variant="destructive" size="sm">
+                {dgettext("examples", "Run it")}
+              </.button>
+            </div>
           </div>
         </.item_footer>
       </.item>

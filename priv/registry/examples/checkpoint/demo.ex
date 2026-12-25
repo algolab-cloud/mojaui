@@ -65,7 +65,8 @@ defmodule MojaUI.Examples.Checkpoint.Demo do
         {dgettext("examples", "All 32 prices are 5% higher, rounded to whole shillings.")}
       </.turn>
       <p role="status" class="text-sm text-muted-foreground">
-        {@restored && dgettext("examples", "Back at this point: the prices are as they were.")}
+        {if @restored,
+          do: dgettext("examples", "Back at this point: the prices are as they were.")}
       </p>
     </div>
     """

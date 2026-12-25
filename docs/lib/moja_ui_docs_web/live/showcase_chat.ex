@@ -26,12 +26,12 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
   @none %{id: nil, turns: [], state: :ready}
 
   @impl true
-  def mount(socket), do: {:ok, assign(socket, chat: @none, note: nil)}
+  def mount(socket), do: {:ok, socket |> assign(:note, nil) |> put(@none)}
 
   # A change, sent on by the page. One from a conversation that was left is late.
   @impl true
   def update(%{chat: %{id: id} = chat}, %{assigns: %{chat: %{id: id}}} = socket),
-    do: {:ok, assign(socket, :chat, chat)}
+    do: {:ok, put(socket, chat)}
 
   def update(%{chat: _other}, socket), do: {:ok, socket}
 
@@ -48,11 +48,36 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
     case id && PretendChat.read(id) do
       nil ->
         if id && connected?(socket), do: PretendChat.leave(id)
-        assign(socket, chat: @none, note: id && dgettext("pages", "That conversation has ended."))
+
+        socket
+        |> assign(:note, id && dgettext("pages", "That conversation has ended."))
+        |> put(@none)
 
       chat ->
-        assign(socket, chat: chat, note: nil)
+        socket |> assign(:note, nil) |> put(chat)
     end
+  end
+
+  # What the page draws is worked out here and not in `render`: a value made there
+  # counts as changed each time, and is sent again with every word. For the same
+  # reason an entry of the list has in it all that it needs.
+  defp put(socket, chat) do
+    last = length(chat.turns)
+
+    turns =
+      for turn <- chat.turns,
+          do: Map.put(turn, :state, if(turn.id == last, do: chat.state, else: :ready))
+
+    asked = for %{role: :user, text: text} <- chat.turns, do: text
+
+    assign(socket,
+      chat: chat,
+      turns: turns,
+      questions: for({_, text} <- PretendChat.questions(), text not in asked, do: text),
+      busy: chat.state in [:answering, :waiting],
+      full: PretendChat.full?(chat),
+      said: if(turns != [], do: said(chat.state))
+    )
   end
 
   @impl true
@@ -87,15 +112,6 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
 
   @impl true
   def render(assigns) do
-    asked = for %{role: :user, text: text} <- assigns.chat.turns, do: text
-
-    assigns =
-      assign(assigns,
-        questions: for({_, text} <- PretendChat.questions(), text not in asked, do: text),
-        busy: assigns.chat.state in [:answering, :waiting],
-        full: PretendChat.full?(assigns.chat)
-      )
-
     ~H"""
     <section
       id={@id}
@@ -123,24 +139,23 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
 
       <.message_scroller id={"#{@id}-scroller"} class="min-h-0 flex-1">
         <.message_scroller_viewport aria-label={dgettext("pages", "Conversation")}>
-          <.empty :if={@chat.turns == []} class="min-h-full">
-            <.empty_header>
-              <.empty_title>{dgettext("pages", "What would you like to know?")}</.empty_title>
-              <.empty_description>
-                {dgettext(
-                  "pages",
-                  "Choose a question, or write one. Nothing you write leaves this site, and it is forgotten ten minutes after you stop."
-                )}
-              </.empty_description>
-            </.empty_header>
-          </.empty>
           <.message_scroller_content
-            :if={@chat.turns != []}
             announce={false}
             class="mx-auto w-full max-w-2xl gap-6 px-4 py-6"
           >
+            <.empty :if={@turns == []} class="my-auto">
+              <.empty_header>
+                <.empty_title>{dgettext("pages", "What would you like to know?")}</.empty_title>
+                <.empty_description>
+                  {dgettext(
+                    "pages",
+                    "Choose a question, or write one. Nothing you write leaves this site, and it is forgotten ten minutes after you stop."
+                  )}
+                </.empty_description>
+              </.empty_header>
+            </.empty>
             <.message_scroller_item
-              :for={turn <- @chat.turns}
+              :for={turn <- @turns}
               :key={turn.id}
               id={"#{@id}-turn-#{turn.id}"}
               scroll_anchor={turn.role == :user}
@@ -150,7 +165,6 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
                 :if={turn.role == :assistant}
                 id={"#{@id}-answer-#{turn.id}"}
                 turn={turn}
-                state={if turn.id == length(@chat.turns), do: @chat.state, else: :ready}
                 target={@myself}
               />
             </.message_scroller_item>
@@ -160,10 +174,12 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
       </.message_scroller>
 
       <div class="mx-auto grid w-full max-w-2xl gap-3 p-4 pt-2">
+        <%!-- Hidden, not removed: what comes and goes before the field would move it, and
+        the button would lose the focus. --%>
         <ul
-          :if={!@busy and !@full and @questions != []}
+          hidden={@busy or @full or @questions == []}
           aria-label={dgettext("pages", "Questions to ask")}
-          class="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] sm:flex-wrap"
+          class="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none] sm:flex-wrap [&[hidden]]:hidden"
         >
           <li :for={question <- @questions} class="shrink-0">
             <.button
@@ -177,7 +193,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
             </.button>
           </li>
         </ul>
-        <p :if={@note} class="text-sm text-muted-foreground">{@note}</p>
+        <p hidden={!@note} class="text-sm text-muted-foreground">{@note}</p>
         <.prompt_input
           id={"#{@id}-ask"}
           on_submit="ask"
@@ -192,7 +208,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
           }
         />
       </div>
-      <p role="status" class="sr-only">{@chat.turns != [] && said(@chat.state)}</p>
+      <p role="status" class="sr-only">{@said}</p>
     </section>
     """
   end
@@ -209,7 +225,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
     <.message align="end">
       <.message_content>
         <.bubble variant="muted">
-          <.bubble_content class="whitespace-pre-line">{@text}</.bubble_content>
+          <.bubble_content><span class="whitespace-pre-line">{@text}</span></.bubble_content>
         </.bubble>
       </.message_content>
     </.message>
@@ -218,7 +234,6 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
 
   attr :id, :string, required: true
   attr :turn, :map, required: true
-  attr :state, :atom, required: true
   attr :target, :any, required: true
 
   defp answer(assigns) do
@@ -244,7 +259,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
             <p :for={{text, i} <- paragraphs(@turn.text)} :key={i}>{text}</p>
           </.bubble_content>
         </.bubble>
-        <.marker :if={@state == :answering and @turn.text == "" and @turn.steps == []}>
+        <.marker :if={@turn.state == :answering and @turn.text == "" and @turn.steps == []}>
           <.marker_content>{dgettext("pages", "Thinking…")}</.marker_content>
         </.marker>
         <.item
@@ -255,7 +270,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
           role="group"
           aria-labelledby={"#{@id}-request-title"}
         >
-          <.item_content>
+          <.item_content class="basis-52">
             <.item_title id={"#{@id}-request-title"}>{@turn.request.title}</.item_title>
             <.item_description>{@turn.request.description}</.item_description>
           </.item_content>
@@ -278,10 +293,10 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
             </.button>
           </.item_actions>
         </.item>
-        <p :if={@state == :stopped} class="text-sm text-muted-foreground">
+        <p :if={@turn.state == :stopped} class="text-sm text-muted-foreground">
           {dgettext("pages", "You stopped the answer here.")}
         </p>
-        <.trace :if={@turn.sources != [] and @state != :answering}>
+        <.trace :if={@turn.sources != [] and @turn.state != :answering}>
           <.trace_step
             id={"#{@id}-sources"}
             icon="globe"
@@ -294,9 +309,10 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
             </ul>
           </.trace_step>
         </.trace>
-        <.message_footer :if={@state in [:ready, :stopped] and @turn.text != ""} class="px-0">
+        <.message_footer :if={@turn.state in [:ready, :stopped] and @turn.text != ""} class="px-0">
           <.copy_button
             id={"#{@id}-copy"}
+            class="-ms-2"
             text={@turn.text}
             label={dgettext("pages", "Copy the answer")}
           />

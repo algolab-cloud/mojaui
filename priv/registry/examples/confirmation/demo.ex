@@ -31,7 +31,7 @@ defmodule MojaUI.Examples.Confirmation.Demo do
     <div id={@id} class="flex min-h-44 w-full max-w-lg flex-col justify-center gap-4">
       <.item :if={!@answer} variant="outline" size="sm" role="group" aria-labelledby={"#{@id}-what"}>
         <.item_media variant="icon"><.icon name="mail" /></.item_media>
-        <.item_content>
+        <.item_content class="basis-52">
           <.item_title id={"#{@id}-what"}>
             {dgettext("examples", "Send 14 reminders by e-mail?")}
           </.item_title>

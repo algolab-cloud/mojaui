@@ -76,7 +76,7 @@ defmodule MojaUI.Examples.Plan.Demo do
         {dgettext("examples", "Carry it out")}
       </.button>
       <p role="status" class="sr-only">
-        {@step == 5 && dgettext("examples", "The plan is done.")}
+        {if @step == 5, do: dgettext("examples", "The plan is done.")}
       </p>
     </div>
     """

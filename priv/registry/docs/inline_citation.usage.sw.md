@@ -1,7 +1,7 @@
 ## Matumizi
 
 ```heex
-<p>
+<div>
   Geuza buni mara nyingi siku za kwanza.
   <.hover_card id="cite-1">
     <.hover_card_trigger>
@@ -9,10 +9,12 @@
     </.hover_card_trigger>
     <.hover_card_content>Kukausha kahawa kwenye vichanja</.hover_card_content>
   </.hover_card>
-</p>
+</div>
 ```
 
 Weka orodha ya vyanzo chini ya maandishi. Namba ni kiungo cha orodha hiyo, kwa hiyo hakuna kinachokosekana pasipo na kiashiria.
+
+Weka sentensi ndani ya `div`. Kadi nayo ni `div`, na kivinjari hufunga `p` pale `div` inapoanza.
 
 ## Muundo
 

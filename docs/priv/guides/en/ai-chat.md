@@ -116,7 +116,7 @@ defmodule MyAppWeb.ChatLive do
     # Listen first, then read. A word that comes in between is in what is read.
     if connected?(socket), do: Answer.listen(chat.id)
     answer = Answer.read(chat.id)
-    {:ok, assign(socket, chat: chat, turns: Chats.turns(chat), answer: answer)}
+    {:ok, assign(socket, chat: chat, turns: Chats.turns(chat), answer: answer, busy: answer != nil)}
   end
 
   @impl true
@@ -124,7 +124,7 @@ defmodule MyAppWeb.ChatLive do
     chat = socket.assigns.chat
     turn = Chats.save_question(chat, String.slice(text, 0, 4000))
     {:ok, _pid} = Answer.start(chat.id, turn.text)
-    {:noreply, assign(socket, turns: socket.assigns.turns ++ [turn], answer: "")}
+    {:noreply, assign(socket, turns: socket.assigns.turns ++ [turn], answer: "", busy: true)}
   end
 
   def handle_event("ask", _params, socket), do: {:noreply, socket}
@@ -138,7 +138,7 @@ defmodule MyAppWeb.ChatLive do
   def handle_info({:answer, text}, socket), do: {:noreply, assign(socket, :answer, text)}
 
   def handle_info(:answered, socket),
-    do: {:noreply, assign(socket, turns: Chats.turns(socket.assigns.chat), answer: nil)}
+    do: {:noreply, assign(socket, turns: Chats.turns(socket.assigns.chat), answer: nil, busy: false)}
 end
 ```
 
@@ -168,17 +168,18 @@ After a lost connection LiveView runs `mount` again. It finds the text that was 
   <.message_scroller_button />
 </.message_scroller>
 <p role="status" class="sr-only">
-  {if @answer, do: "The assistant is answering.", else: "The answer is ready."}
+  {if @busy, do: "The assistant is answering.", else: "The answer is ready."}
 </p>
-<.prompt_input id="ask" on_submit="ask" on_stop="stop" busy={@answer != nil} />
+<.prompt_input id="ask" on_submit="ask" on_stop="stop" busy={@busy} />
 ```
 
 ## Send only what is new
 
-Two things keep a long conversation quick:
+Three things keep a long conversation quick:
 
 - `:key` on every list. LiveView then sends only the entry that changed, and not the list.
 - An answer that is split into paragraphs, each with its `:key`. A new word sends the last paragraph again, not all of them.
+- An entry that uses only its own values. If it also looks at something that changes with every word, such as `@answer`, every entry is sent again. Work such values out when the answer changes, not in `render`: what is made there counts as changed each time.
 
 A model can send a hundred pieces a second. Collect them for 50 milliseconds and send them together: nobody sees the difference, and the phone has less to do.
 

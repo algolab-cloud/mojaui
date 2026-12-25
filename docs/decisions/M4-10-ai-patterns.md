@@ -51,7 +51,8 @@ send button turns into a stop button without losing the focus.
 
 No component and no script. A list with `:key` (LiveView 1.1 and later) sends only the entry
 that changed, and an answer split into paragraphs is a keyed list too, so a new word sends the last
-paragraph and never the page. A LiveView `stream` would send the whole turn each time, and its
+paragraph and never the page. An entry must use only its own values: one that also reads what changes
+with each word is sent again with it, and so is a value worked out in `render`. A LiveView `stream` would send the whole turn each time, and its
 items cannot be read back when the page reconnects.
 
 The answer must not live in the LiveView: that process ends with the connection. A process of its
@@ -62,5 +63,6 @@ the guide "AI chat" shows the code.
 
 1. `cd e2e && npx playwright test tests/prompt_input.spec.ts tests/ai.spec.ts`: the keys, the draft
    through a lost connection, the stop button, and the size of the messages while an answer grows.
-2. Take `:key` away from the paragraphs in `docs/lib/moja_ui_docs_web/live/showcase_chat.ex`: the
-   test that measures the messages fails.
+2. In `docs/lib/moja_ui_docs_web/live/showcase_chat.ex` let an entry of the list read `@chat.state`, or
+   work out `turns` in `render`: each word then sends 4 to 11 KB instead of about 1 KB, and the test
+   that reads the messages fails.

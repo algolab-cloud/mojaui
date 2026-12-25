@@ -30,4 +30,4 @@ prompt_input
 
 ## Ufikikaji
 
-Sehemu na kitufe vina majina kwa lugha ya ukurasa. Kitufe cha kutuma kikigeuka kuwa cha kusimamisha bado ni kitufe kile kile, kwa hiyo kitovu hubaki hapo. Sema katika `role="status"` yako mwenyewe jibu likiwa tayari.
+Sehemu na kitufe vina majina kwa lugha ya ukurasa. Kitufe cha kutuma kikigeuka kuwa cha kusimamisha bado ni kitufe kile kile, kwa hiyo kitovu hubaki hapo. Kinachokuja na kuondoka kabla tu ya sehemu, kama mapendekezo, kifichwe badala ya kuondolewa: la sivyo kivinjari huihamisha sehemu, na kitovu hupotea. Sema katika `role="status"` yako mwenyewe jibu likiwa tayari.

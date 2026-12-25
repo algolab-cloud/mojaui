@@ -66,20 +66,20 @@ defmodule MojaUI.Examples.InlineCitation.Demo do
     ~H"""
     <div id={@id} class="grid w-full max-w-md gap-6 text-sm leading-relaxed">
       <div class="grid gap-3">
-        <p>
+        <div>
           {dgettext(
             "examples",
             "Spread the beans in a thin layer and turn them often in the first days, when they are wettest."
           )}
           <.cite id={@id} source={@first} />
-        </p>
-        <p>
+        </div>
+        <div>
           {dgettext(
             "examples",
             "Do not store them by the calendar but by what the meter says: dry enough not to mould, not so dry that they crack."
           )}
           <.cite id={@id} source={@second} />
-        </p>
+        </div>
       </div>
       <ol class="grid gap-2 border-t pt-4 text-muted-foreground">
         <li

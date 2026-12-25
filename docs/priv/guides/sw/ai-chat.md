@@ -116,7 +116,7 @@ defmodule MyAppWeb.ChatLive do
     # Listen first, then read. A word that comes in between is in what is read.
     if connected?(socket), do: Answer.listen(chat.id)
     answer = Answer.read(chat.id)
-    {:ok, assign(socket, chat: chat, turns: Chats.turns(chat), answer: answer)}
+    {:ok, assign(socket, chat: chat, turns: Chats.turns(chat), answer: answer, busy: answer != nil)}
   end
 
   @impl true
@@ -124,7 +124,7 @@ defmodule MyAppWeb.ChatLive do
     chat = socket.assigns.chat
     turn = Chats.save_question(chat, String.slice(text, 0, 4000))
     {:ok, _pid} = Answer.start(chat.id, turn.text)
-    {:noreply, assign(socket, turns: socket.assigns.turns ++ [turn], answer: "")}
+    {:noreply, assign(socket, turns: socket.assigns.turns ++ [turn], answer: "", busy: true)}
   end
 
   def handle_event("ask", _params, socket), do: {:noreply, socket}
@@ -138,7 +138,7 @@ defmodule MyAppWeb.ChatLive do
   def handle_info({:answer, text}, socket), do: {:noreply, assign(socket, :answer, text)}
 
   def handle_info(:answered, socket),
-    do: {:noreply, assign(socket, turns: Chats.turns(socket.assigns.chat), answer: nil)}
+    do: {:noreply, assign(socket, turns: Chats.turns(socket.assigns.chat), answer: nil, busy: false)}
 end
 ```
 
@@ -168,17 +168,18 @@ Baada ya muunganisho kupotea, LiveView huendesha `mount` tena. Hukuta maandishi 
   <.message_scroller_button />
 </.message_scroller>
 <p role="status" class="sr-only">
-  {if @answer, do: "The assistant is answering.", else: "The answer is ready."}
+  {if @busy, do: "The assistant is answering.", else: "The answer is ready."}
 </p>
-<.prompt_input id="ask" on_submit="ask" on_stop="stop" busy={@answer != nil} />
+<.prompt_input id="ask" on_submit="ask" on_stop="stop" busy={@busy} />
 ```
 
 ## Tuma kipya tu
 
-Mambo mawili huweka mazungumzo marefu kuwa mepesi:
+Mambo matatu huweka mazungumzo marefu kuwa mepesi:
 
 - `:key` kwenye kila orodha. Hapo LiveView hutuma kilichobadilika tu, si orodha yote.
 - Jibu lililogawanywa katika aya, kila moja na `:key` yake. Neno jipya hutuma tena aya ya mwisho, si zote.
+- Kipengele kinachotumia thamani zake tu. Kikitazama pia kitu kinachobadilika kwa kila neno, kama `@answer`, vyote hutumwa tena. Kokotoa thamani za namna hiyo jibu linapobadilika, si ndani ya `render`: kinachotengenezwa hapo huhesabiwa kuwa kimebadilika kila mara.
 
 Modeli inaweza kutuma vipande mia kwa sekunde. Vikusanye kwa milisekunde 50 na uvitume pamoja: hakuna anayeona tofauti, na simu ina kazi kidogo.
 

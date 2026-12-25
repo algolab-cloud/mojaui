@@ -30,4 +30,4 @@ prompt_input
 
 ## Accessibility
 
-The field and the button have names in the language of the page. When the send button becomes a stop button it is still the same button, so the focus stays on it. Say in a `role="status"` of your own when the answer is ready.
+The field and the button have names in the language of the page. When the send button becomes a stop button it is still the same button, so the focus stays on it. What comes and goes just before the field, such as suggestions, should be hidden and not removed: otherwise the browser moves the field, and the focus is lost. Say in a `role="status"` of your own when the answer is ready.
