@@ -380,7 +380,7 @@
     {
       "name": "calendar",
       "class": "c",
-      "description": "A month grid to choose one date from.",
+      "description": "A month grid to choose a date, several dates or a range from.",
       "files": [
         "components/calendar.ex"
       ],
@@ -391,48 +391,64 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 38.2,
+      "js_gz_kb": 38.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "range",
+        "multiple",
         "month_year",
         "presets",
         "date_time",
         "booked",
+        "range_limits",
+        "week_numbers",
         "min_max",
         "cell_size",
         "server_value",
         "rtl"
       ],
       "gettext": [
+        "Apr",
         "April",
+        "Aug",
         "August",
+        "Dec",
         "December",
+        "Feb",
         "February",
         "Fr",
+        "Jan",
         "January",
+        "Jul",
         "July",
+        "Jun",
         "June",
+        "Mar",
         "March",
         "May",
         "Mo",
         "Month",
         "Next month",
+        "Nov",
         "November",
+        "Oct",
         "October",
         "Previous month",
         "Sa",
+        "Sep",
         "September",
         "Su",
         "Th",
         "Tu",
         "We",
+        "Week {number}",
         "Year",
         "{month} {day}, {year}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "637e8f1fc525c4088ea31b792facc9785ca266b2924333110ee05606d55017df"
+      "sha256": "392b35225fbc708fa0027d885648032b3d44e8281087a7d38651d3226339367b"
     },
     {
       "name": "card",
@@ -862,7 +878,7 @@
         "popover",
         "calendar"
       ],
-      "js_gz_kb": 106.5,
+      "js_gz_kb": 107.0,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -893,7 +909,7 @@
     {
       "name": "date_picker",
       "class": "c",
-      "description": "A field that opens a calendar in a popup to choose one date.",
+      "description": "A field that opens a calendar in a popup to choose a date, a range of dates or a date and time.",
       "files": [
         "components/date_picker.ex"
       ],
@@ -907,25 +923,39 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 121.7,
+      "js_gz_kb": 123.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "range",
+        "periods",
         "presets",
         "birthday",
         "linked",
         "date_time",
         "form",
+        "range_form",
         "server_value",
         "rtl"
       ],
       "gettext": [
+        "Close",
+        "Last 30 days",
+        "Last 7 days",
+        "Last month",
         "Pick a date",
-        "Today"
+        "Pick dates",
+        "This month",
+        "This year",
+        "Time",
+        "Today",
+        "Yesterday",
+        "{date}, {time}",
+        "{from} – {to}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "97958c319f9b70043ff1c614df373a85a14371d49a481fa1344bdfbcd06228f3"
+      "sha256": "cf1529948f8193365c003cb9aa80c228aaf70714cb4387fd500c58667cd41a28"
     },
     {
       "name": "date_range_filter",
@@ -944,7 +974,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 209.6,
+      "js_gz_kb": 211.4,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -2713,7 +2743,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": 34.5,
+      "js_gz_kb": 34.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -2911,7 +2941,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 30.2,
+      "js_gz_kb": 30.3,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -3021,7 +3051,7 @@
       "js": [
         "tree"
       ],
-      "js_gz_kb": 40.8,
+      "js_gz_kb": 40.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",

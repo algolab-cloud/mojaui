@@ -79,11 +79,17 @@ msgstr "Ongeza %{tag}"
 msgid "All done"
 msgstr "Zote zimekamilika"
 
+msgid "Apr"
+msgstr "Apr"
+
 msgid "April"
 msgstr "Aprili"
 
 msgid "At most %{count} files, up to %{size} each"
 msgstr "Faili zisizozidi %{count}, hadi %{size} kila moja"
+
+msgid "Aug"
+msgstr "Ago"
 
 msgid "August"
 msgstr "Agosti"
@@ -184,6 +190,9 @@ msgstr "Kipindi cha tarehe"
 msgid "Day"
 msgstr "Siku"
 
+msgid "Dec"
+msgstr "Des"
+
 msgid "December"
 msgstr "Desemba"
 
@@ -231,6 +240,9 @@ msgstr "Imeshindwa"
 
 msgid "Fair"
 msgstr "Wastani"
+
+msgid "Feb"
+msgstr "Feb"
 
 msgid "February"
 msgstr "Februari"
@@ -283,14 +295,23 @@ msgstr "Ongeza"
 msgid "India"
 msgstr "India"
 
+msgid "Jan"
+msgstr "Jan"
+
 msgid "January"
 msgstr "Januari"
 
 msgid "Japan"
 msgstr "Japani"
 
+msgid "Jul"
+msgstr "Jul"
+
 msgid "July"
 msgstr "Julai"
+
+msgid "Jun"
+msgstr "Jun"
 
 msgid "June"
 msgstr "Juni"
@@ -303,6 +324,15 @@ msgstr "Kenya"
 
 msgid "Larger than %{size}"
 msgstr "Kubwa kuliko %{size}"
+
+msgid "Last 30 days"
+msgstr "Siku 30 zilizopita"
+
+msgid "Last 7 days"
+msgstr "Siku 7 zilizopita"
+
+msgid "Last month"
+msgstr "Mwezi uliopita"
 
 msgid "Live"
 msgstr "Moja kwa moja"
@@ -321,6 +351,9 @@ msgstr "Menyu kuu"
 
 msgid "Malawi"
 msgstr "Malawi"
+
+msgid "Mar"
+msgstr "Mac"
 
 msgid "March"
 msgstr "Machi"
@@ -402,6 +435,9 @@ msgstr "Hakuna kitu bado"
 msgid "Notifications"
 msgstr "Arifa"
 
+msgid "Nov"
+msgstr "Nov"
+
 msgid "November"
 msgstr "Novemba"
 
@@ -410,6 +446,9 @@ msgstr "Namba za %{country} zina tarakimu %{count}."
 
 msgid "Numbers in %{country} have %{min} to %{max} digits."
 msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
+
+msgid "Oct"
+msgstr "Okt"
 
 msgid "October"
 msgstr "Oktoba"
@@ -442,6 +481,9 @@ msgid "Pause %{name}"
 msgstr "Sitisha %{name}"
 
 msgid "Pick a date"
+msgstr "Chagua tarehe"
+
+msgid "Pick dates"
 msgstr "Chagua tarehe"
 
 msgid "Play %{name}"
@@ -528,6 +570,9 @@ msgstr "Chagua chaguo"
 msgid "Select row"
 msgstr "Chagua safu"
 
+msgid "Sep"
+msgstr "Sep"
+
 msgid "September"
 msgstr "Septemba"
 
@@ -609,8 +654,17 @@ msgstr "Upakiaji umeshindikana"
 msgid "This kind of file is not allowed"
 msgstr "Aina hii ya faili hairuhusiwi"
 
+msgid "This month"
+msgstr "Mwezi huu"
+
 msgid "This sound could not be played"
 msgstr "Sauti hii haikuweza kuchezwa"
+
+msgid "This year"
+msgstr "Mwaka huu"
+
+msgid "Time"
+msgstr "Saa"
 
 msgid "Timeline"
 msgstr "Matukio kwa mfuatano"
@@ -695,6 +749,9 @@ msgstr "Jtn"
 msgid "Weak"
 msgstr "Dhaifu"
 
+msgid "Week {number}"
+msgstr "Wiki ya {number}"
+
 msgid "Year"
 msgstr "Mwaka"
 
@@ -731,8 +788,14 @@ msgstr "hadi"
 msgid "yyyy"
 msgstr "mwaka"
 
+msgid "{date}, {time}"
+msgstr "{date}, {time}"
+
 msgid "{day}/{month}/{year}"
 msgstr "{day}/{month}/{year}"
+
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
 
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"

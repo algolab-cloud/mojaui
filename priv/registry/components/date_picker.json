@@ -1,11 +1,11 @@
 {
   "name": "date_picker",
   "class": "c",
-  "description": "A field that opens a calendar in a popup to choose one date.",
+  "description": "A field that opens a calendar in a popup to choose a date, a range of dates or a date and time.",
   "depends_on": ["calendar", "button", "field", "icon"],
   "js": ["date_picker", "calendar"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "presets", "birthday", "linked", "date_time", "form", "server_value", "rtl"],
+  "examples": ["basic", "range", "periods", "presets", "birthday", "linked", "date_time", "form", "range_form", "server_value", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

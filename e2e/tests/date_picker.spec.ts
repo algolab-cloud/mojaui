@@ -40,7 +40,7 @@ const todayPlus = (page: Page, days: number) =>
 const calendarValue = (page: Page, id: string) =>
   page.evaluate(
     (id) => (document.getElementById(id) as any).value,
-    `${id}-calendar`
+    `${id}-calendar`,
   );
 
 // Wait until the open popup has finished its opening transition, so axe
@@ -50,12 +50,12 @@ async function settled(page: Page) {
     .poll(() =>
       page.evaluate(() => {
         const c = document.querySelector(
-          "[data-moja-date-picker] ui-popover-content[data-open]"
+          "[data-moja-date-picker] ui-popover-content[data-open]",
         );
         if (!c || c.hasAttribute("data-starting-style")) return false;
         const s = getComputedStyle(c);
         return s.opacity === "1" && (s.scale === "none" || s.scale === "1");
-      })
+      }),
     )
     .toBe(true);
 }
@@ -65,7 +65,7 @@ async function liveNavigate(page: Page, href: string) {
     const main = document.querySelector("[data-phx-main]")!;
     (window as any).liveSocket.execJS(
       main,
-      JSON.stringify([["navigate", { href }]])
+      JSON.stringify([["navigate", { href }]]),
     );
   }, href);
 }
@@ -77,7 +77,7 @@ function aria(page: Page, id: string) {
         ? Object.fromEntries(
             [...el.attributes]
               .filter((a) => /^(role|aria-|tabindex)/.test(a.name))
-              .map((a) => [a.name, a.value])
+              .map((a) => [a.name, a.value]),
           )
         : null;
     return {
@@ -122,7 +122,7 @@ test.describe("keyboard (APG date picker dialog)", () => {
     await gotoExample("date_picker", "server_value");
     const { trigger, content, label, input, heading } = dp(
       page,
-      "date-picker-server"
+      "date-picker-server",
     );
     await expect(label).toHaveText("October 16, 2026");
     await trigger.focus();
@@ -155,7 +155,7 @@ test.describe("keyboard (APG date picker dialog)", () => {
     await expect(label).toHaveText("October 17, 2026");
     await expect(input).toHaveValue("2026-10-17");
     await expect(page.locator("#date-picker-server-value")).toHaveText(
-      "2026-10-17"
+      "2026-10-17",
     );
     await expect(page.locator("#date-picker-server-changes")).toHaveText("1");
 
@@ -177,7 +177,7 @@ test.describe("keyboard (APG date picker dialog)", () => {
     await expect(content).toBeHidden();
     await expect(label).toHaveText("October 21, 2026");
     await expect(page.locator("#date-picker-server-value")).toHaveText(
-      "2026-10-21"
+      "2026-10-21",
     );
   });
 });
@@ -194,7 +194,7 @@ test.describe("server state", () => {
 
     await page.locator("#date-picker-server-set").click();
     await expect(page.locator("#date-picker-server-value")).toHaveText(
-      "2026-10-31"
+      "2026-10-31",
     );
     await expect(label).toHaveText("October 31, 2026");
     await expect(input).toHaveValue("2026-10-31");
@@ -224,7 +224,7 @@ test.describe("server state", () => {
     const { trigger, content, heading, day } = dp(page, "date-picker-server");
     await page.locator("#date-picker-server-december").click();
     await expect(page.locator("#date-picker-server-value")).toHaveText(
-      "2026-12-05"
+      "2026-12-05",
     );
     await trigger.click();
     await expect(content).toBeVisible();
@@ -237,7 +237,7 @@ test.describe("server state", () => {
     await page.locator("#date-picker-server-clear").click();
     await page.locator("#date-picker-server-set").click();
     await expect(page.locator("#date-picker-server-value")).toHaveText(
-      "2026-10-31"
+      "2026-10-31",
     );
     await trigger.click();
     await expect(heading).toContainText("October");
@@ -278,7 +278,7 @@ test.describe("server state", () => {
     await expect(day("2026-10-16")).toHaveAttribute("aria-selected", "true");
     await expect(day("2026-10-20")).not.toHaveAttribute(
       "aria-selected",
-      "true"
+      "true",
     );
   });
 
@@ -371,7 +371,7 @@ test.describe("forms", () => {
     await expect(trigger).toHaveAttribute("aria-invalid", "true");
     await expect(trigger).toHaveAttribute(
       "aria-describedby",
-      /person_birthday-error/
+      /person_birthday-error/,
     );
     await expect(trigger).toHaveAccessibleDescription(/can't be blank/);
 
@@ -381,9 +381,9 @@ test.describe("forms", () => {
     const date = await page.evaluate(() =>
       document
         .querySelector(
-          "#person_birthday-calendar ui-calendar-day:not([data-outside])"
+          "#person_birthday-calendar ui-calendar-day:not([data-outside])",
         )!
-        .getAttribute("value")
+        .getAttribute("value"),
     );
     await day(date!).click();
     await expect(content).toBeHidden();
@@ -392,8 +392,8 @@ test.describe("forms", () => {
     await expect(label).not.toHaveText("Pick a date");
     const submitted = await page.evaluate(() =>
       new FormData(
-        document.getElementById("birthday-form") as HTMLFormElement
-      ).get("person[birthday]")
+        document.getElementById("birthday-form") as HTMLFormElement,
+      ).get("person[birthday]"),
     );
     expect(submitted).toBe(date);
   });
@@ -432,7 +432,7 @@ test.describe("presets", () => {
     await expect(content).toBeHidden();
     await expect(input).toHaveValue(await todayPlus(page, 0));
     await expect(page.locator("#date-picker-presets-value")).toHaveText(
-      await todayPlus(page, 0)
+      await todayPlus(page, 0),
     );
 
     // The slot presets are computed on the server (UTC); read what it sent.
@@ -460,7 +460,7 @@ test.describe("Kiswahili", () => {
     await expect(heading).toHaveText("Oktoba 2026");
     await expect(content.getByRole("columnheader").first()).toHaveText("Jtt");
     await expect(
-      page.locator("#date-picker-server-previous")
+      page.locator("#date-picker-server-previous"),
     ).toHaveAccessibleName("Mwezi uliopita");
     await page.keyboard.press("Home");
     await expect.poll(() => focusedDay(page)).toBe("2026-10-12");
@@ -546,7 +546,7 @@ test.describe("axe", () => {
           .first();
         await trigger.click();
         await expect(
-          page.locator("[data-moja-date-picker] ui-popover-content").first()
+          page.locator("[data-moja-date-picker] ui-popover-content").first(),
         ).toBeVisible();
         await expect.poll(() => focusedDay(page)).not.toBeNull();
         await settled(page);
@@ -557,7 +557,10 @@ test.describe("axe", () => {
   }
 });
 
-test("an error on the field leaves the calendar whole", async ({ page, gotoExample }) => {
+test("an error on the field leaves the calendar whole", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("date_picker", "form");
   const p = dp(page, "person_birthday");
   const days = page.locator("#person_birthday-calendar ui-calendar-day");
@@ -568,14 +571,18 @@ test("an error on the field leaves the calendar whole", async ({ page, gotoExamp
   await p.trigger.click();
   await expect(p.content).toBeVisible();
   await expect(days).toHaveCount(before);
-  await expect(page.locator("#person_birthday-calendar ui-calendar-weekday")).toHaveCount(7);
+  await expect(
+    page.locator("#person_birthday-calendar ui-calendar-weekday"),
+  ).toHaveCount(7);
 });
 
 test.describe("pickers that limit each other", () => {
   const pick = async (page: Page, id: string, iso: string) => {
     const p = dp(page, id);
     await p.trigger.click();
-    await expect(page.locator(`#${id}-calendar ui-calendar-day`)).toHaveCount(35);
+    await expect(page.locator(`#${id}-calendar ui-calendar-day`)).toHaveCount(
+      35,
+    );
     await p.day(iso).click();
     await expect(p.content).toBeHidden();
   };
@@ -596,7 +603,7 @@ test.describe("pickers that limit each other", () => {
     await dp(page, "linked-end").trigger.click();
     await expect(dp(page, "linked-end").day("2026-10-05")).toHaveAttribute(
       "aria-disabled",
-      "true"
+      "true",
     );
   });
 
@@ -610,12 +617,21 @@ test.describe("pickers that limit each other", () => {
     await end.trigger.click();
     await expect.poll(() => focusedDay(page)).not.toBeNull();
     const focused = await focusedDay(page);
-    await page.locator("#linked-move").evaluate((el) => (el as HTMLElement).click());
-    await expect(page.locator("#linked-state")).toHaveText("2026-10-20 2026-10-25");
+    await page
+      .locator("#linked-move")
+      .evaluate((el) => (el as HTMLElement).click());
+    await expect(page.locator("#linked-state")).toHaveText(
+      "2026-10-20 2026-10-25",
+    );
     await serverTickWhileOpen(page);
     await expect(end.content).toBeVisible();
-    await expect(page.locator("#linked-end-calendar ui-calendar-day")).toHaveCount(35);
-    await expect(end.day("2026-10-05")).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      page.locator("#linked-end-calendar ui-calendar-day"),
+    ).toHaveCount(35);
+    await expect(end.day("2026-10-05")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(await focusedDay(page)).toBe(focused);
   });
 });
@@ -672,5 +688,167 @@ test.describe("month and year lists", () => {
     await expect(month).toHaveValue("12");
     await year.selectOption("2008");
     await expect(month).toHaveValue("10");
+  });
+});
+
+test.describe("ranges, periods and times", () => {
+  const day = (page: Page, id: string, iso: string) =>
+    page.locator(`#${id}-calendar ui-calendar-day[value="${iso}"]`).first();
+
+  test("a range: open through ticks, closes on the last day, one push; the server's own range has no echo", async ({
+    page,
+    gotoExample,
+    pushCount,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "range");
+    const id = "date-picker-range";
+    const button = page.locator(`button#${id}`);
+    await expect(button).toHaveText("Oct 12, 2026 – Oct 16, 2026");
+    await button.click();
+    const before = await pushCount(page);
+    await day(page, id, "2026-10-20").click();
+    await serverTickWhileOpen(page);
+    await expect(page.locator(`#${id}-content`)).toBeVisible();
+    // Escape drops the range begun; the popup stays for another.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(`#${id}-content`)).toBeVisible();
+    await day(page, id, "2026-10-21").click();
+    await day(page, id, "2026-11-04").click();
+    await expect(page.locator(`#${id}-content`)).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveText("Oct 21, 2026 – Nov 4, 2026");
+    await expect(page.locator(`#${id}-input`)).toHaveValue("2026-10-21");
+    await expect(page.locator(`#${id}-input-end`)).toHaveValue("2026-11-04");
+    await expect(page.locator(`#${id}-value`)).toHaveText(
+      '["2026-10-21", "2026-11-04"]',
+    );
+    expect(await pushCount(page)).toBe(before + 1);
+
+    await page.locator("#date-picker-range-extend").click();
+    await expect(button).toHaveText("Oct 12, 2026 – Nov 2, 2026");
+    await expect(page.locator(`#${id}-input-end`)).toHaveValue("2026-11-02");
+    expect(await pushCount(page)).toBe(before + 2); // the click alone
+    await reconnect(page);
+    await expect(button).toHaveText("Oct 12, 2026 – Oct 16, 2026");
+  });
+
+  test("periods count from today, are marked when chosen, and a range of one's own works too", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "periods");
+    const id = "date-picker-periods";
+    const button = page.locator(`button#${id}`);
+    await button.click();
+    await page.locator(`#${id}-period-last_7_days`).click();
+    await expect(button).toHaveText("Oct 10, 2026 – Oct 16, 2026");
+    await expect(page.locator(`#${id}-content`)).toBeHidden();
+    await button.click();
+    await expect(page.locator(`#${id}-period-last_7_days`)).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(`#${id}-period-this_year`)).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await page.locator(`#${id}-preset-0`).click();
+    await expect(button).toHaveText("Jul 1, 2026 – Sep 30, 2026");
+    await button.click();
+    await expect(day(page, id, "2026-07-01")).toBeVisible();
+  });
+
+  test("one month on a phone, and the keys stay in it", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoExample("date_picker", "range");
+    const id = "date-picker-range";
+    await page.locator(`button#${id}`).click();
+    await expect(page.locator(`#${id}-grid`)).toBeVisible();
+    await expect(page.locator(`#${id}-grid-1`)).toBeHidden();
+    await day(page, id, "2026-10-31").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.locator(`#${id}-grid ui-calendar-day[value="2026-11-01"]`),
+    ).toBeFocused();
+  });
+
+  test("a date with a time: one value, the popup stays until it is closed, Enter does not send the form", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "date_time");
+    const id = "date-picker-time";
+    const button = page.locator(`button#${id}`);
+    const value = page.locator("#date-picker-time-value");
+    await expect(button).toHaveText("October 16, 2026, 14:30");
+    await button.click();
+    await day(page, id, "2026-10-20").click();
+    await expect(value).toHaveText("2026-10-20T14:30");
+    await expect(page.locator(`#${id}-content`)).toBeVisible();
+    await page.locator(`#${id}-time`).fill("08:15");
+    await expect(value).toHaveText("2026-10-20T08:15");
+    await expect(page.locator(`#${id}-input`)).toHaveValue("2026-10-20T08:15");
+    await page.locator(`#${id}-time`).press("Enter");
+    await expect(page.locator(`#${id}-content`)).toBeHidden();
+    await expect(button).toBeFocused();
+    await expect(button).toHaveText("October 20, 2026, 08:15");
+    await reconnect(page);
+    await expect(button).toHaveText("October 16, 2026, 14:30");
+    await expect(page.locator(`#${id}-time`)).toHaveValue("14:30");
+  });
+
+  test("a range in a form: an error until it is chosen, and both fields arrive", async ({
+    page,
+    gotoExample,
+    reconnect,
+  }) => {
+    await gotoExample("date_picker", "range_form");
+    const button = page.locator("button#leave_starts_on");
+    await page.locator("#range-form-save").click();
+    await expect(button).toHaveAttribute("aria-invalid", "true");
+    await button.click();
+    const days = page.locator(
+      "#leave_starts_on-grid ui-calendar-day:not([data-outside])",
+    );
+    await days.nth(4).click();
+    await days.nth(7).click();
+    await expect(button).not.toHaveAttribute("aria-invalid", "true");
+    const from = await page.locator("#leave_starts_on-input").inputValue();
+    const to = await page.locator("#leave_starts_on-input-end").inputValue();
+    expect(from).toMatch(/-05$/);
+    expect(to).toMatch(/-08$/);
+    // The form gives the new process its days back.
+    await reconnect(page);
+    await expect(page.locator("#leave_starts_on-input-end")).toHaveValue(to);
+    await page.locator("#range-form-save").click();
+    await expect(page.locator("#range-form-saved")).toHaveText(
+      `${from} – ${to}`,
+    );
+  });
+
+  test("axe finds nothing in the open popups, in both themes", async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
+    await forEachTheme(async (theme) => {
+      for (const [example, id] of [
+        ["range", "date-picker-range"],
+        ["periods", "date-picker-periods"],
+        ["date_time", "date-picker-time"],
+      ]) {
+        await gotoExample("date_picker", example, { theme });
+        await page.locator(`button#${id}`).click();
+        await expect(page.locator(`#${id}-content`)).toHaveCSS("opacity", "1");
+        await axeCheck(page);
+      }
+    });
   });
 });

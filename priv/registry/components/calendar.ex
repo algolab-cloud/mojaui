@@ -1,6 +1,6 @@
 defmodule MojaUI.Components.Calendar do
   @moduledoc """
-  A month grid to choose one date from.
+  A month grid to choose a date, several dates or a range from.
 
   Class C. Strategy: ignore. The behaviour (the grid, the keyboard, month
   paging, `min`, `max` and unavailable dates) comes from UI SDK's
@@ -12,6 +12,24 @@ defmodule MojaUI.Components.Calendar do
   `min`, `max` and `month` take the same forms (`month` as `"2026-10"` too).
   With `on_change`, the server is sent `%{"id" => id, "value" => "2026-10-16"}`
   when the person picks a date.
+
+  ## Several dates and ranges
+
+  `mode="multiple"` lets the person turn any number of days on and off, and
+  `mode="range"` takes a first and a last day:
+
+      <.calendar id="stay" mode="range" months={2} value={@stay} on_change="stay_changed" />
+
+  A list goes in and comes out: `["2026-10-12", "2026-10-16"]`, in order. A
+  range is also read from a `Date.Range`, a `{from, to}` pair and a map with
+  `from` and `to`. The server hears of a range once both its ends are chosen;
+  `Escape` drops a range that is only begun. `min_days` and `max_days` limit its
+  length, both ends counted, and it never runs over an unavailable day unless
+  `allow_unavailable` is set.
+
+  `months` shows several months side by side, under each other on a phone.
+  `show_week_numbers` writes the ISO 8601 number before each week, and says it
+  to screen readers as the name of the row.
 
   The server owns the value. A new `value` reaches the open page through
   `data-moja-value` and is not sent back. The inside is rendered once and then
@@ -49,7 +67,8 @@ defmodule MojaUI.Components.Calendar do
   | `Home`, `End` | Moves to the first or the last day of the week |
   | `PageUp`, `PageDown` | Moves to the same day of the previous or the next month |
   | `Shift + PageUp`, `Shift + PageDown` | Moves to the same day of the previous or the next year |
-  | `Enter`, `Space` | Chooses the focused day |
+  | `Enter`, `Space` | Chooses the focused day; in a range, its first day and then its last |
+  | `Escape` | Drops a range whose last day is not chosen yet |
   | `Tab` | Moves between the month buttons, the month and year lists and the grid; the grid is one tab stop |
   """
   use MojaUI.Component, sdk: "0.1.0-beta.25"
@@ -95,6 +114,15 @@ defmodule MojaUI.Components.Calendar do
                 "in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] " <>
                 "in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]"
   @weekdays_row_class "flex"
+
+  # `week_number`: a cell before each week, drawn from the number that
+  # js/src/shared/calendar_names.js writes on the row, and its blank header.
+  @week_number_header_class "before:w-(--cell-size) before:shrink-0"
+  @week_number_class "[&>ui-calendar-week]:before:flex [&>ui-calendar-week]:before:w-(--cell-size) " <>
+                       "[&>ui-calendar-week]:before:shrink-0 [&>ui-calendar-week]:before:items-center " <>
+                       "[&>ui-calendar-week]:before:justify-center [&>ui-calendar-week]:before:text-[0.8rem] " <>
+                       "[&>ui-calendar-week]:before:text-muted-foreground [&>ui-calendar-week]:before:select-none " <>
+                       "[&>ui-calendar-week]:before:content-[attr(data-moja-week)]"
   @weekday_class "flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal " <>
                    "text-muted-foreground select-none"
 
@@ -112,11 +140,29 @@ defmodule MojaUI.Components.Calendar do
                "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 " <>
                "data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground " <>
                "data-outside:not-data-selected:text-muted-foreground " <>
-               "data-selected:bg-primary data-selected:text-primary-foreground " <>
-               "data-selected:hover:bg-primary data-selected:hover:text-primary-foreground " <>
                "data-unavailable:text-muted-foreground data-unavailable:line-through " <>
                "data-unavailable:opacity-50 data-disabled:pointer-events-none " <>
                "data-disabled:text-muted-foreground data-disabled:opacity-50"
+
+  @selected_class "data-selected:bg-primary data-selected:text-primary-foreground " <>
+                    "data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"
+
+  # `range_start`, `range_middle` and `range_end`: a band of `bg-accent` with a
+  # primary button at each end. A day is one element here, so the button is its
+  # `::before`, over the band and under the number.
+  @range_class "data-range-middle:rounded-none data-range-middle:bg-accent " <>
+                 "data-range-middle:text-accent-foreground dark:data-range-middle:hover:bg-accent " <>
+                 "data-range-middle:first:rounded-s-md data-range-middle:last:rounded-e-md " <>
+                 "data-range-start:not-data-range-end:rounded-e-none " <>
+                 "data-range-end:not-data-range-start:rounded-s-none " <>
+                 "[&:is([data-range-start],[data-range-end])]:isolate " <>
+                 "[&:is([data-range-start],[data-range-end])]:bg-accent " <>
+                 "[&:is([data-range-start],[data-range-end])]:text-primary-foreground " <>
+                 "[&:is([data-range-start],[data-range-end])]:before:absolute " <>
+                 "[&:is([data-range-start],[data-range-end])]:before:inset-0 " <>
+                 "[&:is([data-range-start],[data-range-end])]:before:-z-10 " <>
+                 "[&:is([data-range-start],[data-range-end])]:before:rounded-md " <>
+                 "[&:is([data-range-start],[data-range-end])]:before:bg-primary"
 
   @doc """
   The calendar. See the moduledoc.
@@ -125,14 +171,28 @@ defmodule MojaUI.Components.Calendar do
     required: true,
     doc: "The calendar's id. The wrapper's id is derived from it."
 
+  attr :mode, :string,
+    default: "single",
+    values: ~w(single multiple range),
+    doc: "One day, any number of days, or a range from a first to a last day."
+
   attr :value, :any,
     default: nil,
-    doc: ~s|The chosen date: `"2026-10-16"` or a `Date`; `nil` for none.|
+    doc:
+      ~s|The chosen date: `"2026-10-16"` or a `Date`; `nil` for none. A list of them for | <>
+        ~s|`multiple`; `[from, to]`, `{from, to}` or a `Date.Range` for `range`.|
 
   attr :month, :any,
     default: nil,
     doc:
       ~s|The month shown first (`"2026-10"`, or a date in it). Defaults to the value's month, else today's.|
+
+  attr :months, :integer, default: 1, doc: "How many months are shown side by side."
+
+  attr :page_by, :string,
+    default: "month",
+    values: ~w(month page),
+    doc: "Whether the month buttons turn one month, or all the months shown."
 
   attr :min, :any, default: nil, doc: "The earliest date that can be chosen. Keys stop there."
   attr :max, :any, default: nil, doc: "The latest date that can be chosen."
@@ -140,7 +200,14 @@ defmodule MojaUI.Components.Calendar do
   attr :unavailable, :list,
     default: [],
     doc:
-      "Dates that cannot be chosen (ISO strings or `Date`s). They stay focusable, so keyboard users hear them."
+      "Dates that cannot be chosen (ISO strings, `Date`s or `Date.Range`s). They stay focusable, so keyboard users hear them."
+
+  attr :min_days, :integer, default: nil, doc: "The fewest days a range has, both ends counted."
+  attr :max_days, :integer, default: nil, doc: "The most days a range has, both ends counted."
+
+  attr :allow_unavailable, :boolean,
+    default: false,
+    doc: "Lets a range run over unavailable days. They still cannot be its ends."
 
   attr :disabled, :boolean, default: false, doc: "Nothing can be focused or chosen."
 
@@ -151,6 +218,10 @@ defmodule MojaUI.Components.Calendar do
   attr :fixed_weeks, :boolean,
     default: false,
     doc: "Always six week rows, so the height never changes."
+
+  attr :show_week_numbers, :boolean,
+    default: false,
+    doc: "Writes the ISO 8601 week number before each week."
 
   attr :caption, :string,
     default: "label",
@@ -197,8 +268,15 @@ defmodule MojaUI.Components.Calendar do
     >
       <.calendar_element
         id={@id}
+        mode={@mode}
         value={@value}
         month={@month}
+        months={@months}
+        page_by={@page_by}
+        min_days={@min_days}
+        max_days={@max_days}
+        allow_unavailable={@allow_unavailable}
+        show_week_numbers={@show_week_numbers}
         min={@min}
         max={@max}
         unavailable={@unavailable}
@@ -225,14 +303,14 @@ defmodule MojaUI.Components.Calendar do
 
     assigns =
       assigns
-      |> Phoenix.Component.assign(:value, iso_date(assigns[:value]))
+      |> Phoenix.Component.assign(:value, iso_value(assigns[:mode] || "single", assigns[:value]))
       |> Phoenix.Component.assign(:month, iso_month(assigns[:month]))
       |> Phoenix.Component.assign(:min, iso_date(assigns[:min]))
       |> Phoenix.Component.assign(:max, iso_date(assigns[:max]))
       |> Phoenix.Component.assign(:today, iso_date(assigns[:today]))
       |> Phoenix.Component.assign(
         :unavailable,
-        Enum.map(assigns[:unavailable] || [], &iso_date/1)
+        Enum.flat_map(assigns[:unavailable] || [], &iso_dates/1)
       )
       |> Phoenix.Component.assign(:locale, locale)
       |> Phoenix.Component.assign(:week_starts_on, week_starts_on)
@@ -244,7 +322,9 @@ defmodule MojaUI.Components.Calendar do
     # to the calendar, which reacts to them.
     remount =
       {assigns.month, assigns[:disabled], assigns[:show_outside_days], assigns[:fixed_weeks],
-       assigns[:caption], week_starts_on, locale, assigns.today, assigns[:class]}
+       assigns[:caption], week_starts_on, locale, assigns.today, assigns[:class],
+       {assigns[:mode], assigns[:months], assigns[:page_by], assigns[:min_days],
+        assigns[:max_days], assigns[:allow_unavailable], assigns[:show_week_numbers]}}
 
     Phoenix.Component.assign(assigns, :remount, remount)
   end
@@ -253,8 +333,20 @@ defmodule MojaUI.Components.Calendar do
   # The `<ui-calendar>` element and its parts, without the wrapper. `calendar`
   # puts it in its own `sdk_root`; `date_picker` puts it in its popup.
   attr :id, :string, required: true
-  attr :value, :string, default: nil
+  attr :mode, :string, default: "single"
+  attr :value, :any, default: nil
   attr :month, :string, default: nil
+  attr :months, :integer, default: 1
+  attr :page_by, :string, default: "month"
+  attr :min_days, :integer, default: nil
+  attr :max_days, :integer, default: nil
+  attr :allow_unavailable, :boolean, default: false
+  attr :show_week_numbers, :boolean, default: false
+
+  attr :phone_month, :boolean,
+    default: false,
+    doc: "One month on a phone, however many `months` says: a popup has no room for two."
+
   attr :min, :string, default: nil
   attr :max, :string, default: nil
   attr :unavailable, :list, default: []
@@ -273,33 +365,49 @@ defmodule MojaUI.Components.Calendar do
       assigns
       |> assign(:names, names_json())
       |> assign(:unavailable_attr, Enum.join(assigns.unavailable, ","))
-      |> assign(:heading, heading_text(assigns.month || assigns.value || assigns.today))
-      |> assign(:weeks, weeks(assigns))
+      |> assign(:default_value, assigns.value && Enum.join(List.wrap(assigns.value), ","))
+      |> assign(:grids, grids(assigns))
       |> assign(:root_class, cn([@root_class, assigns.class]))
       |> assign(:nav_button_class, nav_button_class())
       |> assign(:nav_class, @nav_class)
       |> assign(:caption_class, @caption_class)
       |> assign(
         :heading_class,
-        if(assigns.caption == "dropdown", do: "sr-only", else: @heading_class)
+        if(assigns.caption == "dropdown" or assigns.months > 1,
+          do: "sr-only",
+          else: @heading_class
+        )
       )
-      |> assign(:months, Enum.with_index(month_names(), 1))
+      |> assign(:month_caption_class, @heading_class)
+      |> assign(:month_options, Enum.with_index(month_names(), 1))
       |> assign(:dropdowns_class, @dropdowns_class)
       |> assign(:dropdown_root_class, @dropdown_root_class)
       |> assign(:dropdown_class, @dropdown_class)
       |> assign(:dropdown_label_class, @dropdown_label_class)
       |> assign(:grid_class, @grid_class)
-      |> assign(:weekdays_row_class, @weekdays_row_class)
+      |> assign(:weekdays_row_class, [
+        @weekdays_row_class,
+        assigns.show_week_numbers && @week_number_header_class
+      ])
       |> assign(:weekday_class, @weekday_class)
-      |> assign(:weeks_class, @weeks_class)
-      |> assign(:day_class, @day_class)
+      |> assign(:weeks_class, [@weeks_class, assigns.show_week_numbers && @week_number_class])
+      |> assign(:day_class, [
+        @day_class,
+        if(assigns.mode == "range", do: @range_class, else: @selected_class)
+      ])
 
     ~H"""
     <ui-calendar
       id={"#{@id}-calendar"}
       data-slot="calendar"
-      default-value={@value}
+      mode={@mode != "single" && @mode}
+      default-value={@default_value}
       default-month={@month}
+      months={@months > 1 && @months}
+      page-by={@page_by != "month" && @page_by}
+      min-days={@min_days}
+      max-days={@max_days}
+      allow-unavailable={@allow_unavailable}
       min={@min}
       max={@max}
       unavailable={@unavailable_attr != "" && @unavailable_attr}
@@ -310,10 +418,12 @@ defmodule MojaUI.Components.Calendar do
       locale={@locale}
       today={@today}
       data-moja-names={@names}
+      data-moja-week-numbers={@show_week_numbers}
+      data-moja-months={@phone_month && @months > 1 && @months}
       class={@root_class}
       {@rest}
     >
-      <div class="relative flex flex-col gap-4" style={"--weeks:#{@weeks}"}>
+      <div class="relative" style={"--weeks:#{hd(@grids).weeks}"}>
         <div class={[
           @nav_class,
           @caption == "dropdown" && "pointer-events-none *:pointer-events-auto"
@@ -339,57 +449,86 @@ defmodule MojaUI.Components.Calendar do
             </button>
           </ui-calendar-next>
         </div>
-        <div class={@caption_class}>
-          <ui-calendar-heading id={"#{@id}-heading"} class={@heading_class}>
-            <span data-moja-heading>{@heading}</span>
-          </ui-calendar-heading>
-          <%!-- The lists are written by js/src/shared/calendar_names.js, which
-          knows the month on show. They have no name and their events stay
-          inside, so a form around the calendar never hears them. --%>
-          <div :if={@caption == "dropdown"} class={@dropdowns_class}>
-            <div class={@dropdown_root_class}>
-              <select
-                id={"#{@id}-month"}
-                aria-label={dgettext("moja_ui", "Month")}
-                data-moja-caption="month"
-                class={@dropdown_class}
+        <div class="flex flex-col gap-4 sm:flex-row">
+          <div
+            :for={grid <- @grids}
+            class={[
+              "flex w-full flex-col gap-4",
+              @phone_month && grid.offset > 0 && "max-sm:hidden"
+            ]}
+            style={grid.offset > 0 && "--weeks:#{grid.weeks}"}
+          >
+            <div class={@caption_class}>
+              <ui-calendar-heading
+                :if={grid.offset == 0}
+                id={"#{@id}-heading"}
+                class={@heading_class}
               >
-                <option :for={{name, number} <- @months} value={number}>{name}</option>
-              </select>
-              <span aria-hidden="true" class={@dropdown_label_class}>
-                <span data-moja-caption-text="month"></span>
-                <.icon name="chevron-down" />
+                <span data-moja-heading>{@grids |> Enum.map(& &1.heading) |> Enum.join(", ")}</span>
+              </ui-calendar-heading>
+              <span
+                :if={@months > 1 and @caption == "label"}
+                aria-hidden="true"
+                data-moja-month={grid.offset}
+                class={@month_caption_class}
+              >
+                {grid.heading}
               </span>
+              <%!-- The lists are written by js/src/shared/calendar_names.js, which
+              knows the month on show. They have no name and their events stay
+              inside, so a form around the calendar never hears them. --%>
+              <div :if={@caption == "dropdown"} class={@dropdowns_class}>
+                <div class={@dropdown_root_class}>
+                  <select
+                    id={"#{@id}-month#{grid.suffix}"}
+                    aria-label={dgettext("moja_ui", "Month")}
+                    data-moja-caption="month"
+                    data-moja-offset={grid.offset}
+                    class={@dropdown_class}
+                  >
+                    <option :for={{name, number} <- @month_options} value={number}>{name}</option>
+                  </select>
+                  <span aria-hidden="true" class={@dropdown_label_class}>
+                    <span data-moja-caption-text="month" data-moja-offset={grid.offset}></span>
+                    <.icon name="chevron-down" />
+                  </span>
+                </div>
+                <div class={@dropdown_root_class}>
+                  <select
+                    id={"#{@id}-year#{grid.suffix}"}
+                    aria-label={dgettext("moja_ui", "Year")}
+                    data-moja-caption="year"
+                    data-moja-offset={grid.offset}
+                    class={@dropdown_class}
+                  ></select>
+                  <span aria-hidden="true" class={@dropdown_label_class}>
+                    <span data-moja-caption-text="year" data-moja-offset={grid.offset}></span>
+                    <.icon name="chevron-down" />
+                  </span>
+                </div>
+              </div>
             </div>
-            <div class={@dropdown_root_class}>
-              <select
-                id={"#{@id}-year"}
-                aria-label={dgettext("moja_ui", "Year")}
-                data-moja-caption="year"
-                class={@dropdown_class}
-              ></select>
-              <span aria-hidden="true" class={@dropdown_label_class}>
-                <span data-moja-caption-text="year"></span>
-                <.icon name="chevron-down" />
-              </span>
-            </div>
+            <ui-calendar-grid
+              id={"#{@id}-grid#{grid.suffix}"}
+              offset={@months > 1 && grid.offset}
+              class={@grid_class}
+            >
+              <ui-calendar-weekdays>
+                <template>
+                  <ui-calendar-weekday class={@weekday_class}>
+                    <span data-moja-weekday></span>
+                  </ui-calendar-weekday>
+                </template>
+                <div class={@weekdays_row_class}></div>
+              </ui-calendar-weekdays>
+              <ui-calendar-weeks class={@weeks_class}>
+                <template>
+                  <ui-calendar-day class={@day_class}></ui-calendar-day>
+                </template>
+              </ui-calendar-weeks>
+            </ui-calendar-grid>
           </div>
         </div>
-        <ui-calendar-grid id={"#{@id}-grid"} class={@grid_class}>
-          <ui-calendar-weekdays>
-            <template>
-              <ui-calendar-weekday class={@weekday_class}>
-                <span data-moja-weekday></span>
-              </ui-calendar-weekday>
-            </template>
-            <div class={@weekdays_row_class}></div>
-          </ui-calendar-weekdays>
-          <ui-calendar-weeks class={@weeks_class}>
-            <template>
-              <ui-calendar-day class={@day_class}></ui-calendar-day>
-            </template>
-          </ui-calendar-weeks>
-        </ui-calendar-grid>
       </div>
     </ui-calendar>
     """
@@ -428,6 +567,25 @@ defmodule MojaUI.Components.Calendar do
   end
 
   @doc false
+  # The twelve short month names, for the two dates of a range on a button.
+  def short_month_names do
+    [
+      dgettext("moja_ui", "Jan"),
+      dgettext("moja_ui", "Feb"),
+      dgettext("moja_ui", "Mar"),
+      dgettext("moja_ui", "Apr"),
+      dgettext("moja_ui", "May"),
+      dgettext("moja_ui", "Jun"),
+      dgettext("moja_ui", "Jul"),
+      dgettext("moja_ui", "Aug"),
+      dgettext("moja_ui", "Sep"),
+      dgettext("moja_ui", "Oct"),
+      dgettext("moja_ui", "Nov"),
+      dgettext("moja_ui", "Dec")
+    ]
+  end
+
+  @doc false
   # The seven short weekday names, Sunday first, in the Gettext locale.
   def weekday_names do
     [
@@ -443,26 +601,48 @@ defmodule MojaUI.Components.Calendar do
 
   # Read by js/src/calendar.js, which writes them into the heading and the
   # weekday headers in place of UI SDK's own.
-  defp names_json, do: JSON.encode!(%{months: month_names(), weekdays: weekday_names()})
+  defp names_json do
+    JSON.encode!(%{
+      months: month_names(),
+      short: short_month_names(),
+      weekdays: weekday_names(),
+      week: dgettext("moja_ui", "Week {number}")
+    })
+  end
 
   # "October 2026" for the month of an ISO date or month; nil when unknown
   # (the browser fills it in once UI SDK knows today).
-  defp heading_text(nil), do: nil
-
   defp heading_text(<<year::binary-size(4), "-", month::binary-size(2), _::binary>>) do
     "#{Enum.at(month_names(), String.to_integer(month) - 1)} #{year}"
   end
 
-  # How many rows the month on show has.
-  defp weeks(%{fixed_weeks: true}), do: 6
+  # The months on show: their heading, how many rows they have, and what their
+  # ids end with.
+  defp grids(assigns) do
+    known = assigns.month || List.first(List.wrap(assigns.value)) || assigns.today
 
-  defp weeks(assigns) do
     first =
-      case assigns.month || assigns.value || assigns.today do
+      case known do
         <<month::binary-size(7), _::binary>> -> Date.from_iso8601!(month <> "-01")
         nil -> Date.beginning_of_month(Date.utc_today())
       end
 
+    for offset <- 0..(max(assigns.months, 1) - 1) do
+      month = Date.shift(first, month: offset)
+
+      %{
+        offset: offset,
+        suffix: if(offset > 0, do: "-#{offset}"),
+        heading: known && heading_text(Date.to_iso8601(month)),
+        weeks: weeks(month, assigns)
+      }
+    end
+  end
+
+  # How many rows a month has.
+  defp weeks(_month, %{fixed_weeks: true}), do: 6
+
+  defp weeks(first, assigns) do
     # Days of the month before in the first row; 0 is Sunday.
     lead = Integer.mod(Date.day_of_week(first) - assigns.week_starts_on, 7)
     ceil((lead + Date.days_in_month(first)) / 7)
@@ -480,6 +660,43 @@ defmodule MojaUI.Components.Calendar do
   end
 
   # --- Dates -----------------------------------------------------------------
+
+  @doc false
+  # The value of a mode: a date, a sorted list of dates or `[from, to]`, as ISO
+  # strings; nil for none.
+  def iso_value("single", value), do: iso_date(value)
+
+  def iso_value("multiple", value) do
+    case value |> List.wrap() |> Enum.map(&iso_date/1) |> Enum.reject(&is_nil/1) do
+      [] -> nil
+      dates -> dates |> Enum.uniq() |> Enum.sort()
+    end
+  end
+
+  def iso_value("range", value) do
+    {from, to} = range_ends(value)
+
+    case {iso_date(from), iso_date(to)} do
+      {from, to} when is_nil(from) or is_nil(to) -> nil
+      {from, to} -> Enum.sort([from, to])
+    end
+  end
+
+  defp range_ends(value) when value in [nil, "", []], do: {nil, nil}
+  defp range_ends(%Date.Range{first: from, last: to}), do: {from, to}
+  defp range_ends({from, to}), do: {from, to}
+  defp range_ends([from, to]), do: {from, to}
+  defp range_ends(%{from: from, to: to}), do: {from, to}
+  defp range_ends(%{"from" => from, "to" => to}), do: {from, to}
+
+  defp range_ends(other) do
+    raise ArgumentError,
+          "calendar expects a range as [from, to], {from, to}, a map with from and to, " <>
+            "or a Date.Range, got: " <> inspect(other)
+  end
+
+  defp iso_dates(%Date.Range{} = range), do: Enum.map(range, &iso_date/1)
+  defp iso_dates(value), do: [iso_date(value)]
 
   @doc false
   @spec iso_date(nil | String.t() | Date.t()) :: String.t() | nil
@@ -524,13 +741,14 @@ defmodule MojaUI.Components.Calendar do
   @doc false
   # "October 16, 2026" in English, "16 Oktoba 2026" in Kiswahili: the
   # translated pattern with {month}, {day} and {year}. date_picker shows it.
-  def format_date(nil, _pattern), do: nil
+  def format_date(iso, pattern, names \\ nil)
+  def format_date(nil, _pattern, _names), do: nil
 
-  def format_date(iso, pattern) do
+  def format_date(iso, pattern, names) do
     {:ok, date} = Date.from_iso8601(iso)
 
     pattern
-    |> String.replace("{month}", Enum.at(month_names(), date.month - 1))
+    |> String.replace("{month}", Enum.at(names || month_names(), date.month - 1))
     |> String.replace("{day}", Integer.to_string(date.day))
     |> String.replace("{year}", Integer.to_string(date.year))
   end

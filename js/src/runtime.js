@@ -151,8 +151,11 @@ export function install(win) {
     const raw = root.getAttribute("data-moja-value");
     if (raw === null) return;
     let next = raw === "" && !emptyOption(el) ? null : raw;
-    if (next && raw.startsWith("[") && Array.isArray(el.value))
-      next = json(raw);
+    // A calendar for a range has no list to show while it is empty.
+    const many =
+      Array.isArray(el.value) ||
+      (el.localName === "ui-calendar" && el.mode !== "single");
+    if (next && raw.startsWith("[") && many) next = json(raw);
     // On first sight an empty server value leaves the markup's default alone.
     if (initial && next === null) return;
     if (!same(el.value, next)) el.value = next;
@@ -321,6 +324,9 @@ export function install(win) {
     // A sub-menu opens and closes inside its menu: that is not the menu's own
     // open state, so it is never pushed as the root's.
     if (kind === "open" && target.localName === "ui-menu-sub") return;
+    // A widget whose value is more than its element's (a date with a time)
+    // sends its own change, through `emit`.
+    if (kind === "change" && root.hasAttribute("data-moja-own-change")) return;
     const after = (ev) => {
       target.removeEventListener(e.type, after);
       if (ev === e && !e.defaultPrevented) emit(root, kind, e.detail?.value);
@@ -500,6 +506,8 @@ export function install(win) {
           () => false,
         );
     },
+    // For a widget that sends its own change (data-moja-own-change).
+    emit,
     isReady: () => ready,
     sync: (root) => sync(root, SYNCED, true),
     state,

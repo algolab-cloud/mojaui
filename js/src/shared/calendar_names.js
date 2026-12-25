@@ -36,9 +36,10 @@ export function yearsOf(shown, min, max, now = new Date().getFullYear()) {
 
 // `caption="dropdown"`: the two lists follow the month on show, and offer only
 // what the bounds allow.
-function paintCaption(calendar, month, names) {
+function paintCaption(calendar, month, names, offset) {
+  const at = `[data-moja-offset="${offset}"]`;
   const lists = {};
-  for (const list of calendar.querySelectorAll(CAPTION))
+  for (const list of calendar.querySelectorAll(CAPTION + at))
     lists[list.getAttribute("data-moja-caption")] = list;
   if (!lists.month || !lists.year) return;
   const [year, m] = month.split("-").map(Number);
@@ -61,21 +62,61 @@ function paintCaption(calendar, month, names) {
   lists.year.value = String(year);
   lists.month.value = String(m);
   const text = (name, value) =>
-    write(calendar.querySelector(`[data-moja-caption-text=${name}]`), value);
+    write(
+      calendar.querySelector(`[data-moja-caption-text=${name}]${at}`),
+      value,
+    );
   text("month", names.months[m - 1]);
   text("year", String(year));
 }
 
-function chooseCaption(calendar) {
+function chooseCaption(calendar, offset) {
   const value = (name) =>
-    calendar.querySelector(`[data-moja-caption=${name}]`)?.value;
+    calendar.querySelector(
+      `[data-moja-caption=${name}][data-moja-offset="${offset}"]`,
+    )?.value;
   let month = monthOf(value("year"), value("month"));
   const min = calendar.getAttribute("min");
   const max = calendar.getAttribute("max");
   // December, then the last year, which ends in June: June.
   if (min && month < min.slice(0, 7)) month = min.slice(0, 7);
   if (max && month > max.slice(0, 7)) month = max.slice(0, 7);
-  calendar.api?.setMonth(month);
+  // The second list belongs to the second month: the first is one before it.
+  calendar.api?.setMonth(addMonths(month, -offset));
+}
+
+/** "2027-01" from "2026-12" and 1. */
+export function addMonths(month, count) {
+  const [y, m] = month.split("-").map(Number);
+  const n = y * 12 + (m - 1) + count;
+  return monthOf(Math.floor(n / 12), (((n % 12) + 12) % 12) + 1);
+}
+
+/** The ISO 8601 week of a date: the week of its nearest Thursday. */
+export function isoWeek(iso) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
+  return Math.ceil(((date - start) / 86400000 + 1) / 7);
+}
+
+// The number of a row is the week of its Thursday, whatever day it starts on.
+function paintWeeks(calendar, names) {
+  if (!calendar.hasAttribute("data-moja-week-numbers")) return;
+  for (const grid of calendar.querySelectorAll("ui-calendar-grid")) {
+    const start = Number(calendar.getAttribute("week-starts-on") || 0);
+    for (const row of grid.querySelectorAll("ui-calendar-week")) {
+      const cells = [...row.children];
+      const known = cells.findIndex((c) => c.getAttribute("value"));
+      if (known < 0) continue;
+      const day = new Date(`${cells[known].getAttribute("value")}T00:00:00Z`);
+      day.setUTCDate(day.getUTCDate() - known + ((4 - start + 7) % 7));
+      const week = String(isoWeek(day.toISOString().slice(0, 10)));
+      if (row.getAttribute("data-moja-week") === week) continue;
+      row.setAttribute("data-moja-week", week);
+      row.setAttribute("aria-label", names.week.replace("{number}", week));
+    }
+  }
 }
 
 /** Writes the translated month and weekday names into one calendar. */
@@ -84,20 +125,31 @@ export function paint(calendar) {
   if (!names) return;
   const month = typeof calendar.month === "string" ? calendar.month : null;
   if (month && /^\d{4}-\d{2}$/.test(month)) {
-    const [year, m] = month.split("-");
-    const heading = calendar.querySelector(
-      "ui-calendar-heading [data-moja-heading]"
+    const label = (value) => {
+      const [year, m] = value.split("-");
+      return `${names.months[Number(m) - 1]} ${year}`;
+    };
+    const shown = Array.from(
+      { length: Math.max(1, Number(calendar.months) || 1) },
+      (_, i) => addMonths(month, i),
     );
-    write(heading, `${names.months[Number(m) - 1]} ${year}`);
-    paintCaption(calendar, month, names);
+    write(
+      calendar.querySelector("ui-calendar-heading [data-moja-heading]"),
+      shown.map(label).join(", "),
+    );
+    shown.forEach((value, i) => {
+      write(calendar.querySelector(`[data-moja-month="${i}"]`), label(value));
+      paintCaption(calendar, value, names, i);
+    });
   }
+  paintWeeks(calendar, names);
   const start = Number(calendar.getAttribute("week-starts-on") || 0);
   for (const weekday of calendar.querySelectorAll("ui-calendar-weekday")) {
     const index = Number(weekday.getAttribute("index"));
     if (Number.isNaN(index)) continue;
     write(
       weekday.querySelector("[data-moja-weekday]"),
-      names.weekdays[(start + index) % 7]
+      names.weekdays[(start + index) % 7],
     );
   }
 }
@@ -139,7 +191,7 @@ function install(win) {
       const calendar = e.target.closest && e.target.closest(CALENDAR);
       if (calendar) setTimeout(() => schedule(calendar));
     },
-    true
+    true,
   );
   // The lists are not fields of the form around the calendar: their events stop
   // here, before a phx-change hears them.
@@ -151,7 +203,8 @@ function install(win) {
         const calendar = list && list.closest(CALENDAR);
         if (!calendar) return;
         e.stopImmediatePropagation();
-        if (type === "change") chooseCaption(calendar);
+        if (type === "change")
+          chooseCaption(calendar, Number(list.dataset.mojaOffset) || 0);
       },
       true,
     );

@@ -43,11 +43,26 @@ export function applyBounds(root) {
 // follows, or the calendar would open on one whose days are all out of bounds.
 function applyValue(root) {
   const calendar = root.querySelector("ui-calendar");
-  const value = root.getAttribute(VALUE) || null;
+  const raw = root.getAttribute(VALUE) || null;
   if (!calendar || !("value" in calendar)) return;
-  if (calendar.value !== value) calendar.value = value;
-  if (value && !calendar.hasAttribute("default-month"))
-    calendar.month = value.slice(0, 7);
+  // Several days and ranges are a JSON list.
+  const value = raw?.startsWith("[") ? JSON.parse(raw) : raw;
+  if (String(calendar.value ?? "") !== String(value ?? ""))
+    calendar.value = value;
+  const first = Array.isArray(value) ? value[0] : value;
+  if (first && !calendar.hasAttribute("default-month"))
+    calendar.month = first.slice(0, 7);
+}
+
+// A picker's popup has no room for two months on a phone (data-moja-months):
+// the others are hidden there, and the calendar must not move focus into them.
+const PHONE = "(max-width: 639.98px)";
+function fitMonths(win, calendar) {
+  const months = Number(calendar.getAttribute("data-moja-months"));
+  if (!months) return;
+  win.customElements.whenDefined("ui-calendar").then(() => {
+    calendar.months = win.matchMedia(PHONE).matches ? 1 : months;
+  });
 }
 
 function install(win) {
@@ -69,8 +84,14 @@ function install(win) {
       calendar = fresh;
     }
     wrappers.set(calendar, root);
+    fitMonths(win, calendar);
   };
   for (const calendar of doc.querySelectorAll(CALENDAR)) meet(calendar);
+
+  win.matchMedia?.(PHONE).addEventListener("change", () => {
+    for (const calendar of doc.querySelectorAll(CALENDAR))
+      fitMonths(win, calendar);
+  });
 
   new win.MutationObserver((records) => {
     const changed = new Map();

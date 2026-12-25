@@ -75,6 +75,112 @@ defmodule MojaUIDocs.Components.DatePickerTest do
     end
   end
 
+  describe "a range" do
+    test "two hidden inputs, two months and the short dates" do
+      html = picker_html(mode: "range", value: {~D[2026-10-12], ~D[2026-11-02]})
+      assert attr_of(html, "#due-input", "name") == "due[from]"
+      assert attr_of(html, "#due-input", "value") == "2026-10-12"
+      assert attr_of(html, "#due-input-end", "name") == "due[to]"
+      assert attr_of(html, "#due-input-end", "value") == "2026-11-02"
+      assert attr_of(html, "ui-calendar", "months") == "2"
+      assert html =~ "Oct 12, 2026 – Nov 2, 2026"
+
+      with_locale("sw", fn ->
+        html = picker_html(mode: "range", value: {~D[2026-03-12], ~D[2026-08-02]})
+        assert html =~ "12 Mac 2026 – 2 Ago 2026"
+        assert picker_html(mode: "range") =~ "Chagua tarehe"
+      end)
+
+      assert with_locale("en", fn -> picker_html(mode: "range") end) =~ "Pick dates"
+    end
+
+    test "a field for each end; the errors of both show" do
+      params = %{"from" => "2026-10-12", "to" => "2026-10-16"}
+      form = to_form(params, as: :leave, errors: [to: {"is too late", []}])
+      assigns = %{form: form}
+
+      html =
+        rendered_to_string(~H"""
+        <.date_picker id="l" mode="range" field={@form[:from]} end_field={@form[:to]} />
+        """)
+
+      assert attr_of(html, "#l-input", "name") == "leave[from]"
+      assert attr_of(html, "#l-input-end", "name") == "leave[to]"
+      assert attr_of(html, "#l-input-end", "value") == "2026-10-16"
+      assert attr_of(html, "button#l", "aria-invalid") == "true"
+
+      # `field` yields a name and a value, not the form field itself.
+      html =
+        rendered_to_string(~H"""
+        <.date_picker
+          id="l"
+          mode="range"
+          name={@form[:from].name}
+          value={@form[:from].value}
+          end_field={@form[:to]}
+        />
+        """)
+
+      assert attr_of(html, "#l-input", "name") == "leave[from]"
+      assert attr_of(html, "#l-input", "value") == "2026-10-12"
+      assert attr_of(html, "#l-input-end", "name") == "leave[to]"
+      assert attr_of(html, "#l-input-end", "value") == "2026-10-16"
+    end
+
+    test "one field may hold both; what is not a range is empty" do
+      for {sent, value} <- [
+            {%{"from" => "2026-10-12", "to" => "2026-10-16"}, "2026-10-12"},
+            {%{"from" => "x", "to" => "2026-10-16"}, nil},
+            {"abc", nil}
+          ] do
+        assigns = %{form: to_form(%{"stay" => sent}, as: :b)}
+        html = rendered_to_string(~H|<.date_picker id="s" mode="range" field={@form[:stay]} />|)
+        assert attr_of(html, "#s-input", "name") == "b[stay][from]"
+        assert attr_of(html, "#s-input", "value") == value
+      end
+    end
+
+    test "ready-made periods are named in both languages; an unknown one raises" do
+      attrs = [mode: "range", periods: ["last_7_days", :this_month]]
+      html = with_locale("en", fn -> picker_html(attrs) end)
+      assert attr_of(html, "#due-period-last_7_days", "data-moja-preset") == "last_7_days"
+      assert html =~ "Last 7 days"
+      assert with_locale("sw", fn -> picker_html(attrs) end) =~ "Siku 7 zilizopita"
+      assert_raise ArgumentError, ~r/unknown period/, fn -> picker_html(periods: ["ever"]) end
+    end
+  end
+
+  describe "a date with a time" do
+    test "the hidden input holds both; the calendar gets the day and the time field the time" do
+      for value <- [
+            "2026-10-16T14:30",
+            "2026-10-16 14:30:00",
+            ~N[2026-10-16 14:30:12],
+            ~U[2026-10-16 14:30:00Z]
+          ] do
+        html = picker_html(time: true, value: value)
+        assert attr_of(html, "#due-input", "value") == "2026-10-16T14:30"
+        assert attr_of(html, "[data-moja-root]", "data-moja-value") == "2026-10-16"
+        assert attr_of(html, "[data-moja-root]", "data-moja-time") == "14:30"
+        assert attr_of(html, "#due-time", "value") == "14:30"
+        assert attr_of(html, "#due-time", "name") == nil
+        assert html =~ "October 16, 2026, 14:30"
+      end
+
+      html = picker_html(time: true, default_time: "08:00")
+      assert attr_of(html, "#due-input", "value") == nil
+      assert attr_of(html, "#due-time", "value") == "08:00"
+    end
+
+    test "rubbish from a form is empty, from the caller it raises; not with a range" do
+      assigns = %{form: to_form(%{"at" => "2026-10-16T99:99"}, as: :b)}
+      html = rendered_to_string(~H|<.date_picker id="s" time field={@form[:at]} />|)
+      assert attr_of(html, "#s-input", "value") == nil
+      assert_raise ArgumentError, ~r/with time/, fn -> picker_html(time: true, value: "noon") end
+      assert_raise ArgumentError, ~r/not for/, fn -> picker_html(time: true, mode: "range") end
+    end
+  end
+
   test "a form value that is not a date is empty and does not raise" do
     for {sent, shown} <- [
           {"abc", nil},

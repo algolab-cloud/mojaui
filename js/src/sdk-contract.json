@@ -43,6 +43,7 @@
       "elements": {
         "ui-calendar": {
           "attributes": [
+            "mode",
             "default-value",
             "default-month",
             "min",
@@ -53,12 +54,19 @@
             "fixed-weeks",
             "week-starts-on",
             "locale",
-            "today"
+            "today",
+            "months",
+            "page-by",
+            "min-days",
+            "max-days",
+            "allow-unavailable"
           ],
           "properties": [
             "value",
             "month",
-            "api"
+            "api",
+            "mode",
+            "months"
           ],
           "events": [
             "valuechange",
@@ -68,7 +76,11 @@
         "ui-calendar-previous": {},
         "ui-calendar-next": {},
         "ui-calendar-heading": {},
-        "ui-calendar-grid": {},
+        "ui-calendar-grid": {
+          "attributes": [
+            "offset"
+          ]
+        },
         "ui-calendar-weekdays": {},
         "ui-calendar-weekday": {
           "attributes": [

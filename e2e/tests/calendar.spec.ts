@@ -28,7 +28,7 @@ const focusedDay = (page: Page) =>
 const valueOf = (page: Page, id: string) =>
   page.evaluate(
     (id) => (document.getElementById(id) as any).value,
-    `${id}-calendar`
+    `${id}-calendar`,
   );
 
 async function liveNavigate(page: Page, href: string) {
@@ -36,7 +36,7 @@ async function liveNavigate(page: Page, href: string) {
     const main = document.querySelector("[data-phx-main]")!;
     (window as any).liveSocket.execJS(
       main,
-      JSON.stringify([["navigate", { href }]])
+      JSON.stringify([["navigate", { href }]]),
     );
   }, href);
 }
@@ -50,7 +50,7 @@ function aria(page: Page, id: string) {
         ? Object.fromEntries(
             [...el.attributes]
               .filter((a) => /^(role|aria-|tabindex)/.test(a.name))
-              .map((a) => [a.name, a.value])
+              .map((a) => [a.name, a.value]),
           )
         : null;
     return {
@@ -76,12 +76,12 @@ test.describe("roles and names", () => {
     await expect(previous).toHaveAccessibleName("Previous month");
     await expect(next).toHaveAccessibleName("Next month");
     await expect(page.getByRole("columnheader").first()).toHaveAccessibleName(
-      "Sunday"
+      "Sunday",
     );
     await expect(page.getByRole("columnheader").first()).toHaveText("Su");
     await expect(day("2026-10-16")).toHaveRole("gridcell");
     await expect(day("2026-10-16")).toHaveAccessibleName(
-      "Friday, October 16, 2026"
+      "Friday, October 16, 2026",
     );
     await expect(day("2026-10-16")).toHaveAttribute("aria-selected", "true");
     // Outside days of September and November are there, muted.
@@ -171,19 +171,19 @@ test.describe("keyboard (APG date grid)", () => {
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(page.locator("#calendar-basic-value")).toHaveText(
-      "2026-10-17"
+      "2026-10-17",
     );
     await expect(day("2026-10-17")).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press(" ");
     await expect(page.locator("#calendar-basic-value")).toHaveText(
-      "2026-10-18"
+      "2026-10-18",
     );
     expect(await valueOf(page, "calendar-basic")).toBe("2026-10-18");
     // A press with the pointer.
     await day("2026-10-20").click();
     await expect(page.locator("#calendar-basic-value")).toHaveText(
-      "2026-10-20"
+      "2026-10-20",
     );
   });
 
@@ -220,7 +220,7 @@ test.describe("server state", () => {
 
     await page.locator("#calendar-server-set").click();
     await expect(page.locator("#calendar-server-value")).toHaveText(
-      "2026-10-31"
+      "2026-10-31",
     );
     await expect(day("2026-10-31")).toHaveAttribute("aria-selected", "true");
     await expect
@@ -238,7 +238,7 @@ test.describe("server state", () => {
     // A person's choice reaches on_change.
     await day("2026-10-20").click();
     await expect(page.locator("#calendar-server-value")).toHaveText(
-      "2026-10-20"
+      "2026-10-20",
     );
     await expect(page.locator("#calendar-server-changes")).toHaveText("1");
   });
@@ -252,17 +252,17 @@ test.describe("server state", () => {
     const { day } = cal(page, "calendar-server");
     await day("2026-10-20").click();
     await expect(page.locator("#calendar-server-value")).toHaveText(
-      "2026-10-20"
+      "2026-10-20",
     );
     // The new process starts from its own day again.
     await reconnect(page);
     await expect(page.locator("#calendar-server-value")).toHaveText(
-      "2026-10-16"
+      "2026-10-16",
     );
     await expect(day("2026-10-16")).toHaveAttribute("aria-selected", "true");
     await expect(day("2026-10-20")).not.toHaveAttribute(
       "aria-selected",
-      "true"
+      "true",
     );
     expect(await valueOf(page, "calendar-server")).toBe("2026-10-16");
     await expect(page.locator("#calendar-server-changes")).toHaveText("0");
@@ -335,11 +335,11 @@ test.describe("look", () => {
     const { previous, next } = cal(page, "calendar-basic");
     await expect(previous.locator("svg path")).toHaveAttribute(
       "d",
-      "m15 18-6-6 6-6"
+      "m15 18-6-6 6-6",
     );
     await expect(next.locator("svg path")).toHaveAttribute(
       "d",
-      "m9 18 6-6-6-6"
+      "m9 18 6-6-6-6",
     );
   });
 });
@@ -359,4 +359,181 @@ test.describe("axe", () => {
       });
     });
   }
+});
+
+test.describe("ranges and several days", () => {
+  const day = (page: Page, id: string, iso: string) =>
+    page.locator(`#${id}-calendar ui-calendar-day[value="${iso}"]`).first();
+
+  test("a range: previewed, sent once when whole, dropped by Escape, kept through ticks and a reconnect", async ({
+    page,
+    gotoExample,
+    pushCount,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("calendar", "range");
+    const nights = page.locator("#calendar-range-value");
+    await expect(nights).toHaveText("25");
+    await expect(day(page, "calendar-range", "2026-11-06")).toHaveAttribute(
+      "data-range-end",
+      "",
+    );
+
+    const before = await pushCount(page);
+    await day(page, "calendar-range", "2026-10-20").click();
+    await day(page, "calendar-range", "2026-10-22").hover();
+    await expect(day(page, "calendar-range", "2026-10-21")).toHaveAttribute(
+      "data-preview",
+      "",
+    );
+    expect(await pushCount(page)).toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(day(page, "calendar-range", "2026-10-21")).not.toHaveAttribute(
+      "data-preview",
+      "",
+    );
+    await expect(nights).toHaveText("25");
+
+    await day(page, "calendar-range", "2026-10-20").click();
+    await day(page, "calendar-range", "2026-10-23").click();
+    await expect(nights).toHaveText("3");
+    expect(await pushCount(page)).toBe(before + 1);
+
+    await serverTickWhileOpen(page);
+    await expect(day(page, "calendar-range", "2026-10-20")).toHaveAttribute(
+      "data-range-start",
+      "",
+    );
+    // A lost process starts again from its own value, and the calendar shows it.
+    await reconnect(page);
+    await expect(nights).toHaveText("25");
+    await expect(day(page, "calendar-range", "2026-10-12")).toHaveAttribute(
+      "data-range-start",
+      "",
+    );
+    await expect(day(page, "calendar-range", "2026-10-20")).toHaveAttribute(
+      "data-range-middle",
+      "",
+    );
+  });
+
+  test("a range by keyboard, across the two months, whose names follow", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("calendar", "range", { locale: "sw" });
+    await day(page, "calendar-range", "2026-10-31").focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => focusedDay(page)).toBe("2026-11-07");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#calendar-range-value")).toHaveText("7");
+    await page.locator("#calendar-range-next").click();
+    await expect(
+      page.locator('#calendar-range-calendar [data-moja-month="0"]'),
+    ).toHaveText("Novemba 2026");
+    await expect(
+      page.locator('#calendar-range-calendar [data-moja-month="1"]'),
+    ).toHaveText("Desemba 2026");
+  });
+
+  test("several days turn on and off, and the server clears them with no echo", async ({
+    page,
+    gotoExample,
+    pushCount,
+  }) => {
+    await gotoExample("calendar", "multiple");
+    const count = page.locator("#calendar-multiple-count");
+    await expect(count).toHaveText("3");
+    await day(page, "calendar-multiple", "2026-10-20").click();
+    await expect(count).toHaveText("4");
+    await day(page, "calendar-multiple", "2026-10-06").click();
+    await expect(count).toHaveText("3");
+    const before = await pushCount(page);
+    await page.locator("#calendar-multiple-clear").click();
+    await expect(count).toHaveText("0");
+    await expect(
+      page.locator("#calendar-multiple-calendar [data-selected]"),
+    ).toHaveCount(0);
+    expect(await pushCount(page)).toBe(before + 1); // the click alone
+  });
+
+  test("the server gives a range to a calendar that has none", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("calendar", "range");
+    const patch = (value: string) =>
+      page.evaluate(
+        (value) =>
+          document
+            .querySelector("[data-moja-id=calendar-range]")!
+            .setAttribute("data-moja-value", value),
+        value,
+      );
+    await patch("");
+    await expect.poll(() => valueOf(page, "calendar-range")).toBeNull();
+    await patch('["2026-10-05","2026-10-07"]');
+    await expect
+      .poll(() => valueOf(page, "calendar-range"))
+      .toEqual(["2026-10-05", "2026-10-07"]);
+  });
+
+  test("a range keeps to its limits and off booked days", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("calendar", "range_limits");
+    await day(page, "calendar-limits", "2027-03-14").click();
+    // Neither over the booked days nor longer than a week.
+    await expect(day(page, "calendar-limits", "2027-03-18")).toHaveAttribute(
+      "data-disabled",
+      "",
+    );
+    await expect(day(page, "calendar-limits", "2027-03-07")).toHaveAttribute(
+      "data-disabled",
+      "",
+    );
+    await day(page, "calendar-limits", "2027-03-11").click();
+    expect(await valueOf(page, "calendar-limits")).toEqual([
+      "2027-03-11",
+      "2027-03-14",
+    ]);
+  });
+
+  test("week numbers stand before their weeks, name the rows and follow the month", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("calendar", "week_numbers");
+    const weeks = page.locator("#calendar-weeks-calendar ui-calendar-week");
+    const numbers = () =>
+      weeks.evaluateAll((rows) =>
+        rows.map((r) => r.getAttribute("data-moja-week")),
+      );
+    await expect.poll(numbers).toEqual(["49", "50", "51", "52", "53"]);
+    await expect(weeks.first()).toHaveAttribute("aria-label", "Week 49");
+    await page.locator("#calendar-weeks-next").click();
+    await expect.poll(numbers).toEqual(["53", "1", "2", "3", "4"]);
+  });
+
+  test("axe finds nothing in the new examples, in both themes", async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
+    await forEachTheme(async (theme) => {
+      for (const example of [
+        "range",
+        "multiple",
+        "range_limits",
+        "week_numbers",
+      ]) {
+        await gotoExample("calendar", example, { theme });
+        await axeCheck(page);
+      }
+    });
+  });
 });

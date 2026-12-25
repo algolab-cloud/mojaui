@@ -1,1 +1,1 @@
-import"./chunk-N6MKT3FN.js";import{a as r}from"./chunk-FUIUHTTO.js";r("calendar",()=>import("./chunk-HFEMOV74.js"),"ui-calendar");
+import"./chunk-CUPWVWXH.js";import{b as r}from"./chunk-LZPKH4HW.js";r("calendar",()=>import("./chunk-HFEMOV74.js"),"ui-calendar");

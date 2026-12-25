@@ -244,6 +244,9 @@ msgstr "Kitendo kilichojazwa lakini cha utulivu."
 msgid "A filter with an All option"
 msgstr "Kichujio chenye chaguo la Yote"
 
+msgid "A first and a last day from two months. The popup closes when the last day is chosen."
+msgstr "Siku ya kwanza na ya mwisho kutoka miezi miwili. Dirisha hufungwa siku ya mwisho ikichaguliwa."
+
 msgid "A flexible row with media, a title, a description and actions, which can be a link."
 msgstr "Safu inayoweza kubadilika yenye picha, kichwa, maelezo na vitendo, ambayo inaweza kuwa kiungo."
 
@@ -612,6 +615,9 @@ msgstr "Orodha ya rekodi zilizopangwa kwa skrini nyembamba, yenye kichwa, thaman
 
 msgid "A stacked-column chart over time drawn on the server, with a limit line and a hidden table for screen readers."
 msgstr "Chati ya safu zilizopangwa juu ya nyingine kwa wakati, inayochorwa kwenye seva, yenye mstari wa kikomo na jedwali lililofichwa kwa visoma-skrini."
+
+msgid "A stay of 2 to 7 days that cannot run over the days that are already booked."
+msgstr "Ukaaji wa siku 2 hadi 7 usioweza kupita juu ya siku zilizokwisha kuchukuliwa."
 
 msgid "A stream inside keeps updating while the dialog is open."
 msgstr "Mtiririko ndani yake unaendelea kusasishwa dirisha likiwa wazi."
@@ -1036,6 +1042,9 @@ msgstr "Kama kitufe cha menyu"
 msgid "Ask a question"
 msgstr "Uliza swali"
 
+msgid "Ask for leave"
+msgstr "Omba likizo"
+
 msgid "Asked when the water comes back."
 msgstr "Aliuliza maji yatarudi lini."
 
@@ -1065,6 +1074,9 @@ msgstr "Angalau herufi 8"
 
 msgid "At least 8 characters."
 msgstr "Angalau herufi 8."
+
+msgid "At most 21 days at a time."
+msgstr "Siku zisizozidi 21 kwa mara moja."
 
 msgid "At most three"
 msgstr "Zisizozidi tatu"
@@ -1561,6 +1573,9 @@ msgstr "Chagua mwezi"
 msgid "Choose one"
 msgstr "Chagua moja"
 
+msgid "Choose the days you are away."
+msgstr "Chagua siku ambazo hutakuwepo."
+
 msgid "Choose what we tell you about, and how."
 msgstr "Chagua tunachokuambia, na jinsi gani."
 
@@ -1593,6 +1608,9 @@ msgstr "Kifungu %{n}. Data yako inabaki yako, na unaweza kuihamisha au kuifuta w
 
 msgid "Clear"
 msgstr "Futa"
+
+msgid "Clear all"
+msgstr "Futa zote"
 
 msgid "Clear filters"
 msgstr "Futa vichujio"
@@ -1834,6 +1852,9 @@ msgstr "Tarehe kwenye seva:"
 msgid "Date range"
 msgstr "Kipindi cha tarehe"
 
+msgid "Dates of the stay"
+msgstr "Tarehe za kukaa"
+
 msgid "Day"
 msgstr "Siku"
 
@@ -2010,6 +2031,9 @@ msgstr "Kila kipengee kinaonyesha njia yake ya mkato."
 
 msgid "Each press adds a call on the server, and the bars move to their new shares."
 msgstr "Kila bonyezo huongeza simu kwenye seva, na pau zinahamia sehemu zake mpya."
+
+msgid "Each press turns a day on or off. The value is a list of dates."
+msgstr "Kila ubonyezaji huchagua siku au huiondoa. Thamani ni orodha ya tarehe."
 
 msgid "Each row opens its record."
 msgstr "Kila mstari unafungua rekodi yake."
@@ -2890,6 +2914,9 @@ msgstr "Utangulizi: mstari wa kwanza wa ukurasa."
 msgid "Learn how to use the library."
 msgstr "Jifunze jinsi ya kutumia maktaba."
 
+msgid "Leave"
+msgstr "Likizo"
+
 msgid "Leave a message"
 msgstr "Acha ujumbe"
 
@@ -3343,6 +3370,9 @@ msgstr "Hatua inayofuata"
 msgid "Night mode for calls"
 msgstr "Hali ya usiku kwa simu"
 
+msgid "Nights"
+msgstr "Usiku"
+
 msgid "No account yet?"
 msgstr "Bado huna akaunti?"
 
@@ -3540,6 +3570,9 @@ msgstr "Kichupo kimoja kwa kila njia ya kufanya jambo lilelile."
 
 msgid "One turn in a conversation: an optional avatar, header, bubble and footer."
 msgstr "Zamu moja katika mazungumzo: avata, kichwa, bonge na kifutio vya hiari."
+
+msgid "One value for the day and the time, as a NaiveDateTime takes it."
+msgstr "Thamani moja ya siku na saa, kama NaiveDateTime inavyoipokea."
 
 msgid "One-time code"
 msgstr "Msimbo wa mara moja"
@@ -4066,6 +4099,12 @@ msgstr "Kipindi"
 msgid "Range buttons and a live dot"
 msgstr "Vitufe vya kipindi na nukta ya moja kwa moja"
 
+msgid "Range in a form"
+msgstr "Kipindi ndani ya fomu"
+
+msgid "Range with limits"
+msgstr "Kipindi chenye mipaka"
+
 msgid "Rating"
 msgstr "Alama"
 
@@ -4101,6 +4140,9 @@ msgstr "Inasoma faili"
 
 msgid "Readings"
 msgstr "Vipimo"
+
+msgid "Ready-made periods"
+msgstr "Vipindi vilivyo tayari"
 
 msgid "Reason"
 msgstr "Sababu"
@@ -4197,6 +4239,9 @@ msgstr "Ripoti %{n}"
 
 msgid "Report frequency"
 msgstr "Mara za ripoti"
+
+msgid "Report period"
+msgstr "Kipindi cha ripoti"
 
 msgid "Reports"
 msgstr "Ripoti"
@@ -4531,6 +4576,9 @@ msgstr "Zilizotumwa"
 msgid "Sent on submit only"
 msgstr "Inatumwa kwa kitufe tu"
 
+msgid "Sent to the server"
+msgstr "Inayotumwa kwa seva"
+
 msgid "Sent with %{count} file"
 msgid_plural "Sent with %{count} files"
 msgstr[0] "Imetumwa na faili %{count}"
@@ -4611,6 +4659,9 @@ msgstr "Chaguo kadhaa kwenye fomu"
 msgid "Several choices; the list stays open."
 msgstr "Chaguo kadhaa; orodha inabaki wazi."
 
+msgid "Several days"
+msgstr "Siku kadhaa"
+
 msgid "Several files with picture previews."
 msgstr "Faili kadhaa zenye hakikisho la picha."
 
@@ -4658,6 +4709,9 @@ msgstr "Shiriki data ya matumizi"
 
 msgid "Shared viewport with a server"
 msgstr "Kisanduku cha pamoja na seva"
+
+msgid "Shifts this month"
+msgstr "Zamu mwezi huu"
 
 msgid "Short lines only"
 msgstr "Mistari mifupi tu"
@@ -4980,6 +5034,9 @@ msgstr "Baki"
 msgid "Stay signed in on this device."
 msgstr "Baki umeingia kwenye kifaa hiki."
 
+msgid "Stay until November 2"
+msgstr "Kaa hadi Novemba 2"
+
 msgid "Stays open while the server updates the page."
 msgstr "Inabaki wazi seva ikisasisha ukurasa."
 
@@ -5187,6 +5244,9 @@ msgstr "Hapo ndipo mfumo wako unapofungua akaunti."
 msgid "That is where the host signs the person in."
 msgstr "Hapo ndipo mfumo wako unapomwingiza mtu."
 
+msgid "The ISO week number stands before each week."
+msgstr "Namba ya wiki ya ISO iko kabla ya kila wiki."
+
 msgid "The account menu behind a person's initials."
 msgstr "Menyu ya akaunti nyuma ya herufi za mwanzo za mtu."
 
@@ -5292,6 +5352,12 @@ msgstr "Faili ni kubwa kuliko KB 200"
 msgid "The filters in force, each with a way to remove it."
 msgstr "Vichujio vinavyotumika, kila kimoja na njia ya kukiondoa."
 
+msgid "The first and the last day are two fields of the form."
+msgstr "Siku ya kwanza na ya mwisho ni sehemu mbili za fomu."
+
+msgid "The first press starts the range and the second ends it. The server hears of it once, when it is whole."
+msgstr "Ubonyezaji wa kwanza huanza kipindi na wa pili hukimaliza. Seva huarifiwa mara moja, kikikamilika."
+
 msgid "The food"
 msgstr "Chakula"
 
@@ -5390,6 +5456,9 @@ msgstr "Njia ya kuelekea ukurasa wa sasa: viungo, vitenganishi, nukta tatu kwa n
 
 msgid "The payment failed."
 msgstr "Malipo hayakufanikiwa."
+
+msgid "The periods a report asks for most, counted from today, with one of your own at the end."
+msgstr "Vipindi vinavyotumika zaidi kwenye ripoti, kuanzia leo, na kimoja chako mwishoni."
 
 msgid "The person the screen is about."
 msgstr "Mtu ambaye skrini inamhusu."
@@ -5621,6 +5690,9 @@ msgstr "Kuna sehemu kuhusu usambazaji."
 
 msgid "Thinking…"
 msgstr "Inafikiria…"
+
+msgid "Third quarter"
+msgstr "Robo ya tatu"
 
 msgid "This action cannot be undone. This will permanently delete your account and remove your data from our servers."
 msgstr "Kitendo hiki hakiwezi kutenduliwa. Akaunti yako itafutwa kabisa na data yako itaondolewa kwenye seva zetu."
@@ -6056,6 +6128,9 @@ msgstr "Jumatano"
 
 msgid "Week"
 msgstr "Wiki"
+
+msgid "Week numbers"
+msgstr "Namba za wiki"
 
 msgid "Weekly"
 msgstr "Kwa wiki"
