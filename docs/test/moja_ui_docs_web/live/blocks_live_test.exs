@@ -7,7 +7,7 @@ defmodule MojaUIDocsWeb.BlocksLiveTest do
 
   test "every block of the registry is on one of the pages, in a frame that exists", %{conn: conn} do
     shown =
-      for group <- ~w(sidebar sign-in sign-up dashboard) do
+      for group <- ~w(sidebar sign-in sign-up dashboard app) do
         {:ok, _view, html} = live(conn, "/blocks/#{group}?locale=en")
         html |> LazyHTML.from_document() |> LazyHTML.query("iframe") |> LazyHTML.attribute("src")
       end

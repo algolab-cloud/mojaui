@@ -30,7 +30,10 @@ defmodule MojaUIDocs.Guides do
     %{title: title, description: description, body: body}
   end
 
-  @doc "The file as it is written."
+  @doc """
+  The guide's file. `{{components}}`, `{{blocks}}` and `{{widgets}}` in it are the
+  registry's numbers, so a guide never says an old one.
+  """
   @spec read(String.t(), String.t()) :: String.t()
   def read(slug, locale) do
     dir = Application.app_dir(:moja_ui_docs, "priv/guides")
@@ -41,7 +44,12 @@ defmodule MojaUIDocs.Guides do
         {:error, _} -> nil
       end
     end)
+    |> String.replace(~r/\{\{(components|blocks|widgets)\}\}/, fn name ->
+      name |> String.trim("{") |> String.trim("}") |> count() |> to_string()
+    end)
   end
+
+  defp count(name), do: MojaUIDocs.Registry.counts() |> Map.fetch!(String.to_existing_atom(name))
 
   defp lead(text) do
     case String.split(text, ~r/\n[ \t]*\n/, parts: 2) do

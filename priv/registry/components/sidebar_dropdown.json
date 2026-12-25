@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_dropdown",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a short sidebar whose sections open as menus beside it.",
+  "depends_on": ["dropdown_menu", "icon", "sidebar", "sidebar_simple", "sidebar_submenus"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

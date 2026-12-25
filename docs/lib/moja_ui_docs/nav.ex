@@ -85,7 +85,8 @@ defmodule MojaUIDocs.Nav do
       page("/blocks/sidebar", dgettext("docs", "Sidebar blocks")),
       page("/blocks/sign-in", dgettext("docs", "Sign-in blocks")),
       page("/blocks/sign-up", dgettext("docs", "Sign-up blocks")),
-      page("/blocks/dashboard", dgettext("docs", "Dashboard blocks"))
+      page("/blocks/dashboard", dgettext("docs", "Dashboard blocks")),
+      page("/blocks/app", dgettext("docs", "App page blocks"))
     ]
     |> Enum.filter(&route?(&1.path))
   end
@@ -108,7 +109,7 @@ defmodule MojaUIDocs.Nav do
   def about("/blocks" <> _) do
     dgettext(
       "pages",
-      "Sidebars, sign-in pages and a dashboard, built from the components. Add one to your app, then change the code as you like."
+      "Sidebars, sign-in pages, dashboards and app pages, built from the components. Add one to your app, then change the code as you like."
     )
   end
 

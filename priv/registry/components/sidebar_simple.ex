@@ -117,7 +117,7 @@ defmodule MojaUI.Components.SidebarSimple do
 
   @doc "The frame: the sidebar, and the page with its header."
   attr :collapsible, :string, default: "offcanvas", values: ~w(offcanvas icon)
-  attr :variant, :string, default: "sidebar", values: ~w(sidebar floating)
+  attr :variant, :string, default: "sidebar", values: ~w(sidebar floating inset)
   attr :rail, :boolean, default: false, doc: "A strip on the sidebar's edge that toggles it."
   attr :landmark, :boolean, default: true, doc: "`false` when the menu names its own `<nav>`."
   attr :width, :string, default: nil, doc: "The sidebar's width, if not 16rem."
@@ -155,6 +155,15 @@ defmodule MojaUI.Components.SidebarSimple do
   slot :inner_block, required: true, doc: "The page."
 
   slot :beside, doc: "What stands after the page, such as a second sidebar."
+
+  slot :head,
+    doc:
+      "The top of the sidebar, in place of `brand`. `:let` gives the sidebar's `%{mobile, suffix}`."
+
+  slot :foot,
+    doc:
+      "Above the account button, at the bottom. `:let` gives the sidebar's `%{mobile, suffix}`."
+
   slot :nav, required: true, doc: "The menu. `:let` gives the sidebar's `%{mobile, suffix}`."
 
   def sidebar_layout(assigns) do
@@ -173,18 +182,9 @@ defmodule MojaUI.Components.SidebarSimple do
         label={@label || dgettext("moja_ui", "Main menu")}
         class={@sidebar_class}
       >
-        <.sidebar_header :if={@brand}>
-          <div data-slot="sidebar-brand" class="flex h-10 items-center gap-2 overflow-hidden">
-            <span class="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:mx-auto">
-              <.icon name={@brand_icon} />
-            </span>
-            <span class="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-              <span class="truncate text-sm font-semibold">{@brand}</span>
-              <span :if={@brand_note} class="truncate text-xs text-muted-foreground">
-                {@brand_note}
-              </span>
-            </span>
-          </div>
+        <.sidebar_header :if={@head != []}>{render_slot(@head, sb)}</.sidebar_header>
+        <.sidebar_header :if={@brand && @head == []}>
+          <.sidebar_brand name={@brand} note={@brand_note} icon={@brand_icon} />
         </.sidebar_header>
         <.sidebar_content>
           <nav
@@ -196,8 +196,9 @@ defmodule MojaUI.Components.SidebarSimple do
           </nav>
           {if !@landmark, do: render_slot(@nav, sb)}
         </.sidebar_content>
-        <.sidebar_footer :if={@user}>
-          <.account_menu id={"#{@id}-account" <> sb.suffix} user={@user}>
+        <.sidebar_footer :if={@user || @foot != []}>
+          {render_slot(@foot, sb)}
+          <.account_menu :if={@user} id={"#{@id}-account" <> sb.suffix} user={@user}>
             {render_slot(@account_menu)}
           </.account_menu>
         </.sidebar_footer>
@@ -226,10 +227,29 @@ defmodule MojaUI.Components.SidebarSimple do
     """
   end
 
-  attr :items, :list, required: true
+  @doc "The app's mark, its name and a small line under it."
+  attr :name, :string, required: true
+  attr :note, :string, default: nil
+  attr :icon, :string, default: "layout-dashboard"
 
-  # On a phone only the current page shows.
-  defp page_path(assigns) do
+  def sidebar_brand(assigns) do
+    ~H"""
+    <div data-slot="sidebar-brand" class="flex h-10 items-center gap-2 overflow-hidden">
+      <span class="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:mx-auto">
+        <.icon name={@icon} />
+      </span>
+      <span class="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+        <span class="truncate text-sm font-semibold">{@name}</span>
+        <span :if={@note} class="truncate text-xs text-muted-foreground">{@note}</span>
+      </span>
+    </div>
+    """
+  end
+
+  @doc "The path in the header. On a phone only the current page shows."
+  attr :items, :list, required: true, doc: "As `breadcrumb` of the block."
+
+  def page_path(assigns) do
     assigns = assign(assigns, :last, length(assigns.items) - 1)
 
     ~H"""
@@ -239,8 +259,9 @@ defmodule MojaUI.Components.SidebarSimple do
           <.breadcrumb_separator :if={i > 0} class="max-sm:hidden" />
           <.breadcrumb_item class={if(i < @last, do: "max-sm:hidden", else: "min-w-0")}>
             <.breadcrumb_page :if={i == @last} class="truncate">{item.label}</.breadcrumb_page>
+            <span :if={i < @last && !linked?(item)}>{item.label}</span>
             <.breadcrumb_link
-              :if={i < @last}
+              :if={i < @last && linked?(item)}
               navigate={item[:navigate]}
               patch={item[:patch]}
               href={item[:href]}
@@ -253,6 +274,8 @@ defmodule MojaUI.Components.SidebarSimple do
     </.breadcrumb>
     """
   end
+
+  defp linked?(item), do: item[:navigate] || item[:patch] || item[:href]
 
   @doc "The person signed in, as a button that opens their menu."
   attr :id, :string, required: true

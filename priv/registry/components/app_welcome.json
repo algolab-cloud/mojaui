@@ -1,0 +1,12 @@
+{
+  "name": "app_welcome",
+  "class": "a",
+  "block": true,
+  "description": "The first page of a new account: a few steps, how far the person is, and where to find help.",
+  "depends_on": ["button", "icon", "progress", "skeleton"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "ready", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

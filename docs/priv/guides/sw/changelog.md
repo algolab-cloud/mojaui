@@ -6,7 +6,7 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 ## Yanayokuja katika toleo la kwanza
 
-Vijenzi 92, sehemu tayari 12 na wijeti 19.
+Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
 ### Miongozo
 
@@ -17,7 +17,7 @@ Vijenzi 92, sehemu tayari 12 na wijeti 19.
 
 ### Sehemu tayari
 
-- Vipande vya skrini vilivyokamilika: vinne vya kuingia na kujisajili, pau saba za pembeni na dashibodi. Angalia [Sehemu tayari](/docs/blocks).
+- Vipande vya skrini vilivyokamilika: kumi na viwili vya kuingia na kujisajili, pau kumi na tano za pembeni, dashibodi mbili, na kurasa za mipangilio, ujumbe na hatua za kwanza za akaunti mpya. Angalia [Sehemu tayari](/docs/blocks).
 
 ### Mapya kwa fomu
 

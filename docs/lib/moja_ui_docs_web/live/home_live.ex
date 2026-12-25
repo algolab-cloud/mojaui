@@ -15,15 +15,10 @@ defmodule MojaUIDocsWeb.HomeLive do
 
   @impl true
   def mount(_params, _session, socket) do
-    {blocks, components} =
-      MojaUIDocs.Registry.components()
-      |> Enum.reject(& &1["docs_only"])
-      |> Enum.split_with(& &1["block"])
-
     {:ok,
      socket
      |> assign(:page_title, dgettext("docs", "Home"))
-     |> assign(:counts, %{components: length(components), blocks: length(blocks)})}
+     |> assign(:counts, MojaUIDocs.Registry.counts())}
   end
 
   @impl true
