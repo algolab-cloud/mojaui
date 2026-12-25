@@ -118,6 +118,9 @@ msgstr "Vivinjari vinavyotumika"
 msgid "Building screens"
 msgstr "Kujenga skrini"
 
+msgid "Built with"
+msgstr "Kimejengwa kwa"
+
 msgid "Buttons, links and what is chosen."
 msgstr "Vitufe, viungo na kilichochaguliwa."
 
@@ -175,8 +178,8 @@ msgstr "Angalia simu yako"
 msgid "Choose a place"
 msgstr "Chagua mahali"
 
-msgid "Class"
-msgstr "Daraja"
+msgid "Choose colours, corners, space and fonts, see them on real screens, and take the code."
+msgstr "Chagua rangi, pembe, nafasi na fonti, zione kwenye skrini halisi, kisha chukua msimbo."
 
 msgid "Close the till"
 msgstr "Funga hesabu"
@@ -271,6 +274,9 @@ msgstr "Hali ya giza"
 msgid "Dashboard"
 msgstr "Dashibodi"
 
+msgid "Dashboard blocks"
+msgstr "Sehemu tayari: dashibodi"
+
 msgid "Data table"
 msgstr "Jedwali la data"
 
@@ -318,6 +324,15 @@ msgstr "Kila jozi, giza"
 
 msgid "Every pair, light"
 msgstr "Kila jozi, mwanga"
+
+msgid "Example page: dashboard"
+msgstr "Ukurasa wa mfano: dashibodi"
+
+msgid "Example page: sign in"
+msgstr "Ukurasa wa mfano: kuingia"
+
+msgid "Example page: tasks"
+msgstr "Ukurasa wa mfano: kazi"
 
 msgid "Examples"
 msgstr "Mifano"
@@ -514,8 +529,14 @@ msgstr "Weka kuwa imelipwa"
 msgid "Market"
 msgstr "Sokoni"
 
-msgid "Markup"
-msgstr "Alama tu"
+msgid "Markup and a small script"
+msgstr "Markup na script ndogo"
+
+msgid "Markup and UI SDK"
+msgstr "Markup na UI SDK"
+
+msgid "Markup only, no JavaScript"
+msgstr "Markup pekee, bila JavaScript"
 
 msgid "Mauve"
 msgstr "Zambarau ya kijivu"
@@ -573,6 +594,9 @@ msgstr "Njia nyingine za kusoma ukurasa huu"
 
 msgid "Move"
 msgstr "Sogea"
+
+msgid "Name"
+msgstr "Jina"
 
 msgid "Name and number are enough to begin."
 msgstr "Jina na namba vinatosha kuanza."
@@ -850,6 +874,9 @@ msgstr "Tafuta kwenye nyaraka"
 msgid "Second shop"
 msgstr "Duka la pili"
 
+msgid "See all the charts, by kind"
+msgstr "Tazama chati zote, kwa aina"
+
 msgid "See the components"
 msgstr "Tazama vijenzi"
 
@@ -894,6 +921,15 @@ msgstr "Changanya"
 
 msgid "Sidebar"
 msgstr "Upau wa pembeni"
+
+msgid "Sidebar blocks"
+msgstr "Sehemu tayari: upau wa pembeni"
+
+msgid "Sign-in blocks"
+msgstr "Sehemu tayari: kuingia"
+
+msgid "Sign-up blocks"
+msgstr "Sehemu tayari: kujisajili"
 
 msgid "Skip"
 msgstr "Ruka"
@@ -1015,6 +1051,9 @@ msgstr "Duka linafunguliwa saa moja baadaye."
 
 msgid "The standard theme is shown."
 msgstr "Mandhari ya kawaida inaonyeshwa."
+
+msgid "The Tailwind palettes, as this site shows them."
+msgstr "Seti za rangi za Tailwind, kama tovuti hii inavyozionyesha."
 
 msgid "The theme is values in one file of your app. No component changes."
 msgstr "Mandhari ni thamani ndani ya faili moja ya programu yako. Hakuna sehemu inayobadilika."
@@ -1141,12 +1180,6 @@ msgstr "Pa kupeleka, wakati wa kupiga"
 
 msgid "Who may see sales and answer customers"
 msgstr "Wanaoweza kuona mauzo na kujibu wateja"
-
-msgid "Widgets"
-msgstr "Vidhibiti"
-
-msgid "With a hook"
-msgstr "Pamoja na hook"
 
 msgid "Write an answer"
 msgstr "Andika jibu"

@@ -5,7 +5,8 @@ defmodule MojaUIDocs.Markdown do
   """
   use Gettext, backend: MojaUIDocs.Gettext
 
-  alias MojaUIDocs.{ComponentPage, Examples, Guides, Nav, Registry}
+  alias MojaUI.Theme
+  alias MojaUIDocs.{ComponentPage, Examples, Guides, Nav, Palette, Registry, ThemeBuilder}
   alias MojaUIDocsWeb.DocComponents
 
   @doc "The Markdown of the page at `path` in `locale`, or `nil` when it has none."
@@ -35,6 +36,47 @@ defmodule MojaUIDocs.Markdown do
       do: join(["# " <> dgettext("docs", "Blocks"), list(Nav.blocks())])
   end
 
+  def page("/blocks/" <> _ = path, _locale) do
+    with %{title: title} <- Enum.find(Nav.block_groups(), &(&1.path == path)) do
+      prefix =
+        "/components/" <> (path |> Path.basename() |> String.replace("-", "_")) <> "_"
+
+      blocks = Enum.filter(Nav.blocks(), &String.starts_with?(&1.path, prefix))
+      join(["# " <> title, Nav.about(path), list(blocks)])
+    end
+  end
+
+  def page("/colors", _locale) do
+    rows =
+      for palette <- Palette.all(),
+          shade <- palette.shades,
+          do: ["`#{shade.class}`", "`#{shade.hex}`", "`#{shade.oklch}`"]
+
+    join([
+      "# " <> dgettext("docs", "Colours"),
+      dgettext("docs", "The Tailwind palettes, as this site shows them."),
+      table([dgettext("docs", "Name"), "HEX", "OKLCH"], rows)
+    ])
+  end
+
+  def page("/themes", _locale) do
+    code = Theme.encode(%Theme{})
+
+    choices =
+      for field <- List.flatten(ThemeBuilder.groups()) do
+        names = Enum.map_join(Theme.options(field), ", ", &ThemeBuilder.choice(field, &1))
+        "- **#{ThemeBuilder.field(field)}**: #{names}"
+      end
+
+    join([
+      "# " <> dgettext("docs", "Theme builder"),
+      Nav.about("/themes"),
+      Enum.join(choices, "\n"),
+      dgettext("docs", "This changes token values in assets/css/moja_ui.css and nothing else."),
+      "```bash\n#{ThemeBuilder.existing_app(code)}\n```"
+    ])
+  end
+
   def page("/charts/" <> type = path, _locale) do
     with %{title: title} <- Enum.find(Nav.charts(), &(&1.path == path)) do
       examples =
@@ -54,7 +96,8 @@ defmodule MojaUIDocs.Markdown do
   def page?("/components/" <> _), do: true
   def page?("/docs/" <> _), do: true
   def page?("/charts/" <> _), do: true
-  def page?(path), do: path in ["/", "/components", "/blocks"]
+  def page?("/blocks/" <> _), do: true
+  def page?(path), do: path in ["/", "/components", "/blocks", "/themes", "/colors"]
 
   @doc "The address of the Markdown version of `path`."
   @spec path(String.t()) :: String.t()

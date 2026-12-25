@@ -42,12 +42,12 @@ defmodule MojaUIDocsWeb.BlocksLiveTest do
     {:ok, view, _html} = live(conn, "/blocks/sign-in?locale=en")
     block = "#block-sign_in_simple"
     view |> element("#{block} button[value=code]") |> render_click()
-    assert has_element?(view, "#{block} [data-slot=code-block]", "SignInSimple.Basic")
+    assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.SignInSimpleBasic")
 
     view |> element("#{block}-files") |> render_change(%{"file" => "../registry"})
-    assert has_element?(view, "#{block} [data-slot=code-block]", "SignInSimple.Basic")
+    assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.SignInSimpleBasic")
 
     view |> element("#{block}-files") |> render_change(%{"file" => "sign_in_simple"})
-    assert has_element?(view, "#{block} [data-slot=code-block]", "Components.SignInSimple do")
+    assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.Components.UI.SignInSimple do")
   end
 end

@@ -68,6 +68,7 @@ defmodule MojaUIDocsWeb.ChartsLive do
     "chart"
     |> Examples.for_component()
     |> Enum.filter(&String.starts_with?(&1.name, prefixes))
+    |> Enum.map(&%{&1 | source: Examples.host_source("chart", &1.source)})
     |> Enum.sort_by(fn %{name: name} ->
       {Enum.find_index(@first, &String.ends_with?(name, "_" <> &1)) || length(@first), name}
     end)

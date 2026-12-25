@@ -12,7 +12,7 @@ defmodule MojaUIDocsWeb.PageComponents do
 
   import MojaUI.CN, only: [cn: 1]
   import MojaUI.Components.Button, only: [button_variants: 1]
-  import MojaUI.Components.CodeBlock, only: [code_block: 1]
+  import MojaUIDocsWeb.DocComponents, only: [source: 1]
   import MojaUI.Components.Icon, only: [icon: 1]
 
   alias Phoenix.LiveView.JS
@@ -169,11 +169,11 @@ defmodule MojaUIDocsWeb.PageComponents do
 
   def file_code(assigns) do
     ~H"""
-    <.code_block
+    <.source
       id={@id}
       code={@code}
       title={@title}
-      language={@lang}
+      lang={@lang}
       line_numbers
       class={@class}
     />

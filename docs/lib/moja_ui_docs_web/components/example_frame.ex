@@ -39,6 +39,7 @@ defmodule MojaUIDocsWeb.ExampleFrame do
           id={"#{@prefix}code-#{@example.name}"}
           code={@example.code}
           name={@example.title}
+          file={@example.name <> ".ex"}
         />
       </div>
     </div>

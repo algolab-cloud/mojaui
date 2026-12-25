@@ -15,7 +15,7 @@ defmodule MojaUIDocsWeb.SourceFold do
   @shown 4
 
   @impl true
-  def mount(socket), do: {:ok, assign(socket, open: false, lang: "elixir")}
+  def mount(socket), do: {:ok, assign(socket, open: false, lang: "elixir", file: nil)}
 
   @impl true
   def update(assigns, socket) do
@@ -48,6 +48,7 @@ defmodule MojaUIDocsWeb.SourceFold do
           id={"#{@id}-source"}
           code={@code}
           lang={@lang}
+          title={@file}
           line_numbers
           class="rounded-none bg-transparent [&_pre]:max-h-112 [&_pre]:overflow-y-auto"
         />

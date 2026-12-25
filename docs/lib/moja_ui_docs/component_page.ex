@@ -12,14 +12,30 @@ defmodule MojaUIDocs.ComponentPage do
   alias MojaUIDocs.{Example, Examples, Registry, SwDoc}
   alias MojaUIDocsWeb.DocComponents
 
+  # A component with a gallery of its own shows a few examples and leads there.
+  @galleries %{
+    "chart" =>
+      {"/charts/area",
+       ~w(area_interactive bar_multiple line_dots donut_text radar_filled radial_gauge
+          bar_horizontal tooltip_formatted live)}
+  }
+
   @doc "The page of a component, or `nil` when there is none by that name."
   @spec load(String.t(), String.t()) :: map() | nil
   def load(name, locale) do
     entry = Registry.get(name)
-    examples = Examples.ordered(name, entry)
+    {gallery, examples} = few(name, Examples.ordered(name, entry))
     module = component_module(name, entry != nil or examples != [])
 
-    if module || entry || examples != [], do: build(name, entry, examples, module, locale)
+    if module || entry || examples != [],
+      do: name |> build(entry, examples, module, locale) |> Map.put(:gallery, gallery)
+  end
+
+  defp few(name, examples) do
+    case @galleries[Examples.normalize(name)] do
+      nil -> {nil, examples}
+      {path, names} -> {path, for(n <- names, e = Enum.find(examples, &(&1.name == n)), do: e)}
+    end
   end
 
   defp build(name, entry, examples, module, locale) do

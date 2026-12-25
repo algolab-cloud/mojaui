@@ -77,6 +77,11 @@ defmodule MojaUIDocsWeb.ComponentLive do
               <p :if={ex.description} class="mt-2 leading-7">{inline_markdown(ex.description)}</p>
               <.example_frame example={ex} query={@query} class="mt-4" />
             </div>
+            <p :if={@page.gallery} id="gallery-link" class="leading-7">
+              <.link navigate={@page.gallery} class="font-medium underline underline-offset-4">
+                {dgettext("docs", "See all the charts, by kind")}
+              </.link>
+            </p>
           </section>
 
           <section :if={ComponentPage.about?(@page)} id="about" class="scroll-m-20 space-y-4">
@@ -94,11 +99,9 @@ defmodule MojaUIDocsWeb.ComponentLive do
               class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground"
             >
               <div class="flex gap-1">
-                <dt>{dgettext("docs", "Class")}:</dt>
+                <dt>{dgettext("docs", "Built with")}:</dt>
                 <dd data-class={@page.entry["class"]}>
-                  {String.upcase(@page.entry["class"] || "")} · {Layouts.class_title(
-                    @page.entry["class"] || ""
-                  )}
+                  {Layouts.class_title(@page.entry["class"] || "")}
                 </dd>
               </div>
               <div :if={@page.entry["js_gz_kb"]} class="flex gap-1">
@@ -231,6 +234,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
             id="install-source"
             code={@page.source.code}
             name={@page.source.file}
+            file={@page.source.file}
           />
         </div>
       </li>

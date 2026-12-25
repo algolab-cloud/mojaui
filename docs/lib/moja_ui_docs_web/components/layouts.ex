@@ -312,8 +312,9 @@ defmodule MojaUIDocsWeb.Layouts do
       assign(assigns,
         title:
           if(assigns.title in [nil, "MojaUI"], do: "MojaUI", else: assigns.title <> " · MojaUI"),
-        description: assigns.description || site_description(),
-        url: base <> assigns.path,
+        description:
+          assigns.description || MojaUIDocs.Nav.about(assigns.path) || site_description(),
+        url: base <> canonical(assigns.path),
         image: base <> "/images/social.png",
         markdown:
           MojaUIDocs.Markdown.page?(assigns.path) && MojaUIDocs.Markdown.path(assigns.path)
@@ -341,6 +342,10 @@ defmodule MojaUIDocsWeb.Layouts do
     """
   end
 
+  # A theme in the address is still the one page.
+  defp canonical("/themes/" <> _), do: "/themes"
+  defp canonical(path), do: path
+
   defp site_description do
     dgettext(
       "docs",
@@ -350,8 +355,8 @@ defmodule MojaUIDocsWeb.Layouts do
 
   @doc "What a component's class means, in a few words."
   @spec class_title(String.t()) :: String.t()
-  def class_title("a"), do: dgettext("docs", "Markup")
-  def class_title("b"), do: dgettext("docs", "With a hook")
-  def class_title("c"), do: dgettext("docs", "Widgets")
+  def class_title("a"), do: dgettext("docs", "Markup only, no JavaScript")
+  def class_title("b"), do: dgettext("docs", "Markup and a small script")
+  def class_title("c"), do: dgettext("docs", "Markup and UI SDK")
   def class_title(other), do: other
 end

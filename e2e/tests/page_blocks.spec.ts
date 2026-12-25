@@ -50,7 +50,7 @@ test.describe("blocks @docs", () => {
     const email = inside.getByLabel("Email");
     await email.fill("someone@example.com");
     await block.getByRole("button", { name: "Code", exact: true }).click();
-    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MojaUI.Examples.SignInSimple.Basic");
+    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.SignInSimpleBasic");
     await block.getByRole("button", { name: "input_otp.ex" }).click();
     await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MojaUI.Components.InputOtp");
     await block.getByRole("button", { name: "Preview", exact: true }).click();

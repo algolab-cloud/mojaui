@@ -73,7 +73,7 @@ test.describe("charts @docs", () => {
     await page.keyboard.press("Enter");
     const sheet = page.getByRole("dialog", { name: "Step line" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.locator("[data-slot=code-block]")).toContainText("defmodule MojaUI.Examples.Chart.LineStep");
+    await expect(sheet.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.ChartLineStep");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(button).toBeFocused();

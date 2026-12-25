@@ -350,7 +350,15 @@ defmodule MojaUIDocsWeb.DocComponents do
       title={@title}
       line_numbers={@line_numbers}
       highlight={&Highlight.lines/2}
-      class={cn(["border-0 bg-muted/60 text-foreground", @class])}
+      class={
+        cn([
+          "border-0 bg-muted/60 text-foreground",
+          # On a phone the code scrolls beside the copy button, not under it.
+          is_nil(@title) &&
+            "max-sm:[&>[data-slot=code-block-pre]]:me-12 max-sm:[&>[data-slot=code-block-pre]]:pe-2",
+          @class
+        ])
+      }
       {@rest}
     />
     """

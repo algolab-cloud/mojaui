@@ -75,6 +75,60 @@ defmodule MojaUIDocs.Nav do
     for type <- @charts, route?("/charts/" <> type), do: page("/charts/" <> type, chart(type))
   end
 
+  @doc "The blocks gallery by kind, while the router has it."
+  def block_groups do
+    [
+      page("/blocks/sidebar", dgettext("docs", "Sidebar blocks")),
+      page("/blocks/sign-in", dgettext("docs", "Sign-in blocks")),
+      page("/blocks/sign-up", dgettext("docs", "Sign-up blocks")),
+      page("/blocks/dashboard", dgettext("docs", "Dashboard blocks"))
+    ]
+    |> Enum.filter(&route?(&1.path))
+  end
+
+  @doc "The whole pages to try, while the router has them."
+  def showcase do
+    [
+      page("/examples/dashboard", dgettext("docs", "Example page: dashboard")),
+      page("/examples/tasks", dgettext("docs", "Example page: tasks")),
+      page("/examples/sign-in", dgettext("docs", "Example page: sign in"))
+    ]
+    |> Enum.filter(&route?(&1.path))
+  end
+
+  @doc "One line about a page that is no guide and no component, or `nil`."
+  @spec about(String.t()) :: String.t() | nil
+  def about("/components"), do: MojaUIDocs.Markdown.index_description()
+
+  def about("/blocks" <> _) do
+    dgettext(
+      "pages",
+      "Sidebars, sign-in pages and a dashboard, built from the components. Add one to your app, then change the code as you like."
+    )
+  end
+
+  def about("/charts/" <> _) do
+    dgettext(
+      "pages",
+      "Drawn by Apache ECharts in the colours of your theme, light and dark. Each brings its numbers as a table for screen readers."
+    )
+  end
+
+  def about("/examples/" <> _),
+    do: dgettext("pages", "Try them: they sort, search, count and check as a real app does.")
+
+  def about("/colors"),
+    do: dgettext("pages", "Choose how you want it written, then click a colour to copy it.")
+
+  def about("/themes" <> _),
+    do:
+      dgettext(
+        "docs",
+        "Choose colours, corners, space and fonts, see them on real screens, and take the code."
+      )
+
+  def about(_path), do: nil
+
   defp chart("area"), do: dgettext("docs", "Area charts")
   defp chart("bar"), do: dgettext("docs", "Bar charts")
   defp chart("line"), do: dgettext("docs", "Line charts")
@@ -101,7 +155,7 @@ defmodule MojaUIDocs.Nav do
   def all do
     index = [page("/", dgettext("docs", "Home")) | header()]
 
-    (index ++ guides() ++ components() ++ blocks() ++ charts())
+    (index ++ guides() ++ components() ++ blocks() ++ block_groups() ++ charts() ++ showcase())
     |> Enum.uniq_by(& &1.path)
   end
 
@@ -112,11 +166,11 @@ defmodule MojaUIDocs.Nav do
   """
   def search do
     [
-      {"pages", dgettext("docs", "Pages"), plain(own_pages(), "header")},
+      {"pages", dgettext("docs", "Pages"), plain(&own_pages/0)},
       {"guides", dgettext("docs", "Guides"), guide_entries()},
       {"components", dgettext("docs", "Components"), registry_entries(components())},
       {"blocks", dgettext("docs", "Blocks"), registry_entries(blocks())},
-      {"charts", dgettext("docs", "Charts"), plain(charts(), "charts")}
+      {"charts", dgettext("docs", "Charts"), plain(&charts/0)}
     ]
     |> Enum.reject(fn {_, _, entries} -> entries == [] end)
   end
@@ -124,14 +178,15 @@ defmodule MojaUIDocs.Nav do
   # The header's pages that no other group has: an address is listed once.
   defp own_pages do
     others = MapSet.new(guides() ++ charts(), & &1.path)
-    Enum.reject(header(), &(&1.path in others))
+    Enum.reject(header() ++ block_groups() ++ showcase(), &(&1.path in others))
   end
 
-  defp plain(pages, kind) do
-    others = other_locale(fn -> if kind == "header", do: own_pages(), else: charts() end)
+  defp plain(pages) do
+    entries = fn -> Enum.map(pages.(), &Map.put(&1, :description, about(&1.path))) end
 
-    for {page, other} <- Enum.zip(pages, others),
-        do: Map.merge(page, %{description: nil, keywords: [other.title]})
+    for {page, other} <- Enum.zip(entries.(), other_locale(entries)) do
+      Map.put(page, :keywords, words([page.description, other.title, other.description]))
+    end
   end
 
   defp guide_entries do

@@ -39,7 +39,7 @@ defmodule MojaUIDocsWeb.ChartsLiveTest do
     render_click(view, "code", %{"name" => "../../secret"})
     refute has_element?(view, "#chart-code [data-slot=code-block]")
     view |> element("#code-area_step") |> render_click()
-    assert has_element?(view, "#chart-code [data-slot=code-block]", "Chart.AreaStep do")
+    assert has_element?(view, "#chart-code [data-slot=code-block]", "MyAppWeb.ChartAreaStep do")
   end
 
   test "the numbers of the bar chart can be chosen", %{conn: conn} do

@@ -61,8 +61,11 @@ defmodule MojaUIDocsWeb.BlockFrame do
   end
 
   # `file` is one of `files/1`, never a name from the browser.
-  defp read(entry, "example"), do: Examples.source(entry["name"], @example)
-  defp read(_entry, file), do: File.read!(Path.join(@components, file <> ".ex"))
+  defp read(%{"name" => name}, "example"),
+    do: Examples.host_source(name, Examples.source(name, @example))
+
+  defp read(_entry, file),
+    do: @components |> Path.join(file <> ".ex") |> File.read!() |> Examples.host_module()
 
   @impl true
   def render(assigns) do
@@ -226,7 +229,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
         <.icon name="info" class="mt-0.5" />
         {dgettext(
           "pages",
-          "This is the source in the registry. The command puts your app's own module names in it."
+          "MyAppWeb stands for your app. The command puts its real name in."
         )}
       </p>
     </section>

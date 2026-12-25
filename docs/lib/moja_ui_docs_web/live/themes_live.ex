@@ -16,7 +16,8 @@ defmodule MojaUIDocsWeb.ThemesLive do
 
   # The site is built with the registry's parts, not with the generated ones.
   import MojaUIDocsWeb.CoreComponents, only: []
-  import MojaUI.Components.{Button, CodeBlock, Dialog, Drawer, Kbd, Popover, Segmented, Tabs}
+  import MojaUIDocsWeb.DocComponents, only: [source: 1]
+  import MojaUI.Components.{Button, Dialog, Drawer, Kbd, Popover, Segmented, Tabs}
   import MojaUIDocsWeb.ThemeIcons
 
   alias MojaUI.Theme
@@ -1097,7 +1098,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
                   class="font-medium text-link underline underline-offset-4"
                 >{dgettext("docs", "Installation")}</.link>
               </p>
-              <.code_block id="code-new" code={ThemeBuilder.new_app(@code)} language="sh" />
+              <.source id="code-new" code={ThemeBuilder.new_app(@code)} lang="bash" />
               <.font_steps :if={@fonts != []} id="new" theme={@theme} fonts={@fonts} />
             </div>
           </.tabs_content>
@@ -1109,7 +1110,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
                   "This changes token values in assets/css/moja_ui.css and nothing else."
                 )}
               </p>
-              <.code_block id="code-existing" code={ThemeBuilder.existing_app(@code)} language="sh" />
+              <.source id="code-existing" code={ThemeBuilder.existing_app(@code)} lang="bash" />
               <p class="text-muted-foreground">
                 {dgettext(
                   "docs",
@@ -1127,10 +1128,10 @@ defmodule MojaUIDocsWeb.ThemesLive do
                   <.glyph name="download" /> {dgettext("docs", "Download")}
                 </.button>
               </div>
-              <.code_block
+              <.source
                 id="code-css"
                 code={ThemeBuilder.file(@theme)}
-                language="css"
+                lang="css"
                 title="moja_ui.css"
                 class="[&_pre]:max-h-80 [&_pre]:overflow-y-auto"
               />
@@ -1145,7 +1146,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
                   "Give this to the AI tool that works in your app. It is in English."
                 )}
               </p>
-              <.code_block
+              <.source
                 id="code-prompt"
                 code={ThemeBuilder.prompt(@theme, @code)}
                 title="prompt.md"
@@ -1175,12 +1176,12 @@ defmodule MojaUIDocsWeb.ThemesLive do
           "Serve it from your own app. Until then the system's font shows. Fetch the files (SIL Open Font License 1.1):"
         )}
       </p>
-      <.code_block id={"font-files-#{@id}"} code={ThemeBuilder.font_commands(@theme)} language="sh" />
+      <.source id={"font-files-#{@id}"} code={ThemeBuilder.font_commands(@theme)} lang="bash" />
       <p>{dgettext("docs", "Then add this to assets/css/app.css, after the imports:")}</p>
-      <.code_block
+      <.source
         id={"font-face-#{@id}"}
         code={Theme.font_css(@theme)}
-        language="css"
+        lang="css"
         class="[&_pre]:max-h-48 [&_pre]:overflow-y-auto"
       />
     </section>
