@@ -1,0 +1,12 @@
+{
+  "name": "sign_up_email",
+  "class": "a",
+  "block": true,
+  "description": "A form that starts an account with an email only, then says where to look for the link.",
+  "depends_on": ["sign_in_email"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "taken"],
+  "since": "0.1.0",
+  "changed_in": []
+}

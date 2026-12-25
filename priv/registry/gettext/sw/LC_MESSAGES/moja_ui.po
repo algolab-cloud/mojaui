@@ -20,6 +20,9 @@ msgstr[1] "Nyota %{count}"
 msgid "%{current} of %{total}"
 msgstr "%{current} kati ya %{total}"
 
+msgid "%{done} of %{count} done"
+msgstr "%{done} kati ya %{count} zimekamilika"
+
 msgid "%{index} of %{total}"
 msgstr "%{index} kati ya %{total}"
 
@@ -61,6 +64,9 @@ msgid_plural "%{count} rows selected"
 msgstr[0] "Safu 1 imechaguliwa"
 msgstr[1] "Safu %{count} zimechaguliwa"
 
+msgid "A link works once and for a short time. Ask for a new one."
+msgstr "Kiungo kinafanya kazi mara moja na kwa muda mfupi. Omba kipya."
+
 msgid "AM"
 msgstr "AM"
 
@@ -76,11 +82,20 @@ msgstr "Vitendo kwa safu zilizochaguliwa"
 msgid "Add %{tag}"
 msgstr "Ongeza %{tag}"
 
+msgid "Added"
+msgstr "Imeongezwa"
+
+msgid "All"
+msgstr "Zote"
+
 msgid "All done"
 msgstr "Zote zimekamilika"
 
 msgid "April"
 msgstr "Aprili"
+
+msgid "Ask for a new link"
+msgstr "Omba kiungo kipya"
 
 msgid "At most %{count} files, up to %{size} each"
 msgstr "Faili zisizozidi %{count}, hadi %{size} kila moja"
@@ -90,6 +105,9 @@ msgstr "Agosti"
 
 msgid "Back"
 msgstr "Rudi nyuma"
+
+msgid "Back to sign in"
+msgstr "Rudi kuingia"
 
 msgid "Belgium"
 msgstr "Ubelgiji"
@@ -108,6 +126,9 @@ msgstr "Sitisha %{name}"
 
 msgid "Caps Lock is on"
 msgstr "Caps Lock imewashwa"
+
+msgid "Changes"
+msgstr "Mabadiliko"
 
 msgid "China"
 msgstr "China"
@@ -130,6 +151,12 @@ msgstr "Chagua tarehe"
 msgid "Choose a file"
 msgstr "Chagua faili"
 
+msgid "Choose a message to read it here."
+msgstr "Chagua ujumbe uusome hapa."
+
+msgid "Choose a new password"
+msgstr "Chagua nenosiri jipya"
+
 msgid "Choose files"
 msgstr "Chagua faili"
 
@@ -151,8 +178,14 @@ msgstr "Msimbo umenakiliwa"
 msgid "Collapsed"
 msgstr "Imefungwa"
 
+msgid "Columns"
+msgstr "Safu wima"
+
 msgid "Command palette"
 msgstr "Palet ya amri"
+
+msgid "Continue with email"
+msgstr "Endelea kwa barua pepe"
 
 msgid "Copy code"
 msgstr "Nakili msimbo"
@@ -190,11 +223,20 @@ msgstr "Desemba"
 msgid "Decrease"
 msgstr "Punguza"
 
+msgid "Deleted"
+msgstr "Imefutwa"
+
 msgid "Details"
 msgstr "Maelezo"
 
+msgid "Discard"
+msgstr "Acha mabadiliko"
+
 msgid "Displays the mobile sidebar."
 msgstr "Inaonyesha menyu ya pembeni kwenye simu."
+
+msgid "Do this later"
+msgstr "Nitafanya baadaye"
 
 msgid "Done"
 msgstr "Imekamilika"
@@ -217,11 +259,17 @@ msgstr "Barua pepe"
 msgid "Enter the %{count}-digit code."
 msgstr "Weka msimbo wa tarakimu %{count}."
 
+msgid "Enter the code"
+msgstr "Weka msimbo"
+
 msgid "Error:"
 msgstr "Hitilafu:"
 
 msgid "Ethiopia"
 msgstr "Ethiopia"
+
+msgid "Everything is ready"
+msgstr "Kila kitu kiko tayari"
 
 msgid "Expanded"
 msgstr "Imefunguliwa"
@@ -232,8 +280,14 @@ msgstr "Imeshindwa"
 msgid "Fair"
 msgstr "Wastani"
 
+msgid "Favourites"
+msgstr "Vipendwa"
+
 msgid "February"
 msgstr "Februari"
+
+msgid "Files"
+msgstr "Faili"
 
 msgid "Filters"
 msgstr "Vichujio"
@@ -244,8 +298,14 @@ msgstr "Kamilisha tarehe."
 msgid "Finish the time."
 msgstr "Kamilisha saa."
 
+msgid "Folders"
+msgstr "Folda"
+
 msgid "Forgot password?"
 msgstr "Umesahau nenosiri?"
+
+msgid "Forgot your password?"
+msgstr "Umesahau nenosiri lako?"
 
 msgid "Fr"
 msgstr "Iju"
@@ -265,6 +325,9 @@ msgstr "Ujerumani"
 msgid "Ghana"
 msgstr "Ghana"
 
+msgid "Give your email and we send a link to choose a new one."
+msgstr "Toa barua pepe yako na tutatuma kiungo cha kuchagua jipya."
+
 msgid "Go to next page"
 msgstr "Nenda kwenye ukurasa unaofuata"
 
@@ -282,6 +345,9 @@ msgstr "Ongeza"
 
 msgid "India"
 msgstr "India"
+
+msgid "It may take a minute. Look in the spam folder too."
+msgstr "Inaweza kuchukua dakika moja. Angalia pia folda ya barua taka."
 
 msgid "January"
 msgstr "Januari"
@@ -313,6 +379,9 @@ msgstr "Inapakia"
 msgid "Loading %{label}"
 msgstr "Inapakia %{label}"
 
+msgid "Look in your email"
+msgstr "Angalia barua pepe yako"
+
 msgid "Main"
 msgstr "Kuu"
 
@@ -328,11 +397,17 @@ msgstr "Machi"
 msgid "May"
 msgstr "Mei"
 
+msgid "Messages"
+msgstr "Ujumbe"
+
 msgid "Minute"
 msgstr "Dakika"
 
 msgid "Mo"
 msgstr "Jtt"
+
+msgid "Modified"
+msgstr "Imebadilishwa"
 
 msgid "Month"
 msgstr "Mwezi"
@@ -343,6 +418,9 @@ msgstr "Zaidi"
 msgid "More filters"
 msgstr "Vichujio zaidi"
 
+msgid "More for %{name}"
+msgstr "Zaidi kuhusu %{name}"
+
 msgid "More pages"
 msgstr "Kurasa zaidi"
 
@@ -352,11 +430,17 @@ msgstr "Msumbiji"
 msgid "Name"
 msgstr "Jina"
 
+msgid "Need help?"
+msgstr "Unahitaji msaada?"
+
 msgid "Needs attention: %{step}"
 msgstr "Inahitaji marekebisho: %{step}"
 
 msgid "Netherlands"
 msgstr "Uholanzi"
+
+msgid "New password"
+msgstr "Nenosiri jipya"
 
 msgid "Next"
 msgstr "Inayofuata"
@@ -376,10 +460,19 @@ msgstr "Hakuna mabadiliko, %{change}"
 msgid "No data"
 msgstr "Hakuna data"
 
+msgid "No message fits"
+msgstr "Hakuna ujumbe unaolingana"
+
+msgid "No messages"
+msgstr "Hakuna ujumbe"
+
 msgid "No more than %{count} tag"
 msgid_plural "No more than %{count} tags"
 msgstr[0] "Mwisho ni lebo %{count}"
 msgstr[1] "Mwisho ni lebo %{count}"
+
+msgid "No page fits \"%{text}\"."
+msgstr "Hakuna ukurasa unaolingana na \"%{text}\"."
 
 msgid "No rating"
 msgstr "Hakuna alama"
@@ -390,11 +483,17 @@ msgstr "Hakuna rekodi bado"
 msgid "No results"
 msgstr "Hakuna matokeo"
 
+msgid "Nothing fits these filters"
+msgstr "Hakuna kinacholingana na vichujio hivi"
+
 msgid "Nothing here yet"
 msgstr "Hakuna kitu hapa bado"
 
 msgid "Nothing here."
 msgstr "Hakuna kitu hapa."
+
+msgid "Nothing on this day."
+msgstr "Hakuna tukio siku hii."
 
 msgid "Nothing yet"
 msgstr "Hakuna kitu bado"
@@ -435,14 +534,23 @@ msgstr "Imechaguliwa kwa sehemu"
 msgid "Password"
 msgstr "Nenosiri"
 
+msgid "Password again"
+msgstr "Nenosiri tena"
+
 msgid "Password strength:"
 msgstr "Nguvu ya nenosiri:"
 
 msgid "Pause %{name}"
 msgstr "Sitisha %{name}"
 
+msgid "Period"
+msgstr "Kipindi"
+
 msgid "Pick a date"
 msgstr "Chagua tarehe"
+
+msgid "Planner"
+msgstr "Mpango wa siku"
 
 msgid "Play %{name}"
 msgstr "Cheza %{name}"
@@ -458,6 +566,9 @@ msgstr "Mwezi uliopita"
 
 msgid "Previous slide"
 msgstr "Slaidi iliyotangulia"
+
+msgid "Projects"
+msgstr "Miradi"
 
 msgid "Question %{step} of %{total}"
 msgstr "Swali la %{step} kati ya %{total}"
@@ -483,6 +594,9 @@ msgstr "Ondoa kichujio %{label}: %{value}"
 msgid "Resize"
 msgstr "Badilisha ukubwa"
 
+msgid "Row actions"
+msgstr "Vitendo vya safu"
+
 msgid "Running"
 msgstr "Inaendelea"
 
@@ -494,6 +608,12 @@ msgstr "Jmo"
 
 msgid "Saudi Arabia"
 msgstr "Saudi Arabia"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Save the new password"
+msgstr "Hifadhi nenosiri jipya"
 
 msgid "Scroll to end"
 msgstr "Sogeza mwishoni"
@@ -528,8 +648,26 @@ msgstr "Chagua chaguo"
 msgid "Select row"
 msgstr "Chagua safu"
 
+msgid "Send a new code"
+msgstr "Tuma msimbo mpya"
+
+msgid "Send a new code in %{seconds} s"
+msgstr "Tuma msimbo mpya baada ya sekunde %{seconds}"
+
+msgid "Send it again"
+msgstr "Tuma tena"
+
+msgid "Send it again in %{seconds} s"
+msgstr "Tuma tena baada ya sekunde %{seconds}"
+
+msgid "Send the link"
+msgstr "Tuma kiungo"
+
 msgid "September"
 msgstr "Septemba"
+
+msgid "Settings"
+msgstr "Mipangilio"
 
 msgid "Share of the first stage"
 msgstr "Sehemu ya hatua ya kwanza"
@@ -548,6 +686,9 @@ msgstr "Menyu ya pembeni"
 
 msgid "Sign in"
 msgstr "Ingia"
+
+msgid "Sign in with the new one."
+msgstr "Ingia kwa kutumia jipya."
 
 msgid "Skip"
 msgstr "Ruka"
@@ -588,6 +729,12 @@ msgstr "Uswidi"
 msgid "Tanzania"
 msgstr "Tanzania"
 
+msgid "Team:"
+msgstr "Timu:"
+
+msgid "Teams"
+msgstr "Timu"
+
 msgid "Th"
 msgstr "Alh"
 
@@ -609,6 +756,9 @@ msgstr "Upakiaji umeshindikana"
 msgid "This kind of file is not allowed"
 msgstr "Aina hii ya faili hairuhusiwi"
 
+msgid "This link no longer works"
+msgstr "Kiungo hiki hakifanyi kazi tena"
+
 msgid "This sound could not be played"
 msgstr "Sauti hii haikuweza kuchezwa"
 
@@ -626,6 +776,9 @@ msgstr "Fungua au funga menyu ya pembeni"
 
 msgid "Toggle details"
 msgstr "Fungua au funga maelezo"
+
+msgid "Toggle planner"
+msgstr "Fungua au funga mpango wa siku"
 
 msgid "Too many files. Choose only %{count}."
 msgid_plural "Too many files. Choose at most %{count}."
@@ -677,6 +830,9 @@ msgstr "Hadi %{size}"
 msgid "Uploading %{name}"
 msgstr "Inapakia %{name}"
 
+msgid "Use another email"
+msgstr "Tumia barua pepe nyingine"
+
 msgid "Value"
 msgstr "Thamani"
 
@@ -692,14 +848,32 @@ msgstr "Inasubiri"
 msgid "We"
 msgstr "Jtn"
 
+msgid "We sent a link to"
+msgstr "Tumetuma kiungo kwa"
+
+msgid "We sent it to"
+msgstr "Tumeutuma kwa"
+
 msgid "Weak"
 msgstr "Dhaifu"
+
+msgid "Which messages"
+msgstr "Ujumbe upi"
 
 msgid "Year"
 msgstr "Mwaka"
 
 msgid "Yesterday"
 msgstr "Jana"
+
+msgid "You have changes that are not saved."
+msgstr "Una mabadiliko ambayo hayajahifadhiwa."
+
+msgid "You will use it the next time you sign in."
+msgstr "Utalitumia utakapoingia tena."
+
+msgid "Your password is changed"
+msgstr "Nenosiri lako limebadilishwa"
 
 msgid "Zambia"
 msgstr "Zambia"

@@ -37,6 +37,8 @@ Sehemu tayari: ni HTML tu juu ya `field`, `input`, `checkbox`, `button` na `aler
 - `submit_label`: chaguo-msingi ni "Fungua akaunti".
 - `show_name`: inauliza jina la mtu.
 - `password_hint`: sheria za nenosiri, chini ya sehemu yake.
+- `confirm`: inauliza nenosiri mara mbili: sehemu `password_confirmation`.
+- `providers_first`: inaweka `:providers` juu ya fomu, na "au" kati yao.
 - `terms`: maneno kando ya kisanduku ambacho mtu lazima akiweke alama. Bila yake hakuna kisanduku.
 - `terms_href`: mahali masharti yanaposomwa.
 - `class`: madarasa ya ziada, yanaunganishwa mwisho.

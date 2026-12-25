@@ -111,6 +111,10 @@ defmodule MojaUI.Components.SignInSimple do
     default: nil,
     doc: "Shows \"Back\" on the second step and sends this event."
 
+  attr :providers_first, :boolean,
+    default: false,
+    doc: "Puts `:providers` over the form, with \"or\" between them."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -152,6 +156,13 @@ defmodule MojaUI.Components.SignInSimple do
         <:icon><.icon name="circle-alert" /></:icon>
         <.alert_description>{@error}</.alert_description>
       </.alert>
+
+      <.auth_providers
+        :if={@providers != [] and @providers_first and @step == "credentials"}
+        first
+      >
+        {render_slot(@providers)}
+      </.auth_providers>
 
       <.form
         :if={@step == "credentials"}
@@ -233,7 +244,7 @@ defmodule MojaUI.Components.SignInSimple do
         </fieldset>
       </.form>
 
-      <.auth_providers :if={@providers != [] and @step == "credentials"}>
+      <.auth_providers :if={@providers != [] and !@providers_first and @step == "credentials"}>
         {render_slot(@providers)}
       </.auth_providers>
 
@@ -259,12 +270,13 @@ defmodule MojaUI.Components.SignInSimple do
     """
   end
 
-  @doc "Other ways in, under an \"or\" line."
+  @doc "Other ways in, under an \"or\" line, or over it with `first`."
+  attr :first, :boolean, default: false
   slot :inner_block, required: true
 
   def auth_providers(assigns) do
     ~H"""
-    <div class="grid gap-4">
+    <div class={["flex gap-4", if(@first, do: "flex-col-reverse", else: "flex-col")]}>
       <div class="flex items-center gap-3 text-xs text-muted-foreground">
         <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
         {dgettext("moja_ui", "or")}

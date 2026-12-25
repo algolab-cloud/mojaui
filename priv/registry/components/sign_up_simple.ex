@@ -74,6 +74,14 @@ defmodule MojaUI.Components.SignUpSimple do
   attr :show_name, :boolean, default: true, doc: "Asks for the person's name."
   attr :password_hint, :string, default: nil, doc: "The password's rules, under the field."
 
+  attr :confirm, :boolean,
+    default: false,
+    doc: "Asks for the password twice: the field `password_confirmation`."
+
+  attr :providers_first, :boolean,
+    default: false,
+    doc: "Puts `:providers` over the form, with \"or\" between them."
+
   attr :terms, :string,
     default: nil,
     doc: "The words beside a checkbox the person must tick. No checkbox without them."
@@ -111,6 +119,10 @@ defmodule MojaUI.Components.SignUpSimple do
         <.alert_description>{@error}</.alert_description>
       </.alert>
 
+      <.auth_providers :if={@providers != [] and @providers_first} first>
+        {render_slot(@providers)}
+      </.auth_providers>
+
       <.form
         for={@form}
         id={"#{@id}-form"}
@@ -133,6 +145,14 @@ defmodule MojaUI.Components.SignUpSimple do
             field={@form[:password]}
             label={dgettext("moja_ui", "Password")}
             description={@password_hint}
+          >
+            <.input {c} type="password" autocomplete="new-password" required class={@touch} />
+          </.field>
+          <.field
+            :let={c}
+            :if={@confirm}
+            field={@form[:password_confirmation]}
+            label={dgettext("moja_ui", "Password again")}
           >
             <.input {c} type="password" autocomplete="new-password" required class={@touch} />
           </.field>
@@ -166,7 +186,9 @@ defmodule MojaUI.Components.SignUpSimple do
         </fieldset>
       </.form>
 
-      <.auth_providers :if={@providers != []}>{render_slot(@providers)}</.auth_providers>
+      <.auth_providers :if={@providers != [] and !@providers_first}>
+        {render_slot(@providers)}
+      </.auth_providers>
 
       <div :if={@footer != []} class="text-center text-sm text-muted-foreground">
         {render_slot(@footer)}

@@ -1,0 +1,12 @@
+{
+  "name": "app_inbox",
+  "class": "a",
+  "block": true,
+  "description": "An inbox: folders, a list of messages, and the open one beside it to read and answer.",
+  "depends_on": ["avatar", "badge", "button", "icon", "input", "list_state", "segmented", "skeleton"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "empty", "error", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

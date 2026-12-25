@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_teams",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar for several teams: a team switcher, two levels, projects and an account menu.",
+  "depends_on": ["dropdown_menu", "icon", "sidebar", "sidebar_simple", "sidebar_submenus"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "rail", "empty"],
+  "since": "0.1.0",
+  "changed_in": []
+}

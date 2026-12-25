@@ -1,0 +1,12 @@
+{
+  "name": "dashboard_full",
+  "class": "a",
+  "block": true,
+  "description": "A whole dashboard: figures with their change, a chart with a choice of time, and a table to work in.",
+  "depends_on": ["button", "chart", "data_table", "dropdown_menu", "dropdown_menu_extras", "empty", "icon", "segmented", "sheet", "sidebar", "sidebar_simple", "skeleton", "stat", "toolbar"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "empty", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

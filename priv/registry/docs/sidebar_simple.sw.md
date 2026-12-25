@@ -53,7 +53,19 @@ Sehemu tayari. Imeundwa na `sidebar`, `breadcrumb`, `dropdown_menu` na `avatar`.
 - `actions`: vitufe mwishoni mwa kichwa.
 - `inner_block`: ukurasa.
 - `beside`: kinachokaa baada ya ukurasa, kama menyu ya pili.
+- `head`: juu ya menyu ya pembeni, badala ya `brand`. `:let` inatoa `%{mobile, suffix}` ya `sidebar`.
+- `foot`: juu ya kitufe cha akaunti, chini. `:let` inatoa `%{mobile, suffix}` ya `sidebar`.
 - `nav`: menyu. `:let` inatoa `%{mobile, suffix}` ya `sidebar`.
+
+### sidebar_brand
+
+- `name`: jina la programu.
+- `note`: mstari mdogo chini ya jina.
+- `icon`: aikoni kando ya jina.
+
+### page_path
+
+- `items`: kama `breadcrumb` ya sehemu.
 
 ### account_menu
 

@@ -1,0 +1,12 @@
+{
+  "name": "sign_in_card",
+  "class": "a",
+  "block": true,
+  "description": "A sign-in form and a picture together in one wide card, on a quiet page.",
+  "depends_on": ["sign_in_muted", "sign_in_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "words", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

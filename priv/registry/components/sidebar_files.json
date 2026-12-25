@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_files",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a tree of files in the sidebar, and a list of what changed.",
+  "depends_on": ["icon", "sidebar", "sidebar_simple", "sidebar_submenus", "tree"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "empty", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

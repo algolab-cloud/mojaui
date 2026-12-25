@@ -1,0 +1,12 @@
+{
+  "name": "sign_in_email",
+  "class": "a",
+  "block": true,
+  "description": "A sign-in form that asks for an email only, then says where to look for the link.",
+  "depends_on": ["alert", "button", "field", "icon", "input", "sign_in_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "sent"],
+  "since": "0.1.0",
+  "changed_in": []
+}

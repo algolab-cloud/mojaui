@@ -87,6 +87,114 @@
       "sha256": "be5eaa1801bedd881d54289cee0cb306e50cd4ed59b3ea5b3001494765bff524"
     },
     {
+      "name": "app_inbox",
+      "class": "a",
+      "block": true,
+      "description": "An inbox: folders, a list of messages, and the open one beside it to read and answer.",
+      "files": [
+        "components/app_inbox.ex"
+      ],
+      "depends_on": [
+        "avatar",
+        "badge",
+        "button",
+        "icon",
+        "input",
+        "list_state",
+        "segmented",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "empty",
+        "error",
+        "loading"
+      ],
+      "gettext": [
+        "All",
+        "Choose a message to read it here.",
+        "Folders",
+        "Loading",
+        "Messages",
+        "No message fits",
+        "No messages",
+        "Search",
+        "Unread",
+        "Which messages"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "64d799b91c776a265fd544552386138044775319ac2341529435f0ab7ac50668"
+    },
+    {
+      "name": "app_settings",
+      "class": "a",
+      "block": true,
+      "description": "A settings page: its sections at the side, rows with one control each, and a bar to save.",
+      "files": [
+        "components/app_settings.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [
+        "Discard",
+        "Loading",
+        "Save",
+        "Settings",
+        "You have changes that are not saved."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "f686eb2e34a14c094e831daf32ee76efdcff70bac6547ebba781527d6e541534"
+    },
+    {
+      "name": "app_welcome",
+      "class": "a",
+      "block": true,
+      "description": "The first page of a new account: a few steps, how far the person is, and where to find help.",
+      "files": [
+        "components/app_welcome.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "progress",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "ready",
+        "loading"
+      ],
+      "gettext": [
+        "%{done} of %{count} done",
+        "Do this later",
+        "Done",
+        "Everything is ready",
+        "Loading",
+        "Need help?"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "aa69c3d599943503bfca33147bed2b515092eddf27e7daa9f4b6e7eb344d8520"
+    },
+    {
       "name": "aspect_ratio",
       "class": "a",
       "description": "A box that keeps a width-to-height ratio, such as 16/9, for an image or a video.",
@@ -790,6 +898,55 @@
       "sha256": "9d8b80ea4ea4d91182adfcc355504f07ffc293134a6ac7b657f36578e81cbdda"
     },
     {
+      "name": "dashboard_full",
+      "class": "a",
+      "block": true,
+      "description": "A whole dashboard: figures with their change, a chart with a choice of time, and a table to work in.",
+      "files": [
+        "components/dashboard_full.ex"
+      ],
+      "depends_on": [
+        "button",
+        "chart",
+        "data_table",
+        "dropdown_menu",
+        "dropdown_menu_extras",
+        "empty",
+        "icon",
+        "segmented",
+        "sheet",
+        "sidebar",
+        "sidebar_simple",
+        "skeleton",
+        "stat",
+        "toolbar"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "empty",
+        "loading"
+      ],
+      "gettext": [
+        "Columns",
+        "Dashboard",
+        "Details",
+        "Loading",
+        "No data",
+        "No records yet",
+        "Nothing fits these filters",
+        "Period",
+        "Records",
+        "Row actions",
+        "Search"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6d9a17a8072b684e98ec8d6576dbebc7a6ce0e880f7073874ad63ebe0fe7dbcf"
+    },
+    {
       "name": "dashboard_simple",
       "class": "a",
       "block": true,
@@ -1379,7 +1536,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c1aa96dd68607377a372b0113b952f4ff56a2d9f7c62cd9659207ff1f08c0d6d"
+      "sha256": "24f0a2647352ffa41062221965ef680d7dd783da7992077deb184df0e23a8209"
     },
     {
       "name": "input",
@@ -2218,6 +2375,40 @@
       "sha256": "a0c4e0a553dfdcb66ec0953f37f49739cfad36dcbb4ac15babd73f14975b75e0"
     },
     {
+      "name": "sidebar_both",
+      "class": "a",
+      "block": true,
+      "description": "An app's page between a menu of pages and a day planner: a calendar and what is on that day.",
+      "files": [
+        "components/sidebar_both.ex"
+      ],
+      "depends_on": [
+        "calendar",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "empty",
+        "loading"
+      ],
+      "gettext": [
+        "Favourites",
+        "Folders",
+        "Nothing on this day.",
+        "Planner",
+        "Toggle planner"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "74573f4f8513807500a278140db7d299e31a7d28a213c4032efb8a397e58daed"
+    },
+    {
       "name": "sidebar_calendar",
       "class": "a",
       "block": true,
@@ -2293,6 +2484,63 @@
       "sha256": "2312a5a3cad7f5ca12c1ec0ce867d0812198f76e04438595e24a0a89a0ace8e9"
     },
     {
+      "name": "sidebar_dialog",
+      "class": "a",
+      "block": true,
+      "description": "A window of settings with a sidebar of sections inside it.",
+      "files": [
+        "components/sidebar_dialog.ex"
+      ],
+      "depends_on": [
+        "dialog",
+        "icon",
+        "sidebar",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [
+        "Loading"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "feed78244d4e8989c5afb2f88f140813e50f17a15fabe0a7186d3686caeff8ad"
+    },
+    {
+      "name": "sidebar_dropdown",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a short sidebar whose sections open as menus beside it.",
+      "files": [
+        "components/sidebar_dropdown.ex"
+      ],
+      "depends_on": [
+        "dropdown_menu",
+        "icon",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [
+        "Nothing here."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "86e9a73839be3b40cb891c77fee7015394f665b4ce8c3dce072d751646bca763"
+    },
+    {
       "name": "sidebar_end",
       "class": "a",
       "block": true,
@@ -2319,6 +2567,40 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "3e58abe8898a92d5f2f33b0d574893a108e57b32c273c1217e4fe285e89012ff"
+    },
+    {
+      "name": "sidebar_files",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a tree of files in the sidebar, and a list of what changed.",
+      "files": [
+        "components/sidebar_files.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus",
+        "tree"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "empty",
+        "loading"
+      ],
+      "gettext": [
+        "Added",
+        "Changes",
+        "Deleted",
+        "Files",
+        "Modified"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "928860c9bc6a08a273df428c678457311d7c8481d35639056ab60cede3d8ebc1"
     },
     {
       "name": "sidebar_floating",
@@ -2396,6 +2678,32 @@
       "sha256": "b7b3f2551d01a18cfc13a94a15da4963187f050b0433cc6bf49c53b6f28687f9"
     },
     {
+      "name": "sidebar_raised",
+      "class": "a",
+      "block": true,
+      "description": "An app's page raised as a sheet of paper on the sidebar's ground, with help at the bottom.",
+      "files": [
+        "components/sidebar_raised.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "d35e2879360d4026a5bb3610c4ad0cb021e78be87a4565b0c21aaa09c86644dc"
+    },
+    {
       "name": "sidebar_simple",
       "class": "a",
       "block": true,
@@ -2424,7 +2732,276 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6c11bcd451379b6c0eb7183da7421ac7872fb8f537021432a4857a6a978fae80"
+      "sha256": "4fb8cdfad8712ee1c00569cf7bde37f0d075bdf50c67c2b42cab154e0c383a69"
+    },
+    {
+      "name": "sidebar_submenus",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar of two levels, and a search over it.",
+      "files": [
+        "components/sidebar_submenus.ex"
+      ],
+      "depends_on": [
+        "collapsible",
+        "dropdown_menu",
+        "icon",
+        "input",
+        "sidebar",
+        "sidebar_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "open",
+        "search",
+        "loading"
+      ],
+      "gettext": [
+        "Loading",
+        "No page fits \"%{text}\".",
+        "Nothing here.",
+        "Search"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b67de791b35599a5bd2c8eab3e4307786552cbf684d17749f7f73709e498e4e2"
+    },
+    {
+      "name": "sidebar_teams",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with a sidebar for several teams: a team switcher, two levels, projects and an account menu.",
+      "files": [
+        "components/sidebar_teams.ex"
+      ],
+      "depends_on": [
+        "dropdown_menu",
+        "icon",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "rail",
+        "empty"
+      ],
+      "gettext": [
+        "More for %{name}",
+        "Nothing yet",
+        "Projects",
+        "Team:",
+        "Teams"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b5e378f21a4237ffaf984d7bab453ef73ccd0d8d460c2320ed5c51b713350881"
+    },
+    {
+      "name": "sidebar_topbar",
+      "class": "a",
+      "block": true,
+      "description": "An app's page with one bar across the top, and the sidebar and the page under it.",
+      "files": [
+        "components/sidebar_topbar.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "separator",
+        "sidebar",
+        "sidebar_simple",
+        "sidebar_submenus"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [
+        "Main menu"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a13044895390fd66c650c876236e33080ebb662fcf5edde8e9fd9b5666074ad2"
+    },
+    {
+      "name": "sign_in_card",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form and a picture together in one wide card, on a quiet page.",
+      "files": [
+        "components/sign_in_card.ex"
+      ],
+      "depends_on": [
+        "sign_in_muted",
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "words",
+        "loading"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c9b23134c6ba2b6a34b38589ddf799eaf88a7aff1f1ef74e1123cf9fcb606b12"
+    },
+    {
+      "name": "sign_in_code",
+      "class": "a",
+      "block": true,
+      "description": "A page of its own for a one-time code, with where it went and a way to get another.",
+      "files": [
+        "components/sign_in_code.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "field",
+        "icon",
+        "input_otp",
+        "sign_in_muted"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "error"
+      ],
+      "gettext": [
+        "Back",
+        "Enter the %{count}-digit code.",
+        "Enter the code",
+        "Send a new code",
+        "Send a new code in %{seconds} s",
+        "Verification code",
+        "Verify",
+        "We sent it to"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "9f04ea504a77956e21ffa72f8ff425fb3fc7806a1228e0575066ed42daf452fe"
+    },
+    {
+      "name": "sign_in_email",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form that asks for an email only, then says where to look for the link.",
+      "files": [
+        "components/sign_in_email.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "field",
+        "icon",
+        "input",
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "sent"
+      ],
+      "gettext": [
+        "Continue with email",
+        "Email",
+        "It may take a minute. Look in the spam folder too.",
+        "Look in your email",
+        "Send it again",
+        "Send it again in %{seconds} s",
+        "Sign in",
+        "Use another email",
+        "We sent a link to"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "cbf6daab0ae6e3cb01a9ce3b12bb3fdf9de15478734dacb738e8d87b73dda2a5"
+    },
+    {
+      "name": "sign_in_muted",
+      "class": "a",
+      "block": true,
+      "description": "A sign-in form in a card on a quiet page, with the other ways in first.",
+      "files": [
+        "components/sign_in_muted.ex"
+      ],
+      "depends_on": [
+        "sign_in_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "error"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "af96edb79fdeb65bbea86ff16312c8a94bc88a120886b810ca47ed8ebabcea77"
+    },
+    {
+      "name": "sign_in_reset",
+      "class": "a",
+      "block": true,
+      "description": "A forgotten password from start to end: ask for a link, choose a new password, done.",
+      "files": [
+        "components/sign_in_reset.ex"
+      ],
+      "depends_on": [
+        "alert",
+        "button",
+        "field",
+        "icon",
+        "input",
+        "password_input",
+        "sign_in_email",
+        "sign_in_muted"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "new_password",
+        "expired"
+      ],
+      "gettext": [
+        "A link works once and for a short time. Ask for a new one.",
+        "Ask for a new link",
+        "Back to sign in",
+        "Choose a new password",
+        "Email",
+        "Forgot your password?",
+        "Give your email and we send a link to choose a new one.",
+        "New password",
+        "Password again",
+        "Save the new password",
+        "Send the link",
+        "Sign in",
+        "Sign in with the new one.",
+        "This link no longer works",
+        "You will use it the next time you sign in.",
+        "Your password is changed"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "41f3e125f30af2d14060c9052b947f93d5db23fa00208601e2660df99e700e37"
     },
     {
       "name": "sign_in_simple",
@@ -2467,7 +3044,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8d7f33bee49a79982e852de814b3d404fff3da5774d1b96f8216932ab24fe76d"
+      "sha256": "5505200ed754910df52847589410b921443681862e3ade78857640c774efa2b8"
     },
     {
       "name": "sign_in_split",
@@ -2492,6 +3069,80 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "45eac91830a81a7e440dfeb2002086c5317a5904df23cce4179caf6a8770f0f7"
+    },
+    {
+      "name": "sign_up_card",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account and a picture together in one wide card.",
+      "files": [
+        "components/sign_up_card.ex"
+      ],
+      "depends_on": [
+        "sign_in_card",
+        "sign_in_muted",
+        "sign_up_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "loading"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b8ebea0bf680e794000ac9a55d87da24349a4fe89543ae55644f9a99f71d3e17"
+    },
+    {
+      "name": "sign_up_email",
+      "class": "a",
+      "block": true,
+      "description": "A form that starts an account with an email only, then says where to look for the link.",
+      "files": [
+        "components/sign_up_email.ex"
+      ],
+      "depends_on": [
+        "sign_in_email"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "taken"
+      ],
+      "gettext": [
+        "Create an account"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "41163cc88267698168b04a1767e2e5f01b2df790c99515d689e8c709a61e20eb"
+    },
+    {
+      "name": "sign_up_muted",
+      "class": "a",
+      "block": true,
+      "description": "A form that makes an account, in a card on a quiet page.",
+      "files": [
+        "components/sign_up_muted.ex"
+      ],
+      "depends_on": [
+        "sign_in_muted",
+        "sign_up_simple"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "providers"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "11acd9504729054598d9e15bba3cc9ca0eb67251729b7fdde07d5d23b186a0ec"
     },
     {
       "name": "sign_up_simple",
@@ -2524,11 +3175,12 @@
         "Email",
         "Name",
         "Password",
+        "Password again",
         "Read the terms"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9f39f440690bbd8806ae7e476b3f3114d1959de00c864f30e98f94051238167e"
+      "sha256": "6caf12bf4d0e4b65c17fffdc86befb4201e138d8fd7d0e41db9616b3a109f932"
     },
     {
       "name": "sign_up_split",

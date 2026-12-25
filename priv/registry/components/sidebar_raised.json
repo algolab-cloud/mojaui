@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_raised",
+  "class": "a",
+  "block": true,
+  "description": "An app's page raised as a sheet of paper on the sidebar's ground, with help at the bottom.",
+  "depends_on": ["icon", "sidebar", "sidebar_simple", "sidebar_submenus"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}
