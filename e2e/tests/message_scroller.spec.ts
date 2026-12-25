@@ -5,7 +5,7 @@
 // Kiswahili aria-label, and scrolling by hand and by button click.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["chat", "streaming"] as const;
+const EXAMPLES = ["chat", "streaming", "turns"] as const;
 
 const atBottom = async (page) =>
   page
@@ -265,6 +265,100 @@ test.describe("rules, with a stream", () => {
     expect(
       Math.abs((await yOf(page, before.id)) - before.y),
     ).toBeLessThanOrEqual(1);
+  });
+});
+
+// `anchor_turns`. The example starts with no list at all.
+test.describe("turns", () => {
+  const open = async (page, gotoExample) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await gotoExample("message_scroller", "turns", { locale: "en" });
+    const view = page
+      .locator('[data-slot="message-scroller-viewport"]')
+      .first();
+    return {
+      errors,
+      view,
+      ask: page.getByRole("button", { name: "Ask a question" }),
+      more: page.getByRole("button", { name: "More of the answer" }),
+      jump: page.locator("[data-scroller-button]").first(),
+      // Where a question is, from the top of the view.
+      y: (n: number) =>
+        view.evaluate((el: HTMLElement, text) => {
+          const item = [...el.querySelectorAll("[data-scroll-anchor]")].find(
+            (i) => i.textContent!.trim().endsWith(text),
+          );
+          return item
+            ? item.getBoundingClientRect().top - el.getBoundingClientRect().top
+            : NaN;
+        }, `Question ${n}`),
+    };
+  };
+
+  test("a list that comes later than the page is no error, and is shown", async ({
+    page,
+    gotoExample,
+  }) => {
+    const { errors, view, ask, y } = await open(page, gotoExample);
+    await expect(view).toBeVisible();
+    await expect(page.getByText("No questions yet")).toBeVisible();
+    await ask.click();
+    await expect(page.getByText("Question 1")).toBeVisible();
+    expect(await y(1)).toBeLessThan(40);
+    expect(errors).toEqual([]);
+  });
+
+  test("a new question goes to the top and stays while its answer grows", async ({
+    page,
+    gotoExample,
+  }) => {
+    const { errors, ask, more, jump, y } = await open(page, gotoExample);
+    for (const n of [1, 2, 3]) {
+      await ask.click();
+      if (n > 1)
+        await expect
+          .poll(async () => Math.abs((await y(n)) - 48))
+          .toBeLessThanOrEqual(2);
+      await expect(jump).toHaveAttribute("data-active", "false");
+    }
+    const answer = page.locator("[id$=-answer-3] p");
+    for (const lines of [2, 3]) {
+      await more.click();
+      await expect(answer).toHaveCount(lines);
+      expect(Math.abs((await y(3)) - 48)).toBeLessThanOrEqual(2);
+    }
+    // More than fits: now the end is followed.
+    for (let lines = 4; lines <= 12; lines++) {
+      await more.click();
+      await expect(answer).toHaveCount(lines);
+    }
+    await expect.poll(() => atBottom(page)).toBe(true);
+    await expect(answer.last()).toBeInViewport();
+    expect(await y(3)).toBeLessThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("a question is shown to who had scrolled away; the answer then moves nothing", async ({
+    page,
+    gotoExample,
+  }) => {
+    const { view, ask, more, jump, y } = await open(page, gotoExample);
+    for (let n = 1; n <= 4; n++) await ask.click();
+    await expect
+      .poll(async () => Math.abs((await y(4)) - 48))
+      .toBeLessThanOrEqual(2);
+    await view.evaluate((el: HTMLElement) => (el.scrollTop = 0));
+    await expect(jump).toHaveAttribute("data-active", "true");
+    const before = await y(1);
+    await more.click();
+    await expect(page.locator("[id$=-answer-4] p")).toHaveCount(2);
+    expect(await y(1)).toBe(before);
+    await ask.click();
+    await expect
+      .poll(async () => Math.abs((await y(5)) - 48))
+      .toBeLessThanOrEqual(2);
+    await expect(jump).toHaveAttribute("data-active", "false");
   });
 });
 

@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_submenus",
+  "class": "a",
+  "block": true,
+  "description": "An app's page with a sidebar of two levels, and a search over it.",
+  "depends_on": ["collapsible", "dropdown_menu", "icon", "input", "sidebar", "sidebar_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "open", "search", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

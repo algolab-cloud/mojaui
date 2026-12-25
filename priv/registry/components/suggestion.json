@@ -1,0 +1,13 @@
+{
+  "name": "suggestion",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "Short texts a person can send to an assistant with one press.",
+  "depends_on": ["button", "prompt_input"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "follow_up"],
+  "since": "0.1.0",
+  "changed_in": []
+}

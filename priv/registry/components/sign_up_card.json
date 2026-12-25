@@ -1,0 +1,12 @@
+{
+  "name": "sign_up_card",
+  "class": "a",
+  "block": true,
+  "description": "A form that makes an account and a picture together in one wide card.",
+  "depends_on": ["sign_in_card", "sign_in_muted", "sign_up_simple"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

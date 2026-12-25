@@ -51,6 +51,7 @@ LiveView haiwezi kuweka kuki ya kikao. Ipe `action` njia inayoweza, kisha weka `
 - `forgot_href`: inaonyesha "Umesahau nenosiri?", ikiunganisha huko.
 - `code_length`: tarakimu za msimbo wa hatua ya pili.
 - `on_back`: inaonyesha "Rudi nyuma" kwenye hatua ya pili na kutuma tukio hili.
+- `providers_first`: inaweka `:providers` juu ya fomu, na "au" kati yao.
 - `class`: madarasa ya ziada, yanaunganishwa mwisho.
 - `rest`: sifa nyingine, huwekwa kwenye kipengele cha juu.
 - `logo`: alama juu ya kichwa.
@@ -65,6 +66,7 @@ LiveView haiwezi kuweka kuki ya kikao. Ipe `action` njia inayoweza, kisha weka `
 
 ### auth_providers
 
+- `first`: juu ya fomu, na "au" chini yake.
 - `inner_block`: njia nyingine za kuingia, chini ya mstari wa "au".
 
 ## Kibodi

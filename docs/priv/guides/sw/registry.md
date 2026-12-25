@@ -73,6 +73,7 @@ end
 | `js` | Wijeti za kuleta, kama `dialog`. Kwa aina `c` tu |
 | `gettext` | Maandishi ya kunakili kwenye faili za `.po` za programu |
 | `block` | `true` kwa sehemu tayari. Hapo inaorodheshwa peke yake |
+| `group` | `"ai"` huweka kijenzi kwenye kundi la AI |
 | `docs_only` | `true` kwa kipengee ambacho ni maelezo tu na hakiwezi kuongezwa |
 
 Vipengee vya maktaba yenyewe vina uga zaidi, kama `js_gz_kb`, `examples` na `since`. Ni kwa ajili ya tovuti hii na `list`, na unaweza kuviacha.

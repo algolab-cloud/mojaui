@@ -97,12 +97,14 @@ defmodule MojaUIDocs.Examples do
   @spec host_source(String.t(), String.t()) :: String.t()
   def host_source(component, source) do
     {use_line, mount} = host_use(source)
+    use_line = use_line <> colours_note(source)
     prefix = "MojaUI.Examples." <> Macro.camelize(normalize(component)) <> "."
 
     source
     |> String.replace(prefix, "MyAppWeb." <> Macro.camelize(normalize(component)))
     |> String.replace(~r/^  @moduledoc (?:false|"""[\s\S]*?^  """|"[^"\n]*")\n/m, "")
     |> String.replace("  use MojaUIDocs.Example\n", use_line)
+    |> String.replace(site_highlight(), "")
     |> String.replace(
       ~r/(?:^  #[^\n]*\n)*(?:^  @impl [^\n]*\n)?^  def (?:title|description|full\?|tick\?)(?:\(\))?,\s+do:(?:.|\n)*?\n(?=\n|  def |  @|end)/m,
       ""
@@ -117,6 +119,20 @@ defmodule MojaUIDocs.Examples do
     |> String.replace(~r/\n{3,}/, "\n\n")
     |> String.replace(~r/(defmodule [^\n]+ do\n)\n+/, "\\1")
   end
+
+  # The site colours code with a module that a host does not have. The code to copy
+  # works without it, and says why it has no colours.
+  defp colours_note(source) do
+    if source =~ site_highlight(),
+      do: """
+
+        # The colours in the preview come from this site's own highlighter. For
+        # colours in your app, give code_block a `highlight` function.
+      """,
+      else: ""
+  end
+
+  defp site_highlight, do: ~r/\s+highlight=\{&MojaUIDocs\.Highlight\.lines\/2\}/
 
   # `use MojaUIDocs.Example` brings `cn/1` and `variants/2` too.
   defp host_use(source) do

@@ -1,0 +1,13 @@
+{
+  "name": "test_results",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "A run of tests, by file and by test, with the message of each failure.",
+  "depends_on": ["trace", "code_block"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

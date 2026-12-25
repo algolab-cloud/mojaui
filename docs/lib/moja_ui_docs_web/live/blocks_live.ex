@@ -1,7 +1,7 @@
 defmodule MojaUIDocsWeb.BlocksLive do
   @moduledoc """
   The blocks gallery: `/blocks` (a choice of them) and `/blocks/:group`
-  (`sidebar`, `sign-in`, `sign-up`, `dashboard`). Each block is a
+  (`sidebar`, `sign-in`, `sign-up`, `dashboard`, `app`). Each block is a
   `MojaUIDocsWeb.BlockFrame`. The groups come from the names in the registry, so
   a new `sidebar_…` block shows up by itself.
   """
@@ -14,12 +14,13 @@ defmodule MojaUIDocsWeb.BlocksLive do
   alias MojaUIDocs.Registry
   alias MojaUIDocsWeb.Layouts
 
-  @featured ~w(dashboard_simple sidebar_icons sign_in_split sidebar_columns sign_up_split)
+  @featured ~w(dashboard_full sidebar_teams sign_in_card app_inbox sidebar_raised sign_up_card app_settings)
   @prefixes %{
     "sidebar" => "sidebar_",
     "sign-in" => "sign_in_",
     "sign-up" => "sign_up_",
-    "dashboard" => "dashboard_"
+    "dashboard" => "dashboard_",
+    "app" => "app_"
   }
 
   @impl true
@@ -67,7 +68,8 @@ defmodule MojaUIDocsWeb.BlocksLive do
       {"sidebar", dgettext("pages", "Sidebar"), "/blocks/sidebar"},
       {"sign-in", dgettext("pages", "Sign in"), "/blocks/sign-in"},
       {"sign-up", dgettext("pages", "Sign up"), "/blocks/sign-up"},
-      {"dashboard", dgettext("pages", "Dashboard"), "/blocks/dashboard"}
+      {"dashboard", dgettext("pages", "Dashboard"), "/blocks/dashboard"},
+      {"app", dgettext("pages", "App pages"), "/blocks/app"}
     ]
   end
 
@@ -81,7 +83,7 @@ defmodule MojaUIDocsWeb.BlocksLive do
         <p>
           {dgettext(
             "pages",
-            "Sidebars, sign-in pages and a dashboard, built from the components. Add one to your app, then change the code as you like."
+            "Sidebars, sign-in pages, dashboards and app pages, built from the components. Add one to your app, then change the code as you like."
           )}
         </p>
         <:actions>

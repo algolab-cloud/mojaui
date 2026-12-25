@@ -1,0 +1,13 @@
+{
+  "name": "terminal",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "A command an assistant runs, with its output as it comes.",
+  "depends_on": ["trace", "code_block"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "failed"],
+  "since": "0.1.0",
+  "changed_in": []
+}

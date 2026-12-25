@@ -1,0 +1,13 @@
+{
+  "name": "task",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "What an assistant is working on, step by step, with the files it touched.",
+  "depends_on": ["trace", "badge"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

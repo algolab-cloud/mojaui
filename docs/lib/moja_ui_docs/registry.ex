@@ -54,6 +54,28 @@ defmodule MojaUIDocs.Registry do
     end
   end
 
+  @doc """
+  How many there are of each: components and blocks (what `mix moja_ui.add`
+  copies), patterns, other pages, widgets and examples.
+  """
+  @spec counts() :: %{atom() => non_neg_integer()}
+  def counts do
+    all = components()
+    {pages, copied} = Enum.split_with(all, & &1["docs_only"])
+    {patterns, pages} = Enum.split_with(pages, &(&1["group"] == "ai"))
+    {blocks, components} = Enum.split_with(copied, & &1["block"])
+
+    %{
+      entries: length(all),
+      components: length(components),
+      blocks: length(blocks),
+      patterns: length(patterns),
+      pages: length(pages),
+      widgets: all |> Enum.flat_map(&(&1["js"] || [])) |> Enum.uniq() |> length(),
+      examples: all |> Enum.map(&length(&1["examples"] || [])) |> Enum.sum()
+    }
+  end
+
   @doc "One component entry by name (`-` and `_` are the same), or `nil`."
   @spec get(String.t()) :: map() | nil
   def get(name) do
@@ -62,7 +84,7 @@ defmodule MojaUIDocs.Registry do
   end
 
   # Words of a name that are not simply capitalised.
-  @words %{"otp" => "OTP", "ui" => "UI", "sdk" => "SDK", "rtl" => "RTL"}
+  @words %{"otp" => "OTP", "ui" => "UI", "sdk" => "SDK", "rtl" => "RTL", "of" => "of"}
 
   @doc """
   The readable title of a component name: `"alert_dialog"` is `"Alert Dialog"`,

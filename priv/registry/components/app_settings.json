@@ -1,0 +1,12 @@
+{
+  "name": "app_settings",
+  "class": "a",
+  "block": true,
+  "description": "A settings page: its sections at the side, rows with one control each, and a bar to save.",
+  "depends_on": ["button", "icon", "skeleton"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

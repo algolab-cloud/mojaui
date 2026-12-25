@@ -73,6 +73,7 @@ end
 | `js` | Widgets to import, such as `dialog`. Only for class `c` |
 | `gettext` | The texts to copy into the app's `.po` files |
 | `block` | `true` for a block. It is then listed apart |
+| `group` | `"ai"` puts the entry in the group AI |
 | `docs_only` | `true` for an entry that is only documentation and cannot be added |
 
 The library's own entries have more fields, such as `js_gz_kb`, `examples` and `since`. They are for this site and for `list`, and you can leave them out.

@@ -31,18 +31,27 @@ Hook inashika sheria tatu:
   chini ya mwendo uliopunguzwa. Kitufe cha `direction="start"` huonekana
   msomaji akiwa mbali na juu.
 
+Ukiweka `anchor_turns`, kipengele kipya chenye `scroll_anchor` huanza zamu mpya:
+huenda juu ya mwonekano, chini ya mistari ya mwisho ya yaliyotangulia, na jibu
+hukua kwenye nafasi iliyo chini yake. Jibu likijaza mwonekano, mwisho hufuatwa
+kama kawaida. Weka alama kwenye ujumbe wa msomaji mwenyewe: huenda juu hata kama
+alikuwa amesogea mbali. Kupakia ujumbe wa zamani, na kufungua mazungumzo,
+hakuanzishi zamu.
+
 Mwangaza wa chini wa mwonekano hufifia kwa uwiano na umbali uliosalia —
 `scroll-fade-b` ya shadcn kama `mask-image` inayofuatwa na hook. Maudhui ni
 `role="log"` yenye `aria-live="polite"`: ujumbe mpya hutangazwa na visoma
-skrini.
+skrini. Jibu linalotiririka lingesomwa kipande kwa kipande: weka
+`announce={false}` kwenye maudhui, na useme kwamba liko tayari katika
+`role="status"` nje ya orodha.
 
 ## Sifa
 
 - `message_scroller`: `id` (lazima), `auto_scroll` (kweli kawaida),
-  `threshold` (pikseli 40), `class`, `rest`, `inner_block`.
+  `threshold` (pikseli 40), `anchor_turns` (uongo kawaida), `class`, `rest`, `inner_block`.
 - `message_scroller_viewport`: `class`, `rest`, `inner_block`.
-- `message_scroller_content`: `id` (kwa `phx-update="stream"`), `class`,
-  `rest`, `inner_block`.
+- `message_scroller_content`: `id` (kwa `phx-update="stream"`),
+  `announce` (kweli kawaida; `false` maandishi yanapotiririka), `class`, `rest`, `inner_block`.
 - `message_scroller_item`: `id`, `scroll_anchor` (uongo kawaida), `class`,
   `rest`, `inner_block`.
 - `message_scroller_button`: `direction` (`end`/`start`), `variant`

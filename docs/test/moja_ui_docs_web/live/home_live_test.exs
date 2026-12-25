@@ -26,6 +26,22 @@ defmodule MojaUIDocsWeb.HomeLiveTest do
     assert has_element?(view, ~s(#own a[href="/blocks"]), "#{length(blocks)} blocks")
   end
 
+  test "the changelogs say the registry's numbers" do
+    n = MojaUIDocs.Registry.counts()
+
+    # The file on disk cannot count for itself: when this fails, copy the line.
+    assert File.read!(Path.expand("../../../../CHANGELOG.md", __DIR__)) =~
+             "\n#{n.entries} registry entries (#{n.components} components, #{n.blocks} blocks, " <>
+               "#{n.patterns} patterns, #{n.pages} page), #{n.widgets} widgets, " <>
+               "#{n.examples} examples.\n"
+
+    assert MojaUIDocs.Guides.read("changelog", "en") =~
+             "#{n.components} components, #{n.blocks} blocks and #{n.widgets} widgets."
+
+    assert MojaUIDocs.Guides.read("changelog", "sw") =~
+             "Vijenzi #{n.components}, sehemu tayari #{n.blocks} na wijeti #{n.widgets}."
+  end
+
   test "the payment form checks the number, then says it is done", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/?locale=en")
     form = "#wall-pay"

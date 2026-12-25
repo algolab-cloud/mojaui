@@ -2,7 +2,8 @@ defmodule MojaUIDocsWeb.BlockFrame do
   @moduledoc """
   One block of the gallery: its preview in a frame of its own (the example
   route, `?frame=1`), at the width of a computer, a tablet or a phone, and its
-  code, file by file.
+  code, file by file. Where the block has more examples (loading, empty), a list
+  chooses which one shows.
 
   The preview is an `<iframe>`, so the block answers to the width it is given.
   It stays in the page while the code is shown. Refreshing changes its id, so the
@@ -22,16 +23,27 @@ defmodule MojaUIDocsWeb.BlockFrame do
   alias MojaUIDocs.{Examples, Registry}
 
   @components Path.expand("../../../../priv/registry/components", __DIR__)
-  @example "basic"
 
   @impl true
   def mount(socket),
-    do: {:ok, assign(socket, view: "preview", width: "computer", file: "example", turn: 0)}
+    do:
+      {:ok,
+       assign(socket,
+         view: "preview",
+         width: "computer",
+         file: "example",
+         example: "basic",
+         turn: 0
+       )}
 
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)
-    {:ok, assign_new(socket, :files, fn -> files(assigns.entry) end)}
+
+    {:ok,
+     socket
+     |> assign_new(:files, fn -> files(assigns.entry) end)
+     |> assign(:examples, examples(assigns.entry))}
   end
 
   @impl true
@@ -41,6 +53,12 @@ defmodule MojaUIDocsWeb.BlockFrame do
   def handle_event("width", %{"width" => width}, socket) when width in ~w(computer tablet phone),
     do: {:noreply, assign(socket, width: width)}
 
+  def handle_event("example", %{"example" => example}, socket) do
+    if List.keymember?(socket.assigns.examples, example, 1),
+      do: {:noreply, assign(socket, example: example)},
+      else: {:noreply, socket}
+  end
+
   def handle_event("refresh", _params, socket),
     do: {:noreply, update(socket, :turn, &(&1 + 1))}
 
@@ -49,6 +67,9 @@ defmodule MojaUIDocsWeb.BlockFrame do
       do: {:noreply, assign(socket, file: file)},
       else: {:noreply, socket}
   end
+
+  defp examples(entry),
+    do: for(e <- Examples.for_component(entry["name"]), do: {e.module.title(), e.name})
 
   # The example that uses the block, the block itself, then what it is built of.
   defp files(entry) do
@@ -60,11 +81,12 @@ defmodule MojaUIDocsWeb.BlockFrame do
           do: {dep, dep <> ".ex"}
   end
 
-  # `file` is one of `files/1`, never a name from the browser.
-  defp read(%{"name" => name}, "example"),
-    do: Examples.host_source(name, Examples.source(name, @example))
+  # `file` is one of `files/1` and `example` one of `examples/1`, never a name
+  # from the browser.
+  defp read(%{"name" => name}, "example", example),
+    do: Examples.host_source(name, Examples.source(name, example))
 
-  defp read(_entry, file),
+  defp read(_entry, file, _example),
     do: @components |> Path.join(file <> ".ex") |> File.read!() |> Examples.host_module()
 
   @impl true
@@ -75,9 +97,10 @@ defmodule MojaUIDocsWeb.BlockFrame do
       assign(assigns,
         name: name,
         title: Registry.description(assigns.entry),
-        src: "/examples/#{name}/#{@example}?frame=#{fit(name)}&locale=#{assigns.locale}",
+        src:
+          "/examples/#{name}/#{assigns.example}?frame=#{fit(name)}&locale=#{assigns.locale}#{start(name, assigns.example)}",
         command: "mix moja_ui.add #{name}",
-        code: if(assigns.view == "code", do: read(assigns.entry, assigns.file))
+        code: if(assigns.view == "code", do: read(assigns.entry, assigns.file, assigns.example))
       )
 
     ~H"""
@@ -100,6 +123,23 @@ defmodule MojaUIDocsWeb.BlockFrame do
             {@title}
           </.link>
         </h2>
+        <form
+          :if={length(@examples) > 1}
+          id={"#{@id}-examples"}
+          phx-change="example"
+          phx-target={@myself}
+          class="max-md:order-3"
+        >
+          <.native_select
+            id={"#{@id}-example"}
+            name="example"
+            size="sm"
+            value={@example}
+            options={@examples}
+            aria-label={dgettext("pages", "Example")}
+            class="max-w-56"
+          />
+        </form>
         <div
           :if={@view == "preview"}
           role="group"
@@ -250,8 +290,15 @@ defmodule MojaUIDocsWeb.BlockFrame do
   defp path(_files, file), do: "lib/my_app_web/components/ui/#{file}.ex"
 
   # A form alone stands in the middle of its frame; the others fill it.
-  defp fit(name) when name in ~w(sign_in_simple sign_up_simple), do: "center"
+  defp fit(name) when name in ~w(sign_in_simple sign_up_simple sign_in_email sign_up_email),
+    do: "center"
+
   defp fit(_name), do: "1"
+
+  # Some blocks are nothing to look at until something is open.
+  defp start("app_inbox", "basic"), do: "&message=1"
+  defp start("sidebar_dialog", _example), do: "&open=1"
+  defp start(_name, _example), do: ""
 
   defp height("sign_" <> _), do: "h-180"
   defp height(_name), do: "h-200"

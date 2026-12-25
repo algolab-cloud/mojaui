@@ -57,6 +57,17 @@ defmodule Mix.Tasks.MojaUi.ListTest do
     assert row(list!(fixture), "select") =~ ~r/missing$/
   end
 
+  test "leaves out what is documentation only", fixture do
+    path = Path.join(fixture.registry, "registry.json")
+    registry = path |> File.read!() |> JSON.decode!()
+    pattern = %{"name" => "chat", "class" => "a", "docs_only" => true, "files" => []}
+    File.write!(path, JSON.encode!(update_in(registry["components"], &[pattern | &1])))
+
+    output = list!(fixture)
+    refute row(output, "chat")
+    assert List.last(output) =~ "3 components, 0 installed."
+  end
+
   test "lists blocks apart, and counts them", fixture do
     path = Path.join(fixture.registry, "registry.json")
     registry = JSON.decode!(File.read!(path))

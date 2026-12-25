@@ -19,6 +19,7 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       A part with `"docs_only": true` is a reference entry and has no `.ex`.
       A part with `"block": true` is a block (CONVENTIONS.md, "Blocks"): built
       and copied like a component, and listed apart.
+      A part with `"group": "ai"` stands in the group of that name in the docs.
     * `priv/registry/gettext/parts/<name>.<locale>.po` and
       `priv/registry/gettext/parts/examples/<name>.<locale>.po`
     * `priv/static/moja_ui/manifest.json`, for the widgets' gzipped sizes
@@ -164,6 +165,9 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
       not is_boolean(Map.get(part, "block", false)) ->
         {:error, "\"block\" must be a boolean"}
 
+      Map.get(part, "group", "ai") != "ai" ->
+        {:error, "\"group\" must be \"ai\", the only group there is"}
+
       part["block"] == true and part["docs_only"] == true ->
         {:error, "a block has a source, so it cannot be \"docs_only\""}
 
@@ -236,6 +240,7 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
         {"class", part["class"]}
       ] ++
         if(part["block"] == true, do: [{"block", true}], else: []) ++
+        if(part["group"], do: [{"group", part["group"]}], else: []) ++
         if(docs_only?, do: [{"docs_only", true}], else: [])
 
     head ++

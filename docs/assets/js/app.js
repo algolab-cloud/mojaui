@@ -36,6 +36,16 @@ import "../../../js/src/tree.js"
 // Optional: the chart component draws with ECharts, which only the docs bundle.
 import "./echarts.js"
 
+// A block in the gallery's frame may focus its own field or dialog as it loads.
+// In the frame that would scroll the whole page to it and take the reader along,
+// so nothing there takes the focus before the reader has used the frame.
+if (window.top !== window.self) {
+  const focus = HTMLElement.prototype.focus
+  HTMLElement.prototype.focus = function () {}
+  for (const type of ["pointerdown", "keydown", "click", "focusin"])
+    window.addEventListener(type, () => { HTMLElement.prototype.focus = focus }, {capture: true, once: true})
+}
+
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,

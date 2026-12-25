@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-104 registry entries (92 components, 12 blocks), 19 widgets, 768 examples.
+144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 855 examples.
 
 ### The docs site
 
@@ -20,6 +20,40 @@
 - `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
   page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
+
+### Blocks
+
+- Twenty more blocks. Sidebars: `sidebar_submenus`, `sidebar_dropdown`, `sidebar_teams`,
+  `sidebar_files`, `sidebar_raised`, `sidebar_topbar`, `sidebar_both` and `sidebar_dialog`.
+  Signing in and up: `sign_in_card`, `sign_in_muted`, `sign_in_email`, `sign_in_code`,
+  `sign_in_reset`, `sign_up_card`, `sign_up_muted` and `sign_up_email`. Pages:
+  `dashboard_full`, `app_settings`, `app_inbox` and `app_welcome`.
+- `sidebar_layout` takes `variant="inset"` and the slots `:head` and `:foot`; `sidebar_brand`
+  and `page_path` are public. `sign_in_simple` and `sign_up_simple` take `providers_first`,
+  and `sign_up_simple` takes `confirm`, for a second password field.
+- Eighteen more icons in `icon`.
+- `/blocks/app` in the gallery, and a list of each block's examples beside its preview.
+
+### AI chat
+
+- `prompt_input`, new: a field for writing to an assistant. Enter sends, it grows with the text,
+  keeps the draft through a lost connection, and its send button stops the answer.
+- Nineteen patterns, pages of examples to copy that are made of components: chain of thought,
+  chat, checkpoint, confirmation, context, file tree, inline citation, model selector, plan,
+  queue, reasoning, sources, stack trace, subagent, suggestion, task, terminal, test results
+  and tool. A group "AI" in the menu and on `/components`.
+- `/examples/chat`: a whole chat with a pretend assistant. Its answer goes on through a reload
+  or a lost connection. The guide "AI chat" shows how it is made.
+- `trace_step`: `icon` for the kind of step, and the status `skipped`.
+- `message_scroller_content`: `announce={false}` for text that streams in.
+- `message_scroller`: `anchor_turns` moves a new question to the top of the view, and its answer
+  grows below it. A list that is not on the page yet when it loads is no longer a script error.
+- Code in the AI examples has colours on this site. The code to copy says where they come from.
+- `icon`: ten more names.
+- `mix moja_ui.list` leaves out pages that install nothing; `mix moja_ui.add` with the name of
+  one says what to add instead.
+
+Re-copy: trace, message_scroller, icon.
 
 ### Examples and components, G to Z
 

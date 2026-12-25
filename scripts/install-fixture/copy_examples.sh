@@ -13,6 +13,7 @@ point() {
     -e 's/MojaUI\.Examples\./SliceAppWeb.Examples./g' \
     -e 's/MojaUI\.Host\.Gettext/SliceAppWeb.Gettext/g' \
     -e 's/MojaUIDocsWeb\.ComponentLive/:none/g' \
+    -e 's/&MojaUIDocs\.Highlight\.lines\/2/nil/g' \
     -e 's/MojaUIDocs\.Example/SliceAppWeb.Example/g'
 }
 

@@ -1,0 +1,12 @@
+{
+  "name": "sidebar_both",
+  "class": "a",
+  "block": true,
+  "description": "An app's page between a menu of pages and a day planner: a calendar and what is on that day.",
+  "depends_on": ["calendar", "sidebar", "sidebar_simple", "sidebar_submenus", "skeleton"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "empty", "loading"],
+  "since": "0.1.0",
+  "changed_in": []
+}

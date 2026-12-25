@@ -47,6 +47,7 @@ defmodule MojaUIDocs.Nav do
     (guides ++
        [
          {"components", dgettext("docs", "Components"), components()},
+         {"ai", dgettext("docs", "AI"), ai()},
          {"blocks", dgettext("docs", "Blocks"), blocks()}
        ])
     |> Enum.reject(fn {_, _, pages} -> pages == [] end)
@@ -58,14 +59,17 @@ defmodule MojaUIDocs.Nav do
   defp guide({slug, title}), do: page("/docs/" <> slug, title)
 
   @doc "The components, A to Z by readable title."
-  def components, do: registry_pages(false)
+  def components, do: registry_pages(&(!&1["block"] and &1["group"] != "ai"))
+
+  @doc "The pieces for AI chat, A to Z: the patterns and the components only they need."
+  def ai, do: registry_pages(&(&1["group"] == "ai"))
 
   @doc "The blocks, A to Z by readable title."
-  def blocks, do: registry_pages(true)
+  def blocks, do: registry_pages(& &1["block"])
 
-  defp registry_pages(block?) do
+  defp registry_pages(keep?) do
     Registry.components()
-    |> Enum.filter(&(!!&1["block"] == block?))
+    |> Enum.filter(keep?)
     |> Enum.map(&page("/components/" <> &1["name"], Registry.title(&1["name"])))
     |> Enum.sort_by(&String.downcase(&1.title))
   end
@@ -81,7 +85,8 @@ defmodule MojaUIDocs.Nav do
       page("/blocks/sidebar", dgettext("docs", "Sidebar blocks")),
       page("/blocks/sign-in", dgettext("docs", "Sign-in blocks")),
       page("/blocks/sign-up", dgettext("docs", "Sign-up blocks")),
-      page("/blocks/dashboard", dgettext("docs", "Dashboard blocks"))
+      page("/blocks/dashboard", dgettext("docs", "Dashboard blocks")),
+      page("/blocks/app", dgettext("docs", "App page blocks"))
     ]
     |> Enum.filter(&route?(&1.path))
   end
@@ -91,7 +96,8 @@ defmodule MojaUIDocs.Nav do
     [
       page("/examples/dashboard", dgettext("docs", "Example page: dashboard")),
       page("/examples/tasks", dgettext("docs", "Example page: tasks")),
-      page("/examples/sign-in", dgettext("docs", "Example page: sign in"))
+      page("/examples/sign-in", dgettext("docs", "Example page: sign in")),
+      page("/examples/chat", dgettext("docs", "Example page: chat with an assistant"))
     ]
     |> Enum.filter(&route?(&1.path))
   end
@@ -103,7 +109,7 @@ defmodule MojaUIDocs.Nav do
   def about("/blocks" <> _) do
     dgettext(
       "pages",
-      "Sidebars, sign-in pages and a dashboard, built from the components. Add one to your app, then change the code as you like."
+      "Sidebars, sign-in pages, dashboards and app pages, built from the components. Add one to your app, then change the code as you like."
     )
   end
 
@@ -113,6 +119,13 @@ defmodule MojaUIDocs.Nav do
       "Drawn by Apache ECharts in the colours of your theme, light and dark. Each brings its numbers as a table for screen readers."
     )
   end
+
+  def about("/examples/chat"),
+    do:
+      dgettext(
+        "pages",
+        "An assistant that only pretends: its answers are written in advance, and they stream in from the server."
+      )
 
   def about("/examples/" <> _),
     do: dgettext("pages", "Try them: they sort, search, count and check as a real app does.")
@@ -141,7 +154,7 @@ defmodule MojaUIDocs.Nav do
   @spec neighbours(String.t()) :: {page() | nil, page() | nil}
   def neighbours(path) do
     index = page("/components", dgettext("docs", "Components"))
-    pages = guides() ++ [index] ++ components() ++ blocks()
+    pages = guides() ++ [index] ++ components() ++ ai() ++ blocks()
 
     case Enum.find_index(pages, &(&1.path == path)) do
       nil -> {nil, nil}
@@ -155,7 +168,8 @@ defmodule MojaUIDocs.Nav do
   def all do
     index = [page("/", dgettext("docs", "Home")) | header()]
 
-    (index ++ guides() ++ components() ++ blocks() ++ block_groups() ++ charts() ++ showcase())
+    (index ++
+       guides() ++ components() ++ ai() ++ blocks() ++ block_groups() ++ charts() ++ showcase())
     |> Enum.uniq_by(& &1.path)
   end
 
@@ -169,6 +183,7 @@ defmodule MojaUIDocs.Nav do
       {"pages", dgettext("docs", "Pages"), plain(&own_pages/0)},
       {"guides", dgettext("docs", "Guides"), guide_entries()},
       {"components", dgettext("docs", "Components"), registry_entries(components())},
+      {"ai", dgettext("docs", "AI"), registry_entries(ai())},
       {"blocks", dgettext("docs", "Blocks"), registry_entries(blocks())},
       {"charts", dgettext("docs", "Charts"), plain(&charts/0)}
     ]
