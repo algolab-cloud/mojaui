@@ -6,9 +6,11 @@
       "properties": ["open"],
       "events": ["openchange"]
     },
-    "ui-hover-card-trigger": { "attributes": [] },
+    "ui-hover-card-trigger": {
+      "attributes": []
+    },
     "ui-hover-card-content": {
-      "attributes": ["side", "align", "side-offset"]
+      "attributes": ["align", "align-offset", "side", "side-offset"]
     }
   }
 }

@@ -465,6 +465,7 @@
         "basic",
         "action",
         "image",
+        "size",
         "spacing",
         "plain",
         "rtl"
@@ -472,12 +473,12 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "74424ef09ada4144a0404adc6d4a7806d36173004e01d3d93ec22fd979932915"
+      "sha256": "ff32fd867f08b964f7bb1f4cd762000c7651e8477fa9a7dc4a3b389b49a7bf35"
     },
     {
       "name": "carousel",
       "class": "b",
-      "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column.",
+      "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column, that can go round and move by themselves.",
       "files": [
         "components/carousel.ex"
       ],
@@ -492,6 +493,9 @@
         "basic",
         "sizes",
         "spacing",
+        "loop",
+        "start",
+        "autoplay",
         "vertical",
         "server_index",
         "rtl"
@@ -499,11 +503,13 @@
       "gettext": [
         "%{index} of %{total}",
         "Next slide",
-        "Previous slide"
+        "Play the slides",
+        "Previous slide",
+        "Stop the slides"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "ae4a92ff632d848f60f4f9663e1ae33b98d552cfe84ada81a03f4aae1bd0d54d"
+      "sha256": "5d44c255b755f7990ff396a1e3057344b411f33646c883fddab1053ef3264a91"
     },
     {
       "name": "chart",
@@ -621,7 +627,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "f79d0b0890c29ffb22268c0cc30d106ed2d4dad8bcdd90c4a85a02d8ba54d5f3"
+      "sha256": "2a0313891906b80fbfc085b7546f4f394bd12ff18241fa6ad5b08784c69e6561"
     },
     {
       "name": "collapsible",
@@ -695,7 +701,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "439a7d42db2b3b78cff4a6d2b1e3f6b832f54898ea1310a1c21239108358d0b9"
+      "sha256": "724074fc7393f126a2072a5a272881d527278b5d5915f62310a9e277b7f0673d"
     },
     {
       "name": "command",
@@ -764,7 +770,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9a4fb63a18f02c42ec8fb5196ea7297a1cff3e12e1b87394d87ea3fdb0c56e41"
+      "sha256": "303946666c668383f390774659c32b4b287383441d7811f414f7fda65f9a01b1"
     },
     {
       "name": "dashboard_simple",
@@ -968,7 +974,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "abe9009d50bec6c31064cd15188e247fc01346234b77ad0e1018afda09691d96"
+      "sha256": "60bf906e0d2c6cdb2f75538123ea467e98930199874625713309a7d37c1000e9"
     },
     {
       "name": "date_range_filter",
@@ -1120,7 +1126,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6e6af61bb51b4e5a87a09009236ae7981d7a93f7c13c726bb1773a28d9099c0a"
+      "sha256": "5a8f92466bec68b5805125a277c3201d2fcdc0dfa98c7312b0eaa37568bf3a46"
     },
     {
       "name": "dropdown_menu_extras",
@@ -1351,12 +1357,13 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "delays"
+        "delays",
+        "position"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8a510d87444361d00496fc59f3d09b84fae417451611275b15895ea047dbca13"
+      "sha256": "6ada2bed741338e2da62a20f8fe342a1c5ade01fbfe13e30a67058742926b30d"
     },
     {
       "name": "icon",
@@ -2116,14 +2123,15 @@
         "groups",
         "server_value",
         "many_options",
-        "filter"
+        "filter",
+        "position"
       ],
       "gettext": [
         "Select an option"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "319fcd3b7bec8abcf1600dac33c635f22a96a574b31047958ab51ebb5defca96"
+      "sha256": "65197023e8879e9c700a019fbcbfee1b8d56a80eb846c501d50c0be6d0bdb675"
     },
     {
       "name": "separator",
@@ -3027,7 +3035,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "60574c0b970176bb084db09a604ca8718addba317eac92dcc573a8181a8aaffd"
+      "sha256": "046dd995fbb064ae641a7b81356ab6e44a5a83b609b5337c9465abee9cb60570"
     },
     {
       "name": "trace",

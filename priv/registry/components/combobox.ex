@@ -228,6 +228,17 @@ defmodule MojaUI.Components.Combobox do
     doc: "A button that opens the search, or a field that is typed into on the page."
 
   attr :size, :string, default: @default_size, values: ~w(default sm)
+
+  attr :side, :string,
+    default: "bottom",
+    values: ~w(top right bottom left),
+    doc: "The edge the list opens on. It flips to the other side when there is no room."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "How the list lines up along that edge. `start` and `end` follow the page's direction."
+
   attr :clearable, :boolean, default: false, doc: "Adds a button that removes the choice."
 
   attr :auto_highlight, :boolean,
@@ -424,8 +435,8 @@ defmodule MojaUI.Components.Combobox do
         <ui-combobox-content
           id={"#{@id}-content"}
           anchor={"##{@id}-#{if @input?, do: "box", else: "trigger"}"}
-          side="bottom"
-          align="start"
+          side={@side}
+          align={@align}
           side-offset="4"
           hidden
           class={@content_classes}

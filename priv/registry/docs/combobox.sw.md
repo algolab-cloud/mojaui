@@ -66,6 +66,8 @@ Slot ya `:item` huchora kila chaguo, na hupewa ulichotoa kwa chaguo hilo, kwa hi
 - `item`: Huchora chaguo, unalopewa kwa `:let` kama ulivyolitoa. Si kwa utafutaji wa seva.
 - `leading`: Kabla ya maandishi ya `variant="input"`, kama vile alama.
 - `size`: `default` (urefu wa 36 px) au `sm` (32 px).
+- `side`: ukingo ambapo orodha hufunguka: `top`, `right`, `bottom` (kawaida) au `left`. Hugeuka upande wa pili nafasi ikikosekana.
+- `align`: jinsi inavyojipanga kwenye ukingo huo: `start` (kawaida), `center` au `end`.
 - `multiple`: Thamani kadhaa; thamani ni orodha.
 - `disabled`: Huzima kidhibiti: hakipati kitovu wala hakibadiliki, na thamani yake haitumwi.
 - `required`: Fomu haitumwi mpaka kitu kichaguliwe.

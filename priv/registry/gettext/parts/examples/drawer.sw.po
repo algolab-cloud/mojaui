@@ -83,10 +83,6 @@ msgstr "Seva inaona paneli imefungwa."
 msgid "The server sees the drawer open."
 msgstr "Seva inaona paneli iko wazi."
 
-# The registry description (drawer.json), shown on the docs site.
-msgid "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open."
-msgstr "Paneli inayopanda kutoka chini ya skrini, inayoweza kuvutwa chini kuifunga, ambayo maudhui yake yanaendelea kusasishwa ikiwa wazi."
-
 msgid "A sheet from the bottom that can be dragged down to close."
 msgstr "Paneli kutoka chini inayoweza kuburutwa chini ili kufungwa."
 
@@ -266,3 +262,7 @@ msgstr "Badili taarifa zako, kisha zihifadhi."
 
 msgid "Save changes"
 msgstr "Hifadhi mabadiliko"
+
+# The registry description (drawer.json), shown on the docs site.
+msgid "A sheet that slides in from an edge of the screen, can be dragged away, rests at the heights you choose, and keeps its content live while it is open."
+msgstr "Paneli inayoingia kutoka ukingo wa skrini, inayoweza kuvutwa kuifunga, inayotulia kwenye urefu unaochagua, na inayotunza maudhui yake hai ikiwa wazi."

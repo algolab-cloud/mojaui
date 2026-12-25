@@ -20,9 +20,13 @@ defmodule MojaUI.Components.Card do
       </.card>
 
   `card_action` sits at the end of the header, beside the title and the
-  description. A card is `rounded-xl` with a border and `shadow-sm`; its padding
-  is `py-6` on the card and `px-6` on each part, so a part you add yourself
-  should use `px-6` to line up.
+  description. A card is `rounded-xl` with a border and `shadow-sm`.
+
+  One variable, `--card-spacing`, is the space above, below, between and beside
+  the parts: 1.5rem, or 1rem with `size="sm"`. Set your own with
+  `class="[--card-spacing:1.25rem]"`. A part you add yourself lines up with
+  `px-(--card-spacing)`, and `-mx-(--card-spacing)` takes something inside a part
+  to the card's edges.
 
   The title is a `div`, as in shadcn. Where a heading level matters to the page,
   give it one: `<.card_title role="heading" aria-level="2">`.
@@ -37,6 +41,11 @@ defmodule MojaUI.Components.Card do
 
   @moja_ui_name "card"
 
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm),
+    doc: "`sm`: less space and a smaller title, for a dense page."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -45,9 +54,12 @@ defmodule MojaUI.Components.Card do
     ~H"""
     <div
       data-slot="card"
+      data-size={@size}
       class={
         cn([
-          "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+          "group/card flex flex-col gap-[var(--card-spacing)] rounded-xl border bg-card " <>
+            "py-[var(--card-spacing)] text-card-foreground shadow-sm",
+          if(@size == "sm", do: "[--card-spacing:1rem]", else: "[--card-spacing:1.5rem]"),
           @class
         ])
       }
@@ -68,8 +80,8 @@ defmodule MojaUI.Components.Card do
       data-slot="card-header"
       class={
         cn([
-          "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 " <>
-            "has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+          "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-[var(--card-spacing)] " <>
+            "has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-[var(--card-spacing)]",
           @class
         ])
       }
@@ -86,7 +98,11 @@ defmodule MojaUI.Components.Card do
 
   def card_title(assigns) do
     ~H"""
-    <div data-slot="card-title" class={cn(["leading-none font-semibold", @class])} {@rest}>
+    <div
+      data-slot="card-title"
+      class={cn(["leading-none font-semibold group-data-[size=sm]/card:text-sm", @class])}
+      {@rest}
+    >
       {render_slot(@inner_block)}
     </div>
     """
@@ -126,7 +142,7 @@ defmodule MojaUI.Components.Card do
 
   def card_content(assigns) do
     ~H"""
-    <div data-slot="card-content" class={cn(["px-6", @class])} {@rest}>
+    <div data-slot="card-content" class={cn(["px-[var(--card-spacing)]", @class])} {@rest}>
       {render_slot(@inner_block)}
     </div>
     """
@@ -140,7 +156,12 @@ defmodule MojaUI.Components.Card do
     ~H"""
     <div
       data-slot="card-footer"
-      class={cn(["flex items-center px-6 [.border-t]:pt-6", @class])}
+      class={
+        cn([
+          "flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]",
+          @class
+        ])
+      }
       {@rest}
     >
       {render_slot(@inner_block)}

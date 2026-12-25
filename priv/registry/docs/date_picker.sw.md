@@ -72,6 +72,8 @@ Dirisha hufungwa siku ya mwisho ikichaguliwa, na seva huarifiwa mara moja. Fomu 
 - `today`: Huweka tarehe ya leo. Chaguo-msingi ni leo kwenye kivinjari.
 - `show_today`: Huongeza kitufe cha "Leo" juu ya kalenda.
 - `size`: `default` (urefu wa 36 px) au `sm` (32 px).
+- `side`: ukingo ambapo orodha hufunguka: `top`, `right`, `bottom` (kawaida) au `left`. Hugeuka upande wa pili nafasi ikikosekana.
+- `align`: jinsi inavyojipanga kwenye ukingo huo: `start` (kawaida), `center` au `end`.
 - `disabled`: Huzima kichagua: hakipati kitovu wala hakibadiliki, na thamani yake haitumwi.
 - `required`: Fomu haitumwi mpaka tarehe ichaguliwe.
 - `on_change`: Jina la tukio au `%JS{}`; hupokea `%{"id" => id, "value" => value}`.

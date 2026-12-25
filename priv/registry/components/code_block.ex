@@ -308,12 +308,14 @@ defmodule MojaUI.Components.CodeBlock do
         // scrolled away from it.
         beforeUpdate() {
           const pre = this.pre();
+          this.streamed = this.el.getAttribute("aria-busy") === "true";
           this.follow = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 8;
         },
 
         updated() {
           const pre = this.pre();
-          if (this.follow && this.el.getAttribute("aria-busy") === "true")
+          // The last addition arrives together with the end of `streaming`.
+          if (this.follow && (this.streamed || this.el.getAttribute("aria-busy") === "true"))
             pre.scrollTop = pre.scrollHeight;
         },
 

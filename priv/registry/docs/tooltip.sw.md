@@ -40,6 +40,8 @@ Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugus
 
 - `side`: Mahali kiputo kinapofunguka. Kinahamia upande wa pili pasipo nafasi, na mshale unafuata.
 - `side_offset`: Pikseli kati ya ncha ya mshale na kichochezi, kama `sideOffset` ya shadcn.
+- `align`: jinsi inavyojipanga kwenye ukingo huo: `start`, `center` (kawaida) au `end`.
+- `align_offset`: huisogeza kando ya ukingo huo, kwa px.
 - `class`: Madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: Sifa nyingine zinazopelekwa kwenye kiputo.
 - `inner_block`: Maandishi matupu.

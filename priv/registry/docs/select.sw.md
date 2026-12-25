@@ -44,6 +44,8 @@ change_value(view, "#order-form", "order[fruit]", "apple")
 - `placeholder`: Huonyeshwa wakati hakuna kilichochaguliwa. Chaguo-msingi ni "Chagua chaguo" kwa lugha ya ukurasa.
 - `label`: Jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<label for>` inayoonekana tayari inaipa jina.
 - `size`: `default` (urefu wa 36 px) au `sm` (32 px).
+- `side`: ukingo ambapo orodha hufunguka: `top`, `right`, `bottom` (kawaida) au `left`. Hugeuka upande wa pili nafasi ikikosekana.
+- `align`: jinsi inavyojipanga kwenye ukingo huo: `start` (kawaida), `center` au `end`.
 - `disabled`: Huzima kidhibiti: hakipati kitovu wala hakibadiliki, na thamani yake haitumwi.
 - `required`: Fomu haitumwi mpaka kitu kichaguliwe.
 - `aria-describedby`: Vitambulisho vya maandishi yanayokieleza kidhibiti (`<.field>` huvitoa).

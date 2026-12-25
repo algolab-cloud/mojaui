@@ -217,6 +217,17 @@ defmodule MojaUI.Components.DatePicker do
   attr :today, :any, default: nil, doc: "Pins today's date. Defaults to today in the browser."
   attr :show_today, :boolean, default: false, doc: ~s(Adds a "Today" preset above the calendar.)
   attr :size, :string, default: @default_size, values: ~w(default sm)
+
+  attr :side, :string,
+    default: "bottom",
+    values: ~w(top right bottom left),
+    doc: "The edge the popup opens on. It flips to the other side when there is no room."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "How the popup lines up along that edge. `start` and `end` follow the page's direction."
+
   attr :disabled, :boolean, default: false
   attr :required, :boolean, default: false
 
@@ -537,8 +548,8 @@ defmodule MojaUI.Components.DatePicker do
         <ui-popover-content
           hidden
           id={"#{@id}-content"}
-          side="bottom"
-          align="start"
+          side={@side}
+          align={@align}
           side-offset="4"
           initial-focus="ui-calendar-day[tabindex='0']"
           class={@content_classes}

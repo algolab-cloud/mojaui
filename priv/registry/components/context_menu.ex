@@ -205,6 +205,18 @@ defmodule MojaUI.Components.ContextMenu do
     default: 0,
     doc: "The gap between the pointer and the menu, in px."
 
+  attr :side, :string,
+    default: "bottom",
+    values: ~w(top right bottom left),
+    doc: "The side of the pointer it opens on. It flips to the other side when there is no room."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "How it lines up with the pointer. `start` and `end` follow the page's direction."
+
+  attr :align_offset, :integer, default: 0, doc: "Moves it past the pointer, in px."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -216,6 +228,9 @@ defmodule MojaUI.Components.ContextMenu do
     <ui-menu-content
       hidden
       data-slot="context-menu-content"
+      side={@side}
+      align={@align}
+      align-offset={@align_offset}
       side-offset={@side_offset}
       class={@classes}
       {@rest}
