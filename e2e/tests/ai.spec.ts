@@ -15,6 +15,31 @@ test.describe("the chat page @docs", () => {
     });
   });
 
+  // The text keeps its own lines, so the template's line breaks must stay out of it.
+  test("a question has no empty line around it, and goes to the top", async ({ page, gotoPage }) => {
+    await gotoPage("/examples/chat", { locale: "en" });
+    const field = page.getByRole("textbox", { name: "Message" });
+    const send = page.getByRole("button", { name: "Send", exact: true });
+    for (const n of [1, 2]) {
+      await expect(send).toBeVisible({ timeout: 15_000 });
+      await field.fill(`first ${n}\nsecond ${n}`);
+      await field.press("Enter");
+      await expect(page.locator("#page-chat [data-slot=message]")).toHaveCount(n * 2);
+    }
+    const bubble = page.locator("#page-chat [data-slot=bubble-content]").filter({ hasText: "first 2" });
+    const lines = await bubble.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return (el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight);
+    });
+    expect(lines).toBeCloseTo(2, 1);
+    const top = () =>
+      bubble.evaluate((el) => {
+        const view = el.closest("[data-slot=message-scroller-viewport]")!;
+        return el.getBoundingClientRect().top - view.getBoundingClientRect().top;
+      });
+    await expect.poll(top).toBeLessThan(60);
+  });
+
   test("a word sends the last paragraph, not the conversation", async ({ page, gotoPage }) => {
     const sent: string[] = [];
     onServerMessage(page, (raw) => sent.push(raw));

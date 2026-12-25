@@ -34,6 +34,12 @@ defmodule MojaUI.Components.MessageScroller do
       under reduced motion. A `direction="start"` button shows while away
       from the top. The scrollbar hides during a programmatic scroll.
 
+  With `anchor_turns`, a new item marked `scroll_anchor` starts a turn: it moves to the
+  top of the view, under the last lines of what came before, and the answer grows in the
+  free room below it. Once the answer fills the view, the end is followed as always. Mark
+  the reader's own message: it goes to the top also when they had scrolled away. Loading
+  older messages, and opening a conversation, start no turn.
+
   The viewport fades its bottom edge (`mask-image`) in proportion to how much
   is left to scroll, sharpening as the end comes into view — shadcn's
   `scroll-fade-b`, done by the hook so it needs no custom utility. The
@@ -79,6 +85,10 @@ defmodule MojaUI.Components.MessageScroller do
     default: 40,
     doc: "How many pixels from the bottom still count as \"at the bottom\"."
 
+  attr :anchor_turns, :boolean,
+    default: false,
+    doc: "Moves a new `scroll_anchor` item to the top of the view, with room for its answer."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -95,6 +105,7 @@ defmodule MojaUI.Components.MessageScroller do
       data-slot="message-scroller"
       data-auto-scroll={if @auto_scroll, do: "true", else: "false"}
       data-threshold={@threshold}
+      data-anchor-turns={@anchor_turns && "true"}
       class={
         cn([
           "group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden",
@@ -111,6 +122,8 @@ defmodule MojaUI.Components.MessageScroller do
       // it, and fades the viewport's bottom edge by the distance left to
       // scroll (shadcn's `scroll-fade-b` as a mask-image, no utility needed).
       const FADE_PX = 40;
+      // How much of the item before a new turn stays in view above it.
+      const PEEK_PX = 48;
 
       export default {
         mounted() {
@@ -136,8 +149,12 @@ defmodule MojaUI.Components.MessageScroller do
             this.frame = requestAnimationFrame(() => this.settle(frames - 1));
           } else {
             this.stabilize();
-            this.viewport.removeAttribute("data-pending-scroll");
+            this.reveal();
           }
+        },
+
+        reveal() {
+          if (this.viewport) this.viewport.removeAttribute("data-pending-scroll");
         },
 
         updated() {
@@ -146,11 +163,12 @@ defmodule MojaUI.Components.MessageScroller do
           this.stabilize();
           // The server's markup still has the attribute, so a patch puts it
           // back; without this the list would vanish on the first new message.
-          if (!this.settling) this.viewport.removeAttribute("data-pending-scroll");
+          if (!this.settling) this.reveal();
         },
 
         destroyed() {
           cancelAnimationFrame(this.frame);
+          cancelAnimationFrame(this.turnFrame);
           this.mutations && this.mutations.disconnect();
           this.resizer && this.resizer.disconnect();
           this.el.removeEventListener("click", this.onClick);
@@ -160,7 +178,8 @@ defmodule MojaUI.Components.MessageScroller do
           }
         },
 
-        // Finds (or re-finds, after the server re-renders) the moving parts.
+        // Finds (or re-finds, after the server re-renders) the moving parts. Either
+        // may be missing: a page can draw an empty state first and the list later.
         bind() {
           const viewport = this.el.querySelector('[data-slot="message-scroller-viewport"]');
           const content = this.el.querySelector('[data-slot="message-scroller-content"]');
@@ -182,9 +201,20 @@ defmodule MojaUI.Components.MessageScroller do
             this.resetAnchor();
             this.sync();
           };
-          this.onScrollEnd = () => this.viewport.removeAttribute("data-autoscrolling");
-          this.viewport.addEventListener("scroll", this.onScroll, { passive: true });
-          this.viewport.addEventListener("scrollend", this.onScrollEnd);
+          this.onScrollEnd = (e) => e.currentTarget.removeAttribute("data-autoscrolling");
+          if (viewport) {
+            viewport.addEventListener("scroll", this.onScroll, { passive: true });
+            viewport.addEventListener("scrollend", this.onScrollEnd);
+          }
+
+          // What is there when the list is first seen is no new turn.
+          this.turn = null;
+          this.anchorTurns = this.autoScroll && this.el.dataset.anchorTurns === "true";
+          if (this.anchorTurns && content) {
+            this.turnsSeen = new WeakSet(this.turnItems());
+            // The room below a turn is a style of the list; a patch must not take it.
+            this.js().ignoreAttributes(content, ["style"]);
+          }
 
           if (!this.onClick) {
             this.onClick = (e) => {
@@ -197,15 +227,44 @@ defmodule MojaUI.Components.MessageScroller do
         },
 
         observe() {
-          if (this.mutations) this.mutations.observe(this.content, {
+          if (!this.mutations || !this.resizer) return;
+          this.mutations.disconnect();
+          this.resizer.disconnect();
+          if (!this.viewport || !this.content) return;
+          this.mutations.observe(this.content, {
             childList: true,
             subtree: true,
             characterData: true,
           });
-          if (this.resizer) {
-            this.resizer.disconnect();
-            this.resizer.observe(this.content);
+          this.resizer.observe(this.content);
+          this.resizer.observe(this.viewport);
+        },
+
+        turnItems() {
+          return this.content.querySelectorAll(":scope > [data-scroll-anchor]");
+        },
+
+        // Whether the last `scroll-anchor` item is one that was not there before.
+        newTurn() {
+          const items = this.turnItems();
+          const last = items[items.length - 1];
+          if (!last || this.turnsSeen.has(last)) return false;
+          this.turnsSeen.add(last);
+          this.turn = last;
+          return true;
+        },
+
+        // Makes the list so tall that its end is the turn at the top of the view. An
+        // answer that grows fills this room before the list becomes any longer.
+        makeRoom() {
+          if (this.turn && !this.turn.isConnected) this.turn = null;
+          let height = "";
+          if (this.turn && this.turn.previousElementSibling) {
+            const top =
+              this.turn.getBoundingClientRect().top - this.content.getBoundingClientRect().top;
+            height = Math.round(top - PEEK_PX + this.viewport.clientHeight) + "px";
           }
+          if (this.content.style.minHeight !== height) this.content.style.minHeight = height;
         },
 
         // The item whose place the view keeps while the reader is away from
@@ -213,6 +272,7 @@ defmodule MojaUI.Components.MessageScroller do
         // they can see. Never one out of sight: rows between it and the view
         // change height as they are drawn, which would move the view.
         resetAnchor() {
+          if (!this.viewport || !this.content) return;
           const items = this.content.children;
           const top = this.viewport.scrollTop;
           const end = top + this.viewport.clientHeight;
@@ -244,6 +304,17 @@ defmodule MojaUI.Components.MessageScroller do
         // the reader is at the bottom; otherwise re-anchors the view.
         stabilize() {
           if (!this.viewport || !this.content) return;
+          if (this.anchorTurns) {
+            if (this.newTurn()) {
+              this.atBottom = true;
+              // The rows above it are drawn only now, and may change height.
+              cancelAnimationFrame(this.turnFrame);
+              this.turnFrame = requestAnimationFrame(() => {
+                this.turnFrame = requestAnimationFrame(() => this.stabilize());
+              });
+            }
+            this.makeRoom();
+          }
           if (this.autoScroll && this.atBottom) {
             this.jumpToEnd();
           } else {
@@ -269,6 +340,7 @@ defmodule MojaUI.Components.MessageScroller do
 
         scrollToEdge(direction) {
           const vp = this.viewport;
+          if (!vp) return;
           const top = direction === "end" ? vp.scrollHeight - vp.clientHeight : 0;
           if (this.reduced.matches) {
             vp.scrollTop = top;
@@ -388,7 +460,8 @@ defmodule MojaUI.Components.MessageScroller do
     default: false,
     doc:
       "Marks the item the hook keeps in place, while it is in view, when " <>
-        "content changes — the reader's own message, for instance."
+        "content changes — the reader's own message, for instance. With " <>
+        "`anchor_turns`, a new one moves to the top."
 
   attr :class, :any, default: nil
   attr :rest, :global

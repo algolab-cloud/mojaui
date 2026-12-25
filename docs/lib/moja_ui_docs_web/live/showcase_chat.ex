@@ -137,7 +137,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
         </.button>
       </header>
 
-      <.message_scroller id={"#{@id}-scroller"} class="min-h-0 flex-1">
+      <.message_scroller id={"#{@id}-scroller"} anchor_turns class="min-h-0 flex-1">
         <.message_scroller_viewport aria-label={dgettext("pages", "Conversation")}>
           <.message_scroller_content
             announce={false}

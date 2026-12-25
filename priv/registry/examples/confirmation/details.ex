@@ -49,7 +49,13 @@ defmodule MojaUI.Examples.Confirmation.Details do
           </.item_description>
         </.item_content>
         <.item_footer class="flex-col items-stretch gap-3">
-          <.code_block id={"#{@id}-command"} code="rm -r exports/2024" copy={false} />
+          <.code_block
+            id={"#{@id}-command"}
+            code="rm -r exports/2024"
+            language="bash"
+            highlight={&MojaUIDocs.Highlight.lines/2}
+            copy={false}
+          />
           <div class="flex flex-wrap items-center gap-2">
             <.checkbox id={"#{@id}-always"} name="always" />
             <.label for={"#{@id}-always"} class="me-auto font-normal">

@@ -19,6 +19,7 @@ defmodule MojaUIDocs.Components.MessageScrollerTest do
     assert attr_of(html, "#s", "data-slot") == "message-scroller"
     assert attr_of(html, "#s", "data-auto-scroll") == "true"
     assert attr_of(html, "#s", "data-threshold") == "40"
+    refute html =~ "data-anchor-turns"
 
     for class <- ~w(group/message-scroller relative flex size-full min-h-0 flex-col
                     overflow-hidden) do
@@ -29,13 +30,14 @@ defmodule MojaUIDocs.Components.MessageScrollerTest do
 
     html =
       rendered_to_string(
-        ~H|<MessageScroller.message_scroller id="s2" auto_scroll={false} threshold={80}>
+        ~H|<MessageScroller.message_scroller id="s2" auto_scroll={false} threshold={80} anchor_turns>
   x
 </MessageScroller.message_scroller>|
       )
 
     assert attr_of(html, "#s2", "data-auto-scroll") == "false"
     assert attr_of(html, "#s2", "data-threshold") == "80"
+    assert attr_of(html, "#s2", "data-anchor-turns") == "true"
   end
 
   test "the viewport is hidden until the hook positions it" do

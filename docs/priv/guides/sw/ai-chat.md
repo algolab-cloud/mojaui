@@ -145,10 +145,15 @@ end
 Baada ya muunganisho kupotea, LiveView huendesha `mount` tena. Hukuta maandishi yaliyoandikwa wakati huo na kuendelea kutoka hapo.
 
 ```heex
-<.message_scroller id="chat" class="min-h-0 flex-1">
+<.message_scroller id="chat" anchor_turns class="min-h-0 flex-1">
   <.message_scroller_viewport aria-label="Conversation">
     <.message_scroller_content announce={false}>
-      <.message_scroller_item :for={turn <- @turns} :key={turn.id} id={"turn-#{turn.id}"}>
+      <.message_scroller_item
+        :for={turn <- @turns}
+        :key={turn.id}
+        id={"turn-#{turn.id}"}
+        scroll_anchor={turn.role == :user}
+      >
         <.message align={if turn.role == :user, do: "end", else: "start"}>
           <.message_content>{turn.text}</.message_content>
         </.message>

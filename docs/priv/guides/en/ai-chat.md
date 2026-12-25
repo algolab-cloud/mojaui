@@ -145,10 +145,15 @@ end
 After a lost connection LiveView runs `mount` again. It finds the text that was written in the meantime and goes on from there.
 
 ```heex
-<.message_scroller id="chat" class="min-h-0 flex-1">
+<.message_scroller id="chat" anchor_turns class="min-h-0 flex-1">
   <.message_scroller_viewport aria-label="Conversation">
     <.message_scroller_content announce={false}>
-      <.message_scroller_item :for={turn <- @turns} :key={turn.id} id={"turn-#{turn.id}"}>
+      <.message_scroller_item
+        :for={turn <- @turns}
+        :key={turn.id}
+        id={"turn-#{turn.id}"}
+        scroll_anchor={turn.role == :user}
+      >
         <.message align={if turn.role == :user, do: "end", else: "start"}>
           <.message_content>{turn.text}</.message_content>
         </.message>

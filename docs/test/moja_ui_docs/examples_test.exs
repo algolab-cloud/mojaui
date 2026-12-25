@@ -22,6 +22,7 @@ end
 
 defmodule MojaUIDocs.ExamplesTest do
   use ExUnit.Case, async: true
+  import Phoenix.LiveViewTest, only: [render_component: 2]
 
   @registry Path.expand("../../../priv/registry/registry.json", __DIR__)
 
@@ -41,6 +42,25 @@ defmodule MojaUIDocs.ExamplesTest do
     refute MojaUIDocs.Example.full?(DocsFixture.Plain)
   end
 
+  test "code that the site colours is copied without the site's highlighter, and says so" do
+    alias MojaUIDocs.Examples
+
+    for {component, name} <- [
+          {"stack_trace", "demo"},
+          {"file_tree", "demo"},
+          {"confirmation", "details"},
+          {"tool", "input_output"}
+        ] do
+      example = Enum.find(Examples.for_component(component), &(&1.name == name))
+      assert render_example(example.module) =~ ~s(class="hl-)
+      code = Examples.host_source(component, example.source)
+      assert code =~ "# The colours in the preview come from this site's own highlighter."
+      refute code =~ "highlight={"
+    end
+  end
+
+  defp render_example(module), do: render_component(module, id: "x")
+
   test "every example reads as a module of the host, and still parses" do
     alias MojaUIDocs.{Examples, Highlight, Registry}
 
@@ -50,7 +70,7 @@ defmodule MojaUIDocs.ExamplesTest do
       where = "#{component}/#{name}"
       assert {:ok, _} = Code.string_to_quoted(code), where
       assert code =~ ~r/^defmodule MyAppWeb\.\w+ do\n  use MyAppWeb, :live_component\n/m, where
-      refute code =~ ~r/MojaUI\.(Examples|Components)|(use|@impl) MojaUIDocs|"examples"/, where
+      refute code =~ ~r/MojaUI\.(Examples|Components)|MojaUIDocs|"examples"/, where
       refute code =~ ~r/def (title|description|full\?|tick\?)\b/, where
 
       # The colours change nothing that is read or copied.

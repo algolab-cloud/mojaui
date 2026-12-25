@@ -85,7 +85,13 @@ defmodule MojaUI.Examples.FileTree.Demo do
         on_change="file"
         target={@myself}
       />
-      <.code_block id={"#{@id}-code"} title={@file} code={@code} />
+      <.code_block
+        id={"#{@id}-code"}
+        title={@file}
+        code={@code}
+        language="elixir"
+        highlight={&MojaUIDocs.Highlight.lines/2}
+      />
     </div>
     """
   end

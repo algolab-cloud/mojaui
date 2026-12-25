@@ -44,7 +44,13 @@ defmodule MojaUI.Examples.StackTrace.Demo do
           </p>
           <.trace label={dgettext("examples", "Frames")}>
             <.trace_step id={"#{@id}-frame"} icon="file-code" title="lib/shop/welcome.ex:8" open>
-              <.code_block id={"#{@id}-code"} code={@code} copy={false} />
+              <.code_block
+                id={"#{@id}-code"}
+                code={@code}
+                language="elixir"
+                highlight={&MojaUIDocs.Highlight.lines/2}
+                copy={false}
+              />
             </.trace_step>
             <.trace_step icon="file-code" title="priv/repo/seeds.exs:21" />
             <.trace_step

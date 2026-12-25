@@ -92,7 +92,7 @@ defmodule MojaUI.Examples.Chat.Demo do
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex h-128 w-full flex-col">
-      <.message_scroller id={"#{@id}-scroller"} class="min-h-0 flex-1">
+      <.message_scroller id={"#{@id}-scroller"} anchor_turns class="min-h-0 flex-1">
         <.message_scroller_viewport aria-label={dgettext("examples", "Conversation")}>
           <.message_scroller_content announce={false} class="mx-auto w-full max-w-xl gap-6 p-4">
             <.message_scroller_item

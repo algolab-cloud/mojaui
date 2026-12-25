@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-124 registry entries (93 components, 12 blocks, 19 patterns), 19 widgets, 774 examples.
+124 registry entries (93 components, 12 blocks, 19 patterns), 19 widgets, 775 examples.
 
 ### The docs site
 
@@ -33,6 +33,9 @@
   or a lost connection. The guide "AI chat" shows how it is made.
 - `trace_step`: `icon` for the kind of step, and the status `skipped`.
 - `message_scroller_content`: `announce={false}` for text that streams in.
+- `message_scroller`: `anchor_turns` moves a new question to the top of the view, and its answer
+  grows below it. A list that is not on the page yet when it loads is no longer a script error.
+- Code in the AI examples has colours on this site. The code to copy says where they come from.
 - `icon`: twelve more names.
 - `mix moja_ui.list` leaves out pages that install nothing; `mix moja_ui.add` with the name of
   one says what to add instead.

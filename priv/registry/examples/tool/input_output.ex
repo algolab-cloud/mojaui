@@ -31,12 +31,14 @@ defmodule MojaUI.Examples.Tool.InputOutput do
               id={"#{@id}-input"}
               title={dgettext("examples", "What it was given")}
               language="json"
+              highlight={&MojaUIDocs.Highlight.lines/2}
               code={~s({"place": "Mbeya", "days": 1})}
             />
             <.code_block
               id={"#{@id}-output"}
               title={dgettext("examples", "What it gave back")}
               language="json"
+              highlight={&MojaUIDocs.Highlight.lines/2}
               code={~s({\n  "rain_mm": 14,\n  "high": 21,\n  "low": 12\n})}
             />
           </div>
