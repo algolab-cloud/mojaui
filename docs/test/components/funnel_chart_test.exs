@@ -84,4 +84,50 @@ defmodule MojaUIDocs.Components.FunnelChartTest do
     html = rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@stages} />|)
     assert String.trim(html) == ""
   end
+
+  describe "narrow boxes" do
+    test "the numbers move to a list below the width they need" do
+      assigns = %{stages: @stages}
+      html = rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@stages} />|)
+
+      # two stages of "200" and "Issued": 2 x (3 x 8.5 + 26 + 4) and no more
+      drawing = classes(html, "[data-slot=funnel-chart-drawing]")
+      assert "[--inside:none]" in drawing
+      assert "@3xs/funnel:[--inside:flex]" in drawing
+      assert "@3xs/funnel:hidden" in classes(html, "[data-slot=funnel-chart-list]")
+      assert attr_of(html, "[data-slot=funnel-chart-list]", "aria-hidden") == "true"
+    end
+
+    test "longer numbers, longer names and more stages ask for a wider box" do
+      large = [%{label: "A", value: 1_248_500_000}, %{label: "B", value: 934_200_000}]
+      named = [%{label: "Transportation", value: 2}, %{label: "B", value: 1}]
+      many = for n <- 1..40, do: %{label: "A", value: 100 - n}
+
+      # 2 x (13 x 8.5 + 30) = 281, and with a third stage 422
+      assert "@2xs/funnel:[--inside:flex]" in drawing(large)
+      assert "@md/funnel:[--inside:flex]" in drawing(large ++ [%{label: "C", value: nil}])
+
+      assert "@3xs/funnel:[--inside:flex]" in drawing(named)
+      refute Enum.any?(drawing(many), &(&1 =~ "/funnel:"))
+    end
+
+    test "class sets the height of the drawing, not of the list" do
+      assigns = %{stages: @stages}
+
+      html =
+        rendered_to_string(~H|<FunnelChart.funnel_chart id="f" stages={@stages} class="h-72" />|)
+
+      assert "h-72" in classes(html, "[data-slot=funnel-chart-drawing]")
+      refute "h-48" in classes(html, "[data-slot=funnel-chart-drawing]")
+      refute "h-72" in classes(html, "#f")
+    end
+  end
+
+  defp drawing(stages) do
+    assigns = %{stages: stages}
+
+    ~H|<FunnelChart.funnel_chart id="f" stages={@stages} />|
+    |> rendered_to_string()
+    |> classes("[data-slot=funnel-chart-drawing]")
+  end
 end
