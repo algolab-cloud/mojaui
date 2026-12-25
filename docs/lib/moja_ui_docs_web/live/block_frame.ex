@@ -213,36 +213,10 @@ defmodule MojaUIDocsWeb.BlockFrame do
             src={@src}
             title={@title}
             loading="lazy"
-            phx-hook=".KeepFocus"
             class={["block w-full bg-background", height(@name)]}
           ></iframe>
         </div>
       </div>
-
-      <script :type={Phoenix.LiveView.ColocatedHook} name=".KeepFocus">
-        // A block that focuses its own field as it loads must not take the
-        // reader out of the page: only a pointer or Tab goes into a preview.
-        export default {
-          mounted() {
-            let tab = 0;
-            this.onKey = (e) => { if (e.key === "Tab") tab = Date.now(); };
-            this.onBlur = () => {
-              if (this.el.matches(":hover") || Date.now() - tab < 500) return;
-              setTimeout(() => {
-                if (document.activeElement !== this.el) return;
-                this.el.blur();
-                window.focus();
-              });
-            };
-            addEventListener("keydown", this.onKey);
-            addEventListener("blur", this.onBlur);
-          },
-          destroyed() {
-            removeEventListener("keydown", this.onKey);
-            removeEventListener("blur", this.onBlur);
-          },
-        };
-      </script>
 
       <div
         :if={@code}
