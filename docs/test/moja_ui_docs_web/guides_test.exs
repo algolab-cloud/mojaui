@@ -153,8 +153,8 @@ defmodule MojaUIDocsWeb.GuidesTest do
       guide = GuideLive.body("en", "theming")
 
       for [name] <- Regex.scan(~r/^\s*--([a-z0-9-]+):/m, root, capture: :all_but_first),
-          name not in ~w(chart-2 chart-3 chart-4),
-          not String.starts_with?(name, "sidebar-"),
+          name not in ~w(chart-2 chart-3 chart-4 elevation-2 elevation-3),
+          not String.starts_with?(name, ["sidebar-", "menu-"]),
           do: assert(guide =~ "`--#{name}`", "--#{name} is not in the theming guide")
     end
   end

@@ -55,6 +55,10 @@
       })();
     </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <%!-- The theme builder's preview brings its own rules; an example takes the site's. --%>
+    <style :if={css = assigns[:preview_css] || assigns[:site_theme_css]} id="site-theme">
+      <%= raw(css) %>
+    </style>
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
   </head>

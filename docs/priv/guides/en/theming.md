@@ -1,6 +1,6 @@
 # Theming
 
-All colours and the roundness of corners are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
+Colours, corners, space, shadows and fonts are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
 
 ## How it works
 
@@ -74,6 +74,25 @@ Edit the lines where they stand in `moja_ui.css`. Any CSS colour works: `oklch()
 | `--ring` | The outline of what has the keyboard focus |
 | `--radius` | The roundness of corners |
 
+### Space, borders and shadows
+
+| Variable | Used for |
+|---|---|
+| `--density` | One step of space. Every height, padding and gap is made of it: `h-9` is nine steps |
+| `--border-width` | How thick lines and frames are |
+| `--elevation-1` to `--elevation-4` | Shadows: controls, cards, menus, dialogs. For none, write `0 0 0 0 transparent` |
+
+### Fonts
+
+| Variable | Used for |
+|---|---|
+| `--font-body` | All text. As shipped it is your app's own font |
+| `--font-heading` | Headings and the titles of cards and dialogs |
+
+### Menus
+
+`--menu` and its relatives (`-foreground`, `-muted-foreground`, `-accent`, `-accent-foreground`, `-accent-muted`, `-destructive`, `-border`, `-backdrop`) colour menus and the lists of a select or a combobox. They follow the popover until you change them.
+
 ### Status
 
 | Variable | Used for |
@@ -102,7 +121,7 @@ One number sets them all. With the default of `0.625rem`:
 | `rounded-lg` | 10 px | Dialogs, alerts |
 | `rounded-xl` | 14 px | Cards |
 
-Set `--radius: 0.5rem` for a stricter look, or `0.875rem` for a softer one. At `0.375rem` and below, checkboxes become square.
+Set `--radius: 0.5rem` for a stricter look, or `0.875rem` for a softer one. At `0`, every corner is square.
 
 ## A colour of your own
 

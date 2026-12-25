@@ -25,7 +25,7 @@ Some entries appear only as the cards that build them land.
 lib/                    The Hex package (the core): MojaUI, MojaUI.CN (cn/1,
                         variants/2), MojaUI.Component, MojaUI.SDK (sdk_root/1),
                         MojaUI.JS, MojaUI.Test, MojaUI.Registry
-lib/mix/tasks/          mix moja_ui.init, add, list, diff, update, doctor, lint
+lib/mix/tasks/          mix moja_ui.init, theme, add, list, diff, update, doctor, lint
 dev_lib/                Development-only Mix tasks (moja_ui.registry.build);
                         never shipped
 priv/registry/          registry.json (generated), components/, examples/,

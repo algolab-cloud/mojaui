@@ -32,6 +32,18 @@
   `assets/css/moja_ui.css`.
 - The help of `add`, `diff`, `list` and `update` names `--registry`.
 
+### Themes
+
+- `moja_ui.css` has tokens for space, border width, shadows, fonts and menus. As shipped, nothing
+  looks different. The radius scale is a share of `--radius`, so `--radius: 0` now has no
+  round corner anywhere.
+- `mix moja_ui.init --preset CODE` starts an app with a theme; `mix moja_ui.theme CODE` changes
+  the token values of an app that has one, shows the values you have edited, and keeps them.
+- `MojaUI.Theme`: eight styles, eight base colours, 18 accents, 18 chart sets, 15 fonts, and own
+  colours, in one short code. Every ready-made combination passes the contrast rules.
+- An app with an older `moja_ui.css` lacks these tokens: `mix moja_ui.doctor` names them, and
+  `mix moja_ui.theme` writes a full file beside yours.
+
 ### Component pages
 
 - A component or block page shows its live example right under the description; the

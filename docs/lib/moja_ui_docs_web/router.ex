@@ -6,6 +6,7 @@ defmodule MojaUIDocsWeb.Router do
     plug :fetch_session
     plug :fetch_live_flash
     plug MojaUIDocsWeb.Plugs.Locale
+    plug MojaUIDocsWeb.Plugs.SiteTheme
     plug :put_root_layout, html: {MojaUIDocsWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
@@ -33,7 +34,13 @@ defmodule MojaUIDocsWeb.Router do
       live "/docs/:page", GuideLive
       live "/components", ComponentsLive
       live "/components/:name", ComponentLive
+      live "/themes", ThemesLive
+      live "/themes/:preset", ThemesLive
     end
+
+    get "/theme/:code/moja_ui.css", ThemeController, :download
+    post "/theme/:code/use", ThemeController, :use_here
+    post "/theme/stop", ThemeController, :stop
   end
 
   scope "/", MojaUIDocsWeb do
@@ -43,6 +50,7 @@ defmodule MojaUIDocsWeb.Router do
       on_mount: MojaUIDocsWeb.Plugs.Locale,
       root_layout: {MojaUIDocsWeb.Layouts, :example_root} do
       live "/examples/:component/:example", ExampleLive
+      live "/theme-preview/:scene", ThemePreviewLive
     end
   end
 

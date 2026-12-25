@@ -1,6 +1,6 @@
 # Mandhari
 
-Rangi zote na mviringo wa pembe ni vigeu vya CSS katika faili moja, `assets/css/moja_ui.css`. Badilisha thamani hapo na kila kijenzi kinafuata. Majina ni yale ya shadcn/ui, kwa hiyo seti ya rangi iliyotengenezwa kwa ajili yake inafaa hapa.
+Rangi, pembe, nafasi, vivuli na fonti ni vigeu vya CSS katika faili moja, `assets/css/moja_ui.css`. Badilisha thamani hapo na kila kijenzi kinafuata. Majina ni yale ya shadcn/ui, kwa hiyo seti ya rangi iliyotengenezwa kwa ajili yake inafaa hapa.
 
 ## Inavyofanya kazi
 
@@ -74,6 +74,25 @@ Hariri mistari pale ilipo ndani ya `moja_ui.css`. Rangi yoyote ya CSS inafaa: `o
 | `--ring` | Mstari unaozunguka chenye fokasi ya kibodi |
 | `--radius` | Mviringo wa pembe |
 
+### Nafasi, mistari na vivuli
+
+| Kigeu | Matumizi |
+|---|---|
+| `--density` | Hatua moja ya nafasi. Kila kimo, nafasi ya ndani na pengo hutokana nayo: `h-9` ni hatua tisa |
+| `--border-width` | Unene wa mistari na fremu |
+| `--elevation-1` hadi `--elevation-4` | Vivuli: vidhibiti, kadi, menyu, dialog. Kuviondoa, andika `0 0 0 0 transparent` |
+
+### Fonti
+
+| Kigeu | Matumizi |
+|---|---|
+| `--font-body` | Maandishi yote. Mwanzoni ni fonti ya programu yako mwenyewe |
+| `--font-heading` | Vichwa vya habari, na vichwa vya kadi na dialog |
+
+### Menyu
+
+`--menu` na ndugu zake (`-foreground`, `-muted-foreground`, `-accent`, `-accent-foreground`, `-accent-muted`, `-destructive`, `-border`, `-backdrop`) zinapaka menyu na orodha za select na combobox. Zinafuata popover hadi uzibadilishe.
+
 ### Hali
 
 | Kigeu | Matumizi |
@@ -102,7 +121,7 @@ Namba moja inaziweka zote. Kwa thamani ya kawaida ya `0.625rem`:
 | `rounded-lg` | 10 px | Dialog, alert |
 | `rounded-xl` | 14 px | Kadi |
 
-Weka `--radius: 0.5rem` kwa mwonekano mkali zaidi, au `0.875rem` kwa ulio laini. Kwa `0.375rem` na chini ya hapo, visanduku vinakuwa mraba.
+Weka `--radius: 0.5rem` kwa mwonekano mkali zaidi, au `0.875rem` kwa ulio laini. Kwa `0`, kila pembe inakuwa mraba.
 
 ## Rangi yako mwenyewe
 
