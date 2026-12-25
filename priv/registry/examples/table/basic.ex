@@ -28,7 +28,7 @@ defmodule MojaUI.Examples.Table.Basic do
           <.table_row>
             <.table_head class="w-[100px]">{dgettext("examples", "Invoice")}</.table_head>
             <.table_head>{dgettext("examples", "Status")}</.table_head>
-            <.table_head class="hidden sm:table-cell">{dgettext("examples", "Method")}</.table_head>
+            <.table_head>{dgettext("examples", "Method")}</.table_head>
             <.table_head class="text-end">{dgettext("examples", "Amount")}</.table_head>
           </.table_row>
         </.table_header>
@@ -36,7 +36,7 @@ defmodule MojaUI.Examples.Table.Basic do
           <.table_row :for={{number, status, method, amount} <- @invoices}>
             <.table_cell class="font-medium">{number}</.table_cell>
             <.table_cell>{status(status)}</.table_cell>
-            <.table_cell class="hidden sm:table-cell">{method(method)}</.table_cell>
+            <.table_cell>{method(method)}</.table_cell>
             <.table_cell class="text-end tabular-nums">{amount}</.table_cell>
           </.table_row>
         </.table_body>
