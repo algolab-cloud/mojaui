@@ -208,6 +208,7 @@ defmodule MojaUIDocs.Components.ContextMenuTest do
       assert attr_of(html, "#sub", "data-slot") == "context-menu-sub"
       assert attr_of(html, "#sub-trigger", "data-slot") == "context-menu-sub-trigger"
       assert ~w(ms-auto size-4 rtl:rotate-180) -- classes(html, "#sub-trigger > svg") == []
+      assert "gap-2" in classes(html, "#sub-trigger")
       assert "shadow-lg" in classes(html, "#sub-content")
     end
   end
