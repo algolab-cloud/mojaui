@@ -44,6 +44,8 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
     Tooltip
   }
 
+  import MojaUIDocsWeb.PageIcons
+
   # The docs app's own `input` has the same name.
   alias MojaUI.Components.{DropdownMenuExtras, Input}
   alias MojaUI.Theme
@@ -405,11 +407,15 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
         />
         <div class="grid grid-cols-2 gap-3">
           <div class="rounded-md bg-muted p-3">
-            <p class="text-xs text-muted-foreground">{dgettext("docs", "Next payout")}</p>
+            <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <.page_icon name="calendar-days" class="size-3.5" /> {dgettext("docs", "Next payout")}
+            </p>
             <p class="font-semibold">{dgettext("docs", "Friday")}</p>
           </div>
           <div class="rounded-md bg-muted p-3">
-            <p class="text-xs text-muted-foreground">{dgettext("docs", "Waiting")}</p>
+            <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <.page_icon name="wallet" class="size-3.5" /> {dgettext("docs", "Waiting")}
+            </p>
             <p class="font-semibold tabular-nums">TZS 640,000</p>
           </div>
         </div>
@@ -472,12 +478,17 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
         </.card_action>
       </.card_header>
       <.card_content class="grid gap-5">
-        <div :for={{name, saved, share} <- goals()} class="grid gap-2">
-          <div class="flex items-baseline justify-between gap-2 text-sm">
-            <span class="font-medium">{name}</span>
-            <span class="text-muted-foreground tabular-nums">{saved}</span>
+        <div :for={{icon, name, saved, share} <- goals()} class="flex items-center gap-3">
+          <span class="grid size-9 shrink-0 place-items-center rounded-md bg-muted">
+            <.page_icon name={icon} class="size-4" />
+          </span>
+          <div class="grid min-w-0 flex-1 gap-2">
+            <div class="flex items-baseline justify-between gap-2 text-sm">
+              <span class="font-medium">{name}</span>
+              <span class="text-muted-foreground tabular-nums">{saved}</span>
+            </div>
+            <.progress value={share} label={name} />
           </div>
-          <.progress value={share} label={name} />
         </div>
       </.card_content>
     </.card>
@@ -587,10 +598,10 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
     ~H"""
     <ul class="divide-y text-sm">
       <li :for={{name, time, length, state} <- @calls} class="flex items-center gap-3 py-2.5">
-        <span class={[
-          "size-2 rounded-full",
-          if(state == :missed, do: "bg-destructive", else: "bg-success")
-        ]}></span>
+        <.page_icon
+          name={if state == :missed, do: "phone-missed", else: "phone-incoming"}
+          class={if state == :missed, do: "size-4 text-destructive", else: "size-4 text-success"}
+        />
         <span class="min-w-0 flex-1 truncate font-medium">{name}</span>
         <span class="text-muted-foreground tabular-nums">{length}</span>
         <span class="tabular-nums">{time}</span>
@@ -628,8 +639,9 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
   defp toggles(assigns) do
     ~H"""
     <div class="grid gap-4">
-      <label :for={{id, name, on} <- alerts()} class="flex items-center justify-between gap-3 text-sm">
-        {name} <.switch id={"scene-" <> id} name={id} checked={on} />
+      <label :for={{id, icon, name, on} <- alerts()} class="flex items-center gap-3 text-sm">
+        <.page_icon name={icon} class="size-4 text-muted-foreground" />
+        <span class="flex-1">{name}</span> <.switch id={"scene-" <> id} name={id} checked={on} />
       </label>
     </div>
     """
@@ -878,9 +890,9 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
 
   defp goals do
     [
-      {dgettext("docs", "New fridge"), "TZS 910,000", 65},
-      {dgettext("docs", "School fees"), "TZS 480,000", 82},
-      {dgettext("docs", "Second shop"), "TZS 2,150,000", 24}
+      {"refrigerator", dgettext("docs", "New fridge"), "TZS 910,000", 65},
+      {"graduation-cap", dgettext("docs", "School fees"), "TZS 480,000", 82},
+      {"store", dgettext("docs", "Second shop"), "TZS 2,150,000", 24}
     ]
   end
 
@@ -903,9 +915,9 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
 
   defp alerts do
     [
-      {"new-order", dgettext("docs", "A new order"), true},
-      {"missed-call", dgettext("docs", "A missed call"), true},
-      {"low-stock", dgettext("docs", "Little stock left"), false}
+      {"new-order", "package", dgettext("docs", "A new order"), true},
+      {"missed-call", "phone-missed", dgettext("docs", "A missed call"), true},
+      {"low-stock", "package-open", dgettext("docs", "Little stock left"), false}
     ]
   end
 

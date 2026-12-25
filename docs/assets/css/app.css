@@ -4,6 +4,8 @@
 @import "tailwindcss" source(none);
 @import "../../../priv/registry/theme/moja_ui.css";
 @import "phoenix-colocated/moja_ui_docs/colocated.css";
+@import "./site-font.css";
+@import "./font-names.css";
 
 @source "../css";
 @source "../js";

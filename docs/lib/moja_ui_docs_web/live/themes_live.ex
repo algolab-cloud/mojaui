@@ -624,21 +624,44 @@ defmodule MojaUIDocsWeb.ThemesLive do
                 role="radiogroup"
                 aria-labelledby={"#{@id}-#{field}-title"}
               >
-                <label
-                  :for={value <- Theme.options(field)}
-                  class="relative flex min-h-9 cursor-default items-center gap-2 rounded-sm px-2 text-sm hover:bg-accent hover:text-accent-foreground has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
+                <div
+                  :for={{kind, name, values} <- ThemeBuilder.option_groups(field)}
+                  role={name && "group"}
+                  aria-labelledby={name && "#{@id}-#{field}-#{kind}"}
                 >
-                  <input
-                    type="radio"
-                    name={field}
-                    value={value}
-                    checked={Map.fetch!(@theme, field) == value}
-                    class="peer sr-only"
-                  />
-                  <.sample field={field} value={value} theme={@theme} />
-                  <span class="min-w-0 flex-1 truncate">{ThemeBuilder.choice(field, value)}</span>
-                  <.glyph name="check" class="invisible size-4 peer-checked:visible" />
-                </label>
+                  <p
+                    :if={name}
+                    id={"#{@id}-#{field}-#{kind}"}
+                    class="px-2 pt-3 pb-1 text-xs font-medium text-muted-foreground"
+                  >
+                    {name}
+                  </p>
+                  <label
+                    :for={value <- values}
+                    class="relative flex min-h-9 cursor-default items-center gap-2 rounded-sm px-2 text-sm hover:bg-accent hover:text-accent-foreground has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
+                  >
+                    <input
+                      type="radio"
+                      name={field}
+                      value={value}
+                      checked={Map.fetch!(@theme, field) == value}
+                      class="peer sr-only"
+                    />
+                    <.sample
+                      :if={field not in [:heading, :font]}
+                      field={field}
+                      value={value}
+                      theme={@theme}
+                    />
+                    <span
+                      class={["min-w-0 flex-1 truncate", kind && "text-base"]}
+                      style={kind && "font-family:#{sample_font(value)}"}
+                    >
+                      {ThemeBuilder.choice(field, value)}
+                    </span>
+                    <.glyph name="check" class="invisible size-4 peer-checked:visible" />
+                  </label>
+                </div>
               </form>
             </.popover_content>
           </.popover>
@@ -648,6 +671,10 @@ defmodule MojaUIDocsWeb.ThemesLive do
     </div>
     """
   end
+
+  # A font of which this page has only the letters of its name and "Aa" (font-names.css).
+  defp sample_font("system"), do: "ui-sans-serif, system-ui, sans-serif"
+  defp sample_font(id), do: "sample-#{id}, ui-sans-serif, system-ui, sans-serif"
 
   attr :field, :atom, required: true
   attr :name, :string, required: true
@@ -731,21 +758,12 @@ defmodule MojaUIDocsWeb.ThemesLive do
     """
   end
 
-  # Only the chosen font is fetched, so only it can be shown in itself.
   defp sample(%{field: field} = assigns) when field in [:heading, :font] do
-    chosen? = Map.fetch!(assigns.theme, field) == assigns.value
     name = if assigns.value == "same", do: assigns.theme.font, else: assigns.value
-    assigns = assign(assigns, :family, chosen? && Catalog.font_stack(name))
+    assigns = assign(assigns, :family, sample_font(name))
 
     ~H"""
-    <span
-      :if={@family}
-      aria-hidden="true"
-      class="shrink-0 text-base"
-      style={@family != "initial" && "font-family:#{@family}"}
-    >
-      Aa
-    </span>
+    <span aria-hidden="true" class="shrink-0 text-base" style={"font-family:#{@family}"}>Aa</span>
     """
   end
 
@@ -1254,8 +1272,6 @@ defmodule MojaUIDocsWeb.ThemesLive do
 
       export default {
         mounted() {
-          this.fonts = document.createElement("style");
-          document.head.append(this.fonts);
           this.onKey = (e) => this.key(e);
           this.onClick = (e) => this.copy(e);
           this.onFocus = (e) => (this.last = e.target);
@@ -1288,20 +1304,13 @@ defmodule MojaUIDocsWeb.ThemesLive do
         },
 
         destroyed() {
-          this.fonts.remove();
           window.removeEventListener("keydown", this.onKey);
           window.removeEventListener("blur", this.onBlur);
           document.removeEventListener("focusin", this.onFocus);
         },
 
-        // The frames take the new rules in place. The chosen font's own faces come to this page
-        // too, for the "Aa" beside its name; the theme's values do not.
+        // The frames take the new rules in place.
         paint() {
-          const css = this.el.dataset.css;
-          if (css !== this.painted) {
-            this.painted = css;
-            this.fonts.textContent = (css.match(/@font-face\s*{[^}]*}/g) || []).join("\n");
-          }
           this.el.querySelectorAll("[data-theme-preview]").forEach((f) => this.frame(f));
         },
 

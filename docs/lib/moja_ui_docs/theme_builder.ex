@@ -134,6 +134,25 @@ defmodule MojaUIDocs.ThemeBuilder do
   @spec existing_app(String.t()) :: String.t()
   def existing_app(code), do: "mix moja_ui.theme #{code}"
 
+  @doc """
+  The choices of a field in the order they are shown: `[{kind, heading, values}]`. Only fonts
+  have kinds; the choices that name no font come first, without a heading.
+  """
+  @spec option_groups(atom()) :: [{String.t() | nil, String.t() | nil, [String.t()]}]
+  def option_groups(field) when field in [:heading, :font] do
+    {plain, fonts} = Enum.split_with(Theme.options(field), &(&1 in ~w(same system)))
+    kinds = Enum.group_by(fonts, &Catalog.font(&1).kind)
+
+    [
+      {nil, nil, plain},
+      {"sans", dgettext("docs", "Sans serif"), kinds["sans"]},
+      {"serif", dgettext("docs", "Serif"), kinds["serif"]},
+      {"mono", dgettext("docs", "Monospace"), kinds["mono"]}
+    ]
+  end
+
+  def option_groups(field), do: [{nil, nil, Theme.options(field)}]
+
   @doc "The commands that fetch a theme's font files."
   @spec font_commands(Theme.t()) :: String.t()
   def font_commands(theme) do

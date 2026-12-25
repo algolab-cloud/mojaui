@@ -11,6 +11,14 @@
       path={@conn.request_path}
     />
     <.theme_script />
+    <link
+      :if={!assigns[:site_theme_css]}
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={~p"/fonts/inter-latin.woff2"}
+      crossorigin
+    />
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <style :if={assigns[:site_theme_css]} id="site-theme">
       <%= raw(@site_theme_css) %>
