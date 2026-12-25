@@ -7,6 +7,7 @@ defmodule MojaUI.Examples.SidebarRaised.Basic do
   import MojaUI.Components.Icon
   import MojaUI.Components.DataList
   import MojaUI.Components.Stat
+  import MojaUI.Components.Button
 
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "The page as a sheet of paper")
@@ -49,7 +50,13 @@ defmodule MojaUI.Examples.SidebarRaised.Basic do
           <.stat label={dgettext("examples", "Sales")} prefix="TZS" value="1,284,000" />
         </.stat_band>
         <section class="space-y-1">
-          <h2 class="text-sm font-medium">{dgettext("examples", "Recent")}</h2>
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="text-sm font-medium">{dgettext("examples", "Recent")}</h2>
+            <.button variant="ghost" size="sm" class="max-sm:h-10" patch="?page=orders">{dgettext(
+              "examples",
+              "See all"
+            )}</.button>
+          </div>
           <.data_list id={"#{@id}-recent"} framed={false}>
             <.data_list_item
               class="px-0"
