@@ -139,11 +139,14 @@ defmodule MojaUI.Components.AppWelcome do
             <.icon :if={!step[:done] && step[:icon]} name={step.icon} />
             <span :if={!step[:done] && !step[:icon]} aria-hidden="true">{n}</span>
           </span>
-          <div class="grid min-w-0 flex-1 gap-1 self-center">
+          <div class="grid min-w-0 flex-1 gap-1 self-center max-sm:basis-[calc(100%-3rem)]">
             <h2 class={["text-sm font-medium", step[:done] && "text-muted-foreground"]}>
               {step.title}
               <span :if={step[:done]} class="sr-only">{dgettext("moja_ui", "Done")}</span>
-              <span :if={step[:note] && !step[:done]} class="ms-1 font-normal text-muted-foreground">
+              <span
+                :if={step[:note] && !step[:done]}
+                class="ms-1 font-normal whitespace-nowrap text-muted-foreground"
+              >
                 {step.note}
               </span>
             </h2>

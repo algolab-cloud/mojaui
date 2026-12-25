@@ -60,7 +60,8 @@ defmodule MojaUI.Components.SidebarTeams do
 
   attr :projects, :list,
     default: nil,
-    doc: "`%{id: …, label: …, icon: …}` maps with `navigate`, `patch` or `href`. `[]` says there are none."
+    doc:
+      "`%{id: …, label: …, icon: …}` maps with `navigate`, `patch` or `href`. `[]` says there are none."
 
   attr :projects_title, :string, default: nil, doc: "Defaults to \"Projects\"."
   attr :loading, :boolean, default: false, doc: "Placeholders in place of the menu."

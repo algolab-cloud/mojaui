@@ -129,9 +129,7 @@ defmodule MojaUI.Components.SidebarTopbar do
           cookie={@cookie}
           shortcut={@shortcut}
           label={@name}
-          class={
-            cn(["top-(--header-height) h-[calc(100svh-var(--header-height))]", @sidebar_class])
-          }
+          class={cn(["top-(--header-height) h-[calc(100svh-var(--header-height))]", @sidebar_class])}
         >
           <.sidebar_content>
             <nav aria-label={@name} class="contents">

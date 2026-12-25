@@ -212,7 +212,7 @@ defmodule MojaUI.Components.SignInReset do
         id={"#{@id}-title"}
         tabindex="-1"
         phx-mounted={@focus && JS.focus()}
-        class="text-xl font-semibold tracking-tight"
+        class="text-xl font-semibold tracking-tight outline-none"
       >
         {render_slot(@title)}
       </h1>

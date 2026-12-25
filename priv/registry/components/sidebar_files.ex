@@ -97,7 +97,11 @@ defmodule MojaUI.Components.SidebarFiles do
       assign(assigns,
         frame:
           layout(
-            Map.put(assigns, :breadcrumb, assigns.breadcrumb || Enum.map(path, &%{label: &1.label})),
+            Map.put(
+              assigns,
+              :breadcrumb,
+              assigns.breadcrumb || Enum.map(path, &%{label: &1.label})
+            ),
             []
           ),
         opened: assigns.expanded || path |> Enum.drop(-1) |> Enum.map(& &1.value),

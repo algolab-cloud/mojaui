@@ -332,7 +332,7 @@ defmodule MojaUI.Examples.DashboardFull.Basic do
       %{
         label: dgettext("examples", "Sales"),
         prefix: "TZS",
-        value: "1,284,000",
+        value: "1.28M",
         delta: "8%",
         delta_dir: "up",
         note: dgettext("examples", "than yesterday"),

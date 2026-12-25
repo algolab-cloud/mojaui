@@ -29,7 +29,9 @@ defmodule MojaUI.Components.SidebarBoth do
   use MojaUI.Component
   use Gettext, backend: MojaUI.Host.Gettext
 
-  import MojaUI.Components.Calendar, only: [calendar: 1, format_date: 2, date_pattern: 0, iso_date: 1]
+  import MojaUI.Components.Calendar,
+    only: [calendar: 1, format_date: 2, date_pattern: 0, iso_date: 1]
+
   import MojaUI.Components.Sidebar
   import MojaUI.Components.SidebarSimple, only: [sidebar_layout: 1, sidebar_nav: 1, layout: 2]
   import MojaUI.Components.SidebarSubmenus, only: [nav_skeleton: 1, sub_nav: 1, trail: 2]
@@ -55,9 +57,16 @@ defmodule MojaUI.Components.SidebarBoth do
   attr :day, :any, required: true, doc: "The chosen day: a `Date` or `\"2026-10-16\"`."
   attr :on_day, :any, default: nil, doc: "As `on_change` of `calendar`; sends `value`."
   attr :events, :list, default: [], doc: "`%{time: …, title: …}` maps, with an optional `note`."
-  attr :planner_title, :string, default: nil, doc: "The second sidebar's name. Defaults to \"Planner\"."
+
+  attr :planner_title, :string,
+    default: nil,
+    doc: "The second sidebar's name. Defaults to \"Planner\"."
+
   attr :planner_open, :boolean, default: true, doc: "The second sidebar, expanded or not."
-  attr :on_planner_open_change, :any, default: nil, doc: "As `on_open_change`, for the second sidebar."
+
+  attr :on_planner_open_change, :any,
+    default: nil,
+    doc: "As `on_open_change`, for the second sidebar."
 
   attr :planner_cookie, :any,
     default: "sidebar_planner_state",

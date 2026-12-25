@@ -80,13 +80,13 @@ defmodule MojaUI.Components.SidebarDialog do
           ])
         }
       >
-        <div class="flex min-h-0 max-md:flex-col">
+        <div class="flex min-h-0 min-w-0 max-md:flex-col">
           <div class="flex shrink-0 flex-col bg-sidebar text-sidebar-foreground max-md:border-b md:w-56 md:overflow-y-auto md:border-e">
             <.dialog_title for={@id} class="px-4 pt-4 pb-2 text-base">{@title}</.dialog_title>
             <.dialog_description :if={@description} for={@id} class="sr-only">
               {@description}
             </.dialog_description>
-            <nav aria-label={@title} class="p-2 max-md:overflow-x-auto max-md:pt-0">
+            <nav aria-label={@title} class="p-2 max-md:overflow-x-auto max-md:pt-1">
               <.sidebar_menu class="max-md:w-max max-md:flex-row">
                 <.sidebar_menu_item :for={section <- @sections}>
                   <.sidebar_menu_button

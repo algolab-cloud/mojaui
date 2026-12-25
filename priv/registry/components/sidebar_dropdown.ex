@@ -77,7 +77,8 @@ defmodule MojaUI.Components.SidebarDropdown do
   slot :inner_block, required: true, doc: "The page."
 
   slot :note,
-    doc: "A small card at the bottom of the sidebar. `:let` gives the sidebar's `%{mobile, suffix}`."
+    doc:
+      "A small card at the bottom of the sidebar. `:let` gives the sidebar's `%{mobile, suffix}`."
 
   def sidebar_dropdown(assigns) do
     crumbs = assigns.breadcrumb || trail(assigns.items, assigns.current)

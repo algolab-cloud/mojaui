@@ -282,7 +282,7 @@ defmodule MojaUI.Components.SignInSimple do
         {dgettext("moja_ui", "or")}
         <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
       </div>
-      <div class="grid gap-2">{render_slot(@inner_block)}</div>
+      <div class="grid gap-2 *:min-w-0 *:whitespace-normal">{render_slot(@inner_block)}</div>
     </div>
     """
   end

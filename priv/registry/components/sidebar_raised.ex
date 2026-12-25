@@ -47,7 +47,8 @@ defmodule MojaUI.Components.SidebarRaised do
 
   attr :secondary, :list,
     default: [],
-    doc: "Small links at the bottom: `%{id: …, label: …, icon: …}` with `navigate`, `patch` or `href`."
+    doc:
+      "Small links at the bottom: `%{id: …, label: …, icon: …}` with `navigate`, `patch` or `href`."
 
   attr :loading, :boolean, default: false, doc: "Placeholders in place of the menu."
   attr :brand, :string, default: nil, doc: "The name at the top of the sidebar."

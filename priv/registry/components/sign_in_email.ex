@@ -146,7 +146,12 @@ defmodule MojaUI.Components.SignInEmail do
         <span class="mb-2 grid size-12 place-items-center rounded-lg bg-muted">
           <.icon name="mail" class="size-6" />
         </span>
-        <h1 id={"#{@id}-title"} tabindex="-1" phx-mounted={JS.focus()} class="text-xl font-semibold tracking-tight">
+        <h1
+          id={"#{@id}-title"}
+          tabindex="-1"
+          phx-mounted={JS.focus()}
+          class="text-xl font-semibold tracking-tight outline-none"
+        >
           {@title || dgettext("moja_ui", "Look in your email")}
         </h1>
         <p role="status" class="text-sm text-balance text-muted-foreground">

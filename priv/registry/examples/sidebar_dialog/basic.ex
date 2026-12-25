@@ -146,7 +146,7 @@ defmodule MojaUI.Examples.SidebarDialog.Basic do
       %{id: "look", label: dgettext("examples", "Appearance"), icon: "palette"},
       %{id: "region", label: dgettext("examples", "Language and region"), icon: "globe"},
       %{id: "privacy", label: dgettext("examples", "Privacy"), icon: "lock"},
-      %{id: "audio", label: dgettext("examples", "Sound"), icon: "phone"},
+      %{id: "audio", label: dgettext("examples", "Sound"), icon: "play"},
       %{id: "advanced", label: dgettext("examples", "Advanced"), icon: "settings"}
     ]
   end

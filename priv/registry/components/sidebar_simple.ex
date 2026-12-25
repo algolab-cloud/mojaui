@@ -157,10 +157,12 @@ defmodule MojaUI.Components.SidebarSimple do
   slot :beside, doc: "What stands after the page, such as a second sidebar."
 
   slot :head,
-    doc: "The top of the sidebar, in place of `brand`. `:let` gives the sidebar's `%{mobile, suffix}`."
+    doc:
+      "The top of the sidebar, in place of `brand`. `:let` gives the sidebar's `%{mobile, suffix}`."
 
   slot :foot,
-    doc: "Above the account button, at the bottom. `:let` gives the sidebar's `%{mobile, suffix}`."
+    doc:
+      "Above the account button, at the bottom. `:let` gives the sidebar's `%{mobile, suffix}`."
 
   slot :nav, required: true, doc: "The menu. `:let` gives the sidebar's `%{mobile, suffix}`."
 

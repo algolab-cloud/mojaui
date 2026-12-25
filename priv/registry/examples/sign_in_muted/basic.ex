@@ -55,7 +55,7 @@ defmodule MojaUI.Examples.SignInMuted.Basic do
             <.icon name="phone" />{dgettext("examples", "Continue with your phone")}
           </.button>
           <.button variant="outline" class="max-sm:h-10">
-            <.icon name="mail" />{dgettext("examples", "Email me a sign-in link")}
+            <.icon name="mail" />{dgettext("examples", "Continue with your email")}
           </.button>
         </:providers><:footer>
           <span :if={@done} id={"#{@id}-done"} role="status" class="font-medium text-foreground">
