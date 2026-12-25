@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.date_input id="born" name="born" label="Tarehe ya kuzaliwa" />

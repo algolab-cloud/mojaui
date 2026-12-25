@@ -1,6 +1,6 @@
 Safu ya nyota za kutoa alama, au za kuionyesha.
 
-Daraja B: HTML pamoja na hook (`.Rating`), bila UI SDK. Nyota ni vitufe vya redio vya kivinjari, kwa hiyo kivinjari hushughulikia kibodi, fomu na mpangilio wa kulia kwenda kushoto; hook hutunza tu nyota iliyochaguliwa seva inapobadilisha ukurasa.
+HTML pamoja na hook (`.Rating`), bila UI SDK. Nyota ni vitufe vya redio vya kivinjari, kwa hiyo kivinjari hushughulikia kibodi, fomu na mpangilio wa kulia kwenda kushoto; hook hutunza tu nyota iliyochaguliwa seva inapobadilisha ukurasa.
 
 ```heex
 <.field :let={c} field={@form[:score]} label="Alama yako">

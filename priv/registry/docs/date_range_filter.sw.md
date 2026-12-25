@@ -1,6 +1,6 @@
 Kipindi cha tarehe kwa takwimu na chati za ukurasa, kwenye safu moja ya zana.
 
-Daraja C, kupitia `select` na `date_picker` inavyojengwa juu yake. Kichagua cha vipindi vilivyowekwa (Mwezi huu, Mwezi uliopita, ..., Maalum), tarehe za kuanzia na hadi kipindi kikiwa `custom`, na `summary` inayoonyesha kipindi kwa maneno. Kila badiliko hutuma `on_change` na `%{"date_range" => %{"range" => ..., "from" => ..., "to" => ...}}`; kipindi kinakaa kwenye URL, si hapa.
+Kimejengwa juu ya `select` na `date_picker`. Kichagua cha vipindi vilivyowekwa (Mwezi huu, Mwezi uliopita, ..., Maalum), tarehe za kuanzia na hadi kipindi kikiwa `custom`, na `summary` inayoonyesha kipindi kwa maneno. Kila badiliko hutuma `on_change` na `%{"date_range" => %{"range" => ..., "from" => ..., "to" => ...}}`; kipindi kinakaa kwenye URL, si hapa.
 
 ## Sifa
 

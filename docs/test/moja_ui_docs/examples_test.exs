@@ -1,7 +1,83 @@
+defmodule MojaUI.Examples.DocsFixture.Described do
+  @moduledoc false
+  use MojaUIDocs.Example
+
+  def title, do: "Described"
+  def description, do: "One sentence."
+  def full?, do: true
+
+  @impl true
+  def render(assigns), do: ~H""
+end
+
 defmodule MojaUIDocs.ExamplesTest do
   use ExUnit.Case, async: true
 
   @registry Path.expand("../../../priv/registry/registry.json", __DIR__)
+
+  test "a component name has a readable title" do
+    alias MojaUIDocs.Registry
+    assert Registry.title("alert_dialog") == "Alert Dialog"
+    assert Registry.title("input_otp") == "Input OTP"
+    assert Registry.title("button-group") == "Button Group"
+    assert Registry.title("button") == "Button"
+  end
+
+  test "description/0 and full?/0 are optional" do
+    alias MojaUI.Examples.{DocsFixture, Icon}
+    assert MojaUIDocs.Example.description(DocsFixture.Described) == "One sentence."
+    assert MojaUIDocs.Example.full?(DocsFixture.Described)
+    assert MojaUIDocs.Example.description(Icon.Basic) == nil
+    refute MojaUIDocs.Example.full?(Icon.Basic)
+  end
+
+  test "every example reads as a module of the host, and still parses" do
+    alias MojaUIDocs.{Examples, Highlight, Registry}
+
+    for %{"name" => component} <- Registry.components(),
+        %{name: name, source: source} <- Examples.for_component(component) do
+      code = Examples.host_source(component, source)
+      where = "#{component}/#{name}"
+      assert {:ok, _} = Code.string_to_quoted(code), where
+      assert code =~ ~r/^defmodule MyAppWeb\.\w+ do\n  use MyAppWeb, :live_component\n/m, where
+      refute code =~ ~r/MojaUI\.(Examples|Components)|(use|@impl) MojaUIDocs|"examples"/, where
+      refute code =~ ~r/def (title|description|full\?|tick\?)\b/, where
+
+      # The colours change nothing that is read or copied.
+      lines = Highlight.lines(code, "elixir")
+      text = Enum.map_join(lines, "\n", fn line -> Enum.map_join(line, &elem(&1, 1)) end)
+      assert text == code, where
+    end
+  end
+
+  test "an example that shows @tick starts it itself" do
+    source = MojaUIDocs.Examples.source("textarea", "with_field") || ""
+    refute MojaUIDocs.Examples.host_source("textarea", source) =~ ":tick, 0"
+
+    source = """
+    defmodule MojaUI.Examples.Clock.Basic do
+      use MojaUIDocs.Example
+
+      def title, do: dgettext("examples", "Basic")
+      def tick?, do: true
+
+      @impl true
+      def render(assigns), do: ~H"{@tick}"
+    end
+    """
+
+    assert MojaUIDocs.Examples.host_source("clock", source) == """
+           defmodule MyAppWeb.ClockBasic do
+             use MyAppWeb, :live_component
+
+             @impl true
+             def mount(socket), do: {:ok, assign(socket, :tick, 0)}
+
+             @impl true
+             def render(assigns), do: ~H"{@tick}"
+           end
+           """
+  end
 
   # The browser tests open what the registry lists, and the docs show the
   # files, so a name in only one of them is an example nobody checks.

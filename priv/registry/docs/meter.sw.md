@@ -1,6 +1,6 @@
 Kipimo cha thamani ndani ya wigo unaojulikana: njia ya mviringo yenye kujaza.
 
-Daraja A: HTML tu, hakuna JavaScript. Ni `role="meter"` yenye `aria-valuemin`, `aria-valuemax` na `aria-valuenow`. Tofauti na `progress`, meter huonyesha kiwango (laini zinazotumika, hifadhi iliyotumika), si maendeleo ya kazi.
+HTML tu, hakuna JavaScript. Ni `role="meter"` yenye `aria-valuemin`, `aria-valuemax` na `aria-valuenow`. Tofauti na `progress`, meter huonyesha kiwango (laini zinazotumika, hifadhi iliyotumika), si maendeleo ya kazi.
 
 ```heex
 <.meter value={10} max={16} label="Njia zinazotumika" show_text />

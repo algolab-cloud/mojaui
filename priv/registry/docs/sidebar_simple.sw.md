@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye menyu ya pembeni, kichwa chenye njia ya ukurasa na menyu ya akaunti.
 
-Sehemu tayari, daraja A. Imeundwa na `sidebar`, `breadcrumb`, `dropdown_menu` na `avatar`. Kuanzia 768 px menyu inakaa kando ya ukurasa; chini ya hapo ni paneli. Mfumo wako unatoa vipengele, cha sasa na aliyeingia, na unajibu viungo.
+Sehemu tayari. Imeundwa na `sidebar`, `breadcrumb`, `dropdown_menu` na `avatar`. Kuanzia 768 px menyu inakaa kando ya ukurasa; chini ya hapo ni paneli. Mfumo wako unatoa vipengele, cha sasa na aliyeingia, na unajibu viungo.
 
 ## Sifa
 

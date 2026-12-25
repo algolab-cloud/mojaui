@@ -1,6 +1,6 @@
 Cha kuonyesha pale orodha, jedwali au ukurasa hauna kitu bado.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Sehemu za `empty` za shadcn/ui new-york v4: fremu ya mistari ya vipande, kigae cha picha ukipenda, kichwa, mstari wa maelezo na vitendo vinavyomtoa mtu kwenye hali tupu.
+Maandishi ya HTML tu, hakuna JavaScript. Sehemu za `empty` za shadcn/ui new-york v4: fremu ya mistari ya vipande, kigae cha picha ukipenda, kichwa, mstari wa maelezo na vitendo vinavyomtoa mtu kwenye hali tupu.
 
 ```heex
 <.empty>

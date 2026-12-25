@@ -1,6 +1,6 @@
 Kisanduku kinachowashwa au kuzimwa, au hali ya kati (indeterminate).
 
-Daraja A: HTML tu, hakuna JavaScript. Kinatoa `<input type="checkbox">` asilia, kwa hiyo `Space` kinakibadilisha, fomu inakituma, na kisoma-skrini kinakitangaza bila msaada wowote. Alama ya tiki ni aikoni ya Lucide `check` ambayo CSS inaionyesha kisanduku kikiwa `:checked` (`peer-checked:`).
+HTML tu, hakuna JavaScript. Kinatoa `<input type="checkbox">` asilia, kwa hiyo `Space` kinakibadilisha, fomu inakituma, na kisoma-skrini kinakitangaza bila msaada wowote. Alama ya tiki ni aikoni ya Lucide `check` ambayo CSS inaionyesha kisanduku kikiwa `:checked` (`peer-checked:`).
 
 Umbo ni la shadcn: `size-4 rounded-xs border border-input shadow-xs`, na `bg-primary` pamoja na tiki kikiwa kimewashwa.
 

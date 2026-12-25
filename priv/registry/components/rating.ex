@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Rating do
   @moduledoc """
   A row of stars for giving a rating, or for showing one.
 
-  Class B: markup plus a colocated hook (`.Rating`), no UI SDK. The stars are
-  native radio buttons, so the browser does the keyboard, the form and the
+  Markup plus a colocated hook (`.Rating`), no UI SDK. The stars are native
+  radio buttons, so the browser does the keyboard, the form and the
   right-to-left order; the hook only keeps the chosen star across patches.
 
       <.field :let={c} field={@form[:score]} label="Your rating">

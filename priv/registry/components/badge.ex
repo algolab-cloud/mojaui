@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Badge do
   @moduledoc """
   A small label that tags something: a count, a category, a state word.
 
-  Class A: markup only, no JavaScript. It renders a `<span>`, or a link when
-  `navigate`, `patch` or `href` is given, with the same classes. The variants
-  are shadcn/ui new-york v4's, and the badge is round (`rounded-full`) as there.
+  Markup only, no JavaScript. It renders a `<span>`, or a link when `navigate`,
+  `patch` or `href` is given, with the same classes. The variants are shadcn/ui
+  new-york v4's, and the badge is round (`rounded-full`) as there.
 
       <.badge>New</.badge>
       <.badge variant="secondary">Draft</.badge>

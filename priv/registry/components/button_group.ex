@@ -2,8 +2,8 @@ defmodule MojaUI.Components.ButtonGroup do
   @moduledoc """
   Buttons, inputs and text joined into one control.
 
-  Class A: markup only, no JavaScript. The group is a `role="group"` that merges
-  the borders and the radii of its children: every child but the first loses its
+  Markup only, no JavaScript. The group is a `role="group"` that merges the
+  borders and the radii of its children: every child but the first loses its
   start edge's radius and border, every child but the last loses its end edge's
   radius, so only the outer corners stay round.
 

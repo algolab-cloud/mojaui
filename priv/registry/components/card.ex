@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Card do
   @moduledoc """
   A bordered surface that groups related content.
 
-  Class A: markup only, no JavaScript. Seven parts, as in shadcn/ui new-york v4:
+  Markup only, no JavaScript. Seven parts, as in shadcn/ui new-york v4:
   `card/1`, `card_header/1`, `card_title/1`, `card_description/1`,
   `card_action/1`, `card_content/1` and `card_footer/1`. Use the ones you need.
 

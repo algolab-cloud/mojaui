@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.alert_dialog id="delete">
@@ -16,7 +16,7 @@
 </.alert_dialog>
 ```
 
-## Composition
+## Muundo
 
 ```text
 alert_dialog

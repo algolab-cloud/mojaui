@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.aspect_ratio ratio="16/9" class="overflow-hidden rounded-lg bg-muted">

@@ -3,8 +3,8 @@ defmodule MojaUI.Components.HoverCard do
   A preview of what a link leads to, such as a person's profile, for someone
   who rests the pointer on the link or tabs to it.
 
-  Class C: UI SDK's `ui-hover-card`, strategy `ignore`. Shapes and classes are
-  shadcn/ui new-york v4's.
+  Built on UI SDK's `ui-hover-card`. Shapes and classes are shadcn/ui new-york
+  v4's.
 
       <.hover_card id="author-card">
         <.hover_card_trigger>
@@ -160,7 +160,7 @@ defmodule MojaUI.Components.HoverCard do
 
   # The rendered content, as sdk_root's `remount` term: a change gives the
   # wrapper a new DOM id, so LiveView mounts the widget again (UI SDK's
-  # elements are not patched, strategy `ignore`).
+  # elements are not patched).
   defp content_key(inner) do
     inner
     |> Phoenix.HTML.Safe.to_iodata()

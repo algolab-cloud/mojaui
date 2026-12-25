@@ -2,8 +2,7 @@ defmodule MojaUI.Components.ToggleGroup do
   @moduledoc """
   A row of toggle buttons that share one value, such as text formatting or a view switch.
 
-  Class C: UI SDK's toggle group (`import "moja_ui/toggle_group"`). Strategy:
-  ignore.
+  Built on UI SDK's toggle group (`import "moja_ui/toggle_group"`).
 
       <.toggle_group id="format" type="multiple" value={@format} on_change="format"
                      label="Text formatting" variant="outline">

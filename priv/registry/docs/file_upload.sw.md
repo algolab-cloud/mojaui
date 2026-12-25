@@ -1,6 +1,6 @@
 Eneo la kuangushia na kitufe cha upakiaji wa LiveView, na faili zilizochaguliwa zimeorodheshwa chini yake.
 
-Daraja B: HTML na hook yetu (`.FileUpload`), bila UI SDK. Inaonyesha `allow_upload` ya LiveView yako: faili, saizi, maendeleo, kukataliwa na picha ndogo. Upakiaji ni wa LiveView, kwa hiyo iweke ndani ya fomu yenye `phx-change`, kisha sitisha na utumie faili kama kawaida.
+HTML na hook yetu (`.FileUpload`), bila UI SDK. Inaonyesha `allow_upload` ya LiveView yako: faili, saizi, maendeleo, kukataliwa na picha ndogo. Upakiaji ni wa LiveView, kwa hiyo iweke ndani ya fomu yenye `phx-change`, kisha sitisha na utumie faili kama kawaida.
 
 ```heex
 <form id="docs-form" phx-change="validate" phx-submit="save">

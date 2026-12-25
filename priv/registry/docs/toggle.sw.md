@@ -1,6 +1,6 @@
 Kitufe chenye hali mbili: kimewashwa au kimezimwa.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript yetu. Ni `<button>` yenye `aria-pressed`, ambayo msomaji wa skrini hutangaza kama "kimebonyezwa". Aina na ukubwa ni vya shadcn/ui new-york v4.
+Maandishi ya HTML tu, hakuna JavaScript yetu. Ni `<button>` yenye `aria-pressed`, ambayo msomaji wa skrini hutangaza kama "kimebonyezwa". Aina na ukubwa ni vya shadcn/ui new-york v4.
 
 ```heex
 <.toggle label="Nzito" value="bold" on_change="format" target={@myself} pressed={@bold}>

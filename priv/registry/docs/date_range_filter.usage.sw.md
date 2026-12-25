@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.date_range_filter

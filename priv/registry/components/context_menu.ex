@@ -2,10 +2,10 @@ defmodule MojaUI.Components.ContextMenu do
   @moduledoc """
   A menu that opens at the pointer on a right-click or a long press.
 
-  Class C: UI SDK's menu with its context trigger (`import "moja_ui/context_menu"`,
-  which loads the same `menu` module as the dropdown menu). Strategy: ignore.
-  The menu's inside is fixed once it has mounted: to change its items from the
-  server, pass `remount_on` (see `context_menu/1`).
+  Built on UI SDK's menu with its context trigger
+  (`import "moja_ui/context_menu"`, which loads the same `menu` module as the
+  dropdown menu). The menu's inside is fixed once it has mounted: to change its
+  items from the server, pass `remount_on` (see `context_menu/1`).
 
       <.context_menu id="page">
         <.context_menu_trigger class="flex h-36 w-72 items-center justify-center rounded-md border border-dashed text-sm">
@@ -93,8 +93,8 @@ defmodule MojaUI.Components.ContextMenu do
   ## Root
 
   @doc """
-  The menu's root. Renders the wrapper (`MojaUI.SDK.sdk_root/1`, strategy
-  `ignore`) and `<ui-menu>`. `id` is the logical id: the wrapper's
+  The menu's root. Renders a wrapper (`MojaUI.SDK.sdk_root/1`)
+  and `<ui-menu>`. `id` is the logical id: the wrapper's
   `data-moja-id` and the `id` sent with `on_open_change`. The wrapper's DOM id
   is `id`, or `id` with a hash when `remount_on` is set; the element is always
   `"\#{id}-menu"`.

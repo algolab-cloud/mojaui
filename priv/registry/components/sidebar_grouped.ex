@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SidebarGrouped do
   @moduledoc """
   An app's page with a sidebar whose groups open and close, with counts.
 
-  A block, class A. It is `sidebar_simple` with its items in groups. A group's
-  heading opens and closes it; closed, it shows the sum of its items' counts. A
-  group with the current page in it starts open.
+  A block. It is `sidebar_simple` with its items in groups. A group's heading
+  opens and closes it; closed, it shows the sum of its items' counts. A group
+  with the current page in it starts open.
 
       <.sidebar_grouped id="app" groups={@groups} current={@page} user={@user}>
         …the page…

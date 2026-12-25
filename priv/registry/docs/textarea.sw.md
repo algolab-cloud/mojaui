@@ -1,6 +1,6 @@
 Sehemu ya kuandika ya mistari mingi.
 
-Daraja A: HTML tu, hakuna JavaScript. Inatoa `<textarea>` asilia, kwa hiyo uhariri wa maandishi, ukaguzi wa tahajia, kubadilisha ukubwa na vitufe vya kivinjari vyote vinafanya kazi. Haitaji mtindo wa APG.
+HTML tu, hakuna JavaScript. Inatoa `<textarea>` asilia, kwa hiyo uhariri wa maandishi, ukaguzi wa tahajia, kubadilisha ukubwa na vitufe vya kivinjari vyote vinafanya kazi. Haitaji mtindo wa APG.
 
 Umbo ni la shadcn: `min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs`, lenye mpaka, pembe na nafasi sawa na `input`. Inakua pamoja na maandishi yake (`field-sizing-content`) kwenye vivinjari vinavyoliunga mkono (Chrome na Edge 123 na baadaye) na inabaki na `rows` zake kwingineko.
 

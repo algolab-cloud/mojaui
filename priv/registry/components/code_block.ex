@@ -2,7 +2,7 @@ defmodule MojaUI.Components.CodeBlock do
   @moduledoc """
   A block of code with an optional title, line numbers and a copy button.
 
-  Class B: markup plus a colocated hook (`phx-hook=".CodeBlock"`) for the copy
+  Markup plus a colocated hook (`phx-hook=".CodeBlock"`) for the copy
   and "Show more" buttons, no UI SDK. The shape is shadcn's code block: a quiet
   grey surface without a border, the title and the buttons on one line above
   the code.

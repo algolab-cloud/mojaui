@@ -52,6 +52,12 @@ defmodule Mix.Tasks.MojaUi.InitTest do
 
   defp manifest!(fixture), do: fixture |> read!("moja_ui.json") |> JSON.decode!()
 
+  defp catch_exit_of(fun) do
+    fun.()
+  catch
+    :exit, reason -> {:exit, reason}
+  end
+
   defp count(haystack, needle), do: length(String.split(haystack, needle)) - 1
 
   # Replaces the host with the no-Gettext fixture.
@@ -59,6 +65,56 @@ defmodule Mix.Tasks.MojaUi.InitTest do
     File.rm_rf!(root)
     File.cp_r!(@no_gettext_host, root)
     fixture
+  end
+
+  describe "in the web app of an umbrella" do
+    # `apps/my_app_web` is an app called `my_app_web`; its module is `MyAppWeb`.
+    setup %{root: root} do
+      mix_exs = Path.join(root, "mix.exs")
+      source = File.read!(mix_exs)
+      assert source =~ "app: :my_app,"
+      File.write!(mix_exs, String.replace(source, "app: :my_app,", "app: :my_app_web,"))
+    end
+
+    test "uses the app's own folder and module", fixture do
+      output = Enum.join(init!(fixture, ["--yes"]), "\n")
+
+      assert %{"namespace" => "MyAppWeb.Components.UI", "path" => @ui} = manifest!(fixture)
+      assert exists?(fixture, "#{@ui}/icon.ex")
+      refute exists?(fixture, "lib/my_app_web_web")
+      assert output =~ "In lib/my_app_web.ex, add this line"
+      assert output =~ "import MyAppWeb.CoreComponents, except: [button: 1, icon: 1, input: 1]"
+    end
+
+    test "the lint reads the folder the components are in", fixture do
+      init!(fixture, ["--yes"])
+      File.write!(Path.join(fixture.root, "#{@ui}/bad.ex"), ~S|"bg-zinc-900"|)
+
+      assert {:exit, _} =
+               catch_exit_of(fn ->
+                 HostFixture.run!(fixture.root, Mix.Tasks.MojaUi.Lint, [])
+               end)
+
+      assert_received {:mix_shell, :info,
+                       ["lib/my_app_web/components/ui/bad.ex:1: [palette]" <> _]}
+    end
+  end
+
+  describe "a path dependency" do
+    setup %{root: root} do
+      mix_exs = Path.join(root, "mix.exs")
+      source = File.read!(mix_exs)
+      assert source =~ ~s(path: "../mojaui")
+      File.write!(mix_exs, String.replace(source, ~s(path: "../mojaui"), ~s(path: "../moja_ui")))
+    end
+
+    test "is linked into deps, where esbuild looks, also when its folder is moja_ui", fixture do
+      output = Enum.join(init!(fixture, ["--yes"]), "\n")
+      assert output =~ ~r{ln -s \S+/moja_ui deps/moja_ui}
+
+      File.mkdir_p!(Path.join(fixture.root, "deps/moja_ui"))
+      refute Enum.join(init!(fixture, ["--yes"]), "\n") =~ "ln -s"
+    end
   end
 
   describe "on the fixture host" do
@@ -365,6 +421,11 @@ defmodule Mix.Tasks.MojaUi.InitTest do
     test "path_dep reads a path dependency" do
       assert Patch.path_dep(~s({:moja_ui, path: "../mojaui"})) == "../mojaui"
       assert Patch.path_dep(~s({:moja_ui, "~> 0.1"})) == nil
+    end
+
+    test "deps_path reads an umbrella app's deps folder" do
+      assert Patch.deps_path(~s(      deps_path: "../../deps",\n)) == "../../deps"
+      assert Patch.deps_path(~s(      app: :my_app,\n)) == "deps"
     end
   end
 end

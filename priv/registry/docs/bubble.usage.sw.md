@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.bubble align="end">
@@ -8,7 +8,7 @@
 
 `variant` inachagua mwonekano na `align` upande.
 
-## Composition
+## Muundo
 
 ```text
 bubble_group

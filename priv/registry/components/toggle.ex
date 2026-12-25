@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Toggle do
   @moduledoc """
   A two-state button that is on or off.
 
-  Class A: markup only, no JavaScript of ours. It is a `<button>` with
-  `aria-pressed`, which is what a screen reader announces as "pressed". The
-  variants and sizes are shadcn/ui new-york v4's.
+  Markup only, no JavaScript of ours. It is a `<button>` with `aria-pressed`,
+  which is what a screen reader announces as "pressed". The variants and sizes
+  are shadcn/ui new-york v4's.
 
       <.toggle label="Bold" value="bold" on_change="format" target={@myself} pressed={@bold}>
         <.icon name="bold" />

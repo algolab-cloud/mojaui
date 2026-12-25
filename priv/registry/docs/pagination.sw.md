@@ -1,6 +1,6 @@
 Viungo vya kurasa za orodha, pamoja na kilichotangulia na kinachofuata.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Sehemu ni za shadcn/ui new-york v4, na kiungo cha ukurasa kinatumia madarasa ya `button/1` (`outline` kikiwa ukurasa wa sasa, `ghost` vinginevyo):
+Maandishi ya HTML tu, hakuna JavaScript. Sehemu ni za shadcn/ui new-york v4, na kiungo cha ukurasa kinatumia madarasa ya `button/1` (`outline` kikiwa ukurasa wa sasa, `ghost` vinginevyo):
 
 ```heex
 <.pagination>

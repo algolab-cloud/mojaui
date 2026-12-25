@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Textarea do
   @moduledoc """
   A multi-line text field.
 
-  Class A: markup only, no JavaScript. It renders a native `<textarea>`, so the
-  browser's own editing, spell-check, resizing and keyboard behaviour all work. It
-  names no APG pattern.
+  Markup only, no JavaScript. It renders a native `<textarea>`, so the browser's
+  own editing, spell-check, resizing and keyboard behaviour all work. It names
+  no APG pattern.
 
   The box is shadcn's: `min-h-16 w-full rounded-md border border-input
   bg-transparent px-3 py-2 shadow-xs`, with the same border, radius and padding as

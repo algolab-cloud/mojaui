@@ -6,6 +6,7 @@ defmodule Mix.Tasks.MojaUi.Init do
 
       mix moja_ui.init
       mix moja_ui.init --no-gettext
+      mix moja_ui.init --preset CODE
 
   It writes:
 
@@ -41,6 +42,9 @@ defmodule Mix.Tasks.MojaUi.Init do
 
   ## Options
 
+    * `--preset`: the code of a theme, from the theme builder of the docs. The new
+      `assets/css/moja_ui.css` gets its values. For an app that has the file
+      already, use `mix moja_ui.theme CODE`
     * `--namespace`: the components' module prefix
       (default `<WebModule>.Components.UI`)
     * `--path`: where the components go (default `lib/<app>_web/components/ui`)
@@ -55,12 +59,16 @@ defmodule Mix.Tasks.MojaUi.Init do
   use Mix.Task
 
   alias Mix.Tasks.MojaUi.Add
+  alias Mix.Tasks.MojaUi.Theme, as: ThemeTask
   alias MojaUI.Installer.{Init, JsImports, Manifest, NoGettext, Project, UiModule, Writer}
   alias MojaUI.Registry
+  alias MojaUI.Theme
+  alias MojaUI.Theme.Stylesheet
 
   @switches [
     namespace: :string,
     path: :string,
+    preset: :string,
     gettext: :boolean,
     yes: :boolean,
     dry_run: :boolean,
@@ -75,17 +83,27 @@ defmodule Mix.Tasks.MojaUi.Init do
 
     if rest != [] do
       Mix.raise(
-        "Usage: mix moja_ui.init [--namespace M] [--path P] [--no-gettext] [--yes] [--dry-run]"
+        "Usage: mix moja_ui.init [--namespace M] [--path P] [--no-gettext] [--preset CODE] [--yes] [--dry-run]"
       )
     end
 
     dry_run = opts[:dry_run] || false
+    theme = opts[:preset] && ThemeTask.decode!("moja_ui.init", opts[:preset])
 
     project = ok!(Project.detect(File.cwd!(), opts))
     {:ok, manifest, manifest_exists?} = ok3!(Manifest.load(project))
     project = ok!(Manifest.apply_to(manifest, project, opts))
 
     gettext = gettext!(project, manifest, manifest_exists?, opts)
+    registry_dir = registry_dir(opts)
+    theme_css = theme_css(registry_dir, theme)
+
+    if theme && Writer.read(project.root, @theme_file) not in [nil, theme_css] do
+      Mix.raise(
+        "moja_ui.init: #{@theme_file} exists, and init does not change it. " <>
+          "Run mix moja_ui.theme #{opts[:preset]}, which shows what you have edited"
+      )
+    end
 
     manifest =
       Map.merge(manifest, %{
@@ -93,10 +111,9 @@ defmodule Mix.Tasks.MojaUi.Init do
         "path" => project.path,
         "gettext" => gettext
       })
+      |> then(&if(theme, do: Map.put(&1, "theme", opts[:preset]), else: &1))
 
-    registry_dir = registry_dir(opts)
-
-    {plan, kept, manual} = plan(project, manifest, registry_dir)
+    {plan, kept, manual} = plan(project, manifest, theme_css)
 
     if dry_run, do: Mix.shell().info("Dry run: nothing is written.")
     confirm!(project, plan, opts)
@@ -116,6 +133,7 @@ defmodule Mix.Tasks.MojaUi.Init do
     end
 
     print_next_steps(project, manual, registry_dir)
+    if theme, do: ThemeTask.print_fonts(theme)
   end
 
   ## Planning
@@ -141,10 +159,10 @@ defmodule Mix.Tasks.MojaUi.Init do
   end
 
   # Returns `{plan, kept_paths, manual_lines}`.
-  defp plan(project, manifest, registry_dir) do
+  defp plan(project, manifest, theme_css) do
     created =
       [
-        {@theme_file, File.read!(theme_source(registry_dir))},
+        {@theme_file, theme_css},
         {JsImports.file(), JsImports.update(nil, [])},
         {UiModule.file(project.path), ui_module(project.namespace)},
         manifest["gettext"] == false &&
@@ -211,6 +229,18 @@ defmodule Mix.Tasks.MojaUi.Init do
     ]
     |> Enum.find(&File.regular?/1) ||
       Mix.raise("moja_ui.init: the package has no priv/registry/theme/moja_ui.css")
+  end
+
+  defp theme_css(registry_dir, theme) do
+    css = File.read!(theme_source(registry_dir))
+
+    with %Theme{} <- theme,
+         {:ok, css, []} <- Stylesheet.put(css, Stylesheet.values(theme)) do
+      css
+    else
+      nil -> css
+      _ -> Mix.raise("moja_ui.init: this registry's theme/moja_ui.css has no place for a preset")
+    end
   end
 
   defp application_file(project) do
@@ -282,7 +312,7 @@ defmodule Mix.Tasks.MojaUi.Init do
   ## Output
 
   defp print_next_steps(project, manual, registry_dir) do
-    web_rel = "lib/#{project.app}_web.ex"
+    web_rel = "lib/#{project.web}.ex"
     web_source = Writer.read(project.root, web_rel) || ""
     use_line = "use #{project.namespace}"
 
@@ -337,7 +367,7 @@ defmodule Mix.Tasks.MojaUi.Init do
   end
 
   defp core_components(project) do
-    default = "lib/#{project.app}_web/components/core_components.ex"
+    default = "lib/#{project.web}/components/core_components.ex"
     module = project.web_module <> ".CoreComponents"
 
     rel =
@@ -356,20 +386,22 @@ defmodule Mix.Tasks.MojaUi.Init do
   end
 
   # Decision M0-02: esbuild finds `moja_ui/<widget>` by folder name on
-  # NODE_PATH. A Hex or git dependency lands in `deps/moja_ui`, which the
-  # default Phoenix config has on NODE_PATH; a path dependency stays where it is.
+  # NODE_PATH, which the default Phoenix config points at the deps folder. A Hex
+  # or git dependency lands in `deps/moja_ui`; a path dependency stays where it
+  # is, whatever its folder is called, so it needs a link there.
   defp node_path_note(project) do
-    with mix_exs when is_binary(mix_exs) <- Writer.read(project.root, "mix.exs"),
-         path when is_binary(path) <- Init.path_dep(mix_exs),
+    mix_exs = Writer.read(project.root, "mix.exs") || ""
+    deps = Init.deps_path(mix_exs)
+
+    with path when is_binary(path) <- Init.path_dep(mix_exs),
          full = Path.expand(path, project.root),
-         true <- Path.basename(full) != "moja_ui" do
+         link = Path.expand(Path.join(deps, "moja_ui"), project.root),
+         false <- full == link or File.exists?(link) do
       Mix.shell().info([
         :yellow,
-        "\nmoja_ui is a path dependency in a folder named #{inspect(Path.basename(full))}. " <>
-          "esbuild finds packages by folder name on NODE_PATH, so " <>
-          ~s{`import "moja_ui/<widget>"` will not resolve. Link it under its own name } <>
-          "in deps/, which the esbuild config has on NODE_PATH:\n\n" <>
-          "    ln -s #{full} deps/moja_ui",
+        "\nmoja_ui is a path dependency, and esbuild looks for it in #{deps}/, so " <>
+          ~s{`import "moja_ui/<widget>"` will not resolve. Link it there:\n\n} <>
+          "    ln -s #{full} #{Path.join(deps, "moja_ui")}",
         :reset
       ])
     else

@@ -2,8 +2,8 @@ defmodule MojaUI.Components.TagsInput do
   @moduledoc """
   A field for a list of short words: each one typed becomes a tag that can be removed.
 
-  Class B: markup plus a colocated hook (`.TagsInput`), no UI SDK. There is no
-  APG pattern for it. The box is `input`'s, and grows as tags wrap.
+  Markup plus a colocated hook (`.TagsInput`), no UI SDK. There is no APG
+  pattern for it. The box is `input`'s, and grows as tags wrap.
 
       <.field :let={c} field={@form[:tags]} label="Topics">
         <.tags_input {c} max={5} />

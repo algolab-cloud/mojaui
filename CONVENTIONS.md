@@ -128,7 +128,9 @@ Further rules:
 
 ## 5.4 Accessibility
 
-- **Moduledoc.** The first line is one sentence. After it, the class, then the
+- **Moduledoc.** The first line is one sentence. After it, in plain words, what it is
+  made of ("Markup only, no JavaScript.", "Built on UI SDK's …"), without our class
+  letters or the numbers of our notes: people read it on the site. Then the
   WAI-ARIA Authoring Practices (APG) pattern the component implements, and a
   `## Keyboard` section in the format below.
 - **The `## Keyboard` section is parsed by the docs app, so keep to the format.**
@@ -143,7 +145,7 @@ Further rules:
   @moduledoc """
   A menu of actions opened from a button.
 
-  Class C. Strategy: ignore.
+  Built on UI SDK's menu (`import "moja_ui/menu"`).
 
   ## Keyboard
 
@@ -212,6 +214,9 @@ Further rules:
   fails when a registry component has no file. The component's description
   (`<name>.json`) is translated in its `examples` part, as before. The reader is
   `MojaUIDocs.SwDoc`.
+- **A guide on the component page is optional:** `priv/registry/docs/<name>.usage.md`
+  and `<name>.usage.sw.md`, shown between the installation and the examples. Each
+  `##` in them is listed in "On this page".
 - **A host without Gettext** runs `mix moja_ui.init --no-gettext`, and the
   installer swaps the `use Gettext` line for a shim that returns the English text.
   Components never need to know.
@@ -232,6 +237,13 @@ shadcn's names, unchanged: `--background`, `--foreground`, `--card`,
 
 MojaUI adds four: `--success`, `--warning`, `--info` (each with a foreground) and
 `--link` (defaults to `--primary`).
+
+Tokens for the look as a whole: `--density` (one step of space), `--border-width`,
+`--elevation-1` to `--elevation-4` (behind `shadow-xs` to `shadow-lg`), `--font-body`,
+`--font-heading`, and `--menu` with its `--menu-*` for menus and select lists. A component keeps
+using `h-9`, `border`, `shadow-md` and `bg-popover`; the theme file maps them. So never write a
+length or a shadow by hand, and give the title of a part a `data-slot` that ends in `-title`. See
+`docs/decisions/M4-09-theme-presets.md`.
 
 - Defaults are shadcn's neutral new-york values, light and dark (`.dark` and
   `[data-theme="dark"]`), with `--radius: 0.625rem`.
@@ -406,7 +418,7 @@ defmodule MojaUI.Components.Hint do
   @moduledoc """
   A short inline note, such as a tip beside a field.
 
-  Class A: markup only, no JavaScript.
+  Markup only, no JavaScript.
 
   ## Keyboard
 

@@ -242,7 +242,7 @@ defmodule MojaUIDocs.Components.FormTest do
       assert has_element?(view, "#component[data-component=form]")
       assert has_element?(view, "#example-signup")
       assert has_element?(view, "#example-settings")
-      assert has_element?(view, "#example-signup pre", "defmodule MojaUI.Examples.Form.Signup")
+      assert has_element?(view, "#example-signup pre", "defmodule MyAppWeb.FormSignup")
       refute has_element?(view, "#install")
       refute has_element?(view, "#component-meta")
     end
@@ -256,8 +256,8 @@ defmodule MojaUIDocs.Components.FormTest do
 
       {:ok, view, html} = live(build_conn(), "/docs/forms?locale=sw")
       assert has_element?(view, "#guide h1", "Fomu")
-      assert has_element?(view, "#guide", "Vidhibiti vya daraja C")
-      assert has_element?(view, "#guide", "form/3 ya LiveViewTest hauvioni")
+      assert has_element?(view, "#guide", "Wijeti kama select")
+      assert has_element?(view, "#guide", "form/3 ya LiveViewTest haizioni")
       refute html =~ "MojaUI does not copy a form library"
     end
   end

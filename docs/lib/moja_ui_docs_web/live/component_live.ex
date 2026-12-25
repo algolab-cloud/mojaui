@@ -1,62 +1,33 @@
 defmodule MojaUIDocsWeb.ComponentLive do
   @moduledoc """
   A component page, `/components/:name`, built from the registry so nothing is
-  typed twice (plan 9). In order: the name and the one-line description, the
-  first example (rendered live, with its source), the install command, the other
-  examples, the moduledoc with the class and gzipped size from `registry.json`,
-  the attribute and slot tables from `__components__/0` and the keyboard table
-  from the moduledoc's `## Keyboard` section.
+  typed twice (`MojaUIDocs.ComponentPage`). In order: the title and the one-line
+  description, the main example (the first of the entry's `examples`), the
+  installation, the usage text, the other examples, the moduledoc with the class
+  and gzipped size, the attribute and slot tables, and the keyboard table.
 
-  The moduledoc's first sentence says what the description says, so the page
-  leaves it out when there is a description.
-
-  The module is `MojaUI.Components.<Name>` (`dropdown_menu` is
-  `MojaUI.Components.DropdownMenu`). A name with no module, no registry entry
-  and no example is a 404.
+  A name with no module, no registry entry and no example is a 404.
   """
   use MojaUIDocsWeb, :live_view
   use Gettext, backend: MojaUIDocs.Gettext
 
   import MojaUIDocsWeb.DocComponents
+  import MojaUIDocsWeb.ExampleFrame
 
-  alias MojaUIDocs.{Examples, Registry, SwDoc}
-
-  # The example shown under the description: the first of these that the
-  # component has, or else its first by name.
-  @main_examples ~w(basic variants inline static horizontal image states keys values open
-                    single settings bar)
+  alias MojaUI.Components.Tabs
+  alias MojaUIDocs.{ComponentPage, Registry}
 
   @impl true
   def mount(%{"name" => name}, _session, socket) do
-    entry = Registry.get(name)
-    examples = name |> Examples.for_component() |> main_first()
-    module = component_module(name, entry != nil or examples != [])
-
-    if is_nil(module) and is_nil(entry) and examples == [] do
-      raise MojaUIDocs.NotFoundError, "no component #{inspect(name)}"
-    end
-
-    {intro, keyboard} = module |> moduledoc() |> split_keyboard()
-    functions = functions(module)
-
-    # On `sw` the body comes from `priv/registry/docs/<name>.sw.md` (`SwDoc`);
-    # whatever the file lacks stays English.
-    sw = if socket.assigns[:locale] == "sw", do: SwDoc.load(name)
-    {intro, keyboard, functions} = localize(sw, intro, keyboard, functions)
-
-    description = Registry.description(entry)
-    intro = if description, do: drop_lead(intro), else: intro
+    page =
+      ComponentPage.load(name, socket.assigns.locale) ||
+        raise(MojaUIDocs.NotFoundError, "no component #{inspect(name)}")
 
     {:ok,
      socket
-     |> assign(:page_title, name)
-     |> assign(:name, (entry && entry["name"]) || name)
-     |> assign(:entry, entry)
-     |> assign(:description, description)
-     |> assign(:intro, intro)
-     |> assign(:keyboard, keyboard)
-     |> assign(:functions, functions)
-     |> assign(:examples, examples)
+     |> assign(:page, page)
+     |> assign(:page_title, page.title)
+     |> assign(:page_description, page.description)
      |> assign(:query, %{})}
   end
 
@@ -67,207 +38,223 @@ defmodule MojaUIDocsWeb.ComponentLive do
     {:noreply, assign(socket, :query, URI.decode_query(URI.parse(uri).query || ""))}
   end
 
-  @doc """
-  The component module for a registry name, or `nil`. With `known?` (the name
-  is in the registry or has examples) the module name is built; otherwise it
-  is only found when its atom already exists, so a URL cannot create atoms.
-  """
-  @spec component_module(String.t(), boolean()) :: module() | nil
-  def component_module(name, known?) do
-    name = Examples.normalize(name)
-
-    with true <- name =~ ~r/\A[a-z][a-z0-9_]*\z/,
-         {:ok, module} <- concat(Macro.camelize(name), known?),
-         true <- Code.ensure_loaded?(module),
-         true <- function_exported?(module, :__components__, 0) do
-      module
-    else
-      _ -> nil
-    end
-  end
-
-  defp concat(camel, true), do: {:ok, Module.concat(MojaUI.Components, camel)}
-
-  defp concat(camel, false) do
-    {:ok, Module.safe_concat(MojaUI.Components, camel)}
-  rescue
-    ArgumentError -> :error
-  end
-
-  defp main_first(examples) do
-    case Enum.find_value(@main_examples, fn name -> Enum.find(examples, &(&1.name == name)) end) do
-      nil -> examples
-      main -> [main | List.delete(examples, main)]
-    end
-  end
-
-  # The text without its first sentence. A text that starts with something else
-  # than prose (a heading, a list, code) is left as it is.
-  @doc false
-  def drop_lead(intro) do
-    [first | rest] = String.split(String.trim_leading(intro, "\n"), ~r/\n[ \t]*\n/, parts: 2)
-
-    if first =~ ~r/\A(?![ \t]{4}|```|[#|]|[-*] )/ do
-      first =
-        String.replace(first, ~r/\A.*?(?<!e\.g|i\.e)[.!?](?=\s+[\p{Lu}`\[]|\s*\z)\s*/su, "")
-
-      Enum.join(Enum.reject([first | rest], &(&1 == "")), "\n\n")
-    else
-      intro
-    end
-  end
-
-  defp moduledoc(nil), do: nil
-
-  defp moduledoc(module) do
-    case Code.fetch_docs(module) do
-      {:docs_v1, _, _, _, %{"en" => doc}, _, _} -> doc
-      _ -> nil
-    end
-  end
-
-  defp localize(nil, intro, keyboard, functions), do: {intro, keyboard, functions}
-
-  defp localize(sw, intro, keyboard, functions) do
-    functions =
-      for {fun, %{attrs: attrs, slots: slots} = info} <- functions do
-        {fun,
-         %{info | attrs: translate_docs(sw, fun, attrs), slots: translate_docs(sw, fun, slots)}}
-      end
-
-    {if(sw.intro == "", do: intro, else: sw.intro), sw.keyboard || keyboard, functions}
-  end
-
-  defp translate_docs(sw, fun, entries) do
-    Enum.map(entries, fn entry ->
-      case SwDoc.attr_doc(sw, fun, entry.name) do
-        nil -> entry
-        text -> Map.put(entry, :doc, text)
-      end
-    end)
-  end
-
-  # [{function_name, %{attrs: [...], slots: [...]}}], in source order.
-  defp functions(nil), do: []
-
-  defp functions(module) do
-    module.__components__()
-    |> Enum.filter(fn {fun, _info} -> function_exported?(module, fun, 1) end)
-    |> Enum.sort_by(fn {_name, info} -> info[:line] || 0 end)
-    |> Enum.map(fn {fun, info} ->
-      {fun,
-       %{
-         attrs: Enum.sort_by(info[:attrs] || [], & &1[:line]),
-         slots: Enum.sort_by(info[:slots] || [], & &1[:line])
-       }}
-    end)
-  end
-
   @impl true
   def render(assigns) do
     assigns =
-      assigns
-      |> assign(:main, List.first(assigns.examples))
-      |> assign(:more, Enum.drop(assigns.examples, 1))
-      |> assign(:meta?, assigns.entry != nil and !assigns.entry["docs_only"])
+      assign(assigns,
+        main: List.first(assigns.page.examples),
+        more: Enum.drop(assigns.page.examples, 1)
+      )
 
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash}>
-      <article id="component" data-component={@name} class="max-w-4xl space-y-10">
-        <header class="space-y-3">
-          <h1 class="text-3xl font-semibold tracking-tight">{@name}</h1>
-          <p :if={@description} id="component-description" class="text-lg text-muted-foreground">
-            {@description}
-          </p>
-        </header>
-
-        <section :if={@main} id="preview" class="!mt-6">
-          <.example example={@main} entry={@entry} query={@query} />
-        </section>
-
-        <section :if={!@entry || !@entry["docs_only"]} id="install" class="space-y-3">
-          <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "Installation")}</h2>
-          <.code_block code={"mix moja_ui.add " <> @name} />
-        </section>
-
-        <section :if={@more != []} id="examples" class="space-y-6">
-          <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "Examples")}</h2>
-          <.example :for={ex <- @more} example={ex} entry={@entry} query={@query} titled />
-        </section>
-
-        <section :if={@meta? || String.trim(@intro) != ""} id="about" class="space-y-4">
-          <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "About")}</h2>
-          <.markdown
-            :if={String.trim(@intro) != ""}
-            text={@intro}
-            demote
-            class="text-muted-foreground"
-          />
-          <dl
-            :if={@meta?}
-            id="component-meta"
-            class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground"
-          >
-            <div class="flex gap-1">
-              <dt>{dgettext("docs", "Class")}:</dt>
-              <dd data-class={@entry["class"]}>
-                {String.upcase(@entry["class"] || "")} · {Layouts.class_title(@entry["class"] || "")}
-              </dd>
+      <.doc_page
+        id="component"
+        data-component={@page.name}
+        title={@page.title}
+        description={@page.description}
+        path={@page.path}
+        toc={@page.toc}
+        wide={@page.block?}
+      >
+        <div class="space-y-12">
+          <section :if={@main} id="preview" aria-label={dgettext("docs", "Preview")}>
+            <div id={"example-" <> @main.name}>
+              <.example_frame example={@main} query={@query} page={@current_path} />
             </div>
-            <div :if={@entry["js_gz_kb"]} class="flex gap-1">
-              <dt>{dgettext("docs", "JavaScript, gzipped")}:</dt>
-              <dd>{@entry["js_gz_kb"]} KB</dd>
+          </section>
+
+          <.installation :if={@page.install?} page={@page} />
+
+          <section :if={@page.usage} id="usage-text">
+            <.markdown text={@page.usage} id="usage" />
+          </section>
+
+          <section :if={@more != []} id="examples" class="scroll-m-20 space-y-10">
+            <.section_heading to="examples">{dgettext("docs", "Examples")}</.section_heading>
+            <div :for={ex <- @more} id={"example-" <> ex.name} class="scroll-m-20">
+              <.section_heading level={3} to={"example-" <> ex.name}>{ex.title}</.section_heading>
+              <p :if={ex.description} class="mt-2 leading-7">{inline_markdown(ex.description)}</p>
+              <.example_frame example={ex} query={@query} page={@current_path} class="mt-4" />
             </div>
-          </dl>
-        </section>
+            <p :if={@page.gallery} id="gallery-link" class="leading-7">
+              <.link navigate={@page.gallery} class="font-medium underline underline-offset-4">
+                {dgettext("docs", "See all the charts, by kind")}
+              </.link>
+            </p>
+          </section>
 
-        <section :if={@functions != []} id="api" class="space-y-6">
-          <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "API")}</h2>
-          <div :for={{fun, info} <- @functions} id={"api-#{fun}"} class="space-y-3">
-            <h3 class="font-mono text-base font-semibold">&lt;.{fun}&gt;</h3>
-            <.attr_table :if={info.attrs != []} id={"attrs-#{fun}"} attrs={info.attrs} />
-            <.slot_table :if={info.slots != []} id={"slots-#{fun}"} slots={info.slots} />
-          </div>
-        </section>
+          <section :if={ComponentPage.about?(@page)} id="about" class="scroll-m-20 space-y-4">
+            <.section_heading to="about">{dgettext("docs", "About")}</.section_heading>
+            <.markdown
+              :if={@page.intro != ""}
+              text={@page.intro}
+              id="about-text"
+              prefix="about-"
+              demote
+            />
+            <dl
+              :if={ComponentPage.meta?(@page)}
+              id="component-meta"
+              class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground"
+            >
+              <div class="flex gap-1">
+                <dt>{dgettext("docs", "Built with")}:</dt>
+                <dd data-class={@page.entry["class"]}>
+                  {Layouts.class_title(@page.entry["class"] || "")}
+                </dd>
+              </div>
+              <div :if={@page.entry["js_gz_kb"]} class="flex gap-1">
+                <dt>{dgettext("docs", "JavaScript, gzipped")}:</dt>
+                <dd>{@page.entry["js_gz_kb"]} KB</dd>
+              </div>
+            </dl>
+          </section>
 
-        <section :if={@keyboard} class="space-y-3">
-          <h2 class="text-xl font-semibold tracking-tight">{dgettext("docs", "Keyboard")}</h2>
-          <.keyboard_table keyboard={@keyboard} />
-        </section>
-      </article>
+          <section :if={@page.functions != []} id="api" class="scroll-m-20 space-y-8">
+            <.section_heading to="api">{dgettext("docs", "API Reference")}</.section_heading>
+            <div
+              :for={{fun, info} <- @page.functions}
+              id={"api-#{fun}"}
+              class="scroll-m-20 space-y-3"
+            >
+              <.section_heading level={3} to={"api-#{fun}"} class="font-mono text-[0.9375rem]">
+                &lt;.{fun}&gt;
+              </.section_heading>
+              <.attr_table :if={info.attrs != []} id={"attrs-#{fun}"} attrs={info.attrs} />
+              <.slot_table :if={info.slots != []} id={"slots-#{fun}"} slots={info.slots} />
+            </div>
+          </section>
+
+          <section :if={@page.keyboard} id="keyboard" class="scroll-m-20 space-y-4">
+            <.section_heading to="keyboard">{dgettext("docs", "Keyboard")}</.section_heading>
+            <.keyboard_table keyboard={@page.keyboard} />
+          </section>
+        </div>
+      </.doc_page>
     </Layouts.app>
     """
   end
 
-  attr :example, :map, required: true
-  attr :entry, :map, default: nil
-  attr :query, :map, required: true
-  attr :titled, :boolean, default: false
+  attr :page, :map, required: true
 
-  # One example: the live preview and its source.
-  defp example(assigns) do
+  # The command, or the same by hand: what it needs, its scripts and its source.
+  defp installation(assigns) do
     ~H"""
-    <div id={"example-" <> @example.name} class="space-y-3">
-      <h3 :if={@titled && @example.module} class="text-lg font-medium">{@example.module.title()}</h3>
-      <%!-- A block is a screen's width: no padding that would squeeze it. --%>
-      <div class={[
-        "flex min-h-40 items-center justify-center-safe rounded-xl border max-sm:overflow-x-auto",
-        if(@entry && @entry["block"], do: "overflow-hidden p-0", else: "p-4 sm:p-10")
-      ]}>
-        <.live_component
-          :if={@example.module}
-          module={@example.module}
-          id={"example-live-" <> @example.name}
-          query={@query}
-        />
-      </div>
-      <details class="rounded-lg border">
-        <summary class="cursor-pointer px-4 py-2 text-sm font-medium">
-          {dgettext("docs", "Source")}
-        </summary>
-        <pre class="overflow-x-auto border-t bg-muted p-4 text-sm leading-6"><code>{@example.source}</code></pre>
-      </details>
+    <section id="install" class="scroll-m-20">
+      <.section_heading to="install">{dgettext("docs", "Installation")}</.section_heading>
+      <Tabs.tabs :if={@page.source} id="install-tabs" value="command" class="mt-4 gap-4">
+        <Tabs.tabs_list
+          for="install-tabs"
+          variant="line"
+          label={dgettext("docs", "Installation")}
+          class="gap-5 p-0"
+        >
+          <Tabs.tabs_trigger for="install-tabs" value="command" class="px-0">
+            {dgettext("docs", "Command")}
+          </Tabs.tabs_trigger>
+          <Tabs.tabs_trigger for="install-tabs" value="manual" class="px-0">
+            {dgettext("docs", "Manual")}
+          </Tabs.tabs_trigger>
+        </Tabs.tabs_list>
+        <Tabs.tabs_content for="install-tabs" value="command" selected>
+          <.command name={@page.name} />
+        </Tabs.tabs_content>
+        <Tabs.tabs_content for="install-tabs" value="manual">
+          <.manual page={@page} />
+        </Tabs.tabs_content>
+      </Tabs.tabs>
+      <.command :if={!@page.source} name={@page.name} class="mt-4" />
+    </section>
+    """
+  end
+
+  attr :name, :string, required: true
+  attr :class, :any, default: nil
+
+  defp command(assigns) do
+    ~H"""
+    <div class={@class}>
+      <.source id="install-command" code={"mix moja_ui.add " <> @name} lang="bash" />
     </div>
+    """
+  end
+
+  attr :page, :map, required: true
+
+  defp manual(assigns) do
+    ~H"""
+    <ol
+      id="install-manual"
+      class="[counter-reset:step] space-y-8 [&>li]:relative [&>li]:ps-10 [&>li]:[counter-increment:step] [&>li]:before:absolute [&>li]:before:start-0 [&>li]:before:top-0 [&>li]:before:flex [&>li]:before:size-6 [&>li]:before:items-center [&>li]:before:justify-center [&>li]:before:rounded-md [&>li]:before:bg-muted [&>li]:before:text-xs [&>li]:before:font-medium [&>li]:before:content-[counter(step)]"
+    >
+      <li>
+        <p class="leading-6">
+          {dgettext("docs", "Set up the library once, as the installation guide shows.")}
+          <.link navigate="/docs/installation" class="font-medium underline underline-offset-4">
+            {dgettext("docs", "Installation")}
+          </.link>
+        </p>
+      </li>
+      <li :if={@page.depends_on != []}>
+        <p class="leading-6">{dgettext("docs", "Add the components it is built from:")}</p>
+        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+          <li :for={name <- @page.depends_on}>
+            <.link
+              navigate={"/components/" <> name}
+              class="font-medium underline underline-offset-4"
+            >{Registry.title(name)}</.link>
+          </li>
+        </ul>
+      </li>
+      <li :if={@page.widgets != []}>
+        <p class="leading-6">
+          {inline_markdown(dgettext("docs", "Import its script in `assets/js/moja_ui.js`:"))}
+        </p>
+        <.source
+          id="install-scripts"
+          code={Enum.map_join(@page.widgets, "\n", &~s(import "moja_ui/#{&1}"))}
+          lang="js"
+          class="mt-3"
+        />
+      </li>
+      <li>
+        <p class="leading-6">
+          {inline_markdown(
+            dgettext(
+              "docs",
+              "Copy the source into `lib/my_app_web/components/ui/%{file}`, and put your app's name in place of `MyAppWeb`:",
+              file: @page.source.file
+            )
+          )}
+        </p>
+        <div class="mt-3 [&_[data-source-fold]]:rounded-xl">
+          <.live_component
+            module={MojaUIDocsWeb.SourceFold}
+            id="install-source"
+            code={@page.source.code}
+            name={@page.source.file}
+            file={@page.source.file}
+          />
+        </div>
+      </li>
+      <li>
+        <p class="leading-6">
+          {inline_markdown(
+            dgettext(
+              "docs",
+              "Import it where you use it, or in `html_helpers` for the whole app:"
+            )
+          )}
+        </p>
+        <.source
+          id="install-import"
+          code={"import MyAppWeb.Components.UI." <> Macro.camelize(@page.name)}
+          lang="elixir"
+          class="mt-3"
+        />
+      </li>
+    </ol>
     """
   end
 end

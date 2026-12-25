@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.badge variant="secondary">Rasimu</.badge>

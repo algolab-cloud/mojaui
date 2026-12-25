@@ -1,6 +1,6 @@
 Kile ambacho orodha au jedwali linaonyesha likiwa halina safu: hakuna kitu bado, imeshindwa, au inapakia.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Orodha huwa katika moja ya hali nne: safu zake, au moja ya hizi tatu. Onyesha moja yao mahali pa safu, kamwe si fremu tupu.
+Maandishi ya HTML tu, hakuna JavaScript. Orodha huwa katika moja ya hali nne: safu zake, au moja ya hizi tatu. Onyesha moja yao mahali pa safu, kamwe si fremu tupu.
 
 ```heex
 <.list_skeleton :if={@loading} />

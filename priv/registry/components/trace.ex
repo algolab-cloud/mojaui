@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Trace do
   @moduledoc """
   A list of steps with their status and duration, such as what an assistant did.
 
-  Class A: markup only, no JavaScript. A step with content is a `collapsible`, a
-  native `<details>`, so the browser opens and closes it.
+  Markup only, no JavaScript. A step with content is a `collapsible`, a native
+  `<details>`, so the browser opens and closes it.
 
       <.trace label="What the assistant did">
         <.trace_step id="search" title="Searched the notes" status="done" duration="1.2 s">

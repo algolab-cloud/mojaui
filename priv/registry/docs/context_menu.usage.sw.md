@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.context_menu id="file-menu">
@@ -9,7 +9,7 @@
 </.context_menu>
 ```
 
-## Composition
+## Muundo
 
 ```text
 context_menu

@@ -2,11 +2,12 @@ defmodule MojaUI.Components.TimeChart do
   @moduledoc """
   A stacked-column chart over time, drawn on the server in HTML.
 
-  Class A: markup only, no JavaScript. Each entry of `data` is
+  Markup only, no JavaScript. Each entry of `data` is
   `%{label: "09", values: [3, 2, 1]}`, one value per entry of `series`. A series
-  is `%{name: "Staff", color: "chart-1"}`; `color` is `"chart-1"` to `"chart-5"`,
-  `"primary"`, `"success"` or `"destructive"`, and `hatch: true` draws it as
-  diagonal stripes, so it stays apart from its neighbours without colour.
+  is `%{name: "Staff", color: "chart-1"}`; `color` is `"chart-1"` to
+  `"chart-5"`, `"primary"`, `"success"` or `"destructive"`, and `hatch: true`
+  draws it as diagonal stripes, so it stays apart from its neighbours without
+  colour.
 
       <.time_chart
         id="calls-by-hour"

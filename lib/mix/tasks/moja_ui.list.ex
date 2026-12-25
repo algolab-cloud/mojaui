@@ -14,6 +14,11 @@ defmodule Mix.Tasks.MojaUi.List do
 
   Blocks, the registry's ready-made sections of a screen, are listed after the
   components under "Blocks:", with the same columns.
+
+  ## Options
+
+    * `--registry`: read another registry, the folder that holds its
+      `registry.json` (default: the one in the package)
   """
 
   use Mix.Task

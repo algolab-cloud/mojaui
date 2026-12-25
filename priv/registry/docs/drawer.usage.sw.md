@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.drawer id="goal">
@@ -12,7 +12,7 @@
 </.drawer>
 ```
 
-## Composition
+## Muundo
 
 ```text
 drawer

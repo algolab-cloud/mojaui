@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Message do
   @moduledoc """
   One turn in a conversation: an optional avatar, header, bubble and footer.
 
-  Class A: markup only, no JavaScript. The look is shadcn/ui new-york v4's
-  `message` and its parts:
+  Markup only, no JavaScript. The look is shadcn/ui new-york v4's `message` and
+  its parts:
 
       <.message>
         <.message_avatar><.avatar><.avatar_fallback>AR</.avatar_fallback></.avatar></.message_avatar>

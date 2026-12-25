@@ -1,6 +1,6 @@
 Swichi inayowasha au kuzima mpangilio mmoja.
 
-Daraja A: HTML tu, hakuna JavaScript. Inatoa `<input type="checkbox" role="switch">` asilia, kwa hiyo `Space` inaibadilisha, fomu inaituma, na kisoma-skrini kinatangaza "swichi, imewashwa" au "swichi, imezimwa". Njia ni input yenyewe (`appearance-none`, `rounded-full`) na kitovu ni ndugu yake ambacho CSS inakisogeza input ikiwa `:checked`.
+HTML tu, hakuna JavaScript. Inatoa `<input type="checkbox" role="switch">` asilia, kwa hiyo `Space` inaibadilisha, fomu inaituma, na kisoma-skrini kinatangaza "swichi, imewashwa" au "swichi, imezimwa". Njia ni input yenyewe (`appearance-none`, `rounded-full`) na kitovu ni ndugu yake ambacho CSS inakisogeza input ikiwa `:checked`.
 
 Umbo ni la shadcn: `h-[1.15rem] w-8` (`size="sm"`: `h-3.5 w-6`), `bg-primary` ikiwa imewashwa na `bg-input` ikiwa imezimwa. Kitovu kinasogea upande mwingine katika `dir="rtl"`.
 

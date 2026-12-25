@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.dropdown_menu id="actions">
@@ -13,7 +13,7 @@
 
 Sehemu za visanduku, chaguo moja na menyu ndogo ziko kwenye `dropdown_menu_extras`.
 
-## Composition
+## Muundo
 
 ```text
 dropdown_menu

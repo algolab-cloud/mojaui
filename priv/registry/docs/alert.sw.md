@@ -1,6 +1,6 @@
 Ujumbe mfupi unaojitokeza kwenye ukurasa: kidokezo, matokeo, tatizo.
 
-Daraja A: HTML tu, hakuna JavaScript. Sehemu tatu, kama shadcn/ui new-york v4: `alert/1`, `alert_title/1` na `alert_description/1`, pamoja na aikoni ya hiari.
+HTML tu, hakuna JavaScript. Sehemu tatu, kama shadcn/ui new-york v4: `alert/1`, `alert_title/1` na `alert_description/1`, pamoja na aikoni ya hiari.
 
 ```heex
 <.alert>

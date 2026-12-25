@@ -2,9 +2,9 @@ defmodule MojaUI.Components.TimeInput do
   @moduledoc """
   A time typed by its parts: the hour, the minute and, on a 12 hour clock, AM or PM.
 
-  Class B: markup plus a colocated hook (`.Segments`), no UI SDK. Each part is a
-  small text field that reads as an APG spin button, and the parts sit in one box
-  like `input`'s: `h-9`, `rounded-md`, a 1 px border.
+  Markup plus a colocated hook (`.Segments`), no UI SDK. Each part is a small
+  text field that reads as an APG spin button, and the parts sit in one box like
+  `input`'s: `h-9`, `rounded-md`, a 1 px border.
 
       <.field :let={c} field={@form[:opens_at]} label="Opens at">
         <.time_input {c} min="08:00" max="18:00" minute_step={15} />

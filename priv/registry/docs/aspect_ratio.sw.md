@@ -1,6 +1,6 @@
 Kisanduku kinachoshikilia uwiano wa upana na urefu, kwa picha, video au ramani.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Kinaweka sifa ya CSS `aspect-ratio` kwenye kizuizi chenye upana wa mzazi wake, kwa hiyo urefu unafuata upana. Hakuna kinachopimwa kwenye kivinjari.
+Maandishi ya HTML tu, hakuna JavaScript. Kinaweka sifa ya CSS `aspect-ratio` kwenye kizuizi chenye upana wa mzazi wake, kwa hiyo urefu unafuata upana. Hakuna kinachopimwa kwenye kivinjari.
 
 ```heex
 <.aspect_ratio ratio="16/9" class="overflow-hidden rounded-lg bg-muted">

@@ -52,6 +52,9 @@ msgstr "Saa za mfumo wa saa 12"
 msgid "12 results"
 msgstr "matokeo 12"
 
+msgid "139 more customers than in December."
+msgstr "Wateja 139 zaidi ya Desemba."
+
 msgid "14D"
 msgstr "Siku 14"
 
@@ -61,17 +64,35 @@ msgstr "Njia 16"
 msgid "2 Dec"
 msgstr "2 Des"
 
+msgid "2.5K is short for 2,520."
+msgstr "elfu 2.5 ni kifupi cha 2,520."
+
 msgid "30D"
 msgstr "Siku 30"
 
+msgid "52 missed calls in June, the fewest this year."
+msgstr "Simu 52 zilikosa Juni, chache kuliko miezi yote ya mwaka huu."
+
+msgid "52 of 754 calls were missed."
+msgstr "Simu 52 kati ya 754 zilikosa kupokelewa."
+
+msgid "702 calls in June, 10% more than in May."
+msgstr "Simu 702 mwezi Juni, 10% zaidi ya Mei."
+
 msgid "7D"
 msgstr "Siku 7"
+
+msgid "900 calls in June, by channel"
+msgstr "Simu 900 mwezi Juni, kwa njia"
 
 msgid "A LiveView upload"
 msgstr "Upakiaji wa LiveView"
 
 msgid "A badge that goes somewhere is a real link."
 msgstr "Alama inayoenda mahali ni kiungo halisi."
+
+msgid "A bar of menus, as in a desktop application, with one tab stop, arrow keys between menus, shortcuts, checkbox and radio items and sub-menus."
+msgstr "Upau wa menyu, kama kwenye programu ya kompyuta: kituo kimoja cha Tab, vitufe vya mishale kati ya menyu, mikato ya kibodi, vipengee vya tiki na vya chaguo moja, na menyu ndogo."
 
 msgid "A bar that shows how far a task has got, or that it is working when its length is not known."
 msgstr "Upau unaoonyesha kazi imefika wapi, au kwamba inaendelea pale ambapo urefu wake haujulikani."
@@ -319,6 +340,9 @@ msgstr "Orodha ya chaguo yenye lebo."
 msgid "A level that opens a menu of its sibling pages."
 msgstr "Ngazi inayofungua menyu ya kurasa zinazolingana nayo."
 
+msgid "A line marks the month."
+msgstr "Mstari unaonyesha mwezi."
+
 msgid "A line under the label says what ticking it does."
 msgstr "Mstari chini ya lebo unaeleza kinachotokea ukiweka alama."
 
@@ -363,6 +387,9 @@ msgstr "Menyu inachagua safu zipi zionyeshwe."
 
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr "Menyu ya vitendo inayofunguliwa kwa kitufe, yenye vichwa, makundi, mistari ya kutenganisha, njia za mkato, viungo na vipengee vya kufuta."
+
+msgid "A menu that opens at the pointer on a right-click or a long press, or from the keyboard, with checkbox items, radio items, sub-menus and shortcuts."
+msgstr "Menyu inayofunguka mahali pa kishale kwa kubofya kulia au kubonyeza kwa muda, au kwa kibodi, yenye vipengee vya tiki, vya chaguo moja, menyu ndogo na mikato ya kibodi."
 
 msgid "A modal dialog that interrupts the user with important content and expects a response."
 msgstr "Dirisha la mazungumzo linalomkatiza mtumiaji kwa maudhui muhimu na linalotarajia jibu."
@@ -459,6 +486,9 @@ msgstr "Kidukizo kinachoonyesha maelezo kuhusu kipengele kinapopata kitovu cha k
 
 msgid "A preset select with from and to date pickers for a custom range, in one toolbar row."
 msgstr "Kichagua kipindi chenye tarehe za kuanzia na hadi kwa kipindi maalum, kwenye safu moja ya zana."
+
+msgid "A preview of what a link leads to, shown on hover and keyboard focus after a short delay."
+msgstr "Muhtasari wa kile ambacho kiungo kinaelekea, unaoonekana kishale au fokasi ya kibodi ikikaa juu yake kwa muda mfupi."
 
 msgid "A profile preview"
 msgstr "Muhtasari wa wasifu"
@@ -693,6 +723,9 @@ msgstr "Msaidizi wa AI"
 
 msgid "API"
 msgstr "API"
+
+msgid "About 790 calls expected in August."
+msgstr "Takriban simu 790 zinatarajiwa Agosti."
 
 msgid "Above the link, its end lined up and moved by 8 px."
 msgstr "Juu ya kiungo, mwisho wake umejipanga na kusogezwa kwa px 8."
@@ -988,8 +1021,11 @@ msgstr "Jibu"
 msgid "Answer rate"
 msgstr "Kiwango cha kupokea"
 
-msgid "Answer rate, 72 percent"
-msgstr "Kiwango cha kupokea, asilimia 72"
+msgid "Answer rate, 93 percent"
+msgstr "Kiwango cha kupokea, asilimia 93"
+
+msgid "Answer rate, June"
+msgstr "Kiwango cha kupokea, Juni"
 
 msgid "Answer time"
 msgstr "Muda wa kujibu"
@@ -997,11 +1033,23 @@ msgstr "Muda wa kujibu"
 msgid "Answered"
 msgstr "Zilizopokelewa"
 
+msgid "Answered and missed calls, January to June"
+msgstr "Simu zilizopokelewa na zilizokosa, Januari hadi Juni"
+
+msgid "Answered and missed calls, day by day"
+msgstr "Simu zilizopokelewa na zilizokosa, siku kwa siku"
+
+msgid "Answered by"
+msgstr "Aliyepokea"
+
 msgid "Answered by the line"
 msgstr "Zilizopokelewa na laini"
 
 msgid "Answered call"
 msgstr "Imepokelewa"
+
+msgid "Answered calls, by staff and by the assistant"
+msgstr "Simu zilizopokelewa na wafanyakazi na msaidizi"
 
 msgid "Answers about your plan."
 msgstr "Majibu kuhusu mpango wako."
@@ -1066,8 +1114,29 @@ msgstr "Una uhakika kabisa?"
 msgid "Area"
 msgstr "Eneo"
 
+msgid "Area in steps"
+msgstr "Eneo la ngazi"
+
+msgid "Area with a choice of time"
+msgstr "Eneo lenye chaguo la muda"
+
+msgid "Area with a gap"
+msgstr "Eneo lenye pengo"
+
+msgid "Area with a goal"
+msgstr "Eneo lenye lengo"
+
 msgid "Area with a gradient"
 msgstr "Eneo lenye mwinuko wa rangi"
+
+msgid "Area with a legend"
+msgstr "Eneo lenye ufunguo"
+
+msgid "Area with axes"
+msgstr "Eneo lenye mihimili"
+
+msgid "Area with straight lines"
+msgstr "Eneo lenye mistari iliyonyooka"
 
 msgid "As a link"
 msgstr "Kama kiungo"
@@ -1099,12 +1168,6 @@ msgstr "Mhusika"
 msgid "Assistant"
 msgstr "Msaidizi"
 
-msgid "Assistant and staff skills"
-msgstr "Ujuzi wa msaidizi na wafanyakazi"
-
-msgid "Assistant skills"
-msgstr "Ujuzi wa msaidizi"
-
 msgid "At any time. The difference is added to your next bill."
 msgstr "Wakati wowote. Tofauti huongezwa kwenye bili inayofuata."
 
@@ -1129,8 +1192,14 @@ msgstr "Ambatisha risiti"
 msgid "Audit log"
 msgstr "Kumbukumbu"
 
+msgid "Aug"
+msgstr "Ago"
+
 msgid "Average call"
 msgstr "Wastani wa simu"
+
+msgid "Average: {c}"
+msgstr "Wastani: {c}"
 
 msgid "Back"
 msgstr "Rudi nyuma"
@@ -1168,8 +1237,26 @@ msgstr "Uhamisho wa benki"
 msgid "Bar"
 msgstr "Paa"
 
+msgid "Bar below zero"
+msgstr "Paa chini ya sifuri"
+
+msgid "Bar in many colours"
+msgstr "Paa za rangi nyingi"
+
+msgid "Bar on a track"
+msgstr "Paa kwenye njia"
+
+msgid "Bar with a choice of numbers"
+msgstr "Paa zenye chaguo la takwimu"
+
 msgid "Bar with labels"
 msgstr "Paa zenye maandishi"
+
+msgid "Bar with names inside"
+msgstr "Paa zenye majina ndani"
+
+msgid "Bar with one picked out"
+msgstr "Paa zenye moja iliyoangaziwa"
 
 msgid "Baraka Mushi"
 msgstr "Baraka Mushi"
@@ -1194,6 +1281,9 @@ msgstr "Maharage"
 
 msgid "Beautifully designed components that you can copy and paste into your apps."
 msgstr "Vijenzi vilivyoundwa kwa uzuri ambavyo unaweza kunakili na kubandika kwenye programu zako."
+
+msgid "Best at speed, weakest at follow-up."
+msgstr "Bora kwa kasi, dhaifu kwa ufuatiliaji."
 
 msgid "Billing"
 msgstr "Malipo"
@@ -1369,20 +1459,26 @@ msgstr "Simu"
 msgid "Calls a day"
 msgstr "Simu kwa siku"
 
+msgid "Calls answered, January to June"
+msgstr "Simu zilizopokelewa, Januari hadi Juni"
+
+msgid "Calls answered, against the average"
+msgstr "Simu zilizopokelewa, dhidi ya wastani"
+
+msgid "Calls answered, and what we expect"
+msgstr "Simu zilizopokelewa, na tunazotarajia"
+
+msgid "Calls answered, no numbers for March"
+msgstr "Simu zilizopokelewa, Machi haina takwimu"
+
 msgid "Calls at once"
 msgstr "Simu kwa mara moja"
 
 msgid "Calls by channel"
 msgstr "Simu kwa njia"
 
-msgid "Calls by channel, donut"
-msgstr "Simu kwa njia, donati"
-
-msgid "Calls by channel, radial"
-msgstr "Simu kwa njia, mviringo"
-
-msgid "Calls by channel, rose"
-msgstr "Simu kwa njia, waridi"
+msgid "Calls by channel, May inside and June outside"
+msgstr "Simu kwa njia, Mei ndani na Juni nje"
 
 msgid "Calls by hour"
 msgstr "Simu kwa saa"
@@ -1395,6 +1491,9 @@ msgstr "Simu kwa siku ya wiki"
 
 msgid "Calls can now be moved to a colleague with one press."
 msgstr "Sasa simu inaweza kuhamishiwa kwa mwenzako kwa bonyezo moja."
+
+msgid "Calls day by day, April to June"
+msgstr "Simu siku kwa siku, Aprili hadi Juni"
 
 msgid "Calls go out from your company number."
 msgstr "Simu zinatoka kwenye namba ya kampuni yako."
@@ -1486,6 +1585,9 @@ msgstr "Maudhui ya katikati yanasomwa kutoka kulia."
 msgid "Change"
 msgstr "Kubadilisha"
 
+msgid "Change in the number of customers"
+msgstr "Mabadiliko ya idadi ya wateja"
+
 msgid "Change the name"
 msgstr "Badili jina"
 
@@ -1542,6 +1644,9 @@ msgstr "Vipengee vya kisanduku cha kuteua na vya redio"
 
 msgid "Checkbox items, radio items and a sub-menu"
 msgstr "Vipengee vya kisanduku cha kuteua, vya redio na menyu ndogo"
+
+msgid "Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked."
+msgstr "Vipengee vya tiki, vya chaguo moja na menyu ndogo za menyu kunjuzi, na seva inaweza kuweka kilichochaguliwa."
 
 msgid "Checkboxes"
 msgstr "Visanduku"
@@ -1903,6 +2008,9 @@ msgstr "Lengo la siku"
 msgid "Dark"
 msgstr "Giza"
 
+msgid "Dark on a light page, light on a dark one."
+msgstr "Cheusi kwenye ukurasa mweupe, cheupe kwenye ukurasa mweusi."
+
 msgid "Data is encrypted on the way and at rest, and backed up every night."
 msgstr "Data husimbwa ikiwa safarini na ikiwa imehifadhiwa, na huwekwa nakala kila usiku."
 
@@ -2070,6 +2178,18 @@ msgstr "Tayari"
 
 msgid "Donut"
 msgstr "Donati"
+
+msgid "Donut with a choice of channel"
+msgstr "Donati yenye chaguo la njia"
+
+msgid "Donut with a total"
+msgstr "Donati yenye jumla"
+
+msgid "Donut with one picked out"
+msgstr "Donati yenye kipande kilichoangaziwa"
+
+msgid "Donut with round corners"
+msgstr "Donati yenye kona za mviringo"
 
 msgid "Door code word"
 msgstr "Neno la siri la mlango"
@@ -2247,6 +2367,9 @@ msgstr "Panua"
 
 msgid "Expand from the server"
 msgstr "Panua kutoka kwa seva"
+
+msgid "Expected"
+msgstr "Zinazotarajiwa"
 
 msgid "Export"
 msgstr "Hamisha"
@@ -2515,6 +2638,9 @@ msgstr "Nenda"
 msgid "Go to"
 msgstr "Nenda"
 
+msgid "Goal: 550"
+msgstr "Lengo: 550"
+
 msgid "Good morning, how can we help?"
 msgstr "Habari za asubuhi, tunaweza kukusaidiaje?"
 
@@ -2545,6 +2671,9 @@ msgstr "Kundi lenye idadi"
 msgid "Group with an icon"
 msgstr "Kundi lenye ikoni"
 
+msgid "Grouped bar"
+msgstr "Paa kwa vikundi"
+
 msgid "Groups"
 msgstr "Makundi"
 
@@ -2569,11 +2698,23 @@ msgstr "Wageni"
 msgid "Guides"
 msgstr "Miongozo"
 
+msgid "Half donut"
+msgstr "Nusu donati"
+
 msgid "Hand to a team"
 msgstr "Kabidhi timu"
 
 msgid "Handle"
 msgstr "Jina la utambulisho"
+
+msgid "Happy customers"
+msgstr "Wateja walioridhika"
+
+msgid "Happy customers, 72 percent"
+msgstr "Wateja walioridhika, asilimia 72"
+
+msgid "Happy customers, June"
+msgstr "Wateja walioridhika, Juni"
 
 msgid "Harbour"
 msgstr "Bandari"
@@ -2634,6 +2775,12 @@ msgstr "Paa za mlalo"
 
 msgid "Hour"
 msgstr "Saa"
+
+msgid "Hours"
+msgstr "Saa"
+
+msgid "Hours covered, out of 24"
+msgstr "Saa zenye huduma, kati ya 24"
 
 msgid "Hover Card"
 msgstr "Kadi ya Kuelea"
@@ -2941,11 +3088,17 @@ msgstr "Vitufe vilivyounganishwa kwa vitendo vinavyohusiana."
 msgid "Juice"
 msgstr "Juisi"
 
+msgid "Jul"
+msgstr "Jul"
+
 msgid "Juma Ally"
 msgstr "Juma Ally"
 
 msgid "Jun"
 msgstr "Jun"
+
+msgid "June is the best month so far."
+msgstr "Juni ni mwezi bora hadi sasa."
 
 msgid "Just now — check your inbox."
 msgstr "Sasa hivi — angalia kikasha chako."
@@ -3009,6 +3162,15 @@ msgstr "Kubwa zaidi"
 
 msgid "Larger cells"
 msgstr "Seli kubwa"
+
+msgid "Last 3 months"
+msgstr "Miezi 3 iliyopita"
+
+msgid "Last 30 days"
+msgstr "Siku 30 zilizopita"
+
+msgid "Last 7 days"
+msgstr "Siku 7 zilizopita"
 
 msgid "Last command:"
 msgstr "Amri ya mwisho:"
@@ -3085,8 +3247,29 @@ msgstr "Namba za mistari na maandishi hatari"
 msgid "Line only"
 msgstr "Mstari tu"
 
+msgid "Line with a choice of numbers"
+msgstr "Mstari wenye chaguo la takwimu"
+
+msgid "Line with a forecast"
+msgstr "Mstari wenye makadirio"
+
+msgid "Line with axes"
+msgstr "Mstari wenye mihimili"
+
 msgid "Line with dots"
 msgstr "Mstari wenye vitone"
+
+msgid "Line with dots in many colours"
+msgstr "Mstari wenye vitone vya rangi nyingi"
+
+msgid "Line with labels"
+msgstr "Mstari wenye maandishi"
+
+msgid "Line with straight parts"
+msgstr "Mstari ulionyooka"
+
+msgid "Line with the average"
+msgstr "Mstari wenye wastani"
 
 msgid "Lines busy"
 msgstr "Laini zinazotumika"
@@ -3208,8 +3391,14 @@ msgstr "Siku za soko"
 msgid "Marketing emails"
 msgstr "Barua pepe za matangazo"
 
+msgid "Marks for the assistant, June"
+msgstr "Alama za msaidizi, Juni"
+
 msgid "Marks nothing by itself"
 msgstr "Haiweki alama yenyewe"
+
+msgid "Marks out of 100, June"
+msgstr "Alama kati ya 100, Juni"
 
 msgid "Marks the first match"
 msgstr "Huweka alama la kwanza"
@@ -3364,6 +3553,9 @@ msgstr "Vichujio zaidi kwenye dirisha"
 msgid "More options"
 msgstr "Chaguo zaidi"
 
+msgid "More visitors come on a mobile phone since March."
+msgstr "Tangu Machi, wageni wengi zaidi hutumia simu."
+
 msgid "More ways to save"
 msgstr "Njia zaidi za kuhifadhi"
 
@@ -3435,6 +3627,9 @@ msgstr "Neema hayupo mtandaoni"
 
 msgid "Nested"
 msgstr "Ndani ya nyingine"
+
+msgid "Net change"
+msgstr "Badiliko"
 
 msgid "New"
 msgstr "Mpya"
@@ -3715,6 +3910,9 @@ msgstr "Msimbo wa mara moja"
 msgid "Online"
 msgstr "Mtandaoni"
 
+msgid "Only Friday is covered day and night."
+msgstr "Ijumaa pekee ina huduma usiku na mchana."
+
 msgid "Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full."
 msgstr "Tarehe kati ya 5 Oktoba na 20 Novemba pekee ndizo zinazoweza kuchaguliwa; nafasi za 17 na 18 Oktoba zimejaa."
 
@@ -3723,6 +3921,9 @@ msgstr "Tarehe za ndani ya kipindi tu zinakubaliwa."
 
 msgid "Only the links"
 msgstr "Viungo tu"
+
+msgid "Only the tooltip, with nothing behind the bars."
+msgstr "Kidokezo pekee, bila kitu nyuma ya paa."
 
 msgid "Open"
 msgstr "Fungua"
@@ -3916,6 +4117,12 @@ msgstr "Mstari wa nje, kwa ukubwa tatu"
 msgid "Outstanding on the main account"
 msgstr "Kiasi kinachodaiwa kwenye akaunti kuu"
 
+msgid "Over the average since April."
+msgstr "Juu ya wastani tangu Aprili."
+
+msgid "Over the goal of 550 since April."
+msgstr "Juu ya lengo la 550 tangu Aprili."
+
 msgid "Overdue"
 msgstr "Imechelewa"
 
@@ -4087,6 +4294,21 @@ msgstr "Pai"
 msgid "Pie as a rose"
 msgstr "Pai la waridi"
 
+msgid "Pie in two rings"
+msgstr "Pai ya duara mbili"
+
+msgid "Pie with a legend"
+msgstr "Pai yenye ufunguo"
+
+msgid "Pie with names"
+msgstr "Pai yenye majina"
+
+msgid "Pie with numbers"
+msgstr "Pai yenye namba"
+
+msgid "Pie without lines between"
+msgstr "Pai isiyo na mistari kati"
+
 msgid "Pineapple"
 msgstr "Nanasi"
 
@@ -4231,11 +4453,50 @@ msgstr "Vichujio vya haraka"
 msgid "Radar"
 msgstr "Rada"
 
+msgid "Radar on a circle"
+msgstr "Rada kwenye duara"
+
+msgid "Radar on filled rings"
+msgstr "Rada kwenye duara zenye rangi"
+
+msgid "Radar on rings only"
+msgstr "Rada kwenye duara pekee"
+
+msgid "Radar with a filled grid"
+msgstr "Rada yenye gridi yenye rangi"
+
+msgid "Radar with a legend"
+msgstr "Rada yenye ufunguo"
+
+msgid "Radar with a scale"
+msgstr "Rada yenye kipimo"
+
+msgid "Radar with dots"
+msgstr "Rada yenye vitone"
+
+msgid "Radar with lines only"
+msgstr "Rada yenye mistari pekee"
+
+msgid "Radar with numbers"
+msgstr "Rada yenye namba"
+
 msgid "Radar with two series"
 msgstr "Rada yenye mfululizo miwili"
 
+msgid "Radar without a grid"
+msgstr "Rada isiyo na gridi"
+
 msgid "Radial bar"
 msgstr "Paa za mviringo"
+
+msgid "Radial bar on a grid"
+msgstr "Paa za mviringo kwenye gridi"
+
+msgid "Radial bar with labels"
+msgstr "Paa za mviringo zenye maandishi"
+
+msgid "Radial dial"
+msgstr "Kipimo cha mviringo"
 
 msgid "Radial progress"
 msgstr "Maendeleo ya mviringo"
@@ -4434,6 +4695,9 @@ msgstr "Hakiki"
 
 msgid "Rice"
 msgstr "Mchele"
+
+msgid "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open."
+msgstr "Maudhui kwenye kisanduku kando ya kitufe chake, kinachofunguliwa kwa kubonyeza, na maudhui yanabaki hai kikiwa wazi."
 
 msgid "Right"
 msgstr "Kulia"
@@ -4869,8 +5133,11 @@ msgstr "Shiriki kiungo"
 msgid "Share of calls"
 msgstr "Sehemu ya simu"
 
-msgid "Share of calls by channel"
-msgstr "Sehemu ya simu kwa njia"
+msgid "Share of the answered calls, by month"
+msgstr "Sehemu ya simu zilizopokelewa, kwa mwezi"
+
+msgid "Share of the calls in June, by channel"
+msgstr "Sehemu ya simu za Juni, kwa njia"
 
 msgid "Share this file?"
 msgstr "Ushiriki faili hili?"
@@ -5145,8 +5412,14 @@ msgstr "Vitufe vya mraba vyenye ikoni tu. Kila kimoja kinahitaji label."
 msgid "Stacked area"
 msgstr "Eneo lililorundikwa"
 
+msgid "Stacked area, as shares"
+msgstr "Eneo lililorundikwa, kwa asilimia"
+
 msgid "Stacked bar"
 msgstr "Paa zilizorundikwa"
+
+msgid "Stacked half circle"
+msgstr "Nusu duara iliyorundikwa"
 
 msgid "Stacked records"
 msgstr "Rekodi zilizopangwa"
@@ -5451,6 +5724,12 @@ msgstr "Vitendo vya fomu: kimoja cha msingi, vingine vya utulivu."
 msgid "The answer grows once a second; the view follows it."
 msgstr "Jibu hukua mara moja kwa sekunde; mwonekano hulifuta."
 
+msgid "The assistant is faster. Staff have the better tone."
+msgstr "Msaidizi ana kasi zaidi. Wafanyakazi wana toni bora."
+
+msgid "The assistant took half of the calls in June."
+msgstr "Msaidizi alipokea nusu ya simu za Juni."
+
 msgid "The avatar opens the account menu."
 msgstr "Avatar inafungua menyu ya akaunti."
 
@@ -5661,6 +5940,9 @@ msgstr "Vipindi vinavyotumika zaidi kwenye ripoti, kuanzia leo, na kimoja chako 
 msgid "The person the screen is about."
 msgstr "Mtu ambaye skrini inamhusu."
 
+msgid "The phone brings 35% of the calls."
+msgstr "Simu ya kawaida huleta 35% ya simu zote."
+
 msgid "The picture did not load: the initials stay."
 msgstr "Picha haikupakia: herufi za kwanza zinabaki."
 
@@ -5708,6 +5990,9 @@ msgstr "Seti ileile kila moja na ikoni."
 
 msgid "The second button opens more settings beside it."
 msgstr "Kitufe cha pili hufungua mipangilio zaidi kando yake."
+
+msgid "The sentence is in the language of the page."
+msgstr "Sentensi iko katika lugha ya ukurasa."
 
 msgid "The server adds a little every second. The end stays in view while it grows."
 msgstr "Seva huongeza kidogo kila sekunde. Mwisho hubaki ukionekana yanapoongezeka."
@@ -5874,6 +6159,12 @@ msgstr "Hali tatu za orodha isiyo na safu: hakuna cha kuonyesha, imeshindwa kupa
 msgid "The title starts on the right and the close button moves to the left."
 msgstr "Kichwa kinaanzia kulia na kitufe cha kufunga kinahamia kushoto."
 
+msgid "The tooltip is about one part of the bar."
+msgstr "Kidokezo kinahusu sehemu moja ya paa."
+
+msgid "The tooltip lists every series of the month."
+msgstr "Kidokezo huorodhesha takwimu zote za mwezi."
+
 msgid "The visit is booked for Tuesday morning."
 msgstr "Ziara imepangwa Jumanne asubuhi."
 
@@ -6018,14 +6309,29 @@ msgstr "Zana"
 msgid "Tooltip"
 msgstr "Kidokezo"
 
+msgid "Tooltip for one part"
+msgstr "Kidokezo cha sehemu moja"
+
 msgid "Tooltip with a crosshair"
 msgstr "Kidokezo chenye mistari ya mtambuka"
 
-msgid "Tooltip with formatted values"
-msgstr "Kidokezo chenye thamani zilizopangwa"
+msgid "Tooltip with a line"
+msgstr "Kidokezo chenye mstari"
 
 msgid "Tooltip with percentages"
 msgstr "Kidokezo chenye asilimia"
+
+msgid "Tooltip with short numbers"
+msgstr "Kidokezo chenye namba fupi"
+
+msgid "Tooltip with your own words"
+msgstr "Kidokezo chenye maneno yako"
+
+msgid "Tooltip without a border"
+msgstr "Kidokezo kisicho na mpaka"
+
+msgid "Tooltip without a pointer"
+msgstr "Kidokezo kisicho na kiashiria"
 
 msgid "Top"
 msgstr "Juu"
@@ -6059,6 +6365,9 @@ msgstr "Mbili"
 
 msgid "Two items, delivered on Friday."
 msgstr "Bidhaa mbili, zinafika Ijumaa."
+
+msgid "Two lines cross where the pointer is."
+msgstr "Mistari miwili hukutana kiashiria kilipo."
 
 msgid "Two people writing: theirs muted at the start, yours primary at the end."
 msgstr "Watu wawili wanaandika: za mwenzako ni hafifu upande wa mwanzo, zako ni za msisitizo upande wa mwisho."
@@ -6113,6 +6422,9 @@ msgstr "Ujumbe usiosomwa"
 
 msgid "Unread ones only"
 msgstr "Zisizosomwa tu"
+
+msgid "Up from 68% in May."
+msgstr "Imepanda kutoka 68% ya Mei."
 
 msgid "Up to 2 December"
 msgstr "Hadi tarehe 2 Desemba"
@@ -6222,47 +6534,11 @@ msgstr "Saa ya kutembelea"
 msgid "Visited"
 msgstr "Walitembelea"
 
-msgid "Visitors"
-msgstr "Wageni"
-
-msgid "Visitors by device"
-msgstr "Wageni kwa kifaa"
-
-msgid "Visitors by device, crosshair"
-msgstr "Wageni kwa kifaa, mistari ya mtambuka"
-
-msgid "Visitors by device, grouped"
-msgstr "Wageni kwa kifaa, kwa vikundi"
+msgid "Visitors by device, January to June"
+msgstr "Wageni kwa kifaa, Januari hadi Juni"
 
 msgid "Visitors by device, in thousands"
 msgstr "Wageni kwa kifaa, kwa maelfu"
-
-msgid "Visitors by device, lines"
-msgstr "Wageni kwa kifaa, mistari"
-
-msgid "Visitors by device, stacked"
-msgstr "Wageni kwa kifaa, zilizorundikwa"
-
-msgid "Visitors per month"
-msgstr "Wageni kwa mwezi"
-
-msgid "Visitors per month, dots"
-msgstr "Wageni kwa mwezi, vitone"
-
-msgid "Visitors per month, gradient fill"
-msgstr "Wageni kwa mwezi, rangi ya mwinuko"
-
-msgid "Visitors per month, horizontal"
-msgstr "Wageni kwa mwezi, mlalo"
-
-msgid "Visitors per month, labelled"
-msgstr "Wageni kwa mwezi, wenye maandishi"
-
-msgid "Visitors per month, line"
-msgstr "Wageni kwa mwezi, mstari"
-
-msgid "Visitors per month, steps"
-msgstr "Wageni kwa mwezi, ngazi"
 
 msgid "Visually or semantically separates content."
 msgstr "Hutenganisha maudhui kwa mwonekano au kwa maana."
@@ -6408,11 +6684,17 @@ msgstr "Saa ngapi inafaa kwa mapitio?"
 msgid "What to note"
 msgstr "Cha kuandika"
 
+msgid "What to show"
+msgstr "Cha kuonyesha"
+
 msgid "What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action."
 msgstr "Cha kuonyesha pale orodha au ukurasa hauna kitu bado: aikoni, kichwa, mstari wa maelezo na kitendo."
 
 msgid "WhatsApp"
 msgstr "WhatsApp"
+
+msgid "WhatsApp grew the most, from 190 to 268."
+msgstr "WhatsApp imekua zaidi, kutoka 190 hadi 268."
 
 msgid "When someone answers the phone."
 msgstr "Muda ambao simu inapokelewa."
@@ -6801,6 +7083,9 @@ msgstr "card_action hukaa mwishoni mwa kichwa."
 msgid "default, sm and xs."
 msgstr "default, sm na xs."
 
+msgid "happy"
+msgstr "wameridhika"
+
 msgid "highlight colours the code on the server, with no highlighter in the browser."
 msgstr "highlight hupaka msimbo rangi kwenye seva, bila kipaka rangi kwenye kivinjari."
 
@@ -6860,3 +7145,6 @@ msgstr "kuandika wa kwanza"
 
 msgid "xs, sm, the default and lg."
 msgstr "xs, sm, ya kawaida na lg."
+
+msgid "{b}: {c} calls answered"
+msgstr "{b}: simu {c} zimepokelewa"

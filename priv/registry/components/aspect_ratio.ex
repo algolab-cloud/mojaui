@@ -2,9 +2,9 @@ defmodule MojaUI.Components.AspectRatio do
   @moduledoc """
   A box that keeps a width-to-height ratio, for an image, a video or a map.
 
-  Class A: markup only, no JavaScript. It sets the CSS `aspect-ratio` property on
-  a block as wide as its parent, so the height follows the width. Nothing is
-  measured in the browser.
+  Markup only, no JavaScript. It sets the CSS `aspect-ratio` property on a block
+  as wide as its parent, so the height follows the width. Nothing is measured in
+  the browser.
 
       <.aspect_ratio ratio="16/9" class="overflow-hidden rounded-lg bg-muted">
         <img src={@cover} alt={@title} class="size-full object-cover" />

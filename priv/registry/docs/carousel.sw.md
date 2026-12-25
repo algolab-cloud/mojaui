@@ -1,6 +1,6 @@
 Slaidi unazozisogeza kwa kutelezesha kidole, kwa vitufe vya mshale au kwa vitufe vya iliyotangulia na inayofuata.
 
-Daraja B: maandishi ya HTML pamoja na kiunganishi cha ndani ya faili (`phx-hook=".Carousel"`), bila UI SDK. Slaidi ziko kwenye safu (au safu wima) inayosogea kwa CSS scroll-snap, kwa hiyo kutelezesha kidole, gurudumu na padi ya kugusa vyote hufanya kazi na kila mara husimama kwenye slaidi. Kiunganishi hufanya tu kile CSS haiwezi: husogeza slaidi moja kwa vitufe na vitufe vya mshale, huzima vitufe kwenye ncha, na huipa kila slaidi jina kama "1 kati ya 5".
+Maandishi ya HTML pamoja na kiunganishi cha ndani ya faili (`phx-hook=".Carousel"`), bila UI SDK. Slaidi ziko kwenye safu (au safu wima) inayosogea kwa CSS scroll-snap, kwa hiyo kutelezesha kidole, gurudumu na padi ya kugusa vyote hufanya kazi na kila mara husimama kwenye slaidi. Kiunganishi hufanya tu kile CSS haiwezi: husogeza slaidi moja kwa vitufe na vitufe vya mshale, huzima vitufe kwenye ncha, na huipa kila slaidi jina kama "1 kati ya 5".
 
 ```heex
 <.carousel id="photos" label="Picha" class="mx-12 w-full max-w-xs">

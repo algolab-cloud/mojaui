@@ -31,12 +31,8 @@ defmodule MojaUIDocsWeb.PagesTest do
       english = "An inline Lucide icon for the names the library itself uses"
       kiswahili = "Aikoni ya Lucide ndani ya ukurasa"
 
-      {:ok, view, _html} = live(conn, "/?locale=en")
-      assert has_element?(view, "#home-components [data-description]", english)
-
-      {:ok, view, html} = live(build_conn(), "/?locale=sw")
-      assert has_element?(view, "#home-components [data-description]", kiswahili)
-      refute html =~ english
+      {:ok, view, _html} = live(conn, "/components/icon?locale=en")
+      assert has_element?(view, "#component-description", english)
 
       {:ok, view, html} = live(build_conn(), "/components/icon?locale=sw")
       assert has_element?(view, "#component-description", kiswahili)
@@ -99,9 +95,19 @@ defmodule MojaUIDocsWeb.PagesTest do
       end
     end
 
+    test "every description, and the headings of every usage text, are in Kiswahili" do
+      Gettext.put_locale(MojaUI.Host.Gettext, "sw")
+
+      for %{"name" => name, "description" => english} = entry <- MojaUIDocs.Registry.components() do
+        assert MojaUIDocs.Registry.description(entry) != english, "#{name}: #{english}"
+        usage = MojaUIDocs.ComponentPage.usage(name, "sw") || ""
+        refute usage =~ ~r/^## (Usage|Composition|Accessibility|Examples)$/m, name
+      end
+    end
+
     test "the icon page reads in Kiswahili on sw and in English on en", %{conn: conn} do
-      english = "Class A: markup only, no JavaScript."
-      kiswahili = "Daraja A: ni HTML tu, bila JavaScript."
+      english = "Markup only, no JavaScript."
+      kiswahili = "Ni HTML tu, bila JavaScript."
 
       {:ok, view, _html} = live(conn, "/components/icon?locale=sw")
       html = render(view)

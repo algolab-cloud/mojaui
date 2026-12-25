@@ -2,9 +2,9 @@ defmodule MojaUI.Components.DashboardSimple do
   @moduledoc """
   A dashboard: figures, a chart over time, a table with a search and a short list, beside a sidebar.
 
-  A block, class A. The frame is `sidebar_simple`, with its attributes; inside
-  are `stat`, `time_chart`, `toolbar`, `data_table` and `data_list`, open, with
-  no box round each. It holds no data: the host gives every number and row and
+  A block. The frame is `sidebar_simple`, with its attributes; inside are
+  `stat`, `time_chart`, `toolbar`, `data_table` and `data_list`, open, with no
+  box round each. It holds no data: the host gives every number and row and
   answers the events. `loading` draws placeholders in all four.
 
       <.dashboard_simple id="home" items={@items} current="home" stats={@stats}

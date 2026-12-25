@@ -1,6 +1,6 @@
 Fomu ya kuingia kando ya picha au ujumbe.
 
-Sehemu tayari, daraja A. Fomu ni `sign_in_simple`, na sifa zake zote, matukio na hatua ya pili; sehemu hii inaiweka nusu moja na `:aside` nusu nyingine. Haimwingizi mtu yeyote.
+Sehemu tayari. Fomu ni `sign_in_simple`, na sifa zake zote, matukio na hatua ya pili; sehemu hii inaiweka nusu moja na `:aside` nusu nyingine. Haimwingizi mtu yeyote.
 
 ```heex
 <.sign_in_split id="sign-in" form={@form} on_change="keep" on_submit="sign_in">

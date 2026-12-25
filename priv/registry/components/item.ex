@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Item do
   @moduledoc """
   A row that shows one thing: a file, a person, a setting, a notification.
 
-  Class A: markup only, no JavaScript. shadcn/ui new-york v4's `item` and its
-  parts. An item is a flexible row with an optional media tile, a title and
-  description, and actions at the end.
+  Markup only, no JavaScript. shadcn/ui new-york v4's `item` and its parts. An
+  item is a flexible row with an optional media tile, a title and description,
+  and actions at the end.
 
       <.item_group>
         <.item variant="outline">

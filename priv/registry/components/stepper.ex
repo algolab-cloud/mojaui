@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Stepper do
   @moduledoc """
   The numbered steps of a longer task, showing what is done and where the person is.
 
-  Class A: markup only, no JavaScript. One `:step` per step, in order:
+  Markup only, no JavaScript. One `:step` per step, in order:
 
       <.stepper value={@step} label="Set-up">
         <:step label="Account" patch="?step=1" />

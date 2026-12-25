@@ -1,6 +1,6 @@
 Kizuizi cha msimbo chenye kichwa hiari, namba za mistari na kitufe cha kunakili.
 
-Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".CodeBlock"`) kwa vitufe vya kunakili na "Onyesha zaidi", hakuna UI SDK.
+HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".CodeBlock"`) kwa vitufe vya kunakili na "Onyesha zaidi", hakuna UI SDK.
 
 ```heex
 <.code_block id="install" code={@code} language="elixir" title="mix.exs" line_numbers />

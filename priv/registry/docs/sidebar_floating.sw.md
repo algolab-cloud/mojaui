@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye menyu ya pembeni inayoelea ndani ya fremu.
 
-Sehemu tayari, daraja A. Ni `sidebar_simple` yenye menyu inayoelea. Kitufe kinaiondoa nje ya ukurasa; `collapsible="icon"` inabakiza safu ya aikoni badala yake.
+Sehemu tayari. Ni `sidebar_simple` yenye menyu inayoelea. Kitufe kinaiondoa nje ya ukurasa; `collapsible="icon"` inabakiza safu ya aikoni badala yake.
 
 ## Sifa
 

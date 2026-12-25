@@ -2,8 +2,8 @@ defmodule MojaUI.Components.DateRangeFilter do
   @moduledoc """
   A date range for a page's figures and charts, as one toolbar row.
 
-  Class C, through the `select` and `date_picker` it is built on
-  (`import "moja_ui/select"` and `import "moja_ui/date_picker"`).
+  It is built on `select` and `date_picker` (`import "moja_ui/select"` and
+  `import "moja_ui/date_picker"`).
 
   A preset select (This month, Last month, ..., Custom), the from and to pickers
   while the preset is `custom`, and the dates the range works out to in `summary`.

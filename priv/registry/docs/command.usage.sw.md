@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.command id="palette">
@@ -14,7 +14,7 @@
 
 `on_select` inapokea thamani ya kipengee kilichochaguliwa.
 
-## Composition
+## Muundo
 
 ```text
 command | command_dialog

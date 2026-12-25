@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.audio_player id="greeting" src={@url} label="Salamu" />

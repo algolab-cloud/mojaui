@@ -1,6 +1,6 @@
 Sehemu ya kuandika yenye aikoni, maandishi au vitufe ndani ya mpaka wake.
 
-Daraja A: HTML tu, hakuna JavaScript. Kikundi ni kisanduku chenye `role="group"` kinachochora mpaka, pembe na duara la kitovu, kuzunguka `input` au `textarea` tupu na viongezi vingi. Uga ulio ndani ni kijenzi kile kile cha `input` au `textarea` kama kwingineko, kwa hiyo `field`, `type` na uunganisho wa makosa vinafanya kazi kama huko.
+HTML tu, hakuna JavaScript. Kikundi ni kisanduku chenye `role="group"` kinachochora mpaka, pembe na duara la kitovu, kuzunguka `input` au `textarea` tupu na viongezi vingi. Uga ulio ndani ni kijenzi kile kile cha `input` au `textarea` kama kwingineko, kwa hiyo `field`, `type` na uunganisho wa makosa vinafanya kazi kama huko.
 
 ```heex
 <.input_group>

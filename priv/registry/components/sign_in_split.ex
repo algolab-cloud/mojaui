@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SignInSplit do
   @moduledoc """
   A sign-in form beside a picture or a message.
 
-  A block, class A. The form is `sign_in_simple`, with all its attributes,
-  events and second step; this block puts it in one half and `:aside` in the
-  other. It signs nobody in.
+  A block. The form is `sign_in_simple`, with all its attributes, events and
+  second step; this block puts it in one half and `:aside` in the other. It
+  signs nobody in.
 
       <.sign_in_split id="sign-in" form={@form} on_change="keep" on_submit="sign_in">
         <:aside>

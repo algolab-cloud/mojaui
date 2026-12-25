@@ -1,6 +1,6 @@
 Sehemu ya namba yenye kitufe cha kushusha hatua moja na cha kupandisha hatua moja.
 
-Daraja B: HTML pamoja na hook yetu (`.NumberInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata mtindo wa APG wa Spin Button. Udhibiti mzima ni umbo la `input`: `h-9`, `rounded-md`, mpaka wa 1 px, kwa hiyo unalingana na sehemu ya kuandika na kitufe cha orodha ya kuchagua kwenye safu moja. `size="sm"` inatoa `h-8`.
+HTML pamoja na hook yetu (`.NumberInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata mtindo wa APG wa Spin Button. Udhibiti mzima ni umbo la `input`: `h-9`, `rounded-md`, mpaka wa 1 px, kwa hiyo unalingana na sehemu ya kuandika na kitufe cha orodha ya kuchagua kwenye safu moja. `size="sm"` inatoa `h-8`.
 
 ```heex
 <.field :let={c} field={@form[:quantity]} label="Idadi">

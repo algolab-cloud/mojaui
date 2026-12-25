@@ -1,6 +1,6 @@
 Kicheza sauti moja: kucheza na kusitisha, mahali, muda, kasi na kupakua.
 
-Daraja B: HTML na hook yetu (`.AudioPlayer`), bila UI SDK. Huchora vidhibiti vyake juu ya `<audio>` ya kawaida.
+HTML na hook yetu (`.AudioPlayer`), bila UI SDK. Huchora vidhibiti vyake juu ya `<audio>` ya kawaida.
 
 ```heex
 <.audio_player id="greeting" src={@url} label="Salamu" />

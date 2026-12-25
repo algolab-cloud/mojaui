@@ -1,6 +1,6 @@
 Kibonge cha rangi ambacho ujumbe wa gumzo huandikiwa.
 
-Daraja A: HTML tu, hakuna JavaScript. Kibonge ni pana kama maudhui yake hadi
+HTML tu, hakuna JavaScript. Kibonge ni pana kama maudhui yake hadi
 asilimia 80 ya safu. Ndani ya `message` ya `align="end"` — au kwa `align`
 yake yenyewe — hukaa ukingoni mwa mwisho; `variant="ghost"` hupuuza kikomo
 cha upana ili maandiko yajae safu.

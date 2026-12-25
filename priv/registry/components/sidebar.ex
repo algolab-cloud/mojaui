@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Sidebar do
   @moduledoc """
   An app's side navigation that collapses to an icon rail or off the page, and becomes a sheet on phones.
 
-  Class B: markup and a colocated hook (`.Sidebar`), plus `sheet` for phones.
+  Markup and a colocated hook (`.Sidebar`), plus `sheet` for phones.
 
       <.sidebar_provider>
         <.sidebar id="app-sidebar" open={@sidebar_open} collapsible="icon" :let={sb}>

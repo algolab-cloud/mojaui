@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.date_picker id="due" name="due" label="Tarehe ya mwisho" />
@@ -22,7 +22,7 @@ Fomu hutuma `stay[from]` na `stay[to]`. Ukiwa na changeset, ipe kila siku ya mwi
 
 Thamani ni `"2026-10-16T14:30"`, ambayo sehemu ya `:naive_datetime` huipokea ilivyo.
 
-## Composition
+## Muundo
 
 ```text
 date_picker

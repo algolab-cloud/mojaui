@@ -2,9 +2,9 @@ defmodule MojaUI.Components.DropdownMenu do
   @moduledoc """
   A menu of actions opened from a button.
 
-  Class C: UI SDK's menu (`import "moja_ui/menu"`). Strategy: ignore. The
-  menu's inside is fixed once it has mounted: to change its items from the
-  server, pass `remount_on` (see `dropdown_menu/1`).
+  Built on UI SDK's menu (`import "moja_ui/menu"`). The menu's inside is fixed
+  once it has mounted: to change its items from the server, pass `remount_on`
+  (see `dropdown_menu/1`).
 
   Put the parts together as in shadcn/ui:
 
@@ -82,8 +82,8 @@ defmodule MojaUI.Components.DropdownMenu do
   ## Root
 
   @doc """
-  The menu's root. Renders the wrapper (`MojaUI.SDK.sdk_root/1`, strategy
-  `ignore`) and `<ui-menu>`. `id` is the logical id: the wrapper's
+  The menu's root. Renders a wrapper (`MojaUI.SDK.sdk_root/1`)
+  and `<ui-menu>`. `id` is the logical id: the wrapper's
   `data-moja-id` and the `id` sent with `on_open_change`. The wrapper's DOM id
   is `id`, or `id` with a hash when `remount_on` is set; the element is always
   `"\#{id}-menu"`.

@@ -2,7 +2,53 @@
 
 ## Unreleased
 
-104 registry entries (92 components, 12 blocks), 19 widgets, 369 examples.
+104 registry entries (92 components, 12 blocks), 19 widgets, 577 examples.
+
+### The docs site
+
+- A new frame: a header with a search (Cmd or Ctrl K) over guides, components and blocks in
+  both languages, a navigation of components from A to Z, "On this page", previous and next,
+  and a menu with everything on a phone. `/components` lists them all.
+- The code of an example is coloured on the server, folded under its preview, and written as
+  it goes into an application. Installation has a Command and a Manual tab.
+- Every page is also Markdown at `<path>.md`, and there are `/llms.txt` and `/sitemap.xml`.
+- Search, `/sitemap.xml` and `/llms.txt` hold every page: guides, components, blocks, charts,
+  whole pages, themes and colours. A test walks every link of the site in both languages.
+- The site has a font of its own, Inter, served by the site itself. Components do not need it.
+- The theme builder shows fonts in groups, each name in its own letters.
+- A phone gets a short wall on the home page, and code there never runs under a copy button.
+- `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
+- `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
+  page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
+
+### Guides
+
+- Twenty guides in English and Kiswahili: introduction, installation, commands, blocks,
+  theming, dark mode, right to left, languages, forms, data table, charts, JavaScript and
+  hooks, testing, accessibility, browser support, updating, the registry, AI tools, questions
+  and answers, and a changelog in plain words. Their steps were run in fresh Phoenix apps. A
+  guide shows a live example where a line says `<!-- example: component/name -->`.
+- `mix moja_ui.init` works in the web app of an umbrella. Before, it wrote to
+  `lib/shop_web_web` with the module `ShopWebWeb`.
+- With a path dependency, `init` prints the link that esbuild needs whatever the folder is
+  called. Before, it said nothing when the folder was already named `moja_ui`.
+- `mix moja_ui.lint` without a path reads the folder that `moja_ui.json` names.
+- The theme gives `html` the page's colour, so an app that still has daisyUI shows one colour
+  below the body too. Already installed: copy the `html:root` rule into your
+  `assets/css/moja_ui.css`.
+- The help of `add`, `diff`, `list` and `update` names `--registry`.
+
+### Themes
+
+- `moja_ui.css` has tokens for space, border width, shadows, fonts and menus. As shipped, nothing
+  looks different. The radius scale is a share of `--radius`, so `--radius: 0` now has no
+  round corner anywhere.
+- `mix moja_ui.init --preset CODE` starts an app with a theme; `mix moja_ui.theme CODE` changes
+  the token values of an app that has one, shows the values you have edited, and keeps them.
+- `MojaUI.Theme`: eight styles, eight base colours, 18 accents, 18 chart sets, 15 fonts, and own
+  colours, in one short code. Every ready-made combination passes the contrast rules.
+- An app with an older `moja_ui.css` lacks these tokens: `mix moja_ui.doctor` names them, and
+  `mix moja_ui.theme` writes a full file beside yours.
 
 ### Component pages
 

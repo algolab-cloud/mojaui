@@ -1,6 +1,6 @@
 Paneli za maudhui mahali pamoja, zinazoonyeshwa moja baada ya nyingine kwa safu ya vichupo.
 
-Daraja C: vichupo vya UI SDK (`import "moja_ui/tabs"`). Mkakati: attrs. Paneli zinabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake zinaendelea kufanya kazi (`docs/decisions/M0-01-container-strategy.md`).
+Kimejengwa juu ya vichupo vya UI SDK (`import "moja_ui/tabs"`). Paneli zinabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake zinaendelea kufanya kazi.
 
 ```heex
 <.tabs id="account-tabs" value={@tab} on_change="tab">

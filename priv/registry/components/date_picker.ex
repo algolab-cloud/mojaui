@@ -2,10 +2,10 @@ defmodule MojaUI.Components.DatePicker do
   @moduledoc """
   A field that opens a calendar in a popup to choose a date, a range of dates or a date and time.
 
-  Class C. Strategy: ignore. shadcn/ui's date picker is a popover around a
-  calendar, and so is this one: UI SDK's `ui-popover` (the popup, Escape,
-  a press outside, focus return) around UI SDK's `ui-calendar` (the grid and
-  its keys), with the calendar's classes and names from `calendar`.
+  shadcn/ui's date picker is a popover around a calendar, and so is this one: UI
+  SDK's `ui-popover` (the popup, Escape, a press outside, focus return) around
+  UI SDK's `ui-calendar` (the grid and its keys), with the calendar's classes
+  and names from `calendar`.
 
       <.date_picker id="due" name="due" value={@due} />
 
@@ -101,7 +101,7 @@ defmodule MojaUI.Components.DatePicker do
   @moja_ui_name "date_picker"
   @default_size MojaUI.default(:size, "default")
 
-  # The trigger is the box of an `input` (M1-10, and the select's trigger), so
+  # The trigger is the box of an `input` and of a select's trigger, so
   # a date picker and an input in one column line up; shadcn's demo puts a
   # Lucide `CalendarIcon` and `font-normal` in an outline button.
   @trigger [
@@ -116,8 +116,8 @@ defmodule MojaUI.Components.DatePicker do
     defaults: [size: @default_size]
   ]
 
-  # shadcn's `PopoverContent className="w-auto p-0"` on the popover box
-  # (M3-01), with presets: `flex w-auto flex-col gap-2 p-2` and the calendar in
+  # shadcn's `PopoverContent className="w-auto p-0"` on the popover box;
+  # with presets: `flex w-auto flex-col gap-2 p-2` and the calendar in
   # a bordered box. The presets sit in two columns, so the popup keeps the
   # calendar's width. `m-0`: the top layer's `margin: auto` would centre it.
   @content "z-50 m-0 max-h-(--available-height) w-auto overflow-y-auto origin-(--transform-origin) rounded-md border bg-popover p-0 " <>

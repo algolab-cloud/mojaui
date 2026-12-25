@@ -1,6 +1,6 @@
 Hatua zenye namba za kazi ndefu, zikionyesha kilichokamilika na mtu alipo.
 
-Daraja A: alama tu, hakuna JavaScript. `:step` moja kwa kila hatua, kwa mpangilio:
+Alama tu, hakuna JavaScript. `:step` moja kwa kila hatua, kwa mpangilio:
 
 ```heex
 <.stepper value={@step} label="Usanidi">

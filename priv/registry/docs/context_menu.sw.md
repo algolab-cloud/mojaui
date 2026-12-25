@@ -1,6 +1,6 @@
 Menyu inayofunguka mahali kilipo kielekezi, kwa kubofya kulia au kubonyeza kwa muda mrefu.
 
-Daraja C: menyu ya UI SDK pamoja na kifyatuo chake cha muktadha (`import "moja_ui/context_menu"`, inayopakia moduli ileile ya `menu` kama menyu ya vitendo). Mkakati: ignore. Ndani ya menyu hakubadiliki baada ya kupachikwa: ili kubadilisha vipengee vyake kutoka kwa seva, tumia `remount_on` (tazama `context_menu/1`).
+Kimejengwa juu ya menyu ya UI SDK pamoja na kifyatuo chake cha muktadha (`import "moja_ui/context_menu"`, inayopakia moduli ileile ya `menu` kama menyu ya vitendo). Ndani ya menyu hakubadiliki baada ya kupachikwa: ili kubadilisha vipengee vyake kutoka kwa seva, tumia `remount_on` (tazama `context_menu/1`).
 
 ```heex
 <.context_menu id="page">

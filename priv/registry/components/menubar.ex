@@ -2,10 +2,9 @@ defmodule MojaUI.Components.Menubar do
   @moduledoc """
   A bar of menus, as in a desktop application: File, Edit, View.
 
-  Class C: UI SDK's menubar and menu (`import "moja_ui/menubar"`, which also
-  loads the `menu` module). Strategy: ignore. The bar's inside is fixed once it
-  has mounted: to change its menus from the server, pass `remount_on` (see
-  `menubar/1`).
+  Built on UI SDK's menubar and menu (`import "moja_ui/menubar"`, which also
+  loads the `menu` module). The bar's inside is fixed once it has mounted: to
+  change its menus from the server, pass `remount_on` (see `menubar/1`).
 
       <.menubar id="app" label="Application">
         <.menubar_menu>
@@ -107,8 +106,8 @@ defmodule MojaUI.Components.Menubar do
   ## Root
 
   @doc """
-  The bar's root. Renders the wrapper (`MojaUI.SDK.sdk_root/1`, strategy
-  `ignore`) and `<ui-menubar>`. `id` is the logical id: the wrapper's
+  The bar's root. Renders a wrapper (`MojaUI.SDK.sdk_root/1`)
+  and `<ui-menubar>`. `id` is the logical id: the wrapper's
   `data-moja-id` and the `id` sent with `on_open_change`. The wrapper's DOM id
   is `id`, or `id` with a hash when `remount_on` is set; the element is always
   `"\#{id}-bar"`.

@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.attachment>
@@ -12,7 +12,7 @@
 
 `state` ni `idle`, `uploading`, `processing`, `error` au `done`.
 
-## Composition
+## Muundo
 
 ```text
 attachment_group

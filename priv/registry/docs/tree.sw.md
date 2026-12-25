@@ -1,6 +1,6 @@
 Orodha yenye ngazi ambayo matawi yake hufunguka na kufungwa, kwa chaguo moja, kadhaa au viungo.
 
-Daraja C: mti wa UI SDK (`import "moja_ui/tree"`). Mkakati: attrs, ili seva iweze kuongeza vitu kwenye tawi. Hook iliyo ndani ya kijenzi (`phx-hook=".Tree"`) hulinganisha sehemu za fomu na matawi ambayo seva imeweka alama au kufungua.
+Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva iweze kuongeza vitu kwenye tawi. Hook iliyo ndani ya kijenzi (`phx-hook=".Tree"`) hulinganisha sehemu za fomu na matawi ambayo seva imeweka alama au kufungua.
 
 ```heex
 <.tree id="folders" label="Folda" items={@folders} value={@folder} on_change="pick" />

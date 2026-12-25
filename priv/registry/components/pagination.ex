@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Pagination do
   @moduledoc """
   Links to the pages of a list, with previous and next.
 
-  Class A: markup only, no JavaScript. The parts are shadcn/ui new-york v4's, and
-  a page link borrows the classes of `button/1` (`outline` when it is the current
-  page, `ghost` otherwise):
+  Markup only, no JavaScript. The parts are shadcn/ui new-york v4's, and a page
+  link borrows the classes of `button/1` (`outline` when it is the current page,
+  `ghost` otherwise):
 
       <.pagination>
         <.pagination_content>

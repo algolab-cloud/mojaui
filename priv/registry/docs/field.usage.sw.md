@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.field :let={c} id="email" name="email" label="Barua pepe">
@@ -8,7 +8,7 @@
 
 Eneza `{c}` kwenye kidhibiti; inabeba kitambulisho, thamani na sifa za ARIA.
 
-## Composition
+## Muundo
 
 ```text
 field

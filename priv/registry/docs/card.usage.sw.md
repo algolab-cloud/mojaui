@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.card>
@@ -10,7 +10,7 @@
 </.card>
 ```
 
-## Composition
+## Muundo
 
 ```text
 card

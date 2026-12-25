@@ -4,6 +4,9 @@ defmodule MojaUIDocsWeb.ExampleLive do
   `bg-background`. The browser tests and embeds use these routes.
 
     * `?theme=light|dark` forces the theme (the root layout reads `@theme`).
+    * `?frame=1` is the blocks gallery's preview: the example fills the window,
+      with no padding, border or corners of its own. `?frame=center` puts it in
+      the middle instead, for one that is no taller than its form.
     * `?locale=en|sw` sets the language, as on every page.
     * The example is a live component with id `"example"`. When its `tick?/0`
       is true, it gets `tick: n` once a second through `send_update/3`, so a
@@ -33,9 +36,26 @@ defmodule MojaUIDocsWeb.ExampleLive do
      socket
      |> assign(:module, module)
      |> assign(:theme, theme(params["theme"]))
+     |> assign(:frame, params["frame"])
      |> assign(:page_title, module.title())
      |> assign(:tick, 0)
+     |> assign(:this_page, "/examples/#{component}/#{example}")
+     |> assign(:next_page, next_page(component, example))
      |> assign(:query, %{}), layout: false}
+  end
+
+  defp frame_class("1"),
+    do:
+      "*:min-h-svh *:rounded-none! *:border-0! [&>:not(.transform-gpu)>*]:min-h-svh! " <>
+        "[&>.transform-gpu]:h-svh!"
+
+  defp frame_class("center"), do: "flex min-h-svh items-center p-6"
+  defp frame_class(_), do: "p-6"
+
+  # Where an example's "next page" is: another example, in the same live session.
+  defp next_page(component, example) do
+    last = List.last(MojaUIDocs.Examples.for_component(component))
+    "/examples/#{component}/#{if last, do: last.name, else: example}"
   end
 
   defp theme(t) when t in ["light", "dark"], do: t
@@ -61,8 +81,17 @@ defmodule MojaUIDocsWeb.ExampleLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <main id="example-root" class="p-6">
-      <.live_component module={@module} id="example" query={@query} />
+    <main
+      id="example-root"
+      class={frame_class(@frame)}
+    >
+      <.live_component
+        module={@module}
+        id="example"
+        query={@query}
+        this_page={@this_page}
+        next_page={@next_page}
+      />
     </main>
     <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     """

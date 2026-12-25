@@ -1,6 +1,6 @@
 Upau unaoonyesha kazi imefika wapi, au kwamba inaendelea.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Ni `role="progressbar"` yenye `aria-valuemin`, `aria-valuemax` na `aria-valuenow`, kwenye njia (`h-2 rounded-full bg-primary/20`) na kiashiria (`bg-primary`) vya shadcn/ui new-york v4.
+Maandishi ya HTML tu, hakuna JavaScript. Ni `role="progressbar"` yenye `aria-valuemin`, `aria-valuemax` na `aria-valuenow`, kwenye njia (`h-2 rounded-full bg-primary/20`) na kiashiria (`bg-primary`) vya shadcn/ui new-york v4.
 
 ```heex
 <.progress value={@percent} label="Inapakia picha" />

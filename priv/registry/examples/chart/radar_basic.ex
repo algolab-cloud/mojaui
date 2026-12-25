@@ -2,13 +2,15 @@ defmodule MojaUI.Examples.Chart.RadarBasic do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Radar")
+  def description, do: dgettext("examples", "Marks out of 100, June")
 
   @impl true
   def render(assigns) do
-    axes = [
+    skills = [
       dgettext("examples", "Greeting"),
       dgettext("examples", "Accuracy"),
       dgettext("examples", "Speed"),
@@ -16,51 +18,53 @@ defmodule MojaUI.Examples.Chart.RadarBasic do
       dgettext("examples", "Follow-up")
     ]
 
-    series = [{dgettext("examples", "Assistant"), [86, 78, 90, 70, 65]}]
+    assistant = [86, 78, 90, 70, 65]
 
     assigns =
       assign(assigns,
-        headers: [dgettext("examples", "Skill") | Enum.map(series, &elem(&1, 0))],
-        rows:
-          axes
-          |> Enum.with_index()
-          |> Enum.map(fn {axis, i} ->
-            [axis | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [dgettext("examples", "Skill"), dgettext("examples", "Assistant")],
+        rows: Enum.zip_with([skills, assistant], & &1),
         options: %{
           tooltip: %{trigger: "item"},
-          radar: %{
-            indicator: Enum.map(axes, &%{name: &1, max: 100}),
-            radius: "50%",
-            center: ["50%", "50%"]
-          },
+          legend: %{show: false},
+          radar: %{indicator: Enum.map(skills, &%{name: &1, max: 100}), radius: "78%"},
           series: [
             %{
               type: "radar",
-              symbol: "none",
-              data:
-                Enum.map(series, fn {name, values} ->
-                  %{
-                    name: name,
-                    value: values,
-                    areaStyle: %{opacity: 0.15},
-                    lineStyle: %{width: 2}
-                  }
-                end)
+              data: [
+                %{
+                  name: dgettext("examples", "Assistant"),
+                  value: assistant,
+                  symbol: "none",
+                  areaStyle: %{opacity: 0.35}
+                }
+              ]
             }
           ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Assistant skills")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={dgettext("examples", "Marks out of 100, June")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "Best at speed, weakest at follow-up.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

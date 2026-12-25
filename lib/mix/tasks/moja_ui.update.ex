@@ -27,6 +27,8 @@ defmodule Mix.Tasks.MojaUi.Update do
   ## Options
 
     * `--dry-run`: print every write, write nothing
+    * `--registry`: read another registry, the folder that holds its
+      `registry.json` (default: the one in the package)
   """
 
   use Mix.Task

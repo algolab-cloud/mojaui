@@ -3,11 +3,10 @@ defmodule MojaUI.Components.Combobox do
   A searchable list of options, opened from a button or typed into directly,
   filtered in the browser or searched on the server.
 
-  Class C. Strategy: ignore. The behaviour (opening, the keyboard, the search
-  field, top-layer positioning, the value submitted with a form) comes from
-  UI SDK's `ui-combobox`, with its input inside the popup; the shape is
-  shadcn/ui's combobox: a `popover` opened by a button, holding a `command`
-  (a search field above the list).
+  The behaviour (opening, the keyboard, the search field, top-layer positioning,
+  the value submitted with a form) comes from UI SDK's `ui-combobox`, with its
+  input inside the popup; the shape is shadcn/ui's combobox: a `popover` opened
+  by a button, holding a `command` (a search field above the list).
 
   Static options are filtered in the browser:
 

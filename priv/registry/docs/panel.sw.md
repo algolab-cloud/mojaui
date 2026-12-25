@@ -1,6 +1,6 @@
 Sehemu ya ukurasa yenye kichwa, mwili na chini, yenye fremu au wazi.
 
-Daraja A: maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts/1` ni orodha ya majina na thamani; `frame/1` na sehemu zake ni ganda la kijivu linaloshika masanduku.
+Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts/1` ni orodha ya majina na thamani; `frame/1` na sehemu zake ni ganda la kijivu linaloshika masanduku.
 
 ```heex
 <.panel>

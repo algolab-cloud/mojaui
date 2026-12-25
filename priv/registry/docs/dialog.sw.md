@@ -1,6 +1,6 @@
 Dirisha linalokaa juu ya ukurasa kwa kazi moja, kama fomu fupi.
 
-Daraja C: dirisha la UI SDK (`import "moja_ui/dialog"`). Mkakati: attrs. Maudhui yake yanabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi likiwa wazi (`docs/decisions/M0-01-container-strategy.md`).
+Kimejengwa juu ya dirisha la UI SDK (`import "moja_ui/dialog"`). Maudhui yake yanabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi likiwa wazi.
 
 ```heex
 <.dialog id="edit-profile" open={@editing} on_open_change="editing">

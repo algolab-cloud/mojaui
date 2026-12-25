@@ -1,6 +1,6 @@
 Pete inayozunguka inayoonyesha kuwa kitu kinapakiwa.
 
-Daraja A: HTML tu, hakuna JavaScript. Ni aikoni ya Lucide `loader-circle` yenye `animate-spin`, na ni eneo la tangazo: `role="status"` yenye jina, kwa hiyo kisoma-skrini kinatangaza "Inapakia" (kwa Kiingereza, "Loading") linapotokea.
+HTML tu, hakuna JavaScript. Ni aikoni ya Lucide `loader-circle` yenye `animate-spin`, na ni eneo la tangazo: `role="status"` yenye jina, kwa hiyo kisoma-skrini kinatangaza "Inapakia" (kwa Kiingereza, "Loading") linapotokea.
 
 ```heex
 <.spinner />

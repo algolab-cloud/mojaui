@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.data_list id="calls">
@@ -8,7 +8,7 @@
 
 Kila kipengee kinachukua kichwa, thamani, `sub`, `:meta` na sehemu za chini.
 
-## Composition
+## Muundo
 
 ```text
 data_list

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Tree do
   @moduledoc """
   A nested list whose branches open and close, with one choice, several or links.
 
-  Class C: UI SDK's tree (`import "moja_ui/tree"`). Strategy: attrs, so the
-  server can add children to a branch. A colocated hook (`phx-hook=".Tree"`)
-  keeps the form's inputs and the server's checked and open branches in step.
+  Built on UI SDK's tree (`import "moja_ui/tree"`). It stays live, so the server
+  can add children to a branch. A colocated hook (`phx-hook=".Tree"`) keeps the
+  form's inputs and the server's checked and open branches in step.
 
       <.tree id="folders" label="Folders" items={@folders} value={@folder} on_change="pick" />
 

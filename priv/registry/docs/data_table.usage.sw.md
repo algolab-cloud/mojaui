@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.data_table id="team" label="Timu" rows={@members}>
@@ -8,7 +8,7 @@
 
 Ongeza `query` pamoja na `on_sort`, `on_page` na `on_select` kwa kupanga, kurasa na kuchagua.
 
-## Composition
+## Muundo
 
 ```text
 data_table

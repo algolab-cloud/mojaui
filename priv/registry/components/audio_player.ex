@@ -2,8 +2,8 @@ defmodule MojaUI.Components.AudioPlayer do
   @moduledoc """
   A player for one sound: play and pause, position, time, speed and download.
 
-  Class B: markup plus a colocated hook (`.AudioPlayer`), no UI SDK. It draws
-  its own controls over a plain `<audio>` element.
+  Markup plus a colocated hook (`.AudioPlayer`), no UI SDK. It draws its own
+  controls over a plain `<audio>` element.
 
       <.audio_player id="greeting" src={@url} label="Greeting" />
 

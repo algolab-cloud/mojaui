@@ -1,6 +1,6 @@
 Upau wa menyu, kama kwenye programu ya kompyuta: Faili, Hariri, Tazama.
 
-Daraja C: upau wa menyu na menyu za UI SDK (`import "moja_ui/menubar"`, unaopakia pia moduli ya `menu`). Mkakati: ignore. Ndani ya upau hakubadiliki baada ya kupachikwa: ili kubadilisha menyu zake kutoka kwa seva, tumia `remount_on` (tazama `menubar/1`).
+Kimejengwa juu ya upau wa menyu na menyu za UI SDK (`import "moja_ui/menubar"`, unaopakia pia moduli ya `menu`). Ndani ya upau hakubadiliki baada ya kupachikwa: ili kubadilisha menyu zake kutoka kwa seva, tumia `remount_on` (tazama `menubar/1`).
 
 ```heex
 <.menubar id="app" label="Programu">

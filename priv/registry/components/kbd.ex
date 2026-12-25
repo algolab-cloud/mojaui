@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Kbd do
   @moduledoc """
   A key on the keyboard, as it is written in a hint or a menu.
 
-  Class A: markup only, no JavaScript. `kbd/1` is one key, `kbd_group/1` is a
-  combination of keys. Class strings are shadcn/ui new-york v4's, including the
-  colours it takes inside a tooltip (`[data-slot=tooltip-content]`).
+  Markup only, no JavaScript. `kbd/1` is one key, `kbd_group/1` is a combination
+  of keys. Class strings are shadcn/ui new-york v4's, including the colours it
+  takes inside a tooltip (`[data-slot=tooltip-content]`).
 
       Press <.kbd_group><.kbd>Ctrl</.kbd><.kbd>K</.kbd></.kbd_group> to search.
 

@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye kalenda na orodha za kutia alama kwenye menyu ya pembeni, ukionyesha siku iliyochaguliwa.
 
-Sehemu tayari, daraja A. Menyu ya pembeni ina `calendar` na orodha chini yake; kichwa kinataja siku iliyochaguliwa na ukurasa unaionyesha. `:panel` inachukua nafasi ya kalenda na orodha, kwa kitu kingine kama mti wa faili; toa pia `breadcrumb`.
+Sehemu tayari. Menyu ya pembeni ina `calendar` na orodha chini yake; kichwa kinataja siku iliyochaguliwa na ukurasa unaionyesha. `:panel` inachukua nafasi ya kalenda na orodha, kwa kitu kingine kama mti wa faili; toa pia `breadcrumb`.
 
 ## Sifa
 

@@ -1,6 +1,6 @@
 Sehemu ambayo kichochezi kimoja huonyesha na kuficha.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Ni `<details>` ya kawaida: kichochezi ni `<summary>` yake, kwa hiyo kivinjari chenyewe hufungua na kufunga, na Enter na Space hufanya kazi bila msimbo wetu.
+Maandishi ya HTML tu, hakuna JavaScript. Ni `<details>` ya kawaida: kichochezi ni `<summary>` yake, kwa hiyo kivinjari chenyewe hufungua na kufunga, na Enter na Space hufanya kazi bila msimbo wetu.
 
 ```heex
 <.collapsible id="more">

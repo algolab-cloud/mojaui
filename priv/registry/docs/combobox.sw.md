@@ -1,6 +1,6 @@
 Orodha ya machaguo inayotafutika, inayofunguliwa na kitufe au kuandikiwa moja kwa moja, huchujwa kwenye kivinjari au hutafutwa kwenye seva.
 
-Daraja C. Mkakati: ignore. Tabia yake (kufungua, kibodi, sehemu ya kutafuta, kukaa juu ya ukurasa, thamani inayotumwa na fomu) inatoka kwa `ui-combobox` ya UI SDK, ambayo sehemu yake ya kuandika iko ndani ya dirisha dogo; umbo ni la combobox ya shadcn/ui: `popover` inayofunguliwa na kitufe, ikiwa na `command` ndani (sehemu ya kutafuta juu ya orodha).
+Tabia yake (kufungua, kibodi, sehemu ya kutafuta, kukaa juu ya ukurasa, thamani inayotumwa na fomu) inatoka kwa `ui-combobox` ya UI SDK, ambayo sehemu yake ya kuandika iko ndani ya dirisha dogo; umbo ni la combobox ya shadcn/ui: `popover` inayofunguliwa na kitufe, ikiwa na `command` ndani (sehemu ya kutafuta juu ya orodha).
 
 Machaguo yasiyobadilika huchujwa kwenye kivinjari:
 

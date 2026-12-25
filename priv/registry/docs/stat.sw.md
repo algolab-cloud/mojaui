@@ -1,6 +1,6 @@
 Takwimu yenye jina, badiliko, maelezo na grafu ndogo ndani ya mstari.
 
-Daraja A: HTML tu, hakuna JavaScript. Takwimu ni wazi kwa kawaida: hakuna fremu wala kadi, ni jina, nambari na, ukitoa `spark`, grafu nyembamba kando yake. `stat_band` huweka takwimu kadhaa kwenye safu; `framed` huchora mpaka na mistari myembamba ya kutenganisha.
+HTML tu, hakuna JavaScript. Takwimu ni wazi kwa kawaida: hakuna fremu wala kadi, ni jina, nambari na, ukitoa `spark`, grafu nyembamba kando yake. `stat_band` huweka takwimu kadhaa kwenye safu; `framed` huchora mpaka na mistari myembamba ya kutenganisha.
 
 ```heex
 <.stat_band id="overview" cols={4}>

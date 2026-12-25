@@ -29,6 +29,8 @@ defmodule Mix.Tasks.MojaUi.Diff do
 
     * `--exit-code`: exit with status 1 when any component is not up to date
       (for CI)
+    * `--registry`: read another registry, the folder that holds its
+      `registry.json` (default: the one in the package)
   """
 
   use Mix.Task

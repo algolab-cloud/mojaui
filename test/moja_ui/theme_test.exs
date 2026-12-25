@@ -114,16 +114,54 @@ defmodule MojaUI.ThemeTest do
       "var(--radius)" ->
         radius_px
 
+      "min(" <> rest ->
+        [_, factor, cap] = Regex.run(~r/^calc\(var\(--radius\) \* ([\d.]+)\), (\d+)px\)$/, rest)
+        min(radius_px * String.to_float(factor), String.to_integer(cap))
+
       expr ->
-        [_, sign, px] = Regex.run(~r/^calc\(var\(--radius\) ([+-]) (\d+)px\)$/, expr)
-        n = String.to_integer(px)
-        if sign == "+", do: radius_px + n, else: radius_px - n
+        [_, factor] = Regex.run(~r/^calc\(var\(--radius\) \* ([\d.]+)\)$/, expr)
+        radius_px * String.to_float(factor)
     end
 
     got =
       for name <- ~w(xs sm md lg xl 2xl), do: resolve.(value(decls, "--radius-" <> name))
 
     assert got == [4.0, 6.0, 8.0, 10.0, 14.0, 18.0]
+  end
+
+  # The tokens of space, borders and shadows stand in for Tailwind's own values, so an app
+  # that never touches them looks as before. The values are those of Tailwind 4.3's theme.css.
+  test "space, borders and shadows are Tailwind's own by default", %{root: root, theme: theme} do
+    root = declarations(root)
+    theme = declarations(theme)
+
+    for {utility, token, value} <- [
+          {"--spacing", "--density", "0.25rem"},
+          {"--default-border-width", "--border-width", "1px"},
+          {"--shadow-xs", "--elevation-1", "0 1px 2px 0 rgb(0 0 0 / 0.05)"},
+          {"--shadow-sm", "--elevation-2",
+           "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)"},
+          {"--shadow-md", "--elevation-3",
+           "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)"},
+          {"--shadow-lg", "--elevation-4",
+           "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)"}
+        ] do
+      assert value(theme, utility) == "var(#{token})"
+      assert value(root, token) == value
+    end
+
+    assert value(root, "--font-body") == "initial"
+    assert value(root, "--font-heading") == "initial"
+    assert value(root, "--menu-backdrop") == "none"
+  end
+
+  test "a menu is the popover by default, in both themes", %{root: root, dark: dark} do
+    for block <- [root, dark], decls = declarations(block) do
+      assert value(decls, "--menu") == "var(--popover)"
+      assert value(decls, "--menu-accent") == "var(--accent)"
+      assert value(decls, "--menu-destructive") == "var(--destructive)"
+      assert value(decls, "--menu-border") == "var(--border)"
+    end
   end
 
   test "the light ring and sidebar ring are oklch(0.556 0 0)", %{root: root} do
@@ -224,6 +262,10 @@ defmodule MojaUI.ThemeTest do
 
     assert stripped =~ ~r/\*\s*\{\s*border-color:\s*var\(--border\);\s*\}/
     assert stripped =~ "@apply bg-background text-foreground"
+  end
+
+  test "html has the page's colour too, over daisyUI's :root rule", %{stripped: stripped} do
+    assert stripped =~ ~r/html:root\s*\{\s*background-color:\s*var\(--background\);\s*\}/
   end
 
   test "no hex colour in the file", %{stripped: stripped} do

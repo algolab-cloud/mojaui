@@ -4,11 +4,83 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: sw\n"
 
+msgid "%{failed} of %{count} pairs fail."
+msgstr "Jozi %{failed} kati ya %{count} hazifikii kiwango."
+
+msgid "%{mode}, needs %{needs}"
+msgstr "%{mode}, inahitaji %{needs}"
+
+msgid "2 of 3 on time"
+msgstr "2 kati ya 3 kwa wakati"
+
+msgid "A missed call"
+msgstr "Simu iliyokosa kujibiwa"
+
+msgid "A new order"
+msgstr "Oda mpya"
+
+msgid "About"
+msgstr "Kuhusu"
+
+msgid "Accessibility"
+msgstr "Ufikivu"
+
 msgid "Action"
 msgstr "Kitendo"
 
-msgid "API"
-msgstr "API"
+msgid "Active"
+msgstr "Yupo"
+
+msgid "Add MojaUI to the app as the installation guide says, but give init the preset:"
+msgstr "Weka MojaUI kwenye programu kama mwongozo wa usakinishaji unavyosema, lakini ipe init msimbo huu:"
+
+msgid "Add the components it is built from:"
+msgstr "Ongeza vijenzi kinavyovitegemea:"
+
+msgid "AI tools"
+msgstr "Zana za AI"
+
+msgid "All"
+msgstr "Zote"
+
+msgid "All %{count} pairs pass, in light and in dark."
+msgstr "Jozi zote %{count} zinafikia kiwango, katika mwanga na giza."
+
+msgid "All components"
+msgstr "Vijenzi vyote"
+
+msgid "All other text."
+msgstr "Maandishi mengine yote."
+
+msgid "Amber"
+msgstr "Kaharabu"
+
+msgid "Answer time"
+msgstr "Muda wa kujibu"
+
+msgid "API Reference"
+msgstr "Marejeo ya API"
+
+msgid "App with MojaUI"
+msgstr "Programu yenye MojaUI"
+
+msgid "Apr"
+msgstr "Apr"
+
+msgid "Area charts"
+msgstr "Chati za eneo"
+
+msgid "As on the invoice"
+msgstr "Kama kwenye ankara"
+
+msgid "As the base"
+msgstr "Kama msingi"
+
+msgid "As the style"
+msgstr "Kama mtindo"
+
+msgid "As the text"
+msgstr "Kama maandishi"
 
 msgid "Attribute"
 msgstr "Sifa"
@@ -16,11 +88,122 @@ msgstr "Sifa"
 msgid "Attributes"
 msgstr "Sifa"
 
+msgid "Back to normal"
+msgstr "Rudi kwenye kawaida"
+
+msgid "Bank"
+msgstr "Benki"
+
+msgid "Bar charts"
+msgstr "Chati za pau"
+
+msgid "Base colour"
+msgstr "Rangi ya msingi"
+
+msgid "Best sold"
+msgstr "Zinazouzwa zaidi"
+
+msgid "Blocks"
+msgstr "Sehemu tayari"
+
+msgid "Blue"
+msgstr "Bluu"
+
+msgid "Books"
+msgstr "Hesabu"
+
 msgid "Browser support"
 msgstr "Vivinjari vinavyotumika"
 
-msgid "Class"
-msgstr "Daraja"
+msgid "Building screens"
+msgstr "Kujenga skrini"
+
+msgid "Built with"
+msgstr "Kimejengwa kwa"
+
+msgid "Buttons, links and what is chosen."
+msgstr "Vitufe, viungo na kilichochaguliwa."
+
+msgid "Calls"
+msgstr "Simu"
+
+msgid "Calls today"
+msgstr "Simu za leo"
+
+msgid "Cancel"
+msgstr "Ghairi"
+
+msgid "Cancel the order"
+msgstr "Ghairi oda"
+
+msgid "Card"
+msgstr "Kadi"
+
+msgid "Cards"
+msgstr "Kadi"
+
+msgid "Cards and popovers"
+msgstr "Kadi na vidirisha"
+
+msgid "Cash"
+msgstr "Taslimu"
+
+msgid "Cash counted"
+msgstr "Pesa zilizohesabiwa"
+
+msgid "Chain"
+msgstr "Maduka mengi"
+
+msgid "Change"
+msgstr "Badilisha"
+
+msgid "Change it"
+msgstr "Ibadilishe"
+
+msgid "Changelog"
+msgstr "Mabadiliko"
+
+msgid "Chart colours"
+msgstr "Rangi za chati"
+
+msgid "Chart tooltips"
+msgstr "Vidokezo vya chati"
+
+msgid "Charts"
+msgstr "Chati"
+
+msgid "Check your phone"
+msgstr "Angalia simu yako"
+
+msgid "Choose a place"
+msgstr "Chagua mahali"
+
+msgid "Choose colours, corners, space and fonts, see them on real screens, and take the code."
+msgstr "Chagua rangi, pembe, nafasi na fonti, zione kwenye skrini halisi, kisha chukua msimbo."
+
+msgid "Close the till"
+msgstr "Funga hesabu"
+
+msgid "Close the till?"
+msgstr "Ufunge hesabu ya leo?"
+
+msgid "Code"
+msgstr "Msimbo"
+
+msgid "Colours"
+msgstr "Rangi"
+
+msgid "Colours for"
+msgstr "Rangi za"
+
+msgid "Command"
+msgstr "Amri"
+
+msgid "Commands"
+msgstr "Amri"
+
+msgid "Compact"
+msgstr "Imebanwa"
 
 msgid "Components"
 msgstr "Vijenzi"
@@ -31,14 +214,89 @@ msgstr "Vijenzi vya Phoenix LiveView vyenye mwonekano wa shadcn/ui. Vinakili kwe
 msgid "Connection lost. Reconnecting…"
 msgstr "Muunganisho umekatika. Inaunganisha tena…"
 
+msgid "Contrast"
+msgstr "Utofauti"
+
+msgid "Cooking oil"
+msgstr "Mafuta ya kupikia"
+
+msgid "Copied"
+msgstr "Imenakiliwa"
+
+msgid "Copy as Markdown"
+msgstr "Nakili kama Markdown"
+
+msgid "Copy page"
+msgstr "Nakili ukurasa"
+
+msgid "Copy preset code %{code}"
+msgstr "Nakili msimbo wa mandhari %{code}"
+
+msgid "Copy the source into `lib/my_app_web/components/ui/%{file}`, and put your app's name in place of `MyAppWeb`:"
+msgstr "Nakili msimbo kwenye `lib/my_app_web/components/ui/%{file}`, kisha weka jina la programu yako badala ya `MyAppWeb`:"
+
+msgid "Corner shop"
+msgstr "Duka la kona"
+
+msgid "Corners"
+msgstr "Kona"
+
+msgid "Could not copy the page"
+msgstr "Imeshindwa kunakili ukurasa"
+
+msgid "Credit"
+msgstr "Mkopo"
+
+msgid "CSS"
+msgstr "CSS"
+
+msgid "Currency"
+msgstr "Sarafu"
+
+msgid "Customer"
+msgstr "Mteja"
+
+msgid "Customers"
+msgstr "Wateja"
+
+msgid "Cyan"
+msgstr "Samawati ya kijani"
+
+msgid "Dark"
+msgstr "Giza"
+
+msgid "dark"
+msgstr "giza"
+
 msgid "Dark mode"
 msgstr "Hali ya giza"
+
+msgid "Dashboard"
+msgstr "Dashibodi"
+
+msgid "Dashboard blocks"
+msgstr "Sehemu tayari: dashibodi"
+
+msgid "Data table"
+msgstr "Jedwali la data"
 
 msgid "Default"
 msgstr "Chaguo-msingi"
 
+msgid "Delete"
+msgstr "Futa"
+
+msgid "Delivery day"
+msgstr "Siku ya kupeleka"
+
 msgid "Description"
 msgstr "Maelezo"
+
+msgid "Details"
+msgstr "Maelezo zaidi"
+
+msgid "Dialog"
+msgstr "Dirisha"
 
 msgid "Docs"
 msgstr "Nyaraka"
@@ -46,11 +304,71 @@ msgstr "Nyaraka"
 msgid "Documentation"
 msgstr "Nyaraka"
 
+msgid "Download"
+msgstr "Pakua"
+
+msgid "Draft"
+msgstr "Rasimu"
+
+msgid "E-mail"
+msgstr "Barua pepe"
+
+msgid "Emerald"
+msgstr "Zumaridi"
+
+msgid "Every component in the library. Copy the ones you need into your app."
+msgstr "Vijenzi vyote vya maktaba. Nakili unavyohitaji kwenye programu yako."
+
+msgid "Every pair, dark"
+msgstr "Kila jozi, giza"
+
+msgid "Every pair, light"
+msgstr "Kila jozi, mwanga"
+
+msgid "Example page: dashboard"
+msgstr "Ukurasa wa mfano: dashibodi"
+
+msgid "Example page: sign in"
+msgstr "Ukurasa wa mfano: kuingia"
+
+msgid "Example page: tasks"
+msgstr "Ukurasa wa mfano: kazi"
+
 msgid "Examples"
 msgstr "Mifano"
 
+msgid "Export"
+msgstr "Hamisha"
+
+msgid "Feb"
+msgstr "Feb"
+
+msgid "Five colours, told apart by colour-blind readers too."
+msgstr "Rangi tano, wanazotofautisha hata wasioona rangi vizuri."
+
+msgid "Flat"
+msgstr "Bapa"
+
+msgid "For AI tools"
+msgstr "Kwa zana za AI"
+
+msgid "For the bank statement"
+msgstr "Kwa taarifa ya benki"
+
 msgid "Forms"
 msgstr "Fomu"
+
+msgid "Friday"
+msgstr "Ijumaa"
+
+msgid "Fuchsia"
+msgstr "Zambarau ya waridi"
+
+msgid "Full name"
+msgstr "Jina kamili"
+
+msgid "Get code"
+msgstr "Pata msimbo"
 
 msgid "Get started"
 msgstr "Anza"
@@ -58,14 +376,83 @@ msgstr "Anza"
 msgid "Getting started"
 msgstr "Kuanza"
 
+msgid "Give this to the AI tool that works in your app. It is in English."
+msgstr "Ipe zana ya AI inayofanya kazi kwenye programu yako. Imeandikwa kwa Kiingereza."
+
+msgid "Green"
+msgstr "Kijani"
+
+msgid "Guides"
+msgstr "Miongozo"
+
+msgid "Heading font"
+msgstr "Fonti ya vichwa"
+
+msgid "Hello, is my order ready?"
+msgstr "Habari, oda yangu iko tayari?"
+
+msgid "Help"
+msgstr "Msaada"
+
+msgid "Hide code"
+msgstr "Ficha msimbo"
+
 msgid "Home"
 msgstr "Mwanzo"
+
+msgid "How people pay"
+msgstr "Watu wanavyolipa"
+
+msgid "How round buttons, cards and dialogs are."
+msgstr "Jinsi vitufe, kadi na madirisha yalivyo ya mviringo."
+
+msgid "Import it where you use it, or in `html_helpers` for the whole app:"
+msgstr "Kiingize (`import`) pale unapokitumia, au kwenye `html_helpers` kwa programu nzima:"
+
+msgid "Import its script in `assets/js/moja_ui.js`:"
+msgstr "Ingiza hati yake kwenye `assets/js/moja_ui.js`:"
+
+msgid "Indigo"
+msgstr "Nili"
 
 msgid "Installation"
 msgstr "Usakinishaji"
 
+msgid "Introduction"
+msgstr "Utangulizi"
+
+msgid "Inverted"
+msgstr "Iliyogeuzwa"
+
+msgid "Inverted, translucent"
+msgstr "Iliyogeuzwa, inayopenyeza mwanga"
+
+msgid "Invite someone"
+msgstr "Alika mtu"
+
+msgid "Invited"
+msgstr "Amealikwa"
+
+msgid "It leaves the shop at two o'clock."
+msgstr "Inatoka dukani saa nane."
+
+msgid "Jan"
+msgstr "Jan"
+
+msgid "JavaScript and hooks"
+msgstr "JavaScript na hooks"
+
 msgid "JavaScript, gzipped"
 msgstr "JavaScript, iliyobanwa (gzip)"
+
+msgid "Jun"
+msgstr "Jun"
+
+msgid "Keep when shuffling: %{name}"
+msgstr "Usibadilishe wakati wa kuchanganya: %{name}"
+
+msgid "Kenyan shilling"
+msgstr "Shilingi ya Kenya"
 
 msgid "Key"
 msgstr "Kitufe"
@@ -73,62 +460,747 @@ msgstr "Kitufe"
 msgid "Keyboard"
 msgstr "Kibodi"
 
+msgid "Keys"
+msgstr "Vitufe vya kibodi"
+
 msgid "Language"
 msgstr "Lugha"
 
 msgid "Languages"
 msgstr "Lugha"
 
+msgid "Large"
+msgstr "Kubwa"
+
+msgid "Late"
+msgstr "Imechelewa"
+
+msgid "Later"
+msgstr "Baadaye"
+
+msgid "Latest orders"
+msgstr "Oda za karibuni"
+
+msgid "Least amount"
+msgstr "Kiasi cha chini"
+
+msgid "Light"
+msgstr "Mwanga"
+
+msgid "light"
+msgstr "mwanga"
+
+msgid "Light and dark"
+msgstr "Mwanga na giza"
+
+msgid "Light or dark"
+msgstr "Mwanga au giza"
+
+msgid "Lime"
+msgstr "Ndimu"
+
+msgid "Line charts"
+msgstr "Chati za mstari"
+
+msgid "Little stock left"
+msgstr "Bidhaa zinakaribia kuisha"
+
+msgid "Look"
+msgstr "Mwonekano"
+
+msgid "Look and language"
+msgstr "Mwonekano na lugha"
+
 msgid "Main"
 msgstr "Kuu"
 
-msgid "Markup"
-msgstr "Alama tu"
+msgid "Make %{token} %{colour}"
+msgstr "Weka %{token} iwe %{colour}"
+
+msgid "Manual"
+msgstr "Kwa mkono"
+
+msgid "Mar"
+msgstr "Mac"
+
+msgid "Mark as paid"
+msgstr "Weka kuwa imelipwa"
+
+msgid "Market"
+msgstr "Sokoni"
+
+msgid "Markup and a small script"
+msgstr "Markup na script ndogo"
+
+msgid "Markup and UI SDK"
+msgstr "Markup na UI SDK"
+
+msgid "Markup only, no JavaScript"
+msgstr "Markup pekee, bila JavaScript"
+
+msgid "Mauve"
+msgstr "Zambarau ya kijivu"
+
+msgid "May"
+msgstr "Mei"
+
+msgid "May get news from us"
+msgstr "Anaweza kupata habari zetu"
+
+msgid "Medium"
+msgstr "Wastani"
+
+msgid "Menu"
+msgstr "Menyu"
+
+msgid "Menu highlight"
+msgstr "Alama ya menyu"
+
+msgid "Menus"
+msgstr "Menyu"
+
+msgid "Menus and select lists."
+msgstr "Menyu na orodha za kuchagua."
+
+msgid "Messages"
+msgstr "Ujumbe"
+
+msgid "min"
+msgstr "dak"
+
+msgid "Missed"
+msgstr "Zilizokosa kujibiwa"
+
+msgid "Mobile money"
+msgstr "Pesa kwa simu"
+
+msgid "Monday to Saturday, 8 to 18."
+msgstr "Jumatatu hadi Jumamosi, saa 2 hadi saa 12."
+
+msgid "Money leaves when the balance reaches this much."
+msgstr "Pesa hutoka salio likifikia kiasi hiki."
+
+msgid "Monospace"
+msgstr "Herufi za upana mmoja (mono)"
+
+msgid "Month"
+msgstr "Mwezi"
+
+msgid "More"
+msgstr "Zaidi"
+
+msgid "More examples"
+msgstr "Mifano zaidi"
+
+msgid "More ways to read this page"
+msgstr "Njia nyingine za kusoma ukurasa huu"
+
+msgid "Move"
+msgstr "Sogea"
+
+msgid "Name"
+msgstr "Jina"
+
+msgid "Name and number are enough to begin."
+msgstr "Jina na namba vinatosha kuanza."
+
+msgid "Neutral"
+msgstr "Kijivu halisi"
+
+msgid "New"
+msgstr "Mpya"
+
+msgid "New app"
+msgstr "Programu mpya"
+
+msgid "New customer"
+msgstr "Mteja mpya"
+
+msgid "New fridge"
+msgstr "Friji mpya"
+
+msgid "New sale"
+msgstr "Uuzaji mpya"
+
+msgid "Next page: %{title}"
+msgstr "Ukurasa unaofuata: %{title}"
+
+msgid "Next payout"
+msgstr "Malipo yajayo"
 
 msgid "No components yet."
 msgstr "Bado hakuna vijenzi."
 
+msgid "No page found."
+msgstr "Hakuna ukurasa uliopatikana."
+
+msgid "No single colour mends this without breaking another pair. Change both."
+msgstr "Hakuna rangi moja inayorekebisha hili bila kuharibu jozi nyingine. Badilisha zote mbili."
+
+msgid "None"
+msgstr "Hakuna"
+
+msgid "Not a colour"
+msgstr "Si rangi"
+
+msgid "Note"
+msgstr "Maelezo"
+
+msgid "Nothing came?"
+msgstr "Hakuna kilichofika?"
+
+msgid "Nothing was taken. Try again in a minute."
+msgstr "Hakuna kilichokatwa. Jaribu tena baada ya dakika moja."
+
+msgid "Olive"
+msgstr "Zeituni"
+
+msgid "on %{surface}"
+msgstr "juu ya %{surface}"
+
+msgid "On this page"
+msgstr "Kwenye ukurasa huu"
+
+msgid "One person, one phone"
+msgstr "Mtu mmoja, simu moja"
+
+msgid "Online"
+msgstr "Mtandaoni"
+
+msgid "Open"
+msgstr "Fungua"
+
+msgid "Open code"
+msgstr "Fungua msimbo"
+
+msgid "Open the page"
+msgstr "Fungua ukurasa"
+
+msgid "Open them: these are the real parts."
+msgstr "Zifungue: hizi ni sehemu halisi."
+
+msgid "Opening hours"
+msgstr "Saa za kazi"
+
+msgid "Orange"
+msgstr "Chungwa"
+
+msgid "Order"
+msgstr "Oda"
+
+msgid "Order 1042"
+msgstr "Oda 1042"
+
+msgid "Orders"
+msgstr "Oda"
+
+msgid "Orders this month"
+msgstr "Oda za mwezi huu"
+
+msgid "Outlined"
+msgstr "Yenye mistari"
+
+msgid "Own colours"
+msgstr "Rangi zako"
+
+msgid "Owner"
+msgstr "Mmiliki"
+
+msgid "Page"
+msgstr "Ukurasa"
+
+msgid "Page copied"
+msgstr "Ukurasa umenakiliwa"
+
+msgid "Page not found"
+msgstr "Ukurasa haupatikani"
+
+msgid "Pages"
+msgstr "Kurasa"
+
+msgid "Paid"
+msgstr "Imelipwa"
+
+msgid "pairs fail"
+msgstr "jozi hazifikii kiwango"
+
+msgid "Paste a preset code, or a link to this page."
+msgstr "Bandika msimbo wa mandhari, au kiungo cha ukurasa huu."
+
 msgid "Pattern"
 msgstr "Mtindo"
+
+msgid "Pay"
+msgstr "Lipa"
+
+msgid "Payments received"
+msgstr "Malipo yaliyopokelewa"
+
+msgid "Phone"
+msgstr "Simu"
+
+msgid "Pick %{token}"
+msgstr "Chagua %{token}"
+
+msgid "Pie charts"
+msgstr "Chati za duara"
+
+msgid "pieces"
+msgstr "vipande"
+
+msgid "Pink"
+msgstr "Pinki"
+
+msgid "Place"
+msgstr "Mahali"
+
+msgid "Plan"
+msgstr "Mpango"
+
+msgid "Popover"
+msgstr "Kidirisha"
 
 msgid "Pre-alpha, not ready for use."
 msgstr "Toleo la awali kabisa, bado halifai kutumika."
 
+msgid "Preset code"
+msgstr "Msimbo wa mandhari"
+
+msgid "Preview"
+msgstr "Onyesho"
+
+msgid "Preview, dark"
+msgstr "Onyesho, giza"
+
+msgid "Preview, light"
+msgstr "Onyesho, mwanga"
+
+msgid "Previous and next page"
+msgstr "Ukurasa uliotangulia na unaofuata"
+
+msgid "Previous page: %{title}"
+msgstr "Ukurasa uliotangulia: %{title}"
+
+msgid "Purple"
+msgstr "Zambarau"
+
+msgid "Quality and upkeep"
+msgstr "Ubora na utunzaji"
+
+msgid "Questions and answers"
+msgstr "Maswali na majibu"
+
+msgid "Quiet"
+msgstr "Tulivu"
+
+msgid "Radar charts"
+msgstr "Chati za rada"
+
+msgid "Radial charts"
+msgstr "Chati za mzunguko"
+
+msgid "Raised"
+msgstr "Iliyoinuka"
+
+msgid "Read the docs"
+msgstr "Soma nyaraka"
+
+msgid "Receipt"
+msgstr "Risiti"
+
+msgid "Recent"
+msgstr "Za hivi karibuni"
+
+msgid "Red"
+msgstr "Nyekundu"
+
+msgid "Redo"
+msgstr "Rudia"
+
 msgid "Required"
 msgstr "Inahitajika"
+
+msgid "Reset"
+msgstr "Anza upya"
+
+msgid "Returned"
+msgstr "Zilizorudishwa"
+
+msgid "Rice, 5 kg"
+msgstr "Mchele, kilo 5"
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "Roomy"
+msgstr "Yenye nafasi"
+
+msgid "Rose"
+msgstr "Waridi"
+
+msgid "Round"
+msgstr "Mviringo"
+
+msgid "Sage"
+msgstr "Majani makavu"
+
+msgid "Sales"
+msgstr "Mauzo"
+
+msgid "Sales after this count for tomorrow."
+msgstr "Mauzo baada ya hapa yatahesabiwa kesho."
+
+msgid "Sales by place"
+msgstr "Mauzo kwa mahali"
+
+msgid "Sand"
+msgstr "Mchanga"
+
+msgid "Sans serif"
+msgstr "Herufi wazi (sans)"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Savings"
+msgstr "Akiba"
+
+msgid "Scene"
+msgstr "Sehemu ya onyesho"
+
+msgid "School fees"
+msgstr "Ada ya shule"
+
+msgid "Search documentation…"
+msgstr "Tafuta kwenye nyaraka…"
+
+msgid "Search the documentation"
+msgstr "Tafuta kwenye nyaraka"
+
+msgid "Second shop"
+msgstr "Duka la pili"
+
+msgid "See all the charts, by kind"
+msgstr "Tazama chati zote, kwa aina"
+
+msgid "See the components"
+msgstr "Tazama vijenzi"
+
+msgid "See the whole report"
+msgstr "Tazama ripoti nzima"
+
+msgid "Seller"
+msgstr "Muuzaji"
+
+msgid "Send"
+msgstr "Tuma"
+
+msgid "Send again"
+msgstr "Tuma tena"
+
+msgid "Sent"
+msgstr "Imetumwa"
+
+msgid "Serif"
+msgstr "Herufi zenye mikia (serif)"
+
+msgid "Serve it from your own app. Until then the system's font shows. Fetch the files (SIL Open Font License 1.1):"
+msgstr "Itoe kutoka kwenye programu yako mwenyewe. Hadi hapo fonti ya mfumo itaonekana. Chukua faili (SIL Open Font License 1.1):"
+
+msgid "Set up the library once, as the installation guide shows."
+msgstr "Sakinisha maktaba mara moja, kama mwongozo wa usakinishaji unavyoonyesha."
+
+msgid "Settings shown"
+msgstr "Mipangilio inayoonyeshwa"
+
+msgid "Several places"
+msgstr "Sehemu kadhaa"
+
+msgid "Sharp"
+msgstr "Kona kali"
+
+msgid "Shop"
+msgstr "Duka"
+
+msgid "Shown in"
+msgstr "Inaonyeshwa kwa"
+
+msgid "Shuffle"
+msgstr "Changanya"
+
+msgid "Sidebar"
+msgstr "Upau wa pembeni"
+
+msgid "Sidebar blocks"
+msgstr "Sehemu tayari: upau wa pembeni"
+
+msgid "Sign-in blocks"
+msgstr "Sehemu tayari: kuingia"
+
+msgid "Sign-up blocks"
+msgstr "Sehemu tayari: kujisajili"
+
+msgid "Skip"
+msgstr "Ruka"
 
 msgid "Skip to content"
 msgstr "Ruka hadi maudhui"
 
+msgid "Sky"
+msgstr "Anga"
+
+msgid "Slate"
+msgstr "Kijivu cha samawati"
+
 msgid "Slot"
 msgstr "Nafasi"
 
-msgid "Source"
+msgid "Small"
+msgstr "Ndogo"
+
+msgid "Soap"
+msgstr "Sabuni"
+
+msgid "Solid"
+msgstr "Kamili"
+
+msgid "Something went wrong"
+msgstr "Hitilafu imetokea"
+
+msgid "Source code"
 msgstr "Msimbo"
+
+msgid "Space, borders and shadows together."
+msgstr "Nafasi, mipaka na vivuli kwa pamoja."
+
+msgid "Stall"
+msgstr "Kibanda"
+
+msgid "Standard"
+msgstr "Kawaida"
+
+msgid "State"
+msgstr "Hali yake"
+
+msgid "Status"
+msgstr "Hali"
+
+msgid "Stock"
+msgstr "Bidhaa"
+
+msgid "Stock is counted on Sunday"
+msgstr "Bidhaa zinahesabiwa Jumapili"
+
+msgid "Stone"
+msgstr "Jiwe"
+
+# The theme builder.
+msgid "Style"
+msgstr "Mtindo"
+
+msgid "Sugar, 1 kg"
+msgstr "Sukari, kilo 1"
+
+msgid "System font"
+msgstr "Fonti ya mfumo"
+
+msgid "Take back %{token}"
+msgstr "Rudisha %{token}"
+
+msgid "Tanzanian shilling"
+msgstr "Shilingi ya Tanzania"
+
+msgid "Tea"
+msgstr "Chai"
+
+msgid "Teal"
+msgstr "Kijani cha maji"
+
+msgid "Team"
+msgstr "Timu"
+
+msgid "Tell me about"
+msgstr "Nijulishe kuhusu"
 
 msgid "Testing"
 msgstr "Majaribio"
 
+msgid "Text font"
+msgstr "Fonti ya maandishi"
+
+msgid "Text needs 4.5:1. The outlines of controls, the focus outline and chart colours need 3:1. Not measured: outlines of text fields, dividers, disabled parts, and a red menu item while it is highlighted."
+msgstr "Maandishi yanahitaji 4.5:1. Mistari ya vidhibiti, mstari wa kilicholengwa na rangi za chati zinahitaji 3:1. Hazikupimwa: mistari ya sehemu za kuandika, vitenganishi, sehemu zisizotumika, na kipengele chekundu cha menyu kikiwa kimelengwa."
+
+msgid "Thank you!"
+msgstr "Asante!"
+
+msgid "The font: %{names}"
+msgstr "Fonti: %{names}"
+
+msgid "The item under the pointer or the keyboard."
+msgstr "Kipengele kilicho chini ya kiashiria au kibodi."
+
+msgid "The last six months, in millions"
+msgstr "Miezi sita iliyopita, kwa milioni"
+
+msgid "The page could not be shown. Try again in a moment."
+msgstr "Ukurasa haukuweza kuonyeshwa. Jaribu tena baada ya muda mfupi."
+
+msgid "The pages of the site, and its language."
+msgstr "Kurasa za tovuti, na lugha yake."
+
+msgid "The payment did not go through"
+msgstr "Malipo hayakufanikiwa"
+
+msgid "The registry"
+msgstr "Rejista"
+
+msgid "The shop opens an hour later."
+msgstr "Duka linafunguliwa saa moja baadaye."
+
+msgid "The standard theme is shown."
+msgstr "Mandhari ya kawaida inaonyeshwa."
+
+msgid "The Tailwind palettes, as this site shows them."
+msgstr "Seti za rangi za Tailwind, kama tovuti hii inavyozionyesha."
+
+msgid "The theme is values in one file of your app. No component changes."
+msgstr "Mandhari ni thamani ndani ya faili moja ya programu yako. Hakuna sehemu inayobadilika."
+
+msgid "The tint in the greys."
+msgstr "Rangi kidogo ndani ya kijivu."
+
+msgid "The whole file, for assets/css/moja_ui.css."
+msgstr "Faili nzima, ya assets/css/moja_ui.css."
+
+msgid "Theme builder"
+msgstr "Kitengeneza mandhari"
+
+msgid "Theme colour"
+msgstr "Rangi ya mandhari"
+
+msgid "Theme on trial"
+msgstr "Mandhari inayojaribiwa"
+
+msgid "Theme settings"
+msgstr "Mipangilio ya mandhari"
+
+msgid "Themes"
+msgstr "Mandhari"
+
 msgid "Theming"
 msgstr "Mandhari"
+
+msgid "Then add this to assets/css/app.css, after the imports:"
+msgstr "Kisha ongeza hii kwenye assets/css/app.css, baada ya import:"
+
+msgid "There is no page at this address. It may have moved, or the link is wrong."
+msgstr "Hakuna ukurasa kwenye anwani hii. Huenda umehamishwa, au kiungo si sahihi."
+
+msgid "This changes token values in assets/css/moja_ui.css and nothing else."
+msgstr "Hii inabadilisha thamani za tokeni ndani ya assets/css/moja_ui.css na si kingine."
+
+msgid "This code is from a newer version of MojaUI than this site."
+msgstr "Msimbo huu umetoka kwenye toleo la MojaUI jipya kuliko la tovuti hii."
+
+msgid "This is not a preset code. Copy it again, whole."
+msgstr "Huu si msimbo wa mandhari. Unakili tena, wote."
+
+msgid "This is not an e-mail address."
+msgstr "Hii si anwani ya barua pepe."
+
+msgid "Titles of pages, cards and dialogs."
+msgstr "Vichwa vya kurasa, kadi na madirisha."
+
+msgid "Today"
+msgstr "Leo"
 
 msgid "Toggle theme"
 msgstr "Badilisha mandhari"
 
+msgid "Town"
+msgstr "Mjini"
+
+msgid "Translucent"
+msgstr "Inayopenyeza mwanga"
+
+msgid "Try another word, such as the name of a component."
+msgstr "Jaribu neno lingine, kama jina la kijenzi."
+
 msgid "Type"
 msgstr "Aina"
 
-msgid "UI SDK"
-msgstr "UI SDK"
+msgid "Type hex or oklch(), or pick. A colour outside sRGB is clipped. Look at Contrast afterwards."
+msgstr "Andika hex au oklch(), au chagua. Rangi iliyo nje ya sRGB hupunguzwa. Kisha tazama Utofauti."
 
-msgid "Widgets"
-msgstr "Vidhibiti"
+msgid "Type to find a page, then press Enter to open it."
+msgstr "Andika ili kupata ukurasa, kisha bonyeza Enter kuufungua."
 
-msgid "With a hook"
-msgstr "Pamoja na hook"
+msgid "Undo"
+msgstr "Tendua"
 
-msgid "Blocks"
-msgstr "Sehemu tayari"
+msgid "Up to five people"
+msgstr "Hadi watu watano"
 
-msgid "About"
-msgstr "Kuhusu"
+msgid "Updating"
+msgstr "Kusasisha"
+
+msgid "Urgent"
+msgstr "Haraka"
+
+msgid "US dollar"
+msgstr "Dola ya Marekani"
+
+msgid "Use on this site"
+msgstr "Tumia kwenye tovuti hii"
+
+msgid "Values you have edited yourself are listed and kept. Add --replace-edits to take the preset's, or --dry-run to look first."
+msgstr "Thamani ulizobadilisha mwenyewe huorodheshwa na kubaki. Ongeza --replace-edits ili zichukuliwe za msimbo, au --dry-run ili utazame kwanza."
+
+msgid "View as Markdown"
+msgstr "Tazama kama Markdown"
+
+msgid "View code"
+msgstr "Tazama msimbo"
+
+msgid "Violet"
+msgstr "Urujuani"
+
+msgid "Waiting"
+msgstr "Yanayosubiri"
+
+msgid "Way"
+msgstr "Njia"
+
+msgid "We send the receipt here."
+msgstr "Tunatuma risiti hapa."
+
+msgid "We sent six numbers to 0712 000 000."
+msgstr "Tumetuma namba sita kwa 0712 000 000."
+
+msgid "When to pay out"
+msgstr "Wakati wa kulipwa"
+
+msgid "Where the theme goes"
+msgstr "Mandhari inakokwenda"
+
+msgid "Where to deliver, when to call"
+msgstr "Pa kupeleka, wakati wa kupiga"
+
+msgid "Who may see sales and answer customers"
+msgstr "Wanaoweza kuona mauzo na kujibu wateja"
+
+msgid "Write an answer"
+msgstr "Andika jibu"
+
+msgid "Yellow"
+msgstr "Njano"
+
+msgid "You are trying a theme on this site."
+msgstr "Unajaribu mandhari kwenye tovuti hii."
+
+msgid "Your answer"
+msgstr "Jibu lako"
+
+msgid "Zinc"
+msgstr "Zinki"

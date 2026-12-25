@@ -1,6 +1,6 @@
 Maandishi yanayotaja kidhibiti cha fomu.
 
-Daraja A: HTML tu, hakuna JavaScript. Inatoa `<label>` asilia, kwa hiyo kuibofya kunahamishia kitovu kwenye kidhibiti chake, na kisoma-skrini kinaitamka pamoja na kidhibiti. Haitaji mtindo wa APG.
+HTML tu, hakuna JavaScript. Inatoa `<label>` asilia, kwa hiyo kuibofya kunahamishia kitovu kwenye kidhibiti chake, na kisoma-skrini kinaitamka pamoja na kidhibiti. Haitaji mtindo wa APG.
 
 Weka `id` ya kidhibiti kwenye `for`. Kidhibiti kilicho ndani ya lebo hakihitaji `for`. Ndani ya `<.field>` lebo inachorwa kwa ajili yako.
 

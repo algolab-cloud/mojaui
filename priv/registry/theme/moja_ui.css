@@ -18,7 +18,10 @@
  *     outline reaches 3:1 on white (about 4.7:1);
  *   - the focus outline is one recipe for every element (see "base" below);
  *   - `--chart-1` to `--chart-5` are five hues, not greys, so a chart can be read;
- *   - four extra tokens: `--success`, `--warning`, `--info` and `--link`.
+ *   - extra tokens: `--success`, `--warning`, `--info`, `--link`, and those for
+ *     space, borders, shadows, fonts and menus. Their values here change nothing.
+ *
+ * `mix moja_ui.theme CODE` writes a preset's values into this file.
  *
  * Dark mode: put `class="dark"` or `data-theme="dark"` on `<html>` or on any
  * subtree. Each dark block repeats every token, so a dark subtree inside a
@@ -29,6 +32,22 @@
 
 :root {
   --radius: 0.625rem;
+
+  /* Space: one step of every height, padding and gap (`h-9` is nine steps). */
+  --density: 0.25rem;
+  --border-width: 1px;
+
+  /* Shadows: controls, cards, menus and popovers, dialogs. For none, write
+     `0 0 0 0 transparent`, not `none`: they are parts of a list. */
+  --elevation-1: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --elevation-2: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --elevation-3: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --elevation-4: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* Fonts. `initial` means: text in your app's own font (`--font-sans`),
+     headings and titles in the font of the text around them. */
+  --font-body: initial;
+  --font-heading: initial;
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -50,9 +69,8 @@
   --ring: oklch(0.556 0 0);
 
   /* Blue, orange, teal, magenta, violet. Each is at least 3:1 on --background
-     and --card, and every pair stays apart for colour-blind readers
-     (docs/decisions/M4-05-chart-palette.md). Set your brand colours here, and
-     check them the same way. */
+     and --card, and every pair stays apart for colour-blind readers.
+     Set your brand colours here, and check them the same way. */
   --chart-1: oklch(0.45 0.18 260);
   --chart-2: oklch(0.65 0.16 55);
   --chart-3: oklch(0.625 0.11 185);
@@ -77,6 +95,18 @@
   --info: oklch(0.546 0.245 262.881);
   --info-foreground: oklch(0.985 0 0);
   --link: var(--primary);
+
+  /* Menus and the lists of a select and a combobox. They are the popover's
+     colours; an app that wants its menus to stand apart changes them here. */
+  --menu: var(--popover);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-destructive: var(--destructive);
+  --menu-border: var(--border);
+  --menu-backdrop: none;
 }
 
 .dark,
@@ -124,6 +154,15 @@
   /* Repeated on purpose: a variable that refers to another one is resolved
      where it is declared, so a dark subtree needs its own copy. */
   --link: var(--primary);
+
+  --menu: var(--popover);
+  --menu-foreground: var(--popover-foreground);
+  --menu-muted-foreground: var(--muted-foreground);
+  --menu-accent: var(--accent);
+  --menu-accent-foreground: var(--accent-foreground);
+  --menu-accent-muted: var(--muted-foreground);
+  --menu-destructive: var(--destructive);
+  --menu-border: var(--border);
 }
 
 @theme inline {
@@ -169,13 +208,23 @@
   --color-info-foreground: var(--info-foreground);
   --color-link: var(--link);
 
-  /* 4, 6, 8, 10, 14 and 18 px at --radius: 0.625rem */
-  --radius-xs: calc(var(--radius) - 6px);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* 4, 6, 8, 10, 14 and 18 px at --radius: 0.625rem, and none of them round at
+     0. The smallest stops at 5 px, so a checkbox never looks like a radio. */
+  --radius-xs: min(calc(var(--radius) * 0.4), 5px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  --spacing: var(--density);
+  --default-border-width: var(--border-width);
+
+  --shadow: var(--elevation-2);
+  --shadow-xs: var(--elevation-1);
+  --shadow-sm: var(--elevation-2);
+  --shadow-md: var(--elevation-3);
+  --shadow-lg: var(--elevation-4);
 }
 
 @layer base {
@@ -190,7 +239,45 @@
     outline-offset: 2px;
   }
 
+  /* The page under and past the body too. `mix phx.new` ships daisyUI, which
+     paints `:root` in a colour of its own; `html:root` outranks it. */
+  html:root {
+    background-color: var(--background);
+  }
+
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  [data-slot$="-title"] {
+    font-family: var(--font-heading);
+  }
+
+  /* Inside a menu the components' usual colours are the menu's. */
+  ui-menu-content,
+  ui-menu-sub-content,
+  ui-select-content,
+  ui-combobox-content {
+    --popover: var(--menu);
+    --popover-foreground: var(--menu-foreground);
+    --foreground: var(--menu-foreground);
+    --muted-foreground: var(--menu-muted-foreground);
+    --accent: var(--menu-accent);
+    --accent-foreground: var(--menu-accent-foreground);
+    --destructive: var(--menu-destructive);
+    --border: var(--menu-border);
+    backdrop-filter: var(--menu-backdrop);
+  }
+
+  :is(ui-menu-content, ui-menu-sub-content, ui-select-content, ui-combobox-content)
+    :is([data-highlighted], [data-open]) {
+    --muted-foreground: var(--menu-accent-muted);
   }
 }

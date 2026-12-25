@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.file_upload id="files" upload={@uploads.files} on_cancel="cancel" />

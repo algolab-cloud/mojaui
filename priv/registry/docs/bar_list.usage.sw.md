@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.bar_list

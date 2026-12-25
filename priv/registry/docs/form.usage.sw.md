@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.form for={@form} id="profile" phx-change="validate" phx-submit="save">

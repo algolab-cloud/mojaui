@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Empty do
   @moduledoc """
   What a list, a table or a page shows when there is nothing to show yet.
 
-  Class A: markup only, no JavaScript. shadcn/ui new-york v4's `empty` parts: a
-  dashed frame with an optional media tile, a title, a line of text and the
-  actions that get the person out of the empty state.
+  Markup only, no JavaScript. shadcn/ui new-york v4's `empty` parts: a dashed
+  frame with an optional media tile, a title, a line of text and the actions
+  that get the person out of the empty state.
 
       <.empty>
         <.empty_header>
@@ -17,8 +17,8 @@ defmodule MojaUI.Components.Empty do
         </.empty_content>
       </.empty>
 
-  `empty_description` is the line under the title, the `description` of the plan
-  (CONVENTIONS.md 5.1), written as the part's content as in `card_description`
+  `empty_description` is the line under the title, written as
+  the part's content as in `card_description`
   and `dialog_description`. Pass the text through `dgettext`. Links in it are
   underlined.
 

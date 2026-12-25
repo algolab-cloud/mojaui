@@ -10,16 +10,25 @@
     <script>
       (() => {
         const root = document.documentElement;
+        const apply = (theme) => {
+          root.classList.toggle("dark", theme === "dark");
+          root.setAttribute("data-theme", theme);
+          root.style.colorScheme = theme;
+        };
         let theme = root.getAttribute("data-theme-forced");
+        // Inside a page of the site (a frame), the site's switch is followed.
+        if (!theme) {
+          window.addEventListener("storage", (e) => {
+            if (e.key === "moja-docs:theme" && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
+          });
+        }
         if (theme !== "dark" && theme !== "light") {
           try { theme = localStorage.getItem("moja-docs:theme"); } catch (_) { theme = null; }
         }
         if (theme !== "dark" && theme !== "light") {
           theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
-        root.classList.toggle("dark", theme === "dark");
-        root.setAttribute("data-theme", theme);
-        root.style.colorScheme = theme;
+        apply(theme);
       })();
       // window.__mojaPushes counts the LiveView events this page pushes to the
       // server (the "event" messages on the socket), for no-echo checks. A slow
@@ -46,6 +55,10 @@
       })();
     </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <%!-- The theme builder's preview brings its own rules; an example takes the site's. --%>
+    <style :if={css = assigns[:preview_css] || assigns[:site_theme_css]} id="site-theme">
+      <%= raw(css) %>
+    </style>
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
   </head>

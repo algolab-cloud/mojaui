@@ -2,7 +2,7 @@ defmodule MojaUI.Components.FileUpload do
   @moduledoc """
   A drop area and button for a LiveView upload, with the chosen files listed under it.
 
-  Class B: markup plus a colocated hook (`.FileUpload`), no UI SDK. It draws an
+  Markup plus a colocated hook (`.FileUpload`), no UI SDK. It draws an
   `allow_upload` of your LiveView: the files, their sizes, progress, refusals
   and a picture preview. The upload itself is LiveView's, so it goes in a form
   with `phx-change`, and you cancel and consume the entries as always:

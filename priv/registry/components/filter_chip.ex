@@ -2,11 +2,12 @@ defmodule MojaUI.Components.FilterChip do
   @moduledoc """
   A button that shows one filter and its current value, and the filters in force.
 
-  Class A: markup only, no JavaScript. `filter_chip/1` is a control, so it is a
-  `rounded-md` button like the others and not a pill. It has a label, the current
-  value when there is one and a chevron; `active` gives it the selected look.
-  It does not open anything itself: wire it with `phx-click`, or put it in a
-  `dropdown_menu_trigger`, and pass `aria-expanded` and `aria-haspopup` in `rest`.
+  Markup only, no JavaScript. `filter_chip/1` is a control, so it is a
+  `rounded-md` button like the others and not a pill. It has a label, the
+  current value when there is one and a chevron; `active` gives it the selected
+  look. It does not open anything itself: wire it with `phx-click`, or put it in
+  a `dropdown_menu_trigger`, and pass `aria-expanded` and `aria-haspopup` in
+  `rest`.
 
       <.filter_chip label="Status" value="Successful" active phx-click="open_status" />
 

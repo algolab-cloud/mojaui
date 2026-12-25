@@ -1,6 +1,6 @@
 Orodha ya ujumbe inayoweza kusogezwa ambayo hufuata ujumbe mpya zaidi.
 
-Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".MessageScroller"`),
+HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".MessageScroller"`),
 hakuna UI SDK. Msomaji wa matukio unaendeshwa na LiveView `stream`:
 
 ```heex

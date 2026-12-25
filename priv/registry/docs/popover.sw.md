@@ -1,6 +1,6 @@
 Maudhui mengi kwenye kisanduku kando ya kitufe chake, kinachofunguliwa kwa kubonyeza: fomu fupi, machaguo, au maelezo ya kitu kinachohusika.
 
-Daraja C: kidirisha cha UI SDK (`import "moja_ui/popover"`). Mkakati: attrs. Maudhui yake yanabaki hai, kwa hiyo fomu na masasisho ya seva ndani yake yanafanya kazi kikiwa wazi (`docs/decisions/M0-01-container-strategy.md`).
+Kimejengwa juu ya kidirisha cha UI SDK (`import "moja_ui/popover"`). Maudhui yake yanabaki hai, kwa hiyo fomu na masasisho ya seva ndani yake yanafanya kazi kikiwa wazi.
 
 ```heex
 <.popover id="dimensions" open={@editing} on_open_change="editing">

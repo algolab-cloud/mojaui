@@ -1,6 +1,6 @@
 Safu ya vitufe vya kuwasha na kuzima vinavyoshiriki thamani moja, kama muundo wa maandishi au kubadili mwonekano.
 
-Daraja C: kikundi cha vitufe vya kuwasha cha UI SDK (`import "moja_ui/toggle_group"`). Mkakati: ignore.
+Kimejengwa juu ya kikundi cha vitufe vya kuwasha cha UI SDK (`import "moja_ui/toggle_group"`).
 
 ```heex
 <.toggle_group id="format" type="multiple" value={@format} on_change="format"

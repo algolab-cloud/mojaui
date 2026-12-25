@@ -2,12 +2,11 @@ defmodule MojaUI.Components.SidebarColumns do
   @moduledoc """
   An app's page with a sidebar of two columns: the sections, and the list of the chosen one.
 
-  A block, class A. The frame is `sidebar_simple`'s. A narrow column of icons
-  chooses a section; beside it is that section's list, with a search field and
-  an "Unread only" switch where the host gives them. Collapsed, only the icons
-  stay, and choosing one opens it again. On a phone it is one sheet: the
-  sections first, then the list. The host holds the section, the list and the
-  filters.
+  A block. The frame is `sidebar_simple`'s. A narrow column of icons chooses a
+  section; beside it is that section's list, with a search field and an "Unread
+  only" switch where the host gives them. Collapsed, only the icons stay, and
+  choosing one opens it again. On a phone it is one sheet: the sections first,
+  then the list. The host holds the section, the list and the filters.
 
       <.sidebar_columns id="app" sections={@sections} section={@section} on_section="section"
         entries={@entries} search={@q} on_search="search" user={@user}>

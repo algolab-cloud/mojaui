@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Slider do
   @moduledoc """
   A slider that picks one number from a range.
 
-  Class A: markup only, no JavaScript. It renders a native `<input type="range">`,
-  so the arrow keys, `Home`, `End` and `PageUp`/`PageDown` move it, a touch drags
-  it, a form submits it, and a screen reader announces its value with no help. The
+  Markup only, no JavaScript. It renders a native `<input type="range">`, so the
+  arrow keys, `Home`, `End` and `PageUp`/`PageDown` move it, a touch drags it, a
+  form submits it, and a screen reader announces its value with no help. The
   track and the thumb are drawn with the browser's slider pseudo-elements.
 
   The shape is shadcn's: a `h-1.5` rounded track in `bg-muted`, a `bg-primary`

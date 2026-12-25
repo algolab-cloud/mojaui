@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Label do
   @moduledoc """
   The text that names a form control.
 
-  Class A: markup only, no JavaScript. It renders a native `<label>`, so
-  clicking it focuses the control it is `for`, and a screen reader announces it
-  with the control. It names no APG pattern.
+  Markup only, no JavaScript. It renders a native `<label>`, so clicking it
+  focuses the control it is `for`, and a screen reader announces it with the
+  control. It names no APG pattern.
 
   Put the control's `id` in `for`. A control that is inside the label needs no
   `for`. Inside `<.field>` the label is drawn for you.

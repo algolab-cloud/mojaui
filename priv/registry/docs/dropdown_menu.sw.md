@@ -1,6 +1,6 @@
 Menyu ya vitendo inayofunguliwa kwa kitufe.
 
-Daraja C: menyu ya UI SDK (`import "moja_ui/menu"`). Mkakati: ignore. Ndani ya menyu hakubadiliki baada ya kupachikwa: ili kubadilisha vipengee vyake kutoka kwa seva, tumia `remount_on` (tazama `dropdown_menu/1`).
+Kimejengwa juu ya menyu ya UI SDK (`import "moja_ui/menu"`). Ndani ya menyu hakubadiliki baada ya kupachikwa: ili kubadilisha vipengee vyake kutoka kwa seva, tumia `remount_on` (tazama `dropdown_menu/1`).
 
 Unganisha sehemu kama katika shadcn/ui:
 

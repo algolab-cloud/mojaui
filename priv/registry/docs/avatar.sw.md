@@ -1,6 +1,6 @@
 Picha ya duara ya mtu au timu, yenye herufi za kwanza pale ambapo hakuna picha.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Ukubwa na madarasa ni vya shadcn/ui new-york v4 (`size-8` kwa kawaida, `sm` ni `size-6`, `lg` ni `size-10`).
+Maandishi ya HTML tu, hakuna JavaScript. Ukubwa na madarasa ni vya shadcn/ui new-york v4 (`size-8` kwa kawaida, `sm` ni `size-6`, `lg` ni `size-10`).
 
 ```heex
 <.avatar>

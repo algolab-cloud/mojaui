@@ -2,11 +2,11 @@ defmodule MojaUI.Components.Switch do
   @moduledoc """
   A switch that turns one setting on or off.
 
-  Class A: markup only, no JavaScript. It renders a native
-  `<input type="checkbox" role="switch">`, so Space toggles it, a form submits it,
-  and a screen reader announces "switch, on" or "switch, off". The track is the
-  input itself (`appearance-none`, `rounded-full`) and the thumb is a sibling that
-  CSS moves when the input is `:checked`.
+  Markup only, no JavaScript. It renders a native
+  `<input type="checkbox" role="switch">`, so Space toggles it, a form submits
+  it, and a screen reader announces "switch, on" or "switch, off". The track is
+  the input itself (`appearance-none`, `rounded-full`) and the thumb is a
+  sibling that CSS moves when the input is `:checked`.
 
   The box is shadcn's: `h-[1.15rem] w-8` (`size="sm"`: `h-3.5 w-6`), `bg-primary`
   when on and grey when off. The thumb moves the other way in `dir="rtl"`.
@@ -46,7 +46,7 @@ defmodule MojaUI.Components.Switch do
   # `focus-visible:ring-[3px]` and `focus-visible:ring-ring/50`. The track's
   # `transition-all` is narrowed to colours and shadow, or the global focus
   # outline would animate its width in. Changed: the track when off is
-  # `muted-foreground` for `input`, which was 1.26:1 (docs/decisions/Q2-control-contrast.md).
+  # `muted-foreground` for `input`, which was 1.26:1.
   @styles [
     base:
       "peer inline-flex shrink-0 appearance-none items-center rounded-full border " <>

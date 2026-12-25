@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Collapsible do
   @moduledoc """
   A section that one trigger shows and hides.
 
-  Class A: markup only, no JavaScript. It is a native `<details>`: the trigger is
-  its `<summary>`, so the browser opens and closes it, and Enter and Space work
-  with no code of ours.
+  Markup only, no JavaScript. It is a native `<details>`: the trigger is its
+  `<summary>`, so the browser opens and closes it, and Enter and Space work with
+  no code of ours.
 
       <.collapsible id="more">
         <.collapsible_trigger class={button_variants(variant: "ghost", size: "sm")}>

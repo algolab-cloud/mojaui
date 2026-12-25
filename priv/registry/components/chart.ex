@@ -2,10 +2,10 @@ defmodule MojaUI.Components.Chart do
   @moduledoc """
   An interactive chart drawn by Apache ECharts, themed with the `--chart-*` tokens.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Chart"`), no UI SDK. The
-  server renders a container with the chart's options as JSON; the hook draws
-  them. It is optional: the host adds `echarts` itself, and the other chart
-  components (`time_chart`, `bar_list`, `funnel_chart`) need nothing.
+  Markup plus a colocated hook (`phx-hook=".Chart"`), no UI SDK. The server
+  renders a container with the chart's options as JSON; the hook draws them. It
+  is optional: the host adds `echarts` itself, and the other chart components
+  (`time_chart`, `bar_list`, `funnel_chart`) need nothing.
 
       <.chart
         id="calls"

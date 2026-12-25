@@ -1,6 +1,6 @@
 Mstari mwembamba unaotenganisha maudhui, wa mlalo au wima.
 
-Daraja A: HTML tu, hakuna JavaScript. Kitenganishi ni pambo kwa kawaida (`role="none"`): ni mstari wa kuona tu, na kisoma-skrini kinauruka. Weka `decorative={false}` kwa mpaka wenye maana, kama ukingo kati ya makundi mawili ya upau wa zana: kinakuwa `role="separator"` chenye `aria-orientation`.
+HTML tu, hakuna JavaScript. Kitenganishi ni pambo kwa kawaida (`role="none"`): ni mstari wa kuona tu, na kisoma-skrini kinauruka. Weka `decorative={false}` kwa mpaka wenye maana, kama ukingo kati ya makundi mawili ya upau wa zana: kinakuwa `role="separator"` chenye `aria-orientation`.
 
 ```heex
 <.separator />

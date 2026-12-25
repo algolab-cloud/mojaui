@@ -1,6 +1,6 @@
 Kundi la vitufe vya duara ambamo kimoja kinaweza kuchaguliwa.
 
-Daraja A: HTML tu, hakuna JavaScript. Linatoa vipengele asilia vya `<input type="radio">` vyenye `name` moja, ndani ya kipengele chenye `role="radiogroup"`, kwa hiyo kivinjari kinafanya kazi: `Tab` inaingia kwenye kundi kwenye kitufe kilichochaguliwa, vitufe vya mshale vinahamia kwenye kitufe kinachofuata au kilichotangulia na kukichagua, na kundi linatumwa kama thamani moja. Nukta ni `circle` ya Lucide ambayo CSS inaionyesha kitufe kikiwa `:checked`.
+HTML tu, hakuna JavaScript. Linatoa vipengele asilia vya `<input type="radio">` vyenye `name` moja, ndani ya kipengele chenye `role="radiogroup"`, kwa hiyo kivinjari kinafanya kazi: `Tab` inaingia kwenye kundi kwenye kitufe kilichochaguliwa, vitufe vya mshale vinahamia kwenye kitufe kinachofuata au kilichotangulia na kukichagua, na kundi linatumwa kama thamani moja. Nukta ni `circle` ya Lucide ambayo CSS inaionyesha kitufe kikiwa `:checked`.
 
 Kitufe ni cha shadcn: `size-4 rounded-full border border-input shadow-xs`, chenye nukta iliyojazwa ya `size-2`. `orientation` ni `vertical` (`grid gap-3`) au `horizontal` (safu inayofunga mstari).
 

@@ -44,6 +44,8 @@ defmodule Mix.Tasks.MojaUi.Add do
       (default `<WebModule>.Components.UI`; stored in `moja_ui.json`)
     * `--path`: where the components go
       (default `lib/<app>_web/components/ui`; stored in `moja_ui.json`)
+    * `--registry`: read another registry, the folder that holds its
+      `registry.json` (default: the one in the package)
   """
 
   use Mix.Task

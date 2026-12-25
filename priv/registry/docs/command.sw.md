@@ -1,6 +1,6 @@
 Sehemu ya kutafuta juu ya orodha ya amri, inayochujwa unapoandika — moja kwa moja, au ndani ya dirisha kama palet ya amri.
 
-Daraja C. Mkakati: attrs. Tabia yake (uchujaji, kibodi, unagazaji wa orodha, mkato wa kufungua) inatoka kwa `ui-command` ya UI SDK; umbo ni la command ya shadcn/ui. Command haina `value` wala `open` ya seva — unagazaji na maandishi ya kutafuta ni ya mtumiaji — kwa hiyo kifuniko chake hubeba `on_select` pekee, na vipengee vilivyo ndani hubaki havijasasishwa: seva inaweza kubadilisha vipengee, vichwa na maandishi orodha ikitumika.
+Tabia yake (uchujaji, kibodi, unagazaji wa orodha, mkato wa kufungua) inatoka kwa `ui-command` ya UI SDK; umbo ni la command ya shadcn/ui. Command haina `value` wala `open` ya seva — unagazaji na maandishi ya kutafuta ni ya mtumiaji — kwa hiyo kifuniko chake hubeba `on_select` pekee, na vipengee vilivyo ndani hubaki havijasasishwa: seva inaweza kubadilisha vipengee, vichwa na maandishi orodha ikitumika.
 
 ```heex
 <.command id="palette" on_select="run">

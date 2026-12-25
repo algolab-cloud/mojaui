@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye menyu ya pembeni inayojikunja kuwa safu ya aikoni zenye vidokezo.
 
-Sehemu tayari, daraja A. Ni `sidebar_simple` yenye menyu inayobaki na aikoni ikikunjwa. Kwenye safu hiyo jina la kila aikoni linaonekana ukiweka kipanya au fokasi juu yake. Mpe kila kipengele `icon`.
+Sehemu tayari. Ni `sidebar_simple` yenye menyu inayobaki na aikoni ikikunjwa. Kwenye safu hiyo jina la kila aikoni linaonekana ukiweka kipanya au fokasi juu yake. Mpe kila kipengele `icon`.
 
 ## Sifa
 

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Select do
   @moduledoc """
   A button that opens a list of options to choose one from.
 
-  Class C. Strategy: ignore. The behaviour (opening, keyboard, typeahead,
-  top-layer positioning, the value submitted with a form) comes from UI SDK's
-  `ui-select`; the markup and the classes are shadcn/ui's `select`.
+  The behaviour (opening, keyboard, typeahead, top-layer positioning, the value
+  submitted with a form) comes from UI SDK's `ui-select`; the markup and the
+  classes are shadcn/ui's `select`.
 
   Give the options as data or as parts:
 

@@ -2,9 +2,8 @@ defmodule MojaUI.Components.Drawer do
   @moduledoc """
   A sheet that slides in from an edge of the screen and can be dragged away.
 
-  Class C: UI SDK's drawer (`import "moja_ui/drawer"`). Strategy: attrs, so
-  forms, streams and server updates inside it work while it is open
-  (`docs/decisions/M0-01-container-strategy.md`).
+  Built on UI SDK's drawer (`import "moja_ui/drawer"`). It stays live, so forms,
+  streams and server updates inside it work while it is open.
 
       <.drawer id="goal" open={@editing} on_open_change="editing">
         <.drawer_trigger for="goal" variant="outline">Set a goal</.drawer_trigger>

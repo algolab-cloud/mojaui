@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.alert>
@@ -8,7 +8,7 @@
 </.alert>
 ```
 
-## Composition
+## Muundo
 
 ```text
 alert

@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Attachment do
   @moduledoc """
   A file, image or link attached to a message or a form, with its state.
 
-  Class A: markup only, no JavaScript. The look is shadcn/ui new-york v4's
-  `attachment` and its parts:
+  Markup only, no JavaScript. The look is shadcn/ui new-york v4's `attachment`
+  and its parts:
 
       <.attachment state="uploading" id="a1">
         <.attachment_media><.spinner /></.attachment_media>

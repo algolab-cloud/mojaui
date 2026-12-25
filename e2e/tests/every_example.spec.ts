@@ -21,7 +21,18 @@ const inspect = () => {
   };
 };
 
-for (const { name, examples } of registry.components) {
+// A component with many examples (the charts) is tested in parts, so that no
+// test needs more than its time.
+const PART = 25;
+const parts = registry.components.flatMap(({ name, examples }) =>
+  Array.from({ length: Math.max(1, Math.ceil(examples.length / PART)) }, (_, i) => ({
+    component: name,
+    name: examples.length > PART ? `${name} ${i + 1}` : name,
+    examples: examples.slice(i * PART, (i + 1) * PART),
+  })),
+);
+
+for (const { component, name, examples } of parts) {
   test(`${name}: every example fits 390 px, with unique ids and no error`, async ({
     page,
     gotoExample,
@@ -46,7 +57,7 @@ for (const { name, examples } of registry.components) {
     await page.setViewportSize({ width: 390, height: 844 });
     for (const locale of ["en", "sw"] as const) {
       for (const example of examples) {
-        await gotoExample(name, example, { locale });
+        await gotoExample(component, example, { locale });
         expect
           .soft(await page.evaluate(inspect), `${example} ${locale}`)
           .toEqual({ overflow: 0, twice: [] });
@@ -66,7 +77,7 @@ for (const { name, examples } of registry.components) {
     await forEachTheme(async (theme) => {
       for (const example of examples) {
         await test.step(example, async () => {
-          await gotoExample(name, example, { theme, locale: "sw" });
+          await gotoExample(component, example, { theme, locale: "sw" });
           await axeCheck(page);
         });
       }
@@ -86,7 +97,7 @@ for (const { name, examples } of registry.components) {
       if (raw.includes('"phx_error"')) errors.push(`${page.url()} crashed`);
     });
     for (const example of examples) {
-      await gotoExample(name, example);
+      await gotoExample(component, example);
       const parts = () =>
         page
           .locator("#example-root [data-slot]")
@@ -100,7 +111,9 @@ for (const { name, examples } of registry.components) {
     }
     expect(errors).toEqual([]);
   });
+}
 
+for (const { name } of registry.components) {
   test(`${name}: its examples share a page without sharing an id @docs`, async ({
     page,
     gotoPage,

@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.avatar>
@@ -9,7 +9,7 @@
 
 `size` ni `sm`, `default` au `lg`.
 
-## Composition
+## Muundo
 
 ```text
 avatar_group

@@ -1,6 +1,6 @@
 Paneli inayoteleza juu ya ukurasa kutoka ukingo mmoja wake.
 
-Daraja C: droo ya UI SDK (`import "moja_ui/drawer"`) yenye `side`, kama `docs/decisions/M0-01-container-strategy.md` ilivyochagua kwa paneli hii. Mkakati: attrs, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi ikiwa wazi.
+Kimejengwa juu ya droo ya UI SDK (`import "moja_ui/drawer"`) yenye `side`. Maudhui yake yanabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi ikiwa wazi.
 
 ```heex
 <.sheet id="filters" side="end" open={@filtering} on_open_change="filtering">

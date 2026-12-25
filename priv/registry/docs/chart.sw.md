@@ -1,6 +1,6 @@
 Chati shirikishi inayochorwa na Apache ECharts, yenye mandhari ya tokeni za `--chart-*`.
 
-Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Chart"`), hakuna UI SDK. Seva huchora kontena yenye chaguo za chati kama JSON; hook huzichora. Ni hiari: mwenyeji huongeza `echarts` mwenyewe, na vijenzi vingine vya chati (`time_chart`, `bar_list`, `funnel_chart`) havihitaji chochote.
+HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Chart"`), hakuna UI SDK. Seva huchora kontena yenye chaguo za chati kama JSON; hook huzichora. Ni hiari: mwenyeji huongeza `echarts` mwenyewe, na vijenzi vingine vya chati (`time_chart`, `bar_list`, `funnel_chart`) havihitaji chochote.
 
 ```heex
 <.chart

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SignUpSimple do
   @moduledoc """
   A form that makes an account, in one narrow column.
 
-  A block, class A: markup over `field`, `input`, `checkbox`, `button` and
-  `alert`, with the header and the "or" line of `sign_in_simple`. It creates
-  nothing. The host takes the form's events (or its POST) and checks them.
+  A block: markup over `field`, `input`, `checkbox`, `button` and `alert`, with
+  the header and the "or" line of `sign_in_simple`. It creates nothing. The host
+  takes the form's events (or its POST) and checks them.
 
       <.sign_up_simple
         id="sign-up"

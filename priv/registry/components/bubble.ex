@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Bubble do
   @moduledoc """
   The coloured pill a chat message is written on.
 
-  Class A: markup only, no JavaScript. The look is shadcn/ui new-york v4's
-  `bubble` and its parts:
+  Markup only, no JavaScript. The look is shadcn/ui new-york v4's `bubble` and
+  its parts:
 
       <.bubble>
         <.bubble_content>On my way.</.bubble_content>

@@ -1,0 +1,16 @@
+/* Written by scripts/font-names.py: the names of the theme builder's fonts. */
+@font-face { font-family: "sample-inter"; font-display: swap; src: url("/fonts/names/inter.woff2") format("woff2"); }
+@font-face { font-family: "sample-geist"; font-display: swap; src: url("/fonts/names/geist.woff2") format("woff2"); }
+@font-face { font-family: "sample-figtree"; font-display: swap; src: url("/fonts/names/figtree.woff2") format("woff2"); }
+@font-face { font-family: "sample-manrope"; font-display: swap; src: url("/fonts/names/manrope.woff2") format("woff2"); }
+@font-face { font-family: "sample-dm-sans"; font-display: swap; src: url("/fonts/names/dm-sans.woff2") format("woff2"); }
+@font-face { font-family: "sample-outfit"; font-display: swap; src: url("/fonts/names/outfit.woff2") format("woff2"); }
+@font-face { font-family: "sample-nunito-sans"; font-display: swap; src: url("/fonts/names/nunito-sans.woff2") format("woff2"); }
+@font-face { font-family: "sample-public-sans"; font-display: swap; src: url("/fonts/names/public-sans.woff2") format("woff2"); }
+@font-face { font-family: "sample-source-sans-3"; font-display: swap; src: url("/fonts/names/source-sans-3.woff2") format("woff2"); }
+@font-face { font-family: "sample-ibm-plex-sans"; font-display: swap; src: url("/fonts/names/ibm-plex-sans.woff2") format("woff2"); }
+@font-face { font-family: "sample-space-grotesk"; font-display: swap; src: url("/fonts/names/space-grotesk.woff2") format("woff2"); }
+@font-face { font-family: "sample-lora"; font-display: swap; src: url("/fonts/names/lora.woff2") format("woff2"); }
+@font-face { font-family: "sample-source-serif-4"; font-display: swap; src: url("/fonts/names/source-serif-4.woff2") format("woff2"); }
+@font-face { font-family: "sample-playfair-display"; font-display: swap; src: url("/fonts/names/playfair-display.woff2") format("woff2"); }
+@font-face { font-family: "sample-jetbrains-mono"; font-display: swap; src: url("/fonts/names/jetbrains-mono.woff2") format("woff2"); }

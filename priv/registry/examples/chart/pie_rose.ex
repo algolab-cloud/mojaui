@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.PieRose do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Pie as a rose")
+  def description, do: dgettext("examples", "900 calls in June, by channel")
 
   @impl true
   def render(assigns) do
@@ -16,29 +18,23 @@ defmodule MojaUI.Examples.Chart.PieRose do
       dgettext("examples", "Other")
     ]
 
-    values = [275, 200, 187, 173, 90]
-    total = Enum.sum(values)
+    values = [312, 268, 174, 96, 50]
 
     assigns =
       assign(assigns,
-        headers: [
-          dgettext("examples", "Channel"),
-          dgettext("examples", "Calls"),
-          dgettext("examples", "Share of calls")
-        ],
-        rows:
-          Enum.zip(names, values)
-          |> Enum.map(fn {name, value} -> [name, value, "#{round(value / total * 100)}%"] end),
+        headers: [dgettext("examples", "Channel"), dgettext("examples", "Calls")],
+        rows: Enum.zip_with([names, values], & &1),
         options: %{
           tooltip: %{trigger: "item"},
-          legend: %{bottom: 0},
+          legend: %{bottom: 0, itemGap: 8},
           series: [
             %{
+              name: dgettext("examples", "Calls"),
               type: "pie",
-              radius: ["15%", "65%"],
-              center: ["50%", "45%"],
+              radius: ["15%", "74%"],
+              center: ["50%", "42%"],
               roseType: "area",
-              itemStyle: %{borderColor: "var(--background)", borderWidth: 2, borderRadius: 4},
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 2, borderRadius: 4},
               label: %{show: false},
               data:
                 Enum.zip_with(names, values, fn name, value -> %{name: name, value: value} end)
@@ -48,14 +44,26 @@ defmodule MojaUI.Examples.Chart.PieRose do
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Calls by channel, rose")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-64"
+            label={dgettext("examples", "900 calls in June, by channel")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "The phone brings 35% of the calls.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.button_group label="Vitendo vya ujumbe">
@@ -7,7 +7,7 @@
 </.button_group>
 ```
 
-## Composition
+## Muundo
 
 ```text
 button_group

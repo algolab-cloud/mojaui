@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.combobox id="fruit" name="fruit" label="Tunda" options={[{"Embe", "mango"}]} />
@@ -21,7 +21,7 @@ Chaguo-msingi ni kitufe kinachofungua utafutaji. `variant="input"` huweka sehemu
 />
 ```
 
-## Composition
+## Muundo
 
 ```text
 combobox

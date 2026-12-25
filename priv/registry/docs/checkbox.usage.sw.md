@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.field :let={c} id="news" name="news" orientation="horizontal" label="Nitumie habari">

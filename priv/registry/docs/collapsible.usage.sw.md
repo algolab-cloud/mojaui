@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.collapsible id="more">
@@ -9,7 +9,7 @@
 
 Kwa `on_open_change` seva inamiliki `open`; eneza `:let` kwenye kitufe.
 
-## Composition
+## Muundo
 
 ```text
 collapsible

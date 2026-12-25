@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Stat do
   @moduledoc """
   A figure with a label, an optional change, a note and a small inline graph.
 
-  Class A: markup only, no JavaScript. A stat is open by default: no frame, no
-  card, just the label, the number and, if you pass `spark`, a thin graph beside
-  it. `stat_band` lays several stats in a row; `framed` draws a border and thin
+  Markup only, no JavaScript. A stat is open by default: no frame, no card, just
+  the label, the number and, if you pass `spark`, a thin graph beside it.
+  `stat_band` lays several stats in a row; `framed` draws a border and thin
   dividers around them when a screen wants the boxed look.
 
       <.stat_band id="overview" cols={4}>

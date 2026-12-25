@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Skeleton do
   @moduledoc """
   A pulsing placeholder that holds the place of content that is still loading.
 
-  Class A: markup only, no JavaScript. It is an empty `div` with a size you give
-  it, so it can stand in for a line of text, an avatar or a whole card.
+  Markup only, no JavaScript. It is an empty `div` with a size you give it, so
+  it can stand in for a line of text, an avatar or a whole card.
 
       <.skeleton class="h-4 w-48" />
       <.skeleton class="size-12 rounded-full" />

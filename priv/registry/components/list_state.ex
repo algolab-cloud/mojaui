@@ -2,9 +2,9 @@ defmodule MojaUI.Components.ListState do
   @moduledoc """
   What a list or a table shows when it has no rows: nothing yet, failed, or loading.
 
-  Class A: markup only, no JavaScript. A list is always in one of four states:
-  its rows, or one of these three. Render one of them in the place of the rows,
-  never a blank frame.
+  Markup only, no JavaScript. A list is always in one of four states: its rows,
+  or one of these three. Render one of them in the place of the rows, never a
+  blank frame.
 
       <.list_skeleton :if={@loading} />
       <.list_error :if={@error} on_retry="reload" />
