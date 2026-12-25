@@ -55,3 +55,21 @@
   mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
   scrollbar-width: none;
 }
+
+/* The heading of a kind of pages in the search, over its first entry and outside its box, while
+   nothing is typed. Then the entries stand by how well they match. */
+#docs-search-command:has(input:placeholder-shown) .docs-kind[data-heading] {
+  position: relative;
+  margin-top: 2.25rem;
+  &::before {
+    content: attr(data-heading);
+    content: attr(data-heading) / "";
+    position: absolute;
+    inset-inline-start: 0.5rem;
+    bottom: calc(100% + 0.375rem);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+}

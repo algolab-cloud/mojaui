@@ -151,6 +151,21 @@ test("a font is fetched only when it is chosen @docs", async ({ page }) => {
   await expect(frame(page).locator("body")).toHaveCSS("font-family", /Lora/);
 });
 
+test("the page's own text stays in the site's font when a style is added @docs", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium asks the server again");
+  // A new style makes the browser take its fonts again. If it has to ask the server first, it
+  // draws the stand-in font meanwhile. A picture adds a style, so the first one showed it.
+  const asked: number[] = [];
+  page.on("response", (r) => r.url().includes("/fonts/inter-latin.") && asked.push(r.status()));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/themes?locale=en");
+  await waitConnected(page);
+  await page.waitForTimeout(900);
+  const [first, second] = [await page.screenshot(), await page.screenshot()];
+  expect(asked.filter((status) => status === 304)).toEqual([]);
+  expect(first.equals(second), "the first picture is like the second").toBe(true);
+});
+
 test("an own colour that fails is named and mended @docs", async ({ page }) => {
   await open(page);
   await side(page).getByRole("button", { name: "Own colours" }).click();

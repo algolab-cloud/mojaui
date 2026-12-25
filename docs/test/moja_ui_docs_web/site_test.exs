@@ -155,7 +155,9 @@ defmodule MojaUIDocsWeb.SiteTest do
     preload = "link[rel=preload][as=font][crossorigin]"
     page = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()
     [href] = page |> LazyHTML.query(preload) |> LazyHTML.attribute("href")
-    assert build_conn() |> get(href) |> response(200)
+    font = get(build_conn(), href)
+    assert response(font, 200)
+    assert ["public, max-age=" <> _] = get_resp_header(font, "cache-control")
 
     css = File.read!(Path.expand("../../assets/css/site-font.css", __DIR__))
     assert css =~ ~s[url("#{href}")]

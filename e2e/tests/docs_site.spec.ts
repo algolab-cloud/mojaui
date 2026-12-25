@@ -38,6 +38,34 @@ test.describe("search @docs", () => {
     await expect(page.locator("#search-button")).toBeFocused();
   });
 
+  test("a title that starts with the words comes first, then one that has them, then a description", async ({ page }) => {
+    await open(page, "/components?locale=en");
+    await ready(page);
+    await page.locator("#search-button").click();
+    const field = page.locator("#docs-search-command-input");
+    await expect(field).toBeFocused();
+    const kinds = () =>
+      option(page).evaluateAll((all) => all.map((e) => getComputedStyle(e, "::before").content.match(/^"([^"]+)"/)?.[1]).filter(Boolean));
+    expect(await kinds()).toEqual(expect.arrayContaining(["Guides", "Components"]));
+    const titles = async () => (await option(page).allTextContents()).map((t) => t.trim());
+
+    await field.fill("date");
+    await expect(option(page).first()).toHaveText(/^\s*Date /);
+    const found = await titles();
+    const rank = (t: string) => (/^date/i.test(t) ? 0 : /\bdate/i.test(t) ? 1 : 2);
+    expect(found.map(rank)).toEqual(found.map(rank).sort());
+    expect(found.slice(0, 3).sort()).toEqual(["Date Input", "Date Picker", "Date Range Filter"]);
+    expect(found.indexOf("Calendar")).toBeGreaterThan(2);
+    expect(await kinds()).toEqual([]);
+
+    for (const [typed, first] of [["tooltip", "Tooltip"], ["theming", "Theming"], ["chart", "Chart"]]) {
+      await field.fill(typed);
+      await expect(option(page).first()).toHaveText(new RegExp(`^\\s*${first}\\s*$`));
+    }
+    await field.fill("");
+    await expect.poll(kinds).toEqual(expect.arrayContaining(["Guides", "Components"]));
+  });
+
   test("words of a description count, in both languages; nonsense finds nothing", async ({ page }) => {
     await open(page, "/components?locale=sw");
     await ready(page);

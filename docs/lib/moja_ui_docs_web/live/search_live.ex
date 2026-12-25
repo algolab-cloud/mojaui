@@ -75,13 +75,22 @@ defmodule MojaUIDocsWeb.SearchLive do
               icon="rotate-ccw"
             />
           </.command_group>
+          <%!-- One group, because the best match of all has to come first and a group keeps its
+               place. The kinds' headings stand over their first entry until something is typed. --%>
           <.command_group
-            :for={{id, title, entries} <- @groups}
+            :if={@groups != []}
             for="docs-search"
-            key={id}
-            heading={title}
+            key="all"
+            aria-label={dgettext("docs", "Pages")}
           >
-            <.entry :for={entry <- entries} entry={entry} value={entry.path} icon={icon_of(id)} />
+            <.entry
+              :for={{{id, heading, entry}, place} <- Enum.with_index(flat(@groups))}
+              entry={entry}
+              value={entry.path}
+              icon={icon_of(id)}
+              heading={heading}
+              place={place}
+            />
           </.command_group>
         </.command_list>
         <div class="flex items-center gap-4 border-t bg-muted/50 px-4 py-2.5 text-xs text-muted-foreground max-sm:hidden">
@@ -113,9 +122,7 @@ defmodule MojaUIDocsWeb.SearchLive do
       // Every word typed must begin a word of the entry. The title counts most,
       // then the name and the description. A title that only holds the letters
       // in order comes last, so a slip of the finger still finds its page.
-      // The groups keep their order, with the guides on top: when a title has the words, a
-      // page or guide that only speaks of them would stand above the page they name.
-      const score = (item, query, named) => {
+      const score = (item, query) => {
         const words = fold(query).split(/\s+/).filter(Boolean);
         if (!words.length) return 1;
         if (String(item.value).startsWith("recent:")) return 0;
@@ -127,9 +134,7 @@ defmodule MojaUIDocsWeb.SearchLive do
         const starts = (text, word) => ` ${text}`.replace(/[^\p{L}\p{N}]+/gu, " ").includes(` ${word}`);
         if (words.every((word) => starts(title, word))) return 0.85;
         if (title.includes(typed)) return 0.75;
-        const guide = !/^\/components\/./.test(item.value);
-        if (words.every((word) => starts(title, word) || starts(rest, word)))
-          return named && guide ? 0 : 0.5;
+        if (words.every((word) => starts(title, word) || starts(rest, word))) return 0.5;
         if (typed.length < 3) return 0;
         let at = -1;
         for (const letter of typed.replaceAll(" ", ""))
@@ -140,18 +145,13 @@ defmodule MojaUIDocsWeb.SearchLive do
       export default {
         mounted() {
           const command = document.getElementById("docs-search-command");
-          customElements.whenDefined(command.localName).then(() => {
-            let last, named;
-            command.filter = (item, query) => {
-              if (query !== last) {
-                last = query;
-                named = [...command.querySelectorAll("[data-slot=command-item]")].some(
-                  (el) => score({ label: el.getAttribute("label") ?? el.textContent.trim() }, query) >= 0.85,
-                );
-              }
-              return score(item, query, named);
-            };
-          });
+          customElements.whenDefined(command.localName).then(() => (command.filter = score));
+          // The command leaves out what does not match and keeps the rest where it stands, so the
+          // best goes to the top here, before the command reads the words.
+          this.onInput = ({ target }) => {
+            if (target.id === "docs-search-command-input") this.sort(target.value);
+          };
+          this.el.addEventListener("input", this.onInput, true);
           this.onNavigate = () => this.visit();
           window.addEventListener("phx:navigate", this.onNavigate);
           this.onLeave = ({ detail }) => {
@@ -176,12 +176,35 @@ defmodule MojaUIDocsWeb.SearchLive do
           this.visit();
         },
         destroyed() {
+          this.el.removeEventListener("input", this.onInput, true);
           window.removeEventListener("moja:open", this.onOpen, true);
           window.removeEventListener("phx:navigate", this.onNavigate);
           window.removeEventListener("phx:page-loading-start", this.onLeave);
         },
         reconnected() {
           this.visit();
+        },
+        sort(query) {
+          // Each link stands in the element that carries its words.
+          const place = new Map();
+          for (const link of this.el.querySelectorAll("[data-place]"))
+            place.set(link.closest("ui-command-item"), Number(link.dataset.place));
+          const points = new Map();
+          for (const el of place.keys())
+            points.set(
+              el,
+              score(
+                {
+                  value: el.getAttribute("value"),
+                  label: el.getAttribute("label"),
+                  keywords: (el.getAttribute("keywords") ?? "").split(","),
+                },
+                query,
+              ),
+            );
+          const now = [...place.keys()];
+          const best = [...now].sort((a, b) => points.get(b) - points.get(a) || place.get(a) - place.get(b));
+          if (best.some((el, i) => el !== now[i])) best[0].parentElement.append(...best);
         },
         // The next search starts empty, with the recent pages on top.
         clear() {
@@ -207,6 +230,8 @@ defmodule MojaUIDocsWeb.SearchLive do
   attr :entry, :map, required: true
   attr :value, :string, required: true
   attr :icon, :string, required: true
+  attr :heading, :string, default: nil
+  attr :place, :integer, default: nil
 
   # The title alone: UI SDK marks what matched in it, and holds text only.
   defp entry(assigns) do
@@ -218,11 +243,20 @@ defmodule MojaUIDocsWeb.SearchLive do
       keywords={keywords(@entry.keywords)}
       navigate={@entry.path}
       icon={@icon}
-      class="py-2! font-medium [&_svg]:size-4!"
+      data-heading={@heading}
+      data-place={@place}
+      class="docs-kind py-2! font-medium [&_svg]:size-4!"
     >
       {@entry.title}
     </.command_item>
     """
+  end
+
+  # Every entry with its kind; the first of a kind has the heading.
+  defp flat(groups) do
+    for {id, title, entries} <- groups,
+        {entry, i} <- Enum.with_index(entries),
+        do: {id, if(i == 0, do: title), entry}
   end
 
   defp icon_of("guides"), do: "file-text"
