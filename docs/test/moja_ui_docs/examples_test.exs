@@ -109,6 +109,25 @@ defmodule MojaUIDocs.ExamplesTest do
            """
   end
 
+  # The docs page hands its examples a path and a query. Whoever copies one has neither.
+  test "every example renders without what only this site gives it" do
+    broken =
+      for %{"name" => name} <-
+            @registry |> File.read!() |> JSON.decode!() |> Map.fetch!("components"),
+          %{name: example, module: module} <- MojaUIDocs.Examples.for_component(name),
+          reason = crash(module),
+          do: {name, example, reason}
+
+    assert broken == []
+  end
+
+  defp crash(module) do
+    render_component(module, id: "x")
+    nil
+  rescue
+    error -> Exception.message(error) |> String.slice(0, 80)
+  end
+
   # The browser tests open what the registry lists, and the docs show the
   # files, so a name in only one of them is an example nobody checks.
   test "the registry lists every example file, and no other" do
