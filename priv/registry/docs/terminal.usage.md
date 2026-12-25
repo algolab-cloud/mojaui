@@ -3,7 +3,14 @@
 ```heex
 <.trace>
   <.trace_step id="run" icon="terminal" status="running" title="Running mix test" open>
-    <.code_block id="run-output" code={@output} />
+    <.code_block
+      id="run-output"
+      title="mix test"
+      icon="terminal"
+      code={@output}
+      streaming={@running}
+      max_lines={12}
+    />
   </.trace_step>
 </.trace>
 ```

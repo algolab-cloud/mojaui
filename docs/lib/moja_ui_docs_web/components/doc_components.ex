@@ -333,6 +333,8 @@ defmodule MojaUIDocsWeb.DocComponents do
 
   attr :title, :string, default: nil
   attr :line_numbers, :boolean, default: false
+  attr :wrap, :boolean, default: false
+  attr :max_lines, :integer, default: nil, doc: "The height, in lines. The rest scrolls."
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -349,10 +351,11 @@ defmodule MojaUIDocsWeb.DocComponents do
       language={@lang}
       title={@title}
       line_numbers={@line_numbers}
+      wrap={@wrap}
+      max_lines={@max_lines}
       highlight={&Highlight.lines/2}
       class={
         cn([
-          "border-0 bg-muted/60 text-foreground",
           # On a phone the code scrolls beside the copy button, not under it.
           is_nil(@title) &&
             "max-sm:[&>[data-slot=code-block-pre]]:me-12 max-sm:[&>[data-slot=code-block-pre]]:pe-2",
@@ -370,7 +373,17 @@ defmodule MojaUIDocsWeb.DocComponents do
   attr :class, :any, default: nil
 
   def code_block(assigns),
-    do: source(assign(assigns, %{lang: nil, title: nil, line_numbers: false, rest: %{}}))
+    do:
+      source(
+        assign(assigns, %{
+          lang: nil,
+          title: nil,
+          line_numbers: false,
+          wrap: false,
+          max_lines: nil,
+          rest: %{}
+        })
+      )
 
   # ---------------------------------------------------------------------------
   # The page: head, body, "On this page", previous and next

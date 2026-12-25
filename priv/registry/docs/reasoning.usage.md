@@ -3,7 +3,9 @@
 ```heex
 <.collapsible :let={trigger} id="thought" open={@open} on_open_change="open">
   <.collapsible_trigger {trigger}>
-    {if @thinking, do: "Thinking…", else: "Thought for 4 seconds"}
+    <.marker_content shimmer={@thinking}>
+      {if @thinking, do: "Thinking…", else: "Thought for 4 seconds"}
+    </.marker_content>
   </.collapsible_trigger>
   <.collapsible_content class="space-y-3 text-muted-foreground">
     <p :for={{text, i} <- Enum.with_index(@thoughts)} :key={i}>{text}</p>

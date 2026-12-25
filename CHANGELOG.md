@@ -115,7 +115,11 @@ Re-copy: timeline, message_scroller, pagination.
 - `slider`: a list as `value` gives a handle for each number, sent as `name[]`;
   `orientation="vertical"`.
 - `marker_content`: `shimmer`, for work in progress. Already installed: copy the
-  `moja-shimmer` block of `moja_ui.css` into yours.
+  `moja-shimmer` block of `moja_ui.css` into yours. `trace`: the same shine on the title of a
+  step that runs.
+
+Re-copy: calendar, date_picker, combobox, drawer, code_block, carousel, card, funnel_chart,
+slider, marker, trace, hover_card, context_menu, dropdown_menu, select, tooltip, icon.
 
 ### Component pages
 

@@ -6,7 +6,7 @@
     <.trace>
       <.trace_step title="adds up the lines" />
       <.trace_step id="failure" status="error" title="takes the discount off" open>
-        <.code_block id="failure-message" code={@failure} />
+        <.code_block id="failure-message" code={@failure} variant="destructive" />
       </.trace_step>
       <.trace_step status="skipped" title="prints the receipt" />
     </.trace>

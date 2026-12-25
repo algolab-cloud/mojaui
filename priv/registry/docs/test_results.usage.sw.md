@@ -6,7 +6,7 @@
     <.trace>
       <.trace_step title="hujumlisha mistari" />
       <.trace_step id="failure" status="error" title="huondoa punguzo" open>
-        <.code_block id="failure-message" code={@failure} />
+        <.code_block id="failure-message" code={@failure} variant="destructive" />
       </.trace_step>
       <.trace_step status="skipped" title="huchapisha risiti" />
     </.trace>

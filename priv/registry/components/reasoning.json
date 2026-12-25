@@ -4,7 +4,7 @@
   "docs_only": true,
   "group": "ai",
   "description": "What an assistant thinks before it answers: open while it comes, folded after.",
-  "depends_on": ["collapsible", "trace"],
+  "depends_on": ["collapsible", "marker", "trace"],
   "js": [],
   "sdk_strategy": null,
   "examples": ["demo", "folded"],

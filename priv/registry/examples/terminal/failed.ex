@@ -32,8 +32,11 @@ defmodule MojaUI.Examples.Terminal.Failed do
         >
           <.code_block
             id={"#{@id}-output"}
+            title="mix ecto.create"
+            icon="terminal"
             code={@output}
-            class="[&_pre]:whitespace-pre-wrap [&_code]:w-auto"
+            variant="destructive"
+            wrap
           />
         </.trace_step>
       </.trace>

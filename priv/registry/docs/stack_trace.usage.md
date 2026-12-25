@@ -3,10 +3,10 @@
 ```heex
 <.trace>
   <.trace_step id="error" status="error" title="mix run stopped with an error" open>
-    <p class="mb-3 font-mono text-xs">{@message}</p>
+    <.code_block id="error-message" code={@message} variant="destructive" wrap />
     <.trace label="Frames">
       <.trace_step id="frame-1" icon="file-code" title="lib/shop/welcome.ex:8" open>
-        <.code_block id="frame-1-code" code={@code} />
+        <.code_block id="frame-1-code" code={@code} start_line={7} highlight_lines={[8]} line_numbers />
       </.trace_step>
       <.trace_step icon="file-code" title="priv/repo/seeds.exs:21" />
     </.trace>

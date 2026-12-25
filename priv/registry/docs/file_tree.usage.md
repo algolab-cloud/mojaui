@@ -3,7 +3,7 @@
 ```heex
 <div class="grid items-start gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
   <.tree id="files" label="Changed files" items={@files} value={@file} on_change="file" />
-  <.code_block id="code" title={@file} code={@code} />
+  <.code_block id="code" title={@file} code={@diff} diff />
 </div>
 ```
 

@@ -53,7 +53,7 @@ defmodule MojaUI.Examples.TestResults.Demo do
                   title={dgettext("examples", "takes the discount off")}
                   open
                 >
-                  <.code_block id={"#{@id}-message"} code={@failure} copy={false} />
+                  <.code_block id={"#{@id}-message"} code={@failure} variant="destructive" wrap />
                 </.trace_step>
                 <.trace_step status="skipped" title={dgettext("examples", "prints the receipt")} />
               </.trace>

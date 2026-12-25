@@ -39,9 +39,14 @@ defmodule MojaUI.Examples.StackTrace.Demo do
           }
           open
         >
-          <p dir="ltr" class="mb-3 font-mono text-xs leading-5 wrap-break-word text-foreground">
-            {@error}
-          </p>
+          <.code_block
+            id={"#{@id}-message"}
+            code={@error}
+            variant="destructive"
+            size="sm"
+            wrap
+            class="mb-3"
+          />
           <.trace label={dgettext("examples", "Frames")}>
             <.trace_step id={"#{@id}-frame"} icon="file-code" title="lib/shop/welcome.ex:8" open>
               <.code_block
@@ -49,6 +54,9 @@ defmodule MojaUI.Examples.StackTrace.Demo do
                 code={@code}
                 language="elixir"
                 highlight={&MojaUIDocs.Highlight.lines/2}
+                line_numbers
+                start_line={7}
+                highlight_lines={[8]}
                 copy={false}
               />
             </.trace_step>

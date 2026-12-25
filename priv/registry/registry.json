@@ -2606,6 +2606,7 @@
       "files": [],
       "depends_on": [
         "collapsible",
+        "marker",
         "trace"
       ],
       "js": [],
@@ -4398,7 +4399,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "729189135e6178c7e7461d8da91821bb7f032e292c38fe107866c4dfaf8f9a88"
+      "sha256": "6ada9d2b28f57089a57c8d302714e80af3de84909732cbb5537b92a0418584a7"
     },
     {
       "name": "tree",

@@ -24,7 +24,8 @@ ya kuanzia tu.
 
 `duration` ni maandishi uliyoyapanga mwenyewe, kwa lugha ya msomaji. Hali ina
 ikoni, na neno lake kwa kisoma skrini; `icon` huchora nyingine, ya aina ya hatua, na neno
-hubaki. Mabadiliko ya hali hayatangazwi: msomaji
+hubaki. Mng'ao mtulivu hupita juu ya kichwa cha hatua inayoendelea, na husimama mtu
+akipunguza mwendo. Mabadiliko ya hali hayatangazwi: msomaji
 akisubiri matokeo, yaseme katika `role="status"` yako mwenyewe.
 
 ## Sifa

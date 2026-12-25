@@ -1151,7 +1151,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
                 code={ThemeBuilder.file(@theme)}
                 lang="css"
                 title="moja_ui.css"
-                class="[&_pre]:max-h-80 [&_pre]:overflow-y-auto"
+                max_lines={13}
               />
               <.font_steps :if={@fonts != []} id="css" theme={@theme} fonts={@fonts} />
             </div>
@@ -1168,7 +1168,8 @@ defmodule MojaUIDocsWeb.ThemesLive do
                 id="code-prompt"
                 code={ThemeBuilder.prompt(@theme, @code)}
                 title="prompt.md"
-                class="[&_code]:w-auto [&_pre]:max-h-80 [&_pre]:overflow-y-auto [&_pre]:whitespace-pre-wrap"
+                max_lines={13}
+                wrap
               />
             </div>
           </.tabs_content>
@@ -1200,7 +1201,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
         id={"font-face-#{@id}"}
         code={Theme.font_css(@theme)}
         lang="css"
-        class="[&_pre]:max-h-48 [&_pre]:overflow-y-auto"
+        max_lines={8}
       />
     </section>
     """

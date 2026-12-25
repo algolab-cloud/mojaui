@@ -5,6 +5,7 @@ defmodule MojaUI.Examples.Reasoning.Demo do
   import MojaUI.Components.Button
   import MojaUI.Components.Collapsible
   import MojaUI.Components.Icon
+  import MojaUI.Components.Marker, only: [marker_content: 1]
 
   def title, do: dgettext("examples", "Open while it thinks")
 
@@ -67,9 +68,11 @@ defmodule MojaUI.Examples.Reasoning.Demo do
             name={if @thinking, do: "loader-circle", else: "circle-check"}
             class={@thinking && "animate-spin motion-reduce:animate-none"}
           />
-          {if @thinking,
-            do: dgettext("examples", "Thinking…"),
-            else: dgettext("examples", "Thought for 4 seconds")}
+          <.marker_content shimmer={@thinking}>
+            {if @thinking,
+              do: dgettext("examples", "Thinking…"),
+              else: dgettext("examples", "Thought for 4 seconds")}
+          </.marker_content>
           <.icon
             name="chevron-right"
             class="-ms-1 transition-transform in-[[open]>summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100"

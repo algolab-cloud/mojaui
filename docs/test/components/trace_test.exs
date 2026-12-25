@@ -96,4 +96,21 @@ defmodule MojaUIDocs.Components.TraceTest do
           do: assert(html =~ ~s( class="sr-only">#{word}</span>))
     end)
   end
+
+  test "a calm shine passes over the title of a step that runs, and of no other" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.trace>
+        <.trace_step id="runs" title="Search" status="running" />
+        <.trace_step id="ends" title="Search" status="done" />
+      </.trace>
+      """)
+
+    title = "[data-slot=trace-title]"
+    assert "animate-shimmer" in classes(html, "#runs #{title}")
+    assert "motion-reduce:animate-none" in classes(html, "#runs #{title}")
+    refute "animate-shimmer" in classes(html, "#ends #{title}")
+  end
 end

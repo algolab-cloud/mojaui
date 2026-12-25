@@ -24,7 +24,8 @@ defmodule MojaUI.Components.Trace do
 
   `duration` is text you have formatted, in the reader's language. The status has
   an icon and the same word for a screen reader; `icon` draws another one, for the
-  kind of step, and the word stays. A change of status is not
+  kind of step, and the word stays. A calm shine passes over the title of a step
+  that runs, and stands still under reduced motion. A change of status is not
   announced: when the reader waits for the result, say it in a `role="status"`
   of your own.
 
@@ -45,10 +46,16 @@ defmodule MojaUI.Components.Trace do
 
   @moja_ui_name "trace"
 
-  # The shadcn/ui `trace` registry item. Its shimmer on a running title is the
-  # turning icon here, and its 60% and 70% opacities are left out, because text
-  # that faint fails the contrast WCAG asks for.
+  # The shadcn/ui `trace` registry item. Its 60% and 70% opacities are left out,
+  # because text that faint fails the contrast WCAG asks for.
   @line "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground"
+
+  # The shine of `marker_content`'s `shimmer`, over the title of a running step. In
+  # an app whose `moja_ui.css` has no `moja-shimmer` the text stands still.
+  @shine "animate-shimmer bg-[linear-gradient(100deg,var(--muted-foreground)_42%,var(--foreground)_50%,var(--muted-foreground)_58%)] " <>
+           "bg-[length:250%_100%] bg-clip-text text-transparent " <>
+           "rtl:[animation-direction:reverse] motion-reduce:animate-none " <>
+           "motion-reduce:bg-none motion-reduce:text-muted-foreground"
 
   @icons %{
     "pending" => {"circle", nil},
@@ -153,13 +160,19 @@ defmodule MojaUI.Components.Trace do
                 "Allowed values: \"pending\", \"running\", \"done\", \"error\", \"skipped\""
 
     icon = if assigns.status == "running", do: icon, else: assigns.icon || icon
-    assigns = assign(assigns, icon: icon, icon_class: icon_class)
+    assigns = assign(assigns, icon: icon, icon_class: icon_class, shine: @shine)
 
     ~H"""
     <.icon name={@icon} class={@icon_class} />
     <span
       data-slot="trace-title"
-      class={cn(["min-w-0 truncate", @status == "error" && "text-destructive"])}
+      class={
+        cn([
+          "min-w-0 truncate",
+          @status == "error" && "text-destructive",
+          @status == "running" && @shine
+        ])
+      }
     >
       {@title}
     </span>

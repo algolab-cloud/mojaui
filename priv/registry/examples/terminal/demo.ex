@@ -64,7 +64,14 @@ defmodule MojaUI.Examples.Terminal.Demo do
           duration={@done && "4 s"}
           open
         >
-          <.code_block id={"#{@id}-output"} code={@output} />
+          <.code_block
+            id={"#{@id}-output"}
+            title="mix test"
+            icon="terminal"
+            code={@output}
+            streaming={!@done}
+            max_lines={8}
+          />
         </.trace_step>
       </.trace>
       <.button

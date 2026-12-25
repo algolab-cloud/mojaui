@@ -7,22 +7,24 @@ defmodule MojaUI.Examples.FileTree.Demo do
 
   @files %{
     "lib/shop/orders.ex" => """
-    defmodule Shop.Orders do
-      def total(order) do
-        Enum.sum_by(order.lines, &(&1.price * &1.count))
-      end
-    end
+     defmodule Shop.Orders do
+       def total(order) do
+    -    Enum.sum_by(order.lines, & &1.price)
+    +    Enum.sum_by(order.lines, &(&1.price * &1.count))
+       end
+     end
     """,
     "lib/shop/stock.ex" => """
-    defmodule Shop.Stock do
-      def low?(item), do: item.count < item.minimum
-    end
+     defmodule Shop.Stock do
+    -  def low?(item), do: item.count == 0
+    +  def low?(item), do: item.count < item.minimum
+     end
     """,
     "test/orders_test.exs" => """
-    test "the total counts every line" do
-      order = %{lines: [%{price: 500, count: 2}]}
-      assert Shop.Orders.total(order) == 1000
-    end
+    +test "the total counts every line" do
+    +  order = %{lines: [%{price: 500, count: 2}]}
+    +  assert Shop.Orders.total(order) == 1000
+    +end
     """
   }
 
@@ -72,7 +74,7 @@ defmodule MojaUI.Examples.FileTree.Demo do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, :code, String.trim(@files[assigns.file]))
+    assigns = assign(assigns, :code, String.trim_trailing(@files[assigns.file]))
 
     ~H"""
     <div id={@id} class="grid w-full max-w-2xl items-start gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
@@ -90,6 +92,7 @@ defmodule MojaUI.Examples.FileTree.Demo do
         title={@file}
         code={@code}
         language="elixir"
+        diff
         highlight={&MojaUIDocs.Highlight.lines/2}
       />
     </div>

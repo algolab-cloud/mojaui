@@ -260,7 +260,7 @@ defmodule MojaUIDocsWeb.ShowcaseChat do
           </.bubble_content>
         </.bubble>
         <.marker :if={@turn.state == :answering and @turn.text == "" and @turn.steps == []}>
-          <.marker_content>{dgettext("pages", "Thinking…")}</.marker_content>
+          <.marker_content shimmer>{dgettext("pages", "Thinking…")}</.marker_content>
         </.marker>
         <.item
           :if={@turn.request}
