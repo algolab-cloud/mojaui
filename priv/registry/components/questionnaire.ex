@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Questionnaire do
   @moduledoc """
   A short series of questions, asked one step at a time.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Questionnaire"`), no UI SDK.
+  Markup plus a colocated hook (`phx-hook=".Questionnaire"`), no UI SDK.
 
       <.questionnaire
         id="setup"

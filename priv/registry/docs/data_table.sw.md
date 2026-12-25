@@ -1,6 +1,6 @@
 Jedwali linalopanga, kuchagua na kugawa safu zake kwa kurasa, na linalokuwa kadi kwenye skrini nyembamba.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Seva inamiliki mpangilio, ukurasa na uchaguzi katika `MojaUI.TableQuery` moja; vichwa, visanduku na vitufe vya kurasa vinatuma matukio ambayo inayajibu:
+Maandishi ya HTML tu, hakuna JavaScript. Seva inamiliki mpangilio, ukurasa na uchaguzi katika `MojaUI.TableQuery` moja; vichwa, visanduku na vitufe vya kurasa vinatuma matukio ambayo inayajibu:
 
 ```heex
 <.data_table id="invoices" label="Invoices" rows={@invoices} query={@query}

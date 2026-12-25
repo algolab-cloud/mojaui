@@ -1,6 +1,6 @@
 Swali juu ya ukurasa linalopaswa kujibiwa kabla mtumiaji hajaendelea.
 
-Daraja C: dirisha la tahadhari la UI SDK (`import "moja_ui/alert_dialog"`). Mkakati: attrs, kama `dialog` (`docs/decisions/M0-01-container-strategy.md`). Tofauti na dirisha la kawaida, lina jukumu `alertdialog`, kubofya nje hakulifungi kamwe, na linafunguka kitovu kikiwa kwenye kitufe cha kughairi, jibu lisilo na madhara.
+Kimejengwa juu ya dirisha la tahadhari la UI SDK (`import "moja_ui/alert_dialog"`). Maudhui yake yanabaki hai, kama `dialog`. Tofauti na dirisha la kawaida, lina jukumu `alertdialog`, kubofya nje hakulifungi kamwe, na linafunguka kitovu kikiwa kwenye kitufe cha kughairi, jibu lisilo na madhara.
 
 ```heex
 <.alert_dialog id="delete-account" open={@confirming} on_open_change="confirming">

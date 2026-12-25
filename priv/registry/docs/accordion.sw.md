@@ -1,6 +1,6 @@
 Safu ya vichwa vinavyofungua na kufunga sehemu za maudhui.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Kila kipengee ni `<details>` ya kawaida, kwa hiyo kivinjari chenyewe hufungua, hufunga na (katika hali ya `single`) huacha kipengee kimoja tu wazi kupitia sifa ya `name` inayoshirikiwa na kikundi.
+Maandishi ya HTML tu, hakuna JavaScript. Kila kipengee ni `<details>` ya kawaida, kwa hiyo kivinjari chenyewe hufungua, hufunga na (katika hali ya `single`) huacha kipengee kimoja tu wazi kupitia sifa ya `name` inayoshirikiwa na kikundi.
 
 ```heex
 <.accordion :let={a} id="faq" value="shipping">

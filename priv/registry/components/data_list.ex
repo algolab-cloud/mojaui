@@ -2,8 +2,8 @@ defmodule MojaUI.Components.DataList do
   @moduledoc """
   A stacked list of records for a narrow screen, where a table does not fit.
 
-  Class A: markup only, no JavaScript. It does not hide itself: pair it with a
-  `table` and give the list `class="md:hidden"` and the table `max-md:hidden`.
+  Markup only, no JavaScript. It does not hide itself: pair it with a `table`
+  and give the list `class="md:hidden"` and the table `max-md:hidden`.
 
   Each item has a title with a value at the end, an optional line under them,
   `:meta` label and value pairs in two columns, a footer with a start and an end

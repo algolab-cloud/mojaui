@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Timeline do
   @moduledoc """
   Events in order of time, grouped by day.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Timeline"`), no UI SDK.
-  Put one `timeline_item` per event inside `timeline`, in the order to show:
+  Markup plus a colocated hook (`phx-hook=".Timeline"`), no UI SDK. Put one
+  `timeline_item` per event inside `timeline`, in the order to show:
 
       <.timeline id="history" label="History">
         <.timeline_item :for={event <- @events} id={"event-\#{event.id}"} at={event.at}

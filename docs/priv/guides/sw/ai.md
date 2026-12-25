@@ -36,7 +36,7 @@ Kanuni kuhusu `for` ni ya thamani. Wasaidizi wanajua toleo la React la vijenzi h
 
 - `/llms.txt` inaorodhesha kila mwongozo na kijenzi cha tovuti hii kwa mstari mmoja kuhusu kila kimoja.
 - Kila ukurasa unapatikana kama Markdown: ongeza `.md` kwenye anwani yake, kwa mfano `/docs/forms.md`.
-- `/r/registry.json` ina vijenzi pamoja na daraja, ukubwa na mahitaji yake.
+- `/r/registry.json` ina vijenzi pamoja na aina, ukubwa na mahitaji yake.
 
 ## Iache compiler isaidie
 

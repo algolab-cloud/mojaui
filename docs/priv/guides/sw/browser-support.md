@@ -20,7 +20,7 @@ Firefox ndiyo hali ambayo Tailwind inadai zaidi yetu. Kama unahudumia matoleo ya
 
 ## Bila JavaScript
 
-LiveView inahitaji JavaScript, na vivyo hivyo menyu, dialog na wijeti nyingine. Vijenzi vya daraja A ni HTML ya kawaida: accordion inafunguka, native select na checkbox vinatumika, na kadi na majedwali yanasomeka. Hiyo inatosha kwa ukurasa wa controller ambao watu wanausoma tu.
+LiveView inahitaji JavaScript, na vivyo hivyo menyu, dialog na wijeti nyingine. Vijenzi visivyo na JavaScript ni HTML ya kawaida: accordion inafunguka, native select na checkbox vinatumika, na kadi na majedwali yanasomeka. Hiyo inatosha kwa ukurasa wa controller ambao watu wanausoma tu.
 
 ## Kwenye simu
 

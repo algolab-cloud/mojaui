@@ -1,6 +1,6 @@
 Sehemu ya orodha ya maneno mafupi: kila linaloandikwa huwa lebo inayoweza kuondolewa.
 
-Daraja B: HTML pamoja na hook yetu (`.TagsInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`, na hukua lebo zinapojaa mstari.
+HTML pamoja na hook yetu (`.TagsInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`, na hukua lebo zinapojaa mstari.
 
 ```heex
 <.field :let={c} field={@form[:tags]} label="Mada">

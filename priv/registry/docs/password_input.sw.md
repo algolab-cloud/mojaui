@@ -1,6 +1,6 @@
 Sehemu ya nenosiri yenye kitufe cha kuonyesha na kuficha kinachoandikwa, tahadhari ya Caps Lock na mstari wa hiari wa nguvu.
 
-Daraja B: HTML pamoja na hook yetu (`.PasswordInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`: `h-9`, `rounded-md`, mpaka wa 1 px. `size="sm"` inatoa `h-8`.
+HTML pamoja na hook yetu (`.PasswordInput`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Hakuna mtindo wa APG kwa hiki. Umbo ni la `input`: `h-9`, `rounded-md`, mpaka wa 1 px. `size="sm"` inatoa `h-8`.
 
 ```heex
 <.field :let={c} field={@form[:password]} label="Nenosiri">

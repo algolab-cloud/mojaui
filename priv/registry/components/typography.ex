@@ -3,9 +3,9 @@ defmodule MojaUI.Components.Typography do
   Styled text: headings, paragraphs, a quote, a list, inline code and the small
   text styles of an article.
 
-  Class A: markup only, no JavaScript. shadcn/ui's typography page is a set of
-  class strings, not a component, so MojaUI turns each one into a function
-  component of this one module, all named `typography_*`:
+  Markup only, no JavaScript. shadcn/ui's typography page is a set of class
+  strings, not a component, so MojaUI turns each one into a function component
+  of this one module, all named `typography_*`:
 
       <.typography_h1>Release notes</.typography_h1>
       <.typography_lead>What changed this month.</.typography_lead>

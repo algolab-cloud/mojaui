@@ -1,6 +1,6 @@
 Jedwali la safu mlalo na safu wima, kwa sehemu za shadcn/ui new-york v4.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. `table/1` inaweka `<table>` ndani ya kontena la `relative w-full overflow-x-auto`, kwa hiyo jedwali pana linasogea ndani ya ukurasa na si ukurasa wenyewe. Hili ni jedwali la kawaida; jedwali la data (kupanga, kuchuja, kuchagua) ni kijenzi kingine.
+Maandishi ya HTML tu, hakuna JavaScript. `table/1` inaweka `<table>` ndani ya kontena la `relative w-full overflow-x-auto`, kwa hiyo jedwali pana linasogea ndani ya ukurasa na si ukurasa wenyewe. Hili ni jedwali la kawaida; jedwali la data (kupanga, kuchuja, kuchagua) ni kijenzi kingine.
 
 ```heex
 <.table>

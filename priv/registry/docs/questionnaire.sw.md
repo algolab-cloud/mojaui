@@ -1,6 +1,6 @@
 Mfululizo mfupi wa maswali, yanayoulizwa hatua moja kwa wakati.
 
-Daraja B: HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Questionnaire"`),
+HTML pamoja na hook iliyowekwa pamoja (`phx-hook=".Questionnaire"`),
 hakuna UI SDK.
 
 ```heex

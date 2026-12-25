@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Panel do
   @moduledoc """
   A section of a page with a header, a body and a footer, with a box around it or without.
 
-  Class A: markup only, no JavaScript. `panel/1` is the section; `band/1` is a
-  label with a rule; `facts/1` is a list of labels and values. `frame/1` and its
-  parts are a muted shell that holds panels as inset boxes.
+  Markup only, no JavaScript. `panel/1` is the section; `band/1` is a label with
+  a rule; `facts/1` is a list of labels and values. `frame/1` and its parts are
+  a muted shell that holds panels as inset boxes.
 
       <.panel>
         <:header title="December estimate" description="Up to 2 Dec">

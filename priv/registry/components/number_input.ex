@@ -2,8 +2,8 @@ defmodule MojaUI.Components.NumberInput do
   @moduledoc """
   A number field with a button to take one step down and one to take one step up.
 
-  Class B: markup plus a colocated hook (`.NumberInput`), no UI SDK. It follows
-  the APG Spin Button pattern. The whole control is the box of `input`: `h-9`,
+  Markup plus a colocated hook (`.NumberInput`), no UI SDK. It follows the APG
+  Spin Button pattern. The whole control is the box of `input`: `h-9`,
   `rounded-md`, a 1 px border, so it lines up with an input and a select trigger
   in one column. `size="sm"` gives `h-8`.
 

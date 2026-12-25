@@ -2,11 +2,11 @@ defmodule MojaUI.Components.ScrollArea do
   @moduledoc """
   A region that scrolls its content, with a thin scrollbar in the theme's colours.
 
-  Class A: markup only, no JavaScript, and no scrollbar of its own. It is a plain
-  element with `overflow: auto` and the standard `scrollbar-width` and
-  `scrollbar-color` properties, so the browser's own scrolling (wheel, touch,
-  keys, scroll anchoring) is kept. It differs from shadcn's, which draws its own
-  scrollbar with Radix.
+  Markup only, no JavaScript, and no scrollbar of its own. It is a plain element
+  with `overflow: auto` and the standard `scrollbar-width` and `scrollbar-color`
+  properties, so the browser's own scrolling (wheel, touch, keys, scroll
+  anchoring) is kept. It differs from shadcn's, which draws its own scrollbar
+  with Radix.
 
       <.scroll_area class="h-72 w-48 rounded-md border" label="Tags">
         <div class="p-4">…</div>

@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Field do
   @moduledoc """
   A form control with its label, description and error text.
 
-  Class A: markup only, no JavaScript. It names no APG pattern; it wires native
-  elements together (`for`, `aria-describedby`, `aria-invalid`).
+  Markup only, no JavaScript. It names no APG pattern; it wires native elements
+  together (`for`, `aria-describedby`, `aria-invalid`).
 
   `field/1` draws the label (`for` the control's id), the control itself, the
   description under it and the error text under that, and hands the control the

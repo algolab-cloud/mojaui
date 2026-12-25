@@ -99,15 +99,15 @@ Hakikisha kila kidhibiti kinaweza kutuma thamani. Checkbox na switch za ndiyo au
 
 ## Baada ya muunganisho kukatika
 
-Muunganisho ukirudi, LiveView inatuma fomu kwa process mpya kupitia `phx-change`, kwa hiyo hakuna kilichoandikwa kinachopotea. Haiwezi kusoma vidhibiti vya daraja C, ambavyo vinatuma thamani zao tena vyenyewe muda mfupi baadaye. Mambo mawili yanafuata:
+Muunganisho ukirudi, LiveView inatuma fomu kwa process mpya kupitia `phx-change`, kwa hiyo hakuna kilichoandikwa kinachopotea. Haiwezi kusoma wijeti, ambazo zinatuma thamani zao tena zenyewe muda mfupi baadaye. Mambo mawili yanafuata:
 
-- Fomu yenye vidhibiti vya daraja C pekee ingetuma tukio lake la kwanza bila jina la fomu ndani ya params. Weka `phx-auto-recover="ignore"` juu yake, kama `date_range_filter` inavyofanya.
+- Fomu yenye wijeti pekee ingetuma tukio lake la kwanza bila jina la fomu ndani ya params. Weka `phx-auto-recover="ignore"` juu yake, kama `date_range_filter` inavyofanya.
 - Fomu ambayo haijaguswa inatumwa pia. Onyesha kosa kwa uga uliotumika tu, la sivyo fomu ya dialog iliyofungwa inageuka nyekundu yenyewe.
 
 ## Kupima
 
 Vidhibiti asilia vinaonekana kwa `Phoenix.LiveViewTest.form/3`, kwa hiyo test ya kijenzi inaweza kubadilisha na kutuma fomu halisi. Weka funguo za `_unused_*` ndani ya `render_change` pale test inapohusu hasa uga ambao haujaguswa.
 
-Wijeti (daraja C) kama select, combobox na date picker ni custom elements zilizounganishwa na fomu: ndani ya kivinjari zinajiunga na `phx-change` na kutuma bila hook. **`form/3` ya LiveViewTest haizioni.** Tuma params zake kwa `render_change/2`, au tumia `MojaUI.Test.change_value/4` pale inapofaa kwa kidhibiti. Test ya kivinjari bado inahitajika kwa kipengee halisi, kibodi yake na input yake iliyofichwa.
+Wijeti kama select, combobox na date picker ni custom elements zilizounganishwa na fomu: ndani ya kivinjari zinajiunga na `phx-change` na kutuma bila hook. **`form/3` ya LiveViewTest haizioni.** Tuma params zake kwa `render_change/2`, au tumia `MojaUI.Test.change_value/4` pale inapofaa kwa kidhibiti. Test ya kivinjari bado inahitajika kwa kipengee halisi, kibodi yake na input yake iliyofichwa.
 
 Endesha test za fomu katika lugha zote mbili. Lebo na maelezo yako yanatoka kwenye domeni yako ya Gettext, na makosa ya kawaida kwenye domeni ya `errors`, kwa hiyo moja inaweza kutafsiriwa huku nyingine haijatafsiriwa.

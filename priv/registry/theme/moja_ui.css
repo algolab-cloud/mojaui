@@ -69,9 +69,8 @@
   --ring: oklch(0.556 0 0);
 
   /* Blue, orange, teal, magenta, violet. Each is at least 3:1 on --background
-     and --card, and every pair stays apart for colour-blind readers
-     (docs/decisions/M4-05-chart-palette.md). Set your brand colours here, and
-     check them the same way. */
+     and --card, and every pair stays apart for colour-blind readers.
+     Set your brand colours here, and check them the same way. */
   --chart-1: oklch(0.45 0.18 260);
   --chart-2: oklch(0.65 0.16 55);
   --chart-3: oklch(0.625 0.11 185);

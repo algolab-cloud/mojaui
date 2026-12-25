@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Icon do
   @moduledoc """
   An inline Lucide icon, or a host icon class.
 
-  Class A: markup only, no JavaScript. Every other component depends on it, so a
-  fresh app needs no icon set-up.
+  Markup only, no JavaScript. Every other component depends on it, so a fresh
+  app needs no icon set-up.
 
   A name in the built-in set draws an inline [Lucide](https://lucide.dev) SVG
   (`lucide-static` 1.94.0, ISC licence): `<.icon name="chevron-down" />`.

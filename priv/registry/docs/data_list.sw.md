@@ -1,6 +1,6 @@
 Orodha ya rekodi zilizopangwa kwa skrini nyembamba isiyotosha jedwali.
 
-Daraja A: maandishi ya HTML tu. Haijifichi yenyewe: iunganishe na `table`, ipe orodha `class="md:hidden"` na jedwali `max-md:hidden`. Kila kipengee kina jina na thamani mwishoni, mstari mdogo, jozi za `:meta` kwa safu mbili, sehemu ya chini yenye upande wa mwanzo na wa mwisho, na `:body` ya upana kamili. Kipengee chenye `navigate`, `patch` au `href` kina kiungo kwenye jina kinachofunika kipengee chote.
+Maandishi ya HTML tu. Haijifichi yenyewe: iunganishe na `table`, ipe orodha `class="md:hidden"` na jedwali `max-md:hidden`. Kila kipengee kina jina na thamani mwishoni, mstari mdogo, jozi za `:meta` kwa safu mbili, sehemu ya chini yenye upande wa mwanzo na wa mwisho, na `:body` ya upana kamili. Kipengee chenye `navigate`, `patch` au `href` kina kiungo kwenye jina kinachofunika kipengee chote.
 
 `framed` (kawaida `true`) huchora mpaka na pembe za `rounded-xl`; kwa `framed={false}` kuna mistari tu kati ya vipengee. Kwa orodha tupu, onyesha `empty`.
 

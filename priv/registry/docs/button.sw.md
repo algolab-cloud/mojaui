@@ -1,6 +1,6 @@
 Kitufe, au kiungo kinachofanana na kitufe.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Linatoa `<button>`, au kiungo ukiweka `navigate`, `patch` au `href`, na madarasa yale yale. Aina na ukubwa ni vya shadcn/ui new-york v4.
+Maandishi ya HTML tu, hakuna JavaScript. Linatoa `<button>`, au kiungo ukiweka `navigate`, `patch` au `href`, na madarasa yale yale. Aina na ukubwa ni vya shadcn/ui new-york v4.
 
 ```heex
 <.button>Hifadhi</.button>

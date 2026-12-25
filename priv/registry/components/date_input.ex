@@ -2,9 +2,9 @@ defmodule MojaUI.Components.DateInput do
   @moduledoc """
   A date typed by its parts, day first, with a calendar beside it when wanted.
 
-  Class C through what it holds: the parts are `time_input`'s (a colocated hook,
-  APG spin buttons), and `calendar` adds a button that opens `calendar` in a
-  `popover`. The box is `input`'s: `h-9`, `rounded-md`, a 1 px border.
+  The parts are `time_input`'s (a colocated hook, APG spin buttons), and
+  `calendar` adds a button that opens `calendar` in a `popover`. The box is
+  `input`'s: `h-9`, `rounded-md`, a 1 px border.
 
       <.field :let={c} field={@form[:born_on]} label="Date of birth">
         <.date_input {c} calendar />

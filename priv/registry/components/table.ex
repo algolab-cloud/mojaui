@@ -2,10 +2,10 @@ defmodule MojaUI.Components.Table do
   @moduledoc """
   A table of rows and columns, in the parts of shadcn/ui new-york v4.
 
-  Class A: markup only, no JavaScript. `table/1` wraps the `<table>` in a
-  `relative w-full overflow-x-auto` container, so a wide table scrolls inside the
-  page and not the page itself. This is the plain table; the data table (sorting,
-  filtering, selection) is a separate component.
+  Markup only, no JavaScript. `table/1` wraps the `<table>` in a
+  `relative w-full overflow-x-auto` container, so a wide table scrolls inside
+  the page and not the page itself. This is the plain table; the data table
+  (sorting, filtering, selection) is a separate component.
 
       <.table>
         <.table_caption>A list of recent invoices</.table_caption>

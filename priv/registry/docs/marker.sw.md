@@ -1,6 +1,6 @@
 Kitenganishi ndani ya gumzo: "Leo", "Haijasomwa", "Inatafuta…", mstari wa hali.
 
-Daraja A: HTML tu, hakuna JavaScript. `variant` ni `default` (safu ya maandiko
+HTML tu, hakuna JavaScript. `variant` ni `default` (safu ya maandiko
 hafifu yenye aikoni ya hiari), `separator` (maudhui katikati kati ya mistari
 miwili myembamba) na `border` (mstari mwembamba chini ya safu nzima).
 

@@ -128,7 +128,9 @@ Further rules:
 
 ## 5.4 Accessibility
 
-- **Moduledoc.** The first line is one sentence. After it, the class, then the
+- **Moduledoc.** The first line is one sentence. After it, in plain words, what it is
+  made of ("Markup only, no JavaScript.", "Built on UI SDK's …"), without our class
+  letters or the numbers of our notes: people read it on the site. Then the
   WAI-ARIA Authoring Practices (APG) pattern the component implements, and a
   `## Keyboard` section in the format below.
 - **The `## Keyboard` section is parsed by the docs app, so keep to the format.**
@@ -143,7 +145,7 @@ Further rules:
   @moduledoc """
   A menu of actions opened from a button.
 
-  Class C. Strategy: ignore.
+  Built on UI SDK's menu (`import "moja_ui/menu"`).
 
   ## Keyboard
 
@@ -416,7 +418,7 @@ defmodule MojaUI.Components.Hint do
   @moduledoc """
   A short inline note, such as a tip beside a field.
 
-  Class A: markup only, no JavaScript.
+  Markup only, no JavaScript.
 
   ## Keyboard
 

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.CodeBlock do
   @moduledoc """
   A block of code with an optional title, line numbers and a copy button.
 
-  Class B: markup plus a colocated hook (`phx-hook=".CodeBlock"`) for the copy
-  button, no UI SDK. shadcn has no registry item for it; the shape follows the
-  rules of this library (a `rounded-lg` bordered surface, `bg-muted/50` bar).
+  Markup plus a colocated hook (`phx-hook=".CodeBlock"`) for the copy button, no
+  UI SDK. shadcn has no registry item for it; the shape follows the rules of
+  this library (a `rounded-lg` bordered surface, `bg-muted/50` bar).
 
       <.code_block id="install" code={@code} language="elixir" title="mix.exs" line_numbers />
 

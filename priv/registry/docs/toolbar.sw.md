@@ -1,6 +1,6 @@
 Fomu ya safu moja ya kuchuja orodha au ripoti.
 
-Daraja A: maandishi ya HTML tu. Dirisha la "vichujio zaidi" ni `dialog`, kwa hiyo ukurasa unaolitumia unahitaji `import "moja_ui/dialog"`.
+Maandishi ya HTML tu. Dirisha la "vichujio zaidi" ni `dialog`, kwa hiyo ukurasa unaolitumia unahitaji `import "moja_ui/dialog"`.
 
 ```heex
 <.toolbar for={@filter_form} id="account-filters" phx-change="filter" active={@filtered?}>

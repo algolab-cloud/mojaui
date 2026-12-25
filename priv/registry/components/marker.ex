@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Marker do
   @moduledoc """
   A separator inside a chat: "Today", "Unread", "Searching…", a status line.
 
-  Class A: markup only, no JavaScript. The look is shadcn/ui new-york v4's
-  `marker` and its parts:
+  Markup only, no JavaScript. The look is shadcn/ui new-york v4's `marker` and
+  its parts:
 
       <.marker variant="separator"><.marker_content>Today</.marker_content></.marker>
       <.marker><.marker_icon><.icon name="loader-circle" /></.marker_icon><.marker_content>Searching…</.marker_content></.marker>

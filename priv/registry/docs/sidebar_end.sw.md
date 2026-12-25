@@ -1,6 +1,6 @@
 Ukurasa wa programu kati ya menyu kuu na menyu ya pili ya pembeni yenye maelezo ya kilichofunguliwa.
 
-Sehemu tayari, daraja A. Menyu ya pili upande wa mwisho ina `:details`. Kila moja ina kitufe chake na hali yake; `Ctrl + B` ni ya menyu kuu. Kwenye simu kila moja ni paneli yake. `:details` inachorwa mara mbili: ongeza `suffix` ya `:let` kwenye kila `id` ndani yake.
+Sehemu tayari. Menyu ya pili upande wa mwisho ina `:details`. Kila moja ina kitufe chake na hali yake; `Ctrl + B` ni ya menyu kuu. Kwenye simu kila moja ni paneli yake. `:details` inachorwa mara mbili: ongeza `suffix` ya `:let` kwenye kila `id` ndani yake.
 
 ## Sifa
 

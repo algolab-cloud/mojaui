@@ -2,10 +2,10 @@ defmodule MojaUI.Components.SidebarCalendar do
   @moduledoc """
   An app's page with a calendar and lists to tick in the sidebar, showing the chosen day.
 
-  A block, class A. The frame is `sidebar_simple`'s. The sidebar holds a
-  `calendar` with lists under it, such as calendars to show or filters; the
-  header names the chosen day and the page shows it. The host holds the day and
-  what is ticked. On a phone the sidebar is a sheet.
+  A block. The frame is `sidebar_simple`'s. The sidebar holds a `calendar` with
+  lists under it, such as calendars to show or filters; the header names the
+  chosen day and the page shows it. The host holds the day and what is ticked.
+  On a phone the sidebar is a sheet.
 
       <.sidebar_calendar id="app" value={@day} on_date_change="day" groups={@groups}
         on_toggle="toggle" user={@user}>

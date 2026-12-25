@@ -88,11 +88,11 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
     test "the description is not said a second time below", %{conn: conn} do
       {:ok, view, _html} = live(conn, "/components/select?locale=en")
       refute has_element?(view, "#about", "A button that opens a list of options")
-      assert has_element?(view, "#about", "Class C. Strategy: ignore.")
+      assert has_element?(view, "#about", "The behaviour (opening, keyboard")
 
       {:ok, view, _html} = live(build_conn(), "/components/select?locale=sw")
       refute has_element?(view, "#about", "Kitufe kinachofungua orodha ya machaguo")
-      assert has_element?(view, "#about", "Daraja C. Mkakati: ignore.")
+      assert has_element?(view, "#about", "Tabia yake (kufungua, kibodi")
     end
 
     test "code samples of the moduledoc are code blocks", %{conn: conn} do

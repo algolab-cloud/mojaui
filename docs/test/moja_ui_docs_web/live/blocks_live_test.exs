@@ -48,6 +48,11 @@ defmodule MojaUIDocsWeb.BlocksLiveTest do
     assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.SignInSimpleBasic")
 
     view |> element("#{block}-files") |> render_change(%{"file" => "sign_in_simple"})
-    assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.Components.UI.SignInSimple do")
+
+    assert has_element?(
+             view,
+             "#{block} [data-slot=code-block]",
+             "MyAppWeb.Components.UI.SignInSimple do"
+           )
   end
 end

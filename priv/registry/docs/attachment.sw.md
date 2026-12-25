@@ -1,6 +1,6 @@
 Faili, picha au kiungo kilichoambatishwa kwenye ujumbe au fomu, pamoja na hali yake.
 
-Daraja A: HTML tu, hakuna JavaScript. Sura ni ya `attachment` ya shadcn/ui new-york v4.
+HTML tu, hakuna JavaScript. Sura ni ya `attachment` ya shadcn/ui new-york v4.
 
 ```heex
 <.attachment state="uploading" id="a1">

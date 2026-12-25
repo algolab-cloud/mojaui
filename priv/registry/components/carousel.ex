@@ -2,11 +2,11 @@ defmodule MojaUI.Components.Carousel do
   @moduledoc """
   Slides you move through by swiping, with the keys or with previous and next buttons.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Carousel"`), no UI SDK. The
-  slides sit in a row (or a column) that scrolls with CSS scroll-snap, so a
-  swipe, the wheel and a trackpad all work and always stop on a slide. The hook
-  only does what CSS cannot: it moves one slide for the buttons and the arrow
-  keys, disables the buttons at the ends, and labels each slide "1 of 5".
+  Markup plus a colocated hook (`phx-hook=".Carousel"`), no UI SDK. The slides
+  sit in a row (or a column) that scrolls with CSS scroll-snap, so a swipe, the
+  wheel and a trackpad all work and always stop on a slide. The hook only does
+  what CSS cannot: it moves one slide for the buttons and the arrow keys,
+  disables the buttons at the ends, and labels each slide "1 of 5".
 
   `on_change` is sent when the slide in view changes, however it changed —
   a button, the arrow keys, a swipe or a wheel. It receives

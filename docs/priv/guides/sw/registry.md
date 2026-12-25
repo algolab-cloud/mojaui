@@ -70,7 +70,7 @@ end
 | `description` | Sentensi moja |
 | `files` | Faili za msimbo, kuanzia folda ya `registry.json` |
 | `depends_on` | Majina ndani ya rejista hiyohiyo ambayo lazima yawepo pia |
-| `js` | Wijeti za kuleta, kama `dialog`. Kwa daraja `c` tu |
+| `js` | Wijeti za kuleta, kama `dialog`. Kwa aina `c` tu |
 | `gettext` | Maandishi ya kunakili kwenye faili za `.po` za programu |
 | `block` | `true` kwa sehemu tayari. Hapo inaorodheshwa peke yake |
 | `docs_only` | `true` kwa kipengee ambacho ni maelezo tu na hakiwezi kuongezwa |

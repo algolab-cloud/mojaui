@@ -1,6 +1,6 @@
 Paneli ambazo mtu hubadilisha ukubwa wake, kando kwa kando au juu ya nyingine.
 
-Daraja B: maandishi ya HTML pamoja na kiunganishi cha ndani ya faili (`phx-hook=".Resizable"`), bila UI SDK. Kikundi huweka paneli zake kwa flexbox; kishikio kati ya paneli mbili ni kitenganishi chenye kitovu kinachosogea kwa vitufe vya mshale au kuburuta, na kiunganishi hushika ukubwa wa paneli, kwa asilimia ya kikundi.
+Maandishi ya HTML pamoja na kiunganishi cha ndani ya faili (`phx-hook=".Resizable"`), bila UI SDK. Kikundi huweka paneli zake kwa flexbox; kishikio kati ya paneli mbili ni kitenganishi chenye kitovu kinachosogea kwa vitufe vya mshale au kuburuta, na kiunganishi hushika ukubwa wa paneli, kwa asilimia ya kikundi.
 
 ```heex
 <.resizable_panel_group id="layout" class="min-h-[200px] max-w-md rounded-lg border">

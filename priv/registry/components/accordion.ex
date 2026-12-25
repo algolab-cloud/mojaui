@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Accordion do
   @moduledoc """
   A stack of headings that each open and close a section of content.
 
-  Class A: markup only, no JavaScript. Every item is a native `<details>`, so the
-  browser opens, closes and (in `single` mode) keeps one item open at a time
-  through the shared `name` attribute of the group.
+  Markup only, no JavaScript. Every item is a native `<details>`, so the browser
+  opens, closes and (in `single` mode) keeps one item open at a time through the
+  shared `name` attribute of the group.
 
       <.accordion :let={a} id="faq" value="shipping">
         <.accordion_item {a} value="shipping">

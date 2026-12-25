@@ -11,6 +11,7 @@ defmodule MojaUIDocsWeb.ExampleFrame do
   """
   attr :example, :map, required: true
   attr :query, :map, default: %{}, doc: "The page's query, for an example that patches the URL."
+  attr :page, :string, required: true, doc: "The page's path, for an example that navigates."
   attr :prefix, :string, default: "", doc: "Put before the ids, for examples of two components."
   attr :class, :any, default: nil
 
@@ -31,6 +32,8 @@ defmodule MojaUIDocsWeb.ExampleFrame do
           module={@example.module}
           id={"#{@prefix}example-live-#{@example.name}"}
           query={@query}
+          this_page={@page}
+          next_page={@page}
         />
       </div>
       <div class="border-t">

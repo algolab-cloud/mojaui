@@ -2,9 +2,9 @@ defmodule MojaUI.Components.PasswordInput do
   @moduledoc """
   A password field with a button to show and hide what is typed, a Caps Lock notice and an optional strength line.
 
-  Class B: markup plus a colocated hook (`.PasswordInput`), no UI SDK. There is
-  no APG pattern for it. The box is `input`'s: `h-9`, `rounded-md`, a 1 px
-  border. `size="sm"` gives `h-8`.
+  Markup plus a colocated hook (`.PasswordInput`), no UI SDK. There is no APG
+  pattern for it. The box is `input`'s: `h-9`, `rounded-md`, a 1 px border.
+  `size="sm"` gives `h-8`.
 
       <.field :let={c} field={@form[:password]} label="Password">
         <.password_input {c} autocomplete="new-password" strength={@strength} />

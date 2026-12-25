@@ -1,6 +1,6 @@
 Kishikilia nafasi kinachodunda kinachoshika mahali pa maudhui yanayoendelea kupakiwa.
 
-Daraja A: HTML tu, hakuna JavaScript. Ni `div` tupu yenye ukubwa unaoipa, kwa hiyo inaweza kuwakilisha mstari wa maandishi, picha ya wasifu au kadi nzima.
+HTML tu, hakuna JavaScript. Ni `div` tupu yenye ukubwa unaoipa, kwa hiyo inaweza kuwakilisha mstari wa maandishi, picha ya wasifu au kadi nzima.
 
 ```heex
 <.skeleton class="h-4 w-48" />

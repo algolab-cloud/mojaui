@@ -20,7 +20,7 @@ Firefox is the case where Tailwind asks for more than we do. If you support vers
 
 ## Without JavaScript
 
-LiveView needs JavaScript, and so do menus, dialogs and the other widgets. Class A components are plain HTML: an accordion opens, a native select and a checkbox can be used, and cards and tables can be read. That is enough for a page made by a controller that people only read.
+LiveView needs JavaScript, and so do menus, dialogs and the other widgets. Components without JavaScript are plain HTML: an accordion opens, a native select and a checkbox can be used, and cards and tables can be read. That is enough for a page made by a controller that people only read.
 
 ## On a phone
 

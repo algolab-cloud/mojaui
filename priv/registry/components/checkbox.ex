@@ -2,10 +2,10 @@ defmodule MojaUI.Components.Checkbox do
   @moduledoc """
   A box that is on or off, or neither (indeterminate).
 
-  Class A: markup only, no JavaScript. It renders a native
-  `<input type="checkbox">`, so Space toggles it, a form submits it, and a screen
-  reader announces it with no help. The tick is a Lucide `check` icon that CSS
-  shows when the input is `:checked` (`peer-checked:`).
+  Markup only, no JavaScript. It renders a native `<input type="checkbox">`, so
+  Space toggles it, a form submits it, and a screen reader announces it with no
+  help. The tick is a Lucide `check` icon that CSS shows when the input is
+  `:checked` (`peer-checked:`).
 
   The box is shadcn's: `size-4 rounded-xs border shadow-xs`, with
   `bg-primary` and a tick when checked.
@@ -65,8 +65,7 @@ defmodule MojaUI.Components.Checkbox do
   # Removed on purpose (CONVENTIONS.md, "Focus"): `outline-none`,
   # `focus-visible:border-ring`, `focus-visible:ring-[3px]` and
   # `focus-visible:ring-ring/50`.
-  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1
-  # (docs/decisions/Q2-control-contrast.md).
+  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1.
   @base "peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs " <>
           "transition-shadow disabled:cursor-not-allowed disabled:opacity-50 " <>
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>

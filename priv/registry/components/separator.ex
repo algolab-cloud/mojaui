@@ -2,10 +2,11 @@ defmodule MojaUI.Components.Separator do
   @moduledoc """
   A thin line that divides content, horizontal or vertical.
 
-  Class A: markup only, no JavaScript. A separator is decorative by default
+  Markup only, no JavaScript. A separator is decorative by default
   (`role="none"`): it is a visual rule, and a screen reader skips it. Set
-  `decorative={false}` for a break that means something, such as the edge between
-  two groups of a toolbar: it is then `role="separator"` with `aria-orientation`.
+  `decorative={false}` for a break that means something, such as the edge
+  between two groups of a toolbar: it is then `role="separator"` with
+  `aria-orientation`.
 
       <.separator />
       <.separator class="my-4" />

@@ -96,8 +96,8 @@ defmodule MojaUIDocsWeb.PagesTest do
     end
 
     test "the icon page reads in Kiswahili on sw and in English on en", %{conn: conn} do
-      english = "Class A: markup only, no JavaScript."
-      kiswahili = "Daraja A: ni HTML tu, bila JavaScript."
+      english = "Markup only, no JavaScript."
+      kiswahili = "Ni HTML tu, bila JavaScript."
 
       {:ok, view, _html} = live(conn, "/components/icon?locale=sw")
       html = render(view)

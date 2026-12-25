@@ -4,8 +4,8 @@ Vijenzi vingi havitumi JavaScript kabisa. Ukurasa huu unahusu vilivyobaki: scrip
 
 ## Inatoka wapi
 
-- **Hook ndani ya faili ya kijenzi.** Vijenzi vya daraja B vinabeba hook yao, kama colocated hook ya LiveView. Phoenix inaikusanya programu yako inapokusanywa.
-- **Wijeti.** Vijenzi vya daraja C vinachukua tabia yao kutoka UI SDK, seti ya custom elements za menyu, dialog, orodha na kalenda. Iko ndani ya kifurushi `moja_ui`, ikiwa imejengwa tayari, kwa hiyo hakuna cha kusakinisha kutoka npm.
+- **Hook ndani ya faili ya kijenzi.** Baadhi ya vijenzi, kama toast na carousel, vinabeba hook yao, kama colocated hook ya LiveView. Phoenix inaikusanya programu yako inapokusanywa.
+- **Wijeti.** Dialog, menyu, select na nyingine kama hizo zinachukua tabia yao kutoka UI SDK, seti ya custom elements za menyu, dialog, orodha na kalenda. Iko ndani ya kifurushi `moja_ui`, ikiwa imejengwa tayari, kwa hiyo hakuna cha kusakinisha kutoka npm.
 
 `mix moja_ui.add` inatunza orodha ya wijeti ndani ya `assets/js/moja_ui.js`:
 

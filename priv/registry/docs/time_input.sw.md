@@ -1,6 +1,6 @@
 Saa inayoandikwa sehemu kwa sehemu: saa, dakika na, kwa mfumo wa saa 12, AM au PM.
 
-Daraja B: HTML pamoja na hook yetu (`.Segments`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Kila sehemu ni kisanduku kidogo cha maandishi chenye mtindo wa APG wa Spin Button, na sehemu zote ziko ndani ya kisanduku kimoja chenye umbo la `input`.
+HTML pamoja na hook yetu (`.Segments`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Kila sehemu ni kisanduku kidogo cha maandishi chenye mtindo wa APG wa Spin Button, na sehemu zote ziko ndani ya kisanduku kimoja chenye umbo la `input`.
 
 ```heex
 <.field :let={c} field={@form[:opens_at]} label="Tunafungua saa">

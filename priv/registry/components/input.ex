@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Input do
   @moduledoc """
   A single-line text field.
 
-  Class A: markup only, no JavaScript. It renders a native `<input>`, so the
-  browser's own editing, autofill, validation and keyboard behaviour all work.
-  It names no APG pattern.
+  Markup only, no JavaScript. It renders a native `<input>`, so the browser's
+  own editing, autofill, validation and keyboard behaviour all work. It names no
+  APG pattern.
 
   `type` is one of the text-like types (`text`, `email`, `password`, `number`,
   `search`, `tel`, `url`, `date`, `time`, `datetime-local`, `file`). A select, a

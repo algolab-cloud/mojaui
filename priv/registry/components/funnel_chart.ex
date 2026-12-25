@@ -2,11 +2,11 @@ defmodule MojaUI.Components.FunnelChart do
   @moduledoc """
   A funnel of stages, each tapering to the next, drawn on the server in SVG.
 
-  Class A: markup only, no JavaScript. Each stage is a segment that tapers from
-  its own share of the first stage to the next stage's, drawn as `layers` nested
-  shapes, faint and wide outside, solid inside. Segments sit side by side with a
-  thin divider between them, and every stage shows its value, its share of the
-  first stage and its name.
+  Markup only, no JavaScript. Each stage is a segment that tapers from its own
+  share of the first stage to the next stage's, drawn as `layers` nested shapes,
+  faint and wide outside, solid inside. Segments sit side by side with a thin
+  divider between them, and every stage shows its value, its share of the first
+  stage and its name.
 
       <.funnel_chart
         id="collection-funnel"

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.MessageScroller do
   @moduledoc """
   A scrollable list of messages that follows the newest one.
 
-  Class B: markup plus a colocated hook (`phx-hook=".MessageScroller"`), no UI
-  SDK. The look is shadcn/ui new-york v4's `message-scroller`; the behaviour
-  is the hook, driven by a LiveView `stream`:
+  Markup plus a colocated hook (`phx-hook=".MessageScroller"`), no UI SDK. The
+  look is shadcn/ui new-york v4's `message-scroller`; the behaviour is the hook,
+  driven by a LiveView `stream`:
 
       <.message_scroller id="chat" class="h-96">
         <.message_scroller_viewport>

@@ -1,6 +1,6 @@
 Safu ya viungo vya tovuti, iliyopangwa katika paneli zinazofunguka kutoka kwa vitufe.
 
-Daraja C: menyu ya urambazaji ya UI SDK (`import "moja_ui/navigation_menu"`). Mkakati: attrs, ili viungo vibaki hai na seva iweze kuhamisha ukurasa wa sasa (`current`) bila paneli kufungwa; ignore ukitumia `viewport` (`docs/decisions/M0-01-container-strategy.md`).
+Kimejengwa juu ya menyu ya urambazaji ya UI SDK (`import "moja_ui/navigation_menu"`). Viungo vinabaki hai na seva inaweza kuhamisha ukurasa wa sasa (`current`) bila paneli kufungwa, isipokuwa ukitumia `viewport`.
 
 ```heex
 <.navigation_menu id="site-nav" label="Kuu">

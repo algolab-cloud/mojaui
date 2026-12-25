@@ -1,6 +1,6 @@
 Muhtasari wa kile kiungo kinachoelekea, kama wasifu wa mtu, kwa anayeweka kiashiria juu ya kiungo au anayefika kwake kwa Tab.
 
-Daraja C: `ui-hover-card` ya UI SDK, mkakati `ignore`. Maumbo na madarasa ni ya shadcn/ui new-york v4.
+Kimejengwa juu ya `ui-hover-card` ya UI SDK. Maumbo na madarasa ni ya shadcn/ui new-york v4.
 
 ```heex
 <.hover_card id="author-card">

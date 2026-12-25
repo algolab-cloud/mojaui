@@ -148,7 +148,7 @@ defmodule MojaUIDocsWeb.GuideLive do
             <% {:markdown, text} -> %>
               <.markdown text={text} id={"guide-#{i}"} class={i > 0 && "mt-8"} />
             <% {:example, component, name} -> %>
-              <.live_example component={component} name={name} query={@query} />
+              <.live_example component={component} name={name} query={@query} path={@current_path} />
           <% end %>
         <% end %>
       </.doc_page>
@@ -159,6 +159,7 @@ defmodule MojaUIDocsWeb.GuideLive do
   attr :component, :string, required: true
   attr :name, :string, required: true
   attr :query, :map, required: true
+  attr :path, :string, required: true
 
   defp live_example(assigns) do
     assigns = assign(assigns, :example, ComponentPage.example(assigns.component, assigns.name))
@@ -170,7 +171,7 @@ defmodule MojaUIDocsWeb.GuideLive do
       data-example={"#{@component}/#{@name}"}
       class="mt-8"
     >
-      <.example_frame example={@example} query={@query} prefix={"guide-#{@component}-"} />
+      <.example_frame example={@example} query={@query} page={@path} prefix={"guide-#{@component}-"} />
       <figcaption class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{@example.title}</span>
         <.link

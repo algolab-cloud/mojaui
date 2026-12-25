@@ -1,6 +1,6 @@
 Sehemu ya msimbo wa mara moja: sehemu moja halisi ya kuandika inayochorwa kama mstari wa visanduku.
 
-Daraja B: HTML pamoja na hook yetu (`.InputOtp`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata `input-otp` ya shadcn. Haina mtindo wa APG.
+HTML pamoja na hook yetu (`.InputOtp`) iliyo ndani ya faili ya kijenzi, bila UI SDK. Inafuata `input-otp` ya shadcn. Haina mtindo wa APG.
 
 `<input>` moja ya asili ndiyo inayobeba thamani, kwa hiyo fomu, ujazaji wa kiotomatiki na teknolojia saidizi huona sehemu ya kawaida ya maandishi yenye jina `name`, `autocomplete="one-time-code"` na kibodi ya namba kwenye simu. Imelala juu ya visanduku bila kuonekana; visanduku vinaonyesha tu kilichomo. Visanduku vimefichwa kwa teknolojia saidizi, ambayo husoma sehemu ya kuandika.
 

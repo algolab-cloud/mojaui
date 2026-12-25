@@ -1,6 +1,6 @@
 Namba ya simu yenye orodha ya nchi inayotafutika, inayoonyeshwa kwa makundi na kutumwa kwa mfumo wa kimataifa.
 
-Daraja C kupitia vilivyomo: `popover` yenye `command` kwa ajili ya nchi, na hook yetu (`.PhoneInput`) kwa ajili ya namba.
+Kimeundwa kwa `popover` yenye `command` kwa ajili ya nchi, na hook yetu (`.PhoneInput`) kwa ajili ya namba.
 
 ```heex
 <.field :let={c} field={@form[:phone]} label="Namba ya simu">

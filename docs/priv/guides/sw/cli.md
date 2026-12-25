@@ -68,7 +68,7 @@ lib/my_app_web/components/ui/button.ex: edited since it was installed (its hash 
 mix moja_ui.list
 ```
 
-Mstari mmoja kwa kila kijenzi: daraja lake, ukubwa wa JavaScript yake baada ya gzip, toleo ulilosakinisha, na `edited` au `missing` pale inapokuwa hivyo. Sehemu tayari zinakuja baada ya vijenzi.
+Mstari mmoja kwa kila kijenzi: aina yake, ukubwa wa JavaScript yake baada ya gzip, toleo ulilosakinisha, na `edited` au `missing` pale inapokuwa hivyo. Sehemu tayari zinakuja baada ya vijenzi.
 
 ## diff
 

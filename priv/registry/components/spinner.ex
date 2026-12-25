@@ -2,10 +2,10 @@ defmodule MojaUI.Components.Spinner do
   @moduledoc """
   A spinning ring that says something is loading.
 
-  Class A: markup only, no JavaScript. It is the Lucide `loader-circle` icon with
+  Markup only, no JavaScript. It is the Lucide `loader-circle` icon with
   `animate-spin`, and it is a live region: `role="status"` with an accessible
-  name, so a screen reader announces "Loading" (in Kiswahili, "Inapakia") when it
-  appears.
+  name, so a screen reader announces "Loading" (in Kiswahili, "Inapakia") when
+  it appears.
 
       <.spinner />
       <.spinner size="lg" />

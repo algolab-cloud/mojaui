@@ -1,6 +1,6 @@
 Eneo linalosogeza maudhui yake, lenye upau mwembamba wa kusogeza wenye rangi za mandhari.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript, na hakuna upau wa kusogeza wa kwetu. Ni kipengele cha kawaida chenye `overflow: auto` na sifa za kawaida `scrollbar-width` na `scrollbar-color`, kwa hiyo usogezaji wa kivinjari chenyewe (gurudumu, mguso, vitufe) unahifadhiwa. Hii inatofautiana na ile ya shadcn, inayochora upau wake kwa Radix.
+Maandishi ya HTML tu, hakuna JavaScript, na hakuna upau wa kusogeza wa kwetu. Ni kipengele cha kawaida chenye `overflow: auto` na sifa za kawaida `scrollbar-width` na `scrollbar-color`, kwa hiyo usogezaji wa kivinjari chenyewe (gurudumu, mguso, vitufe) unahifadhiwa. Hii inatofautiana na ile ya shadcn, inayochora upau wake kwa Radix.
 
 ```heex
 <.scroll_area class="h-72 w-48 rounded-md border" label="Lebo">

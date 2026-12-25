@@ -4,8 +4,8 @@ Most components send no JavaScript at all. This page is about the rest: where th
 
 ## Where it comes from
 
-- **Hooks in the component file.** Class B components carry their hook with them, as a colocated hook of LiveView. Phoenix collects it when your app compiles.
-- **Widgets.** Class C components take their behaviour from UI SDK, a set of custom elements for menus, dialogs, lists and calendars. It ships inside the `moja_ui` package, already built, so there is nothing to install from npm.
+- **Hooks in the component file.** Some components, such as toasts and the carousel, carry their hook with them, as a colocated hook of LiveView. Phoenix collects it when your app compiles.
+- **Widgets.** Dialogs, menus, selects and the like take their behaviour from UI SDK, a set of custom elements for menus, dialogs, lists and calendars. It ships inside the `moja_ui` package, already built, so there is nothing to install from npm.
 
 `mix moja_ui.add` keeps the list of widgets in `assets/js/moja_ui.js`:
 

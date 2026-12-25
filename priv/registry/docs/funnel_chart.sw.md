@@ -1,6 +1,6 @@
 Faneli ya hatua, kila moja ikipungua kuelekea inayofuata, inayochorwa kwenye seva kwa SVG.
 
-Daraja A: HTML tu, hakuna JavaScript. Kila hatua ni kipande kinachopungua kutoka sehemu yake ya hatua ya kwanza hadi ya hatua inayofuata, kinachochorwa kwa maumbo `layers` yaliyoingiliana, hafifu nje na imara ndani. Kila hatua inaonyesha thamani yake, sehemu yake ya hatua ya kwanza na jina lake.
+HTML tu, hakuna JavaScript. Kila hatua ni kipande kinachopungua kutoka sehemu yake ya hatua ya kwanza hadi ya hatua inayofuata, kinachochorwa kwa maumbo `layers` yaliyoingiliana, hafifu nje na imara ndani. Kila hatua inaonyesha thamani yake, sehemu yake ya hatua ya kwanza na jina lake.
 
 ```heex
 <.funnel_chart

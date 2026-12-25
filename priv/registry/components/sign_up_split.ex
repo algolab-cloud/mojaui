@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SignUpSplit do
   @moduledoc """
   A form that makes an account, beside a picture or a message.
 
-  A block, class A. The form is `sign_up_simple`, with all its attributes and
-  events; the two halves are those of `sign_in_split`, with `:aside` first. It
-  creates nothing.
+  A block. The form is `sign_up_simple`, with all its attributes and events; the
+  two halves are those of `sign_in_split`, with `:aside` first. It creates
+  nothing.
 
       <.sign_up_split id="sign-up" form={@form} on_change="check" on_submit="create">
         <:aside>

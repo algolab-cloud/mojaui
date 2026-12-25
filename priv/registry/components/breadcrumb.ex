@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Breadcrumb do
   @moduledoc """
   The path to the current page, as a list of links.
 
-  Class A: markup only, no JavaScript. Put the parts together as in shadcn/ui
-  new-york v4:
+  Markup only, no JavaScript. Put the parts together as in shadcn/ui new-york
+  v4:
 
       <.breadcrumb>
         <.breadcrumb_list>

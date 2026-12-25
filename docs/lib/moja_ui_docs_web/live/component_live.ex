@@ -60,7 +60,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
         <div class="space-y-12">
           <section :if={@main} id="preview" aria-label={dgettext("docs", "Preview")}>
             <div id={"example-" <> @main.name}>
-              <.example_frame example={@main} query={@query} />
+              <.example_frame example={@main} query={@query} page={@current_path} />
             </div>
           </section>
 
@@ -75,7 +75,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
             <div :for={ex <- @more} id={"example-" <> ex.name} class="scroll-m-20">
               <.section_heading level={3} to={"example-" <> ex.name}>{ex.title}</.section_heading>
               <p :if={ex.description} class="mt-2 leading-7">{inline_markdown(ex.description)}</p>
-              <.example_frame example={ex} query={@query} class="mt-4" />
+              <.example_frame example={ex} query={@query} page={@current_path} class="mt-4" />
             </div>
             <p :if={@page.gallery} id="gallery-link" class="leading-7">
               <.link navigate={@page.gallery} class="font-medium underline underline-offset-4">

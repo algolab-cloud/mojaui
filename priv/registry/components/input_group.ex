@@ -2,11 +2,11 @@ defmodule MojaUI.Components.InputGroup do
   @moduledoc """
   A text field with icons, text or buttons inside its border.
 
-  Class A: markup only, no JavaScript. The group is a `role="group"` box that
-  draws the border, the radius and the focus ring, around a bare `input` or
-  `textarea` and any number of addons. The field inside is the same `input` or
-  `textarea` component as everywhere else, so `field`, `type` and the error
-  wiring work as they do there.
+  Markup only, no JavaScript. The group is a `role="group"` box that draws the
+  border, the radius and the focus ring, around a bare `input` or `textarea` and
+  any number of addons. The field inside is the same `input` or `textarea`
+  component as everywhere else, so `field`, `type` and the error wiring work as
+  they do there.
 
       <.input_group>
         <.input_group_addon>
@@ -66,7 +66,7 @@ defmodule MojaUI.Components.InputGroup do
   # The class strings of the shadcn/ui new-york v4 `input-group` registry item, in
   # order, with logical utilities (`ps-`, `pe-`, `ms-`, `me-`) for `pl-`, `pr-`,
   # `ml-`, `mr-`, and `rounded-xs` for `rounded-[calc(var(--radius)-5px)]` (the
-  # nearest radius token, recorded in docs/decisions/M2-01-input-group-radius.md).
+  # nearest radius token).
   # The focus classes are the text-field recipe, on the group instead of on the
   # field: `outline-none` with an inset ring at full opacity. The registry's
   # `data-slot="input-group-control"` marker is `data-slot="input"` and

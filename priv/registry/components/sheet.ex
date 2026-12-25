@@ -2,9 +2,8 @@ defmodule MojaUI.Components.Sheet do
   @moduledoc """
   A panel that slides over the page from one of its edges.
 
-  Class C: UI SDK's drawer (`import "moja_ui/drawer"`) with a `side`, as
-  `docs/decisions/M0-01-container-strategy.md` chose for the sheet. Strategy:
-  attrs, so forms, streams and server updates inside it work while it is open.
+  Built on UI SDK's drawer (`import "moja_ui/drawer"`) with a `side`. It stays
+  live, so forms, streams and server updates inside it work while it is open.
 
       <.sheet id="filters" side="end" open={@filtering} on_open_change="filtering">
         <.sheet_trigger for="filters" variant="outline">Filters</.sheet_trigger>

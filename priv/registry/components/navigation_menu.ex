@@ -2,10 +2,9 @@ defmodule MojaUI.Components.NavigationMenu do
   @moduledoc """
   A row of site links, grouped into panels that open from buttons.
 
-  Class C: UI SDK's navigation menu (`import "moja_ui/navigation_menu"`).
-  Strategy: attrs, so the links stay live and the server can move the current
-  page (`current`) without a panel closing; ignore with `viewport`
-  (`docs/decisions/M0-01-container-strategy.md`).
+  Built on UI SDK's navigation menu (`import "moja_ui/navigation_menu"`). The
+  links stay live, and the server can move the current page (`current`) without a
+  panel closing, except with `viewport`.
 
       <.navigation_menu id="site-nav" label="Main">
         <.navigation_menu_list for="site-nav">

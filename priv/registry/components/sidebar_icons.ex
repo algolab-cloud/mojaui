@@ -2,10 +2,10 @@ defmodule MojaUI.Components.SidebarIcons do
   @moduledoc """
   An app's page with a sidebar that collapses to a rail of icons with tooltips.
 
-  A block, class A. It is `sidebar_simple` with a sidebar that keeps its icons
-  when collapsed: by the trigger, the strip on its edge or `Ctrl + B`. On the
-  rail each icon's name shows beside it on hover and on focus. On a phone it is
-  the same sheet.
+  A block. It is `sidebar_simple` with a sidebar that keeps its icons when
+  collapsed: by the trigger, the strip on its edge or `Ctrl + B`. On the rail
+  each icon's name shows beside it on hover and on focus. On a phone it is the
+  same sheet.
 
       <.sidebar_icons id="app" brand="Workspace" items={@items} current={@page} user={@user}>
         …the page…

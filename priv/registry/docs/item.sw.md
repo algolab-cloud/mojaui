@@ -1,6 +1,6 @@
 Safu inayoonyesha kitu kimoja: faili, mtu, mpangilio, arifa.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehemu zake. Item ni safu inayoweza kubadilika yenye kigae cha picha ukipenda, kichwa na maelezo, na vitendo mwishoni.
+Maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehemu zake. Item ni safu inayoweza kubadilika yenye kigae cha picha ukipenda, kichwa na maelezo, na vitendo mwishoni.
 
 ```heex
 <.item_group>

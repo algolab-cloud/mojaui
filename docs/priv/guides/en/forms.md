@@ -99,15 +99,15 @@ Make sure every control can submit a value. Boolean checkbox and switch controls
 
 ## After a lost connection
 
-When the connection comes back, LiveView sends the form to the new process through `phx-change`, so nothing typed is lost. It cannot read class C controls, which send their own values again a moment later. Two things follow:
+When the connection comes back, LiveView sends the form to the new process through `phx-change`, so nothing typed is lost. It cannot read widgets, which send their own values again a moment later. Two things follow:
 
-- A form whose only fields are class C controls would first send its event without the form's name in the params. Put `phx-auto-recover="ignore"` on it, as `date_range_filter` does.
+- A form whose only fields are widgets would first send its event without the form's name in the params. Put `phx-auto-recover="ignore"` on it, as `date_range_filter` does.
 - The form is sent back untouched too. Show an error only for a used field, or a closed dialog's form turns red by itself.
 
 ## Testing
 
 Native controls are visible to `Phoenix.LiveViewTest.form/3`, so a component test can change and submit the real form. Include `_unused_*` keys in a `render_change` payload when the test is specifically about an untouched field.
 
-Widgets (class C) such as select, combobox and date picker are form-associated custom elements: in a browser they join `phx-change` and submit with no hook. **LiveViewTest's `form/3` does not see them.** Send their params with `render_change/2`, or use `MojaUI.Test.change_value/4` where the helper fits the control. A browser test is still needed for the real element, its keyboard interaction and its hidden input.
+Widgets such as select, combobox and date picker are form-associated custom elements: in a browser they join `phx-change` and submit with no hook. **LiveViewTest's `form/3` does not see them.** Send their params with `render_change/2`, or use `MojaUI.Test.change_value/4` where the helper fits the control. A browser test is still needed for the real element, its keyboard interaction and its hidden input.
 
 Run form tests in both languages. Your labels and help texts come from your own Gettext domain, and the standard errors from the domain `errors`, so one can be translated while the other is not.

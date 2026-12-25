@@ -1,6 +1,6 @@
 Vitufe, sehemu za kuandika na maandishi vilivyounganishwa kuwa kidhibiti kimoja.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Kikundi ni `role="group"` kinachounganisha mipaka na pembe za watoto wake: kila mtoto isipokuwa wa kwanza hupoteza pembe na mpaka wa ukingo wake wa mwanzo, kila mtoto isipokuwa wa mwisho hupoteza pembe ya ukingo wake wa mwisho, kwa hiyo ni pembe za nje tu zinazobaki mviringo.
+Maandishi ya HTML tu, hakuna JavaScript. Kikundi ni `role="group"` kinachounganisha mipaka na pembe za watoto wake: kila mtoto isipokuwa wa kwanza hupoteza pembe na mpaka wa ukingo wake wa mwanzo, kila mtoto isipokuwa wa mwisho hupoteza pembe ya ukingo wake wa mwisho, kwa hiyo ni pembe za nje tu zinazobaki mviringo.
 
 ```heex
 <.button_group label="Vitendo vya ukurasa">

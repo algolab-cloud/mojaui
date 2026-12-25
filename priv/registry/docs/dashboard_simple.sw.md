@@ -1,6 +1,6 @@
 Dashibodi: takwimu, chati ya muda, jedwali lenye utafutaji na orodha fupi, kando ya menyu ya pembeni.
 
-Sehemu tayari, daraja A. Fremu ni `sidebar_simple`; ndani kuna `stat`, `time_chart`, `toolbar`, `data_table` na `data_list`, bila kisanduku kuzunguka kila kimoja. Haihifadhi data: mfumo wako unatoa kila namba na safu na unajibu matukio. Sehemu isiyotolewa haionyeshwi; iliyo tupu inasema hivyo.
+Sehemu tayari. Fremu ni `sidebar_simple`; ndani kuna `stat`, `time_chart`, `toolbar`, `data_table` na `data_list`, bila kisanduku kuzunguka kila kimoja. Haihifadhi data: mfumo wako unatoa kila namba na safu na unajibu matukio. Sehemu isiyotolewa haionyeshwi; iliyo tupu inasema hivyo.
 
 ## Sifa
 

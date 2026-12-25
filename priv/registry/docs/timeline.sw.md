@@ -1,6 +1,6 @@
 Matukio kwa mpangilio wa muda, yaliyopangwa kwa siku.
 
-Daraja B: alama pamoja na hook iliyo ndani ya kijenzi (`phx-hook=".Timeline"`), bila UI SDK. Weka `timeline_item` moja kwa kila tukio ndani ya `timeline`, kwa mpangilio wa kuonyesha:
+Alama pamoja na hook iliyo ndani ya kijenzi (`phx-hook=".Timeline"`), bila UI SDK. Weka `timeline_item` moja kwa kila tukio ndani ya `timeline`, kwa mpangilio wa kuonyesha:
 
 ```heex
 <.timeline id="history" label="Historia">

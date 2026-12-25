@@ -2,8 +2,8 @@ defmodule MojaUI.Components.InputOtp do
   @moduledoc """
   A one-time code field: one real input, drawn as a row of single-character slots.
 
-  Class B: markup plus a colocated hook (`.InputOtp`), no UI SDK. It follows
-  shadcn's `input-otp`. There is no APG pattern for it.
+  Markup plus a colocated hook (`.InputOtp`), no UI SDK. It follows shadcn's
+  `input-otp`. There is no APG pattern for it.
 
   One native `<input>` carries the value, so the form, autofill and assistive
   technology all see an ordinary text field named by `name`, with

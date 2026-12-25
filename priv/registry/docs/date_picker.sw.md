@@ -1,6 +1,6 @@
 Kisanduku kinachofungua kalenda kwenye dirisha dogo ili kuchagua tarehe moja.
 
-Daraja C. Mkakati: ignore. Kichagua tarehe cha shadcn/ui ni popover inayozunguka kalenda, na hiki pia ni hivyo: `ui-popover` ya UI SDK (dirisha dogo, Escape, kubonyeza nje, kurudisha kitovu) inayozunguka `ui-calendar` ya UI SDK (gridi na vitufe vyake), na madarasa na majina ya kalenda kutoka `calendar`.
+Kichagua tarehe cha shadcn/ui ni popover inayozunguka kalenda, na hiki pia ni hivyo: `ui-popover` ya UI SDK (dirisha dogo, Escape, kubonyeza nje, kurudisha kitovu) inayozunguka `ui-calendar` ya UI SDK (gridi na vitufe vyake), na madarasa na majina ya kalenda kutoka `calendar`.
 
 ```heex
 <.date_picker id="due" name="due" value={@due} />

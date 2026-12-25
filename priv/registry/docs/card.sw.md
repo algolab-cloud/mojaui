@@ -1,6 +1,6 @@
 Uso wenye mpaka unaokusanya maudhui yanayohusiana.
 
-Daraja A: HTML tu, hakuna JavaScript. Sehemu saba, kama shadcn/ui new-york v4: `card/1`, `card_header/1`, `card_title/1`, `card_description/1`, `card_action/1`, `card_content/1` na `card_footer/1`. Tumia unazohitaji.
+HTML tu, hakuna JavaScript. Sehemu saba, kama shadcn/ui new-york v4: `card/1`, `card_header/1`, `card_title/1`, `card_description/1`, `card_action/1`, `card_content/1` na `card_footer/1`. Tumia unazohitaji.
 
 ```heex
 <.card class="w-96">

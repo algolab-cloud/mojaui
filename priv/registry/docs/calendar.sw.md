@@ -1,6 +1,6 @@
 Gridi ya mwezi ya kuchagua tarehe moja.
 
-Daraja C. Mkakati: ignore. Tabia yake (gridi, kibodi, kubadilisha mwezi, `min`, `max` na tarehe zisizopatikana) inatoka kwa `ui-calendar` ya UI SDK; muundo na madarasa ni ya `calendar` ya shadcn/ui.
+Tabia yake (gridi, kibodi, kubadilisha mwezi, `min`, `max` na tarehe zisizopatikana) inatoka kwa `ui-calendar` ya UI SDK; muundo na madarasa ni ya `calendar` ya shadcn/ui.
 
 ```heex
 <.calendar id="due" value={@due} on_change="due_changed" />

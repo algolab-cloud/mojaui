@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Avatar do
   @moduledoc """
   A round picture of a person or a team, with initials when there is no picture.
 
-  Class A: markup only, no JavaScript. Sizes and class strings are shadcn/ui
-  new-york v4's (`size-8` by default, `sm` is `size-6`, `lg` is `size-10`).
+  Markup only, no JavaScript. Sizes and class strings are shadcn/ui new-york
+  v4's (`size-8` by default, `sm` is `size-6`, `lg` is `size-10`).
 
       <.avatar>
         <.avatar_image src={@user.photo_url} alt={@user.name} />

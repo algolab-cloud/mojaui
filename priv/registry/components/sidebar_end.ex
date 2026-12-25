@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SidebarEnd do
   @moduledoc """
   An app's page between the main menu and a second sidebar with the details of what is open.
 
-  A block, class A. The frame and the menu are `sidebar_simple`'s. A second
-  sidebar at the end side (the right, or the left in a right-to-left page)
-  holds `:details`. Each has its own button in the header and its own state;
+  A block. The frame and the menu are `sidebar_simple`'s. A second sidebar at
+  the end side (the right, or the left in a right-to-left page) holds
+  `:details`. Each has its own button in the header and its own state;
   `Ctrl + B` is the menu's. On a phone each is a sheet of its own.
 
       <.sidebar_end id="app" items={@items} current={@page} user={@user} details_title="Order">

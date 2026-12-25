@@ -1,6 +1,6 @@
 Menyu ya pembeni ya programu inayojikunja kuwa safu ya aikoni au kutoka nje ya ukurasa, na inayokuwa paneli kwenye simu.
 
-Daraja B: alama na hook iliyo ndani ya faili (`.Sidebar`), pamoja na `sheet` kwa simu.
+Alama na hook iliyo ndani ya faili (`.Sidebar`), pamoja na `sheet` kwa simu.
 
 ```heex
 <.sidebar_provider>

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.BarList do
   @moduledoc """
   A ranked list of horizontal bars: a label, a track with a fill, the value and its share.
 
-  Class A: markup only, no JavaScript. Open by default (no frame); `framed`
-  draws a border around it. The tracks are `rounded-full`, the figures are in
-  tabular numbers, and the widest bar is the largest value.
+  Markup only, no JavaScript. Open by default (no frame); `framed` draws a
+  border around it. The tracks are `rounded-full`, the figures are in tabular
+  numbers, and the widest bar is the largest value.
 
       <.bar_list
         id="who-answered"

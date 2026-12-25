@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Calendar do
   @moduledoc """
   A month grid to choose one date from.
 
-  Class C. Strategy: ignore. The behaviour (the grid, the keyboard, month
-  paging, `min`, `max` and unavailable dates) comes from UI SDK's
-  `ui-calendar`; the markup and the classes are shadcn/ui's `calendar`.
+  The behaviour (the grid, the keyboard, month paging, `min`, `max` and
+  unavailable dates) comes from UI SDK's `ui-calendar`; the markup and the
+  classes are shadcn/ui's `calendar`.
 
       <.calendar id="due" value={@due} on_change="due_changed" />
 

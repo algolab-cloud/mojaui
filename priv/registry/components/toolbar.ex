@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Toolbar do
   @moduledoc """
   A one-row form for filtering a list or a report.
 
-  Class A: markup only. The optional "more filters" window is a `dialog`, so a
-  page that uses it needs `import "moja_ui/dialog"`.
+  Markup only. The optional "more filters" window is a `dialog`, so a page that
+  uses it needs `import "moja_ui/dialog"`.
 
   The row shows no visible field labels: a placeholder or a select's own text says
   enough, and every control keeps an accessible name. The controls and the buttons

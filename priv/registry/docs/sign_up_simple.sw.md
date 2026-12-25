@@ -1,6 +1,6 @@
 Fomu inayofungua akaunti, kwenye safu moja nyembamba.
 
-Sehemu tayari, daraja A: ni HTML tu juu ya `field`, `input`, `checkbox`, `button` na `alert`, pamoja na kichwa na mstari wa "au" wa `sign_in_simple`. Haiundi chochote. Mfumo wako unapokea matukio ya fomu (au POST yake) na kuyakagua.
+Sehemu tayari: ni HTML tu juu ya `field`, `input`, `checkbox`, `button` na `alert`, pamoja na kichwa na mstari wa "au" wa `sign_in_simple`. Haiundi chochote. Mfumo wako unapokea matukio ya fomu (au POST yake) na kuyakagua.
 
 ```heex
 <.sign_up_simple

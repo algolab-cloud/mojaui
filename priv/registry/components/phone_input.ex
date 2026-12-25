@@ -2,9 +2,9 @@ defmodule MojaUI.Components.PhoneInput do
   @moduledoc """
   A phone number with a searchable country list, shown in groups and sent in the international form.
 
-  Class C through what it holds: a `popover` with a `command` for the country,
-  and a colocated hook (`.PhoneInput`) for the number. The box is `input`'s:
-  `h-9`, `rounded-md`, a 1 px border.
+  It is made of a `popover` with a `command` for the country, and a colocated
+  hook (`.PhoneInput`) for the number. The box is `input`'s: `h-9`,
+  `rounded-md`, a 1 px border.
 
       <.field :let={c} field={@form[:phone]} label="Phone number">
         <.phone_input {c} />

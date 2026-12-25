@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Alert do
   @moduledoc """
   A short message that stands out from the page: a tip, a result, a problem.
 
-  Class A: markup only, no JavaScript. Three parts, as in shadcn/ui new-york v4:
+  Markup only, no JavaScript. Three parts, as in shadcn/ui new-york v4:
   `alert/1`, `alert_title/1` and `alert_description/1`, with an optional icon.
 
       <.alert>
@@ -43,9 +43,9 @@ defmodule MojaUI.Components.Alert do
   # The class strings of the shadcn/ui new-york v4 `alert` registry item, in
   # order, with one change: the destructive description is `text-destructive`,
   # not `text-destructive/90`. At 90 % the description is 4.4:1 on the light
-  # card, under the 4.5:1 that axe and WCAG 1.4.3 ask of 14 px text
-  # (docs/decisions/M2-03-alert-destructive-contrast.md). `has-[>svg]` and `[&>svg]` need the icon to be a direct child of the
-  # alert, which the `icon` slot guarantees.
+  # card, under the 4.5:1 that axe and WCAG 1.4.3 ask of 14 px text.
+  # `has-[>svg]` and `[&>svg]` need the icon to be a direct child of the alert,
+  # which the `icon` slot guarantees.
   @styles [
     base:
       "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 " <>

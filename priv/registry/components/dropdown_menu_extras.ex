@@ -2,12 +2,11 @@ defmodule MojaUI.Components.DropdownMenuExtras do
   @moduledoc """
   Checkbox items, radio items and sub-menus for `MojaUI.Components.DropdownMenu`.
 
-  Class C: UI SDK's menu (`import "moja_ui/menu_extras"`, which loads the same
-  `menu` module as the dropdown menu and adds the two small pieces below).
-  Strategy: ignore, because these parts live inside `dropdown_menu/1`'s wrapper.
-  They are separate function components so `dropdown_menu.ex` stays as it is.
-  `dropdown_menu_shortcut/1` is not repeated here: it already is in
-  `MojaUI.Components.DropdownMenu`.
+  Built on UI SDK's menu (`import "moja_ui/menu_extras"`, which loads the same
+  `menu` module as the dropdown menu and adds the two small pieces below). These
+  parts live inside `dropdown_menu/1`'s wrapper. They are separate function
+  components so `dropdown_menu.ex` stays as it is. `dropdown_menu_shortcut/1` is
+  not repeated here: it already is in `MojaUI.Components.DropdownMenu`.
 
       <.dropdown_menu id="view" {dropdown_menu_state(checked: %{"ruler" => @ruler})}>
         <.dropdown_menu_trigger>

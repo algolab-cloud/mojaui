@@ -2,9 +2,9 @@ defmodule MojaUI.Components.SidebarFloating do
   @moduledoc """
   An app's page with a sidebar that floats beside it in a bordered panel.
 
-  A block, class A. It is `sidebar_simple` with shadcn's floating sidebar. The
-  trigger moves it off the page; `collapsible="icon"` keeps a rail of icons
-  with tooltips instead. On a phone it is a sheet.
+  A block. It is `sidebar_simple` with shadcn's floating sidebar. The trigger
+  moves it off the page; `collapsible="icon"` keeps a rail of icons with
+  tooltips instead. On a phone it is a sheet.
 
       <.sidebar_floating id="app" brand="Workspace" items={@items} current={@page} user={@user}>
         …the page…

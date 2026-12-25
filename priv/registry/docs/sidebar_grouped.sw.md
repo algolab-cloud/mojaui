@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye menyu ya pembeni ambayo makundi yake yanafunguka na kufungwa, na idadi.
 
-Sehemu tayari, daraja A. Ni `sidebar_simple` yenye vipengele katika makundi. Kichwa cha kundi kinalifungua na kulifunga; likiwa limefungwa linaonyesha jumla ya idadi za vipengele vyake. Kundi lenye ukurasa wa sasa linaanza likiwa wazi. Kivinjari kinakumbuka yaliyo wazi; ukitoa `on_group_open_change`, mfumo wako ndio unaokumbuka.
+Sehemu tayari. Ni `sidebar_simple` yenye vipengele katika makundi. Kichwa cha kundi kinalifungua na kulifunga; likiwa limefungwa linaonyesha jumla ya idadi za vipengele vyake. Kundi lenye ukurasa wa sasa linaanza likiwa wazi. Kivinjari kinakumbuka yaliyo wazi; ukitoa `on_group_open_change`, mfumo wako ndio unaokumbuka.
 
 ## Sifa
 

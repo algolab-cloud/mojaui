@@ -1,6 +1,6 @@
 Fomu ya kuingia kwenye safu moja nyembamba, yenye nafasi ya hatua ya pili.
 
-Sehemu tayari, daraja A: ni HTML tu juu ya `field`, `input`, `checkbox`, `button`, `alert` na `input_otp`. Haimwingizi mtu yeyote. Mfumo wako unapokea matukio ya fomu (au POST yake), unayakagua na kusema kinachofuata.
+Sehemu tayari: ni HTML tu juu ya `field`, `input`, `checkbox`, `button`, `alert` na `input_otp`. Haimwingizi mtu yeyote. Mfumo wako unapokea matukio ya fomu (au POST yake), unayakagua na kusema kinachofuata.
 
 ```heex
 <.sign_in_simple

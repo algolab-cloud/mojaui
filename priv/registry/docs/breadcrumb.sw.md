@@ -1,6 +1,6 @@
 Njia ya kuelekea ukurasa wa sasa, kama orodha ya viungo.
 
-Daraja A: maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui new-york v4:
+Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui new-york v4:
 
 ```heex
 <.breadcrumb>

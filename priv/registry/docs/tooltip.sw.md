@@ -1,6 +1,6 @@
 Kidokezo kifupi kinachotaja au kueleza kidhibiti, kinachoonekana kielekezi kikiwa juu yake au kitovu cha kibodi kikifika hapo.
 
-Daraja C: `ui-tooltip` ya UI SDK, mkakati `ignore`. Maumbo na madarasa ni ya shadcn/ui new-york v4: kiputo cha `bg-foreground` chenye mshale mdogo.
+Kimejengwa juu ya `ui-tooltip` ya UI SDK. Maumbo na madarasa ni ya shadcn/ui new-york v4: kiputo cha `bg-foreground` chenye mshale mdogo.
 
 ```heex
 <.tooltip id="save-tip">

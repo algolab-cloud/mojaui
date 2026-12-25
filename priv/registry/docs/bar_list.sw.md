@@ -1,6 +1,6 @@
 Orodha ya paa za mlalo zilizopangwa kwa cheo: jina, njia yenye kujaza, thamani na sehemu yake.
 
-Daraja A: HTML tu, hakuna JavaScript. Wazi kwa kawaida (bila fremu); `framed` huchora mpaka. Njia ni `rounded-full`, nambari ni za upana sawa, na paa pana zaidi ni thamani kubwa zaidi.
+HTML tu, hakuna JavaScript. Wazi kwa kawaida (bila fremu); `framed` huchora mpaka. Njia ni `rounded-full`, nambari ni za upana sawa, na paa pana zaidi ni thamani kubwa zaidi.
 
 ```heex
 <.bar_list

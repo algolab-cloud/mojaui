@@ -1,6 +1,6 @@
 Zamu moja katika mazungumzo: avata, kichwa, bonge na kifutio vya hiari.
 
-Daraja A: HTML tu, hakuna JavaScript. `align="end"` hugeuza safu hivyo avata
+HTML tu, hakuna JavaScript. `align="end"` hugeuza safu hivyo avata
 hukaa mwishoni na bonge hufika ukingo wa mwisho — kama ujumbe uliotumwa.
 `message_group` hupakia ujumbe mfululizo kutoka upande mmoja karibu zaidi
 (`gap-2`). `message_avatar` ni tile ya duara yenye rangi hafifu wakati picha

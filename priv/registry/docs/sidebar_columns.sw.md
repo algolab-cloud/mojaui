@@ -1,6 +1,6 @@
 Ukurasa wa programu wenye menyu ya pembeni ya safu mbili: sehemu, na orodha ya iliyochaguliwa.
 
-Sehemu tayari, daraja A. Fremu ni ya `sidebar_simple`. Safu nyembamba ya aikoni inachagua sehemu; kando yake ni orodha ya sehemu hiyo, yenye utafutaji na swichi ya "Zisizosomwa tu" pale mfumo wako unapozitoa. Ikikunjwa, aikoni tu zinabaki. Kwenye simu ni paneli moja: sehemu kwanza, kisha orodha.
+Sehemu tayari. Fremu ni ya `sidebar_simple`. Safu nyembamba ya aikoni inachagua sehemu; kando yake ni orodha ya sehemu hiyo, yenye utafutaji na swichi ya "Zisizosomwa tu" pale mfumo wako unapozitoa. Ikikunjwa, aikoni tu zinabaki. Kwenye simu ni paneli moja: sehemu kwanza, kisha orodha.
 
 ## Sifa
 

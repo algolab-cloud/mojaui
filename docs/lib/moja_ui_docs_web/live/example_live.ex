@@ -39,6 +39,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
      |> assign(:frame, params["frame"])
      |> assign(:page_title, module.title())
      |> assign(:tick, 0)
+     |> assign(:this_page, "/examples/#{component}/#{example}")
+     |> assign(:next_page, next_page(component, example))
      |> assign(:query, %{}), layout: false}
   end
 
@@ -49,6 +51,12 @@ defmodule MojaUIDocsWeb.ExampleLive do
 
   defp frame_class("center"), do: "flex min-h-svh items-center p-6"
   defp frame_class(_), do: "p-6"
+
+  # Where an example's "next page" is: another example, in the same live session.
+  defp next_page(component, example) do
+    last = List.last(MojaUIDocs.Examples.for_component(component))
+    "/examples/#{component}/#{if last, do: last.name, else: example}"
+  end
 
   defp theme(t) when t in ["light", "dark"], do: t
   defp theme(_), do: nil
@@ -77,7 +85,13 @@ defmodule MojaUIDocsWeb.ExampleLive do
       id="example-root"
       class={frame_class(@frame)}
     >
-      <.live_component module={@module} id="example" query={@query} />
+      <.live_component
+        module={@module}
+        id="example"
+        query={@query}
+        this_page={@this_page}
+        next_page={@next_page}
+      />
     </main>
     <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     """

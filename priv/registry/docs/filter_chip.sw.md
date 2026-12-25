@@ -1,6 +1,6 @@
 Kitufe kinachoonyesha kichujio kimoja na thamani yake, na vichujio vinavyotumika.
 
-Daraja A: maandishi ya HTML tu. `filter_chip/1` ni kidhibiti, kwa hiyo ni kitufe cha `rounded-md` kama vingine, si kidonge. Kina jina, thamani ya sasa ikiwepo na mshale; `active` hukipa mwonekano wa kuchaguliwa. Hakifunguli kitu chenyewe: kiunganishe na `phx-click`, au kiweke ndani ya `dropdown_menu_trigger`.
+Maandishi ya HTML tu. `filter_chip/1` ni kidhibiti, kwa hiyo ni kitufe cha `rounded-md` kama vingine, si kidonge. Kina jina, thamani ya sasa ikiwepo na mshale; `active` hukipa mwonekano wa kuchaguliwa. Hakifunguli kitu chenyewe: kiunganishe na `phx-click`, au kiweke ndani ya `dropdown_menu_trigger`.
 
 ```heex
 <.filter_chip label="Hali" value="Imelipwa" active phx-click="open_status" />

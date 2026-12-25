@@ -1,6 +1,6 @@
 Tarehe inayoandikwa sehemu kwa sehemu, siku kwanza, yenye kalenda pembeni ukitaka.
 
-Daraja C kupitia vilivyomo: sehemu ni zile za `time_input` (hook yetu), na `calendar` huongeza kitufe kinachofungua `calendar` ndani ya `popover`.
+Sehemu ni zile za `time_input` (hook yetu), na `calendar` huongeza kitufe kinachofungua `calendar` ndani ya `popover`.
 
 ```heex
 <.field :let={c} field={@form[:born_on]} label="Tarehe ya kuzaliwa">

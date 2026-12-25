@@ -1,6 +1,6 @@
 Fomu inayofungua akaunti, kando ya picha au ujumbe.
 
-Sehemu tayari, daraja A. Fomu ni `sign_up_simple`, na sifa zake zote na matukio; nusu mbili ni zile za `sign_in_split`, `:aside` ikiwa ya kwanza. Haiundi chochote.
+Sehemu tayari. Fomu ni `sign_up_simple`, na sifa zake zote na matukio; nusu mbili ni zile za `sign_in_split`, `:aside` ikiwa ya kwanza. Haiundi chochote.
 
 ```heex
 <.sign_up_split id="sign-up" form={@form} on_change="check" on_submit="create">

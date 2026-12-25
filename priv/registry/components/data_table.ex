@@ -2,9 +2,9 @@ defmodule MojaUI.Components.DataTable do
   @moduledoc """
   A table that sorts, selects and pages its rows, and becomes cards on a narrow screen.
 
-  Class A: markup only, no JavaScript. The server owns the sort, the page and the
-  selection in one `MojaUI.TableQuery`, and the headers, checkboxes and pager send
-  events that it answers:
+  Markup only, no JavaScript. The server owns the sort, the page and the
+  selection in one `MojaUI.TableQuery`, and the headers, checkboxes and pager
+  send events that it answers:
 
       <.data_table id="invoices" label="Invoices" rows={@invoices} query={@query}
         on_sort="sort" on_page="page" on_select="select">

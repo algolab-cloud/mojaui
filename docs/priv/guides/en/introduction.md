@@ -27,11 +27,11 @@ Keyboard handling and focus are easy to get wrong and tedious to repair in many 
 
 ## Three kinds of component
 
-Every component has a class, shown on its page and in `mix moja_ui.list`.
+The page of a component says which kind it is, and `mix moja_ui.list` writes it as A, B or C.
 
-- **Class A** is markup only. No JavaScript is sent for it. Examples are button, card, table and data table.
-- **Class B** has a small hook of its own, written inside the component file. Nothing has to be added to your `app.js`. Examples are toasts, carousel and file upload.
-- **Class C** is a widget with a focus trap, arrow keys or a floating panel. Its behaviour comes from UI SDK, which ships inside the package. Examples are dialog, select, menu and date picker.
+- **Markup only** (A). No JavaScript is sent for it. Examples are button, card, table and data table.
+- **Markup and a small script** (B). The script is a hook written inside the component file. Nothing has to be added to your `app.js`. Examples are toasts, carousel and file upload.
+- **Markup and UI SDK** (C). A widget with a focus trap, arrow keys or a floating panel. Its behaviour comes from UI SDK, which ships inside the package. Examples are dialog, select, menu and date picker.
 
 ## Built for LiveView
 

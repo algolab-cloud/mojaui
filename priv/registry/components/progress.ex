@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Progress do
   @moduledoc """
   A bar that shows how far a task has got, or that it is working.
 
-  Class A: markup only, no JavaScript. It is a `role="progressbar"` with
-  `aria-valuemin`, `aria-valuemax` and `aria-valuenow`, on shadcn/ui new-york
-  v4's track (`h-2 rounded-full bg-primary/20`) and indicator (`bg-primary`).
+  Markup only, no JavaScript. It is a `role="progressbar"` with `aria-valuemin`,
+  `aria-valuemax` and `aria-valuenow`, on shadcn/ui new-york v4's track
+  (`h-2 rounded-full bg-primary/20`) and indicator (`bg-primary`).
 
       <.progress value={@percent} label="Uploading photos" />
       <.progress value={30} max={50} label="Steps done" />

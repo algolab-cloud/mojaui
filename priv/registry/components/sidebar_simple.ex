@@ -2,10 +2,10 @@ defmodule MojaUI.Components.SidebarSimple do
   @moduledoc """
   An app's page with a sidebar, a header with a breadcrumb and an account menu.
 
-  A block, class A. It is made of `sidebar`, `breadcrumb`, `dropdown_menu` and
-  `avatar`. From 768 px the sidebar sits beside the page and `sidebar_trigger`
-  moves it off; below that it is a sheet. The host gives the items, the current
-  one and the person signed in, and answers the links.
+  A block. It is made of `sidebar`, `breadcrumb`, `dropdown_menu` and `avatar`.
+  From 768 px the sidebar sits beside the page and `sidebar_trigger` moves it
+  off; below that it is a sheet. The host gives the items, the current one and
+  the person signed in, and answers the links.
 
       <.sidebar_simple id="app" brand="Workspace" items={@items} current={@page} user={@user}>
         <:account_menu>

@@ -2,9 +2,9 @@ defmodule MojaUI.Components.Meter do
   @moduledoc """
   A gauge for a value inside a known range: a round track with a fill.
 
-  Class A: markup only, no JavaScript. It is `role="meter"` with
-  `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. Unlike `progress`, a
-  meter shows a level (lines in use, storage used), not the progress of a task.
+  Markup only, no JavaScript. It is `role="meter"` with `aria-valuemin`,
+  `aria-valuemax` and `aria-valuenow`. Unlike `progress`, a meter shows a level
+  (lines in use, storage used), not the progress of a task.
 
       <.meter value={10} max={16} label="Channels in use" show_text />
       <.meter value={3} max={3} tone="primary" label="Seats" />

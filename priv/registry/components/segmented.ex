@@ -2,8 +2,9 @@ defmodule MojaUI.Components.Segmented do
   @moduledoc """
   A row of choices on a muted track, a group of range buttons, and a live dot.
 
-  Class A: markup only, no JavaScript. `items` are maps with a `:value`, a `:label`
-  (already translated by the caller) and, for `segmented_tabs/1`, a `:patch` path.
+  Markup only, no JavaScript. `items` are maps with a `:value`, a `:label`
+  (already translated by the caller) and, for `segmented_tabs/1`, a `:patch`
+  path.
 
   `segmented_tabs/1` with `:patch` on every item is a `<nav>` of links; the chosen
   one has `aria-current="page"`. Without `:patch` it is a group of buttons that send

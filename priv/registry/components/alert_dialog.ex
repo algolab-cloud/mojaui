@@ -2,10 +2,10 @@ defmodule MojaUI.Components.AlertDialog do
   @moduledoc """
   A question over the page that must be answered before the person goes on.
 
-  Class C: UI SDK's alert dialog (`import "moja_ui/alert_dialog"`). Strategy:
-  attrs, as for `dialog` (`docs/decisions/M0-01-container-strategy.md`). Unlike
-  a dialog it has the `alertdialog` role, a press outside never closes it, and
-  it opens with focus on the cancel button, the least destructive answer.
+  Built on UI SDK's alert dialog (`import "moja_ui/alert_dialog"`). Its content
+  stays live, as in `dialog`. Unlike a dialog it has the `alertdialog` role, a
+  press outside never closes it, and it opens with focus on the cancel button,
+  the least destructive answer.
 
       <.alert_dialog id="delete-account" open={@confirming} on_open_change="confirming">
         <.alert_dialog_trigger for="delete-account" variant="destructive">

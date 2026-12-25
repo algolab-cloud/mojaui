@@ -3,9 +3,8 @@ defmodule MojaUI.Components.Popover do
   Rich content in a box beside its trigger, opened with a press: a short form,
   a set of options, details about the thing it belongs to.
 
-  Class C: UI SDK's popover (`import "moja_ui/popover"`). Strategy: attrs. The
-  content stays live, so forms and server updates inside it work while it is
-  open (`docs/decisions/M0-01-container-strategy.md`).
+  Built on UI SDK's popover (`import "moja_ui/popover"`). The content stays
+  live, so forms and server updates inside it work while it is open.
 
       <.popover id="dimensions" open={@editing} on_open_change="editing">
         <.popover_trigger for="dimensions" variant="outline">Open popover</.popover_trigger>

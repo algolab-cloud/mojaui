@@ -2,9 +2,8 @@ defmodule MojaUI.Components.Tabs do
   @moduledoc """
   Panels of content in one place, shown one at a time by a row of tabs.
 
-  Class C: UI SDK's tabs (`import "moja_ui/tabs"`). Strategy: attrs. The panels
-  stay live, so forms, streams and server updates inside them keep working
-  (`docs/decisions/M0-01-container-strategy.md`).
+  Built on UI SDK's tabs (`import "moja_ui/tabs"`). The panels stay live, so
+  forms, streams and server updates inside them keep working.
 
       <.tabs id="account-tabs" value={@tab} on_change="tab">
         <.tabs_list for="account-tabs" label="Account settings">
@@ -339,7 +338,7 @@ defmodule MojaUI.Components.Tabs do
   @doc """
   A row of links in the shape of a tab list, for tabs that change the URL.
 
-  Class A: markup only. Each item is a `Phoenix.Component.link/1` with
+  Markup only. Each item is a `Phoenix.Component.link/1` with
   `navigate`, `patch` or `href`; the item whose `value` equals the `value` of
   `nav_tabs` gets `aria-current="page"` and the selected style. It is a
   `<nav>`, not a `tablist`: the links are reached with `Tab`, and `Enter`

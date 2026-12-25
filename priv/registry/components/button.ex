@@ -2,7 +2,7 @@ defmodule MojaUI.Components.Button do
   @moduledoc """
   A button, or a link that looks like one.
 
-  Class A: markup only, no JavaScript. It renders a `<button>`, or a link when
+  Markup only, no JavaScript. It renders a `<button>`, or a link when
   `navigate`, `patch` or `href` is given, with the same classes. Variants and
   sizes are shadcn/ui new-york v4's.
 

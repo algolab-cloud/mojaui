@@ -2,13 +2,12 @@ defmodule MojaUI.Components.NativeSelect do
   @moduledoc """
   A select that is the browser's own `<select>`, drawn in shadcn's box.
 
-  Class A: markup only, no JavaScript, and the lightest way to choose one option
-  from a list. It renders a native `<select>` with `appearance-none` and a Lucide
+  Markup only, no JavaScript, and the lightest way to choose one option from a
+  list. It renders a native `<select>` with `appearance-none` and a Lucide
   `chevron-down` over its end edge, never the browser's arrow. The browser's own
-  list opens on a click, and on a phone it is the system picker. Use `select` (the
-  class C component) when the list needs search, icons or custom items; use this
-  one when a native list is enough, a form must work without scripts, or the page
-  must stay small.
+  list opens on a click, and on a phone it is the system picker. Use `select`
+  when the list needs search, icons or custom items; use this one when a native
+  list is enough, a form must work without scripts, or the page must stay small.
 
   The box is the same as `input`'s and `select`'s trigger: `h-9 w-full
   rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs`, so

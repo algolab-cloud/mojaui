@@ -2,8 +2,8 @@ defmodule MojaUI.Components.SignInSimple do
   @moduledoc """
   A sign-in form in one narrow column, with a place for a second step.
 
-  A block, class A: markup over `field`, `input`, `checkbox`, `button`, `alert`
-  and `input_otp`. It signs nobody in. The host takes the form's events (or its
+  A block: markup over `field`, `input`, `checkbox`, `button`, `alert` and
+  `input_otp`. It signs nobody in. The host takes the form's events (or its
   POST), checks them and says what comes next.
 
       <.sign_in_simple

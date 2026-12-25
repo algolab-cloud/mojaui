@@ -2,9 +2,8 @@ defmodule MojaUI.Components.Dialog do
   @moduledoc """
   A window over the page for a focused task, such as a short form.
 
-  Class C: UI SDK's dialog (`import "moja_ui/dialog"`). Strategy: attrs. The
-  content stays live, so forms, streams and server updates inside it work while
-  it is open (`docs/decisions/M0-01-container-strategy.md`).
+  Built on UI SDK's dialog (`import "moja_ui/dialog"`). The content stays live,
+  so forms, streams and server updates inside it work while it is open.
 
       <.dialog id="edit-profile" open={@editing} on_open_change="editing">
         <.dialog_trigger for="edit-profile" variant="outline">Edit profile</.dialog_trigger>

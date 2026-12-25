@@ -1,6 +1,6 @@
 Paneli inayopanda kutoka chini ya skrini na inayoweza kuvutwa chini kuifunga.
 
-Daraja C: droo ya UI SDK (`import "moja_ui/drawer"`). Mkakati: attrs, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi ikiwa wazi (`docs/decisions/M0-01-container-strategy.md`).
+Kimejengwa juu ya droo ya UI SDK (`import "moja_ui/drawer"`). Maudhui yake yanabaki hai, kwa hiyo fomu, safu zinazoingia na masasisho ya seva ndani yake yanafanya kazi ikiwa wazi.
 
 ```heex
 <.drawer id="goal" open={@editing} on_open_change="editing">

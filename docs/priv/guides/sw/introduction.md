@@ -27,11 +27,11 @@ Kibodi na fokasi ni rahisi kukosea, na inachosha kuzirekebisha katika nakala nyi
 
 ## Aina tatu za vijenzi
 
-Kila kijenzi kina daraja, linaloonyeshwa kwenye ukurasa wake na katika `mix moja_ui.list`.
+Ukurasa wa kijenzi unasema ni cha aina gani, na `mix moja_ui.list` inaiandika kama A, B au C.
 
-- **Daraja A** ni HTML tu. Hakuna JavaScript inayotumwa kwa ajili yake. Mifano ni button, card, table na data table.
-- **Daraja B** lina hook ndogo yake, iliyoandikwa ndani ya faili ya kijenzi. Huongezi chochote kwenye `app.js`. Mifano ni toast, carousel na file upload.
-- **Daraja C** ni wijeti yenye kushika fokasi, vitufe vya mishale au paneli inayoelea. Tabia yake inatoka UI SDK, iliyo ndani ya kifurushi. Mifano ni dialog, select, menyu na date picker.
+- **HTML tu** (A). Hakuna JavaScript inayotumwa kwa ajili yake. Mifano ni button, card, table na data table.
+- **HTML na skripti ndogo** (B). Skripti ni hook iliyoandikwa ndani ya faili ya kijenzi. Huongezi chochote kwenye `app.js`. Mifano ni toast, carousel na file upload.
+- **HTML na UI SDK** (C). Ni wijeti yenye kushika fokasi, vitufe vya mishale au paneli inayoelea. Tabia yake inatoka UI SDK, iliyo ndani ya kifurushi. Mifano ni dialog, select, menyu na date picker.
 
 ## Imetengenezwa kwa LiveView
 

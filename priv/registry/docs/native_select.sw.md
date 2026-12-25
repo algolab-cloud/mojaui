@@ -1,6 +1,6 @@
 Orodha ya kuchagua ambayo ni `<select>` ya kivinjari chenyewe, iliyochorwa katika umbo la shadcn.
 
-Daraja A: HTML tu, hakuna JavaScript, na njia nyepesi zaidi ya kuchagua chaguo moja kutoka kwenye orodha. Inatoa `<select>` asilia yenye `appearance-none` na `chevron-down` ya Lucide juu ya ukingo wake wa mwisho, kamwe si kishale cha kivinjari. Orodha ya kivinjari chenyewe inafunguka kwa kubofya, na kwenye simu ni kichaguzi cha mfumo. Tumia `select` (kijenzi cha daraja C) orodha ikihitaji utafutaji, aikoni au vipengele maalum; tumia hiki orodha asilia ikitosha, fomu ikihitaji kufanya kazi bila skripti, au ukurasa ukihitaji kubaki mdogo.
+HTML tu, hakuna JavaScript, na njia nyepesi zaidi ya kuchagua chaguo moja kutoka kwenye orodha. Inatoa `<select>` asilia yenye `appearance-none` na `chevron-down` ya Lucide juu ya ukingo wake wa mwisho, kamwe si kishale cha kivinjari. Orodha ya kivinjari chenyewe inafunguka kwa kubofya, na kwenye simu ni kichaguzi cha mfumo. Tumia `select` orodha ikihitaji utafutaji, aikoni au vipengele maalum; tumia hiki orodha asilia ikitosha, fomu ikihitaji kufanya kazi bila skripti, au ukurasa ukihitaji kubaki mdogo.
 
 Umbo ni lile lile la `input` na la kitufe cha `select`: `h-9 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs`, kwa hiyo vitatu vinalingana kwenye safu moja. `size="sm"` inatoa `h-8`.
 

@@ -2,10 +2,10 @@ defmodule MojaUI.Components.Resizable do
   @moduledoc """
   Panels side by side (or stacked) that the person can make bigger or smaller.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Resizable"`), no UI SDK.
-  A group lays its panels out with flexbox; the handle between two panels is a
-  focusable separator that moves with the arrow keys or a drag, and the hook
-  keeps the panels' sizes, in percent of the group.
+  Markup plus a colocated hook (`phx-hook=".Resizable"`), no UI SDK. A group
+  lays its panels out with flexbox; the handle between two panels is a focusable
+  separator that moves with the arrow keys or a drag, and the hook keeps the
+  panels' sizes, in percent of the group.
 
       <.resizable_panel_group id="layout" class="min-h-[200px] max-w-md rounded-lg border">
         <.resizable_panel id="layout-a" default_size={25} min_size={15}>One</.resizable_panel>

@@ -3,10 +3,9 @@ defmodule MojaUI.Components.Command do
   A search field over a list of commands, filtered while typing — inline, or
   in a dialog as a command palette.
 
-  Class C: UI SDK's command (`import "moja_ui/command"`). Strategy: attrs
-  (`docs/decisions/M0-01-container-strategy.md`). A command has no server-owned
-  `value` or `open` — the highlight and the search text belong to the person —
-  so its root is a plain `data-moja-root` wrapper that carries only
+  Built on UI SDK's command (`import "moja_ui/command"`). A command has no
+  server-owned `value` or `open` — the highlight and the search text belong to
+  the person — so its root is a plain `data-moja-root` wrapper that carries only
   `on_select`. Everything inside stays patchable: the server can change items,
   headings and texts while the list is in use.
 

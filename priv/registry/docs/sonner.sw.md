@@ -1,6 +1,6 @@
 Arifa fupi zinazotokea kwenye kona ya skrini na kujificha zenyewe.
 
-Daraja B: maandishi ya HTML pamoja na hook iliyo ndani ya faili la kijenzi (`phx-hook=".Sonner"`), bila UI SDK. Weka `toaster` moja kwenye mpangilio wa programu, mahali ambapo flash ilikuwa:
+Maandishi ya HTML pamoja na hook iliyo ndani ya faili la kijenzi (`phx-hook=".Sonner"`), bila UI SDK. Weka `toaster` moja kwenye mpangilio wa programu, mahali ambapo flash ilikuwa:
 
 ```heex
 <.toaster id="toaster" flash={@flash} />

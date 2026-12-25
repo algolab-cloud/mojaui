@@ -2,11 +2,12 @@ defmodule MojaUI.Components.RadioGroup do
   @moduledoc """
   A set of radio buttons where one can be chosen.
 
-  Class A: markup only, no JavaScript. It renders native `<input type="radio">`
-  elements that share one `name`, inside a `role="radiogroup"` element, so the
-  browser does the work: Tab enters the group at the chosen radio, the arrow keys
-  move to the next or previous radio and choose it, and the group submits as one
-  value. The dot is a Lucide `circle` that CSS shows when the radio is `:checked`.
+  Markup only, no JavaScript. It renders native `<input type="radio">` elements
+  that share one `name`, inside a `role="radiogroup"` element, so the browser
+  does the work: Tab enters the group at the chosen radio, the arrow keys move
+  to the next or previous radio and choose it, and the group submits as one
+  value. The dot is a Lucide `circle` that CSS shows when the radio is
+  `:checked`.
 
   The radio is shadcn's: `size-4 rounded-full border shadow-xs`, with
   a `size-2` filled dot. `orientation` is `vertical` (`grid gap-3`) or
@@ -66,8 +67,7 @@ defmodule MojaUI.Components.RadioGroup do
   # `focus-visible:border-ring`, `focus-visible:ring-[3px]` and
   # `focus-visible:ring-ring/50`. Added: `appearance-none`, so the native radio
   # can be drawn.
-  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1
-  # (docs/decisions/Q2-control-contrast.md).
+  # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1.
   @item "peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground " <>
           "text-primary shadow-xs transition-[color,box-shadow] " <>
           "disabled:cursor-not-allowed disabled:opacity-50 " <>

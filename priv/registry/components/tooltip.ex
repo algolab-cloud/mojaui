@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Tooltip do
   @moduledoc """
   A short hint that names or describes a control, shown on hover and on keyboard focus.
 
-  Class C: UI SDK's `ui-tooltip`, strategy `ignore`. Shapes and classes are
-  shadcn/ui new-york v4's: a `bg-foreground` bubble with a small arrow.
+  Built on UI SDK's `ui-tooltip`. Shapes and classes are shadcn/ui new-york
+  v4's: a `bg-foreground` bubble with a small arrow.
 
       <.tooltip id="save-tip">
         <.tooltip_trigger>
@@ -158,7 +158,7 @@ defmodule MojaUI.Components.Tooltip do
 
   # The rendered content, as sdk_root's `remount` term: a change of text gives
   # the wrapper a new DOM id, so LiveView mounts the widget again (UI SDK's
-  # elements are not patched, strategy `ignore`).
+  # elements are not patched).
   defp content_key(inner) do
     inner
     |> Phoenix.HTML.Safe.to_iodata()

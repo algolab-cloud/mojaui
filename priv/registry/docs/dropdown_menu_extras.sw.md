@@ -1,6 +1,6 @@
 Vipengee vya kisanduku cha kuteua, vipengee vya redio na menyu ndogo kwa `dropdown_menu`.
 
-Daraja C: menyu ya UI SDK (`import "moja_ui/menu_extras"`, inayopakia moduli ileile ya `menu` kama menyu ya vitendo na kuongeza vipande viwili vidogo). Mkakati: ignore, kwa sababu sehemu hizi ziko ndani ya kifuniko cha `dropdown_menu/1`. Ni vipengele tofauti ili `dropdown_menu.ex` abaki kama ulivyo. `dropdown_menu_shortcut/1` haijarudiwa hapa: tayari iko kwenye `MojaUI.Components.DropdownMenu`.
+Kimejengwa juu ya menyu ya UI SDK (`import "moja_ui/menu_extras"`, inayopakia moduli ileile ya `menu` kama menyu ya vitendo na kuongeza vipande viwili vidogo). Sehemu hizi ziko ndani ya kifuniko cha `dropdown_menu/1`. Ni vipengele tofauti ili `dropdown_menu.ex` abaki kama ulivyo. `dropdown_menu_shortcut/1` haijarudiwa hapa: tayari iko kwenye `MojaUI.Components.DropdownMenu`.
 
 ```heex
 <.dropdown_menu id="view" {dropdown_menu_state(checked: %{"ruler" => @ruler})}>

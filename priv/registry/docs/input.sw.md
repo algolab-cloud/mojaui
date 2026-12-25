@@ -1,6 +1,6 @@
 Sehemu ya kuandika ya mstari mmoja.
 
-Daraja A: HTML tu, hakuna JavaScript. Inatoa `<input>` asilia, kwa hiyo uhariri wa maandishi, ujazaji wa kiotomatiki, ukaguzi na vitufe vya kivinjari vyote vinafanya kazi. Haitaji mtindo wa APG.
+HTML tu, hakuna JavaScript. Inatoa `<input>` asilia, kwa hiyo uhariri wa maandishi, ujazaji wa kiotomatiki, ukaguzi na vitufe vya kivinjari vyote vinafanya kazi. Haitaji mtindo wa APG.
 
 `type` ni mojawapo ya aina za maandishi (`text`, `email`, `password`, `number`, `search`, `tel`, `url`, `date`, `time`, `datetime-local`, `file`). Orodha ya kuchagua, kisanduku cha kuteua na uga wa mistari mingi ni vijenzi vyake vyenyewe.
 

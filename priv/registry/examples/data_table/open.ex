@@ -16,19 +16,14 @@ defmodule MojaUI.Examples.DataTable.Open do
   # A plain table: no `query`, so no sorting, selection or pager. `row_link` puts
   # a link in the name, which `Tab` reaches and `Enter` follows; a click on the
   # other cells goes to the same place. In your app it is one route, such as
-  # `row_link={&"/contacts/#{&1.id}"}`; here it is the page the example is on.
+  # `row_link={&"/contacts/#{&1.id}"}`; here it is this page, whose path
+  # comes in `this_page`.
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)
     params = socket.assigns[:query] || %{}
     opened = Enum.find(@contacts, &(to_string(&1.id) == params["open"]))
-
-    page =
-      if socket.view == MojaUIDocsWeb.ComponentLive,
-        do: "/components/data_table",
-        else: "/examples/data_table/open"
-
-    {:ok, assign(socket, page: page, params: params, opened: opened, contacts: @contacts)}
+    {:ok, assign(socket, params: params, opened: opened, contacts: @contacts)}
   end
 
   @impl true
@@ -39,7 +34,7 @@ defmodule MojaUI.Examples.DataTable.Open do
         id="people"
         label={dgettext("examples", "Contacts")}
         rows={@contacts}
-        row_link={&path(@page, @params, &1)}
+        row_link={&path(@this_page, @params, &1)}
       >
         <:col :let={c} label={dgettext("examples", "Name")} class="font-medium">{c.name}</:col>
         <:col :let={c} label={dgettext("examples", "Phone number")}>{c.phone}</:col>

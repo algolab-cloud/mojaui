@@ -1,6 +1,6 @@
 Orodha ya hatua zenye hali na muda wake, kama vile alichofanya msaidizi.
 
-Daraja A: HTML tu, hakuna JavaScript. Hatua yenye maudhui ni `collapsible`,
+HTML tu, hakuna JavaScript. Hatua yenye maudhui ni `collapsible`,
 `<details>` asilia, kwa hiyo kivinjari huifungua na kuifunga.
 
 ```heex

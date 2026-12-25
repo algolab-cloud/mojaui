@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Sonner do
   @moduledoc """
   Short notices that appear in a corner of the screen and hide by themselves.
 
-  Class B: markup plus a colocated hook (`phx-hook=".Sonner"`), no UI SDK. Put
-  one `toaster` in the app layout, where the flash used to be:
+  Markup plus a colocated hook (`phx-hook=".Sonner"`), no UI SDK. Put one
+  `toaster` in the app layout, where the flash used to be:
 
       <.toaster id="toaster" flash={@flash} />
 

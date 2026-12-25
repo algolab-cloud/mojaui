@@ -1,6 +1,6 @@
 Kidhibiti cha fomu pamoja na lebo yake, maelezo na maandishi ya kosa.
 
-Daraja A: HTML tu, hakuna JavaScript. Haitaji mtindo wa APG; inaunganisha vipengele asilia (`for`, `aria-describedby`, `aria-invalid`).
+HTML tu, hakuna JavaScript. Haitaji mtindo wa APG; inaunganisha vipengele asilia (`for`, `aria-describedby`, `aria-invalid`).
 
 `field/1` inachora lebo (`for` id ya kidhibiti), kidhibiti chenyewe, maelezo chini yake na maandishi ya kosa chini ya hayo, kisha inampa kidhibiti sifa zinazovifunga pamoja. Mtumiaji anazisambaza:
 
