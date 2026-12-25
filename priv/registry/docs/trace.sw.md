@@ -23,7 +23,8 @@ alivyoiacha, wakati seva inaongeza hatua na kubadilisha hali zake. `open` ni hal
 ya kuanzia tu.
 
 `duration` ni maandishi uliyoyapanga mwenyewe, kwa lugha ya msomaji. Hali ina
-ikoni, na neno lake kwa kisoma skrini. Mabadiliko ya hali hayatangazwi: msomaji
+ikoni, na neno lake kwa kisoma skrini; `icon` huchora nyingine, ya aina ya hatua, na neno
+hubaki. Mabadiliko ya hali hayatangazwi: msomaji
 akisubiri matokeo, yaseme katika `role="status"` yako mwenyewe.
 
 ## Sifa
@@ -37,7 +38,8 @@ akisubiri matokeo, yaseme katika `role="status"` yako mwenyewe.
 
 - `id`: Lazima hatua ikiwa na maudhui.
 - `title`: Kile ambacho hatua hufanya au ilifanya.
-- `status`: Huonyeshwa kama ikoni na kusomwa kama neno: `pending`, `running`, `done` au `error`.
+- `status`: Huonyeshwa kama ikoni na kusomwa kama neno: `pending`, `running`, `done`, `error` au `skipped`. `skipped` ni ya hatua iliyorukwa au isiyoruhusiwa.
+- `icon`: Ikoni ya aina ya hatua, kama `terminal`, badala ya ile ya hali. Hatua inapoendelea, ikoni inayozunguka hubaki.
 - `duration`: Muda uliotumika, kama maandishi: `sek. 1.2`.
 - `open`: Kama maudhui huanza yakiwa wazi. Baada ya hapo ni ya kivinjari.
 - `class`: Huunganishwa baada ya madarasa ya msingi.

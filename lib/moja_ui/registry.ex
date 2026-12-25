@@ -17,6 +17,9 @@ defmodule MojaUI.Registry do
       source (`files` is empty and `sha256` is nil)
     * `block`: `true` on a block, a ready-made section of a screen built from
       components; installed like any other entry
+    * `group`: `"ai"` on what the docs list under AI. Those that are
+      `docs_only` too are patterns: a page of examples made of the components
+      in `depends_on`
 
   The installer tasks use `resolve/2` to order components, `rewrite/2` to move a
   source into the host's namespace, and `hash/1` to tell whether the host has

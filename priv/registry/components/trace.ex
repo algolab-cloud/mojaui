@@ -23,7 +23,8 @@ defmodule MojaUI.Components.Trace do
   only the state it starts in.
 
   `duration` is text you have formatted, in the reader's language. The status has
-  an icon and the same word for a screen reader. A change of status is not
+  an icon and the same word for a screen reader; `icon` draws another one, for the
+  kind of step, and the word stays. A change of status is not
   announced: when the reader waits for the result, say it in a `role="status"`
   of your own.
 
@@ -53,7 +54,8 @@ defmodule MojaUI.Components.Trace do
     "pending" => {"circle", nil},
     "running" => {"loader-circle", "animate-spin motion-reduce:animate-none"},
     "done" => {"circle-check", nil},
-    "error" => {"circle-alert", "text-destructive"}
+    "error" => {"circle-alert", "text-destructive"},
+    "skipped" => {"circle-dashed", nil}
   }
 
   attr :label, :string,
@@ -85,8 +87,14 @@ defmodule MojaUI.Components.Trace do
 
   attr :status, :string,
     default: "done",
-    values: ~w(pending running done error),
-    doc: "Shown as an icon and spoken as a word."
+    values: ~w(pending running done error skipped),
+    doc: "Shown as an icon and spoken as a word. `skipped` is for a step left out or not allowed."
+
+  attr :icon, :string,
+    default: nil,
+    doc:
+      "An icon for the kind of step, such as `terminal`, in place of the one for its status. " <>
+        "While the step runs, the turning icon stays."
 
   attr :duration, :string, default: nil, doc: "How long it took, as text: `1.2 s`."
 
@@ -108,7 +116,7 @@ defmodule MojaUI.Components.Trace do
     ~H"""
     <li id={@id} data-slot="trace-step" data-status={@status} class={cn(["min-w-0", @class])} {@rest}>
       <div :if={@inner_block == []} class={line()}>
-        <.line title={@title} status={@status} duration={@duration} />
+        <.line title={@title} status={@status} icon={@icon} duration={@duration} />
       </div>
       <.collapsible
         :if={@inner_block != []}
@@ -116,7 +124,7 @@ defmodule MojaUI.Components.Trace do
         open={@open}
       >
         <.collapsible_trigger class={[line(), "rounded-md transition-colors hover:text-foreground"]}>
-          <.line title={@title} status={@status} duration={@duration} />
+          <.line title={@title} status={@status} icon={@icon} duration={@duration} />
           <.icon
             name="chevron-right"
             class="-ms-1 transition-transform in-[[open]>summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100"
@@ -134,6 +142,7 @@ defmodule MojaUI.Components.Trace do
 
   attr :title, :string, required: true
   attr :status, :string, required: true
+  attr :icon, :string, required: true
   attr :duration, :string, required: true
 
   defp line(assigns) do
@@ -141,8 +150,9 @@ defmodule MojaUI.Components.Trace do
       Map.get(@icons, assigns.status) ||
         raise ArgumentError,
               "invalid value #{inspect(assigns.status)} for attribute status. " <>
-                "Allowed values: \"pending\", \"running\", \"done\", \"error\""
+                "Allowed values: \"pending\", \"running\", \"done\", \"error\", \"skipped\""
 
+    icon = if assigns.status == "running", do: icon, else: assigns.icon || icon
     assigns = assign(assigns, icon: icon, icon_class: icon_class)
 
     ~H"""
@@ -164,4 +174,5 @@ defmodule MojaUI.Components.Trace do
   defp status_text("running"), do: dgettext("moja_ui", "Running")
   defp status_text("done"), do: dgettext("moja_ui", "Done")
   defp status_text("error"), do: dgettext("moja_ui", "Failed")
+  defp status_text("skipped"), do: dgettext("moja_ui", "Skipped")
 end

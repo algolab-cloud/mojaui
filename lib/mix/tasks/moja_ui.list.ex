@@ -51,6 +51,7 @@ defmodule Mix.Tasks.MojaUi.List do
 
     {blocks, components} =
       registry["components"]
+      |> Enum.reject(& &1["docs_only"])
       |> Enum.sort_by(& &1["name"])
       |> Enum.split_with(& &1["block"])
 

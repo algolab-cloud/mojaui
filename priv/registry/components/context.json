@@ -1,0 +1,13 @@
+{
+  "name": "context",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "Shows how much of what an assistant can keep in mind is used.",
+  "depends_on": ["popover", "progress"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "nearly_full"],
+  "since": "0.1.0",
+  "changed_in": []
+}

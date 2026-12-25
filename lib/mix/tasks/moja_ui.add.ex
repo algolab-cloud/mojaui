@@ -90,11 +90,18 @@ defmodule Mix.Tasks.MojaUi.Add do
     docs_only =
       for entry <- registry["components"],
           entry["name"] in requested and entry["docs_only"] == true,
-          do: entry["name"]
+          do: entry
 
     if docs_only != [] do
+      names = Enum.map_join(docs_only, ", ", & &1["name"])
+      parts = docs_only |> Enum.flat_map(&(&1["depends_on"] || [])) |> Enum.uniq()
+
       Mix.raise(
-        "moja_ui.add: #{Enum.join(docs_only, ", ")} is documentation only and cannot be installed"
+        "moja_ui.add: #{names} is documentation only and cannot be installed" <>
+          if(parts == [],
+            do: "",
+            else: ". Add what it is made of: mix moja_ui.add #{Enum.join(parts, " ")}"
+          )
       )
     end
 

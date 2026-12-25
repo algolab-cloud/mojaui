@@ -1,0 +1,12 @@
+{
+  "name": "prompt_input",
+  "class": "b",
+  "group": "ai",
+  "description": "A field for writing to an assistant: Enter sends, it grows with the text, and the send button stops the answer.",
+  "depends_on": ["icon", "input_group"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "files", "edit", "form", "states", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

@@ -1,0 +1,13 @@
+{
+  "name": "confirmation",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "Asks a person to allow or refuse something before an assistant does it.",
+  "depends_on": ["item", "button", "trace"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "details"],
+  "since": "0.1.0",
+  "changed_in": []
+}

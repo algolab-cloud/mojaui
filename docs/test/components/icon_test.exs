@@ -6,7 +6,8 @@ defmodule MojaUIDocs.Components.IconTest do
   # The 32 names the card lists, plus circle-x (sonner), command, inbox, bell
   # and mail (M2-04), slash (breadcrumb), bold, italic, underline (M2-05),
   # circle-question-mark (M3-06), the eleven sidebar icons (M3-09) and
-  # calculator, smile and user (M3-04) and the eight of the media components, written out here so this list and the
+  # calculator, smile and user (M3-04) and the eight of the media components and the
+  # twelve of the AI patterns, written out here so this list and the
   # module's own list can disagree and fail.
   @builtin ~w(
     check chevron-down chevron-up chevron-left chevron-right chevrons-up-down
@@ -19,6 +20,8 @@ defmodule MojaUIDocs.Components.IconTest do
     calculator credit-card scroll-text settings log-out
     smile user star
     file-text image file-audio play pause download rotate-ccw upload
+    terminal file-code folder globe square circle-dashed
+    thumbs-up thumbs-down pencil paperclip layers flask-conical
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -31,8 +34,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the list has 65 distinct names" do
-    assert length(@builtin) == 65
+  test "the list has 77 distinct names" do
+    assert length(@builtin) == 77
     assert @builtin == Enum.uniq(@builtin)
   end
 

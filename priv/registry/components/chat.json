@@ -1,0 +1,13 @@
+{
+  "name": "chat",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "A conversation with an assistant whose answers stream in from the server, with a stop button.",
+  "depends_on": ["message_scroller", "message", "bubble", "prompt_input"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo", "start"],
+  "since": "0.1.0",
+  "changed_in": []
+}
