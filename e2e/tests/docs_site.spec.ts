@@ -215,3 +215,44 @@ test("a preview that scrolls on a phone is reached with the keyboard @docs", asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page.locator('[id^=preview-][tabindex="0"]')).toHaveCount(0);
 });
+
+test("the header fits from a tablet to a wide screen, with every link @docs", async ({ page }) => {
+  await open(page, "/components?locale=sw");
+  for (const width of [1440, 1280, 1024, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await page.locator("header").first().evaluate((el) =>
+      [...el.querySelectorAll("a, button")]
+        .filter((e) => (e as HTMLElement).checkVisibility())
+        .map((e) => e.getBoundingClientRect())
+        .map(({ left, right, height }) => ({ left, right, height })),
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const [i, box] of boxes.entries()) {
+      expect(box.right).toBeLessThanOrEqual(width);
+      expect(box.height, "one line").toBeLessThan(48);
+      if (i) expect(box.left, `side by side at ${width}`).toBeGreaterThanOrEqual(boxes[i - 1].right - 1);
+    }
+  }
+});
+
+test("on a phone no code runs under a copy button @docs", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/components/button", "/docs/installation", "/"]) {
+    await open(page, `${path}?locale=en`);
+    const under = await page.evaluate(() =>
+      [...document.querySelectorAll("main pre")]
+        .filter((pre) => (pre as HTMLElement).checkVisibility())
+        .flatMap((pre) => {
+          const box = pre.closest("[data-slot=code-block], [data-source]") ?? pre.parentElement!;
+          const button = [...box.querySelectorAll("button")].find((b) => b.checkVisibility());
+          if (!button) return [];
+          const a = pre.getBoundingClientRect();
+          const b = button.getBoundingClientRect();
+          return a.right > b.left + 1 && a.left < b.right && a.bottom > b.top + 1 && a.top < b.bottom - 1
+            ? [pre.textContent!.slice(0, 40)]
+            : [];
+        }),
+    );
+    expect(under, path).toEqual([]);
+  }
+});

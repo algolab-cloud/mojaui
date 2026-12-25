@@ -136,11 +136,15 @@ test("opening a scene leaves the focus on the page @docs", async ({ page }) => {
 test("a font is fetched only when it is chosen @docs", async ({ page }) => {
   const fonts: string[] = [];
   page.on("request", (r) => r.url().endsWith(".woff2") && fonts.push(r.url()));
+  // The site's own font comes with the page, and the list of fonts brings the letters of their names.
+  const whole = () => fonts.filter((f) => !/\/fonts\/(inter-latin\.|names\/)/.test(f));
   await open(page);
-  expect(fonts).toEqual([]);
+  expect(whole()).toEqual([]);
+  expect(fonts.filter((f) => f.includes("/names/"))).toEqual([]);
   await choose(page, "font", "lora");
-  await expect.poll(() => fonts.length).toBeGreaterThan(0);
-  expect(fonts.every((f) => /\/fonts\/lora-/.test(f))).toBe(true);
+  await expect.poll(() => whole().length).toBeGreaterThan(0);
+  expect(whole().every((f) => /\/fonts\/lora-/.test(f))).toBe(true);
+  expect(fonts.some((f) => f.endsWith("/fonts/names/playfair-display.woff2"))).toBe(true);
   await expect
     .poll(() => frame(page).locator("body").evaluate((b) => b.ownerDocument.fonts.check("16px Lora")))
     .toBe(true);

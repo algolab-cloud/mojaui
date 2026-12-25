@@ -52,7 +52,7 @@ test.describe("blocks @docs", () => {
     await block.getByRole("button", { name: "Code", exact: true }).click();
     await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.SignInSimpleBasic");
     await block.getByRole("button", { name: "input_otp.ex" }).click();
-    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MojaUI.Components.InputOtp");
+    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.Components.UI.InputOtp");
     await block.getByRole("button", { name: "Preview", exact: true }).click();
     await expect(email).toHaveValue("someone@example.com");
     await block.getByRole("button", { name: "Load again" }).click();
@@ -65,7 +65,7 @@ test.describe("blocks @docs", () => {
     const block = page.locator("#block-sign_in_simple");
     await block.getByRole("button", { name: "Code", exact: true }).click();
     await block.getByLabel("File", { exact: true }).selectOption("sign_in_simple.ex");
-    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MojaUI.Components.SignInSimple");
+    await expect(block.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.Components.UI.SignInSimple");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 

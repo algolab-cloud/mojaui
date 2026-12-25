@@ -55,7 +55,7 @@ test("the form in the forms guide shows its errors and is sent @docs", async ({ 
 test("the source of an example opens with the keyboard @docs", async ({ page }) => {
   await page.goto("/docs/charts?locale=en");
   await waitConnected(page);
-  const figure = page.locator("#guide figure").first();
+  const figure = page.locator("#guide figure[data-example]").first();
   const toggle = figure.locator("button[aria-expanded]");
   await toggle.focus();
   await page.keyboard.press("Enter");

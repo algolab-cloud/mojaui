@@ -106,6 +106,34 @@ defmodule MojaUIDocsWeb.ThemesLiveTest do
     end
   end
 
+  describe "fonts" do
+    test "are in groups, each name in letters of its own", %{conn: conn} do
+      {:ok, view, _} = live(conn, "/themes?locale=en")
+
+      for {kind, name, font} <- [
+            {"sans", "Sans serif", "Inter"},
+            {"serif", "Serif", "Lora"},
+            {"mono", "Monospace", "JetBrains Mono"}
+          ] do
+        group = "#side-font-form [role=group][aria-labelledby=side-font-#{kind}]"
+        assert has_element?(view, "#side-font-#{kind}", name)
+        assert has_element?(view, "#{group} label", font)
+      end
+
+      assert has_element?(view, "#side-font-form span[style*=sample-lora]", "Lora")
+    end
+
+    test "every font has its small file, and it is small" do
+      dir = Path.expand("../../../priv/static/fonts/names", __DIR__)
+      css = File.read!(Path.expand("../../../assets/css/font-names.css", __DIR__))
+
+      for id <- MojaUI.Theme.options(:font), id != "system" do
+        assert File.stat!(Path.join(dir, id <> ".woff2")).size < 4096
+        assert css =~ ~s("sample-#{id}")
+      end
+    end
+  end
+
   describe "steps" do
     test "undo, redo and reset", %{conn: conn} do
       {:ok, view, _} = live(conn, "/themes")

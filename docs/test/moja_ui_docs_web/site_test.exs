@@ -52,7 +52,8 @@ defmodule MojaUIDocsWeb.SiteTest do
 
       html = render(view)
 
-      for %{path: path} <- Nav.components() ++ Nav.guides(),
+      for %{path: path} <- Nav.all(),
+          path != "/",
           do: assert(length(String.split(html, ~s(value="#{path}"))) == 2, path)
     end
 
@@ -100,6 +101,15 @@ defmodule MojaUIDocsWeb.SiteTest do
       assert text =~ "## Usakinishaji"
     end
 
+    test "the colours and the choices of a theme are in theirs", %{conn: conn} do
+      colours = conn |> get("/colors.md") |> response(200)
+      assert colours =~ "oklch("
+      assert colours =~ "neutral"
+      themes = build_conn() |> get("/themes.md") |> response(200)
+      assert themes =~ "mix moja_ui.theme"
+      assert themes =~ "Playfair Display"
+    end
+
     test "a page that does not exist has none", %{conn: conn} do
       for path <- ["/components/nope.md", "/docs/nope.md", "/docs/..%2Fsecret.md"],
           do: assert_error_sent(404, fn -> get(conn, path) end)
@@ -139,6 +149,35 @@ defmodule MojaUIDocsWeb.SiteTest do
       assert html =~ ~r/rel="canonical" href="[^"?]+\/components\/dialog"/
       assert File.exists?(Application.app_dir(:moja_ui_docs, "priv/static/images/social.png"))
     end
+  end
+
+  test "the site's own font is asked for early, unless a theme is tried", %{conn: conn} do
+    preload = "link[rel=preload][as=font][crossorigin]"
+    page = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()
+    [href] = page |> LazyHTML.query(preload) |> LazyHTML.attribute("href")
+    assert build_conn() |> get(href) |> response(200)
+
+    css = File.read!(Path.expand("../../assets/css/site-font.css", __DIR__))
+    assert css =~ ~s[url("#{href}")]
+
+    tried =
+      build_conn()
+      |> Plug.Test.init_test_session(%{
+        "site_theme" => MojaUI.Theme.encode(%MojaUI.Theme{})
+      })
+      |> get("/")
+      |> html_response(200)
+      |> LazyHTML.from_document()
+
+    assert tried |> LazyHTML.query("#site-theme") |> Enum.count() == 1
+    assert tried |> LazyHTML.query(preload) |> Enum.count() == 0
+  end
+
+  test "a component with a gallery shows a few examples and leads there", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/chart?locale=en")
+    assert has_element?(view, "#gallery-link a[href='/charts/area']")
+    assert has_element?(view, "#preview #example-area_interactive")
+    refute has_element?(view, "#example-bar_stacked")
   end
 
   test "every box of code or cells that can scroll is reached with the keyboard" do

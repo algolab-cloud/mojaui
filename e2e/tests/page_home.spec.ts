@@ -16,6 +16,18 @@ test.describe("home @docs", () => {
       });
     });
 
+  test("a phone gets a short wall, a wide screen all of it", async ({ page, gotoPage }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoPage("/", { locale: "en" });
+    const wall = page.locator("#wall");
+    expect((await wall.boundingBox())!.height).toBeLessThan(2 * 844);
+    await expect(page.locator("#wall-chat-list")).toBeVisible();
+    await expect(page.locator("#wall-calls")).toBeHidden();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator("#wall-calls")).toBeVisible();
+    await expect(page.locator("#wall-pay")).toBeVisible();
+  });
+
   test("nothing moves while the page connects and its widgets start", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "layout-shift entries are Chromium only");
     await page.addInitScript(() => {

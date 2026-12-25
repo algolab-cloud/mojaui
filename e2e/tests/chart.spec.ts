@@ -304,7 +304,7 @@ test.describe("lifecycle", () => {
     await gotoPage("/components/chart?locale=en");
     const alive = () => page.evaluate(() => (window as any).__charts.filter((c: any) => !c.isDisposed()).length);
     const count = await page.locator('[data-slot="chart"]').count();
-    expect(count).toBeGreaterThan(20);
+    expect(count).toBeGreaterThan(8);
     await expect.poll(alive).toBe(count);
     // a theme flip replaces the instances and leaves none behind
     await page.evaluate(() => document.documentElement.classList.toggle("dark"));

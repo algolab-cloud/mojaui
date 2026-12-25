@@ -113,7 +113,9 @@ defmodule MojaUIDocsWeb.SearchLive do
       // Every word typed must begin a word of the entry. The title counts most,
       // then the name and the description. A title that only holds the letters
       // in order comes last, so a slip of the finger still finds its page.
-      const score = (item, query) => {
+      // The groups keep their order, with the guides on top: when a title has the words, a
+      // page or guide that only speaks of them would stand above the page they name.
+      const score = (item, query, named) => {
         const words = fold(query).split(/\s+/).filter(Boolean);
         if (!words.length) return 1;
         if (String(item.value).startsWith("recent:")) return 0;
@@ -125,7 +127,9 @@ defmodule MojaUIDocsWeb.SearchLive do
         const starts = (text, word) => ` ${text}`.replace(/[^\p{L}\p{N}]+/gu, " ").includes(` ${word}`);
         if (words.every((word) => starts(title, word))) return 0.85;
         if (title.includes(typed)) return 0.75;
-        if (words.every((word) => starts(title, word) || starts(rest, word))) return 0.5;
+        const guide = !/^\/components\/./.test(item.value);
+        if (words.every((word) => starts(title, word) || starts(rest, word)))
+          return named && guide ? 0 : 0.5;
         if (typed.length < 3) return 0;
         let at = -1;
         for (const letter of typed.replaceAll(" ", ""))
@@ -136,7 +140,18 @@ defmodule MojaUIDocsWeb.SearchLive do
       export default {
         mounted() {
           const command = document.getElementById("docs-search-command");
-          customElements.whenDefined(command.localName).then(() => (command.filter = score));
+          customElements.whenDefined(command.localName).then(() => {
+            let last, named;
+            command.filter = (item, query) => {
+              if (query !== last) {
+                last = query;
+                named = [...command.querySelectorAll("[data-slot=command-item]")].some(
+                  (el) => score({ label: el.getAttribute("label") ?? el.textContent.trim() }, query) >= 0.85,
+                );
+              }
+              return score(item, query, named);
+            };
+          });
           this.onNavigate = () => this.visit();
           window.addEventListener("phx:navigate", this.onNavigate);
           this.onLeave = ({ detail }) => {

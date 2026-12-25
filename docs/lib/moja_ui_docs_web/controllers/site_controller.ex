@@ -16,6 +16,7 @@ defmodule MojaUIDocsWeb.SiteController do
     text(conn, """
     User-agent: *
     Disallow: /examples/
+    Disallow: /theme-preview/
 
     Sitemap: #{MojaUIDocsWeb.Endpoint.url()}/sitemap.xml
     """)
