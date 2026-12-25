@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.TooltipPercent do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Tooltip with percentages")
+  def description, do: dgettext("examples", "Share of the calls in June, by channel")
 
   @impl true
   def render(assigns) do
@@ -16,9 +18,7 @@ defmodule MojaUI.Examples.Chart.TooltipPercent do
       dgettext("examples", "Other")
     ]
 
-    values = [275, 200, 187, 173, 90]
-    total = Enum.sum(values)
-    shares = Enum.map(values, &Float.round(&1 / total * 100, 1))
+    shares = [34.7, 29.8, 19.3, 10.7, 5.6]
 
     assigns =
       assign(assigns,
@@ -26,13 +26,14 @@ defmodule MojaUI.Examples.Chart.TooltipPercent do
         rows: Enum.zip_with(names, shares, fn name, share -> [name, "#{share}%"] end),
         options: %{
           tooltip: %{trigger: "item", valueKind: "percent"},
-          legend: %{bottom: 0},
+          legend: %{bottom: 0, itemGap: 8},
           series: [
             %{
+              name: dgettext("examples", "Share of calls"),
               type: "pie",
-              radius: ["45%", "65%"],
-              center: ["50%", "45%"],
-              itemStyle: %{borderColor: "var(--background)", borderWidth: 2, borderRadius: 4},
+              radius: ["48%", "74%"],
+              center: ["50%", "42%"],
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 2},
               label: %{show: false},
               data:
                 Enum.zip_with(names, shares, fn name, share -> %{name: name, value: share} end)
@@ -42,14 +43,26 @@ defmodule MojaUI.Examples.Chart.TooltipPercent do
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Share of calls by channel")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Share of the calls in June, by channel")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "The phone brings 35% of the calls.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

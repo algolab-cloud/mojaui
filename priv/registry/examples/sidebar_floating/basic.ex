@@ -44,6 +44,10 @@ defmodule MojaUI.Examples.SidebarFloating.Basic do
             <dd class="font-medium tabular-nums">5</dd>
           </div>
         </dl>
+        <div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+          <div :for={_ <- 1..3} class="aspect-video rounded-xl bg-muted/60"></div>
+        </div>
+        <div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
       </.sidebar_floating>
     </div>
     """

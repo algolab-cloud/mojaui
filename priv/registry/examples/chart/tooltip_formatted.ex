@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.TooltipFormatted do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
-  def title, do: dgettext("examples", "Tooltip with formatted values")
+  def title, do: dgettext("examples", "Tooltip with short numbers")
+  def description, do: dgettext("examples", "Visitors by device, in thousands")
 
   @impl true
   def render(assigns) do
@@ -17,51 +19,65 @@ defmodule MojaUI.Examples.Chart.TooltipFormatted do
       dgettext("examples", "Jun")
     ]
 
-    series = [
-      {dgettext("examples", "Desktop"), [1860, 3050, 2370, 730, 2090, 2140]},
-      {dgettext("examples", "Mobile"), [800, 2000, 1200, 1900, 1300, 1400]}
-    ]
-
-    x_label = dgettext("examples", "Month")
+    desktop = [1860, 2050, 1790, 2190, 2410, 2520]
+    mobile = [1680, 1950, 2340, 2730, 3060, 3530]
 
     assigns =
       assign(assigns,
-        headers: [x_label | Enum.map(series, &elem(&1, 0))],
-        rows:
-          months
-          |> Enum.with_index()
-          |> Enum.map(fn {month, i} ->
-            [month | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [
+          dgettext("examples", "Month"),
+          dgettext("examples", "Desktop"),
+          dgettext("examples", "Mobile")
+        ],
+        rows: Enum.zip_with([months, desktop, mobile], & &1),
         options: %{
           tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}, valueKind: "compact"},
-          xAxis: %{type: "category", data: months},
-          yAxis: %{type: "value", axisLabel: %{formatterKind: "compact"}},
+          grid: %{left: 12, right: 16, top: 12, bottom: 32},
           legend: %{bottom: 0},
-          grid: %{bottom: 40},
-          series:
-            Enum.map(series, fn {name, values} ->
-              %{
-                name: name,
-                type: "bar",
-                data: values,
-                barMaxWidth: 28,
-                stack: "total",
-                itemStyle: %{borderColor: "var(--background)", borderWidth: 1}
-              }
-            end)
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", axisLabel: %{formatterKind: "compact"}},
+          series: [
+            %{
+              name: dgettext("examples", "Desktop"),
+              type: "bar",
+              data: desktop,
+              stack: "calls",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            },
+            %{
+              name: dgettext("examples", "Mobile"),
+              type: "bar",
+              data: mobile,
+              stack: "calls",
+              barCategoryGap: "25%",
+              itemStyle: %{borderColor: "var(--card)", borderWidth: 1, borderRadius: 4}
+            }
+          ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Visitors by device, in thousands")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Visitors by device, in thousands")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "2.5K is short for 2,520.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

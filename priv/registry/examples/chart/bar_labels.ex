@@ -2,9 +2,11 @@ defmodule MojaUI.Examples.Chart.BarLabels do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Card
   import MojaUI.Components.Chart
 
   def title, do: dgettext("examples", "Bar with labels")
+  def description, do: dgettext("examples", "Calls answered, January to June")
 
   @impl true
   def render(assigns) do
@@ -17,45 +19,51 @@ defmodule MojaUI.Examples.Chart.BarLabels do
       dgettext("examples", "Jun")
     ]
 
-    series = [{dgettext("examples", "Visitors"), [186, 305, 237, 73, 209, 214]}]
-    x_label = dgettext("examples", "Month")
+    answered = [420, 510, 468, 590, 640, 702]
 
     assigns =
       assign(assigns,
-        headers: [x_label | Enum.map(series, &elem(&1, 0))],
-        rows:
-          months
-          |> Enum.with_index()
-          |> Enum.map(fn {month, i} ->
-            [month | Enum.map(series, fn {_, v} -> Enum.at(v, i) end)]
-          end),
+        headers: [dgettext("examples", "Month"), dgettext("examples", "Answered")],
+        rows: Enum.zip_with([months, answered], & &1),
         options: %{
-          tooltip: %{trigger: "item"},
-          xAxis: %{type: "category", data: months},
-          yAxis: %{type: "value", splitLine: %{show: false}},
-          series:
-            Enum.map(series, fn {name, values} ->
-              %{
-                name: name,
-                type: "bar",
-                data: values,
-                barMaxWidth: 32,
-                itemStyle: %{borderRadius: [4, 4, 0, 0]},
-                label: %{show: true, position: "top", color: "var(--foreground)"}
-              }
-            end)
+          tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
+          grid: %{left: 16, right: 16, top: 24, bottom: 0},
+          xAxis: %{type: "category", data: months, axisLine: %{show: false}},
+          yAxis: %{type: "value", splitNumber: 3, axisLabel: %{show: false}},
+          series: [
+            %{
+              name: dgettext("examples", "Answered"),
+              type: "bar",
+              data: answered,
+              itemStyle: %{borderRadius: 6},
+              barCategoryGap: "20%",
+              label: %{show: true, position: "top", color: "var(--foreground)"}
+            }
+          ]
         }
       )
 
     ~H"""
-    <div id={@id} class="w-full max-w-3xl p-6">
-      <.chart
-        id={"#{@id}-chart"}
-        label={dgettext("examples", "Visitors per month, labelled")}
-        headers={@headers}
-        rows={@rows}
-        options={@options}
-      />
+    <div id={@id} class="w-full max-w-xl p-6">
+      <.card>
+        <.card_header>
+          <.card_title>{title()}</.card_title>
+          <.card_description>{description()}</.card_description>
+        </.card_header>
+        <.card_content>
+          <.chart
+            id={"#{@id}-chart"}
+            class="h-56"
+            label={dgettext("examples", "Calls answered, January to June")}
+            headers={@headers}
+            rows={@rows}
+            options={@options}
+          />
+        </.card_content>
+        <.card_footer class="text-sm">
+          {dgettext("examples", "702 calls in June, 10% more than in May.")}
+        </.card_footer>
+      </.card>
     </div>
     """
   end

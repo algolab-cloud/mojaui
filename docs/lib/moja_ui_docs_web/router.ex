@@ -25,6 +25,11 @@ defmodule MojaUIDocsWeb.Router do
 
     live_session :docs, on_mount: MojaUIDocsWeb.Plugs.Locale do
       live "/", HomeLive
+      live "/blocks", BlocksLive
+      live "/blocks/:group", BlocksLive
+      live "/charts/:type", ChartsLive
+      live "/colors", ColorsLive
+      live "/examples/:page", ShowcaseLive
       live "/docs/:page", GuideLive
       live "/components", ComponentsLive
       live "/components/:name", ComponentLive
