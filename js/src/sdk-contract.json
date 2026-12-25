@@ -43,6 +43,7 @@
       "elements": {
         "ui-calendar": {
           "attributes": [
+            "mode",
             "default-value",
             "default-month",
             "min",
@@ -53,12 +54,19 @@
             "fixed-weeks",
             "week-starts-on",
             "locale",
-            "today"
+            "today",
+            "months",
+            "page-by",
+            "min-days",
+            "max-days",
+            "allow-unavailable"
           ],
           "properties": [
             "value",
             "month",
-            "api"
+            "api",
+            "mode",
+            "months"
           ],
           "events": [
             "valuechange",
@@ -68,7 +76,11 @@
         "ui-calendar-previous": {},
         "ui-calendar-next": {},
         "ui-calendar-heading": {},
-        "ui-calendar-grid": {},
+        "ui-calendar-grid": {
+          "attributes": [
+            "offset"
+          ]
+        },
         "ui-calendar-weekdays": {},
         "ui-calendar-weekday": {
           "attributes": [
@@ -134,10 +146,16 @@
           "attributes": [
             "value",
             "label",
-            "disabled"
+            "disabled",
+            "keywords"
           ]
         },
-        "ui-combobox-item-indicator": {}
+        "ui-combobox-item-indicator": {},
+        "ui-combobox-clear": {},
+        "ui-combobox-chips": {},
+        "ui-combobox-chip": {},
+        "ui-combobox-chip-remove": {},
+        "ui-combobox-separator": {}
       }
     },
     "command": {
@@ -287,14 +305,19 @@
       "elements": {
         "ui-drawer": {
           "attributes": [
+            "dismissible",
+            "driver",
             "pending-announcement",
-            "side"
+            "side",
+            "snap-point",
+            "snap-points"
           ],
           "properties": [
             "open"
           ],
           "events": [
-            "openchange"
+            "openchange",
+            "snappointchange"
           ]
         },
         "ui-drawer-trigger": {
@@ -307,6 +330,9 @@
           "attributes": []
         },
         "ui-drawer-content": {
+          "attributes": []
+        },
+        "ui-drawer-handle": {
           "attributes": []
         },
         "ui-drawer-title": {
@@ -340,8 +366,9 @@
         },
         "ui-hover-card-content": {
           "attributes": [
-            "side",
             "align",
+            "align-offset",
+            "side",
             "side-offset"
           ]
         }
@@ -369,8 +396,9 @@
         },
         "ui-menu-content": {
           "attributes": [
-            "side",
             "align",
+            "align-offset",
+            "side",
             "side-offset"
           ],
           "properties": [],
@@ -715,6 +743,8 @@
         },
         "ui-tooltip-content": {
           "attributes": [
+            "align",
+            "align-offset",
             "side",
             "side-offset"
           ],

@@ -33,8 +33,8 @@ msgid "Slide %{index}, %{changes} updates"
 msgstr "Slaidi %{index}, masasisho %{changes}"
 
 # The registry description (carousel.json), shown on the docs site.
-msgid "Slides that scroll and snap, with previous and next buttons, in a row or a column."
-msgstr "Slaidi zinazosogea na kusimama mahali pake, zenye vitufe vya iliyotangulia na inayofuata, kwa mlalo au wima."
+msgid "Slides that scroll and snap, with previous and next buttons, in a row or a column, that can go round and move by themselves."
+msgstr "Slaidi zinazosogea na kusimama mahali pake, zenye vitufe vya iliyotangulia na inayofuata, kwa mlalo au wima, zinazoweza kuzunguka na kusogea zenyewe."
 
 msgid "One slide at a time, with previous and next buttons."
 msgstr "Slaidi moja kwa wakati, na vitufe vya nyuma na mbele."
@@ -59,3 +59,27 @@ msgstr "Nafasi kati ya slaidi ni padding kwenye kila kipengee na margin hasi kwe
 
 msgid "Numbers"
 msgstr "Namba"
+
+msgid "Round and round"
+msgstr "Kuzunguka"
+
+msgid "After the last slide comes the first. Three are in view, one on a phone."
+msgstr "Baada ya slaidi ya mwisho huja ya kwanza. Tatu zinaonekana, moja kwenye simu."
+
+msgid "Start and centre"
+msgstr "Mwanzo na katikati"
+
+msgid "It starts at the third slide, in the middle. The server moves it with a button."
+msgstr "Huanza kwenye slaidi ya tatu, katikati. Seva huisogeza kwa kitufe."
+
+msgid "Slide %{number} of 5"
+msgstr "Slaidi %{number} kati ya 5"
+
+msgid "Back to the first"
+msgstr "Rudi ya kwanza"
+
+msgid "Moves by itself"
+msgstr "Husogea yenyewe"
+
+msgid "Three seconds a slide. It waits under the mouse and the focus, and the button stops it."
+msgstr "Sekunde tatu kwa slaidi. Husubiri chini ya kipanya na kitovu, na kitufe huisimamisha."

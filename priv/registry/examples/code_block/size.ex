@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.CodeBlock.Size do
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-sm p-6">
-      <.code_block id="code-block-size" code={code()} class="[&_pre]:text-xs" />
+      <.code_block id="code-block-size" code={code()} size="sm" />
     </div>
     """
   end

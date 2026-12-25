@@ -1,11 +1,11 @@
 {
   "name": "slider",
-  "class": "a",
-  "description": "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state.",
+  "class": "b",
+  "description": "A slider for one number, or two or more, flat or upright, on native range inputs that a form reads.",
   "depends_on": [],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["with_field", "basic", "range", "controlled", "disabled", "rtl"],
+  "examples": ["with_field", "basic", "two_handles", "several", "vertical", "range", "disabled", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

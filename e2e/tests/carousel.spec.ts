@@ -5,7 +5,15 @@
 // work survives the server patching the page, and axe in both themes.
 import { test, expect, type Locator, type Page } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "sizes", "vertical", "rtl"] as const;
+const EXAMPLES = [
+  "basic",
+  "sizes",
+  "vertical",
+  "rtl",
+  "loop",
+  "start",
+  "autoplay",
+] as const;
 
 const region = (page: Page, id: string) => page.locator(`#${id}`);
 const row = (page: Page, id: string) =>
@@ -81,11 +89,11 @@ test.describe("roles and labels", () => {
       await expect(slides.nth(i)).toHaveAttribute("role", "group");
       await expect(slides.nth(i)).toHaveAttribute(
         "aria-roledescription",
-        "slide"
+        "slide",
       );
       await expect(slides.nth(i)).toHaveAttribute(
         "aria-label",
-        `${i + 1} of 5`
+        `${i + 1} of 5`,
       );
     }
     await expect(page.getByRole("region", { name: "Photos" })).toBeVisible();
@@ -97,22 +105,22 @@ test.describe("roles and labels", () => {
   }) => {
     await gotoExample("carousel", "basic", { locale: "sw" });
     const slides = region(page, "carousel-basic").locator(
-      "[data-slot=carousel-item]"
+      "[data-slot=carousel-item]",
     );
     await expect(slides.nth(0)).toHaveAttribute("aria-label", "1 kati ya 5");
     await expect(slides.nth(4)).toHaveAttribute("aria-label", "5 kati ya 5");
     await expect(region(page, "carousel-basic")).toHaveAttribute(
       "aria-label",
-      "Picha"
+      "Picha",
     );
     await expect(
-      page.getByRole("button", { name: "Slaidi inayofuata" })
+      page.getByRole("button", { name: "Slaidi inayofuata" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Slaidi iliyotangulia" })
+      page.getByRole("button", { name: "Slaidi iliyotangulia" }),
     ).toBeDisabled();
     await expect(page.getByRole("button", { name: "Next slide" })).toHaveCount(
-      0
+      0,
     );
   });
 
@@ -122,10 +130,10 @@ test.describe("roles and labels", () => {
   }) => {
     await gotoExample("carousel", "basic", { locale: "en" });
     await expect(
-      page.getByRole("button", { name: "Next slide" })
+      page.getByRole("button", { name: "Next slide" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Previous slide" })
+      page.getByRole("button", { name: "Previous slide" }),
     ).toBeVisible();
     await expect(next(page, "carousel-basic").locator("svg")).toHaveCount(1);
   });
@@ -205,7 +213,7 @@ test.describe("buttons", () => {
     expect(nxt.x).toBeCloseTo(root.x + root.width + 16, 0);
     expect(prev.y + prev.height / 2).toBeCloseTo(root.y + root.height / 2, 0);
     const radius = await previous(page, id).evaluate(
-      (el) => getComputedStyle(el).borderTopLeftRadius
+      (el) => getComputedStyle(el).borderTopLeftRadius,
     );
     expect(parseFloat(radius)).toBeGreaterThanOrEqual(16);
   });
@@ -275,7 +283,7 @@ test.describe("keys", () => {
       const slide = document.querySelector(`#${id} [data-slot=carousel-item]`)!;
       slide.insertAdjacentHTML(
         "beforeend",
-        '<input id="probe" aria-label="probe" value="abc" />'
+        '<input id="probe" aria-label="probe" value="abc" />',
       );
     }, id);
     const input = page.locator("#probe");
@@ -294,7 +302,7 @@ test.describe("scroll-snap", () => {
     await gotoExample("carousel", "basic");
     const id = "carousel-basic";
     await row(page, id).evaluate((el) =>
-      el.scrollTo({ left: el.clientWidth * 1.7 })
+      el.scrollTo({ left: el.clientWidth * 1.7 }),
     );
     await expect.poll(() => snapped(page, id)).toBeGreaterThan(1);
     const slide = await snapped(page, id);
@@ -468,7 +476,7 @@ test.describe("across a server patch", () => {
     await expect(previous(page, id)).toBeEnabled();
     await expect(next(page, id)).toBeEnabled();
     await expect(
-      region(page, id).locator("[data-slot=carousel-item]").nth(2)
+      region(page, id).locator("[data-slot=carousel-item]").nth(2),
     ).toHaveAttribute("aria-label", "3 of 5");
 
     // and the end state too: next stays disabled through the next patches
@@ -517,7 +525,7 @@ test.describe("focus and shape", () => {
         next(page, id).evaluate((el) => {
           const s = getComputedStyle(el);
           return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`;
-        })
+        }),
       )
       .toBe("solid 2px 2px");
   });
@@ -531,7 +539,7 @@ test.describe("focus and shape", () => {
       .locator("[data-slot=carousel-item] > div > div")
       .first();
     const radius = await card.evaluate(
-      (el) => getComputedStyle(el).borderTopLeftRadius
+      (el) => getComputedStyle(el).borderTopLeftRadius,
     );
     expect(radius).toBe("14px");
   });
@@ -559,5 +567,181 @@ test.describe("server events", () => {
     await settledOn(page, id, 1);
     await expect(note).toHaveText("Slide 0, 2 updates");
     expect(await pushCount(page)).toBe(before + 2);
+  });
+});
+
+/** The 1-based numbers of the slides wholly in view, from the start. */
+const inView = (page: Page, id: string) =>
+  row(page, id).evaluate((content) => {
+    const box = content.getBoundingClientRect();
+    return [...content.querySelectorAll("[data-slot=carousel-item]")]
+      .map((slide, index) => ({
+        n: index + 1,
+        r: slide.firstElementChild!.getBoundingClientRect(),
+      }))
+      .filter(({ r }) => r.left >= box.left - 2 && r.right <= box.right + 2)
+      .sort((a, b) => a.r.left - b.r.left)
+      .map(({ n }) => n)
+      .join(" ");
+  });
+
+test.describe("loop", () => {
+  test("goes round both ways, three in view, and through a patch and a reconnect", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await gotoExample("carousel", "loop");
+    const id = "carousel-loop";
+    const shows = (slides: string) =>
+      expect.poll(() => inView(page, id)).toBe(slides);
+    await shows("1 2 3");
+    await expect(previous(page, id)).toBeEnabled();
+    await previous(page, id).click();
+    await shows("6 1 2");
+    for (const slides of ["5 6 1", "4 5 6", "3 4 5"]) {
+      await previous(page, id).click();
+      await shows(slides);
+    }
+    for (const slides of ["4 5 6", "5 6 1", "6 1 2"]) {
+      await next(page, id).click();
+      await shows(slides);
+    }
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await shows("6 1 2");
+    await reconnect(page);
+    await serverTickWhileOpen(page, { ticks: 1 });
+    await shows("6 1 2");
+    // A screen reader still meets the slides in their own order.
+    expect(
+      await region(page, id)
+        .locator("[data-slot=carousel-item]")
+        .evaluateAll((slides) => slides.map((s) => s.ariaLabel!.slice(0, 1))),
+    ).toEqual(["1", "2", "3", "4", "5", "6"]);
+  });
+
+  test("a swipe from the first slide reaches the last, and quick presses are all counted", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await gotoExample("carousel", "loop");
+    const id = "carousel-loop";
+    await expect.poll(() => inView(page, id)).toBe("1");
+    await page.waitForTimeout(300);
+    await row(page, id).evaluate((el) =>
+      el.scrollBy({ left: -el.clientWidth, behavior: "smooth" }),
+    );
+    await expect.poll(() => inView(page, id)).toBe("6");
+    await page.waitForTimeout(300);
+    for (let i = 0; i < 4; i++) await next(page, id).click();
+    await page.waitForTimeout(900);
+    expect(await inView(page, id)).toBe("4");
+  });
+});
+
+test.describe("value", () => {
+  const middle = (page: Page) =>
+    row(page, "carousel-start").evaluate((content) => {
+      const box = content.getBoundingClientRect();
+      const at = box.left + box.width / 2;
+      const slides = [...content.querySelectorAll("[data-slot=carousel-item]")];
+      return (
+        1 +
+        slides.findIndex((slide) => {
+          const r = slide.firstElementChild!.getBoundingClientRect();
+          return Math.abs(r.left + r.width / 2 - at) < 2;
+        })
+      );
+    });
+
+  test("starts at the third, in the middle; the server moves it with one event less", async ({
+    page,
+    gotoExample,
+    pushCount,
+    reconnect,
+  }) => {
+    await gotoExample("carousel", "start");
+    const id = "carousel-start";
+    const text = page.locator("#carousel-start-slide");
+    await expect.poll(() => middle(page)).toBe(3);
+    await expect(text).toHaveText("Slide 3 of 5");
+    expect(await pushCount(page)).toBe(0);
+
+    await next(page, id).click();
+    await expect.poll(() => middle(page)).toBe(4);
+    await expect(text).toHaveText("Slide 4 of 5");
+    await reconnect(page);
+    await expect(text).toHaveText("Slide 4 of 5");
+    expect(await middle(page)).toBe(4);
+
+    const before = await pushCount(page);
+    await page.locator("#carousel-start-first").click();
+    await expect(previous(page, id)).toBeDisabled();
+    await page.waitForTimeout(500);
+    await expect(text).toHaveText("Slide 1 of 5");
+    // The press on the button, and nothing from the carousel.
+    expect((await pushCount(page)) - before).toBe(1);
+  });
+});
+
+test.describe("autoplay", () => {
+  const id = "carousel-autoplay";
+
+  test("moves by itself; waits under the mouse and the focus; the button stops it", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    test.slow();
+    await page.mouse.move(0, 0);
+    await gotoExample("carousel", "autoplay");
+    await expect.poll(() => inView(page, id), { timeout: 5000 }).toBe("2");
+
+    await region(page, id).hover();
+    const under = await inView(page, id);
+    await page.waitForTimeout(3600);
+    expect(await inView(page, id)).toBe(under);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => inView(page, id), { timeout: 5000 })
+      .not.toBe(under);
+
+    await row(page, id).focus();
+    await page.waitForTimeout(700);
+    const focused = await inView(page, id);
+    await page.waitForTimeout(3600);
+    expect(await inView(page, id)).toBe(focused);
+
+    const stop = region(page, id).getByRole("button", {
+      name: "Stop the slides",
+    });
+    await stop.click();
+    const play = region(page, id).getByRole("button", {
+      name: "Play the slides",
+    });
+    await expect(play).toBeVisible();
+    await play.evaluate((el: HTMLElement) => el.blur());
+    await page.mouse.move(0, 0);
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await expect(play).toBeVisible();
+    await page.waitForTimeout(3600);
+    expect(await inView(page, id)).toBe(focused);
+  });
+
+  test("stands still for a person who asked for reduced motion, until they press play", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoExample("carousel", "autoplay");
+    const play = region(page, id).getByRole("button", {
+      name: "Play the slides",
+    });
+    await expect(play).toBeVisible();
+    await page.waitForTimeout(3600);
+    expect(await inView(page, id)).toBe("1");
   });
 });

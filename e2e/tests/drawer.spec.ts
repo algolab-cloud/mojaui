@@ -5,7 +5,15 @@
 // both themes.
 import { test, expect, type Page } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "form", "server_open"] as const;
+const EXAMPLES = [
+  "basic",
+  "form",
+  "server_open",
+  "sides",
+  "snap_points",
+  "nested",
+  "responsive",
+] as const;
 
 // The attributes UI SDK owns on the parts (the ignore list), one map per part.
 async function snapshot(page: Page, id: string) {
@@ -40,7 +48,7 @@ async function snapshot(page: Page, id: string) {
       out[part] = Object.fromEntries(
         [...el.attributes]
           .filter((a) => owned(a.name))
-          .map((a) => [a.name, a.value])
+          .map((a) => [a.name, a.value]),
       );
     }
     return out;
@@ -53,7 +61,7 @@ async function settled(page: Page) {
     .poll(() =>
       page.evaluate(() => {
         const c = document.querySelector<HTMLElement>(
-          "ui-drawer-content[data-open]"
+          "ui-drawer-content[data-open]",
         );
         if (!c || c.hasAttribute("data-starting-style")) return false;
         const t = getComputedStyle(c).translate;
@@ -61,7 +69,7 @@ async function settled(page: Page) {
           (t === "none" || t === "0px" || t === "0px 0px") &&
           c.style.getPropertyValue("--drawer-progress") === "1"
         );
-      })
+      }),
     )
     .toBe(true);
 }
@@ -71,7 +79,7 @@ async function liveNavigate(page: Page, href: string) {
     const main = document.querySelector("[data-phx-main]")!;
     (window as any).liveSocket.execJS(
       main,
-      JSON.stringify([["navigate", { href }]])
+      JSON.stringify([["navigate", { href }]]),
     );
   }, href);
 }
@@ -118,11 +126,11 @@ test.describe("keyboard and focus", () => {
     await expect(content).toHaveAttribute("aria-modal", "true");
     await expect(content).toHaveAttribute(
       "aria-labelledby",
-      "drawer-basic-title"
+      "drawer-basic-title",
     );
     await expect(content).toHaveAttribute(
       "aria-describedby",
-      "drawer-basic-description"
+      "drawer-basic-description",
     );
     await expect(page.getByRole("dialog", { name: "Move goal" })).toBeVisible();
     await expect(page.locator("#drawer-basic-less")).toBeFocused();
@@ -131,7 +139,7 @@ test.describe("keyboard and focus", () => {
       page.evaluate(() =>
         document
           .getElementById("drawer-basic-content")!
-          .contains(document.activeElement)
+          .contains(document.activeElement),
       );
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("Tab");
@@ -207,7 +215,7 @@ test.describe("shape", () => {
       });
     expect(radius).toEqual(["10px", "10px", "0px", "0px"]);
     expect(e.backdrop).toMatch(
-      /^(rgba\(0, 0, 0, 0\.5\)|oklab\(0 0 0 \/ 0\.5\)|color\(srgb 0 0 0 \/ 0\.5\))$/
+      /^(rgba\(0, 0, 0, 0\.5\)|oklab\(0 0 0 \/ 0\.5\)|color\(srgb 0 0 0 \/ 0\.5\))$/,
     );
     const handle = page.locator("#drawer-basic-handle");
     await expect(handle).toBeVisible();
@@ -216,6 +224,224 @@ test.describe("shape", () => {
     expect(hb.width).toBeCloseTo(100, 0);
     expect(hb.height).toBeCloseTo(8, 0);
     expect(hb.x + hb.width / 2).toBeCloseTo(viewport.width / 2, 0);
+  });
+});
+
+test.describe("sides", () => {
+  const drags = {
+    top: [0, -1],
+    end: [1, 0],
+    bottom: [0, 1],
+    start: [-1, 0],
+  } as const;
+
+  for (const side of ["top", "end", "bottom", "start"] as const) {
+    test(`from ${side}: flush with its edge, dragged back to close`, async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("drawer", "sides");
+      const id = `drawer-side-${side}`;
+      const { width, height } = page.viewportSize()!;
+      await page.locator(`#${id}-trigger-button`).click();
+      await expect(page.locator(`#${id}-content`)).toBeVisible();
+      await settled(page);
+      const e = await edges(page, id);
+      const across = side === "top" || side === "bottom";
+      if (across) expect(e.width).toBeCloseTo(width, 0);
+      else expect(e.height).toBeCloseTo(height, 0);
+      if (side === "top") expect(e.top).toBeCloseTo(0, 0);
+      if (side === "bottom") expect(e.bottom).toBeCloseTo(height, 0);
+      if (side === "start") expect(e.left).toBeCloseTo(0, 0);
+      if (side === "end") expect(e.right).toBeCloseTo(width, 0);
+      expect(e.borders.filter((b) => b === "1px")).toHaveLength(1);
+
+      const [dx, dy] = drags[side];
+      const title = (await page.locator(`#${id}-title`).boundingBox())!;
+      const [x, y] = [title.x + 20, title.y + 5];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx * 260, y + dy * 260, { steps: 6 });
+      await page.mouse.up();
+      await expect(page.locator(`#${id}-content`)).toBeHidden();
+    });
+  }
+
+  test("start and end change places in a right-to-left page", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("drawer", "sides");
+    await page.evaluate(() => (document.documentElement.dir = "rtl"));
+    await page.locator("#drawer-side-end-trigger-button").click();
+    await settled(page);
+    const e = await edges(page, "drawer-side-end");
+    expect(e.left).toBeCloseTo(0, 0);
+    expect(e.borders).toEqual(["0px", "1px", "0px", "0px"]);
+  });
+});
+
+test.describe("resting heights", () => {
+  const top = (page: Page) =>
+    page
+      .locator("#drawer-snap-content")
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  // Where the sheet's top edge is when `part` of the screen is covered.
+  const at = async (page: Page, part: number) => {
+    const { height } = page.viewportSize()!;
+    // The largest place is as high as the sheet itself.
+    const want = Math.max(48, Math.round(height * (1 - part)));
+    await expect
+      .poll(async () => Math.abs((await top(page)) - want))
+      .toBeLessThan(2);
+  };
+
+  test("the handle and its keys move it, the server hears it once", async ({
+    page,
+    gotoExample,
+    pushCount,
+  }) => {
+    await gotoExample("drawer", "snap_points");
+    const text = page.locator("#drawer-snap-height");
+    await page.locator("#drawer-snap-trigger-button").click();
+    await at(page, 0.4);
+    const handle = page.getByRole("button", { name: "Change the height" });
+    const before = await pushCount(page);
+    await handle.click();
+    await at(page, 0.7);
+    await expect(text).toHaveText("Opens at 70% of the screen");
+    expect((await pushCount(page)) - before).toBe(1);
+
+    await handle.focus();
+    await page.keyboard.press("End");
+    await at(page, 1);
+    await page.keyboard.press("ArrowDown");
+    await at(page, 0.7);
+    await page.keyboard.press("Home");
+    await at(page, 0.4);
+    await expect(text).toHaveText("Opens at 40% of the screen");
+  });
+
+  test("dragged to the next place, and kept through ticks, a reconnect and closing", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("drawer", "snap_points");
+    const text = page.locator("#drawer-snap-height");
+    await page.locator("#drawer-snap-trigger-button").click();
+    await at(page, 0.4);
+    const box = (await page
+      .locator("#drawer-snap-handle-button")
+      .boundingBox())!;
+    const [x, y] = [box.x + 50, box.y + 20];
+    const { height } = page.viewportSize()!;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - height * 0.28, { steps: 10 });
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    await at(page, 0.7);
+    await expect(text).toHaveText("Opens at 70% of the screen");
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await at(page, 0.7);
+
+    await reconnect(page);
+    await expect(text).toHaveText("Opens at 70% of the screen");
+    await at(page, 0.7);
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#drawer-snap-content")).toBeHidden();
+    await page.locator("#drawer-snap-trigger-button").click();
+    await at(page, 0.7);
+  });
+});
+
+test.describe("one inside another", () => {
+  test("the outer one steps back; Escape closes one at a time; the form is live", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    await gotoExample("drawer", "nested");
+    const outer = page.locator("#drawer-outer-content");
+    const inner = page.locator("#drawer-inner-content");
+    await page.locator("#drawer-outer-trigger-button").click();
+    await settled(page);
+    const full = (await outer.boundingBox())!;
+    await page.locator("#drawer-inner-trigger-button").click();
+    await expect(inner).toBeVisible();
+    await expect
+      .poll(async () => (await outer.boundingBox())!.width / full.width)
+      .toBeCloseTo(0.96, 2);
+
+    await page.locator("#drawer-inner-name").fill("Zawadi");
+    await expect(page.locator("#drawer-outer-name")).toHaveText("Zawadi");
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await expect(inner).toBeVisible();
+    await expect(outer).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(inner).toBeHidden();
+    await expect(outer).toBeVisible();
+    await expect(page.locator("#drawer-inner-trigger-button")).toBeFocused();
+    await expect
+      .poll(async () => (await outer.boundingBox())!.width)
+      .toBeCloseTo(full.width, 0);
+    await page.keyboard.press("Escape");
+    await expect(outer).toBeHidden();
+    await expect(page.locator("#drawer-outer-trigger-button")).toBeFocused();
+  });
+});
+
+test.describe("a dialog on a wide screen", () => {
+  test("in the middle and not dragged; a drawer when narrow, with the text kept", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+  }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await gotoExample("drawer", "responsive");
+    const content = page.locator("#drawer-responsive-content");
+    const box = async () => (await content.boundingBox())!;
+    await page.locator("#drawer-responsive-trigger-button").click();
+    await expect
+      .poll(() => content.evaluate((el) => getComputedStyle(el).opacity))
+      .toBe("1");
+    const wide = await box();
+    expect(wide.width).toBeCloseTo(384, 0);
+    expect(wide.x + wide.width / 2).toBeCloseTo(600, 0);
+    expect(wide.y + wide.height / 2).toBeCloseTo(400, 0);
+    await expect(page.locator("#drawer-responsive-handle")).toBeHidden();
+
+    const title = (await page
+      .locator("#drawer-responsive-title")
+      .boundingBox())!;
+    await page.mouse.move(title.x + 5, title.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(title.x + 5, title.y + 400, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expect(content).toBeVisible();
+
+    const name = page.locator("#drawer-responsive-name");
+    await name.fill("Asha");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect.poll(async () => (await box()).width).toBe(390);
+    await expect
+      .poll(async () => {
+        const narrow = await box();
+        return Math.abs(narrow.y + narrow.height - 800);
+      })
+      .toBeLessThan(1);
+    await expect(page.locator("#drawer-responsive-handle")).toBeVisible();
+    await serverTickWhileOpen(page, { ticks: 1 });
+    await expect(name).toHaveValue("Asha");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(content).toBeHidden();
+    await page.locator("#drawer-responsive-trigger-button").click();
+    await expect(name).toHaveValue("Asha");
   });
 });
 
@@ -243,7 +469,7 @@ test.describe("server state", () => {
     expect((await pushCount(page)) - before).toBe(1);
     await expect(state).toHaveText("The server sees the drawer closed.");
     await expect(page.locator("#drawer-server-closes")).toHaveText(
-      "Closed by the person: 0"
+      "Closed by the person: 0",
     );
   });
 
@@ -308,7 +534,7 @@ test.describe("server state", () => {
     await page.waitForTimeout(300);
     expect(await pushCount(page)).toBe(before);
     await expect(page.locator("#drawer-server-state")).toHaveText(
-      "The server sees the drawer closed."
+      "The server sees the drawer closed.",
     );
   });
 
@@ -329,11 +555,11 @@ test.describe("server state", () => {
     const open = await snapshot(page, "drawer-server");
     expect(open["drawer-server-content"]["role"]).toBe("dialog");
     expect(open["drawer-server-trigger-button"]["aria-controls"]).toBe(
-      "drawer-server-content"
+      "drawer-server-content",
     );
     // The server-rendered viewport is still the content's parent.
     expect(await content.evaluate((el) => el.parentElement!.id)).toBe(
-      "drawer-server-viewport"
+      "drawer-server-viewport",
     );
     const firstTick = await description.textContent();
 
@@ -350,14 +576,12 @@ test.describe("server state", () => {
       .poll(
         async () =>
           "inert" in
-          (
-            await snapshot(page, "drawer-server")
-          )["drawer-server-content"]
+          (await snapshot(page, "drawer-server"))["drawer-server-content"],
       )
       .toBe(false);
     const closed = await snapshot(page, "drawer-server");
     expect(closed["drawer-server-trigger-button"]["aria-haspopup"]).toBe(
-      "dialog"
+      "dialog",
     );
     await serverTickWhileOpen(page, { ticks: 2 });
     expect(await snapshot(page, "drawer-server")).toEqual(closed);
@@ -402,7 +626,7 @@ test.describe("live content", () => {
 
     await name.pressSequentially("a");
     await expect(page.locator("#drawer-form-name-error")).toHaveText(
-      "Name must be at least 2 characters."
+      "Name must be at least 2 characters.",
     );
     await expect(name).toHaveAttribute("aria-invalid", "true");
 
@@ -414,7 +638,7 @@ test.describe("live content", () => {
     await serverTickWhileOpen(page, { ticks: 2 });
     await expect(name).toBeFocused();
     expect(
-      await name.evaluate((el: HTMLInputElement) => el.selectionStart)
+      await name.evaluate((el: HTMLInputElement) => el.selectionStart),
     ).toBe(3);
     await page.keyboard.type("X");
     await expect(name).toHaveValue("amaXni");
@@ -424,7 +648,7 @@ test.describe("live content", () => {
     await page.getByRole("button", { name: "Send invite" }).click();
     await expect(page.locator("#drawer-form-content")).toBeHidden();
     await expect(page.locator("#drawer-form-saved")).toHaveText(
-      "Invited amaXni."
+      "Invited amaXni.",
     );
   });
 });
@@ -434,10 +658,10 @@ test.describe("text", () => {
     await gotoExample("drawer", "basic", { locale: "sw" });
     await page.locator("#drawer-basic-trigger-button").click();
     await expect(
-      page.getByRole("dialog", { name: "Lengo la mazoezi" })
+      page.getByRole("dialog", { name: "Lengo la mazoezi" }),
     ).toBeVisible();
     await expect(page.locator("#drawer-basic-less")).toHaveAccessibleName(
-      "Punguza"
+      "Punguza",
     );
   });
 });
@@ -455,7 +679,9 @@ test.describe("accessibility", () => {
         await axeCheck(page);
         await page.locator('[id$="-trigger-button"]').first().click();
         await expect(page.locator('[role="dialog"]')).toBeVisible();
-        await settled(page);
+        // At the lowest of its resting heights the sheet is not whole.
+        if (example === "snap_points") await page.waitForTimeout(900);
+        else await settled(page);
         await axeCheck(page);
       });
     }

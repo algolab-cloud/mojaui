@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.CodeBlock.Wrap do
         id="code-block-wrap"
         code={code()}
         title="request.txt"
-        class="[&_pre]:whitespace-pre-wrap [&_pre]:break-words"
+        wrap
       />
     </div>
     """

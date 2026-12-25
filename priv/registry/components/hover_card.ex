@@ -134,6 +134,8 @@ defmodule MojaUI.Components.HoverCard do
     doc: "How it lines up with the link along that edge. `start` and `end` follow `dir`."
 
   attr :side_offset, :integer, default: 4, doc: "Pixels between the link and the card."
+
+  attr :align_offset, :integer, default: 0, doc: "Moves it along that edge, in px."
   attr :class, :any, default: nil, doc: "Merged with the card's classes; yours win (`w-80`)."
   attr :rest, :global
   slot :inner_block, required: true
@@ -146,6 +148,7 @@ defmodule MojaUI.Components.HoverCard do
       hidden
       side={@side}
       align={@align}
+      align-offset={@align_offset}
       side-offset={@side_offset}
       class={cn([@content, @class])}
       {@rest}

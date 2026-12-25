@@ -1,11 +1,11 @@
 {
   "name": "combobox",
   "class": "c",
-  "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+  "description": "A searchable list of options, opened from a button or typed into directly, filtered in the browser or searched on the server.",
   "depends_on": ["button", "field", "icon", "input"],
   "js": ["combobox"],
   "sdk_strategy": "ignore",
-  "examples": ["static", "multiple", "groups", "server_search", "filter", "form", "invalid", "disabled", "small", "rtl"],
+  "examples": ["static", "typed", "chips", "multiple", "clear", "groups", "people", "server_search", "auto_highlight", "filter", "form", "invalid", "disabled", "small", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

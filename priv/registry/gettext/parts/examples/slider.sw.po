@@ -17,8 +17,8 @@ msgstr "Imezimwa"
 msgid "Volume, locked"
 msgstr "Sauti, imefungwa"
 
-msgid "A range, with its value"
-msgstr "Kiwango, pamoja na thamani yake"
+msgid "With its value"
+msgstr "Pamoja na thamani yake"
 
 msgid "Budget"
 msgstr "Bajeti"
@@ -37,8 +37,53 @@ msgstr "Eneo la utafutaji"
 
 # The registry description (slider.json), shown on the docs site.
 
-msgid "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state."
-msgstr "Kitelezi asilia (input ya range) katika njia na kitovu cha shadcn, chenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
+msgid "A slider for one number, or two or more, flat or upright, on native range inputs that a form reads."
+msgstr "Kitelezi cha namba moja, au mbili na zaidi, cha mlalo au wima, juu ya input asilia za range ambazo fomu huzisoma."
+
+msgid "Two handles"
+msgstr "Vishikio viwili"
+
+msgid "A list of two numbers gives a range. The form sends both, lowest first."
+msgstr "Orodha ya namba mbili hutoa kiwango. Fomu hutuma zote mbili, ndogo kwanza."
+
+msgid "Price"
+msgstr "Bei"
+
+msgid "From %{low} to %{high} thousand shillings."
+msgstr "Kuanzia shilingi elfu %{low} hadi elfu %{high}."
+
+msgid "Several handles"
+msgstr "Vishikio kadhaa"
+
+msgid "One handle for each number in the list, each with a name of its own."
+msgstr "Kishikio kimoja kwa kila namba ya orodha, kila kimoja na jina lake."
+
+msgid "Stock levels"
+msgstr "Viwango vya bidhaa"
+
+msgid "Order again"
+msgstr "Agiza tena"
+
+msgid "Enough"
+msgstr "Zinatosha"
+
+msgid "Too much"
+msgstr "Nyingi mno"
+
+msgid "Vertical"
+msgstr "Wima"
+
+msgid "The lowest value is at the bottom. One handle or several."
+msgstr "Thamani ndogo zaidi iko chini. Kishikio kimoja au kadhaa."
+
+msgid "Low tones"
+msgstr "Sauti nene"
+
+msgid "High tones"
+msgstr "Sauti nyembamba"
+
+msgid "Temperature"
+msgstr "Joto"
 
 msgid "Pick a value by dragging, with or without steps."
 msgstr "Chagua thamani kwa kuburuta, kwa hatua au bila."
@@ -49,23 +94,11 @@ msgstr "Kitelezi kisichosogezwa."
 msgid "In a field with a label and help text."
 msgstr "Ndani ya uga wenye lebo na maelezo."
 
-msgid "A lowest and a highest value chosen with two sliders."
-msgstr "Thamani ya chini na ya juu zinazochaguliwa kwa vitelezi viwili."
-
-msgid "Controlled by the server"
-msgstr "Inayoendeshwa na seva"
-
-msgid "The server receives each change and shows the value."
-msgstr "Seva inapokea kila badiliko na kuonyesha thamani."
-
-msgid "Remind me before"
-msgstr "Nikumbushe kabla"
-
-msgid "%{n} minutes"
-msgstr "Dakika %{n}"
+msgid "The number above the slider comes from the server with every move."
+msgstr "Namba iliyo juu ya kitelezi hutoka kwa seva kila kinaposogea."
 
 msgid "Right to left"
 msgstr "Kulia kwenda kushoto"
 
-msgid "The low end is on the right."
-msgstr "Mwisho wa chini uko kulia."
+msgid "The lowest value is on the right, and a drag follows the pointer."
+msgstr "Thamani ndogo zaidi iko kulia, na kuburuta hufuata kielekezi."

@@ -48,6 +48,9 @@ Kipengee huendesha `on_select` (jina la tukio au `%JS{}`) kupitia `phx-click`, n
 ### context_menu_content
 
 - `side_offset`: Nafasi kati ya kielekezi na menyu, kwa px. Chaguo-msingi ni 0.
+- `side`: upande wa kielekezi ambapo menyu hufunguka: `top`, `right`, `bottom` (kawaida) au `left`.
+- `align`: jinsi inavyojipanga na kielekezi: `start` (kawaida), `center` au `end`.
+- `align_offset`: huisogeza kando ya ukingo huo, kwa px.
 - `class`: Madarasa ya ziada, yanaunganishwa mwisho.
 - `rest`: Sifa nyingine, huwekwa kwenye `ui-menu-content`.
 

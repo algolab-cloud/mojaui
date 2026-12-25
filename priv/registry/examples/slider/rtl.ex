@@ -4,16 +4,30 @@ defmodule MojaUI.Examples.Slider.Rtl do
 
   import MojaUI.Components.Slider
 
+  @impl true
   def title, do: dgettext("examples", "Right to left")
 
+  @impl true
   def description,
-    do: dgettext("examples", "The low end is on the right.")
+    do: dgettext("examples", "The lowest value is on the right, and a drag follows the pointer.")
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} dir="rtl" lang="ar" class="w-full max-w-sm">
-      <.slider id={"#{@id}-volume"} name="volume_ar" value={70} aria-label="مستوى الصوت" />
+    <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-8">
+      <.slider
+        id={"#{@id}-volume"}
+        name="volume"
+        value={30}
+        aria-label="مستوى الصوت"
+      />
+      <.slider
+        id={"#{@id}-price"}
+        name="price"
+        value={[10, 40]}
+        aria-label="السعر"
+        labels={["أدنى سعر", "أعلى سعر"]}
+      />
     </div>
     """
   end

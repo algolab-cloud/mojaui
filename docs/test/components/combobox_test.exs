@@ -25,7 +25,7 @@ defmodule MojaUIDocs.Components.ComboboxTest do
       assert attr_of(html, "ui-combobox", "id") == "fruit"
       assert root(html, "id") =~ ~r/^fruit-[0-9a-z]+$/
       assert root(html, "data-moja-id") == "fruit"
-      assert root(html, "data-moja-combobox") == ""
+      assert root(html, "data-moja-combobox") == "button"
       assert attr_of(html, "#fruit-trigger", "type") == "button"
       assert attr_of(html, "ui-combobox-content", "id") == "fruit-content"
       assert attr_of(html, "ui-combobox-list", "id") == "fruit-list"
@@ -362,6 +362,87 @@ defmodule MojaUIDocs.Components.ComboboxTest do
       assert html =~ ~r{<span data-moja-combobox-value[^>]*>Pick</span>}
       assert attr_of(html, "#fruit-search", "placeholder") == "Find…"
       assert html =~ ~r{<ui-combobox-empty[^>]*>\s*Nothing.\s*</ui-combobox-empty>}
+    end
+  end
+
+  describe "typed into, clear, slots" do
+    test "the field is on the page, anchors the list and carries the error" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.combobox
+          id="t"
+          name="t"
+          variant="input"
+          clearable
+          aria-invalid="true"
+          aria-describedby="t-error"
+          class="max-w-sm"
+          options={[{"Arusha", "arusha"}]}
+        >
+          <:leading><i id="lead"></i></:leading>
+        </.combobox>
+        """)
+
+      assert attr_of(html, "#t-box ui-combobox-input > input", "id") == "t-search"
+      assert attr_of(html, "#t-search", "aria-invalid") == "true"
+      assert attr_of(html, "#t-search", "aria-describedby") == "t-error"
+      assert attr_of(html, "ui-combobox-content", "anchor") == "#t-box"
+      assert attr_of(html, "#t-box > i", "id") == "lead"
+      assert "max-w-sm" in classes(html, "#t-box")
+      assert "min-h-9" in classes(html, "#t-box")
+    end
+
+    test "chips with multiple, and the names in both languages" do
+      assigns = %{}
+
+      render = fn ->
+        rendered_to_string(~H"""
+        <.combobox
+          id="t"
+          name="t"
+          variant="input"
+          multiple
+          clearable
+          options={["a"]}
+          value={["a"]}
+        />
+        """)
+      end
+
+      html = with_locale("en", render)
+      assert attr_of(html, "ui-combobox-chips input", "id") == "t-search"
+      assert attr_of(html, "#t-clear", "aria-label") == "Clear selection"
+      assert attr_of(html, "#t-trigger", "aria-label") == "Show options"
+      assert attr_of(html, "[data-moja-root]", "data-moja-remove-text") == "Remove {label}"
+
+      html = with_locale("sw", render)
+      assert attr_of(html, "#t-clear", "aria-label") == "Ondoa uchaguzi"
+      assert attr_of(html, "#t-trigger", "aria-label") == "Onyesha chaguo"
+      assert attr_of(html, "[data-moja-root]", "data-moja-remove-text") == "Ondoa {label}"
+    end
+
+    test "the item slot gets the option as passed, in and out of a group; keywords match too" do
+      assigns = %{
+        options: [
+          %{label: "Amina", value: "amina", role: "Owner", keywords: ["boss", "am"]},
+          {"More", [%{label: "Juma", value: "juma", role: "Viewer"}]}
+        ]
+      }
+
+      html =
+        rendered_to_string(~H"""
+        <.combobox id="t" name="t" options={@options} separators auto_highlight={false}>
+          <:item :let={p}><b id={"role-#{p.value}"} data-role={p.role}>{p.label}</b></:item>
+        </.combobox>
+        """)
+
+      assert attr_of(html, "ui-combobox-item[value=amina] b", "data-role") == "Owner"
+      assert attr_of(html, "ui-combobox-group ui-combobox-item b", "data-role") == "Viewer"
+      assert attr_of(html, "ui-combobox-item[value=amina]", "keywords") == "boss,am"
+      assert attr_of(html, "ui-combobox", "auto-highlight") == nil
+      assert html =~ "<ui-combobox-separator"
     end
   end
 

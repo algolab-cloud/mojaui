@@ -227,6 +227,22 @@
   --shadow-lg: var(--elevation-4);
 }
 
+/* The moving shine of `marker_content shimmer`: it passes over the text, then
+   rests out of sight for the last quarter. */
+@theme {
+  --animate-shimmer: moja-shimmer 2.5s linear infinite;
+
+  @keyframes moja-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    75%,
+    to {
+      background-position: 0% 0;
+    }
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);

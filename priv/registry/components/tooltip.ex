@@ -110,6 +110,13 @@ defmodule MojaUI.Components.Tooltip do
     doc:
       "Where the bubble opens. It flips to the other side when there is no room, and the arrow follows."
 
+  attr :align, :string,
+    default: "center",
+    values: ~w(start center end),
+    doc: "How it lines up along that edge. `start` and `end` follow the page's direction."
+
+  attr :align_offset, :integer, default: 0, doc: "Moves it along that edge, in px."
+
   attr :side_offset, :integer,
     default: 0,
     doc: "Pixels between the arrow's tip and the trigger, as shadcn's `sideOffset`."
@@ -125,6 +132,8 @@ defmodule MojaUI.Components.Tooltip do
     <ui-tooltip-content
       hidden
       side={@side}
+      align={@align}
+      align-offset={@align_offset}
       side-offset={@gap}
       class={
         cn([

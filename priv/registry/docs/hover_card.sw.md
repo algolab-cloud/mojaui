@@ -50,6 +50,7 @@ Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma 
 - `side`: ukingo wa kiungo ambapo hufunguka. Hugeukia upande mwingine pasipo nafasi.
 - `align`: jinsi inavyojipanga na kiungo kwenye ukingo huo. `start` na `end` hufuata `dir`.
 - `side_offset`: pikseli kati ya kiungo na kadi.
+- `align_offset`: huisogeza kando ya ukingo huo, kwa px.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kadi, na yako yanashinda (`w-80`).
 - `rest`: sifa nyingine.
 - `inner_block`: maudhui ya kadi.

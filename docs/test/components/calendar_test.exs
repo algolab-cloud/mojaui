@@ -127,6 +127,86 @@ defmodule MojaUIDocs.Components.CalendarTest do
     end
   end
 
+  describe "several days, ranges and months" do
+    test "a range takes a Date.Range, a pair, a list and a map, and is put in order" do
+      for value <- [
+            Date.range(~D[2026-10-12], ~D[2026-10-16]),
+            {"2026-10-16", ~D[2026-10-12]},
+            ["2026-10-12", "2026-10-16"],
+            %{"from" => "2026-10-12", "to" => "2026-10-16"},
+            %{from: ~D[2026-10-12], to: ~D[2026-10-16]}
+          ] do
+        html = calendar_html(mode: "range", value: value)
+        assert attr_of(html, "ui-calendar", "mode") == "range"
+        assert attr_of(html, "ui-calendar", "default-value") == "2026-10-12,2026-10-16"
+
+        assert attr_of(html, "[data-moja-root]", "data-moja-value") ==
+                 ~s(["2026-10-12","2026-10-16"])
+      end
+
+      for empty <- [nil, "", [], {nil, "2026-10-16"}] do
+        html = calendar_html(mode: "range", value: empty)
+        assert attr_of(html, "[data-moja-root]", "data-moja-value") == ""
+      end
+
+      assert_raise ArgumentError, ~r/a range as/, fn ->
+        calendar_html(mode: "range", value: "2026-10-12")
+      end
+    end
+
+    test "several days are sorted, each once" do
+      html = calendar_html(mode: "multiple", value: ["2026-10-16", ~D[2026-10-12], "2026-10-16"])
+
+      assert attr_of(html, "[data-moja-root]", "data-moja-value") ==
+               ~s(["2026-10-12","2026-10-16"])
+    end
+
+    test "months side by side: a grid each, by offset, over the end of the year" do
+      with_locale("sw", fn ->
+        html = calendar_html(months: 2, month: "2026-12", page_by: "page")
+        assert attr_of(html, "ui-calendar", "months") == "2"
+        assert attr_of(html, "ui-calendar", "page-by") == "page"
+        assert attr_of(html, "#due-grid", "offset") == "0"
+        assert attr_of(html, "#due-grid-1", "offset") == "1"
+        assert html =~ ~r{data-moja-month="1"[^>]*>\s*Januari 2027\s*<}
+        assert html =~ "Desemba 2026, Januari 2027"
+      end)
+
+      html = calendar_html(months: 2, caption: "dropdown")
+      assert attr_of(html, "select#due-month-1", "data-moja-offset") == "1"
+    end
+
+    test "limits of a range, and unavailable days given as a Date.Range" do
+      html =
+        calendar_html(
+          mode: "range",
+          min_days: 2,
+          max_days: 7,
+          allow_unavailable: true,
+          unavailable: [Date.range(~D[2026-10-05], ~D[2026-10-07]), "2026-10-20"]
+        )
+
+      assert attr_of(html, "ui-calendar", "min-days") == "2"
+      assert attr_of(html, "ui-calendar", "max-days") == "7"
+      assert attr_of(html, "ui-calendar", "allow-unavailable") == ""
+
+      assert attr_of(html, "ui-calendar", "unavailable") ==
+               "2026-10-05,2026-10-06,2026-10-07,2026-10-20"
+    end
+
+    test "the name of a week row is translated" do
+      week = fn html -> JSON.decode!(attr_of(html, "ui-calendar", "data-moja-names"))["week"] end
+
+      assert with_locale("en", fn -> week.(calendar_html(show_week_numbers: true)) end) ==
+               "Week {number}"
+
+      assert with_locale("sw", fn -> week.(calendar_html(show_week_numbers: true)) end) ==
+               "Wiki ya {number}"
+
+      assert attr_of(calendar_html(), "ui-calendar", "data-moja-week-numbers") == nil
+    end
+  end
+
   describe "classes (shadcn new-york v4)" do
     test "the root: p-3, a 32 px cell size, the caller's class merged" do
       cls = classes(calendar_html(class: "rounded-md border"), "ui-calendar")

@@ -2,7 +2,19 @@
 // screen reader (the status region), a failed copy, escaping, the keyboard.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "line_numbers", "highlighted"] as const;
+const EXAMPLES = [
+  "basic",
+  "line_numbers",
+  "highlighted",
+  "highlighted_lines",
+  "diff",
+  "actions",
+  "height",
+  "show_more",
+  "streaming",
+  "destructive",
+  "tabs",
+] as const;
 
 // Replaces the clipboard so every engine can be asserted on, with no
 // permission prompt. `fail` makes both ways of copying refuse.
@@ -32,7 +44,7 @@ test.describe("axe", () => {
       await forEachTheme(async (theme) => {
         await gotoExample("code_block", example, { theme });
         await expect(
-          page.locator('[data-slot="code-block"]').first()
+          page.locator('[data-slot="code-block"]').first(),
         ).toBeVisible();
         await axeCheck(page);
       });
@@ -51,10 +63,10 @@ test.describe("copy", () => {
     await block.getByRole("button", { name: "Copy code" }).click();
 
     await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
-      "Code copied"
+      "Code copied",
     );
     await expect(
-      block.locator('[data-slot="code-block-status"]')
+      block.locator('[data-slot="code-block-status"]'),
     ).toHaveAttribute("role", "status");
     expect(await page.evaluate(() => (window as any).__copied)).toEqual([
       'defmodule Greeter do\n  def hello(name), do: "Hello, #{name}!"\nend',
@@ -83,7 +95,7 @@ test.describe("copy", () => {
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Copy code" }).click();
     await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
-      "Could not copy"
+      "Could not copy",
     );
     await expect(block).not.toHaveAttribute("data-copied", "true");
   });
@@ -94,7 +106,7 @@ test.describe("copy", () => {
     const block = page.locator('[data-slot="code-block"]').first();
     await block.getByRole("button", { name: "Nakili msimbo" }).click();
     await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
-      "Msimbo umenakiliwa"
+      "Msimbo umenakiliwa",
     );
   });
 
@@ -108,7 +120,7 @@ test.describe("copy", () => {
     await block.getByRole("button", { name: "Copy code" }).focus();
     await page.keyboard.press("Enter");
     await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
-      "Code copied"
+      "Code copied",
     );
     await page.keyboard.press("Tab");
     await expect(block.locator("pre")).toBeFocused();
@@ -138,12 +150,111 @@ test.describe("without the async clipboard", () => {
     await button.focus();
     await page.keyboard.press("Enter");
     await expect(block.locator('[data-slot="code-block-status"]')).toHaveText(
-      "Code copied"
+      "Code copied",
     );
     expect(await page.evaluate(() => (window as any).__copied)).toBe(
-      "mix moja_ui.add button"
+      "mix moja_ui.add button",
     );
     await expect(button).toBeFocused();
+  });
+});
+
+test.describe("long, changed and growing code", () => {
+  test("Show more opens it, and it stays open through ticks and a reconnect", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("code_block", "show_more");
+    const pre = page.locator("#code-block-more-code");
+    const height = () => pre.evaluate((el) => el.clientHeight);
+    // Eight lines of 24 px and half a line to show that there is more.
+    expect(await height()).toBeLessThan(24 * 9);
+    const button = page.getByRole("button", { name: "Show more" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await button.focus();
+    await page.keyboard.press("Enter");
+    const less = page.getByRole("button", { name: "Show less" });
+    await expect(less).toHaveAttribute("aria-expanded", "true");
+    await expect(less).toBeFocused();
+    const open = await height();
+    expect(open).toBeGreaterThan(24 * 18);
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await reconnect(page);
+    await expect(less).toHaveAttribute("aria-expanded", "true");
+    expect(await height()).toBe(open);
+    await less.click();
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(await height()).toBeLessThan(24 * 9);
+  });
+
+  test("a diff is copied, and selected, without its marks", async ({
+    page,
+    gotoExample,
+  }) => {
+    await stubClipboard(page);
+    await gotoExample("code_block", "diff");
+    await page.getByRole("button", { name: "Copy code" }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__copied))
+      .toEqual(['defp deps do\n  [\n    {:phoenix, "~> 1.8"},\n  ]\nend']);
+    const text = await page
+      .locator('[data-slot="code-block-code"]')
+      .evaluate((el) => {
+        getSelection()!.selectAllChildren(el);
+        return getSelection()!.toString();
+      });
+    expect(text).toContain('\n    {:phoenix, "~> 1.7"},\n    {:phoenix');
+  });
+
+  test("a button in the header wraps the lines", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("code_block", "actions");
+    const pre = page.locator('[data-slot="code-block-pre"]');
+    const over = () => pre.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(await over()).toBeGreaterThan(20);
+    await page.getByRole("button", { name: "Wrap long lines" }).click();
+    await expect.poll(over).toBe(0);
+  });
+
+  test("text that streams in: only the change is sent, the end stays in view, copy takes what is there", async ({
+    page,
+    gotoExample,
+  }) => {
+    const frames: string[] = [];
+    page.on("websocket", (ws) =>
+      ws.on("framereceived", (f) => frames.push(String(f.payload))),
+    );
+    await stubClipboard(page);
+    await gotoExample("code_block", "streaming");
+    const block = page.locator("#code-block-streaming");
+    const pre = page.locator("#code-block-streaming-code");
+    await expect(block).toHaveAttribute("aria-busy", "true");
+    await expect(block).toContainText("def hello(name)");
+    await block.getByRole("button", { name: "Copy code" }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__copied[0]))
+      .toMatch(/^defmodule Greeter do\n  @greetings/);
+
+    await expect(page.locator("#code-block-again")).toBeEnabled({
+      timeout: 15000,
+    });
+    await expect(block).not.toHaveAttribute("aria-busy", /./);
+    await expect(block).toContainText("Kwaheri");
+    // The message that brought the tenth line did not repeat the second.
+    const tenth = frames.find(
+      (f) => f.includes('"diff"') && f.includes("def goodbye"),
+    );
+    expect(tenth).toBeTruthy();
+    expect(tenth).not.toContain("@greetings ~w");
+    const left = await pre.evaluate(
+      (el) => el.scrollHeight - el.scrollTop - el.clientHeight,
+    );
+    expect(left).toBeLessThan(30);
+    expect(await pre.evaluate((el) => el.scrollTop)).toBeGreaterThan(20);
   });
 });
 
@@ -209,7 +320,7 @@ test.describe("the code is escaped", () => {
   }) => {
     await gotoExample("code_block", "highlighted");
     await expect(
-      page.locator('[data-slot="code-block-code"] span.font-semibold').first()
+      page.locator('[data-slot="code-block-code"] span.font-semibold').first(),
     ).toHaveText("def");
   });
 });

@@ -129,6 +129,17 @@ defmodule MojaUI.Components.Select do
       "The accessible name, read by screen readers and not shown. Leave it out when a visible `<label for>` names the select."
 
   attr :size, :string, default: @default_size, values: ~w(default sm)
+
+  attr :side, :string,
+    default: "bottom",
+    values: ~w(top right bottom left),
+    doc: "The edge the list opens on. It flips to the other side when there is no room."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "How the list lines up along that edge. `start` and `end` follow the page's direction."
+
   attr :disabled, :boolean, default: false
   attr :required, :boolean, default: false
 
@@ -239,8 +250,8 @@ defmodule MojaUI.Components.Select do
         </ui-select-trigger>
         <ui-select-content
           id={"#{@id}-content"}
-          side="bottom"
-          align="start"
+          side={@side}
+          align={@align}
           side-offset="4"
           hidden
           class={@content_classes}

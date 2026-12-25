@@ -196,6 +196,8 @@ defmodule MojaUI.Components.DropdownMenu do
   attr :align, :string, default: "start", values: ~w(start center end)
   attr :side, :string, default: "bottom", values: ~w(top right bottom left)
   attr :side_offset, :integer, default: 4, doc: "The gap between the trigger and the menu, in px."
+
+  attr :align_offset, :integer, default: 0, doc: "Moves it along that edge, in px."
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -209,6 +211,7 @@ defmodule MojaUI.Components.DropdownMenu do
       data-slot="dropdown-menu-content"
       side={@side}
       align={@align}
+      align-offset={@align_offset}
       side-offset={@side_offset}
       class={@classes}
       {@rest}

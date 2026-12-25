@@ -21,7 +21,7 @@ defmodule MojaUI.Examples.CodeBlock.Height do
         code={code()}
         title="routes.ex"
         line_numbers
-        class="[&_pre]:max-h-48 [&_pre]:overflow-auto"
+        max_lines={8}
       />
     </div>
     """

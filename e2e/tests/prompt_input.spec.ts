@@ -11,14 +11,25 @@ const open = async (page: Page, gotoExample: any, example: string) => {
 };
 
 for (const example of ["demo", "files", "edit", "form", "states", "rtl"])
-  test(`${example} passes axe in both themes`, async ({ page, gotoExample, axeCheck, forEachTheme }) => {
+  test(`${example} passes axe in both themes`, async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
     await forEachTheme(async (theme) => {
-      await gotoExample("prompt_input", example, { theme, locale: theme === "dark" ? "sw" : "en" });
+      await gotoExample("prompt_input", example, {
+        theme,
+        locale: theme === "dark" ? "sw" : "en",
+      });
       await axeCheck(page);
     });
   });
 
-test("Enter sends and empties, Shift+Enter is a line, blank is not sent", async ({ page, gotoExample }) => {
+test("Enter sends and empties, Shift+Enter is a line, blank is not sent", async ({
+  page,
+  gotoExample,
+}) => {
   const { field, button } = await open(page, gotoExample, "demo");
   await field.focus();
   await page.keyboard.press("Enter");
@@ -37,18 +48,31 @@ test("Enter sends and empties, Shift+Enter is a line, blank is not sent", async 
   await expect(button).toHaveAttribute("data-state", "stop");
 });
 
-test("Enter that ends a composed word does not send", async ({ page, gotoExample }) => {
+test("Enter that ends a composed word does not send", async ({
+  page,
+  gotoExample,
+}) => {
   const { field, button } = await open(page, gotoExample, "demo");
   await field.fill("にほん");
   await field.evaluate((el) =>
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true })),
+    el.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
   );
   await page.waitForTimeout(150);
   await expect(field).toHaveValue("にほん");
   await expect(button).toHaveAttribute("data-state", "send");
 });
 
-test("while the answer comes: the same button stops, and the next text is kept", async ({ page, gotoExample }) => {
+test("while the answer comes: the same button stops, and the next text is kept", async ({
+  page,
+  gotoExample,
+}) => {
   const { field, button } = await open(page, gotoExample, "demo");
   await field.fill("first");
   await button.focus();
@@ -65,7 +89,11 @@ test("while the answer comes: the same button stops, and the next text is kept",
   await expect(field).toHaveValue("second");
 });
 
-test("the draft and the caret live through a lost connection, and nothing is sent without one", async ({ page, gotoExample, reconnect }) => {
+test("the draft and the caret live through a lost connection, and nothing is sent without one", async ({
+  page,
+  gotoExample,
+  reconnect,
+}) => {
   const { field, button } = await open(page, gotoExample, "demo");
   await field.fill("a draft");
   await field.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(2, 2));
@@ -75,10 +103,15 @@ test("the draft and the caret live through a lost connection, and nothing is sen
   await reconnect(page);
   await expect(field).toHaveValue("a draft");
   await expect(button).toHaveAttribute("data-state", "send");
-  expect(await field.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe(2);
+  expect(
+    await field.evaluate((el: HTMLTextAreaElement) => el.selectionStart),
+  ).toBe(2);
 });
 
-test("`value` puts a text in the field; typing over it is the person's", async ({ page, gotoExample }) => {
+test("`value` puts a text in the field; typing over it is the person's", async ({
+  page,
+  gotoExample,
+}) => {
   const { field } = await open(page, gotoExample, "edit");
   await page.getByRole("button", { name: "Change this message" }).click();
   await expect(field).toHaveValue("Order 20 bags of cement");
@@ -87,18 +120,28 @@ test("`value` puts a text in the field; typing over it is the person's", async (
   await expect(field).toHaveValue("");
 });
 
-test("the server counts while one types fast, and the text is not touched", async ({ page, gotoExample }) => {
+test("the server counts while one types fast, and the text is not touched", async ({
+  page,
+  gotoExample,
+}) => {
   const { field } = await open(page, gotoExample, "form");
-  const text = "The quick brown fox jumps over the lazy dog, and then it goes home to sleep for a week.";
+  const text =
+    "The quick brown fox jumps over the lazy dog, and then it goes home to sleep for a week.";
   await field.pressSequentially(text, { delay: 4 });
   await expect(field).toHaveValue(text);
-  await expect(page.getByRole("status")).toContainText(`Too long by ${text.length - 80}`);
+  await expect(page.getByRole("status")).toContainText(
+    `Too long by ${text.length - 80}`,
+  );
   await expect(field).toHaveAttribute("aria-invalid", "true");
 });
 
 test("a file can be sent without a text", async ({ page, gotoExample }) => {
   const { button } = await open(page, gotoExample, "files");
-  await page.locator("input[type=file]").setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "note.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("hello"),
+  });
   await expect(page.getByText("note.txt").first()).toBeVisible();
   await button.click();
   await expect(page.getByText("Sent with note.txt.")).toBeVisible();

@@ -1,7 +1,7 @@
 defmodule MojaUI.Components.Combobox do
   @moduledoc """
-  A button that opens a searchable list of options, filtered in the browser or
-  searched on the server.
+  A searchable list of options, opened from a button or typed into directly,
+  filtered in the browser or searched on the server.
 
   The behaviour (opening, the keyboard, the search field, top-layer positioning,
   the value submitted with a form) comes from UI SDK's `ui-combobox`, with its
@@ -36,6 +36,37 @@ defmodule MojaUI.Components.Combobox do
   list, choosing an option toggles it and keeps the list open, and the form
   receives `name[]`.
 
+  ## Typed into directly
+
+  `variant="input"` puts the text field on the page, as shadcn/ui's
+  `ComboboxInput`; the list opens under it while the person types. With
+  `multiple`, each choice is a chip in the field: the arrow keys reach the
+  chips, and `Backspace` in the empty field removes the last one. A `:leading`
+  slot holds an icon before the text.
+
+      <.combobox id="skills" name="skills" variant="input" multiple label="Skills"
+        options={@skills} value={["elixir"]} />
+
+  `clearable` adds a button that empties either variant. The first match is
+  highlighted while the person types, so `Enter` takes it; `auto_highlight={false}`
+  leaves that to the arrow keys.
+
+  ## Options with more than text
+
+  An `:item` slot draws each option, and is given what you passed for it, so a
+  map may carry more than its label and value. The label is still what the
+  field shows and what typing is matched with; `keywords` in the map adds words
+  that match too:
+
+      <.combobox id="owner" name="owner" label="Owner"
+        options={[%{label: "Amina Juma", value: "amina", role: "Editor", keywords: ["amina@example.com"]}]}>
+        <:item :let={person}>
+          {person.label} <span class="text-muted-foreground">{person.role}</span>
+        </:item>
+      </.combobox>
+
+  Results of a server search show their label only.
+
   In a form, pass `field={@form[:fruit]}`, or put the combobox in a `<.field>`
   and spread its attributes. The combobox is a form-associated element, so
   `phx-change` and submit receive its value with no hook; the search field's
@@ -66,6 +97,8 @@ defmodule MojaUI.Components.Combobox do
   | `Enter` | In the search field: chooses the highlighted option, closes the list and returns focus to the button |
   | `Escape` | Closes the list without choosing and returns focus to the button |
   | `Tab` | Closes the list without choosing and moves focus on |
+  | `Backspace` | In the empty field of `variant="input"` with `multiple`: removes the last choice |
+  | `ArrowLeft`, `ArrowRight` | In that field: moves between the text and the chips |
   """
   use MojaUI.Component, sdk: "0.1.0-beta.25"
   use Gettext, backend: MojaUI.Host.Gettext
@@ -87,6 +120,20 @@ defmodule MojaUI.Components.Combobox do
     variants: [size: %{"default" => "h-9", "sm" => "h-8"}],
     defaults: [size: @default_size]
   ]
+
+  # `variant="input"`: shadcn's InputGroup around the field, and its
+  # ComboboxChips with `multiple`. The box carries the focus line of a text field.
+  @box [
+    base:
+      "flex w-full items-center gap-1 rounded-md border border-input bg-transparent ps-3 pe-1 text-sm shadow-xs transition-[color,box-shadow] has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[input[aria-invalid=true]]:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    variants: [size: %{"default" => "min-h-9", "sm" => "min-h-8"}],
+    defaults: [size: @default_size]
+  ]
+  @field_class "h-7 min-w-32 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+  @chips_class "flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1"
+  @chip_class "flex h-6 w-fit max-w-full items-center gap-1 rounded-sm bg-muted ps-1.5 text-xs font-medium whitespace-nowrap text-foreground"
+  @chip_remove_class "flex size-6 items-center justify-center rounded-sm opacity-50 hover:opacity-100"
+  @icon_button_class "flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
 
   # shadcn's PopoverContent with `p-0` around a Command, as wide as the button
   # (`--anchor-width`), and as tall as the room below it.
@@ -110,6 +157,7 @@ defmodule MojaUI.Components.Combobox do
   # CommandItem, highlighted by UI SDK's `data-highlighted`.
   @item_class "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
   @indicator_class "ms-auto flex size-4 items-center justify-center"
+  @separator_class "-mx-1 my-1 block h-px bg-border"
   @group_label_class "px-2 py-1.5 text-xs font-medium text-muted-foreground"
 
   @doc """
@@ -173,7 +221,30 @@ defmodule MojaUI.Components.Combobox do
       "The accessible name, read by screen readers and not shown. Leave it out when a " <>
         "visible `<label for>` names the combobox."
 
+  attr :variant, :string,
+    default: "button",
+    values: ~w(button input),
+    doc: "A button that opens the search, or a field that is typed into on the page."
+
   attr :size, :string, default: @default_size, values: ~w(default sm)
+
+  attr :side, :string,
+    default: "bottom",
+    values: ~w(top right bottom left),
+    doc: "The edge the list opens on. It flips to the other side when there is no room."
+
+  attr :align, :string,
+    default: "start",
+    values: ~w(start center end),
+    doc: "How the list lines up along that edge. `start` and `end` follow the page's direction."
+
+  attr :clearable, :boolean, default: false, doc: "Adds a button that removes the choice."
+
+  attr :auto_highlight, :boolean,
+    default: true,
+    doc: "Highlights the first match while the person types, so `Enter` takes it."
+
+  attr :separators, :boolean, default: false, doc: "A line between the groups."
   attr :multiple, :boolean, default: false, doc: "Several values; the value is a list."
   attr :disabled, :boolean, default: false
   attr :required, :boolean, default: false
@@ -191,9 +262,14 @@ defmodule MojaUI.Components.Combobox do
     doc: ~s(An event name or a `%JS{}`; receives `%{"id" => id, "value" => value}`.)
 
   attr :target, :any, default: nil, doc: "`phx-target` for `on_change` and `on_search`."
-  attr :class, :any, default: nil, doc: "Merged into the button's classes."
+  attr :class, :any, default: nil, doc: "Merged into the classes of the button or the field."
   attr :content_class, :any, default: nil, doc: "Merged into the popup's classes."
   attr :rest, :global, doc: "Spread on the wrapper."
+
+  slot :item,
+    doc: "Draws an option, given with `:let` as you passed it. Not for a server search."
+
+  slot :leading, doc: "Before the text of `variant=\"input\"`, such as an icon."
 
   def combobox(%{field: %Phoenix.HTML.FormField{} = field} = assigns) do
     errors = if Phoenix.Component.used_input?(field), do: field.errors, else: []
@@ -225,7 +301,9 @@ defmodule MojaUI.Components.Combobox do
     # takes the focus away.
     remount =
       {options, texts, assigns.label, name, assigns.size, multiple, assigns.disabled,
-       assigns.required, search?, assigns.class, assigns.content_class}
+       assigns.required, search?, assigns.class, assigns.content_class,
+       {assigns.variant, assigns.clearable, assigns.auto_highlight, assigns.separators,
+        assigns.item != [] && assigns.options}}
 
     assigns =
       assigns
@@ -244,7 +322,14 @@ defmodule MojaUI.Components.Combobox do
       |> assign(:name, name)
       |> assign(:default_value, default_value(value))
       |> assign(:on_search_js, to_js(assigns.on_search, assigns.target))
-      |> assign(:trigger_class, cn([variants(@trigger, assigns), assigns.class]))
+      |> assign(:input?, assigns.variant == "input")
+      # With a clear button, the caller's class sizes the box around both.
+      |> assign(
+        :trigger_class,
+        cn([variants(@trigger, assigns), !assigns.clearable && assigns.class])
+      )
+      |> assign(:trigger_box_class, if(assigns.clearable, do: cn(["relative", assigns.class])))
+      |> assign(:box_class, cn([variants(@box, assigns), assigns.class]))
       |> assign(:content_classes, cn([@content_class, assigns.content_class]))
       |> assign(:invalid, if(assigns[:"aria-invalid"] in [true, "true"], do: "true"))
       |> assign(:describedby, assigns[:"aria-describedby"])
@@ -256,7 +341,13 @@ defmodule MojaUI.Components.Combobox do
         status: @status_class,
         item: @item_class,
         indicator: @indicator_class,
-        group_label: @group_label_class
+        group_label: @group_label_class,
+        separator: @separator_class,
+        field: @field_class,
+        chips: @chips_class,
+        chip: @chip_class,
+        chip_remove: @chip_remove_class,
+        icon_button: @icon_button_class
       })
 
     ~H"""
@@ -268,7 +359,8 @@ defmodule MojaUI.Components.Combobox do
       items={@payload}
       on_change={@on_change}
       target={@target}
-      data-moja-combobox
+      data-moja-combobox={@variant}
+      data-moja-remove-text={(@input? and @multiple) && @texts["remove"]}
       data-moja-text={@encoded_texts}
       data-moja-value-label={@server_label}
       data-moja-on-search={@on_search_js}
@@ -283,7 +375,7 @@ defmodule MojaUI.Components.Combobox do
         name={@name}
         default-value={@default_value}
         filter={if @search?, do: "false", else: "contains"}
-        auto-highlight
+        auto-highlight={@auto_highlight}
         multiple={@multiple}
         disabled={@disabled}
         required={@required}
@@ -291,32 +383,68 @@ defmodule MojaUI.Components.Combobox do
         <ui-combobox-label :if={@label} id={"#{@id}-label"} class="sr-only">
           {@label}
         </ui-combobox-label>
-        <ui-combobox-trigger>
-          <button
-            type="button"
-            id={"#{@id}-trigger"}
-            data-size={@size}
-            data-placeholder={is_nil(@shown)}
-            aria-labelledby={"#{@id}-label #{@id}-trigger"}
-            aria-invalid={@invalid}
-            aria-describedby={@describedby}
-            disabled={@disabled}
-            class={@trigger_class}
-          >
-            <span data-moja-combobox-value class="truncate">{@shown || @texts["placeholder"]}</span>
-            <.icon name="chevrons-up-down" class="size-4 opacity-50" />
-          </button>
-        </ui-combobox-trigger>
+        <div :if={@input?} id={"#{@id}-box"} data-size={@size} class={@box_class}>
+          {render_slot(@leading)}
+          <ui-combobox-chips :if={@multiple} class={@classes.chips}>
+            <.combobox_field {field_attrs(assigns)} />
+          </ui-combobox-chips>
+          <.combobox_field :if={not @multiple} {field_attrs(assigns)} />
+          <.combobox_clear :if={@clearable} id={@id} class={@classes.icon_button} />
+          <ui-combobox-trigger>
+            <button
+              type="button"
+              id={"#{@id}-trigger"}
+              tabindex="-1"
+              aria-label={dgettext("moja_ui", "Show options")}
+              disabled={@disabled}
+              class={@classes.icon_button}
+            >
+              <.icon name="chevron-down" />
+            </button>
+          </ui-combobox-trigger>
+        </div>
+        <div :if={not @input?} class={@trigger_box_class || "contents"}>
+          <ui-combobox-trigger>
+            <button
+              type="button"
+              id={"#{@id}-trigger"}
+              data-size={@size}
+              data-placeholder={is_nil(@shown)}
+              data-moja-placeholder={@texts["placeholder"]}
+              aria-labelledby={"#{@id}-label #{@id}-trigger"}
+              aria-invalid={@invalid}
+              aria-describedby={@describedby}
+              disabled={@disabled}
+              class={@trigger_class}
+            >
+              <span data-moja-combobox-value class="truncate">{@shown || @texts["placeholder"]}</span>
+              <.icon
+                name="chevrons-up-down"
+                class={["size-4 opacity-50", @clearable && "ms-7"]}
+              />
+            </button>
+          </ui-combobox-trigger>
+          <%!-- Beside the button, over its room: a button cannot hold another. --%>
+          <.combobox_clear
+            :if={@clearable}
+            id={@id}
+            class={[@classes.icon_button, "absolute end-8 top-1/2 -translate-y-1/2"]}
+          />
+        </div>
         <ui-combobox-content
           id={"#{@id}-content"}
-          anchor={"##{@id}-trigger"}
-          side="bottom"
-          align="start"
+          anchor={"##{@id}-#{if @input?, do: "box", else: "trigger"}"}
+          side={@side}
+          align={@align}
           side-offset="4"
           hidden
           class={@content_classes}
         >
-          <div data-slot="command-input-wrapper" class={@classes.search_row}>
+          <div
+            :if={not @input?}
+            data-slot="command-input-wrapper"
+            class={@classes.search_row}
+          >
             <.icon name="search" class="size-4 opacity-50" />
             <ui-combobox-input class="contents">
               <input
@@ -339,7 +467,12 @@ defmodule MojaUI.Components.Combobox do
             {@texts["no_results"]}
           </ui-combobox-empty>
           <ui-combobox-list id={"#{@id}-list"} class={@classes.list}>
-            <%= for entry <- @options do %>
+            <%= for {entry, index} <- Enum.with_index(@options) do %>
+              <ui-combobox-separator
+                :if={@separators and index > 0 and is_tuple(entry) and elem(entry, 0) == :group}
+                class={@classes.separator}
+              >
+              </ui-combobox-separator>
               <%= case entry do %>
                 <% {:group, label, items} -> %>
                   <ui-combobox-group>
@@ -347,18 +480,35 @@ defmodule MojaUI.Components.Combobox do
                       {label}
                     </ui-combobox-group-label>
                     <.combobox_item
-                      :for={{:item, item_label, item_value, disabled} <- items}
+                      :for={{{:item, item_label, item_value, item_disabled}, raw} <- items}
                       value={item_value}
                       label={item_label}
-                      disabled={disabled}
+                      disabled={item_disabled}
+                      raw={raw}
+                      slot={@item}
                     />
                   </ui-combobox-group>
-                <% {:item, label, item_value, disabled} -> %>
-                  <.combobox_item value={item_value} label={label} disabled={disabled} />
+                <% {{:item, item_label, item_value, item_disabled}, raw} -> %>
+                  <.combobox_item
+                    value={item_value}
+                    label={item_label}
+                    disabled={item_disabled}
+                    raw={raw}
+                    slot={@item}
+                  />
               <% end %>
             <% end %>
           </ui-combobox-list>
         </ui-combobox-content>
+        <template :if={@input? and @multiple}>
+          <ui-combobox-chip class={@classes.chip}>
+            <ui-combobox-chip-remove>
+              <button type="button" class={@classes.chip_remove}>
+                <.icon name="x" class="size-3" />
+              </button>
+            </ui-combobox-chip-remove>
+          </ui-combobox-chip>
+        </template>
         <template :if={@search?}>
           <ui-combobox-item class={@classes.item}>
             <ui-combobox-item-indicator class={@classes.indicator}>
@@ -371,25 +521,102 @@ defmodule MojaUI.Components.Combobox do
     """
   end
 
+  defp field_attrs(assigns) do
+    %{
+      id: "#{assigns.id}-search",
+      label_id: "#{assigns.id}-label",
+      label: assigns.label,
+      placeholder: assigns.placeholder || assigns.search_placeholder,
+      invalid: assigns.invalid,
+      describedby: assigns.describedby,
+      disabled: assigns.disabled,
+      class: @field_class
+    }
+  end
+
+  attr :id, :string, required: true
+  attr :label_id, :string, required: true
+  attr :label, :string, default: nil
+  attr :placeholder, :string, default: nil
+  attr :invalid, :string, default: nil
+  attr :describedby, :string, default: nil
+  attr :disabled, :boolean, default: false
+  attr :class, :any, default: nil
+
+  defp combobox_field(assigns) do
+    ~H"""
+    <ui-combobox-input class="contents">
+      <input
+        id={@id}
+        data-slot="combobox-input"
+        type="text"
+        autocomplete="off"
+        aria-labelledby={@label_id}
+        aria-invalid={@invalid}
+        aria-describedby={@describedby}
+        placeholder={@placeholder || dgettext("moja_ui", "Search…")}
+        disabled={@disabled}
+        class={@class}
+      />
+    </ui-combobox-input>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :class, :any, default: nil
+
+  defp combobox_clear(assigns) do
+    ~H"""
+    <ui-combobox-clear>
+      <button
+        type="button"
+        id={"#{@id}-clear"}
+        aria-label={dgettext("moja_ui", "Clear selection")}
+        class={@class}
+      >
+        <.icon name="x" />
+      </button>
+    </ui-combobox-clear>
+    """
+  end
+
   attr :value, :string, required: true
   attr :label, :string, required: true
   attr :disabled, :boolean, default: false
+  attr :raw, :any, default: nil, doc: "The option as the caller passed it."
+  attr :slot, :any, default: []
 
   defp combobox_item(assigns) do
     assigns =
       assigns
       |> assign(:item_class, @item_class)
       |> assign(:indicator_class, @indicator_class)
+      |> assign(:keywords, keywords(assigns.raw))
 
     ~H"""
-    <ui-combobox-item value={@value} label={@label} disabled={@disabled} class={@item_class}>
-      {@label}
+    <ui-combobox-item
+      value={@value}
+      label={@label}
+      keywords={@keywords}
+      disabled={@disabled}
+      class={@item_class}
+    >
+      {if @slot == [], do: @label, else: render_slot(@slot, @raw)}
       <ui-combobox-item-indicator class={@indicator_class}>
         <.icon name="check" class="size-4" />
       </ui-combobox-item-indicator>
     </ui-combobox-item>
     """
   end
+
+  defp keywords(%{} = raw) do
+    case Map.get(raw, :keywords, Map.get(raw, "keywords")) do
+      nil -> nil
+      words -> words |> List.wrap() |> Enum.join(",")
+    end
+  end
+
+  defp keywords(_raw), do: nil
 
   # --- Text ---------------------------------------------------------------------
 
@@ -401,6 +628,8 @@ defmodule MojaUI.Components.Combobox do
         assigns.label || assigns.search_placeholder || dgettext("moja_ui", "Search…"),
       "no_results" => assigns.empty_text || dgettext("moja_ui", "No results"),
       "loading" => dgettext("moja_ui", "Loading"),
+      # js/src/combobox.js puts the choice in place of {label}.
+      "remove" => dgettext("moja_ui", "Remove %{name}", name: "{label}"),
       "one_result" => dgettext("moja_ui", "1 result"),
       # The runtime puts the count in place of {count}.
       "results" => dgettext("moja_ui", "%{count} results", count: "{count}")
@@ -412,15 +641,15 @@ defmodule MojaUI.Components.Combobox do
   @doc false
   # Options in the shapes `Phoenix.HTML.Form.options_for_select/2` takes, as
   # `{:item, label, value, disabled}` and `{:group, label, [item]}`, with
-  # labels and values as strings.
+  # labels and values as strings, each item beside what the caller passed.
   @spec normalize_options(list()) :: list()
   def normalize_options(options) when is_list(options) do
     Enum.map(options, fn
       {group, items} when is_list(items) ->
-        {:group, to_string(group), Enum.map(items, &option/1)}
+        {:group, to_string(group), Enum.map(items, &{option(&1), &1})}
 
       option ->
-        option(option)
+        {option(option), option}
     end)
   end
 
@@ -501,8 +730,8 @@ defmodule MojaUI.Components.Combobox do
 
   defp flat_items(options) do
     Enum.flat_map(options, fn
-      {:group, _label, items} -> items
-      item -> [item]
+      {:group, _label, items} -> Enum.map(items, &elem(&1, 0))
+      {item, _raw} -> [item]
     end)
   end
 

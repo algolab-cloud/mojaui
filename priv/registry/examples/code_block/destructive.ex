@@ -7,11 +7,12 @@ defmodule MojaUI.Examples.CodeBlock.Destructive do
   def title, do: dgettext("examples", "Destructive")
 
   def description,
-    do: dgettext("examples", "A red border for a command that removes data.")
+    do: dgettext("examples", "Red, for an error or output that failed.")
 
   defp code do
     String.trim_trailing("""
-    mix ecto.drop
+    ** (DBConnection.ConnectionError) connection refused
+        (db_connection) lib/db_connection.ex:1141
     """)
   end
 
@@ -21,8 +22,10 @@ defmodule MojaUI.Examples.CodeBlock.Destructive do
       <.code_block
         id="code-block-destructive"
         code={code()}
-        title={dgettext("examples", "Deletes every record")}
-        class="border-destructive/50"
+        title={dgettext("examples", "The server did not start")}
+        icon="terminal"
+        variant="destructive"
+        wrap
       />
     </div>
     """

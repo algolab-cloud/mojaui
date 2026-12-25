@@ -5,20 +5,35 @@ import { test, expect } from "../fixtures/moja";
 const EXAMPLES = ["basic", "loading"] as const;
 
 for (const example of EXAMPLES)
-  test(`sidebar_dropdown/${example} passes axe and fits, wide and on a phone`, async ({ page, gotoExample, axeCheck, forEachTheme }) => {
+  test(`sidebar_dropdown/${example} passes axe and fits, wide and on a phone`, async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
     await forEachTheme(async (theme) => {
       const width = theme === "dark" ? 390 : 1440;
       await page.setViewportSize({ width, height: 900 });
-      await gotoExample("sidebar_dropdown", example, { theme, locale: theme === "dark" ? "sw" : "en" });
-      await expect(page.locator("#example-root, [id^=example]").first()).toBeAttached();
+      await gotoExample("sidebar_dropdown", example, {
+        theme,
+        locale: theme === "dark" ? "sw" : "en",
+      });
+      await expect(
+        page.locator("#example-root, [id^=example]").first(),
+      ).toBeAttached();
       // The colours fade from one theme to the other.
       await page.waitForTimeout(250);
       await axeCheck(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
     });
   });
 
-test("a section opens a menu, by pointer and by keyboard", async ({ page, gotoExample }) => {
+test("a section opens a menu, by pointer and by keyboard", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("sidebar_dropdown", "basic");
   const sales = page.locator("#example-app-nav-sales");
   await sales.click();
@@ -37,7 +52,10 @@ test("a section opens a menu, by pointer and by keyboard", async ({ page, gotoEx
   await expect(page.locator("[data-slot=breadcrumb]")).toContainText("Returns");
 });
 
-test("on a phone the menu stays on the screen", async ({ page, gotoExample }) => {
+test("on a phone the menu stays on the screen", async ({
+  page,
+  gotoExample,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoExample("sidebar_dropdown", "basic");
   await page.locator("button[data-sidebar=trigger]").first().click();

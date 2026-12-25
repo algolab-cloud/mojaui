@@ -488,7 +488,7 @@
     {
       "name": "calendar",
       "class": "c",
-      "description": "A month grid to choose one date from.",
+      "description": "A month grid to choose a date, several dates or a range from.",
       "files": [
         "components/calendar.ex"
       ],
@@ -499,48 +499,64 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 38.2,
+      "js_gz_kb": 38.7,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "range",
+        "multiple",
         "month_year",
         "presets",
         "date_time",
         "booked",
+        "range_limits",
+        "week_numbers",
         "min_max",
         "cell_size",
         "server_value",
         "rtl"
       ],
       "gettext": [
+        "Apr",
         "April",
+        "Aug",
         "August",
+        "Dec",
         "December",
+        "Feb",
         "February",
         "Fr",
+        "Jan",
         "January",
+        "Jul",
         "July",
+        "Jun",
         "June",
+        "Mar",
         "March",
         "May",
         "Mo",
         "Month",
         "Next month",
+        "Nov",
         "November",
+        "Oct",
         "October",
         "Previous month",
         "Sa",
+        "Sep",
         "September",
         "Su",
         "Th",
         "Tu",
         "We",
+        "Week {number}",
         "Year",
         "{month} {day}, {year}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "38fc93d9a774a30adc0d4fb58727a3d326a915a87815b943eab0248b4c028f98"
+      "sha256": "bb09769a47353ce2f0090b521faaeb3172778fe27b4019d65db757a2413ea9c0"
     },
     {
       "name": "card",
@@ -557,6 +573,7 @@
         "basic",
         "action",
         "image",
+        "size",
         "spacing",
         "plain",
         "rtl"
@@ -564,12 +581,12 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0970580c55e9e4a86cdcc62c432d5515bad7cd5b97a79de1315b1afe4081e1a9"
+      "sha256": "571ae3c4739ba8c2cb9043ed1d8e063faa4e357e53408f992fe1372da5a43697"
     },
     {
       "name": "carousel",
       "class": "b",
-      "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column.",
+      "description": "Slides that scroll and snap, with previous and next buttons, in a row or a column, that can go round and move by themselves.",
       "files": [
         "components/carousel.ex"
       ],
@@ -584,6 +601,9 @@
         "basic",
         "sizes",
         "spacing",
+        "loop",
+        "start",
+        "autoplay",
         "vertical",
         "server_index",
         "rtl"
@@ -591,11 +611,13 @@
       "gettext": [
         "%{index} of %{total}",
         "Next slide",
-        "Previous slide"
+        "Play the slides",
+        "Previous slide",
+        "Stop the slides"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "ed9778dd16127ed1f159f1133dae651e5886f79905e8850fcd7d47f04a49025c"
+      "sha256": "1803313df66b3fe14fc5af5c6628331ba5aeee0e43f542ed6e2372298bdc1ba2"
     },
     {
       "name": "chain_of_thought",
@@ -796,7 +818,7 @@
     {
       "name": "code_block",
       "class": "b",
-      "description": "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in.",
+      "description": "A block of code with a title and buttons, line numbers, marked and changed lines, a button for the rest, text that streams in, and colours made on the server.",
       "files": [
         "components/code_block.ex"
       ],
@@ -814,8 +836,11 @@
         "highlighted",
         "highlighted_lines",
         "diff",
+        "actions",
         "wrap",
         "height",
+        "show_more",
+        "streaming",
         "size",
         "destructive",
         "tabs",
@@ -825,11 +850,13 @@
       "gettext": [
         "Code copied",
         "Copy code",
-        "Could not copy"
+        "Could not copy",
+        "Show less",
+        "Show more"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "51c4c5a44d8b0ac35a8db688afb9f4869fdcb3f4525369aa33aeff12b8af7a06"
+      "sha256": "8c1ccc8839eb5c8a96269d68e49111c9600f43d07650f738050261bf399f81bb"
     },
     {
       "name": "collapsible",
@@ -858,7 +885,7 @@
     {
       "name": "combobox",
       "class": "c",
-      "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+      "description": "A searchable list of options, opened from a button or typed into directly, filtered in the browser or searched on the server.",
       "files": [
         "components/combobox.ex"
       ],
@@ -871,13 +898,18 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 92,
+      "js_gz_kb": 92.2,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
+        "typed",
+        "chips",
         "multiple",
+        "clear",
         "groups",
+        "people",
         "server_search",
+        "auto_highlight",
         "filter",
         "form",
         "invalid",
@@ -888,14 +920,17 @@
       "gettext": [
         "%{count} results",
         "1 result",
+        "Clear selection",
         "Loading",
         "No results",
+        "Remove %{name}",
         "Search…",
-        "Select an option"
+        "Select an option",
+        "Show options"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "2bc3a0f560909d0c268ed738494c98871b7c529a28bf83c798b7b5fcc3822511"
+      "sha256": "60d0d913723b5073d3850d06047d48561dae09fd72ab568f12b8992982990812"
     },
     {
       "name": "command",
@@ -1011,7 +1046,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9d8b80ea4ea4d91182adfcc355504f07ffc293134a6ac7b657f36578e81cbdda"
+      "sha256": "e5b20903ce84f33131fc3d539ae4411d63d44f7060a328d599080553196b8716"
     },
     {
       "name": "dashboard_full",
@@ -1187,7 +1222,7 @@
         "popover",
         "calendar"
       ],
-      "js_gz_kb": 106.5,
+      "js_gz_kb": 107.0,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1218,7 +1253,7 @@
     {
       "name": "date_picker",
       "class": "c",
-      "description": "A field that opens a calendar in a popup to choose one date.",
+      "description": "A field that opens a calendar in a popup to choose a date, a range of dates or a date and time.",
       "files": [
         "components/date_picker.ex"
       ],
@@ -1232,25 +1267,39 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 121.7,
+      "js_gz_kb": 123.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
+        "range",
+        "periods",
         "presets",
         "birthday",
         "linked",
         "date_time",
         "form",
+        "range_form",
         "server_value",
         "rtl"
       ],
       "gettext": [
+        "Close",
+        "Last 30 days",
+        "Last 7 days",
+        "Last month",
         "Pick a date",
-        "Today"
+        "Pick dates",
+        "This month",
+        "This year",
+        "Time",
+        "Today",
+        "Yesterday",
+        "{date}, {time}",
+        "{from} – {to}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9156793d1b65eeea8aabc1478aa0be598fca3ef5f1b49ddb2497279a3faab94c"
+      "sha256": "1bed2907a01a0d7d8b6c5435f08f197ecd034daf905a9dd6b4a084f485f5c950"
     },
     {
       "name": "date_range_filter",
@@ -1269,7 +1318,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 209.6,
+      "js_gz_kb": 211.4,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1328,7 +1377,7 @@
     {
       "name": "drawer",
       "class": "c",
-      "description": "A sheet that rises from the bottom of the screen, can be dragged away, and keeps its content live while it is open.",
+      "description": "A sheet that slides in from an edge of the screen, can be dragged away, rests at the heights you choose, and keeps its content live while it is open.",
       "files": [
         "components/drawer.ex"
       ],
@@ -1341,24 +1390,29 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.3,
+      "js_gz_kb": 66.7,
       "sdk_strategy": "attrs",
       "examples": [
         "demo",
         "basic",
         "form",
+        "sides",
+        "snap_points",
+        "nested",
+        "responsive",
         "scrollable",
         "tall",
         "server_open",
         "rtl"
       ],
       "gettext": [
+        "Change the height",
         "Close",
         "Loading"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "78dc207702251ede41e3717d9448d65dbe8ff856d560909f6cac8341f6e7c95b"
+      "sha256": "2f6848e23214bb0fdcb77b6c39f534e4d926d86de28507d67a789932e008bc24"
     },
     {
       "name": "dropdown_menu",
@@ -1397,7 +1451,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "dc851d0aae35ee9ed6c333aca01ba21604d8c96b314f76c91b994e304f34ca96"
+      "sha256": "727f471a05c5476c2246e4f6bfa933f3cee41643c67144a7f9e6d9aed72a66c6"
     },
     {
       "name": "dropdown_menu_extras",
@@ -1623,6 +1677,7 @@
       "examples": [
         "basic",
         "colors",
+        "large_numbers",
         "rtl"
       ],
       "gettext": [
@@ -1633,7 +1688,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "022915ac84d5317cfc3f6210c273eceb634a9d19393603d304a0ae356e47c4d0"
+      "sha256": "d4eeb8ef7932e73f7f6c185bbe6ef94ebb7c8e21d0d01e26a9c46910d99e16d0"
     },
     {
       "name": "hover_card",
@@ -1653,12 +1708,13 @@
         "delays",
         "positioning",
         "sides",
+        "position",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "4bcb78541af7005f5808c566122c28cab7a647b5e11c50550fbeb2e70a0fbcc9"
+      "sha256": "c1be52360e651d6dfc8388d61d0ce25cc13f25d60eea5e29a409aa553a8391ef"
     },
     {
       "name": "icon",
@@ -1680,7 +1736,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "b9fcbd584b91d2f96fcd340e3ccda5f69b973188dc706175f11fd2c7509b4873"
+      "sha256": "d44f536093be5dfa837e6b485be7933ba7c81ce3cc39518dbd6b96befb87ff76"
     },
     {
       "name": "inline_citation",
@@ -1931,6 +1987,7 @@
       "sdk_strategy": null,
       "examples": [
         "status",
+        "shimmer",
         "variants",
         "separator",
         "border",
@@ -1941,7 +1998,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "67e43dbbe11e94a1e2d3416bd4a77a50561658e75114e63a12139f319809436b"
+      "sha256": "b80a75f1b63d2a826c8dde94aec3b357d9435990b141776762460883d963869b"
     },
     {
       "name": "menubar",
@@ -2660,6 +2717,7 @@
         "many_options",
         "disabled",
         "invalid",
+        "position",
         "form",
         "server_value",
         "filter",
@@ -2670,7 +2728,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "cb167b2bc4d7bb337240ed2eb955b9e9b7144b6ce22566ab012776d0b5b9f1e9"
+      "sha256": "9edeccd47ec0e01ba0709c9c4f6a192158e91d33769c14e7a526732e0760f066"
     },
     {
       "name": "separator",
@@ -2713,7 +2771,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.3,
+      "js_gz_kb": 66.7,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -3633,8 +3691,8 @@
     },
     {
       "name": "slider",
-      "class": "a",
-      "description": "A native range input in shadcn's track and thumb, with the form field's id, name, value and error state.",
+      "class": "b",
+      "description": "A slider for one number, or two or more, flat or upright, on native range inputs that a form reads.",
       "files": [
         "components/slider.ex"
       ],
@@ -3645,15 +3703,21 @@
       "examples": [
         "with_field",
         "basic",
+        "two_handles",
+        "several",
+        "vertical",
         "range",
-        "controlled",
         "disabled",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "Highest value",
+        "Lowest value",
+        "Value %{number} of %{count}"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ddc8824c263d5f5465335de0d5a5dd40a2aba88d568e06526d16a60000e4692"
+      "sha256": "baff5f46af242d7be9b408279fe48a070dd1387647b7f85879cefd30d598900a"
     },
     {
       "name": "sonner",
@@ -3926,7 +3990,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": 34.5,
+      "js_gz_kb": 34.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -4200,7 +4264,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 30.2,
+      "js_gz_kb": 30.3,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -4300,7 +4364,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "3a92af555b89c5e62653537a32b97bc150089e6823f8512defd73c8cfb8b9ae6"
+      "sha256": "39249186439512c101c95e80fcaae98a5cb9df6bdff22bed16c1bf2ccc645c5d"
     },
     {
       "name": "trace",
@@ -4349,7 +4413,7 @@
       "js": [
         "tree"
       ],
-      "js_gz_kb": 40.8,
+      "js_gz_kb": 40.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",

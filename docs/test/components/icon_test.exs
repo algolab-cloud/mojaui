@@ -24,7 +24,7 @@ defmodule MojaUIDocs.Components.IconTest do
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
     shopping-cart terminal file-code square circle-dashed
-    thumbs-up thumbs-down pencil paperclip layers flask-conical
+    thumbs-up thumbs-down pencil paperclip layers flask-conical text-wrap
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -37,8 +37,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the list has 93 distinct names" do
-    assert length(@builtin) == 93
+  test "the list has 94 distinct names" do
+    assert length(@builtin) == 94
     assert @builtin == Enum.uniq(@builtin)
   end
 

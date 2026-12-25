@@ -23,6 +23,62 @@ defmodule MojaUIDocs.Components.CarouselTest do
     """)
   end
 
+  describe "options" do
+    test "value, align, loop, autoplay and per_view reach the root" do
+      plain = render_carousel()
+      assert "[--per-view:1]" in classes(plain, "#photos")
+
+      for name <- ~w(data-value data-loop data-autoplay),
+          do: assert(attr_of(plain, "#photos", name) == nil)
+
+      html =
+        render_carousel(
+          carousel: [value: 0, align: "center", loop: true, autoplay: 5000, per_view: 3]
+        )
+
+      for {name, value} <- [
+            {"data-value", "0"},
+            {"data-align", "center"},
+            {"data-loop", "true"},
+            {"data-autoplay", "5000"}
+          ],
+          do: assert(attr_of(html, "#photos", name) == value, name)
+
+      assert "[--per-view:3]" in classes(html, "#photos")
+      refute "[--per-view:1]" in classes(html, "#photos")
+
+      assert "basis-[calc(100%/var(--per-view))]" in classes(html, "[data-slot=carousel-item]")
+      own = render_carousel(item: [class: "basis-1/2"])
+      refute "basis-[calc(100%/var(--per-view))]" in classes(own, "[data-slot=carousel-item]")
+    end
+
+    test "the play button says what it does, in both languages" do
+      assigns = %{}
+
+      for {locale, stop, play} <- [
+            {"en", "Stop the slides", "Play the slides"},
+            {"sw", "Simamisha slaidi", "Endesha slaidi"}
+          ] do
+        with_locale(locale, fn ->
+          html = rendered_to_string(~H"<Carousel.carousel_play />")
+          assert html =~ stop
+          assert html =~ play
+        end)
+      end
+    end
+
+    test "the new examples in both languages" do
+      for {module, en, sw} <- [
+            {MojaUI.Examples.Carousel.Start, "Back to the first", "Rudi ya kwanza"},
+            {MojaUI.Examples.Carousel.Autoplay, "Stop the slides", "Simamisha slaidi"},
+            {MojaUI.Examples.Carousel.Loop, "Photos", "Picha"}
+          ],
+          {locale, text} <- [{"en", en}, {"sw", sw}] do
+        with_locale(locale, fn -> assert render_component(module, id: "e") =~ text end)
+      end
+    end
+  end
+
   describe "the root" do
     test "is the APG carousel region with a colocated hook and its id" do
       html = render_carousel(carousel: [label: "Photos"])
@@ -119,7 +175,7 @@ defmodule MojaUIDocs.Components.CarouselTest do
       assert "min-w-0" in item
       assert "shrink-0" in item
       assert "grow-0" in item
-      assert "basis-full" in item
+      assert "basis-[calc(100%/var(--per-view))]" in item
       assert "snap-start" in item
     end
 

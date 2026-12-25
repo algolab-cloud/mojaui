@@ -91,6 +91,9 @@ msgstr "Zote"
 msgid "All done"
 msgstr "Zote zimekamilika"
 
+msgid "Apr"
+msgstr "Apr"
+
 msgid "April"
 msgstr "Aprili"
 
@@ -99,6 +102,9 @@ msgstr "Omba kiungo kipya"
 
 msgid "At most %{count} files, up to %{size} each"
 msgstr "Faili zisizozidi %{count}, hadi %{size} kila moja"
+
+msgid "Aug"
+msgstr "Ago"
 
 msgid "August"
 msgstr "Agosti"
@@ -126,6 +132,9 @@ msgstr "Sitisha %{name}"
 
 msgid "Caps Lock is on"
 msgstr "Caps Lock imewashwa"
+
+msgid "Change the height"
+msgstr "Badili urefu"
 
 msgid "Changes"
 msgstr "Mabadiliko"
@@ -217,6 +226,9 @@ msgstr "Kipindi cha tarehe"
 msgid "Day"
 msgstr "Siku"
 
+msgid "Dec"
+msgstr "Des"
+
 msgid "December"
 msgstr "Desemba"
 
@@ -283,6 +295,9 @@ msgstr "Wastani"
 msgid "Favourites"
 msgstr "Vipendwa"
 
+msgid "Feb"
+msgstr "Feb"
+
 msgid "February"
 msgstr "Februari"
 
@@ -337,6 +352,9 @@ msgstr "Nenda kwenye ukurasa uliotangulia"
 msgid "Good"
 msgstr "Nzuri"
 
+msgid "Highest value"
+msgstr "Thamani kubwa zaidi"
+
 msgid "Hour"
 msgstr "Saa"
 
@@ -349,14 +367,23 @@ msgstr "India"
 msgid "It may take a minute. Look in the spam folder too."
 msgstr "Inaweza kuchukua dakika moja. Angalia pia folda ya barua taka."
 
+msgid "Jan"
+msgstr "Jan"
+
 msgid "January"
 msgstr "Januari"
 
 msgid "Japan"
 msgstr "Japani"
 
+msgid "Jul"
+msgstr "Jul"
+
 msgid "July"
 msgstr "Julai"
+
+msgid "Jun"
+msgstr "Jun"
 
 msgid "June"
 msgstr "Juni"
@@ -370,6 +397,15 @@ msgstr "Kenya"
 msgid "Larger than %{size}"
 msgstr "Kubwa kuliko %{size}"
 
+msgid "Last 30 days"
+msgstr "Siku 30 zilizopita"
+
+msgid "Last 7 days"
+msgstr "Siku 7 zilizopita"
+
+msgid "Last month"
+msgstr "Mwezi uliopita"
+
 msgid "Live"
 msgstr "Moja kwa moja"
 
@@ -382,6 +418,9 @@ msgstr "Inapakia %{label}"
 msgid "Look in your email"
 msgstr "Angalia barua pepe yako"
 
+msgid "Lowest value"
+msgstr "Thamani ndogo zaidi"
+
 msgid "Main"
 msgstr "Kuu"
 
@@ -390,6 +429,9 @@ msgstr "Menyu kuu"
 
 msgid "Malawi"
 msgstr "Malawi"
+
+msgid "Mar"
+msgstr "Mac"
 
 msgid "March"
 msgstr "Machi"
@@ -504,6 +546,9 @@ msgstr "Hakuna kitu bado"
 msgid "Notifications"
 msgstr "Arifa"
 
+msgid "Nov"
+msgstr "Nov"
+
 msgid "November"
 msgstr "Novemba"
 
@@ -512,6 +557,9 @@ msgstr "Namba za %{country} zina tarakimu %{count}."
 
 msgid "Numbers in %{country} have %{min} to %{max} digits."
 msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
+
+msgid "Oct"
+msgstr "Okt"
 
 msgid "October"
 msgstr "Oktoba"
@@ -552,11 +600,17 @@ msgstr "Kipindi"
 msgid "Pick a date"
 msgstr "Chagua tarehe"
 
+msgid "Pick dates"
+msgstr "Chagua tarehe"
+
 msgid "Planner"
 msgstr "Mpango wa siku"
 
 msgid "Play %{name}"
 msgstr "Cheza %{name}"
+
+msgid "Play the slides"
+msgstr "Endesha slaidi"
 
 msgid "Position in %{name}"
 msgstr "Mahali katika %{name}"
@@ -669,6 +723,9 @@ msgstr "Tuma tena baada ya sekunde %{seconds}"
 msgid "Send the link"
 msgstr "Tuma kiungo"
 
+msgid "Sep"
+msgstr "Sep"
+
 msgid "September"
 msgstr "Septemba"
 
@@ -677,6 +734,15 @@ msgstr "Mipangilio"
 
 msgid "Share of the first stage"
 msgstr "Sehemu ya hatua ya kwanza"
+
+msgid "Show less"
+msgstr "Onyesha kidogo"
+
+msgid "Show more"
+msgstr "Onyesha zaidi"
+
+msgid "Show options"
+msgstr "Onyesha chaguo"
 
 msgid "Show password"
 msgstr "Onyesha nenosiri"
@@ -722,6 +788,9 @@ msgstr "Hatua"
 
 msgid "Stop"
 msgstr "Simamisha"
+
+msgid "Stop the slides"
+msgstr "Simamisha slaidi"
 
 msgid "Strong"
 msgstr "Imara"
@@ -771,8 +840,17 @@ msgstr "Aina hii ya faili hairuhusiwi"
 msgid "This link no longer works"
 msgstr "Kiungo hiki hakifanyi kazi tena"
 
+msgid "This month"
+msgstr "Mwezi huu"
+
 msgid "This sound could not be played"
 msgstr "Sauti hii haikuweza kuchezwa"
+
+msgid "This year"
+msgstr "Mwaka huu"
+
+msgid "Time"
+msgstr "Saa"
 
 msgid "Timeline"
 msgstr "Matukio kwa mfuatano"
@@ -848,6 +926,9 @@ msgstr "Tumia barua pepe nyingine"
 msgid "Value"
 msgstr "Thamani"
 
+msgid "Value %{number} of %{count}"
+msgstr "Thamani ya %{number} kati ya %{count}"
+
 msgid "Verification code"
 msgstr "Msimbo wa uthibitisho"
 
@@ -868,6 +949,9 @@ msgstr "Tumeutuma kwa"
 
 msgid "Weak"
 msgstr "Dhaifu"
+
+msgid "Week {number}"
+msgstr "Wiki ya {number}"
 
 msgid "Which messages"
 msgstr "Ujumbe upi"
@@ -920,8 +1004,14 @@ msgstr "hadi"
 msgid "yyyy"
 msgstr "mwaka"
 
+msgid "{date}, {time}"
+msgstr "{date}, {time}"
+
 msgid "{day}/{month}/{year}"
 msgstr "{day}/{month}/{year}"
+
+msgid "{from} – {to}"
+msgstr "{from} – {to}"
 
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"

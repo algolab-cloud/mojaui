@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.CodeBlock.Rtl do
         id="code-block-rtl"
         code="mix phx.server"
         title={dgettext("examples", "Terminal")}
-        dir="ltr"
+        icon="terminal"
       />
     </div>
     """

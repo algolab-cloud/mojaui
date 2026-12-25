@@ -5,20 +5,35 @@ import { test, expect } from "../fixtures/moja";
 const EXAMPLES = ["basic", "empty", "rail"] as const;
 
 for (const example of EXAMPLES)
-  test(`sidebar_teams/${example} passes axe and fits, wide and on a phone`, async ({ page, gotoExample, axeCheck, forEachTheme }) => {
+  test(`sidebar_teams/${example} passes axe and fits, wide and on a phone`, async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
     await forEachTheme(async (theme) => {
       const width = theme === "dark" ? 390 : 1440;
       await page.setViewportSize({ width, height: 900 });
-      await gotoExample("sidebar_teams", example, { theme, locale: theme === "dark" ? "sw" : "en" });
-      await expect(page.locator("#example-root, [id^=example]").first()).toBeAttached();
+      await gotoExample("sidebar_teams", example, {
+        theme,
+        locale: theme === "dark" ? "sw" : "en",
+      });
+      await expect(
+        page.locator("#example-root, [id^=example]").first(),
+      ).toBeAttached();
       // The colours fade from one theme to the other.
       await page.waitForTimeout(250);
       await axeCheck(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
     });
   });
 
-test("another team is chosen in the switcher", async ({ page, gotoExample }) => {
+test("another team is chosen in the switcher", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("sidebar_teams", "basic");
   const team = page.locator("#example-app-team");
   await expect(team).toHaveAccessibleName(/North shop/);
@@ -30,18 +45,32 @@ test("another team is chosen in the switcher", async ({ page, gotoExample }) => 
   await expect(menu).toBeHidden();
 });
 
-test("a project is a link, with a menu of its own", async ({ page, gotoExample }) => {
+test("a project is a link, with a menu of its own", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("sidebar_teams", "basic");
   await page.locator("#example-app-project-site-menu-menu-trigger").click();
-  await expect(page.locator("[role=menu]:visible [role=menuitem]").first()).toBeVisible();
+  await expect(
+    page.locator("[role=menu]:visible [role=menuitem]").first(),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator("#example-app-project-site").click();
-  await expect(page.locator("#example-app-project-site")).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#example-app-project-site")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
-test("folded to a rail, a section opens a menu of its pages", async ({ page, gotoExample }) => {
+test("folded to a rail, a section opens a menu of its pages", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("sidebar_teams", "rail");
-  await expect(page.locator("#example-app-sidebar-container")).toHaveCSS("width", "48px");
+  await expect(page.locator("#example-app-sidebar-container")).toHaveCSS(
+    "width",
+    "48px",
+  );
   await expect(page.locator("#example-app-nav-orders")).toBeHidden();
   const work = page.locator("#example-app-rail-work-button");
   await expect(work).toHaveAccessibleName("Work");
@@ -50,7 +79,10 @@ test("folded to a rail, a section opens a menu of its pages", async ({ page, got
   await expect(orders).toBeVisible();
   await orders.click();
   await page.locator("button[data-sidebar=trigger]").first().click();
-  await expect(page.locator("#example-app-nav-orders")).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#example-app-nav-orders")).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 test("the user menu opens on a phone", async ({ page, gotoExample }) => {

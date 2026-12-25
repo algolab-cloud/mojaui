@@ -14,10 +14,6 @@ msgstr "Msimbo huonyeshwa tu, hauendeshwi"
 msgid "Highlighted on the server"
 msgstr "Imeangaziwa kwenye seva"
 
-# The registry description (code_block.json), shown on the docs site.
-msgid "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in."
-msgstr "Kizuizi cha msimbo chenye kichwa hiari, namba za mistari, kitufe cha kunakili na uangaziaji kwenye seva kupitia kazi ambayo mwenyeji huipitisha."
-
 msgid "Code with a copy button."
 msgstr "Msimbo wenye kitufe cha kunakili."
 
@@ -54,23 +50,11 @@ msgstr "Ukubwa mdogo kwa paneli ya pembeni."
 msgid "Destructive"
 msgstr "Ya hatari"
 
-msgid "A red border for a command that removes data."
-msgstr "Mpaka mwekundu kwa amri inayofuta data."
-
-msgid "Deletes every record"
-msgstr "Inafuta rekodi zote"
-
 msgid "Highlighted lines"
 msgstr "Mistari iliyotiwa mwanga"
 
-msgid "The highlighter marks the lines that matter with a class."
-msgstr "Kipaka rangi huweka alama kwenye mistari muhimu kwa darasa."
-
 msgid "Added and removed lines"
 msgstr "Mistari iliyoongezwa na kuondolewa"
-
-msgid "A highlighter for a diff colours the lines by their first character."
-msgstr "Kipaka rangi cha mabadiliko huipa mistari rangi kwa herufi yake ya kwanza."
 
 msgid "In tabs"
 msgstr "Ndani ya vichupo"
@@ -101,3 +85,43 @@ msgstr "Endesha amri hii:"
 
 msgid "Terminal"
 msgstr "Kituo cha amri"
+
+msgid "Show more"
+msgstr "Onyesha zaidi"
+
+msgid "A long file opens to its full height, and stays open when the server sends something."
+msgstr "Faili ndefu hufunguka kwa urefu wake wote, na hubaki wazi seva ikituma kitu."
+
+msgid "Buttons in the header"
+msgstr "Vitufe kwenye kichwa"
+
+msgid "Your own buttons sit before the copy button. This one wraps the long lines."
+msgstr "Vitufe vyako hukaa kabla ya kitufe cha kunakili. Hiki hukunja mistari mirefu."
+
+msgid "Wrap long lines"
+msgstr "Kunja mistari mirefu"
+
+msgid "Text that streams in"
+msgstr "Maandishi yanayoingia taratibu"
+
+msgid "The server adds a little every second. The end stays in view while it grows."
+msgstr "Seva huongeza kidogo kila sekunde. Mwisho hubaki ukionekana yanapoongezeka."
+
+msgid "Play again"
+msgstr "Cheza tena"
+
+msgid "Red, for an error or output that failed."
+msgstr "Nyekundu, kwa hitilafu au matokeo yaliyoshindwa."
+
+msgid "The server did not start"
+msgstr "Seva haikuwaka"
+
+msgid "A plus or a minus at the start of a line marks it. Copy takes the new version."
+msgstr "Alama ya kujumlisha au kutoa mwanzoni mwa mstari huuweka alama. Kunakili huchukua toleo jipya."
+
+msgid "The lines that matter are marked, and the numbers start where the file does."
+msgstr "Mistari muhimu imewekwa alama, na namba huanza pale faili inapoanzia."
+
+# The registry description (code_block.json), shown on the docs site.
+msgid "A block of code with a title and buttons, line numbers, marked and changed lines, a button for the rest, text that streams in, and colours made on the server."
+msgstr "Kizuizi cha msimbo chenye kichwa na vitufe, namba za mistari, mistari yenye alama na iliyobadilika, kitufe cha kuona iliyobaki, maandishi yanayoingia taratibu, na rangi zinazotengenezwa kwenye seva."

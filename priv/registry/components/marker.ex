@@ -12,6 +12,15 @@ defmodule MojaUI.Components.Marker do
   `separator` (the content centred between two hairlines) and `border` (a
   bottom hairline under the whole row).
 
+  `shimmer` on `marker_content` lets a calm shine pass over the text while
+  something is being worked on. It is only looks: say what happens in words and
+  put `role="status"` on the marker, so a screen reader hears it too. With
+  reduced motion the text stands still in its usual colour. The movement is the
+  `moja-shimmer` keyframes of `moja_ui.css`; in an app with an older copy of that
+  file the text just stands still.
+
+      <.marker role="status"><.marker_content shimmer>Working…</.marker_content></.marker>
+
   With `navigate`, `patch` or `href` the marker renders a link — an "all
   reactions" or "expand" marker, for instance — and with `type` a button.
   Links inside `marker_content` are underlined.
@@ -46,6 +55,14 @@ defmodule MojaUI.Components.Marker do
     ],
     defaults: [variant: "default"]
   ]
+
+  # The text is cut out of a gradient wider than itself: the usual
+  # colour everywhere, with one band of the full text colour in the middle. At
+  # both ends of the movement that band is out of sight.
+  @shine "animate-shimmer bg-[linear-gradient(100deg,var(--muted-foreground)_42%,var(--foreground)_50%,var(--muted-foreground)_58%)] " <>
+           "bg-[length:250%_100%] bg-clip-text text-transparent " <>
+           "rtl:[animation-direction:reverse] motion-reduce:animate-none " <>
+           "motion-reduce:bg-none motion-reduce:text-muted-foreground"
 
   attr :id, :string, default: nil
 
@@ -153,6 +170,10 @@ defmodule MojaUI.Components.Marker do
     """
   end
 
+  attr :shimmer, :boolean,
+    default: false,
+    doc: "A calm shine moves over the text, for work in progress. Off with reduced motion."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -162,6 +183,8 @@ defmodule MojaUI.Components.Marker do
 
   @doc "The marker's text."
   def marker_content(assigns) do
+    assigns = assign(assigns, :shine, @shine)
+
     ~H"""
     <span
       data-slot="marker-content"
@@ -170,6 +193,7 @@ defmodule MojaUI.Components.Marker do
           "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none " <>
             "group-data-[variant=separator]/marker:text-center " <>
             "*:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+          @shimmer && @shine,
           @class
         ])
       }

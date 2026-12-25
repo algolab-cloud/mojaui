@@ -5,20 +5,35 @@ import { test, expect } from "../fixtures/moja";
 const EXAMPLES = ["basic", "empty", "error", "loading"] as const;
 
 for (const example of EXAMPLES)
-  test(`app_inbox/${example} passes axe and fits, wide and on a phone`, async ({ page, gotoExample, axeCheck, forEachTheme }) => {
+  test(`app_inbox/${example} passes axe and fits, wide and on a phone`, async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
     await forEachTheme(async (theme) => {
       const width = theme === "dark" ? 390 : 1440;
       await page.setViewportSize({ width, height: 900 });
-      await gotoExample("app_inbox", example, { theme, locale: theme === "dark" ? "sw" : "en" });
-      await expect(page.locator("#example-root, [id^=example]").first()).toBeAttached();
+      await gotoExample("app_inbox", example, {
+        theme,
+        locale: theme === "dark" ? "sw" : "en",
+      });
+      await expect(
+        page.locator("#example-root, [id^=example]").first(),
+      ).toBeAttached();
       // The colours fade from one theme to the other.
       await page.waitForTimeout(250);
       await axeCheck(page);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
     });
   });
 
-test("a message opens beside the list and is read", async ({ page, gotoExample }) => {
+test("a message opens beside the list and is read", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("app_inbox", "basic");
   const first = page.locator("#example-block-message-1");
   await expect(first).toContainText("Unread");
@@ -31,7 +46,10 @@ test("a message opens beside the list and is read", async ({ page, gotoExample }
   await expect(page.getByText("Sent.", { exact: true })).toBeVisible();
 });
 
-test("the search, what is unread, and an empty folder", async ({ page, gotoExample }) => {
+test("the search, what is unread, and an empty folder", async ({
+  page,
+  gotoExample,
+}) => {
   await gotoExample("app_inbox", "basic");
   const list = page.locator("a[id^=example-block-message-]");
   await page.getByRole("button", { name: "Unread" }).click();
@@ -47,7 +65,10 @@ test("the search, what is unread, and an empty folder", async ({ page, gotoExamp
   await expect(list).toHaveCount(0);
 });
 
-test("on a phone there is one pane at a time, and a way back", async ({ page, gotoExample }) => {
+test("on a phone there is one pane at a time, and a way back", async ({
+  page,
+  gotoExample,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoExample("app_inbox", "basic");
   const second = page.locator("#example-block-message-2");

@@ -49,7 +49,7 @@ defmodule MojaUI.Components.Icon do
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
     shopping-cart terminal file-code square circle-dashed
-    thumbs-up thumbs-down pencil paperclip layers flask-conical
+    thumbs-up thumbs-down pencil paperclip layers flask-conical text-wrap
   )
 
   attr :name, :string,
@@ -932,6 +932,17 @@ defmodule MojaUI.Components.Icon do
       <path d="M14 2v5a1 1 0 0 0 1 1h5" />
       <path d="M10 12.5 8 15l2 2.5" />
       <path d="m14 12.5 2 2.5-2 2.5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "text-wrap"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m16 16-3 3 3 3" />
+      <path d="M3 12h14.5a1 1 0 0 1 0 7H13" />
+      <path d="M3 19h6" />
+      <path d="M3 5h18" />
     </.lucide>
     """
   end

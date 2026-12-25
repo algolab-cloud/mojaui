@@ -5,7 +5,7 @@
   "depends_on": ["button", "icon"],
   "js": ["select"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "groups", "many_options", "disabled", "invalid", "form", "server_value", "filter", "rtl"],
+  "examples": ["basic", "groups", "many_options", "disabled", "invalid", "position", "form", "server_value", "filter", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

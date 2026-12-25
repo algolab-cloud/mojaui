@@ -16,7 +16,11 @@ HTML tu, hakuna JavaScript. Kila hatua ni kipande kinachopungua kutoka sehemu ya
 
 Hatua ni ramani yenye `:label` na `:value`, na hiari `:display_value` na `:color` (`"chart-1"` hadi `"chart-5"`). Faneli husomwa kama sehemu ya hatua ya kwanza, kwa hiyo hatua ya kwanza ya sifuri au orodha tupu haichori chochote: onyesha hali tupu badala yake.
 
-Mchoro ni picha moja kwa kisoma-skrini (`label`, ambayo chaguo-msingi ni "Chati ya faneli"), na jedwali lililofichwa linaorodhesha kila hatua na thamani na sehemu yake, kwa hiyo hakuna kinachotegemea umbo. Toa urefu kwa `class`.
+Mchoro ni picha moja kwa kisoma-skrini (`label`, ambayo chaguo-msingi ni "Chati ya faneli"), na jedwali lililofichwa linaorodhesha kila hatua na thamani na sehemu yake, kwa hiyo hakuna kinachotegemea umbo.
+
+## Nafasi nyembamba
+
+Namba haikatwi kamwe. Seva hukokotoa upana ambao hatua zinahitaji kwa thamani na jina refu zaidi. Hatua zikiwa nyembamba mno, kwa mfano kwenye simu, maandishi hutoka kwenye mchoro na kukaa kwenye orodha chini yake. Orodha huongeza urefu, kwa hiyo `class` huweka urefu wa mchoro peke yake.
 
 ## Sifa
 

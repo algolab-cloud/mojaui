@@ -19,13 +19,37 @@ defmodule MojaUIDocs.Components.CardTest do
     """)
   end
 
-  test "the card has the shadcn shape: rounded-xl, border, py-6, gap-6, shadow-sm" do
+  test "size sm: one smaller spacing and a smaller title" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <Card.card id="s" size="sm">
+        <Card.card_title id="t">T</Card.card_title>
+      </Card.card>
+      """)
+
+    assert attr_of(html, "#s", "data-size") == "sm"
+    assert "[--card-spacing:1rem]" in classes(html, "#s")
+    refute "[--card-spacing:1.5rem]" in classes(html, "#s")
+    assert "group-data-[size=sm]/card:text-sm" in classes(html, "#t")
+
+    for {locale, text} <- [{"en", "Small card"}, {"sw", "Kadi ndogo"}] do
+      with_locale(locale, fn ->
+        assert render_component(MojaUI.Examples.Card.Size, id: "e") =~ text
+      end)
+    end
+  end
+
+  test "the card has the shadcn shape: rounded-xl, border, shadow-sm, one spacing" do
     html = render_card()
     classes = classes(html, "#c1")
 
     assert attr_of(html, "#c1", "data-slot") == "card"
 
-    for c <- ~w(flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm) do
+    for c <-
+          ~w|flex flex-col gap-[var(--card-spacing)] [--card-spacing:1.5rem] rounded-xl border bg-card
+               py-[var(--card-spacing)] text-card-foreground shadow-sm| do
       assert c in classes, "card lacks #{c}"
     end
 
@@ -36,12 +60,14 @@ defmodule MojaUIDocs.Components.CardTest do
     html = render_card()
 
     expect = %{
-      "card-header" => ~w(grid px-6 gap-2 has-data-[slot=card-action]:grid-cols-[1fr_auto]),
+      "card-header" =>
+        ~w|grid px-[var(--card-spacing)] gap-2 has-data-[slot=card-action]:grid-cols-[1fr_auto]|,
       "card-title" => ~w(leading-none font-semibold),
       "card-description" => ~w(text-sm text-muted-foreground),
       "card-action" => ~w(col-start-2 row-span-2 row-start-1 self-start justify-self-end),
-      "card-content" => ~w(px-6),
-      "card-footer" => ~w(flex items-center px-6 [.border-t]:pt-6)
+      "card-content" => ~w|px-[var(--card-spacing)]|,
+      "card-footer" =>
+        ~w|flex items-center px-[var(--card-spacing)] [.border-t]:pt-[var(--card-spacing)]|
     }
 
     for {slot, wanted} <- expect, c <- wanted do
@@ -75,7 +101,7 @@ defmodule MojaUIDocs.Components.CardTest do
 
     assert "px-2" in classes(html, "#x")
     assert "pt-4" in classes(html, "#x")
-    refute "px-6" in classes(html, "#x")
+    refute "px-[var(--card-spacing)]" in classes(html, "#x")
     assert attr_of(html, "#x", "data-test") == "y"
 
     html =
@@ -88,7 +114,7 @@ defmodule MojaUIDocs.Components.CardTest do
       """)
 
     for id <- ~w(h t d a f), do: assert("mt-9" in classes(html, "#" <> id))
-    refute "px-6" in classes(html, "#f")
+    refute "px-[var(--card-spacing)]" in classes(html, "#f")
   end
 
   test "text in English and in Kiswahili is the caller's own" do

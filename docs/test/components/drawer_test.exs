@@ -129,7 +129,7 @@ defmodule MojaUIDocs.Components.DrawerTest do
       assert ~w(flex flex-col gap-0.5 p-4 text-center md:gap-1.5 md:text-start) --
                classes(html, "#goal-content > div:nth-child(2)") == []
 
-      assert html =~ ~s(class="mt-auto flex flex-col gap-2 p-4")
+      assert html =~ ~s(class="mt-auto flex flex-col gap-2 p-4 )
       assert ~w(font-semibold text-foreground) -- classes(html, "ui-drawer-title") == []
       assert ~w(text-sm text-muted-foreground) -- classes(html, "ui-drawer-description") == []
     end
@@ -141,6 +141,114 @@ defmodule MojaUIDocs.Components.DrawerTest do
         rendered_to_string(~H"""
         <.drawer_trigger for="x" size="icon">+</.drawer_trigger>
         """)
+      end
+    end
+  end
+
+  describe "sides, sizes, resting heights, dialog" do
+    defp content_classes(assigns) do
+      ~H"""
+      <.drawer_content for="x" size={@size}>
+        <.drawer_title for="x">T</.drawer_title>
+      </.drawer_content>
+      """
+      |> rendered_to_string()
+      |> classes("ui-drawer-content")
+    end
+
+    test "side, resting heights and dismissible reach the element" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H"""
+        <.drawer
+          id="x"
+          side="end"
+          snap_points={[0.4, "20rem", 1]}
+          snap_point={0.4}
+          on_snap_change="height"
+          dismissible={false}
+        >
+          x
+        </.drawer>
+        """)
+
+      for {name, value} <- [
+            {"side", "end"},
+            {"snap-points", "0.4,20rem,1"},
+            {"snap-point", "0.4"},
+            {"dismissible", "false"},
+            {"driver", nil},
+            {"data-moja-desktop", nil}
+          ],
+          do: assert(attr_of(html, "ui-drawer", name) == value, name)
+
+      assert [["push", %{"event" => "height"}]] =
+               html |> attr_of("#x", "data-moja-on-change") |> JSON.decode!()
+
+      plain = render_drawer(%{})
+      assert attr_of(plain, "ui-drawer", "snap-points") == nil
+      assert attr_of(plain, "ui-drawer", "dismissible") == "true"
+    end
+
+    test "sizes: height from the bottom, width from a side" do
+      assert "max-h-[80vh]" in content_classes(%{size: "default"})
+      assert "data-[side=right]:sm:max-w-sm" in content_classes(%{size: "default"})
+
+      full = content_classes(%{size: "full"})
+      assert "h-[calc(100dvh-3rem)]" in full
+      refute "h-auto" in full
+      refute "mt-24" in full
+      refute "data-[side=left]:w-3/4" in full
+    end
+
+    test "the handle: a bar, a named button in both languages, or none" do
+      for {locale, label} <- [{"en", "Change the height"}, {"sw", "Badili urefu"}] do
+        with_locale(locale, fn ->
+          assigns = %{}
+
+          html =
+            rendered_to_string(~H"""
+            <.drawer_content for="x" handle="button">x</.drawer_content>
+            <.drawer_content for="y" handle="button" handle_label="Pull">x</.drawer_content>
+            <.drawer_content for="z" handle="none">x</.drawer_content>
+            """)
+
+          assert attr_of(html, "ui-drawer-handle#x-handle > button", "aria-label") == label
+          assert attr_of(html, "#y-handle-button", "aria-label") == "Pull"
+          assert attr_of(html, "#z-handle", "id") == nil
+        end)
+      end
+    end
+
+    test "a dialog on a wide screen moves by pointer, and takes no side or resting heights" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.drawer id="x" desktop="dialog">x</.drawer>|)
+      assert attr_of(html, "ui-drawer", "data-moja-desktop") == "dialog"
+      assert attr_of(html, "ui-drawer", "driver") == "pointer"
+
+      assert_raise ArgumentError, ~r/side/, fn ->
+        rendered_to_string(~H|<.drawer id="x" desktop="dialog" side="top">x</.drawer>|)
+      end
+
+      assert_raise ArgumentError, ~r/snap_points/, fn ->
+        rendered_to_string(~H|<.drawer id="x" desktop="dialog" snap_points={[1]}>x</.drawer>|)
+      end
+    end
+
+    test "the new examples in both languages" do
+      for {locale, example, text} <- [
+            {"en", "sides", "Opening hours"},
+            {"sw", "sides", "Saa za kufungua"},
+            {"en", "snap_points", "Opens at 40% of the screen"},
+            {"sw", "snap_points", "Hufunguka kwa asilimia 40 ya skrini"},
+            {"en", "nested", "Change the name"},
+            {"sw", "nested", "Badili jina"},
+            {"en", "responsive", "Edit profile"},
+            {"sw", "responsive", "Hariri wasifu"}
+          ] do
+        {:ok, _view, html} = live(build_conn(), "/examples/drawer/#{example}?locale=#{locale}")
+        assert html =~ text
       end
     end
   end

@@ -79,4 +79,35 @@ defmodule MojaUIDocs.Components.MarkerTest do
       assert class in classes(html, "#c"), "marker_content lacks #{class}"
     end
   end
+
+  describe "shimmer" do
+    test "moves over the text, and is off with reduced motion" do
+      assigns = %{}
+
+      html =
+        rendered_to_string(~H|<Marker.marker_content id="c" shimmer>x</Marker.marker_content>|)
+
+      for class <- ~w(animate-shimmer bg-clip-text text-transparent motion-reduce:animate-none
+                      motion-reduce:bg-none motion-reduce:text-muted-foreground
+                      rtl:[animation-direction:reverse]) do
+        assert class in classes(html, "#c"), "shimmer lacks #{class}"
+      end
+
+      html = rendered_to_string(~H|<Marker.marker_content id="c">x</Marker.marker_content>|)
+      refute "animate-shimmer" in classes(html, "#c")
+      refute "text-transparent" in classes(html, "#c")
+    end
+
+    test "the theme file brings the keyframes" do
+      css = File.read!(Path.expand("../../../priv/registry/theme/moja_ui.css", __DIR__))
+      assert css =~ "--animate-shimmer: moja-shimmer"
+      assert css =~ "@keyframes moja-shimmer"
+    end
+
+    test "the example says what happens, in English and Kiswahili" do
+      render = fn -> render_component(MojaUI.Examples.Marker.Shimmer, id: "example") end
+      assert with_locale("en", render) =~ "Reading 12 invoices…"
+      assert with_locale("sw", render) =~ "Inasoma ankara 12…"
+    end
+  end
 end
