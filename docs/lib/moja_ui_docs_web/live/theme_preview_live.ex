@@ -67,7 +67,7 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
     {:ok,
      socket
      |> assign(:scene, scene)
-     |> assign(:theme, if(params["theme"] == "dark", do: "dark", else: "light"))
+     |> assign(:theme, if(params["theme"] in ~w(light dark), do: params["theme"]))
      |> assign(:page_title, dgettext("docs", "Preview"))
      |> assign(:preview_css, MojaUIDocsWeb.Plugs.SiteTheme.style(theme)), layout: false}
   end

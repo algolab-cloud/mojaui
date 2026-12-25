@@ -29,7 +29,8 @@ defmodule MojaUIDocsWeb.ThemesLive do
   @fields Theme.fields()
   @field_names Map.new(@fields, &{Atom.to_string(&1), &1})
   @modes %{"light" => :light, "dark" => :dark}
-  @views ~w(light dark both)
+  # `site` follows the site: light or dark as the page around the preview is.
+  @views ~w(site light dark both)
   @panels ~w(choices colours checks)
   @history 60
 
@@ -43,6 +44,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
      |> assign(:future, [])
      |> assign(:panel, "choices")
      |> assign(:colour_mode, :light)
+     |> assign(:site_mode, "light")
      |> assign(:rejected, %{})
      |> assign(:dialog, nil)
      |> assign(:open_error, nil)
@@ -160,9 +162,13 @@ defmodule MojaUIDocsWeb.ThemesLive do
     do: {:noreply, go(socket, socket.assigns.theme, view: view)}
 
   def handle_event("flip", _params, socket) do
-    view = if socket.assigns.view == "dark", do: "light", else: "dark"
+    view = if seen(socket.assigns) == "dark", do: "light", else: "dark"
     {:noreply, go(socket, socket.assigns.theme, view: view)}
   end
+
+  # Only the browser knows whether the site is light or dark.
+  def handle_event("site-mode", %{"mode" => mode}, socket) when is_map_key(@modes, mode),
+    do: {:noreply, assign(socket, :site_mode, mode)}
 
   def handle_event("panel", %{"value" => panel}, socket) when panel in @panels,
     do: {:noreply, assign(socket, :panel, panel)}
@@ -319,10 +325,10 @@ defmodule MojaUIDocsWeb.ThemesLive do
             >
               <.button
                 :for={{view, icon, name, class} <- views()}
-                variant={if @view == view, do: "secondary", else: "ghost"}
+                variant={if seen(assigns) == view, do: "secondary", else: "ghost"}
                 size="icon-sm"
                 label={name}
-                aria-pressed={to_string(@view == view)}
+                aria-pressed={to_string(seen(assigns) == view)}
                 phx-click="view"
                 value={view}
                 class={class}
@@ -340,11 +346,11 @@ defmodule MojaUIDocsWeb.ThemesLive do
           </p>
           <div class="flex min-h-0 flex-1 md:gap-3">
             <iframe
-              :for={mode <- shown(@view)}
+              :for={mode <- shown(seen(assigns))}
               id={"preview-#{mode}-#{@scene}"}
               phx-update="ignore"
               title={frame_title(mode)}
-              src={"/theme-preview/#{@scene}?" <> URI.encode_query(preset: @code, theme: mode, locale: @locale)}
+              src={frame_address(assigns, mode)}
               data-theme-preview={mode}
               class="size-full min-w-0 flex-1 border-y bg-background md:rounded-xl md:border"
             ></iframe>
@@ -392,6 +398,15 @@ defmodule MojaUIDocsWeb.ThemesLive do
       assigns,
       ~w(theme code locks panel colour_mode colours rejected pairs failures past future site_theme)a
     )
+  end
+
+  defp seen(%{view: "site", site_mode: mode}), do: mode
+  defp seen(%{view: view}), do: view
+
+  # Without `theme` the frame takes the site's mode by itself, before its first paint.
+  defp frame_address(%{scene: scene, code: code, locale: locale, view: view}, mode) do
+    theme = if view == "site", do: [], else: [theme: mode]
+    "/theme-preview/#{scene}?" <> URI.encode_query([preset: code, locale: locale] ++ theme)
   end
 
   defp shown("both"), do: ~w(light dark)
@@ -1285,8 +1300,19 @@ defmodule MojaUIDocsWeb.ThemesLive do
           this.el.addEventListener("click", this.onClick);
           // `load` does not bubble, so it is caught on the way down.
           this.el.addEventListener("load", this.onLoad, true);
+          this.onSite = () => this.site();
+          window.addEventListener("moja-docs:toggle-theme", this.onSite);
+          this.site();
           this.restore();
           this.paint();
+        },
+
+        // The preview starts as the site is, light or dark.
+        site() {
+          const mode = document.documentElement.classList.contains("dark") ? "dark" : "light";
+          if (mode === this.mode) return;
+          if (this.mode || mode === "dark") this.pushEvent("site-mode", { mode });
+          this.mode = mode;
         },
 
         updated() {
@@ -1301,6 +1327,8 @@ defmodule MojaUIDocsWeb.ThemesLive do
 
         reconnected() {
           this.lost = false;
+          this.mode = null;
+          this.site();
           this.restore();
         },
 
@@ -1308,6 +1336,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
           window.removeEventListener("keydown", this.onKey);
           window.removeEventListener("blur", this.onBlur);
           document.removeEventListener("focusin", this.onFocus);
+          window.removeEventListener("moja-docs:toggle-theme", this.onSite);
         },
 
         // The frames take the new rules in place.

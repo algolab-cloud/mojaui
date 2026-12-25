@@ -3,6 +3,7 @@
 import { test, expect } from "../fixtures/moja";
 
 const EXAMPLES = [
+  "demo",
   "basic",
   "line_numbers",
   "highlighted",

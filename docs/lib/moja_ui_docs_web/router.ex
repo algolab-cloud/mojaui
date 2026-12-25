@@ -38,6 +38,7 @@ defmodule MojaUIDocsWeb.Router do
       live "/themes/:preset", ThemesLive
     end
 
+    get "/docs", SiteController, :docs
     get "/theme/:code/moja_ui.css", ThemeController, :download
     post "/theme/:code/use", ThemeController, :use_here
     post "/theme/stop", ThemeController, :stop

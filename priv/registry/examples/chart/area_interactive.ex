@@ -71,10 +71,10 @@ defmodule MojaUI.Examples.Chart.AreaInteractive do
     ~H"""
     <div id={@id} class="w-full p-6">
       <.card>
-        <.card_header class="border-b">
+        <.card_header class="border-b max-sm:has-data-[slot=card-action]:grid-cols-1">
           <.card_title>{title()}</.card_title>
           <.card_description>{description()}</.card_description>
-          <.card_action>
+          <.card_action class="max-sm:col-start-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start">
             <form id={"#{@id}-form"} phx-change="range" phx-target={@myself}>
               <.native_select
                 id={"#{@id}-range"}

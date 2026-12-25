@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 855 examples.
+144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 856 examples.
 
 ### The docs site
 
@@ -16,6 +16,7 @@
   whole pages, themes and colours. A test walks every link of the site in both languages.
 - The site has a font of its own, Inter, served by the site itself. Components do not need it.
 - The theme builder shows fonts in groups, each name in its own letters.
+- The theme builder's preview starts light or dark as the site is.
 - A phone gets a short wall on the home page, and code there never runs under a copy button.
 - `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's

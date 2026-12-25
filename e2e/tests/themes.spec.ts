@@ -123,6 +123,18 @@ test("keys work on the page and in the preview, never while typing @docs", async
   await expect(page.locator("#preview-dark-cards")).toBeVisible();
 });
 
+test("the preview starts as the site is, and follows its switch until one is chosen @docs", async ({ page }) => {
+  await open(page, "/themes", { theme: "dark" });
+  const html = (mode: string) => frame(page, mode).locator("html");
+  await expect(html("dark")).toHaveClass(/dark/);
+  await expect(page.getByRole("button", { name: "Dark", exact: true }).first()).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("moja-docs:toggle-theme")));
+  await expect(html("light")).not.toHaveClass(/dark/);
+  await page.locator('button[phx-click="view"][value="dark"]').click();
+  await expect(page).toHaveURL(/view=dark/);
+  await expect(html("dark")).toHaveClass(/dark/);
+});
+
 test("opening a scene leaves the focus on the page @docs", async ({ page }) => {
   await open(page);
   const forms = page.getByRole("button", { name: "Forms", exact: true });

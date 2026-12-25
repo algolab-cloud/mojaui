@@ -30,6 +30,12 @@ defmodule MojaUIDocsWeb.ThemesLiveTest do
       assert has_element?(view, "aside", "Get code")
       assert has_element?(view, ~s(iframe[title="Preview, light"]))
       refute has_element?(view, "#docs-sidebar")
+
+      # Nobody chose yet, so the frame takes the site's mode, and the browser says which.
+      refute has_element?(view, "iframe[src*='theme=']")
+      render_hook(view, "site-mode", %{"mode" => "dark"})
+      assert has_element?(view, ~s(iframe[title="Preview, dark"]))
+      assert has_element?(view, "button[phx-click=view][value=dark][aria-pressed=true]")
     end
 
     test "in Kiswahili, with no English left in the panel", %{conn: conn} do

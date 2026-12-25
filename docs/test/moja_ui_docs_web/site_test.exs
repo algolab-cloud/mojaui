@@ -151,6 +151,10 @@ defmodule MojaUIDocsWeb.SiteTest do
     end
   end
 
+  test "/docs leads to the first guide", %{conn: conn} do
+    assert conn |> get("/docs") |> redirected_to() == "/docs/introduction"
+  end
+
   test "the site's own font is asked for early, unless a theme is tried", %{conn: conn} do
     preload = "link[rel=preload][as=font][crossorigin]"
     page = conn |> get("/") |> html_response(200) |> LazyHTML.from_document()

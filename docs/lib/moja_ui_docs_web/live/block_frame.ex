@@ -137,7 +137,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
             value={@example}
             options={@examples}
             aria-label={dgettext("pages", "Example")}
-            class="max-w-56"
+            class="max-w-72"
           />
         </form>
         <div

@@ -7,6 +7,9 @@ defmodule MojaUIDocsWeb.SiteController do
 
   alias MojaUIDocsWeb.Plugs.Locale
 
+  # A reader who cuts the end off an address gets the first guide.
+  def docs(conn, _params), do: redirect(conn, to: ~p"/docs/introduction")
+
   def llms(conn, params) do
     Locale.put_locale(if params["locale"] in Locale.locales(), do: params["locale"], else: "en")
     text(conn, MojaUIDocs.Markdown.site_index(MojaUIDocsWeb.Endpoint.url()))
