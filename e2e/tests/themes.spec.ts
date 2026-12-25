@@ -80,6 +80,8 @@ test("the address, a reload and a lost connection keep theme and steps @docs", a
   const undo = side(page).getByRole("button", { name: "Undo" });
   await expect(undo).toBeEnabled();
   await undo.click();
+  // LiveView drops a click on a button whose last one is not answered yet.
+  await expect.poll(() => code(page)).not.toBe(wanted);
   await undo.click();
   await expect(undo).toBeDisabled();
   await expect(page).toHaveURL(/\/themes(\?|$)/);

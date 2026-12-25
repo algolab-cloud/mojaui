@@ -173,7 +173,27 @@ export async function gotoExample(
 // ---------------------------------------------------------------------------
 // Accessibility
 
+/**
+ * Waits until nothing fades or moves any more. A colour half way through a
+ * transition has a contrast nobody reads: on a busy machine a button still fades
+ * in when the page connects, and a menu's fade starts a moment after it shows.
+ * What runs for ever (a spinner) is not waited for.
+ */
+async function settled(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const until = performance.now() + 3000;
+    for (let still = 0; still < 3 && performance.now() < until; ) {
+      await new Promise((done) => requestAnimationFrame(done));
+      const moving = document.getAnimations().some(
+        (a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime),
+      );
+      still = moving ? 0 : still + 1;
+    }
+  });
+}
+
 export async function axeCheck(page: Page, { without = [] as string[] } = {}) {
+  await settled(page);
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).disableRules(without).analyze();
   const blocking = results.violations.filter((v) =>
     BLOCKING.has(v.impact ?? ""),
