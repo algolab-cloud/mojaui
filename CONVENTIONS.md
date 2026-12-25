@@ -407,6 +407,18 @@ block, and nothing more:
 
 ---
 
+## Patterns
+
+A pattern is a page of examples for something that components we have can make, such as a tool
+call made of `trace` and `code_block`. Prefer it to a new component whenever no behaviour is
+missing.
+
+- `"docs_only": true` in its JSON part, no `.ex`, and `"depends_on"` with the parts that the
+  page's command adds. `"group": "ai"` puts it in the group AI of the menu and of `/components`.
+- Examples, `<name>.sw.md`, `<name>.usage.md` and `<name>.usage.sw.md` as for a component. The
+  `.sw.md` says that it has no attributes of its own.
+- A component that only such pages need, as `prompt_input`, may have the group too.
+
 ## A worked example: a class A component
 
 `hint` is invented for this document and is not a registry component. It shows

@@ -158,24 +158,31 @@ defmodule MojaUIDocsWeb.ComponentLive do
           </Tabs.tabs_trigger>
         </Tabs.tabs_list>
         <Tabs.tabs_content for="install-tabs" value="command" selected>
-          <.command name={@page.name} />
+          <.command command={@page.command} />
         </Tabs.tabs_content>
         <Tabs.tabs_content for="install-tabs" value="manual">
           <.manual page={@page} />
         </Tabs.tabs_content>
       </Tabs.tabs>
-      <.command :if={!@page.source} name={@page.name} class="mt-4" />
+      <.command :if={!@page.source} command={@page.command} class="mt-4" />
+      <p :if={!@page.source and @page.depends_on != []} id="made-of" class="mt-4 leading-7">
+        {dgettext("docs", "A pattern, not a component: copy the code below. It is made of")}
+        <span :for={{name, i} <- Enum.with_index(@page.depends_on)}><%= if i > 0 do %>, <% end %><.link
+            navigate={"/components/" <> name}
+            class="font-medium underline underline-offset-4"
+          >{Registry.title(name)}</.link></span>.
+      </p>
     </section>
     """
   end
 
-  attr :name, :string, required: true
+  attr :command, :string, required: true
   attr :class, :any, default: nil
 
   defp command(assigns) do
     ~H"""
     <div class={@class}>
-      <.source id="install-command" code={"mix moja_ui.add " <> @name} lang="bash" />
+      <.source id="install-command" code={@command} lang="bash" />
     </div>
     """
   end

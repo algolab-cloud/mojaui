@@ -1,0 +1,13 @@
+{
+  "name": "model_selector",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "Menus to choose the model that answers and how hard it thinks.",
+  "depends_on": ["dropdown_menu", "dropdown_menu_extras", "prompt_input"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

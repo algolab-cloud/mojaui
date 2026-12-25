@@ -211,6 +211,22 @@ defmodule Mix.Tasks.MojaUi.Registry.BuildTest do
     assert_raise Mix.Error, ~r{"docs_only" must be a boolean}, fn -> run_task(root) end
   end
 
+  test "the group is kept, and only a known one is taken", %{tmp_dir: tmp_dir} do
+    root = copy_fixture("ok", tmp_dir)
+    part = Path.join(root, "priv/registry/components/icon.json")
+    source = File.read!(part)
+
+    File.write!(part, String.replace(source, ~s("class": "a"), ~s("class": "a", "group": "ai")))
+    run_task(root)
+
+    %{"components" => components} = JSON.decode!(read!(root, "priv/registry/registry.json"))
+    assert Enum.find(components, &(&1["name"] == "icon"))["group"] == "ai"
+    refute Map.has_key?(Enum.find(components, &(&1["name"] == "select")), "group")
+
+    File.write!(part, String.replace(source, ~s("class": "a"), ~s("class": "a", "group": "x")))
+    assert_raise Mix.Error, ~r{"group" must be "ai"}, fn -> run_task(root) end
+  end
+
   test "a block is built like a component and marked", %{tmp_dir: tmp_dir} do
     root = copy_fixture("ok", tmp_dir)
     part = Path.join(root, "priv/registry/components/icon.json")

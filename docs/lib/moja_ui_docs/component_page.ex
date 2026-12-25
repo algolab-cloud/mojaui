@@ -54,7 +54,8 @@ defmodule MojaUIDocs.ComponentPage do
       path: "/components/" <> name,
       entry: entry,
       block?: block?,
-      install?: !(entry && entry["docs_only"]),
+      install?: command(name, entry) != nil,
+      command: command(name, entry),
       description: description,
       intro: String.trim(if(description, do: drop_lead(intro), else: intro)),
       usage: usage(name, locale),
@@ -78,6 +79,16 @@ defmodule MojaUIDocs.ComponentPage do
            Enum.find(Examples.for_component(component), &(&1.name == name)),
          do: describe(example, component, !!(entry && entry["block"]))
   end
+
+  # A pattern has nothing of its own to install: the command adds its parts.
+  defp command(name, %{"docs_only" => true} = entry) do
+    case entry["depends_on"] do
+      [_ | _] = parts when name != nil -> "mix moja_ui.add " <> Enum.join(parts, " ")
+      _ -> nil
+    end
+  end
+
+  defp command(name, _entry), do: "mix moja_ui.add " <> name
 
   defp describe(example, component, block?) do
     module = example.module

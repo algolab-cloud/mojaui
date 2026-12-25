@@ -598,6 +598,28 @@
       "sha256": "ed9778dd16127ed1f159f1133dae651e5886f79905e8850fcd7d47f04a49025c"
     },
     {
+      "name": "chain_of_thought",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "One line that sums up what an assistant did, and opens to the steps behind it.",
+      "files": [],
+      "depends_on": [
+        "trace"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "open"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "chart",
       "class": "b",
       "description": "An interactive chart drawn by Apache ECharts and themed with the chart tokens. Optional: the host adds echarts.",
@@ -693,6 +715,31 @@
       "sha256": "ca64ab139148e2ac4612be0ab6f82496055938ac8a27945865ab403bc7d09a80"
     },
     {
+      "name": "chat",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A conversation with an assistant whose answers stream in from the server, with a stop button.",
+      "files": [],
+      "depends_on": [
+        "message_scroller",
+        "message",
+        "bubble",
+        "prompt_input"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "start"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "checkbox",
       "class": "a",
       "description": "A native checkbox in shadcn's box, with the form field's id, name, state and error state.",
@@ -723,6 +770,28 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "069b5761749ad2859a22b8f606814be1d06ffcd7d157a9d092fd5bb4bd9b7c00"
+    },
+    {
+      "name": "checkpoint",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A point in a conversation that a person can go back to.",
+      "files": [],
+      "depends_on": [
+        "marker",
+        "button"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "code_block",
@@ -864,6 +933,53 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "ef9252c707bcb37aceea0704b04d512b8f54da8e13d90144081f01d8b463e839"
+    },
+    {
+      "name": "confirmation",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "Asks a person to allow or refuse something before an assistant does it.",
+      "files": [],
+      "depends_on": [
+        "item",
+        "button",
+        "trace"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "details"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
+      "name": "context",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "Shows how much of what an assistant can keep in mind is used.",
+      "files": [],
+      "depends_on": [
+        "popover",
+        "progress"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "nearly_full"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "context_menu",
@@ -1374,6 +1490,28 @@
       "sha256": "b879d80e433c6b764d698d763ecde36d285a9aae2b7835e4e4e8db6fc5a5a640"
     },
     {
+      "name": "file_tree",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "The files an assistant changed, as folders, with the chosen one beside them.",
+      "files": [],
+      "depends_on": [
+        "tree",
+        "code_block"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "file_upload",
       "class": "b",
       "description": "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews.",
@@ -1542,7 +1680,29 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "24f0a2647352ffa41062221965ef680d7dd783da7992077deb184df0e23a8209"
+      "sha256": "b9fcbd584b91d2f96fcd340e3ccda5f69b973188dc706175f11fd2c7509b4873"
+    },
+    {
+      "name": "inline_citation",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A number in the text that shows the source of a sentence.",
+      "files": [],
+      "depends_on": [
+        "hover_card",
+        "badge"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "input",
@@ -1857,6 +2017,7 @@
       "examples": [
         "chat",
         "streaming",
+        "turns",
         "earlier",
         "jump"
       ],
@@ -1866,7 +2027,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "2606509cfc6924eae1f304a9740122313a075e07a324a19f429cf16dfae734a8"
+      "sha256": "4aa755e10ee221c0749f4ebf63033ddb2335c2f4d66e50ca91d11e89ebb20557"
     },
     {
       "name": "meter",
@@ -1889,6 +2050,29 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "cb506661a088eae4f7c0e88f3f80ca808a237f9c150882b7563bd3440a0b7c91"
+    },
+    {
+      "name": "model_selector",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "Menus to choose the model that answers and how hard it thinks.",
+      "files": [],
+      "depends_on": [
+        "dropdown_menu",
+        "dropdown_menu_extras",
+        "prompt_input"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "native_select",
@@ -2129,6 +2313,27 @@
       "sha256": "4bed243c923adf34f6225aa8e39d9085afdf5592662f5127f7be1c8e15e0799d"
     },
     {
+      "name": "plan",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "The steps an assistant means to take, and how far it has come.",
+      "files": [],
+      "depends_on": [
+        "trace"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "popover",
       "class": "c",
       "description": "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open.",
@@ -2184,6 +2389,39 @@
       "sha256": "60605b0ab601259e3940f664e0713a2a0101c6c6d772f27134b8faab0979b082"
     },
     {
+      "name": "prompt_input",
+      "class": "b",
+      "group": "ai",
+      "description": "A field for writing to an assistant: Enter sends, it grows with the text, and the send button stops the answer.",
+      "files": [
+        "components/prompt_input.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "input_group"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "files",
+        "edit",
+        "form",
+        "states",
+        "rtl"
+      ],
+      "gettext": [
+        "Message",
+        "Send",
+        "Stop",
+        "Write a message…"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a4d542f740ad350a89ce7b200d359ee546c82f868b95733134401f8da8075004"
+    },
+    {
       "name": "questionnaire",
       "class": "b",
       "description": "A short series of questions, asked one step at a time, with one answer, several answers or free text.",
@@ -2220,6 +2458,28 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "853b8c5f3c8130bd3765886dcab60b0a9ef384b66049051fc9032e2a1cd74f5c"
+    },
+    {
+      "name": "queue",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "What an assistant still has to do and what is done, as two lists that fold.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "button"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "radio_group",
@@ -2279,6 +2539,29 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "dc5969c8c616e34b053c6cd3cc419cf9587dc0dd70fbdda54de1454bc4b55d68"
+    },
+    {
+      "name": "reasoning",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "What an assistant thinks before it answers: open while it comes, folded after.",
+      "files": [],
+      "depends_on": [
+        "collapsible",
+        "trace"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "folded"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "resizable",
@@ -3402,6 +3685,27 @@
       "sha256": "b4af4ff3d434abf5480d0d8b6ea54e3e34ee95fd78498d936dace1b3c04e89ca"
     },
     {
+      "name": "sources",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "The pages an assistant used for an answer.",
+      "files": [],
+      "depends_on": [
+        "trace"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "spinner",
       "class": "a",
       "description": "A spinning ring that says something is loading, read out as a status with a translated label.",
@@ -3430,6 +3734,28 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "e019409e269d0aa23b83f151cd94074e4019875a4f1bc349a07f1dc32c33249e"
+    },
+    {
+      "name": "stack_trace",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "An error with the places in the code that led to it.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "code_block"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "stat",
@@ -3490,6 +3816,52 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "9eeec3f7275930f6e03d7e9b061abd233786caaf82e06c73763cfcccaa933271"
+    },
+    {
+      "name": "subagent",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "The work of a helper that an assistant called, with its steps and what it found.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "badge"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "several"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
+      "name": "suggestion",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "Short texts a person can send to an assistant with one press.",
+      "files": [],
+      "depends_on": [
+        "button",
+        "prompt_input"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "follow_up"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "switch",
@@ -3604,6 +3976,73 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "fa6a7458ceece3a6f8d822ad86da6593f631b08c7bfa67e452ac695bae11abdc"
+    },
+    {
+      "name": "task",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "What an assistant is working on, step by step, with the files it touched.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "badge"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
+      "name": "terminal",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A command an assistant runs, with its output as it comes.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "code_block"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "failed"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
+      "name": "test_results",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A run of tests, by file and by test, with the message of each failure.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "code_block"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
     },
     {
       "name": "textarea",
@@ -3780,6 +4219,30 @@
       "sha256": "46e2b92845a635ec4f174dbb47e12c43183e0ff2ebaf3bb60a94f9cd24afe905"
     },
     {
+      "name": "tool",
+      "class": "a",
+      "group": "ai",
+      "docs_only": true,
+      "description": "A call to a tool, from the moment it starts to its result or its failure.",
+      "files": [],
+      "depends_on": [
+        "trace",
+        "code_block"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "demo",
+        "states",
+        "input_output"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": null
+    },
+    {
       "name": "toolbar",
       "class": "a",
       "description": "A one-row filter form with a search field, range buttons, actions and a window for the filters that do not fit.",
@@ -3866,11 +4329,12 @@
         "Done",
         "Failed",
         "Running",
+        "Skipped",
         "Waiting"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "4702ecaf36899fa54e672b35ab993bbde8ca522f05c4d5e2d50fab98f33d4105"
+      "sha256": "729189135e6178c7e7461d8da91821bb7f032e292c38fe107866c4dfaf8f9a88"
     },
     {
       "name": "tree",

@@ -36,6 +36,29 @@ defmodule MojaUIDocs.Components.TraceTest do
     assert has?(html, "#write svg.animate-spin")
   end
 
+  test "an icon for the kind of step stands in for the status, except while it runs" do
+    assigns = %{}
+
+    html =
+      with_locale("en", fn ->
+        rendered_to_string(~H"""
+        <.trace_step id="kind" title="Search" icon="terminal" status="error" />
+        <.trace_step id="turning" title="Search" icon="terminal" status="running" />
+        <.trace_step id="refused" title="Search" status="skipped" />
+        """)
+      end)
+
+    assert has?(html, "#kind path[d='m4 17 6-6-6-6']")
+    refute has?(html, "#turning path[d='m4 17 6-6-6-6']")
+    assert has?(html, "#turning svg.animate-spin")
+    assert has?(html, "#refused path[d^='M10.1 2.182']")
+
+    words =
+      html |> LazyHTML.from_fragment() |> LazyHTML.query(".sr-only") |> Enum.map(&LazyHTML.text/1)
+
+    assert Enum.map(words, &String.trim/1) == ["Failed", "Running", "Skipped"]
+  end
+
   test "content without an id raises" do
     assigns = %{}
 

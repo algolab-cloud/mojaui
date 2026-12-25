@@ -228,7 +228,7 @@ defmodule Mix.Tasks.MojaUi.AddTest do
       "docs_only" => true,
       "description" => "Fixture form.",
       "files" => [],
-      "depends_on" => [],
+      "depends_on" => ["kbd", "icon"],
       "js" => [],
       "js_gz_kb" => nil,
       "sdk_strategy" => nil,
@@ -246,6 +246,7 @@ defmodule Mix.Tasks.MojaUi.AddTest do
 
     assert {:raised, message, _} = add(fixture, ["form"])
     assert message =~ "documentation only"
+    assert message =~ "mix moja_ui.add kbd icon"
     refute File.exists?(Path.join(fixture.root, "moja_ui.json"))
 
     add!(fixture, ["--all"])

@@ -1,0 +1,13 @@
+{
+  "name": "sources",
+  "class": "a",
+  "docs_only": true,
+  "group": "ai",
+  "description": "The pages an assistant used for an answer.",
+  "depends_on": ["trace"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["demo"],
+  "since": "0.1.0",
+  "changed_in": []
+}

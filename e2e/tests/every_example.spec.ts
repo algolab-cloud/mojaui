@@ -78,7 +78,9 @@ for (const { component, name, examples } of parts) {
       for (const example of examples) {
         await test.step(example, async () => {
           await gotoExample(component, example, { theme, locale: "sw" });
-          await axeCheck(page);
+          // An open branch holds the text of its children, which axe misses in the
+          // branch's own name (see tree.spec.ts).
+          await axeCheck(page, { without: component === "file_tree" ? ["label-content-name-mismatch"] : [] });
         });
       }
     });

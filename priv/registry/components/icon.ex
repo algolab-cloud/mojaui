@@ -48,7 +48,8 @@ defmodule MojaUI.Components.Icon do
     file-text image file-audio play pause download rotate-ccw upload
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
-    shopping-cart
+    shopping-cart terminal file-code square circle-dashed
+    thumbs-up thumbs-down pencil paperclip layers flask-conical
   )
 
   attr :name, :string,
@@ -911,6 +912,104 @@ defmodule MojaUI.Components.Icon do
       <path d="M12 3v12" />
       <path d="m17 8-5-5-5 5" />
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "terminal"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12 19h8" />
+      <path d="m4 17 6-6-6-6" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "file-code"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 12.5 8 15l2 2.5" />
+      <path d="m14 12.5 2 2.5-2 2.5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "square"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "circle-dashed"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M10.1 2.182a10 10 0 0 1 3.8 0" />
+      <path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
+      <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" />
+      <path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
+      <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" />
+      <path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
+      <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" />
+      <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "thumbs-up"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88" />
+      <path d="M7 10v12" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "thumbs-down"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88" />
+      <path d="M17 14V2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "pencil"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "paperclip"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "layers"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "flask-conical"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+      <path d="M6.453 15h11.094" />
+      <path d="M8.5 2h7" />
     </.lucide>
     """
   end

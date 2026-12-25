@@ -62,7 +62,7 @@ defmodule MojaUIDocs.Registry do
   end
 
   # Words of a name that are not simply capitalised.
-  @words %{"otp" => "OTP", "ui" => "UI", "sdk" => "SDK", "rtl" => "RTL"}
+  @words %{"otp" => "OTP", "ui" => "UI", "sdk" => "SDK", "rtl" => "RTL", "of" => "of"}
 
   @doc """
   The readable title of a component name: `"alert_dialog"` is `"Alert Dialog"`,
