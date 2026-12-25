@@ -2,7 +2,7 @@
 // in the frames, and every page of it in both themes.
 import { test, expect } from "../fixtures/moja";
 
-const PAGES = ["/blocks", "/blocks/sidebar", "/blocks/sign-in", "/blocks/sign-up", "/blocks/dashboard"];
+const PAGES = ["/blocks", "/blocks/sidebar", "/blocks/sign-in", "/blocks/sign-up", "/blocks/dashboard", "/blocks/app"];
 
 test.describe("blocks @docs", () => {
   for (const path of PAGES)

@@ -6,7 +6,7 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ## Coming in the first release
 
-92 components, 12 blocks and 19 widgets.
+92 components, 32 blocks and 19 widgets.
 
 ### Guides
 
@@ -17,7 +17,7 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 ### Blocks
 
-- Ready-made sections of a screen: four for signing in and up, seven sidebars and a dashboard. See [Blocks](/docs/blocks).
+- Ready-made sections of a screen: twelve for signing in and up, fifteen sidebars, two dashboards, and pages for settings, messages and the first steps of a new account. See [Blocks](/docs/blocks).
 
 ### New for forms
 

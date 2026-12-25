@@ -59,8 +59,16 @@ A LiveView cannot set a session cookie. When the password is right, give the blo
 |---|---|
 | [sign_in_simple](/components/sign_in_simple) | A sign-in form, with a step for a one-time code |
 | [sign_in_split](/components/sign_in_split) | The same beside a picture or a message |
+| [sign_in_card](/components/sign_in_card) | A form and a picture together in one card |
+| [sign_in_muted](/components/sign_in_muted) | A card on a quiet page, the other ways in first |
+| [sign_in_email](/components/sign_in_email) | Only an email, then where to look for the link |
+| [sign_in_code](/components/sign_in_code) | A page of its own for a one-time code |
+| [sign_in_reset](/components/sign_in_reset) | A forgotten password, from the email to the new one |
 | [sign_up_simple](/components/sign_up_simple) | A form for a new account |
 | [sign_up_split](/components/sign_up_split) | The same beside a picture or a message |
+| [sign_up_card](/components/sign_up_card) | A form and a picture together in one card |
+| [sign_up_muted](/components/sign_up_muted) | A card on a quiet page |
+| [sign_up_email](/components/sign_up_email) | Only an email to begin with |
 | [sidebar_simple](/components/sidebar_simple) | A page with a menu at the side |
 | [sidebar_grouped](/components/sidebar_grouped) | The menu in groups that open and close |
 | [sidebar_icons](/components/sidebar_icons) | A menu that folds into icons |
@@ -68,7 +76,19 @@ A LiveView cannot set a session cookie. When the password is right, give the blo
 | [sidebar_columns](/components/sidebar_columns) | A bar of two columns: the sections, and the list of the chosen one |
 | [sidebar_end](/components/sidebar_end) | A second bar at the other side, with details of what is open |
 | [sidebar_calendar](/components/sidebar_calendar) | A bar with a calendar and lists to tick |
+| [sidebar_submenus](/components/sidebar_submenus) | Two levels, open always or on a press, with a search |
+| [sidebar_dropdown](/components/sidebar_dropdown) | A short menu whose sections open beside it |
+| [sidebar_teams](/components/sidebar_teams) | Several teams, projects and two levels, folding into icons |
+| [sidebar_files](/components/sidebar_files) | A tree of files, and what changed |
+| [sidebar_raised](/components/sidebar_raised) | The page as a sheet of paper on the ground of the menu |
+| [sidebar_topbar](/components/sidebar_topbar) | One bar on top, the menu and the page under it |
+| [sidebar_both](/components/sidebar_both) | A menu at one side, a day planner at the other |
+| [sidebar_dialog](/components/sidebar_dialog) | Settings in a window, with its sections at the side |
 | [dashboard_simple](/components/dashboard_simple) | Figures, a chart, a table and a list |
+| [dashboard_full](/components/dashboard_full) | The same with a choice of time, a table to work in and a form for each row |
+| [app_settings](/components/app_settings) | A settings page with sections and a bar to save |
+| [app_inbox](/components/app_inbox) | Folders, a list of messages and the open one |
+| [app_welcome](/components/app_welcome) | The first page of a new account, step by step |
 
 ## Make it yours
 
