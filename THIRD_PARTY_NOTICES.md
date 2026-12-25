@@ -49,7 +49,11 @@ builds on it.
 - Source of the files: the npm packages `@fontsource-variable/*`, at the exact versions
   named in `lib/moja_ui/theme/catalog.ex`, copied unchanged.
 
-The documentation site serves them for the theme builder. They are not in the Hex
+`docs/priv/static/fonts/names/` holds parts of these fonts, made by `scripts/font-names.py`:
+only the letters of each font's name, in one weight, for the theme builder's lists. They are
+under the same licence, keep the copyright inside, and are named `Sample1`, `Sample2` and so on.
+
+The documentation site serves them for the theme builder, and Inter for its own text. They are not in the Hex
 package. A preset with one of these fonts names it; the app gets the file itself.
 
 | Font | Copyright | Source |

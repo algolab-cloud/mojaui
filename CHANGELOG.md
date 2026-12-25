@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-104 registry entries (92 components, 12 blocks), 19 widgets, 369 examples.
+104 registry entries (92 components, 12 blocks), 19 widgets, 577 examples.
 
 ### The docs site
 
@@ -12,6 +12,12 @@
 - The code of an example is coloured on the server, folded under its preview, and written as
   it goes into an application. Installation has a Command and a Manual tab.
 - Every page is also Markdown at `<path>.md`, and there are `/llms.txt` and `/sitemap.xml`.
+- Search, `/sitemap.xml` and `/llms.txt` hold every page: guides, components, blocks, charts,
+  whole pages, themes and colours. A test walks every link of the site in both languages.
+- The site has a font of its own, Inter, served by the site itself. Components do not need it.
+- The theme builder shows fonts in groups, each name in its own letters.
+- A phone gets a short wall on the home page, and code there never runs under a copy button.
+- `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
   page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
 
