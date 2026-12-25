@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Table.Caption do
   def title, do: dgettext("examples", "With a caption")
 
   @impl true
+  def description,
+    do: dgettext("examples", "A caption names the table for everyone.")
+
+  @impl true
   def render(assigns) do
     assigns = assign(assigns, :lines, @lines)
 

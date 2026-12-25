@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Pagination.Disabled do
   def title, do: dgettext("examples", "First and last page")
 
   @impl true
+  def description,
+    do: dgettext("examples", "On the first and last page one of the arrows is off.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col gap-6 p-6">

@@ -69,6 +69,32 @@ test.describe("auto-scroll", () => {
     await expect.poll(() => atBottom(page), { timeout: 5000 }).toBe(true);
   });
 
+  // WebKit shrinks and regrows the rows it had skipped in the first frames,
+  // which leaves the view short of the end. Done here by hand, at the first
+  // scroll event after the hook's jump, so it happens in every engine.
+  test("a move in the first frames does not leave the end", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.addInitScript(() => {
+      document.addEventListener(
+        "scroll",
+        (event) => {
+          const el = event.target as HTMLElement;
+          if (el.dataset?.slot !== "message-scroller-viewport" || (window as any).__moved) return;
+          (window as any).__moved = true;
+          el.scrollTop = 0;
+        },
+        true,
+      );
+    });
+    await gotoExample("message_scroller", "chat");
+    await expect.poll(() => page.evaluate(() => (window as any).__moved)).toBe(true);
+    await expect(page.locator('[data-slot="message-scroller-viewport"]').first()).toBeVisible();
+    await expect.poll(() => atBottom(page), { timeout: 5000 }).toBe(true);
+    await expect(page.locator("[data-scroller-button]").first()).toHaveAttribute("data-active", "false");
+  });
+
   test("scrolling away wakes the jump button and it returns to the end", async ({
     page,
     gotoExample,
@@ -79,6 +105,7 @@ test.describe("auto-scroll", () => {
     await gotoExample("message_scroller", "chat");
     const button = page.locator("[data-scroller-button]").first();
     await expect(button).toHaveAttribute("data-active", "false");
+    await expect(page.locator('[data-slot="message-scroller-viewport"]').first()).toBeVisible();
 
     const viewport = page
       .locator('[data-slot="message-scroller-viewport"]')
@@ -100,6 +127,8 @@ test.describe("rules, with a stream", () => {
     page.locator('[data-slot="message-scroller-viewport"]').first();
 
   const scrollTo = async (page, top: number) => {
+    // A person scrolls only a list that is on the screen.
+    await expect(view(page)).toBeVisible();
     await view(page).evaluate((el: HTMLElement, y) => {
       el.scrollTop = y;
     }, top);

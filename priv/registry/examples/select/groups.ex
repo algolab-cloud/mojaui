@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Select.Groups do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Groups")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Choices under headings.")
+
   @impl true
   def render(assigns) do
     ~H"""

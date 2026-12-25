@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Slider.Range do
 
   def title, do: dgettext("examples", "A range, with its value")
 
+  def description,
+    do: dgettext("examples", "A lowest and a highest value chosen with two sliders.")
+
   @impl true
   def update(assigns, socket) do
     {:ok,

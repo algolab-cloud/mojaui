@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Tooltip.Sides do
   def title, do: dgettext("examples", "Sides")
 
   @impl true
+  def description,
+    do: dgettext("examples", "On any of the four sides.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center justify-center gap-4 p-20">

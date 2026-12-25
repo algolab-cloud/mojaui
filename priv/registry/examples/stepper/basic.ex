@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Stepper.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A few steps across")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Where the person is in a short task.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, step: 2)}
 

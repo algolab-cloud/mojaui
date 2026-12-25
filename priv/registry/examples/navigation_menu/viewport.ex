@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.NavigationMenu.Viewport do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Shared viewport with a server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The shared box changes size as you move between panels.")
+
   # `viewport` is not patched after it mounts, so a server tick leaves an open
   # panel alone. The links patch the URL (`?page=…`); `remount` follows the
   # page, so the menu is mounted again, closed, with the new `current` link.

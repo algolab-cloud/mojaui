@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Select.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server sets the chosen value.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the list stays open across a server patch.
   @impl true

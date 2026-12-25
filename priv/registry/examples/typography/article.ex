@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Typography.Article do
 
   def title, do: dgettext("examples", "An article")
 
+  def description,
+    do: dgettext("examples", "A whole article in the type styles.")
+
   @impl true
   def render(assigns) do
     ~H"""

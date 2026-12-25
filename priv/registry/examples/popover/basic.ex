@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Popover.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Dimensions")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A small panel of settings next to its button.")
+
   @impl true
   def render(assigns) do
     ~H"""

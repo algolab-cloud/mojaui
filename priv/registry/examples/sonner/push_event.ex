@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Sonner.PushEvent do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "From push_event")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server pushes a toast from any event.")
+
   # The raw event, without the MojaUI.Toast helper. Two seconds, so the
   # browser test can watch it hide.
   @impl true

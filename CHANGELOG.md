@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-104 registry entries (92 components, 12 blocks), 19 widgets, 577 examples.
+104 registry entries (92 components, 12 blocks), 19 widgets, 739 examples.
 
 ### The docs site
 
@@ -20,6 +20,20 @@
 - `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
   page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
+
+### Examples and components, G to Z
+
+- Every component from `hover_card` to `typography` has a usage page in both languages and more
+  examples: sides, sizes, states, right to left.
+- `timeline`: a day's heading shows once from the first paint, with no script and no inline
+  style, so a strict content security policy does not stop it. Already installed: copy the
+  timeline rule at the end of the new `moja_ui.css` into yours; without it every event shows
+  its day.
+- `message_scroller`: opens at the last message in Safari too, when rows were skipped while
+  drawing.
+- `pagination`: previous, next and page links keep an `aria-label` of your own.
+
+Re-copy: timeline, message_scroller, pagination.
 
 ### Guides
 

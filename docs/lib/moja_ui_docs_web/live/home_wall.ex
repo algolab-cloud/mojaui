@@ -1033,14 +1033,11 @@ defmodule MojaUIDocsWeb.HomeWall do
           >
             {dgettext("pages", "The driver has 3 stops before you.")}
           </.timeline_item>
-          <%!-- The timeline hides a repeated day once its hook runs; hidden here from
-               the start, so that the card does not grow shorter. --%>
           <.timeline_item
             at={~N[2026-11-12 08:05:00]}
             today={~D[2026-11-12]}
             icon="check"
             title={dgettext("pages", "Packed")}
-            class="*:data-[slot=timeline-day]:hidden"
           />
           <.timeline_item
             at={~N[2026-11-11 16:42:00]}

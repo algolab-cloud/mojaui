@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Segmented.Range do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Range buttons and a live dot")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Small buttons that pick a time range, and a dot for live data.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, range: "14")}
 

@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Toggle.Outline do
   def title, do: dgettext("examples", "Outline")
 
   @impl true
+  def description,
+    do: dgettext("examples", "With a border.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-2 p-6">

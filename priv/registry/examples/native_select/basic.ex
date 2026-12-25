@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.NativeSelect.Basic do
 
   def title, do: dgettext("examples", "Native select")
 
+  def description,
+    do: dgettext("examples", "The browser's own select in shadcn's box.")
+
   @impl true
   def render(assigns) do
     assigns =

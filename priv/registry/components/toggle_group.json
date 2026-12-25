@@ -5,7 +5,7 @@
   "depends_on": ["icon"],
   "js": ["toggle_group"],
   "sdk_strategy": "ignore",
-  "examples": ["single", "multiple", "outline", "icons", "disabled"],
+  "examples": ["single", "outline", "multiple", "icons", "size", "spacing", "custom", "disabled", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

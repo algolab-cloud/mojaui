@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.NativeSelect.Disabled do
 
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "A disabled select.")
+
   @impl true
   def render(assigns) do
     assigns =

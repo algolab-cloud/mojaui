@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Panel.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Boxed panel")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A panel with a heading, rows of facts and a footer.")
+
   @impl true
   def render(assigns) do
     ~H"""

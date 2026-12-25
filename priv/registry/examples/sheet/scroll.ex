@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Sheet.Scroll do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Long content")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Long content scrolls between a fixed head and foot.")
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :sections, 1..12)

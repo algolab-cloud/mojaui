@@ -281,3 +281,78 @@
     --muted-foreground: var(--menu-accent-muted);
   }
 }
+
+/* Timeline: a day's heading shows once, and the line runs on to the next event
+   of that day. CSS cannot compare two neighbours' dates, so each item carries
+   its day as ten base-4 digits, `a0` to `j3`: the days are the same when every
+   digit is. No script and no inline style. Outside the layers, to win over the
+   utilities on those parts. */
+[data-slot="timeline-item"]:is(
+  [data-day-key~=a0] + [data-day-key~=a0], [data-day-key~=a1] + [data-day-key~=a1],
+  [data-day-key~=a2] + [data-day-key~=a2], [data-day-key~=a3] + [data-day-key~=a3]
+):is(
+  [data-day-key~=b0] + [data-day-key~=b0], [data-day-key~=b1] + [data-day-key~=b1],
+  [data-day-key~=b2] + [data-day-key~=b2], [data-day-key~=b3] + [data-day-key~=b3]
+):is(
+  [data-day-key~=c0] + [data-day-key~=c0], [data-day-key~=c1] + [data-day-key~=c1],
+  [data-day-key~=c2] + [data-day-key~=c2], [data-day-key~=c3] + [data-day-key~=c3]
+):is(
+  [data-day-key~=d0] + [data-day-key~=d0], [data-day-key~=d1] + [data-day-key~=d1],
+  [data-day-key~=d2] + [data-day-key~=d2], [data-day-key~=d3] + [data-day-key~=d3]
+):is(
+  [data-day-key~=e0] + [data-day-key~=e0], [data-day-key~=e1] + [data-day-key~=e1],
+  [data-day-key~=e2] + [data-day-key~=e2], [data-day-key~=e3] + [data-day-key~=e3]
+):is(
+  [data-day-key~=f0] + [data-day-key~=f0], [data-day-key~=f1] + [data-day-key~=f1],
+  [data-day-key~=f2] + [data-day-key~=f2], [data-day-key~=f3] + [data-day-key~=f3]
+):is(
+  [data-day-key~=g0] + [data-day-key~=g0], [data-day-key~=g1] + [data-day-key~=g1],
+  [data-day-key~=g2] + [data-day-key~=g2], [data-day-key~=g3] + [data-day-key~=g3]
+):is(
+  [data-day-key~=h0] + [data-day-key~=h0], [data-day-key~=h1] + [data-day-key~=h1],
+  [data-day-key~=h2] + [data-day-key~=h2], [data-day-key~=h3] + [data-day-key~=h3]
+):is(
+  [data-day-key~=i0] + [data-day-key~=i0], [data-day-key~=i1] + [data-day-key~=i1],
+  [data-day-key~=i2] + [data-day-key~=i2], [data-day-key~=i3] + [data-day-key~=i3]
+):is(
+  [data-day-key~=j0] + [data-day-key~=j0], [data-day-key~=j1] + [data-day-key~=j1],
+  [data-day-key~=j2] + [data-day-key~=j2], [data-day-key~=j3] + [data-day-key~=j3]
+) > [data-slot="timeline-day"] {
+  display: none;
+}
+
+[data-slot="timeline-item"]:has(
+  + [data-slot="timeline-item"]:is(
+    [data-day-key~=a0] + [data-day-key~=a0], [data-day-key~=a1] + [data-day-key~=a1],
+    [data-day-key~=a2] + [data-day-key~=a2], [data-day-key~=a3] + [data-day-key~=a3]
+  ):is(
+    [data-day-key~=b0] + [data-day-key~=b0], [data-day-key~=b1] + [data-day-key~=b1],
+    [data-day-key~=b2] + [data-day-key~=b2], [data-day-key~=b3] + [data-day-key~=b3]
+  ):is(
+    [data-day-key~=c0] + [data-day-key~=c0], [data-day-key~=c1] + [data-day-key~=c1],
+    [data-day-key~=c2] + [data-day-key~=c2], [data-day-key~=c3] + [data-day-key~=c3]
+  ):is(
+    [data-day-key~=d0] + [data-day-key~=d0], [data-day-key~=d1] + [data-day-key~=d1],
+    [data-day-key~=d2] + [data-day-key~=d2], [data-day-key~=d3] + [data-day-key~=d3]
+  ):is(
+    [data-day-key~=e0] + [data-day-key~=e0], [data-day-key~=e1] + [data-day-key~=e1],
+    [data-day-key~=e2] + [data-day-key~=e2], [data-day-key~=e3] + [data-day-key~=e3]
+  ):is(
+    [data-day-key~=f0] + [data-day-key~=f0], [data-day-key~=f1] + [data-day-key~=f1],
+    [data-day-key~=f2] + [data-day-key~=f2], [data-day-key~=f3] + [data-day-key~=f3]
+  ):is(
+    [data-day-key~=g0] + [data-day-key~=g0], [data-day-key~=g1] + [data-day-key~=g1],
+    [data-day-key~=g2] + [data-day-key~=g2], [data-day-key~=g3] + [data-day-key~=g3]
+  ):is(
+    [data-day-key~=h0] + [data-day-key~=h0], [data-day-key~=h1] + [data-day-key~=h1],
+    [data-day-key~=h2] + [data-day-key~=h2], [data-day-key~=h3] + [data-day-key~=h3]
+  ):is(
+    [data-day-key~=i0] + [data-day-key~=i0], [data-day-key~=i1] + [data-day-key~=i1],
+    [data-day-key~=i2] + [data-day-key~=i2], [data-day-key~=i3] + [data-day-key~=i3]
+  ):is(
+    [data-day-key~=j0] + [data-day-key~=j0], [data-day-key~=j1] + [data-day-key~=j1],
+    [data-day-key~=j2] + [data-day-key~=j2], [data-day-key~=j3] + [data-day-key~=j3]
+  )
+) [data-slot="timeline-line"] {
+  display: block;
+}

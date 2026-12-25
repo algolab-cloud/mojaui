@@ -10,6 +10,16 @@ defmodule MojaUI.Examples.DocsFixture.Described do
   def render(assigns), do: ~H""
 end
 
+defmodule MojaUI.Examples.DocsFixture.Plain do
+  @moduledoc false
+  use MojaUIDocs.Example
+
+  def title, do: "Plain"
+
+  @impl true
+  def render(assigns), do: ~H""
+end
+
 defmodule MojaUIDocs.ExamplesTest do
   use ExUnit.Case, async: true
 
@@ -24,11 +34,11 @@ defmodule MojaUIDocs.ExamplesTest do
   end
 
   test "description/0 and full?/0 are optional" do
-    alias MojaUI.Examples.{DocsFixture, Icon}
+    alias MojaUI.Examples.DocsFixture
     assert MojaUIDocs.Example.description(DocsFixture.Described) == "One sentence."
     assert MojaUIDocs.Example.full?(DocsFixture.Described)
-    assert MojaUIDocs.Example.description(Icon.Basic) == nil
-    refute MojaUIDocs.Example.full?(Icon.Basic)
+    assert MojaUIDocs.Example.description(DocsFixture.Plain) == nil
+    refute MojaUIDocs.Example.full?(DocsFixture.Plain)
   end
 
   test "every example reads as a module of the host, and still parses" do

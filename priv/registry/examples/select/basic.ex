@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Select.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Basic")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A styled list of choices under a trigger.")
+
   @impl true
   def render(assigns) do
     assigns =

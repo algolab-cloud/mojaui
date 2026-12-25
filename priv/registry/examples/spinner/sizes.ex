@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Spinner.Sizes do
 
   def title, do: dgettext("examples", "Sizes")
 
+  def description,
+    do: dgettext("examples", "Small, default, large and extra large.")
+
   @impl true
   def render(assigns) do
     ~H"""

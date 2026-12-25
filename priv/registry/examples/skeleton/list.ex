@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Skeleton.List do
 
   def title, do: dgettext("examples", "In a card")
 
+  def description,
+    do: dgettext("examples", "Rows with a round picture and two lines.")
+
   @impl true
   def render(assigns) do
     ~H"""

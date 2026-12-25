@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Resizable.WithHandle do
   @impl true
   def title, do: dgettext("examples", "With a grip")
 
+  @impl true
+  def description,
+    do: dgettext("examples", "A visible grip on the line.")
+
   # The page re-renders every second, so the sizes and the handle's values that
   # the hook sets show that a server patch does not reset them.
   @impl true

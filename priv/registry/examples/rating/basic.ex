@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Rating.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Give a rating")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Stars you can press or move through with the arrow keys.")
+
   @impl true
   def render(assigns) do
     ~H"""

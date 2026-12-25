@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Toggle.Disabled do
   def title, do: dgettext("examples", "Disabled")
 
   @impl true
+  def description,
+    do: dgettext("examples", "A toggle that cannot be pressed.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-2 p-6">

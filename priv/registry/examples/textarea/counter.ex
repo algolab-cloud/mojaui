@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Textarea.Counter do
 
   def title, do: dgettext("examples", "With a counter")
 
+  def description,
+    do: dgettext("examples", "The server counts the characters as you type.")
+
   @limit 120
 
   @impl true

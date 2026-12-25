@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.TimeChart.SingleSeries do
 
   def title, do: dgettext("examples", "One series, framed")
 
+  def description,
+    do: dgettext("examples", "One series in a frame.")
+
   @impl true
   def render(assigns) do
     ~H"""

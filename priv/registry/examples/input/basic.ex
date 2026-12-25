@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Input.Basic do
 
   def title, do: dgettext("examples", "Input")
 
+  def description,
+    do: dgettext("examples", "The default and small heights.")
+
   @impl true
   def render(assigns) do
     ~H"""

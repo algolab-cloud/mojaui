@@ -5,7 +5,7 @@
   "depends_on": ["icon", "label"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "disabled", "with_field", "horizontal"],
+  "examples": ["description", "basic", "horizontal", "choice_card", "fieldset", "disabled", "invalid", "with_field", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.ScrollArea.Images do
   def title, do: dgettext("examples", "Horizontal")
 
   @impl true
+  def description,
+    do: dgettext("examples", "A row that scrolls sideways.")
+
+  @impl true
   def render(assigns) do
     # Tinted tiles stand in for pictures, so the example needs no image files.
     assigns =

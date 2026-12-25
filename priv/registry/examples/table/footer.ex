@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Table.Footer do
   def title, do: dgettext("examples", "With a footer")
 
   @impl true
+  def description,
+    do: dgettext("examples", "A total under the columns.")
+
+  @impl true
   def render(assigns) do
     assigns = assign(assigns, :lines, @lines)
 

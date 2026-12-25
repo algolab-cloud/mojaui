@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.ToggleGroup.Outline do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Outline, in three sizes")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Joined buttons with a border.")
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -19,6 +19,19 @@ defmodule MojaUIDocs.Components.PaginationTest do
     """
   end
 
+  test "a link with only an icon keeps the name its caller gave it" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.pagination_link href="#previous" aria-label="Earlier">&lt;</.pagination_link>
+      <.pagination_link href="#off" aria-label="Off" disabled>&gt;</.pagination_link>
+      """)
+
+    assert attr_of(html, "a[href]", "aria-label") == "Earlier"
+    assert attr_of(html, "a[aria-disabled]", "aria-label") == "Off"
+  end
+
   test "the nav is named Pagination in English and Kurasa in Kiswahili" do
     with_locale("en", fn ->
       html = rendered_to_string(pages(%{}))

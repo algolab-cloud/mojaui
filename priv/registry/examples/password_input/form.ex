@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.PasswordInput.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "In a form with server validation.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, saved: false, form: empty())}
 

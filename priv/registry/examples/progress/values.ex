@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Progress.Values do
 
   def title, do: dgettext("examples", "Values")
 
+  def description,
+    do: dgettext("examples", "Bars at several stages.")
+
   @impl true
   def render(assigns) do
     ~H"""
