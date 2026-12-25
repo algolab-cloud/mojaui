@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.Calendar.CellSize do
     <div id={@id} class="flex justify-center-safe overflow-x-auto p-6">
       <.calendar
         id="calendar-cell-size"
-        class="rounded-md border shadow-sm [--cell-size:--spacing(10)]"
+        class="rounded-md border shadow-sm [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)]"
       />
     </div>
     """

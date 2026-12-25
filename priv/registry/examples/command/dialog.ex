@@ -38,7 +38,7 @@ defmodule MojaUI.Examples.Command.Dialog do
       <.input
         id="palette-other-field"
         type="text"
-        class="w-[320px]"
+        class="w-full max-w-80"
         placeholder={dgettext("examples", "Focus me, then press the shortcut")}
       />
       <.command_dialog

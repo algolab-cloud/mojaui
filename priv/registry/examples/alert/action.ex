@@ -16,7 +16,7 @@ defmodule MojaUI.Examples.Alert.Action do
     <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
       <.alert class="relative pe-28">
         <:icon><.icon name="info" /></:icon>
-        <.alert_title>{dgettext("examples", "A new version is ready")}</.alert_title>
+        <.alert_title class="line-clamp-none">{dgettext("examples", "A new version is ready")}</.alert_title>
         <.alert_description>
           {dgettext("examples", "Reload to get the latest changes.")}
         </.alert_description>
