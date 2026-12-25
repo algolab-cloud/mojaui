@@ -171,7 +171,7 @@ defmodule MojaUI.Examples.SidebarTeams.Rail do
       },
       %{
         id: "stock",
-        label: dgettext("examples", "Stock"),
+        label: dgettext("examples", "Store room"),
         icon: "package",
         children: [
           %{id: "products", label: dgettext("examples", "Products"), patch: "?page=products"},
