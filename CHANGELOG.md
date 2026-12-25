@@ -50,6 +50,25 @@
 - An app with an older `moja_ui.css` lacks these tokens: `mix moja_ui.doctor` names them, and
   `mix moja_ui.theme` writes a full file beside yours.
 
+### More in the components
+
+- `calendar` and `date_picker`: a range or several days, months side by side, week numbers,
+  booked days, a choice of month and year; ready-made periods, and a date with a time.
+- `combobox`: groups, a clear button, items with more than text, the first match marked, and
+  opened from a button.
+- `drawer`: four sides, sizes, resting heights, a drawer in a drawer, and `desktop="dialog"`.
+- `code_block`: `lines` with colours made on the server, marked and changed lines, a start line,
+  wrap, "Show more", text that streams in, `:actions` and `:footer`. It has no border now, and
+  its bar stands on the same grey as the code.
+- `carousel`: `per_view`, `align`, `loop`, `value` and `autoplay`, which stops for the pointer,
+  focus and reduced motion. `card`: `size="sm"`. Popups: `side`, `align` and `align_offset`.
+- `funnel_chart`: a number is never cut; in a narrow box the texts stand in a list under the
+  drawing. `class` now sets the height of the drawing alone.
+- `slider`: a list as `value` gives a handle for each number, sent as `name[]`;
+  `orientation="vertical"`.
+- `marker_content`: `shimmer`, for work in progress. Already installed: copy the
+  `moja-shimmer` block of `moja_ui.css` into yours.
+
 ### Component pages
 
 - A component or block page shows its live example right under the description; the
