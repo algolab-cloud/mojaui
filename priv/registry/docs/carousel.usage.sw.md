@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.carousel id="photos" label="Picha" class="mx-12 max-w-xs">
@@ -12,7 +12,7 @@
 
 Vitufe viko nje ya carousel, kwa hiyo acha nafasi kwa `mx-12`.
 
-## Composition
+## Muundo
 
 ```text
 carousel

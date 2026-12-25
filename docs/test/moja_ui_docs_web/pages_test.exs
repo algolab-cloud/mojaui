@@ -95,6 +95,16 @@ defmodule MojaUIDocsWeb.PagesTest do
       end
     end
 
+    test "every description, and the headings of every usage text, are in Kiswahili" do
+      Gettext.put_locale(MojaUI.Host.Gettext, "sw")
+
+      for %{"name" => name, "description" => english} = entry <- MojaUIDocs.Registry.components() do
+        assert MojaUIDocs.Registry.description(entry) != english, "#{name}: #{english}"
+        usage = MojaUIDocs.ComponentPage.usage(name, "sw") || ""
+        refute usage =~ ~r/^## (Usage|Composition|Accessibility|Examples)$/m, name
+      end
+    end
+
     test "the icon page reads in Kiswahili on sw and in English on en", %{conn: conn} do
       english = "Markup only, no JavaScript."
       kiswahili = "Ni HTML tu, bila JavaScript."

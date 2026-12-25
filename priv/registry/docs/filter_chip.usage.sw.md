@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.filter_chip id="status" label="Hali" value="Imelipwa" active />

@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.accordion :let={a} id="help" type="single" value="delivery">
@@ -11,7 +11,7 @@
 
 `value` ni sehemu ambayo seva inaifungua. Kwa `type="multiple"` ni orodha.
 
-## Composition
+## Muundo
 
 ```text
 accordion

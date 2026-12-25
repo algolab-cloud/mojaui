@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.dialog id="rename">
@@ -14,7 +14,7 @@
 
 Seva inaweza kumiliki `open`, kwa `on_open_change`.
 
-## Composition
+## Muundo
 
 ```text
 dialog

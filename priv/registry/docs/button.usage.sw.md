@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.button variant="outline">Hifadhi</.button>

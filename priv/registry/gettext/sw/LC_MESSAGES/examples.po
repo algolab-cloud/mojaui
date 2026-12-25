@@ -88,6 +88,9 @@ msgstr "Upakiaji wa LiveView"
 msgid "A badge that goes somewhere is a real link."
 msgstr "Alama inayoenda mahali ni kiungo halisi."
 
+msgid "A bar of menus, as in a desktop application, with one tab stop, arrow keys between menus, shortcuts, checkbox and radio items and sub-menus."
+msgstr "Upau wa menyu, kama kwenye programu ya kompyuta: kituo kimoja cha Tab, vitufe vya mishale kati ya menyu, mikato ya kibodi, vipengee vya tiki na vya chaguo moja, na menyu ndogo."
+
 msgid "A bar that shows how far a task has got, or that it is working when its length is not known."
 msgstr "Upau unaoonyesha kazi imefika wapi, au kwamba inaendelea pale ambapo urefu wake haujulikani."
 
@@ -238,6 +241,9 @@ msgstr "Maneno machache kukuhusu."
 msgid "A field for a list of tags: add with Enter, a comma or a pasted list, remove with a button or Backspace, with a limit and server suggestions."
 msgstr "Sehemu ya orodha ya lebo: ongeza kwa Enter, koma au orodha iliyobandikwa, ondoa kwa kitufe au Backspace, kwa kikomo na mapendekezo ya seva."
 
+msgid "A field that opens a calendar in a popup to choose one date."
+msgstr "Sehemu inayofungua kalenda kwenye kidirisha ili kuchagua tarehe moja."
+
 msgid "A field with an error marks its control."
 msgstr "Sehemu yenye kosa inaweka alama kwenye kidhibiti chake."
 
@@ -370,8 +376,14 @@ msgstr "Menyu inachagua safu zipi zionyeshwe."
 msgid "A menu of actions opened from a button, with labels, groups, separators, shortcuts, links and destructive items."
 msgstr "Menyu ya vitendo inayofunguliwa kwa kitufe, yenye vichwa, makundi, mistari ya kutenganisha, njia za mkato, viungo na vipengee vya kufuta."
 
+msgid "A menu that opens at the pointer on a right-click or a long press, or from the keyboard, with checkbox items, radio items, sub-menus and shortcuts."
+msgstr "Menyu inayofunguka mahali pa kishale kwa kubofya kulia au kubonyeza kwa muda, au kwa kibodi, yenye vipengee vya tiki, vya chaguo moja, menyu ndogo na mikato ya kibodi."
+
 msgid "A modal dialog that interrupts the user with important content and expects a response."
 msgstr "Dirisha la mazungumzo linalomkatiza mtumiaji kwa maudhui muhimu na linalotarajia jibu."
+
+msgid "A month grid to choose one date from."
+msgstr "Gridi ya mwezi ya kuchagua tarehe moja."
 
 msgid "A multi-line text field in shadcn's box, with the form field's id, name, value and error state."
 msgstr "Sehemu ya kuandika ya mistari mingi katika umbo la shadcn, yenye id, jina, thamani na hali ya kosa kutoka kwa uga wa fomu."
@@ -459,6 +471,9 @@ msgstr "Kidukizo kinachoonyesha maelezo kuhusu kipengele kinapopata kitovu cha k
 
 msgid "A preset select with from and to date pickers for a custom range, in one toolbar row."
 msgstr "Kichagua kipindi chenye tarehe za kuanzia na hadi kwa kipindi maalum, kwenye safu moja ya zana."
+
+msgid "A preview of what a link leads to, shown on hover and keyboard focus after a short delay."
+msgstr "Muhtasari wa kile ambacho kiungo kinaelekea, unaoonekana kishale au fokasi ya kibodi ikikaa juu yake kwa muda mfupi."
 
 msgid "A profile preview"
 msgstr "Muhtasari wa wasifu"
@@ -1569,6 +1584,9 @@ msgstr "Vipengee vya kisanduku cha kuteua na vya redio"
 
 msgid "Checkbox items, radio items and a sub-menu"
 msgstr "Vipengee vya kisanduku cha kuteua, vya redio na menyu ndogo"
+
+msgid "Checkbox items, radio items and sub-menus for the dropdown menu, with the server able to set what is checked."
+msgstr "Vipengee vya tiki, vya chaguo moja na menyu ndogo za menyu kunjuzi, na seva inaweza kuweka kilichochaguliwa."
 
 msgid "Checkboxes"
 msgstr "Visanduku"
@@ -4473,6 +4491,9 @@ msgstr "Hakiki"
 
 msgid "Rice"
 msgstr "Mchele"
+
+msgid "Rich content in a box beside its trigger, opened with a press, that keeps its content live while it is open."
+msgstr "Maudhui kwenye kisanduku kando ya kitufe chake, kinachofunguliwa kwa kubonyeza, na maudhui yanabaki hai kikiwa wazi."
 
 msgid "Right"
 msgstr "Kulia"

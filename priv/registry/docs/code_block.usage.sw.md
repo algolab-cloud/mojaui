@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.code_block id="install" code="mix deps.get" title="shell" />

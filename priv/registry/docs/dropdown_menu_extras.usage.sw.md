@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.dropdown_menu id="view">
@@ -11,7 +11,7 @@
 
 Sehemu hizi huwekwa ndani ya `dropdown_menu_content`.
 
-## Composition
+## Muundo
 
 ```text
 dropdown_menu_content

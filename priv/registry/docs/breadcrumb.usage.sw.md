@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.breadcrumb>
@@ -10,7 +10,7 @@
 </.breadcrumb>
 ```
 
-## Composition
+## Muundo
 
 ```text
 breadcrumb

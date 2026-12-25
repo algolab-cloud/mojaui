@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.empty>
@@ -9,7 +9,7 @@
 </.empty>
 ```
 
-## Composition
+## Muundo
 
 ```text
 empty

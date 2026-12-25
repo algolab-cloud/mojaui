@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.combobox id="fruit" name="fruit" label="Tunda" options={[{"Embe", "mango"}]} />

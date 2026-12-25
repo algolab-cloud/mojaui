@@ -1,4 +1,4 @@
-## Usage
+## Matumizi
 
 ```heex
 <.calendar id="due" value={@due} on_change="due_changed" />
