@@ -2,6 +2,7 @@ defmodule MojaUI.Examples.Pagination.IconsOnly do
   @moduledoc false
   use MojaUIDocs.Example
 
+  import MojaUI.Components.Icon
   import MojaUI.Components.NativeSelect
   import MojaUI.Components.Pagination
 
@@ -31,10 +32,13 @@ defmodule MojaUI.Examples.Pagination.IconsOnly do
               href="#previous"
               size="icon"
               aria-label={dgettext("examples", "Previous page")}
-            >‹</.pagination_link>
+            ><.icon name="chevron-left" class="rtl:rotate-180" /></.pagination_link>
           </.pagination_item>
           <.pagination_item>
-            <.pagination_link href="#next" size="icon" aria-label={dgettext("examples", "Next page")}>›</.pagination_link>
+            <.pagination_link href="#next" size="icon" aria-label={dgettext("examples", "Next page")}><.icon
+              name="chevron-right"
+              class="rtl:rotate-180"
+            /></.pagination_link>
           </.pagination_item>
         </.pagination_content>
       </.pagination>

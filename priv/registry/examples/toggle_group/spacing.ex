@@ -19,7 +19,7 @@ defmodule MojaUI.Examples.ToggleGroup.Spacing do
         variant="outline"
         value={["mon", "wed"]}
         label={dgettext("examples", "Delivery days")}
-        class="gap-2 [&>*]:rounded-md [&>*]:border"
+        class="gap-2 [&_button]:rounded-md! [&_button]:border!"
       >
         <:item value="mon">{dgettext("examples", "Mon")}</:item>
         <:item value="wed">{dgettext("examples", "Wed")}</:item>

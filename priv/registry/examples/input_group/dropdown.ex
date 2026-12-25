@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.InputGroup.Dropdown do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} class="w-full max-w-sm p-2">
+    <div id={@id} class="w-full max-w-sm">
       <.input_group>
         <.input_group_input
           name="find"

@@ -17,7 +17,11 @@ defmodule MojaUI.Examples.InputGroup.BlockStart do
         <.input_group_addon align="block-start">
           <.input_group_text>{dgettext("examples", "Full name")}</.input_group_text>
         </.input_group_addon>
-        <.input_group_input name="name" aria-label={dgettext("examples", "Full name")} />
+        <.input_group_input
+          name="name"
+          aria-label={dgettext("examples", "Full name")}
+          placeholder={dgettext("examples", "As it is on your ID")}
+        />
       </.input_group>
       <.input_group>
         <.input_group_addon align="block-start">
@@ -27,6 +31,7 @@ defmodule MojaUI.Examples.InputGroup.BlockStart do
           name="note"
           rows="3"
           aria-label={dgettext("examples", "Note to the driver")}
+          placeholder={dgettext("examples", "Gate, floor or landmark")}
         />
       </.input_group>
     </div>
