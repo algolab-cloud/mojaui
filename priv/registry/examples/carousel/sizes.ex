@@ -11,11 +11,11 @@ defmodule MojaUI.Examples.Carousel.Sizes do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex items-center justify-center p-6 px-16">
+    <div id={@id} class="flex w-full min-w-0 items-center justify-center p-6 px-16">
       <.carousel
         id="carousel-sizes"
         label={dgettext("examples", "Gallery")}
-        class="w-full max-w-sm [--carousel-gap:0.25rem]"
+        class="w-full min-w-0 max-w-sm [--carousel-gap:0.25rem]"
       >
         <.carousel_content>
           <.carousel_item :for={n <- 1..6} class="basis-1/3">

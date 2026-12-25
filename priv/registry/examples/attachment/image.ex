@@ -26,7 +26,7 @@ defmodule MojaUI.Examples.Attachment.Image do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full min-w-0 p-6">
       <.attachment_group aria-label={dgettext("examples", "Photos")}>
         <.attachment
           :for={{name, hue} <- [{"hill.jpg", 205}, {"farm.jpg", 140}, {"sunset.jpg", 30}]}

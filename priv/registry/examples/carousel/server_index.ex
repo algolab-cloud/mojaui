@@ -17,11 +17,11 @@ defmodule MojaUI.Examples.Carousel.ServerIndex do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex flex-col items-center gap-4 p-6 px-16">
+    <div id={@id} class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
       <.carousel
         id="carousel-server"
         label={dgettext("examples", "Reports")}
-        class="w-full max-w-xs"
+        class="w-full min-w-0 max-w-xs"
         on_change="moved"
         target={@myself}
       >

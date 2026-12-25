@@ -15,7 +15,7 @@ defmodule MojaUI.Examples.Carousel.Spacing do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex justify-center p-6 px-16">
+    <div id={@id} class="flex w-full min-w-0 justify-center p-6 px-16">
       <.carousel id="carousel-spacing" label={dgettext("examples", "Numbers")} class="w-full max-w-xs">
         <.carousel_content class="-ms-2">
           <.carousel_item :for={n <- 1..8} class="basis-1/3 ps-2">

@@ -15,8 +15,8 @@ defmodule MojaUI.Examples.Carousel.Basic do
 
   def render(assigns) do
     ~H"""
-    <div id={@id} data-tick={@tick} class="flex items-center justify-center p-6 px-16">
-      <.carousel id="carousel-basic" label={dgettext("examples", "Photos")} class="w-full max-w-xs">
+    <div id={@id} data-tick={@tick} class="flex w-full min-w-0 items-center justify-center p-6 px-16">
+      <.carousel id="carousel-basic" label={dgettext("examples", "Photos")} class="w-full min-w-0 max-w-xs">
         <.carousel_content>
           <.carousel_item :for={n <- 1..5}>
             <div class="p-1">
