@@ -21,7 +21,7 @@ defmodule MojaUI.Examples.DropdownMenu.Avatar do
             variant="ghost"
             size="icon"
             class="rounded-full"
-            label={dgettext("examples", "Open account menu")}
+            label={"AJ · " <> dgettext("examples", "Open account menu")}
           ><.avatar>
             <.avatar_fallback>{"AJ"}</.avatar_fallback>
           </.avatar></.button>

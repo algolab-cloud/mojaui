@@ -20,8 +20,8 @@ defmodule MojaUI.Examples.Bubble.Tooltip do
             <.tooltip_trigger>
               <button
                 type="button"
-                aria-label={dgettext("examples", "Thumbs up from two people")}
-                class="rounded-full px-1.5 py-0.5 text-sm hover:bg-accent"
+                aria-label={"👍 2 · " <> dgettext("examples", "Thumbs up from two people")}
+                class="rounded-md px-1.5 py-0.5 text-sm hover:bg-accent"
               >👍 2</button>
             </.tooltip_trigger>
             <.tooltip_content>{dgettext("examples", "Amina and Baraka")}</.tooltip_content>

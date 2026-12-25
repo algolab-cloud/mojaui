@@ -31,7 +31,7 @@ defmodule MojaUI.Examples.Avatar.Dropdown do
             variant="ghost"
             size="icon"
             class="rounded-full"
-            label={dgettext("examples", "Open account menu")}
+            label={"AJ · " <> dgettext("examples", "Open account menu")}
           >
             <.avatar>
               <.avatar_image src={picture(215)} alt="Amina Juma" />
