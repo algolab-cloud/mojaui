@@ -121,7 +121,21 @@ defmodule MojaUI.Components.MessageScroller do
           this.observe();
           this.resetAnchor();
           this.stabilize();
-          this.viewport.removeAttribute("data-pending-scroll");
+          this.settle(2);
+        },
+
+        // The list stays hidden for two frames. Nobody can scroll what they
+        // cannot see, so a move away from the end in that time is the browser
+        // drawing rows it had skipped (WebKit shrinks and regrows them): the
+        // end is held, and the list is shown after it.
+        settle(frames) {
+          this.settling = frames > 0;
+          if (this.settling) {
+            this.frame = requestAnimationFrame(() => this.settle(frames - 1));
+          } else {
+            this.stabilize();
+            this.viewport.removeAttribute("data-pending-scroll");
+          }
         },
 
         updated() {
@@ -130,10 +144,11 @@ defmodule MojaUI.Components.MessageScroller do
           this.stabilize();
           // The server's markup still has the attribute, so a patch puts it
           // back; without this the list would vanish on the first new message.
-          this.viewport.removeAttribute("data-pending-scroll");
+          if (!this.settling) this.viewport.removeAttribute("data-pending-scroll");
         },
 
         destroyed() {
+          cancelAnimationFrame(this.frame);
           this.mutations && this.mutations.disconnect();
           this.resizer && this.resizer.disconnect();
           this.el.removeEventListener("click", this.onClick);
@@ -158,6 +173,7 @@ defmodule MojaUI.Components.MessageScroller do
           this.threshold = Math.max(0, parseInt(this.el.dataset.threshold, 10) || 40);
 
           this.onScroll = () => {
+            if (this.settling && this.autoScroll && this.atBottom) return this.stabilize();
             // Rows drawn for the first time can change height before the
             // resize observer hears of it, so settle that first.
             if (!this.atBottom) this.holdAnchor();

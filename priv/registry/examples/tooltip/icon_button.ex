@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Tooltip.IconButton do
   def title, do: dgettext("examples", "Icon buttons")
 
   @impl true
+  def description,
+    do: dgettext("examples", "The usual place: a button with only an icon.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center justify-center gap-2 p-16">

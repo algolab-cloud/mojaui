@@ -1,4 +1,4 @@
-// Timeline (class B): one heading per day, also after a stream adds and
+// Timeline: one heading per day, also after a stream adds and
 // removes items and after a reconnect; Kiswahili and axe.
 import { test, expect, type Page } from "../fixtures/moja";
 
@@ -13,6 +13,29 @@ test("one heading for each day", async ({ page, gotoExample }) => {
     "18 December 2026",
   ]);
   // The line stops at the end of a day.
+  await expect(
+    page.locator("#timeline-basic [data-slot=timeline-line]:visible"),
+  ).toHaveCount(1);
+});
+
+test("a policy that forbids inline styles changes nothing", async ({ page, gotoExample }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
+    const response = await route.fetch();
+    const headers = { ...response.headers(), "content-security-policy": "style-src 'self'" };
+    await route.fulfill({ response, headers });
+  });
+  await gotoExample("timeline", "basic");
+  // The policy is on: a style put in the page has no effect.
+  expect(
+    await page.evaluate(() => {
+      const style = document.createElement("style");
+      style.textContent = "body { outline-width: 7px; outline-style: solid }";
+      document.body.append(style);
+      return getComputedStyle(document.body).outlineWidth;
+    }),
+  ).not.toBe("7px");
+  await expect(headings(page, "timeline-basic")).toHaveCount(3);
   await expect(
     page.locator("#timeline-basic [data-slot=timeline-line]:visible"),
   ).toHaveCount(1);

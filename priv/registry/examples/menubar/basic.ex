@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Menubar.Basic do
   @impl true
   def title, do: dgettext("examples", "File and Edit")
 
+  @impl true
+  def description,
+    do: dgettext("examples", "A bar of menus with shortcuts and submenus, as in a desktop app.")
+
   # The docs route ticks this example once a second, so the browser tests can
   # check that an open menu stays open across server patches.
   @impl true

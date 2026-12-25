@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.HoverCard.Delays do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Delays")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Set how long it waits before opening and before closing.")
+
   # The server sends a tick every second, so the cards are patched while open.
   @impl MojaUIDocs.Example
   def tick?, do: true

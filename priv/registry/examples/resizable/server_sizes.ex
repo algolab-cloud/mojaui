@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Resizable.ServerSizes do
   def title, do: dgettext("examples", "Panel sizes to the server")
 
   @impl true
+  def description,
+    do: dgettext("examples", "The server sets and receives the sizes.")
+
+  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, sizes: %{}, pushes: 0)}
 
   @impl true

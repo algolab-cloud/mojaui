@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Toggle.WithText do
   def title, do: dgettext("examples", "With text")
 
   @impl true
+  def description,
+    do: dgettext("examples", "An icon and a word.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-2 p-6">

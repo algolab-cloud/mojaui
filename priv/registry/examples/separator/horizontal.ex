@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Separator.Horizontal do
 
   def title, do: dgettext("examples", "Horizontal")
 
+  def description,
+    do: dgettext("examples", "A thin line between blocks of text.")
+
   @impl true
   def render(assigns) do
     ~H"""

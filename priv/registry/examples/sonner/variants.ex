@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Sonner.Variants do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Variants")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Default, success, info, warning and error.")
+
   @impl true
   def handle_event("show", %{"variant" => variant}, socket) do
     {:noreply, MojaUI.Toast.push(socket, text(variant), variant: variant)}

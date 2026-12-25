@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.TimeChart.CallsByHour do
 
   def title, do: dgettext("examples", "Calls by hour")
 
+  def description,
+    do: dgettext("examples", "Stacked bars over time with a limit line.")
+
   @impl true
   def render(assigns) do
     ~H"""

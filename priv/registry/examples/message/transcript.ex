@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Message.Transcript do
 
   def title, do: dgettext("examples", "A call transcript")
 
+  def description,
+    do: dgettext("examples", "The written record of a call, one turn after another.")
+
   @impl true
   def render(assigns) do
     ~H"""

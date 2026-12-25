@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Timeline.Stream do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With a stream")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "New entries arrive from a LiveView stream.")
+
   @impl true
   def mount(socket) do
     {:ok,

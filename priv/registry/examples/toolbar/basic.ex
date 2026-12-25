@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Toolbar.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Search, filter and actions")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Search, a filter, a time range and an action above a list.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, q: "", status: nil, range: "7")}
 

@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Stepper.Links do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Steps that are links")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Finished steps can be opened again.")
+
   @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns) |> assign_new(:step, fn -> "details" end)

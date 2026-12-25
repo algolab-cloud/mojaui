@@ -12,6 +12,13 @@ defmodule MojaUI.Examples.MessageScroller.Chat do
 
   def title, do: dgettext("examples", "A chat")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A chat that opens at the latest message and keeps your place while you read back."
+      )
+
   @impl true
   def mount(socket) do
     {:ok,

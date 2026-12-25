@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Progress.WithLabel do
 
   def title, do: dgettext("examples", "With a visible label")
 
+  def description,
+    do: dgettext("examples", "A visible label and percentage above the bar.")
+
   @impl true
   def render(assigns) do
     ~H"""

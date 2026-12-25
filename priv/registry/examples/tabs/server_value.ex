@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Tabs.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Tab chosen by the server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server knows which tab is open.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the selected tab and its ARIA survive server patches.
   @impl MojaUIDocs.Example

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-124 registry entries (92 components, 32 blocks), 19 widgets, 628 examples.
+124 registry entries (92 components, 32 blocks), 19 widgets, 790 examples.
 
 ### The docs site
 
@@ -33,6 +33,20 @@
   and `sign_up_simple` takes `confirm`, for a second password field.
 - Eighteen more icons in `icon`.
 - `/blocks/app` in the gallery, and a list of each block's examples beside its preview.
+
+### Examples and components, G to Z
+
+- Every component from `hover_card` to `typography` has a usage page in both languages and more
+  examples: sides, sizes, states, right to left.
+- `timeline`: a day's heading shows once from the first paint, with no script and no inline
+  style, so a strict content security policy does not stop it. Already installed: copy the
+  timeline rule at the end of the new `moja_ui.css` into yours; without it every event shows
+  its day.
+- `message_scroller`: opens at the last message in Safari too, when rows were skipped while
+  drawing.
+- `pagination`: previous, next and page links keep an `aria-label` of your own.
+
+Re-copy: timeline, message_scroller, pagination.
 
 ### Guides
 

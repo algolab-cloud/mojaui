@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Item.List do
 
   def title, do: dgettext("examples", "List with actions")
 
+  def description,
+    do: dgettext("examples", "Rows with an icon, a title, a line of help and an action.")
+
   @impl true
   def render(assigns) do
     ~H"""

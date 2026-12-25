@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Tabs.Nav do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Links that change the URL")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Tab-shaped links for pages with their own address.")
+
   # Each link patches the URL (`?section=…`). The example route passes the
   # query to the example as `params`; the current link gets aria-current.
   @impl true

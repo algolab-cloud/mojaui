@@ -285,6 +285,12 @@ defmodule MojaUI.Components.Pagination do
   attr :rest, :global
   slot :inner_block, required: true
 
+  # The name is one attribute: an empty `aria-label` written before the
+  # caller's own would be the one the browser reads.
+  defp page_link(%{label: nil, rest: %{"aria-label": label} = rest} = assigns) do
+    page_link(%{assigns | label: label, rest: Map.delete(rest, :"aria-label")})
+  end
+
   # A disabled link has no `href`, so the browser does not follow it or focus it;
   # `role="link"` and `aria-disabled` say what it is to assistive technology.
   defp page_link(%{disabled: true} = assigns) do

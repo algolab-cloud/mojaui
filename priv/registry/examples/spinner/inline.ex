@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.Spinner.Inline do
 
   def title, do: dgettext("examples", "In context")
 
+  def description,
+    do: dgettext("examples", "A spinner beside the words it belongs to.")
+
   @impl true
   def render(assigns) do
     ~H"""

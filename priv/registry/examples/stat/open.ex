@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Stat.Open do
 
   def title, do: dgettext("examples", "Open figures with mini graphs")
 
+  def description,
+    do: dgettext("examples", "Key figures in a row, without boxes.")
+
   @impl true
   def render(assigns) do
     ~H"""

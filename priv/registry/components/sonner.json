@@ -5,7 +5,7 @@
   "depends_on": ["icon", "button"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["flash", "push_event", "variants", "action", "promise_like"],
+  "examples": ["action", "variants", "promise_like", "push_event", "flash"],
   "since": "0.1.0",
   "changed_in": []
 }

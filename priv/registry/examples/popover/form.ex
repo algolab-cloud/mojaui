@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Popover.Form do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A live form")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A form inside a popover, saved by the server.")
+
   # The server sends a tick every second, so the form is patched while the
   # person types in it.
   @impl MojaUIDocs.Example

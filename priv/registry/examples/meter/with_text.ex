@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Meter.WithText do
 
   def title, do: dgettext("examples", "With the numbers")
 
+  def description,
+    do: dgettext("examples", "The value can be written under the bar.")
+
   @impl true
   def render(assigns) do
     ~H"""

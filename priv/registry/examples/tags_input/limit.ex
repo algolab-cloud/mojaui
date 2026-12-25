@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.TagsInput.Limit do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "At most three")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A highest number of tags.")
+
   @impl true
   def render(assigns) do
     ~H"""

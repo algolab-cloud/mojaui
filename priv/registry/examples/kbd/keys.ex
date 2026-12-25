@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Kbd.Keys do
 
   def title, do: dgettext("examples", "Single keys")
 
+  def description,
+    do: dgettext("examples", "Single keys, shown as they are printed on the keyboard.")
+
   @impl true
   def render(assigns) do
     ~H"""

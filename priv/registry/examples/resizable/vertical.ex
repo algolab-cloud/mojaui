@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Resizable.Vertical do
   def title, do: dgettext("examples", "Vertical")
 
   @impl true
+  def description,
+    do: dgettext("examples", "Panels stacked with a line to drag up and down.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

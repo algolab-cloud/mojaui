@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Input.Disabled do
 
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "A disabled input cannot be focused or changed.")
+
   @impl true
   def render(assigns) do
     ~H"""

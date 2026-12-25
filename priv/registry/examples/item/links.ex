@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Item.Links do
 
   def title, do: dgettext("examples", "Links")
 
+  def description,
+    do: dgettext("examples", "A whole row can be a link.")
+
   @impl true
   def render(assigns) do
     ~H"""

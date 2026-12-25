@@ -2,8 +2,8 @@ defmodule MojaUI.Components.Timeline do
   @moduledoc """
   Events in order of time, grouped by day.
 
-  Markup plus a colocated hook (`phx-hook=".Timeline"`), no UI SDK. Put one
-  `timeline_item` per event inside `timeline`, in the order to show:
+  Markup only, no JavaScript. Put one `timeline_item` per event inside
+  `timeline`, in the order to show:
 
       <.timeline id="history" label="History">
         <.timeline_item :for={event <- @events} id={"event-\#{event.id}"} at={event.at}
@@ -21,8 +21,12 @@ defmodule MojaUI.Components.Timeline do
         </.timeline_item>
       </.timeline>
 
-  Every item carries the heading of its day, and the hook shows it only on the
-  first item of each day, also after items are added, moved or taken away.
+  Every item carries the heading of its day. A rule in `moja_ui.css` hides it when
+  the item before has the same day, so the browser shows each day once from the
+  first paint, also after items are added, moved or taken away. It needs no
+  inline style, so a strict content security policy does not stop it. An app whose
+  `moja_ui.css` is older than that rule shows the heading on every item: copy the
+  rule from the end of the new file.
 
   Times are shown as they are given: hand over `at` in the reader's time zone,
   and `today` too when that zone's date may differ from UTC's.
@@ -53,7 +57,6 @@ defmodule MojaUI.Components.Timeline do
     ~H"""
     <ol
       id={@id}
-      phx-hook=".Timeline"
       data-slot="timeline"
       aria-label={@label || dgettext("moja_ui", "Timeline")}
       class={cn(["flex w-full flex-col", @class])}
@@ -61,38 +64,6 @@ defmodule MojaUI.Components.Timeline do
     >
       {render_slot(@inner_block)}
     </ol>
-    <script :type={Phoenix.LiveView.ColocatedHook} name=".Timeline">
-      // Shows each day's heading once. It watches the list itself, so it also
-      // sees what a stream adds, moves or removes.
-      export default {
-        mounted() {
-          this.observer = new MutationObserver(() => this.mark());
-          this.observer.observe(this.el, {
-            subtree: true,
-            childList: true,
-            attributes: true,
-            attributeFilter: ["data-day", "hidden"],
-          });
-          this.mark();
-        },
-        updated() {
-          this.mark();
-        },
-        destroyed() {
-          this.observer.disconnect();
-        },
-        mark() {
-          let day = null;
-          for (const item of this.el.children) {
-            const heading = item.querySelector(":scope > [data-slot=timeline-day]");
-            if (!heading) continue;
-            const hide = item.dataset.day === day;
-            day = item.dataset.day;
-            if (heading.hidden !== hide) heading.hidden = hide;
-          }
-        },
-      };
-    </script>
     """
   end
 
@@ -123,12 +94,20 @@ defmodule MojaUI.Components.Timeline do
     assigns =
       assigns
       |> assign(:day, Date.to_iso8601(date))
+      |> assign(:day_key, day_key(date))
       |> assign(:heading, assigns.day_label || day_label(date, assigns.today || Date.utc_today()))
       |> assign(:time, assigns.time_label || time)
       |> assign(:datetime, datetime(assigns.at))
 
     ~H"""
-    <li id={@id} data-slot="timeline-item" data-day={@day} class={cn(["group/event", @class])} {@rest}>
+    <li
+      id={@id}
+      data-slot="timeline-item"
+      data-day={@day}
+      data-day-key={@day_key}
+      class={cn(["group/event", @class])}
+      {@rest}
+    >
       <h3
         data-slot="timeline-day"
         class="pb-3 text-xs font-medium text-muted-foreground group-not-first/event:pt-1"
@@ -139,7 +118,7 @@ defmodule MojaUI.Components.Timeline do
         <span
           aria-hidden="true"
           data-slot="timeline-line"
-          class="absolute start-4 top-9 bottom-1 w-px bg-border [li:has(+li>h3:not([hidden]))_&]:hidden [li:last-child_&]:hidden"
+          class="absolute start-4 top-9 bottom-1 hidden w-px bg-border"
         />
         <span
           data-slot="timeline-marker"
@@ -171,6 +150,19 @@ defmodule MojaUI.Components.Timeline do
       </div>
     </li>
     """
+  end
+
+  # CSS cannot compare two neighbours' dates, but it can see that both carry the
+  # same digit. The day's number in ten base-4 digits, one letter per place:
+  # "a1 b0 c3 …". The rule that reads it is at the end of moja_ui.css.
+  defp day_key(date) do
+    days = Date.to_gregorian_days(date)
+
+    ?a..?j
+    |> Enum.with_index()
+    |> Enum.map_join(" ", fn {place, i} ->
+      <<place, ?0 + Integer.mod(Integer.floor_div(days, 4 ** i), 4)>>
+    end)
   end
 
   defp split(%Date{} = date), do: {date, nil}

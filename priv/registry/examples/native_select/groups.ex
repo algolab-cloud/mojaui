@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.NativeSelect.Groups do
 
   def title, do: dgettext("examples", "With groups")
 
+  def description,
+    do: dgettext("examples", "Options under headings.")
+
   @impl true
   def render(assigns) do
     assigns =

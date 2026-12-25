@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Switch.Basic do
 
   def title, do: dgettext("examples", "Switch")
 
+  def description,
+    do: dgettext("examples", "On or off, in two sizes.")
+
   @impl true
   def render(assigns) do
     ~H"""

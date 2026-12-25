@@ -9,6 +9,9 @@ defmodule MojaUI.Examples.Questionnaire.Basic do
 
   def title, do: dgettext("examples", "Three questions")
 
+  def description,
+    do: dgettext("examples", "Three questions, one at a time, with the step held by the server.")
+
   @impl true
   def mount(socket), do: {:ok, start(socket)}
 

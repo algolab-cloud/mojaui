@@ -5,7 +5,7 @@
   "depends_on": ["button", "icon", "input", "textarea"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "disabled", "with_field", "addons"],
+  "examples": ["basic", "inline_start", "inline_end", "block_start", "block_end", "icon", "text", "button", "kbd", "dropdown", "spinner", "textarea", "custom_input", "disabled", "with_field", "addons", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

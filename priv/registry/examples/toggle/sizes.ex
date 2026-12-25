@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Toggle.Sizes do
   def title, do: dgettext("examples", "Sizes")
 
   @impl true
+  def description,
+    do: dgettext("examples", "Small, default and large.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-2 p-6">

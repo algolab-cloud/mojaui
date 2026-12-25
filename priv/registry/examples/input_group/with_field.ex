@@ -8,6 +8,13 @@ defmodule MojaUI.Examples.InputGroup.WithField do
 
   def title, do: dgettext("examples", "In a field")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "Inside a field the group gets the label, the help text and the error."
+      )
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :errors, [dgettext("examples", "That address is taken.")])

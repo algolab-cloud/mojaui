@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Typography.TextStyles do
 
   def title, do: dgettext("examples", "Text styles")
 
+  def description,
+    do: dgettext("examples", "Lead, large, small and muted text.")
+
   @impl true
   def render(assigns) do
     ~H"""

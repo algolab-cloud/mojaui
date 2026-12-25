@@ -10,11 +10,15 @@ defmodule MojaUI.Examples.Table.Footer do
   def title, do: dgettext("examples", "With a footer")
 
   @impl true
+  def description,
+    do: dgettext("examples", "A total under the columns.")
+
+  @impl true
   def render(assigns) do
     assigns = assign(assigns, :lines, @lines)
 
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full max-w-lg">
       <.table label={dgettext("examples", "Recent invoices")}>
         <.table_header>
           <.table_row>

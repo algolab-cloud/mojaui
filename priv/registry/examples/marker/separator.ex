@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Marker.Separator do
 
   def title, do: dgettext("examples", "Separator and border")
 
+  def description,
+    do: dgettext("examples", "A label between two lines marks a new day or a new part.")
+
   @impl true
   def render(assigns) do
     ~H"""
