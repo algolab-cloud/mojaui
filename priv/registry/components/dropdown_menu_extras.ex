@@ -91,7 +91,7 @@ defmodule MojaUI.Components.DropdownMenuExtras do
 
   @indicator_classes "pointer-events-none absolute start-2 flex size-3.5 items-center justify-center"
 
-  @sub_trigger_classes "flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " <>
+  @sub_trigger_classes "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " <>
                          "data-highlighted:bg-accent data-highlighted:text-accent-foreground " <>
                          "data-open:bg-accent data-open:text-accent-foreground " <>
                          "data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " <>

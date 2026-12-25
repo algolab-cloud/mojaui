@@ -219,6 +219,7 @@ defmodule MojaUIDocs.Components.MenubarTest do
       assert attr_of(html, "#sub", "data-slot") == "menubar-sub"
       assert attr_of(html, "#sub-trigger", "data-slot") == "menubar-sub-trigger"
       assert ~w(ms-auto size-4 rtl:rotate-180) -- classes(html, "#sub-trigger > svg") == []
+      assert "gap-2" in classes(html, "#sub-trigger")
       cls = classes(html, "#sub-content")
       assert "shadow-lg" in cls
       assert "min-w-[8rem]" in cls

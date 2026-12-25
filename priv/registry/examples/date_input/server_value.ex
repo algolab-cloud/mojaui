@@ -6,18 +6,17 @@ defmodule MojaUI.Examples.DateInput.ServerValue do
   import MojaUI.Components.DateInput
   import MojaUI.Components.Label
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
+
+  def description,
+    do: dgettext("examples", "The server sets the date.")
 
   # The example route sends a tick every second, so browser tests can check
   # that the typed text stays across a server patch.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil, changes: 0)}
 
-  @impl true
   def handle_event("set", %{"to" => value}, socket) do
     {:noreply, assign(socket, :value, if(value == "", do: nil, else: value))}
   end
@@ -27,7 +26,6 @@ defmodule MojaUI.Examples.DateInput.ServerValue do
     {:noreply, assign(socket, value: value, changes: socket.assigns.changes + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-xs flex-col gap-4">

@@ -5,7 +5,7 @@
   "depends_on": ["date_picker", "select", "toolbar"],
   "js": ["select", "date_picker", "calendar"],
   "sdk_strategy": "ignore",
-  "examples": ["basic"],
+  "examples": ["basic", "custom", "summary", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.BarList.Empty do
 
   def title, do: dgettext("examples", "No data")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "What shows when there is nothing to rank.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xl p-6">

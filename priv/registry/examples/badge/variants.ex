@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Badge.Variants do
 
   def title, do: dgettext("examples", "Variants")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The six variants.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-4 p-6">

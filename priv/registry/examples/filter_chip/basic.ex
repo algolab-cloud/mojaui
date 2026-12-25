@@ -4,18 +4,17 @@ defmodule MojaUI.Examples.FilterChip.Basic do
 
   import MojaUI.Components.FilterChip
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Chips")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A chip shows one filter and whether it is in force.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, status: nil)}
 
-  @impl true
   def handle_event("toggle", _params, socket) do
     {:noreply, assign(socket, :status, if(socket.assigns.status, do: nil, else: "Paid"))}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-2 p-6">

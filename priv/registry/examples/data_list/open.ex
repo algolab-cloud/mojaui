@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.DataList.Open do
 
   import MojaUI.Components.DataList
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Open, without a box")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The same list without a frame.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="max-w-md p-6">

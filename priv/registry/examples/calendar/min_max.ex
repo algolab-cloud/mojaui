@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Calendar.MinMax do
 
   import MojaUI.Components.Calendar
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Bounds and unavailable dates")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Days outside the range and weekends cannot be chosen.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

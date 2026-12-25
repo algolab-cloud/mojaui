@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Button.Variants do
 
   def title, do: dgettext("examples", "Variants")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "All six variants side by side.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-4 p-6">

@@ -4,18 +4,17 @@ defmodule MojaUI.Examples.DatePicker.Presets do
 
   import MojaUI.Components.DatePicker
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "With presets")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Shortcuts for the common choices.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: nil)}
 
-  @impl true
   def handle_event("changed", %{"value" => value}, socket) do
     {:noreply, assign(socket, :value, value)}
   end
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :today, Date.utc_today())
 

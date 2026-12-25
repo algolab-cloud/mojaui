@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.BarList.Basic do
 
   def title, do: dgettext("examples", "Who answered today")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Who answered the most calls, ranked, with each share.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xl p-6">

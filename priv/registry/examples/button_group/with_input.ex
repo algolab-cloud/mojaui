@@ -7,10 +7,11 @@ defmodule MojaUI.Examples.ButtonGroup.WithInput do
   import MojaUI.Components.Icon
   import MojaUI.Components.Input
 
-  @impl true
   def title, do: dgettext("examples", "With an input and text")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "An input joined to its button.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-6 p-6">

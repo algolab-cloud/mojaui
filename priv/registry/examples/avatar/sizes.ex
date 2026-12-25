@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Avatar.Sizes do
 
   def title, do: dgettext("examples", "Sizes")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "sm, default and lg.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-4 p-6">

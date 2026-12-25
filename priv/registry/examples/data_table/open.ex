@@ -10,15 +10,16 @@ defmodule MojaUI.Examples.DataTable.Open do
     %{id: 3, name: "Chausiku", phone: "0712 000 003", calls: 3}
   ]
 
-  @impl true
   def title, do: dgettext("examples", "Open a row")
+
+  def description,
+    do: dgettext("examples", "Each row opens its record.")
 
   # A plain table: no `query`, so no sorting, selection or pager. `row_link` puts
   # a link in the name, which `Tab` reaches and `Enter` follows; a click on the
   # other cells goes to the same place. In your app it is one route, such as
   # `row_link={&"/contacts/#{&1.id}"}`; here it is this page, whose path
   # comes in `this_page`.
-  @impl true
   def update(assigns, socket) do
     socket = assign(socket, assigns)
     params = socket.assigns[:query] || %{}
@@ -26,7 +27,6 @@ defmodule MojaUI.Examples.DataTable.Open do
     {:ok, assign(socket, params: params, opened: opened, contacts: @contacts)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full flex-col gap-4 p-6">

@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.Dialog.Scroll do
   import MojaUI.Components.Dialog
   import MojaUI.Components.Button
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Long content")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A long body scrolls inside the dialog.")
+
   def render(assigns) do
     assigns = assign(assigns, :sections, 1..12)
 

@@ -4,25 +4,24 @@ defmodule MojaUI.Examples.Carousel.ServerIndex do
 
   import MojaUI.Components.Carousel
 
-  @impl true
   def title, do: dgettext("examples", "Slide index to the server")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "The server is told which slide is in view.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, index: 0, changes: 0)}
 
-  @impl true
   def handle_event("moved", %{"value" => index}, socket) do
     {:noreply, assign(socket, index: index, changes: socket.assigns.changes + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex flex-col items-center gap-4 p-6 px-16">
+    <div id={@id} class="flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16">
       <.carousel
         id="carousel-server"
         label={dgettext("examples", "Reports")}
-        class="w-full max-w-xs"
+        class="w-full min-w-0 max-w-xs"
         on_change="moved"
         target={@myself}
       >

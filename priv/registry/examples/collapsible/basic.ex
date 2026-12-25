@@ -6,10 +6,11 @@ defmodule MojaUI.Examples.Collapsible.Basic do
   import MojaUI.Components.Button, only: [button_variants: 1]
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Show more")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Shows more of a list; the browser keeps it open.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-sm flex-col gap-2 p-6">

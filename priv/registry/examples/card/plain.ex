@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Card.Plain do
 
   def title, do: dgettext("examples", "Content only")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A card with content alone.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap gap-4 p-6">

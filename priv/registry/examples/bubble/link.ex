@@ -6,17 +6,17 @@ defmodule MojaUI.Examples.Bubble.Link do
 
   def title, do: dgettext("examples", "Link and button")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A bubble as a link or a button, for quick replies.")
+
   def mount(socket) do
     {:ok, assign(socket, picked: nil)}
   end
 
-  @impl true
   def handle_event("pick", %{"reply" => reply}, socket) do
     {:noreply, assign(socket, picked: reply)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-lg flex-col gap-8 p-6">

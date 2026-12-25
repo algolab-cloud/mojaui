@@ -7,18 +7,17 @@ defmodule MojaUI.Examples.DropdownMenuExtras.CheckboxItems do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Checkbox items")
+
+  def description,
+    do: dgettext("examples", "Items that switch something on and off.")
 
   # The docs route ticks this example once a second, so the browser tests can
   # check that the menu stays open across server patches.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, last: nil, changes: 0)}
 
-  @impl true
   def handle_event("toggle", %{"item" => item, "checked" => checked}, socket) do
     {:noreply, assign(socket, last: {item, checked}, changes: socket.assigns.changes + 1)}
   end
@@ -26,7 +25,6 @@ defmodule MojaUI.Examples.DropdownMenuExtras.CheckboxItems do
   defp state_text(true), do: dgettext("examples", "on")
   defp state_text(false), do: dgettext("examples", "off")
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4" data-tick={@tick}>

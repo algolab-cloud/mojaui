@@ -10,7 +10,7 @@ Kiarabu, Kiebrania, Kiajemi na Kiurdu husomwa kutoka kulia kwenda kushoto, na uk
 
 Maandishi, aikoni, kisanduku kando ya lebo yake, upau wa pembeni na kitufe cha kufunga dialog vyote vinahamia upande mwingine. Menyu inafunguka kwa upande mwingine, na vitufe vya mshale wa kushoto na kulia vinafuata kinachoonekana.
 
-<!-- example: carousel/rtl -->
+<!-- example: card/rtl -->
 
 ## Fuata lugha
 

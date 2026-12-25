@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Checkbox.Basic do
 
   def title, do: dgettext("examples", "Checkbox")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A box with a label.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-sm gap-6">

@@ -59,7 +59,7 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
       assert order(render(view), [
                ~s(id="component-description"),
                ~s(id="preview"),
-               ~s(id="example-variants"),
+               ~s(id="example-demo"),
                ~s(id="install"),
                ~s(id="examples"),
                ~s(id="about"),
@@ -68,7 +68,7 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
                ~s(id="keyboard")
              ])
 
-      assert has_element?(view, "#preview #example-variants #code-variants-start pre")
+      assert has_element?(view, "#preview #example-demo #code-demo-start pre")
       refute has_element?(view, "#preview h3")
     end
 

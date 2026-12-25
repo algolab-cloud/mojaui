@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Carousel.Vertical do
 
   import MojaUI.Components.Carousel
 
-  @impl true
   def title, do: dgettext("examples", "Vertical")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Slides in a column.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center justify-center px-6 py-16">

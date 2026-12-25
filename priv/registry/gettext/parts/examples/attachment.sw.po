@@ -56,3 +56,90 @@ msgstr "Ondoa %{name}"
 # The registry description (attachment.json), shown on the docs site.
 msgid "A file, image or link attached to a message or a form, with its size, orientation and state: idle, uploading, processing, error or done."
 msgstr "Faili, picha au kiungo kilichoambatishwa kwenye ujumbe au fomu, chenye saizi, mwelekeo na hali yake: tupu, inapakiwa, inachakatwa, hitilafu au imekamilika."
+
+msgid "Files in a message"
+msgstr "Faili kwenye ujumbe"
+
+msgid "Files a person is about to send: each shows its state and can be removed."
+msgstr "Faili ambazo mtu anakaribia kutuma: kila moja inaonyesha hali yake na inaweza kuondolewa."
+
+msgid "Remove site-survey.pdf"
+msgstr "Ondoa site-survey.pdf"
+
+msgid "Remove entrance-photo.jpg"
+msgstr "Ondoa entrance-photo.jpg"
+
+msgid "Uploading, 64%"
+msgstr "Inapakia, 64%"
+
+msgid "Cancel the upload"
+msgstr "Ghairi upakiaji"
+
+msgid "Images"
+msgstr "Picha"
+
+msgid "variant=\"image\" shows the picture itself, as a tile above its name."
+msgstr "variant=\"image\" huonyesha picha yenyewe, kama kigae juu ya jina lake."
+
+msgid "Open %{name}"
+msgstr "Fungua %{name}"
+
+msgid "Photos"
+msgstr "Picha"
+
+msgid "Sizes"
+msgstr "Ukubwa"
+
+msgid "default, sm and xs."
+msgstr "default, sm na xs."
+
+msgid "Default size"
+msgstr "Ukubwa wa kawaida"
+
+msgid "Small"
+msgstr "Ndogo"
+
+msgid "Extra small"
+msgstr "Ndogo sana"
+
+msgid "Group"
+msgstr "Kikundi"
+
+msgid "A row that scrolls sideways and takes keyboard focus, for many files."
+msgstr "Mstari unaosogea pembeni na unaopokea kitovu cha kibodi, kwa faili nyingi."
+
+msgid "Report %{n}"
+msgstr "Ripoti %{n}"
+
+msgid "Monthly reports"
+msgstr "Ripoti za kila mwezi"
+
+msgid "Whole card as a button"
+msgstr "Kadi nzima kama kitufe"
+
+msgid "attachment_trigger makes the whole file one control while its remove button stays separate."
+msgstr "attachment_trigger hufanya faili lote kuwa kidhibiti kimoja huku kitufe cha kuondoa kikibaki peke yake."
+
+msgid "The server opened the file."
+msgstr "Seva imefungua faili."
+
+msgid "Nothing opened yet."
+msgstr "Hakuna kilichofunguliwa bado."
+
+msgid "Press to open"
+msgstr "Bonyeza kufungua"
+
+msgid "Remove contract.pdf"
+msgstr "Ondoa contract.pdf"
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "The media moves to the right and the actions to the left."
+msgstr "Ikoni inahamia kulia na vitendo vinahamia kushoto."
+
+msgid "Every state of a file, the three sizes and the tile shape on one screen."
+msgstr "Kila hali ya faili, ukubwa wote mitatu na umbo la kigae kwenye skrini moja."
+
+msgid "A real LiveView upload: choose files and watch the progress."
+msgstr "Upakiaji halisi wa LiveView: chagua faili na utazame maendeleo."

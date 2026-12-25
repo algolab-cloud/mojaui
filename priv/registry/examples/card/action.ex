@@ -7,10 +7,12 @@ defmodule MojaUI.Examples.Card.Action do
 
   def title, do: dgettext("examples", "With an action")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "card_action sits at the end of the header.")
+
   def render(assigns) do
     ~H"""
-    <div id={@id} class="flex p-6">
+    <div id={@id} class="flex w-full justify-center p-6">
       <.card class="w-full max-w-sm">
         <.card_header class="border-b">
           <.card_title>{dgettext("examples", "Team members")}</.card_title>

@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.Breadcrumb.Ellipsis do
   import MojaUI.Components.Breadcrumb
   import MojaUI.Components.DropdownMenu
 
-  @impl true
   def title, do: dgettext("examples", "With an ellipsis and a menu")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Levels left out, opened from a menu.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

@@ -6,10 +6,11 @@ defmodule MojaUI.Examples.DropdownMenu.Links do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Links")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Items that navigate are real links.")
+
   def render(assigns) do
     ~H"""
     <div id={@id}>

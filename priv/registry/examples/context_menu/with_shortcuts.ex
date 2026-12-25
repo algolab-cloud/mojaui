@@ -4,12 +4,13 @@ defmodule MojaUI.Examples.ContextMenu.WithShortcuts do
 
   import MojaUI.Components.ContextMenu
 
-  @impl true
   def title, do: dgettext("examples", "Shortcuts and a destructive item")
+
+  def description,
+    do: dgettext("examples", "Shortcuts shown at the end of the items.")
 
   # Shortcut hints are key symbols, the same in every language, so they are
   # not translated.
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id}>

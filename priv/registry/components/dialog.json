@@ -5,7 +5,7 @@
   "depends_on": ["button", "field", "icon", "input", "label"],
   "js": ["dialog"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "form", "server_open", "stream", "scroll"],
+  "examples": ["basic", "form", "custom_close", "no_close", "sticky_footer", "scroll", "server_open", "stream", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

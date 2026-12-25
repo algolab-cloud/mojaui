@@ -7,18 +7,17 @@ defmodule MojaUI.Examples.DropdownMenuExtras.RadioGroup do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "Radio items")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "One choice from a set, kept on the server.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, position: "bottom", changes: 0)}
 
-  @impl true
   def handle_event("position", %{"group" => "position", "value" => value}, socket) do
     {:noreply, assign(socket, position: value, changes: socket.assigns.changes + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4">

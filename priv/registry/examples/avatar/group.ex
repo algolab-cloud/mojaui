@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Avatar.Group do
 
   def title, do: dgettext("examples", "Group")
 
+  def description,
+    do: dgettext("examples", "Overlapping avatars in the three sizes.")
+
   # A small picture drawn in the page, so the example needs no network. In a
   # group the overlap covers part of each circle; a picture stays readable
   # where centred initials would clip, at `sm` most of all. The fallback sits
@@ -20,7 +23,6 @@ defmodule MojaUI.Examples.Avatar.Group do
     "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
   end
 
-  @impl true
   def render(assigns) do
     assigns =
       assigns

@@ -3,13 +3,10 @@ defmodule MojaUI.Examples.FileUpload.Retry.Writer do
   # Takes a while over each piece, and loses the connection on every first try.
   @behaviour Phoenix.LiveView.UploadWriter
 
-  @impl true
   def init(tries), do: {:ok, %{try: :atomics.add_get(tries, 1, 1), pieces: 0}}
 
-  @impl true
   def meta(state), do: state
 
-  @impl true
   def write_chunk(_data, state) do
     Process.sleep(150)
 
@@ -18,7 +15,6 @@ defmodule MojaUI.Examples.FileUpload.Retry.Writer do
       else: {:ok, %{state | pieces: state.pieces + 1}}
   end
 
-  @impl true
   def close(state, _reason), do: {:ok, state}
 end
 
@@ -32,7 +28,9 @@ defmodule MojaUI.Examples.FileUpload.Retry do
 
   def title, do: dgettext("examples", "A slow upload that fails once")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A slow upload that fails once and can be tried again.")
+
   def mount(socket) do
     tries = :atomics.new(1, [])
 
@@ -47,13 +45,11 @@ defmodule MojaUI.Examples.FileUpload.Retry do
      )}
   end
 
-  @impl true
   def handle_event("validate", _params, socket), do: {:noreply, socket}
 
   def handle_event("cancel", %{"ref" => ref}, socket),
     do: {:noreply, cancel_upload(socket, :files, ref)}
 
-  @impl true
   def render(assigns) do
     ~H"""
     <form id={"#{@id}-form"} class="w-full max-w-md p-6" phx-change="validate" phx-target={@myself}>

@@ -5,18 +5,17 @@ defmodule MojaUI.Examples.DatePicker.ServerValue do
   import MojaUI.Components.Button
   import MojaUI.Components.DatePicker
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
+
+  def description,
+    do: dgettext("examples", "The server sets the date.")
 
   # The example route sends a tick every second, so browser tests can check
   # that the popup stays open across server patches.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: "2026-10-16", changes: 0)}
 
-  @impl true
   def handle_event("set", %{"date" => value}, socket) do
     {:noreply, assign(socket, :value, if(value == "", do: nil, else: value))}
   end
@@ -26,7 +25,6 @@ defmodule MojaUI.Examples.DatePicker.ServerValue do
     {:noreply, assign(socket, value: value, changes: socket.assigns.changes + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

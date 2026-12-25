@@ -7,15 +7,15 @@ defmodule MojaUI.Examples.Combobox.Form do
   import MojaUI.Components.Field
   import MojaUI.Components.Input
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "In a form")
+
+  def description,
+    do: dgettext("examples", "Inside a form, with validation.")
 
   # A tick every second patches the form while you type, to show that the
   # search text and the focus survive it.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def update(assigns, socket) do
     {:ok,
      socket
@@ -24,7 +24,6 @@ defmodule MojaUI.Examples.Combobox.Form do
      |> assign_new(:saved, fn -> nil end)}
   end
 
-  @impl true
   def handle_event("validate", %{"order" => params}, socket) do
     {:noreply,
      assign(socket, form: to_form(params, as: "order", errors: errors(params)), saved: nil)}
@@ -51,7 +50,6 @@ defmodule MojaUI.Examples.Combobox.Form do
     if params["fruit"] in [nil, ""], do: [fruit: {"can't be blank", []}], else: []
   end
 
-  @impl true
   def render(assigns) do
     assigns =
       assign(assigns, :fruits, [

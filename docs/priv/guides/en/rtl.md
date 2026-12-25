@@ -10,7 +10,7 @@ Arabic, Hebrew, Persian and Urdu are read from right to left, and the page is la
 
 Text, icons, the checkbox beside its label, the sidebar and the close button of a dialog all change sides. A menu opens to the other side, and the left and right arrow keys follow what the eye sees.
 
-<!-- example: carousel/rtl -->
+<!-- example: card/rtl -->
 
 ## Follow the language
 

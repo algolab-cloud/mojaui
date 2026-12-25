@@ -6,17 +6,17 @@ defmodule MojaUI.Examples.Bubble.Reactions do
 
   def title, do: dgettext("examples", "Reactions")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Emoji or buttons pinned to a corner of the bubble.")
+
   def mount(socket) do
     {:ok, assign(socket, liked: false)}
   end
 
-  @impl true
   def handle_event("like", _params, socket) do
     {:noreply, update(socket, :liked, &(!&1))}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-lg flex-col gap-8 p-6">
@@ -37,7 +37,7 @@ defmodule MojaUI.Examples.Bubble.Reactions do
             phx-target={@myself}
             aria-label={dgettext("examples", "Thumbs up")}
             aria-pressed={@liked}
-            class="rounded-full px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
+            class="rounded-md px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
             data-on={@liked}
           >
             👍
@@ -45,7 +45,7 @@ defmodule MojaUI.Examples.Bubble.Reactions do
           <button
             type="button"
             aria-label={dgettext("examples", "Thumbs down")}
-            class="rounded-full px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
+            class="rounded-md px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
           >
             👎
           </button>

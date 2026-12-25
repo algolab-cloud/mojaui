@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Checkbox.Disabled do
 
   def title, do: dgettext("examples", "Disabled")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Boxes that cannot be changed.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-sm gap-6">

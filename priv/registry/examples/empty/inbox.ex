@@ -8,7 +8,9 @@ defmodule MojaUI.Examples.Empty.Inbox do
 
   def title, do: dgettext("examples", "Empty inbox")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A dashed box with an icon, a title and an action.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full p-6">
@@ -22,7 +24,7 @@ defmodule MojaUI.Examples.Empty.Inbox do
           </.empty_description>
         </.empty_header>
         <.empty_content>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap justify-center gap-2">
             <.button>{dgettext("examples", "Write a message")}</.button>
             <.button variant="outline">{dgettext("examples", "Import messages")}</.button>
           </div>

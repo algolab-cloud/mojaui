@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Alert.Notice do
 
   def title, do: dgettext("examples", "Notice")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A title alone, a description alone, and a destructive title.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xl items-start gap-4 p-6">

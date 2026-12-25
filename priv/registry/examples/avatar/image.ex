@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Avatar.Image do
 
   def title, do: dgettext("examples", "Image")
 
+  def description,
+    do: dgettext("examples", "A picture drawn over its initials.")
+
   # A small picture drawn in the page, so the example needs no network.
   defp picture do
     svg =
@@ -17,7 +20,6 @@ defmodule MojaUI.Examples.Avatar.Image do
     "data:image/svg+xml," <> URI.encode(svg, &URI.char_unreserved?/1)
   end
 
-  @impl true
   def render(assigns) do
     assigns = assign(assigns, :picture, picture())
 

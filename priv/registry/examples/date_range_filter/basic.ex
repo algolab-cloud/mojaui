@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
   import MojaUI.Components.DateRangeFilter
   alias MojaUI.Components.Calendar
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Presets and a custom range")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Presets, and two pickers when \"Custom\" is chosen.")
+
   def mount(socket) do
     {:ok,
      assign(socket,
@@ -20,7 +21,6 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
      )}
   end
 
-  @impl true
   def handle_event("date_range", %{"date_range" => params}, socket) do
     preset = params["range"] || socket.assigns.preset
 
@@ -51,7 +51,6 @@ defmodule MojaUI.Examples.DateRangeFilter.Basic do
     end
   end
 
-  @impl true
   def render(assigns) do
     assigns =
       assign(assigns,

@@ -4,18 +4,17 @@ defmodule MojaUI.Examples.Command.Inline do
 
   import MojaUI.Components.Command
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Inline")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A search box over grouped commands, run on the server.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, last: nil, runs: 0)}
 
-  @impl true
   def handle_event("run", %{"value" => value}, socket) do
     {:noreply, assign(socket, last: value, runs: socket.assigns.runs + 1)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

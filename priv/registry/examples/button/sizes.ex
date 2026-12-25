@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Button.Sizes do
 
   def title, do: dgettext("examples", "Sizes")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "xs, sm, the default and lg.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-4 p-6">

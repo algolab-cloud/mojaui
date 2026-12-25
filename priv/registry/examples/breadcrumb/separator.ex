@@ -5,10 +5,11 @@ defmodule MojaUI.Examples.Breadcrumb.Separator do
   import MojaUI.Components.Breadcrumb
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Custom separator")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Any content can separate the levels.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

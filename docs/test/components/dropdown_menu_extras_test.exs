@@ -137,6 +137,7 @@ defmodule MojaUIDocs.Components.DropdownMenuExtrasTest do
       html = html()
       cls = classes(html, "#sub-trigger > svg")
       assert ~w(ms-auto size-4 rtl:rotate-180) -- cls == []
+      assert "gap-2" in classes(html, "#sub-trigger")
       assert "data-open:bg-accent" in classes(html, "#sub-trigger")
       assert "data-highlighted:bg-accent" in classes(html, "#sub-trigger")
       assert "data-inset:ps-8" in classes(html, "#sub-trigger")

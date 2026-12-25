@@ -5,7 +5,7 @@
   "depends_on": ["icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["variants", "sizes", "icon", "loading", "link"],
+  "examples": ["demo", "sizes", "default", "outline", "secondary", "ghost", "destructive", "text_link", "icon", "with_icon", "loading", "button_group", "link", "variants", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.AudioPlayer.Basic do
 
   def title, do: dgettext("examples", "One recording")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "One recording with speed control and download.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, src: tune(12))}
 
   # A short run of soft notes, made here so the example needs no sound file.
@@ -28,7 +30,6 @@ defmodule MojaUI.Examples.AudioPlayer.Basic do
     "data:audio/wav;base64," <> Base.encode64(header <> samples)
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-xl flex-col gap-4 p-6">

@@ -14,7 +14,8 @@ defmodule MojaUI.Examples.Sonner.Flash do
 
   @impl true
   def handle_event("flash", %{"kind" => kind}, socket) when kind in ~w(info success error) do
-    {:noreply, socket |> put_flash(kind, message(kind)) |> push_navigate(to: socket.assigns.this_page)}
+    {:noreply,
+     socket |> put_flash(kind, message(kind)) |> push_navigate(to: socket.assigns.this_page)}
   end
 
   def handle_event("save-and-continue", _params, socket) do

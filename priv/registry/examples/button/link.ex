@@ -6,7 +6,9 @@ defmodule MojaUI.Examples.Button.Link do
 
   def title, do: dgettext("examples", "As a link")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "With navigate, patch or href the button is a real link.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-wrap items-center gap-4 p-6">

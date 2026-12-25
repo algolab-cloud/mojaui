@@ -17,3 +17,87 @@ msgstr "Imeangaziwa kwenye seva"
 # The registry description (code_block.json), shown on the docs site.
 msgid "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in."
 msgstr "Kizuizi cha msimbo chenye kichwa hiari, namba za mistari, kitufe cha kunakili na uangaziaji kwenye seva kupitia kazi ambayo mwenyeji huipitisha."
+
+msgid "Code with a copy button."
+msgstr "Msimbo wenye kitufe cha kunakili."
+
+msgid "title names the file and line_numbers counts the lines."
+msgstr "title inataja faili na line_numbers inahesabu mistari."
+
+msgid "highlight colours the code on the server, with no highlighter in the browser."
+msgstr "highlight hupaka msimbo rangi kwenye seva, bila kipaka rangi kwenye kivinjari."
+
+msgid "Header"
+msgstr "Kichwa"
+
+msgid "A file name above the code."
+msgstr "Jina la faili juu ya msimbo."
+
+msgid "Wrapping lines"
+msgstr "Kukunja mistari"
+
+msgid "Long lines wrap instead of scrolling sideways."
+msgstr "Mistari mirefu inakunjwa badala ya kusogea pembeni."
+
+msgid "Maximum height"
+msgstr "Urefu wa juu"
+
+msgid "A long file scrolls inside a fixed height."
+msgstr "Faili ndefu inasogea ndani ya urefu uliowekwa."
+
+msgid "Small text"
+msgstr "Maandishi madogo"
+
+msgid "A smaller size for a side panel."
+msgstr "Ukubwa mdogo kwa paneli ya pembeni."
+
+msgid "Destructive"
+msgstr "Ya hatari"
+
+msgid "A red border for a command that removes data."
+msgstr "Mpaka mwekundu kwa amri inayofuta data."
+
+msgid "Deletes every record"
+msgstr "Inafuta rekodi zote"
+
+msgid "Highlighted lines"
+msgstr "Mistari iliyotiwa mwanga"
+
+msgid "The highlighter marks the lines that matter with a class."
+msgstr "Kipaka rangi huweka alama kwenye mistari muhimu kwa darasa."
+
+msgid "Added and removed lines"
+msgstr "Mistari iliyoongezwa na kuondolewa"
+
+msgid "A highlighter for a diff colours the lines by their first character."
+msgstr "Kipaka rangi cha mabadiliko huipa mistari rangi kwa herufi yake ya kwanza."
+
+msgid "In tabs"
+msgstr "Ndani ya vichupo"
+
+msgid "One tab for each way of doing the same thing."
+msgstr "Kichupo kimoja kwa kila njia ya kufanya jambo lilelile."
+
+msgid "Ways to install"
+msgstr "Njia za kusakinisha"
+
+msgid "In a message"
+msgstr "Ndani ya ujumbe"
+
+msgid "A snippet sent as part of a conversation."
+msgstr "Kipande cha msimbo kilichotumwa ndani ya mazungumzo."
+
+msgid "Run this and tell me what it prints."
+msgstr "Endesha hii uniambie inachoandika."
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "The frame follows the page and the code itself stays left to right."
+msgstr "Fremu inafuata ukurasa na msimbo wenyewe unabaki kushoto kwenda kulia."
+
+msgid "Run this command:"
+msgstr "Endesha amri hii:"
+
+msgid "Terminal"
+msgstr "Kituo cha amri"

@@ -4,10 +4,11 @@ defmodule MojaUI.Examples.Accordion.Multiple do
 
   import MojaUI.Components.Accordion
 
-  @impl true
   def title, do: dgettext("examples", "Several open at once")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "With type=\"multiple\", any number of sections stay open together.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

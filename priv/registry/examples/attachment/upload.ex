@@ -11,7 +11,9 @@ defmodule MojaUI.Examples.Attachment.Upload do
 
   def title, do: dgettext("examples", "A LiveView upload")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A real LiveView upload: choose files and watch the progress.")
+
   def mount(socket) do
     {:ok,
      socket
@@ -23,7 +25,6 @@ defmodule MojaUI.Examples.Attachment.Upload do
      )}
   end
 
-  @impl true
   def handle_event("validate", _params, socket), do: {:noreply, socket}
 
   def handle_event("cancel", %{"ref" => ref}, socket),
@@ -53,7 +54,6 @@ defmodule MojaUI.Examples.Attachment.Upload do
   defp size(bytes) when bytes < 1000, do: "#{bytes} B"
   defp size(bytes), do: "#{Float.round(bytes / 1000, 1)} KB"
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex w-full max-w-md flex-col gap-4 p-6">

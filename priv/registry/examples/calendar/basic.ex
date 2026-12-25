@@ -4,18 +4,17 @@ defmodule MojaUI.Examples.Calendar.Basic do
 
   import MojaUI.Components.Calendar
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "One month to choose a date from.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, value: "2026-10-16")}
 
-  @impl true
   def handle_event("changed", %{"value" => value}, socket) do
     {:noreply, assign(socket, :value, value)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">

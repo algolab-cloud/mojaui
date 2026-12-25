@@ -5,21 +5,20 @@ defmodule MojaUI.Examples.Command.Dialog do
   import MojaUI.Components.Command
   import MojaUI.Components.Input
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A dialog, opened by a shortcut")
+
+  def description,
+    do: dgettext("examples", "A command palette opened by a button or a shortcut.")
 
   # The example route sends a tick every second, so browser tests can check
   # the dialog stays open across a server patch — and one item's text shows
   # that items inside stay patchable while it is open.
-  @impl MojaUIDocs.Example
   def tick?, do: true
 
-  @impl true
   def mount(socket) do
     {:ok, assign(socket, tick: 0, open: false, last: nil, runs: 0, open_events: 0)}
   end
 
-  @impl true
   def handle_event("palette-open", %{"open" => open}, socket) do
     {:noreply, assign(socket, open: open, open_events: socket.assigns.open_events + 1)}
   end
@@ -33,14 +32,13 @@ defmodule MojaUI.Examples.Command.Dialog do
      )}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4 p-6">
       <.input
         id="palette-other-field"
         type="text"
-        class="w-[320px]"
+        class="w-full max-w-80"
         placeholder={dgettext("examples", "Focus me, then press the shortcut")}
       />
       <.command_dialog

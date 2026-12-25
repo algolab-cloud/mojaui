@@ -5,18 +5,17 @@ defmodule MojaUI.Examples.DropdownMenu.Destructive do
   import MojaUI.Components.DropdownMenu
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Icon trigger and a destructive item")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A red item for what cannot be undone.")
+
   def mount(socket), do: {:ok, assign(socket, tick: 0, chosen: nil)}
 
-  @impl true
   def handle_event("row_action", %{"value" => value}, socket) do
     {:noreply, assign(socket, :chosen, value)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex items-center gap-4">

@@ -8,7 +8,9 @@ defmodule MojaUI.Examples.Field.Form do
 
   def title, do: dgettext("examples", "A form with validation")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A form validated on the server as it is filled.")
+
   def update(assigns, socket) do
     {:ok,
      socket
@@ -17,7 +19,6 @@ defmodule MojaUI.Examples.Field.Form do
      |> assign_new(:saved, fn -> nil end)}
   end
 
-  @impl true
   def handle_event("validate", %{"account" => params}, socket) do
     {:noreply,
      assign(socket, form: to_form(params, as: "account", errors: errors(params)), saved: nil)}
@@ -61,7 +62,6 @@ defmodule MojaUI.Examples.Field.Form do
         {"should be at least %{count} character(s)", [count: 8, validation: :length, kind: :min]}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-sm">

@@ -7,10 +7,11 @@ defmodule MojaUI.Examples.Dialog.Basic do
   import MojaUI.Components.Input
   import MojaUI.Components.Label
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Edit profile")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A form over the page, closed by Cancel, Escape or the overlay.")
+
   def render(assigns) do
     ~H"""
     <div id={@id}>

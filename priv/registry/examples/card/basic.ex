@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Card.Basic do
 
   def title, do: dgettext("examples", "Basic")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "A header, content and footer around a small form.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex p-6">

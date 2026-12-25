@@ -7,7 +7,9 @@ defmodule MojaUI.Examples.Field.Description do
 
   def title, do: dgettext("examples", "Description and orientation")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "Help text under a control, and a label beside one.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-sm gap-8">

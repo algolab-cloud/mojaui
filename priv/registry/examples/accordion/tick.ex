@@ -4,15 +4,19 @@ defmodule MojaUI.Examples.Accordion.Tick do
 
   import MojaUI.Components.Accordion
 
-  @impl true
   def title, do: dgettext("examples", "Open across server updates")
+
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "The server updates the page every second and the open section stays open."
+      )
 
   # The docs route ticks this example once a second, so the browser tests can
   # check that an open item stays open while the server patches it.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6" data-tick={@tick}>

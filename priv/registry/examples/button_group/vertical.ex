@@ -6,10 +6,11 @@ defmodule MojaUI.Examples.ButtonGroup.Vertical do
   import MojaUI.Components.Button
   import MojaUI.Components.Icon
 
-  @impl true
   def title, do: dgettext("examples", "Vertical")
 
-  @impl true
+  def description,
+    do: dgettext("examples", "orientation=\"vertical\" stacks the buttons.")
+
   def render(assigns) do
     ~H"""
     <div id={@id} class="p-6">

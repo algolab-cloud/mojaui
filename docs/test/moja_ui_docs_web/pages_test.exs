@@ -162,6 +162,7 @@ defmodule MojaUIDocsWeb.PagesTest do
     end
 
     test "every registry file writes the pattern as Mtindo:; Muundo: is still read" do
+      # `<name>.usage.sw.md` is a page's Usage section, not a reference body.
       for path <- Path.wildcard(Path.join(SwDoc.dir(), "*.sw.md")),
           not String.ends_with?(path, ".usage.sw.md") do
         text = File.read!(path)

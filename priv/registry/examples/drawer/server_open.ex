@@ -5,16 +5,15 @@ defmodule MojaUI.Examples.Drawer.ServerOpen do
   import MojaUI.Components.Drawer
   import MojaUI.Components.Button
 
-  @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Opened by the server")
 
-  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server opens and closes it with open.")
+
   def tick?, do: true
 
-  @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, open: false, user_closes: 0)}
 
-  @impl true
   def handle_event("server-open", _params, socket), do: {:noreply, assign(socket, :open, true)}
   def handle_event("server-close", _params, socket), do: {:noreply, assign(socket, :open, false)}
 
@@ -23,7 +22,6 @@ defmodule MojaUI.Examples.Drawer.ServerOpen do
     {:noreply, assign(socket, open: open, user_closes: closes)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-3">

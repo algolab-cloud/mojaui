@@ -7,19 +7,18 @@ defmodule MojaUI.Examples.DropdownMenuExtras.ServerState do
   import MojaUI.Components.Icon
   import MojaUI.Components.Button
 
-  @impl true
   def title, do: dgettext("examples", "State set by the server")
+
+  def description,
+    do: dgettext("examples", "The server changes what is ticked while the menu is in use.")
 
   # The docs route ticks this example once a second, so the browser tests can
   # check that the menu, with its server-set state, stays open across patches.
-  @impl true
   def tick?, do: true
 
-  @impl true
   def mount(socket),
     do: {:ok, assign(socket, tick: 0, ruler: false, theme: "system", changes: 0)}
 
-  @impl true
   def handle_event("ruler", %{"checked" => checked}, socket) do
     {:noreply, assign(socket, ruler: checked, changes: socket.assigns.changes + 1)}
   end
@@ -33,7 +32,6 @@ defmodule MojaUI.Examples.DropdownMenuExtras.ServerState do
     {:noreply, assign(socket, ruler: ruler == "true", theme: theme)}
   end
 
-  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="flex flex-col items-start gap-4" data-tick={@tick}>
