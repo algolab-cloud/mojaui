@@ -709,3 +709,148 @@ test.describe("accessibility", () => {
     }
   }
 });
+
+test.describe("typed into directly", () => {
+  test("typing filters, the first match is marked, Enter takes it; ticks, the server and a reconnect", async ({
+    page,
+    gotoExample,
+    pushCount,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    await gotoExample("combobox", "typed");
+    const { search, popup, option } = parts(page, "typed-town");
+    const value = page.locator("#typed-town-value");
+    await expect(search).toHaveValue("Arusha");
+    await expect(page.getByRole("combobox", { name: "Town" })).toBeVisible();
+    await search.fill("m");
+    await expect(popup).toBeVisible();
+    await expect(option("Mbeya")).toBeVisible();
+    await expect(option("Tanga")).toBeHidden();
+    await serverTickWhileOpen(page);
+    await expect(search).toHaveValue("m");
+    await expect(search).toBeFocused();
+    await search.fill("mor");
+    await page.keyboard.press("Enter");
+    await expect(value).toHaveText("morogoro");
+    await expect(search).toHaveValue("Morogoro");
+    await expect(popup).toBeHidden();
+    await expect(search).toBeFocused();
+
+    const before = await pushCount(page);
+    await page.locator("#typed-town-home").click();
+    await expect(search).toHaveValue("Mwanza");
+    expect(await pushCount(page)).toBe(before + 1); // the click alone
+
+    await page.locator("#typed-town-clear").click();
+    await expect(value).toHaveText("-");
+    await expect(search).toHaveValue("");
+    await expect(search).toBeFocused();
+    await expect(page.locator("#typed-town-clear")).toBeHidden();
+    await reconnect(page);
+    await expect(search).toHaveAttribute("role", "combobox");
+  });
+
+  test("the list is as wide as the field and opens from its arrow", async ({
+    page,
+    gotoExample,
+    expectAligned,
+  }) => {
+    await gotoExample("combobox", "typed");
+    await page.locator("#typed-town-trigger").click();
+    await expectAligned(
+      page.locator("#typed-town-content"),
+      page.locator("#typed-town-box"),
+      {
+        side: "bottom",
+        offset: 4,
+        matchWidth: true,
+      },
+    );
+  });
+
+  test("chips: named for what they show, removed by their button and by Backspace", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("combobox", "chips", { locale: "sw" });
+    const value = page.locator("#chips-value");
+    const chips = page.locator("ui-combobox-chip");
+    const { search, option, popup } = parts(page, "chips-languages");
+    await expect(chips).toHaveText(["Kiswahili", "Kiingereza"]);
+    await search.click();
+    await option("Kifaransa").click();
+    await expect(value).toHaveText("swahili,english,french");
+    await expect(popup).toBeVisible();
+    await page
+      .getByRole("button", { name: "Ondoa Kiingereza", includeHidden: true })
+      .click();
+    await expect(value).toHaveText("swahili,french");
+    await search.focus();
+    await page.keyboard.press("Backspace");
+    await expect(value).toHaveText("swahili");
+    await expect(chips).toHaveText(["Kiswahili"]);
+  });
+
+  test("clear on a button: the placeholder comes back and the focus stays", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("combobox", "clear");
+    const { shown, button } = parts(page, "clear-interval");
+    await expect(shown).toHaveText("Every month");
+    await page.getByRole("button", { name: "Clear selection" }).click();
+    await expect(shown).toHaveText("Does not repeat");
+    await expect(page.locator("#clear-value")).toHaveText("-");
+    await expect(button).toBeFocused();
+  });
+
+  test("options with more than text: matched by keyword, shown by label", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("combobox", "people");
+    const { button, search, shown, options } = parts(page, "people-assignee");
+    await button.click();
+    await search.fill("jsalim");
+    await expect(options.filter({ visible: true })).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(shown).toHaveText("Juma Salim");
+  });
+
+  test("the first match is marked only when asked", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("combobox", "auto_highlight");
+    await page.locator("#highlight-on-search").fill("t");
+    await expect.poll(() => highlighted(page, "highlight-on")).toBe("Tea");
+    await page.keyboard.press("Escape");
+    await page.locator("#highlight-off-search").fill("t");
+    await expect(page.locator("#highlight-off-content")).toBeVisible();
+    expect(await highlighted(page, "highlight-off")).toBeNull();
+  });
+
+  test("axe, open, in both themes", async ({
+    page,
+    gotoExample,
+    axeCheck,
+    forEachTheme,
+  }) => {
+    test.setTimeout(60_000);
+    await forEachTheme(async (theme) => {
+      for (const [example, open] of [
+        ["typed", "#typed-town-search"],
+        ["chips", "#chips-languages-search"],
+        ["people", "#people-assignee-trigger"],
+        ["clear", "#clear-interval-trigger"],
+      ]) {
+        await gotoExample("combobox", example, { theme });
+        await axeCheck(page);
+        await page.locator(open).click();
+        await expect(page.locator("ui-combobox-content")).toBeVisible();
+        await axeCheck(page);
+      }
+    });
+  });
+});

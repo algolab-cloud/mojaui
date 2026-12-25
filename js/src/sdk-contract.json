@@ -146,10 +146,16 @@
           "attributes": [
             "value",
             "label",
-            "disabled"
+            "disabled",
+            "keywords"
           ]
         },
-        "ui-combobox-item-indicator": {}
+        "ui-combobox-item-indicator": {},
+        "ui-combobox-clear": {},
+        "ui-combobox-chips": {},
+        "ui-combobox-chip": {},
+        "ui-combobox-chip-remove": {},
+        "ui-combobox-separator": {}
       }
     },
     "command": {

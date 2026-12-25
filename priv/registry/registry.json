@@ -645,7 +645,7 @@
     {
       "name": "combobox",
       "class": "c",
-      "description": "A button that opens a searchable list of options, filtered in the browser or searched on the server.",
+      "description": "A searchable list of options, opened from a button or typed into directly, filtered in the browser or searched on the server.",
       "files": [
         "components/combobox.ex"
       ],
@@ -662,9 +662,14 @@
       "sdk_strategy": "ignore",
       "examples": [
         "static",
+        "typed",
+        "chips",
         "multiple",
+        "clear",
         "groups",
+        "people",
         "server_search",
+        "auto_highlight",
         "filter",
         "form",
         "invalid",
@@ -675,14 +680,17 @@
       "gettext": [
         "%{count} results",
         "1 result",
+        "Clear selection",
         "Loading",
         "No results",
+        "Remove %{name}",
         "Search…",
-        "Select an option"
+        "Select an option",
+        "Show options"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "2bc77057215e140616c8719de33b44f266e5f3f0ba5d10db6dc458727ea8ef8c"
+      "sha256": "86b29c3dc0b89280c3256ad8044cf9e24bc547ae2857c58d080c502c20be66ce"
     },
     {
       "name": "command",

@@ -18,6 +18,7 @@ defmodule MojaUI.Examples.Combobox.Groups do
     <div id={@id} class="w-full max-w-xs p-6">
       <.combobox
         id="combobox-groups"
+        separators
         name="city"
         label={dgettext("examples", "City")}
         placeholder={dgettext("examples", "Choose a city")}

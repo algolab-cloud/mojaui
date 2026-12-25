@@ -11,6 +11,9 @@
 //   user's choice and after a value the server set;
 // - empties the search field each time the list opens, and gives the focus
 //   back to the button when the list closes with the focus inside it;
+// - in the variant that is typed into, leaves the text and the focus to UI SDK,
+//   and tells it the labels of the choices the page began with;
+// - names the button of each chip in the page's language;
 // - copies the wrapper's data-moja-invalid and data-moja-describedby to the
 //   button's aria-invalid and aria-describedby, so a validation updates the
 //   button without mounting the combobox again (which would close the list).
@@ -30,24 +33,52 @@ function install(win) {
   const elementOf = (root) => root.querySelector(":scope > [data-moja-el]");
   const buttonOf = (root) => root.querySelector("ui-combobox-trigger > button");
 
-  const labelOf = (root, el, value) => {
+  const typed = (root) => root.getAttribute("data-moja-combobox") === "input";
+  const fieldOf = (root) => root.querySelector("ui-combobox-input input");
+  // What carries the error and the description: the field, or the button.
+  const controlOf = (root) => (typed(root) ? fieldOf(root) : buttonOf(root));
+
+  const itemLabel = (root, value) => {
     const item = [...root.querySelectorAll("ui-combobox-item[value]")].find(
       (i) => i.getAttribute("value") === value,
     );
-    if (item) return item.getAttribute("label") || item.textContent.trim();
+    return item && (item.getAttribute("label") || item.textContent.trim());
+  };
+
+  const labelOf = (root, el, value) => {
+    const label = itemLabel(root, value);
+    if (label) return label;
     if (typeof el.itemToLabel === "function") {
-      const label = el.itemToLabel(value);
-      if (label) return label;
+      const known = el.itemToLabel(value);
+      if (known) return known;
     }
     return value;
   };
 
+  // The options are in the page while the list is closed, but UI SDK learns
+  // their labels only when it opens. A server search has its own (runtime.js).
+  const bindLabels = (root, el) => {
+    if (!typed(root) || root.hasAttribute("data-moja-on-search")) return;
+    el.itemToLabel = (value) =>
+      itemLabel(root, String(value)) ?? String(value ?? "");
+  };
+
+  const nameChips = (root) => {
+    const text = root.getAttribute("data-moja-remove-text");
+    if (!text) return;
+    for (const chip of root.querySelectorAll("ui-combobox-chip")) {
+      const button = chip.querySelector("ui-combobox-chip-remove > button");
+      const name = text.replace("{label}", chip.textContent.trim());
+      if (button && button.getAttribute("aria-label") !== name)
+        button.setAttribute("aria-label", name);
+    }
+  };
+
   const showValue = (root, el, value) => {
+    if (typed(root)) return queueMicrotask(() => nameChips(root));
     const button = buttonOf(root);
     const slot = button && button.querySelector("[data-moja-combobox-value]");
     if (!slot) return;
-    if (!button.hasAttribute("data-moja-placeholder"))
-      button.setAttribute("data-moja-placeholder", slot.textContent.trim());
     const values = Array.isArray(value)
       ? value
       : value === null || value === undefined
@@ -105,7 +136,7 @@ function install(win) {
       const root = rootOf(e.target);
       if (!root || e.target !== elementOf(root)) return;
       // Each opening starts with an empty search, as shadcn's command does.
-      if (e.detail?.value === true) e.target.query = "";
+      if (e.detail?.value === true && !typed(root)) e.target.query = "";
     },
     true,
   );
@@ -115,6 +146,7 @@ function install(win) {
     (e) => {
       const root = rootOf(e.target);
       if (!root || e.target !== elementOf(root) || e.detail?.value) return;
+      if (typed(root)) return;
       const active = doc.activeElement;
       const inside = active && root.contains(active);
       const lost = !active || active === doc.body;
@@ -123,6 +155,13 @@ function install(win) {
     },
     true,
   );
+
+  // The clear button goes with the choice it cleared: the focus stays.
+  win.addEventListener("click", (e) => {
+    const clear = e.target.closest?.("ui-combobox-clear");
+    const root = rootOf(clear);
+    if (root) win.setTimeout(() => controlOf(root)?.focus());
+  });
 
   // Home and End in the search field move the highlight to the first and the
   // last option, as shadcn's command does (UI SDK leaves them to the caret).
@@ -135,7 +174,13 @@ function install(win) {
       const input = e.target;
       const root = rootOf(input);
       const el = root && elementOf(root);
-      if (!el || !el.open || !input.matches?.("ui-combobox-input input"))
+      // In a field on the page they move the caret, as in any text field.
+      if (
+        !el ||
+        !el.open ||
+        typed(root) ||
+        !input.matches?.("ui-combobox-input input")
+      )
         return;
       e.preventDefault();
       input.dispatchEvent(
@@ -168,9 +213,13 @@ function install(win) {
     }
     for (const root of roots) {
       bindRoot(root);
-      syncTriggerAria(root, buttonOf(root));
+      syncTriggerAria(root, controlOf(root));
       const el = elementOf(root);
-      if (el) whenDefined(el, () => showValue(root, el, el.value));
+      if (el)
+        whenDefined(el, () => {
+          bindLabels(root, el);
+          showValue(root, el, el.value);
+        });
     }
   }).observe(doc.documentElement, {
     subtree: true,
@@ -179,7 +228,16 @@ function install(win) {
     attributeFilter: WATCHED,
   });
 
-  const bindAll = () => doc.querySelectorAll(ROOT).forEach(bindRoot);
+  const bindAll = () =>
+    doc.querySelectorAll(ROOT).forEach((root) => {
+      bindRoot(root);
+      const el = elementOf(root);
+      if (el)
+        whenDefined(el, () => {
+          bindLabels(root, el);
+          if (typed(root)) showValue(root, el, el.value);
+        });
+    });
   if (doc.readyState === "loading")
     doc.addEventListener("DOMContentLoaded", bindAll, { once: true });
   else bindAll();

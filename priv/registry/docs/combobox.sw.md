@@ -1,4 +1,4 @@
-Kitufe kinachofungua orodha ya machaguo inayotafutika, huchujwa kwenye kivinjari au hutafutwa kwenye seva.
+Orodha ya machaguo inayotafutika, inayofunguliwa na kitufe au kuandikiwa moja kwa moja, huchujwa kwenye kivinjari au hutafutwa kwenye seva.
 
 Daraja C. Mkakati: ignore. Tabia yake (kufungua, kibodi, sehemu ya kutafuta, kukaa juu ya ukurasa, thamani inayotumwa na fomu) inatoka kwa `ui-combobox` ya UI SDK, ambayo sehemu yake ya kuandika iko ndani ya dirisha dogo; umbo ni la combobox ya shadcn/ui: `popover` inayofunguliwa na kitufe, ikiwa na `command` ndani (sehemu ya kutafuta juu ya orodha).
 
@@ -32,6 +32,16 @@ Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kup
 
 `form/3` ya `Phoenix.LiveViewTest` haioni combobox, kwa sababu ni kipengele maalum (custom element). Tuma thamani yake kwa `MojaUI.Test.change_value/4`.
 
+## Kuandikia moja kwa moja
+
+`variant="input"` huweka sehemu ya maandishi kwenye ukurasa, kama `ComboboxInput` ya shadcn/ui; orodha hufunguka chini yake mtu anapoandika. Ukiwa na `multiple`, kila chaguo ni kibandiko ndani ya sehemu: mishale hufikia vibandiko, na `Backspace` kwenye sehemu tupu huondoa cha mwisho. Slot ya `:leading` hushika alama kabla ya maandishi.
+
+`clearable` huongeza kitufe cha kuondoa chaguo kwa maumbo yote mawili. La kwanza linalolingana huangazwa mtu anapoandika, kwa hiyo `Enter` hulichukua; `auto_highlight={false}` huachia vitufe vya mishale.
+
+## Chaguo zenye zaidi ya maandishi
+
+Slot ya `:item` huchora kila chaguo, na hupewa ulichotoa kwa chaguo hilo, kwa hiyo ramani inaweza kubeba zaidi ya jina na thamani. Jina bado ndilo linaloonyeshwa na kulinganishwa na maandishi; `keywords` kwenye ramani huongeza maneno mengine yanayolingana. Matokeo ya utafutaji wa seva huonyesha jina lake tu.
+
 ## Sifa
 
 ### combobox
@@ -49,6 +59,12 @@ Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kup
 - `search_placeholder`: Huonyeshwa kwenye sehemu tupu ya kutafuta. Chaguo-msingi ni "Tafuta…" kwa lugha ya ukurasa.
 - `empty_text`: Huonyeshwa pale hakuna kinacholingana. Chaguo-msingi ni "Hakuna matokeo" kwa lugha ya ukurasa.
 - `label`: Jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<label for>` inayoonekana tayari inaipa jina.
+- `variant`: `button` hufungua utafutaji, `input` ni sehemu inayoandikiwa kwenye ukurasa.
+- `clearable`: Huongeza kitufe cha kuondoa chaguo.
+- `auto_highlight`: Huangaza la kwanza linalolingana mtu anapoandika, ili `Enter` ilichukue.
+- `separators`: Mstari kati ya makundi.
+- `item`: Huchora chaguo, unalopewa kwa `:let` kama ulivyolitoa. Si kwa utafutaji wa seva.
+- `leading`: Kabla ya maandishi ya `variant="input"`, kama vile alama.
 - `size`: `default` (urefu wa 36 px) au `sm` (32 px).
 - `multiple`: Thamani kadhaa; thamani ni orodha.
 - `disabled`: Huzima kidhibiti: hakipati kitovu wala hakibadiliki, na thamani yake haitumwi.
@@ -57,7 +73,7 @@ Seva ndiyo inayomiliki thamani. `value` mpya hufika kwenye ukurasa ulio wazi kup
 - `aria-invalid`: `"true"` wakati kosa linaonyeshwa (`<.field>` huitoa).
 - `on_change`: Jina la tukio au `%JS{}`; hupokea `%{"id" => id, "value" => value}`.
 - `target`: `phx-target` kwa `on_change` na `on_search`.
-- `class`: Huunganishwa na madarasa ya kitufe.
+- `class`: Huunganishwa na madarasa ya kitufe au sehemu ya maandishi.
 - `content_class`: Huunganishwa na madarasa ya dirisha dogo.
 - `rest`: Sifa nyingine, huwekwa kwenye kifuniko.
 
@@ -74,3 +90,5 @@ Mtindo: Combobox
 | `Enter` | Kwenye sehemu ya kutafuta: huchagua chaguo lililoangazwa, hufunga orodha na kurudisha kitovu kwenye kitufe |
 | `Escape` | Hufunga orodha bila kuchagua na kurudisha kitovu kwenye kitufe |
 | `Tab` | Hufunga orodha bila kuchagua na kupeleka kitovu mbele |
+| `Backspace` | Kwenye sehemu tupu ya `variant="input"` yenye `multiple`: huondoa chaguo la mwisho |
+| `ArrowLeft`, `ArrowRight` | Kwenye sehemu hiyo: huhama kati ya maandishi na vibandiko |
