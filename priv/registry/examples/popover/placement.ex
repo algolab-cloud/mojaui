@@ -53,7 +53,7 @@ defmodule MojaUI.Examples.Popover.Placement do
   defp aligns do
     [
       {"start", dgettext("examples", "Start")},
-      {"center", dgettext("examples", "Center")},
+      {"center", dgettext("examples", "Centre")},
       {"end", dgettext("examples", "End")}
     ]
   end

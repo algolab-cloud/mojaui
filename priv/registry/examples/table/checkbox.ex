@@ -46,7 +46,7 @@ defmodule MojaUI.Examples.Table.Checkbox do
       |> assign(:all?, Enum.all?(ids, &MapSet.member?(assigns.selected, &1)))
 
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full max-w-lg">
       <.table>
         <.table_header>
           <.table_row>

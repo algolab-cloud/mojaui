@@ -24,7 +24,7 @@ defmodule MojaUI.Examples.ToggleGroup.Outline do
         label={dgettext("examples", "Alignment")}
       >
         <:item value="left">{dgettext("examples", "Left")}</:item>
-        <:item value="center">{dgettext("examples", "Center")}</:item>
+        <:item value="center">{dgettext("examples", "Centre")}</:item>
         <:item value="right">{dgettext("examples", "Right")}</:item>
       </.toggle_group>
     </div>

@@ -7,7 +7,7 @@ defmodule MojaUI.Examples.ToggleGroup.Size do
   def title, do: dgettext("examples", "Size")
 
   def description,
-    do: dgettext("examples", "Small and large.")
+    do: dgettext("examples", "Small, default and large.")
 
   @impl true
   def render(assigns) do

@@ -18,7 +18,7 @@ defmodule MojaUI.Examples.Table.Caption do
     assigns = assign(assigns, :lines, @lines)
 
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full max-w-lg">
       <.table label={dgettext("examples", "Recent invoices")}>
         <.table_caption>{dgettext("examples", "A list of your recent invoices")}</.table_caption>
         <.table_header>

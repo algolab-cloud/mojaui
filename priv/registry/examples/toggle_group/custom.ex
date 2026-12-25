@@ -19,7 +19,7 @@ defmodule MojaUI.Examples.ToggleGroup.Custom do
         variant="outline"
         value="light"
         label={dgettext("examples", "Text weight")}
-        class="[&>*]:h-auto [&>*]:flex-col [&>*]:px-5 [&>*]:py-3"
+        class="[&_button]:h-auto [&_button]:flex-col [&_button]:gap-1 [&_button]:px-5 [&_button]:py-3"
       >
         <:item value="light">
           <span class="text-2xl font-light">{"Aa"}</span><span class="text-xs">{dgettext(
