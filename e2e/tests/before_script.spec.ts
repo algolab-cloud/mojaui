@@ -23,6 +23,8 @@ const EXAMPLES = [
   ["tags_input", "basic"],
   ["password_input", "basic"],
   ["rating", "basic"],
+  ["timeline", "basic"],
+  ["timeline", "avatars"],
   ["command", "inline"],
   ["command", "dialog"],
   ["tabs", "basic"],

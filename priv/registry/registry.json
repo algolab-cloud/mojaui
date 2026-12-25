@@ -1501,7 +1501,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "3fb89df0cadc22d17fd01400735cc185d25660c194c32cea92df9f3f7570fd19"
+      "sha256": "3593dcc1e126f676b015de7ab2e236c9549258373ccdfecabc5cf7938e1d4837"
     },
     {
       "name": "meter",
@@ -2825,7 +2825,7 @@
     },
     {
       "name": "timeline",
-      "class": "b",
+      "class": "a",
       "description": "Events in order of time, grouped by day, each with an icon or an avatar, a time and text; works with a stream.",
       "files": [
         "components/timeline.ex"
@@ -2861,7 +2861,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "a7e117ec551e4276210a437c591c0549e675e9064d28179250f4746c4b3d5470"
+      "sha256": "52ff9189ddc7d98f36b3fd511293a2070bd01dc88fdf21f1d5539e68f83f871a"
     },
     {
       "name": "toggle",

@@ -1,6 +1,6 @@
 Matukio kwa mpangilio wa muda, yaliyopangwa kwa siku.
 
-Daraja B: alama pamoja na hook iliyo ndani ya kijenzi (`phx-hook=".Timeline"`), bila UI SDK. Weka `timeline_item` moja kwa kila tukio ndani ya `timeline`, kwa mpangilio wa kuonyesha:
+Daraja A: HTML na CSS tu, hakuna JavaScript. Weka `timeline_item` moja kwa kila tukio ndani ya `timeline`, kwa mpangilio wa kuonyesha:
 
 ```heex
 <.timeline id="history" label="Historia">
@@ -10,7 +10,7 @@ Daraja B: alama pamoja na hook iliyo ndani ya kijenzi (`phx-hook=".Timeline"`), 
 </.timeline>
 ```
 
-Ukitumia mtiririko (stream) wa LiveView, weka `phx-update="stream"` kwenye `timeline` na upe kila tukio `id` ya DOM ya mtiririko. Kila tukio lina kichwa cha siku yake, na hook hukionyesha kwenye tukio la kwanza tu la kila siku, hata matukio yanapoongezwa, kuhamishwa au kuondolewa.
+Ukitumia mtiririko (stream) wa LiveView, weka `phx-update="stream"` kwenye `timeline` na upe kila tukio `id` ya DOM ya mtiririko. Kila tukio lina kichwa cha siku yake na kanuni ndogo ya `<style>` inayoficha kichwa tukio lililotangulia likiwa la siku hiyo hiyo, kwa hiyo kivinjari huonyesha kila siku mara moja tangu mwanzo, hata matukio yanapoongezwa, kuhamishwa au kuondolewa. Programu yenye sera ya usalama inayokataza mitindo ya ndani itaonyesha kichwa kwenye kila tukio.
 
 Saa zinaonyeshwa kama zilivyotolewa: toa `at` kwa saa za eneo la msomaji, na `today` pia pale tarehe ya eneo hilo inapoweza kutofautiana na ya UTC.
 

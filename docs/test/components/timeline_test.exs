@@ -12,10 +12,12 @@ defmodule MojaUIDocs.Components.TimelineTest do
     """)
   end
 
-  test "the list, its hook and the item" do
+  test "the list and the item, with no script" do
     with_locale("en", fn ->
       html = render_at(~N[2026-12-22 09:05:00])
-      assert attr_of(html, "ol#t", "phx-hook") == "MojaUI.Components.Timeline.Timeline"
+      refute html =~ "phx-hook"
+      same_day = ~s([data-slot="timeline-item"][data-day="2026-12-22"])
+      assert html =~ "#{same_day}+#{same_day}>[data-slot=timeline-day]{display:none}"
       assert attr_of(html, "ol#t", "aria-label") == "Timeline"
       assert attr_of(html, "li#e1", "data-day") == "2026-12-22"
       assert attr_of(html, "time", "datetime") == "2026-12-22T09:05:00"

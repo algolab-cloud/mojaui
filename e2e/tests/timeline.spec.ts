@@ -1,4 +1,4 @@
-// Timeline (class B): one heading per day, also after a stream adds and
+// Timeline (class A): one heading per day, also after a stream adds and
 // removes items and after a reconnect; Kiswahili and axe.
 import { test, expect, type Page } from "../fixtures/moja";
 
