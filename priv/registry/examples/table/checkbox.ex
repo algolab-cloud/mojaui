@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Table.Checkbox do
   @impl true
   def title, do: dgettext("examples", "With a checkbox column")
 
+  @impl true
+  def description,
+    do: dgettext("examples", "Rows that can be ticked, with the selection on the server.")
+
   # A native checkbox stands in for the `checkbox` component: the row carries
   # `data-state="selected"` and the table does the rest.
   @impl true
@@ -42,7 +46,7 @@ defmodule MojaUI.Examples.Table.Checkbox do
       |> assign(:all?, Enum.all?(ids, &MapSet.member?(assigns.selected, &1)))
 
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full max-w-lg">
       <.table>
         <.table_header>
           <.table_row>

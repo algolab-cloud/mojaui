@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.NumberInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Number input")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A number with a step down and a step up button, in two sizes.")
+
   @impl true
   def render(assigns) do
     ~H"""

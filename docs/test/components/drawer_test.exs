@@ -239,7 +239,7 @@ defmodule MojaUIDocs.Components.DrawerTest do
     test "the new examples in both languages" do
       for {locale, example, text} <- [
             {"en", "sides", "Opening hours"},
-            {"sw", "sides", "Saa za kazi"},
+            {"sw", "sides", "Saa za kufungua"},
             {"en", "snap_points", "Opens at 40% of the screen"},
             {"sw", "snap_points", "Hufunguka kwa asilimia 40 ya skrini"},
             {"en", "nested", "Change the name"},

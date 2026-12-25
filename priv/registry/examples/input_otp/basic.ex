@@ -8,6 +8,14 @@ defmodule MojaUI.Examples.InputOtp.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "One-time code")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "Six digits over one real input, so paste and one-time-code autofill work."
+      )
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, entered: nil, completions: 0)}
 

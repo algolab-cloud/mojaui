@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.PhoneInput.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A number set by the server picks its country.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the typed text stays across a server patch.
   @impl true

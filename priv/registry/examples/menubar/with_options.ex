@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Menubar.WithOptions do
   @impl true
   def title, do: dgettext("examples", "Checkbox items and radio items")
 
+  @impl true
+  def description,
+    do: dgettext("examples", "Checkbox and radio items that the server keeps.")
+
   # The docs route ticks this example once a second, so the browser tests can
   # check that the menus, with their server-set state, stay open across patches.
   @impl true

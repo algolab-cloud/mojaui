@@ -23,6 +23,8 @@ const EXAMPLES = [
   ["tags_input", "basic"],
   ["password_input", "basic"],
   ["rating", "basic"],
+  ["timeline", "basic"],
+  ["timeline", "avatars"],
   ["command", "inline"],
   ["command", "dialog"],
   ["tabs", "basic"],
@@ -60,7 +62,9 @@ const boxes = (page: Page) =>
       range.selectNodeContents(texts.currentNode);
       add(`text ${text}`, range.getBoundingClientRect());
     }
-    for (const el of root.querySelectorAll("input[id], button[id], textarea[id]"))
+    for (const el of root.querySelectorAll(
+      "input[id], button[id], textarea[id]",
+    ))
       if (shown(el)) add(`#${el.id}`, el.getBoundingClientRect());
     return found;
   });
@@ -79,8 +83,9 @@ for (const [name, example] of EXAMPLES)
       await page.goto(`/examples/${name}/${example}?locale=en&theme=light`, {
         waitUntil: "commit",
       });
-      await expect(page.locator("#example-root [data-slot], #example-root button").first())
-        .toBeVisible();
+      await expect(
+        page.locator("#example-root [data-slot], #example-root button").first(),
+      ).toBeVisible();
       await page.evaluate((d) => (document.documentElement.dir = d), dir);
       // Not `fonts.ready`: in WebKit that waits for the scripts too.
       await page.waitForFunction(() => document.fonts.status === "loaded");
@@ -99,13 +104,21 @@ for (const [name, example] of EXAMPLES)
             const b = after[key];
             return (
               !b ||
-              (["x", "y", "width", "height"] as const).some((k) => Math.abs(a[k] - b[k]) > 1)
+              (["x", "y", "width", "height"] as const).some(
+                (k) => Math.abs(a[k] - b[k]) > 1,
+              )
             );
           })
-          .map(([key, a]) => `${key}: ${JSON.stringify(a)} -> ${JSON.stringify(after[key])}`);
+          .map(
+            ([key, a]) =>
+              `${key}: ${JSON.stringify(a)} -> ${JSON.stringify(after[key])}`,
+          );
       };
       await page.evaluate(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        () =>
+          new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
+          ),
       );
       expect(await moved()).toEqual([]);
       if (COMPLETE.includes(name)) {

@@ -5,7 +5,10 @@ defmodule MojaUI.Examples.Slider.Range do
   import MojaUI.Components.Label
   import MojaUI.Components.Slider
 
-  def title, do: dgettext("examples", "A range, with its value")
+  def title, do: dgettext("examples", "With its value")
+
+  def description,
+    do: dgettext("examples", "The number above the slider comes from the server with every move.")
 
   @impl true
   def update(assigns, socket) do

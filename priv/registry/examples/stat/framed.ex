@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Stat.Framed do
 
   def title, do: dgettext("examples", "Framed band")
 
+  def description,
+    do: dgettext("examples", "The same figures inside one frame.")
+
   @impl true
   def render(assigns) do
     ~H"""

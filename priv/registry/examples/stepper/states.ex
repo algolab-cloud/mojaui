@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Stepper.States do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Errors and optional steps")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A step that needs attention, and one that may be skipped.")
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Sheet.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Edit profile")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A panel that slides in to edit something without leaving the page.")
+
   @impl true
   def render(assigns) do
     ~H"""

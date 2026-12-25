@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Tooltip.Basic do
   @impl true
   def title, do: dgettext("examples", "Basic tooltip")
 
+  @impl true
+  def description,
+    do: dgettext("examples", "A few words that appear over a button.")
+
   # The page re-renders every second, so a tooltip left open shows that a
   # server patch does not close it.
   @impl true

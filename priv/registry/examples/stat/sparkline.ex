@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Stat.Sparkline do
 
   def title, do: dgettext("examples", "Sparkline on its own")
 
+  def description,
+    do: dgettext("examples", "A small line chart without axes.")
+
   @impl true
   def render(assigns) do
     ~H"""

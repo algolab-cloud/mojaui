@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Stepper.Vertical do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Down the page")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Steps down the page with a line of help each.")
+
   @impl true
   def render(assigns) do
     ~H"""

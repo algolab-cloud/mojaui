@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Tree.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Folders, one choice")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Folders that open and close, with one choice.")
+
   # The tick shows that choices and open branches survive the server's patches.
   @impl MojaUIDocs.Example
   def tick?, do: true

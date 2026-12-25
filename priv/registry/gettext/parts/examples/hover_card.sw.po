@@ -50,11 +50,11 @@ msgstr "Seva inaona kadi iko wazi."
 msgid "Written by"
 msgstr "Imeandikwa na"
 
-msgid "Where the card opens"
-msgstr "Kadi inapofunguka"
+msgid "Moved along its trigger"
+msgstr "Imesogezwa kando ya kichochezi"
 
-msgid "Above the link, its end lined up and moved by 8 px."
-msgstr "Juu ya kiungo, mwisho wake umejipanga na kusogezwa kwa px 8."
+msgid "The end of the card is lined up with the end of the link, then moved by 8 px."
+msgstr "Mwisho wa kadi umejipanga na mwisho wa kiungo, kisha umesogezwa kwa px 8."
 
 msgid "Branch in Arusha"
 msgstr "Tawi la Arusha"
@@ -64,3 +64,57 @@ msgstr "Hufunguliwa saa 2:00 asubuhi hadi 11:00 jioni."
 
 msgid "A preview of what a link leads to, shown on hover and keyboard focus after a short delay."
 msgstr "Muhtasari wa kile ambacho kiungo kinaelekea, unaoonekana kishale au fokasi ya kibodi ikikaa juu yake kwa muda mfupi."
+
+msgid "A card with a short profile opens when the pointer rests on a name or the keyboard reaches it."
+msgstr "Kadi yenye wasifu mfupi inafunguka kishale kikikaa juu ya jina au kibodi ikilifikia."
+
+msgid "Set how long it waits before opening and before closing."
+msgstr "Weka muda wa kusubiri kabla ya kufunguka na kabla ya kufunga."
+
+msgid "Positioning"
+msgstr "Mahali inapofunguka"
+
+msgid "The card can open on any side and line up with the start, middle or end of its trigger."
+msgstr "Kadi inaweza kufunguka upande wowote na kujipanga mwanzoni, katikati au mwishoni mwa kichochezi."
+
+msgid "Align start"
+msgstr "Panga mwanzoni"
+
+msgid "Align centre"
+msgstr "Panga katikati"
+
+msgid "Align end"
+msgstr "Panga mwishoni"
+
+msgid "This card sits above its button."
+msgstr "Kadi hii inakaa juu ya kitufe chake."
+
+msgid "Sides"
+msgstr "Pande"
+
+msgid "Open above, below or beside the trigger. It moves to another side when there is no room."
+msgstr "Fungua juu, chini au kando ya kichochezi. Inahamia upande mwingine pasipo na nafasi."
+
+msgid "Left"
+msgstr "Kushoto"
+
+msgid "Top"
+msgstr "Juu"
+
+msgid "Bottom"
+msgstr "Chini"
+
+msgid "Right"
+msgstr "Kulia"
+
+msgid "Delivery window"
+msgstr "Muda wa kufikisha"
+
+msgid "Between 9:00 and 12:00."
+msgstr "Kati ya saa 3:00 na 6:00."
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "In a right-to-left block the card and its text follow the reading direction."
+msgstr "Ndani ya sehemu ya kulia kwenda kushoto, kadi na maandishi yake hufuata mwelekeo wa kusoma."

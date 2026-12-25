@@ -4,9 +4,9 @@ defmodule MojaUI.Examples.HoverCard.Position do
 
   import MojaUI.Components.HoverCard
 
-  def title, do: dgettext("examples", "Where the card opens")
+  def title, do: dgettext("examples", "Moved along its trigger")
 
-  def description, do: dgettext("examples", "Above the link, its end lined up and moved by 8 px.")
+  def description, do: dgettext("examples", "The end of the card is lined up with the end of the link, then moved by 8 px.")
 
   def render(assigns) do
     ~H"""

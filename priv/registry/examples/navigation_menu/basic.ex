@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.NavigationMenu.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Site navigation")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Site links with panels that share one moving box.")
+
   # The links go to anchors on the same page, so a press leaves the example in
   # place; a host passes `navigate` or `patch`.
   @impl true

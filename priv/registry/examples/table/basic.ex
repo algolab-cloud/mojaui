@@ -15,11 +15,15 @@ defmodule MojaUI.Examples.Table.Basic do
   def title, do: dgettext("examples", "Basic")
 
   @impl true
+  def description,
+    do: dgettext("examples", "Rows of records with their amounts at the end of the line.")
+
+  @impl true
   def render(assigns) do
     assigns = assign(assigns, :invoices, @invoices)
 
     ~H"""
-    <div id={@id} class="p-6">
+    <div id={@id} class="w-full max-w-lg">
       <.table label={dgettext("examples", "Recent invoices")}>
         <.table_header>
           <.table_row>

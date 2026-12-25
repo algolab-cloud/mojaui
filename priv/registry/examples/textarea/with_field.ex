@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Textarea.WithField do
 
   def title, do: dgettext("examples", "In a field")
 
+  def description,
+    do: dgettext("examples", "With a label, help text and an error.")
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :errors, [dgettext("examples", "Write at least a sentence.")])

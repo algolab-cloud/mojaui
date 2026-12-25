@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Rating.ServerValue do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Value set by the server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server sets and clears the rating.")
+
   # The example route sends a tick every second, so browser tests can check
   # that the chosen star stays across a server patch.
   @impl true

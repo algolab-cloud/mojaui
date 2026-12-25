@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.InputOtp.Alphanumeric do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Letters and digits")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "A pattern that accepts letters and digits.")
+
   @impl true
   def render(assigns) do
     ~H"""

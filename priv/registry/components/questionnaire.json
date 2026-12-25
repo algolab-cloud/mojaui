@@ -5,7 +5,7 @@
   "depends_on": ["button", "checkbox", "radio_group", "textarea"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic"],
+  "examples": ["basic", "card", "multiple", "freeform", "skip", "validation", "conditional", "resume", "dialog"],
   "since": "0.1.0",
   "changed_in": []
 }

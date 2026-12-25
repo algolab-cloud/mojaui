@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.TagsInput.Suggestions do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Suggestions from the server")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server suggests as you type.")
+
   @impl true
   def mount(socket), do: {:ok, assign(socket, tick: 0, typed: "")}
 

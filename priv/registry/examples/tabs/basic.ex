@@ -10,6 +10,10 @@ defmodule MojaUI.Examples.Tabs.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Basic")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Panels that switch in the browser.")
+
   # No on_change: the selection lives in the browser.
   @impl true
   def render(assigns) do

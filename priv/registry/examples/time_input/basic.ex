@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.TimeInput.Basic do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "A time")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Hours and minutes typed or stepped with the arrow keys.")
+
   @impl true
   def render(assigns) do
     ~H"""

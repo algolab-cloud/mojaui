@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.InputGroup.Disabled do
 
   def title, do: dgettext("examples", "Disabled")
 
+  def description,
+    do: dgettext("examples", "A disabled group dims the input and its addons together.")
+
   @impl true
   def render(assigns) do
     ~H"""

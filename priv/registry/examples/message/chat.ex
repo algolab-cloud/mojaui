@@ -10,6 +10,13 @@ defmodule MojaUI.Examples.Message.Chat do
 
   def title, do: dgettext("examples", "A conversation")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A conversation with avatars, names, grouped replies and a typing status."
+      )
+
   @impl true
   def render(assigns) do
     ~H"""

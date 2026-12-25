@@ -8,6 +8,9 @@ defmodule MojaUI.Examples.NativeSelect.WithField do
 
   def title, do: dgettext("examples", "In a field")
 
+  def description,
+    do: dgettext("examples", "In a field, with its error.")
+
   @impl true
   def render(assigns) do
     assigns =

@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Separator.Semantic do
 
   def title, do: dgettext("examples", "Not decorative")
 
+  def description,
+    do: dgettext("examples", "A separator that screen readers announce.")
+
   @impl true
   def render(assigns) do
     ~H"""

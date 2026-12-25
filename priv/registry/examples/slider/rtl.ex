@@ -14,18 +14,18 @@ defmodule MojaUI.Examples.Slider.Rtl do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} dir="rtl" class="grid w-full max-w-sm gap-8">
+    <div id={@id} dir="rtl" lang="ar" class="grid w-full max-w-sm gap-8">
       <.slider
         id={"#{@id}-volume"}
         name="volume"
         value={30}
-        aria-label={dgettext("examples", "Volume")}
+        aria-label="مستوى الصوت"
       />
       <.slider
         id={"#{@id}-price"}
         name="price"
         value={[10, 40]}
-        aria-label={dgettext("examples", "Price")}
+        aria-label="السعر" labels={["أدنى سعر", "أعلى سعر"]}
       />
     </div>
     """

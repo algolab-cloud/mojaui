@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.Resizable.Rtl do
   def title, do: dgettext("examples", "Right to left")
 
   @impl true
+  def description,
+    do: dgettext("examples", "Dragging and arrow keys follow the reading direction.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} dir="rtl" class="p-6">

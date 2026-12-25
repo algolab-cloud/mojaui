@@ -5,7 +5,7 @@
   "depends_on": ["icon"],
   "js": ["navigation_menu"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "no_viewport", "server_state", "viewport"],
+  "examples": ["basic", "links", "viewport", "no_viewport", "server_state", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

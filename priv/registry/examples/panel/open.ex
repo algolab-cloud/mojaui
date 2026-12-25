@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Panel.Open do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Open, without a box")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The same content without the box.")
+
   @impl true
   def render(assigns) do
     ~H"""

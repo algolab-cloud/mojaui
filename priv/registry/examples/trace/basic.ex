@@ -6,6 +6,13 @@ defmodule MojaUI.Examples.Trace.Basic do
 
   def title, do: dgettext("examples", "What an assistant did")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "An assistant's steps, with their status and time, some of them nested."
+      )
+
   # The running step counts on the server.
   def tick?, do: true
 

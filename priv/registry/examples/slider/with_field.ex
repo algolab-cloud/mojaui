@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.Slider.WithField do
 
   def title, do: dgettext("examples", "In a field")
 
+  def description,
+    do: dgettext("examples", "In a field with a label and help text.")
+
   @impl true
   def render(assigns) do
     assigns = assign(assigns, :errors, [dgettext("examples", "Pick at least 20.")])

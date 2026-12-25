@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.ListState.Loading do
   def title, do: dgettext("examples", "Loading")
 
   @impl true
+  def description,
+    do: dgettext("examples", "Placeholder rows in the shape of the list while it loads.")
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full p-6">

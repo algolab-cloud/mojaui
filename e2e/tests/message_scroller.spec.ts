@@ -12,7 +12,7 @@ const atBottom = async (page) =>
     .locator('[data-slot="message-scroller-viewport"]')
     .evaluate(
       (el: HTMLElement) =>
-        el.scrollHeight - el.clientHeight - el.scrollTop <= 40
+        el.scrollHeight - el.clientHeight - el.scrollTop <= 40,
     );
 
 test.describe("axe", () => {
@@ -26,7 +26,7 @@ test.describe("axe", () => {
       await forEachTheme(async (theme) => {
         await gotoExample("message_scroller", example, { theme });
         await expect(
-          page.locator('[data-slot="message-scroller"]').first()
+          page.locator('[data-slot="message-scroller"]').first(),
         ).toBeVisible();
         await axeCheck(page);
       });
@@ -44,7 +44,7 @@ test.describe("shape", () => {
     await expect(root).toHaveAttribute(
       "phx-hook",
       // The module's name in front is the host's once installed.
-      /\.MessageScroller\.MessageScroller$/
+      /\.MessageScroller\.MessageScroller$/,
     );
 
     const viewport = page
@@ -69,6 +69,42 @@ test.describe("auto-scroll", () => {
     await expect.poll(() => atBottom(page), { timeout: 5000 }).toBe(true);
   });
 
+  // WebKit shrinks and regrows the rows it had skipped in the first frames,
+  // which leaves the view short of the end. Done here by hand, at the first
+  // scroll event after the hook's jump, so it happens in every engine.
+  test("a move in the first frames does not leave the end", async ({
+    page,
+    gotoExample,
+  }) => {
+    await page.addInitScript(() => {
+      document.addEventListener(
+        "scroll",
+        (event) => {
+          const el = event.target as HTMLElement;
+          if (
+            el.dataset?.slot !== "message-scroller-viewport" ||
+            (window as any).__moved
+          )
+            return;
+          (window as any).__moved = true;
+          el.scrollTop = 0;
+        },
+        true,
+      );
+    });
+    await gotoExample("message_scroller", "chat");
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__moved))
+      .toBe(true);
+    await expect(
+      page.locator('[data-slot="message-scroller-viewport"]').first(),
+    ).toBeVisible();
+    await expect.poll(() => atBottom(page), { timeout: 5000 }).toBe(true);
+    await expect(
+      page.locator("[data-scroller-button]").first(),
+    ).toHaveAttribute("data-active", "false");
+  });
+
   test("scrolling away wakes the jump button and it returns to the end", async ({
     page,
     gotoExample,
@@ -79,6 +115,9 @@ test.describe("auto-scroll", () => {
     await gotoExample("message_scroller", "chat");
     const button = page.locator("[data-scroller-button]").first();
     await expect(button).toHaveAttribute("data-active", "false");
+    await expect(
+      page.locator('[data-slot="message-scroller-viewport"]').first(),
+    ).toBeVisible();
 
     const viewport = page
       .locator('[data-slot="message-scroller-viewport"]')
@@ -100,14 +139,15 @@ test.describe("rules, with a stream", () => {
     page.locator('[data-slot="message-scroller-viewport"]').first();
 
   const scrollTo = async (page, top: number) => {
+    // A person scrolls only a list that is on the screen.
+    await expect(view(page)).toBeVisible();
     await view(page).evaluate((el: HTMLElement, y) => {
       el.scrollTop = y;
     }, top);
     // The hook learns the position from the scroll event.
-    await expect(page.locator("[data-scroller-button]").first()).toHaveAttribute(
-      "data-active",
-      "true"
-    );
+    await expect(
+      page.locator("[data-scroller-button]").first(),
+    ).toHaveAttribute("data-active", "true");
   };
 
   // The first item that starts inside the viewport, and where it sits in it.
@@ -125,15 +165,15 @@ test.describe("rules, with a stream", () => {
       (el: HTMLElement, i) =>
         document.getElementById(i)!.getBoundingClientRect().top -
         el.getBoundingClientRect().top,
-      id
+      id,
     );
 
   const settle = (page) =>
     page.evaluate(
       () =>
         new Promise((r) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => r(null)))
-        )
+          requestAnimationFrame(() => requestAnimationFrame(() => r(null))),
+        ),
     );
 
   test("at the bottom, a new message is followed and the list stays visible", async ({
@@ -144,10 +184,15 @@ test.describe("rules, with a stream", () => {
     await expect.poll(() => atBottom(page)).toBe(true);
 
     for (const button of ["#chat-send", "#chat-reply"]) {
-      const last = await page.locator("#chat-messages > *").last().getAttribute("id");
+      const last = await page
+        .locator("#chat-messages > *")
+        .last()
+        .getAttribute("id");
       await page.locator(button).click();
       await expect
-        .poll(() => page.locator("#chat-messages > *").last().getAttribute("id"))
+        .poll(() =>
+          page.locator("#chat-messages > *").last().getAttribute("id"),
+        )
         .not.toBe(last);
       await expect.poll(() => atBottom(page)).toBe(true);
       await expect(view(page)).toBeVisible();
@@ -170,12 +215,13 @@ test.describe("rules, with a stream", () => {
       await expect(page.locator("#chat-messages")).toContainText("Thinking…");
       await settle(page);
 
-      expect(Math.abs((await yOf(page, before.id)) - before.y)).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs((await yOf(page, before.id)) - before.y),
+      ).toBeLessThanOrEqual(1);
       await expect(view(page)).toBeVisible();
-      await expect(page.locator("[data-scroller-button]").first()).toHaveAttribute(
-        "data-active",
-        "true"
-      );
+      await expect(
+        page.locator("[data-scroller-button]").first(),
+      ).toHaveAttribute("data-active", "true");
     });
 
     test(`older messages on top keep the place (${top}px from the top)`, async ({
@@ -191,11 +237,11 @@ test.describe("rules, with a stream", () => {
         const before = await firstVisible(page);
         await page.locator("#chat-older").click();
         await expect(page.locator("#chat-messages")).toContainText(
-          `An older answer ${n}`
+          `An older answer ${n}`,
         );
         await settle(page);
         expect(
-          Math.abs((await yOf(page, before.id)) - before.y)
+          Math.abs((await yOf(page, before.id)) - before.y),
         ).toBeLessThanOrEqual(1);
       }
       await expect(view(page)).toBeVisible();
@@ -216,7 +262,9 @@ test.describe("rules, with a stream", () => {
     const before = await firstVisible(page);
     await expect(reply).toContainText("If the check is clean");
     await settle(page);
-    expect(Math.abs((await yOf(page, before.id)) - before.y)).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs((await yOf(page, before.id)) - before.y),
+    ).toBeLessThanOrEqual(1);
   });
 });
 
@@ -227,7 +275,7 @@ test.describe("locale", () => {
   }) => {
     await gotoExample("message_scroller", "chat", { locale: "sw" });
     await expect(
-      page.locator("[data-scroller-button]").first()
+      page.locator("[data-scroller-button]").first(),
     ).toHaveAttribute("aria-label", "Sogeza mwishoni");
   });
 });

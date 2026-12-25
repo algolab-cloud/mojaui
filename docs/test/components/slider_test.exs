@@ -325,7 +325,7 @@ defmodule MojaUIDocs.Components.SliderTest do
 
   describe "the examples" do
     alias MojaUI.Examples.Slider.{Basic, Disabled, Range, WithField}
-    alias MojaUI.Examples.Slider.{Rtl, Several, TwoHandles, Vertical}
+    alias MojaUI.Examples.Slider.{Several, TwoHandles, Vertical}
 
     test "basic names its sliders, in English and in Kiswahili" do
       en = with_locale("en", fn -> render_component(Basic, id: "example") end)
@@ -358,7 +358,7 @@ defmodule MojaUIDocs.Components.SliderTest do
     end
 
     test "every example is Kiswahili on request" do
-      for module <- [Basic, Disabled, Range, WithField, TwoHandles, Several, Vertical, Rtl] do
+      for module <- [Basic, Disabled, Range, WithField, TwoHandles, Several, Vertical] do
         en = with_locale("en", fn -> render_component(module, id: "example") end)
         sw = with_locale("sw", fn -> render_component(module, id: "example") end)
         assert en != sw, "#{inspect(module)} did not change with the locale"

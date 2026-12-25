@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.RadioGroup.Basic do
 
   def title, do: dgettext("examples", "Radio group")
 
+  def description,
+    do: dgettext("examples", "One choice out of a few.")
+
   @impl true
   def render(assigns) do
     ~H"""

@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Slider.Basic do
 
   def title, do: dgettext("examples", "Slider")
 
+  def description,
+    do: dgettext("examples", "Pick a value by dragging, with or without steps.")
+
   @impl true
   def render(assigns) do
     ~H"""

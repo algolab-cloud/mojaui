@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Tree.Multiple do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Several choices in a form")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Several items ticked and sent with a form.")
+
   @impl true
   def update(assigns, socket) do
     {:ok,

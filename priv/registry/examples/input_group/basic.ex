@@ -7,6 +7,9 @@ defmodule MojaUI.Examples.InputGroup.Basic do
 
   def title, do: dgettext("examples", "Input group")
 
+  def description,
+    do: dgettext("examples", "Addons with an icon, text and a button around one input.")
+
   @impl true
   def render(assigns) do
     ~H"""

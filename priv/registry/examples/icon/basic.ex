@@ -6,6 +6,9 @@ defmodule MojaUI.Examples.Icon.Basic do
 
   def title, do: dgettext("examples", "Built-in icons")
 
+  def description,
+    do: dgettext("examples", "Lucide icons drawn as inline SVG.")
+
   @impl true
   def render(assigns) do
     ~H"""

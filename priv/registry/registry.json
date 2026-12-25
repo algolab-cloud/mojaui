@@ -1411,7 +1411,10 @@
       "examples": [
         "basic",
         "delays",
-        "position"
+        "positioning",
+        "sides",
+        "position",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1430,7 +1433,10 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "buttons",
+        "sizes",
+        "colours"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1449,9 +1455,21 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "field",
+        "field_group",
         "basic",
         "types",
-        "disabled"
+        "disabled",
+        "invalid",
+        "file",
+        "inline",
+        "grid",
+        "required",
+        "badge",
+        "input_group",
+        "button_group",
+        "form",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1476,9 +1494,22 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "inline_start",
+        "inline_end",
+        "block_start",
+        "block_end",
+        "icon",
+        "text",
+        "button",
+        "kbd",
+        "dropdown",
+        "spinner",
+        "textarea",
+        "custom_input",
         "disabled",
         "with_field",
-        "addons"
+        "addons",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1501,9 +1532,14 @@
       "examples": [
         "basic",
         "separator",
+        "four_digits",
         "alphanumeric",
+        "pattern",
+        "disabled",
+        "invalid",
         "form",
-        "server_value"
+        "server_value",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1524,7 +1560,16 @@
       "examples": [
         "list",
         "outline",
-        "links"
+        "variants",
+        "sizes",
+        "icon",
+        "avatar",
+        "image",
+        "group",
+        "header",
+        "links",
+        "dropdown",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1545,7 +1590,12 @@
       "examples": [
         "keys",
         "combination",
-        "hint"
+        "group",
+        "hint",
+        "button",
+        "tooltip",
+        "input_group",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1564,7 +1614,10 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "in_field",
+        "basic",
+        "checkbox",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1589,8 +1642,8 @@
       "sdk_strategy": null,
       "examples": [
         "empty",
-        "error",
-        "loading"
+        "loading",
+        "error"
       ],
       "gettext": [
         "Could not load. Check the connection and try again.",
@@ -1618,7 +1671,12 @@
       "examples": [
         "status",
         "shimmer",
-        "separator"
+        "variants",
+        "separator",
+        "border",
+        "with_icon",
+        "links_buttons",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1642,7 +1700,12 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "with_options"
+        "checkbox",
+        "radio",
+        "submenu",
+        "icons",
+        "with_options",
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -1664,7 +1727,13 @@
       "sdk_strategy": null,
       "examples": [
         "chat",
-        "transcript"
+        "avatar",
+        "group",
+        "header_footer",
+        "actions",
+        "attachment",
+        "transcript",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1687,7 +1756,9 @@
       "sdk_strategy": null,
       "examples": [
         "chat",
-        "streaming"
+        "streaming",
+        "earlier",
+        "jump"
       ],
       "gettext": [
         "Scroll to end",
@@ -1695,7 +1766,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "27e1476623540cb9c2726deaa14bbf31a507411d940da01c86a87cb8c9bca40c"
+      "sha256": "2606509cfc6924eae1f304a9740122313a075e07a324a19f429cf16dfae734a8"
     },
     {
       "name": "meter",
@@ -1709,8 +1780,10 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "with_text",
         "levels",
-        "with_text"
+        "usage",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1732,9 +1805,11 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "groups",
         "disabled",
+        "invalid",
         "with_field",
-        "groups"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1758,9 +1833,11 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "links",
+        "viewport",
         "no_viewport",
         "server_state",
-        "viewport"
+        "rtl"
       ],
       "gettext": [
         "Main"
@@ -1812,10 +1889,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
         "ellipsis",
+        "basic",
+        "simple",
+        "icons_only",
         "disabled",
-        "patch"
+        "patch",
+        "rtl"
       ],
       "gettext": [
         "Go to next page",
@@ -1827,7 +1907,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "67c7c6e7eb937ca8cd8c386c17776ed7955c38a84fc155e840b12f50fc93a86d"
+      "sha256": "c2e9654012a3e9b0146929a8decacd2af4f7d3842627f52eca054151e80e21df"
     },
     {
       "name": "panel",
@@ -1968,10 +2048,12 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "placement",
+        "align",
         "form",
         "server_open",
         "live_content",
-        "placement"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -1990,9 +2072,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "with_label",
         "values",
+        "controlled",
         "indeterminate",
-        "with_label"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2016,7 +2100,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "card",
+        "multiple",
+        "freeform",
+        "skip",
+        "validation",
+        "conditional",
+        "resume",
+        "dialog"
       ],
       "gettext": [
         "Next",
@@ -2044,10 +2136,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "description",
         "basic",
+        "horizontal",
+        "choice_card",
+        "fieldset",
         "disabled",
+        "invalid",
         "with_field",
-        "horizontal"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2097,11 +2194,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "with_handle",
         "horizontal",
         "vertical",
-        "with_handle",
-        "server_sizes",
         "nested",
+        "server_sizes",
         "rtl"
       ],
       "gettext": [
@@ -2124,7 +2221,9 @@
       "sdk_strategy": null,
       "examples": [
         "tags",
-        "images"
+        "images",
+        "chat",
+        "rtl"
       ],
       "gettext": [
         "Scrollable region"
@@ -2146,6 +2245,7 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "dashboard",
         "range"
       ],
       "gettext": [
@@ -2173,12 +2273,15 @@
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
-        "form",
         "groups",
-        "server_value",
         "many_options",
+        "disabled",
+        "invalid",
+        "position",
+        "form",
+        "server_value",
         "filter",
-        "position"
+        "rtl"
       ],
       "gettext": [
         "Select an option"
@@ -2201,7 +2304,10 @@
       "examples": [
         "horizontal",
         "vertical",
-        "semantic"
+        "menu",
+        "list",
+        "semantic",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2231,8 +2337,10 @@
         "basic",
         "sides",
         "form",
+        "scroll",
+        "no_close",
         "server_open",
-        "scroll"
+        "rtl"
       ],
       "gettext": [
         "Close",
@@ -2264,7 +2372,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "app"
+        "app",
+        "header_footer",
+        "badges_actions",
+        "submenu",
+        "floating",
+        "inset",
+        "offcanvas",
+        "skeleton",
+        "rtl"
       ],
       "gettext": [
         "Displays the mobile sidebar.",
@@ -2626,7 +2742,12 @@
       "sdk_strategy": null,
       "examples": [
         "card",
-        "list"
+        "avatar",
+        "text",
+        "form",
+        "table",
+        "list",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2645,13 +2766,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
-        "disabled",
         "with_field",
-        "range",
+        "basic",
         "two_handles",
         "several",
         "vertical",
+        "range",
+        "disabled",
         "rtl"
       ],
       "gettext": [
@@ -2678,11 +2799,11 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "flash",
-        "push_event",
-        "variants",
         "action",
-        "promise_like"
+        "variants",
+        "promise_like",
+        "push_event",
+        "flash"
       ],
       "gettext": [
         "Close",
@@ -2706,8 +2827,14 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "inline",
         "sizes",
-        "inline"
+        "button",
+        "badge",
+        "input_group",
+        "empty",
+        "custom",
+        "rtl"
       ],
       "gettext": [
         "Loading"
@@ -2788,10 +2915,15 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
+        "description",
         "basic",
+        "with_label",
+        "choice_card",
+        "size",
         "disabled",
+        "invalid",
         "with_field",
-        "with_label"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2811,9 +2943,12 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "actions",
         "footer",
+        "checkbox",
+        "stream",
         "caption",
-        "checkbox"
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2835,10 +2970,14 @@
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
+        "line",
+        "vertical",
+        "icons",
+        "disabled",
         "server_value",
         "live_panel",
-        "vertical",
-        "nav"
+        "nav",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2890,10 +3029,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic",
-        "disabled",
         "with_field",
-        "counter"
+        "basic",
+        "counter",
+        "button",
+        "invalid",
+        "disabled",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2913,7 +3055,8 @@
       "sdk_strategy": null,
       "examples": [
         "calls_by_hour",
-        "single_series"
+        "single_series",
+        "empty_days"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -2954,7 +3097,7 @@
     },
     {
       "name": "timeline",
-      "class": "b",
+      "class": "a",
       "description": "Events in order of time, grouped by day, each with an icon or an avatar, a time and text; works with a stream.",
       "files": [
         "components/timeline.ex"
@@ -2990,7 +3133,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8c55b74f6a062dc1e447f57ac5a95f69a9e59cfda6beabc00015b59c8f142c06"
+      "sha256": "f6f742f63b79ef10ced7efdef6b20941e43888378f6bbf37cd8246e8fc42045a"
     },
     {
       "name": "toggle",
@@ -3004,12 +3147,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "icon",
         "with_text",
+        "icon",
         "outline",
         "sizes",
         "disabled",
-        "server_set"
+        "server_set",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -3033,10 +3177,14 @@
       "sdk_strategy": "ignore",
       "examples": [
         "single",
-        "multiple",
         "outline",
+        "multiple",
         "icons",
-        "disabled"
+        "size",
+        "spacing",
+        "custom",
+        "disabled",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -3061,6 +3209,7 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "search",
         "more"
       ],
       "gettext": [
@@ -3090,9 +3239,12 @@
       "js_gz_kb": 50.7,
       "sdk_strategy": "ignore",
       "examples": [
+        "icon_button",
         "basic",
         "sides",
-        "icon_button"
+        "shortcut",
+        "disabled_button",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
@@ -3114,7 +3266,13 @@
       "js_gz_kb": null,
       "sdk_strategy": null,
       "examples": [
-        "basic"
+        "basic",
+        "status",
+        "collapsible",
+        "sources",
+        "dialog",
+        "sheet",
+        "rtl"
       ],
       "gettext": [
         "Done",
@@ -3172,7 +3330,9 @@
       "sdk_strategy": null,
       "examples": [
         "article",
-        "text_styles"
+        "text_styles",
+        "table",
+        "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",

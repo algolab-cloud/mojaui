@@ -12,6 +12,14 @@ defmodule MojaUI.Examples.Sidebar.App do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "App sidebar")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A whole app shell: grouped links with counts, an icon rail, a user menu, and a sheet on the phone."
+      )
+
   # An admin app's sidebar: a brand row and an organisation card at the top,
   # grouped links with counts, the current page, an icon rail, and the
   # signed-in person's menu at the bottom. On a phone it is a sheet.

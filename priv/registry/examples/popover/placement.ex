@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.Popover.Placement do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Sides and alignment")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Every side and alignment.")
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -49,7 +53,7 @@ defmodule MojaUI.Examples.Popover.Placement do
   defp aligns do
     [
       {"start", dgettext("examples", "Start")},
-      {"center", dgettext("examples", "Center")},
+      {"center", dgettext("examples", "Centre")},
       {"end", dgettext("examples", "End")}
     ]
   end

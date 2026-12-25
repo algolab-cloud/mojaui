@@ -7,6 +7,10 @@ defmodule MojaUI.Examples.NavigationMenu.NoViewport do
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Without a viewport")
 
+  @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "Each panel opens under its own trigger.")
+
   # `viewport={false}`: each panel is its own box under its own trigger, and the
   # indicator marks the open trigger.
   @impl true

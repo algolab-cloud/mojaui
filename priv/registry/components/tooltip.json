@@ -5,7 +5,7 @@
   "depends_on": ["button"],
   "js": ["tooltip"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "sides", "icon_button"],
+  "examples": ["icon_button", "basic", "sides", "shortcut", "disabled_button", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

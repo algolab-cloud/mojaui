@@ -54,3 +54,66 @@ msgstr "Thamani kwenye seva:"
 
 msgid "A one-time code field: one real input drawn as a row of slots, with groups, paste of a whole code and a completion event."
 msgstr "Sehemu ya msimbo wa mara moja: sehemu moja halisi ya kuandika inayochorwa kama mstari wa visanduku, yenye makundi, kubandika msimbo mzima na tukio la kukamilika."
+
+msgid "Six digits over one real input, so paste and one-time-code autofill work."
+msgstr "Tarakimu sita juu ya sehemu moja halisi ya kuandika, kwa hiyo kubandika na ujazaji wa msimbo vinafanya kazi."
+
+msgid "Split a long code into groups that are easier to read."
+msgstr "Gawa msimbo mrefu katika makundi yanayosomeka kwa urahisi."
+
+msgid "A pattern that accepts letters and digits."
+msgstr "Mtindo unaokubali herufi na tarakimu."
+
+msgid "The server validates the code and shows the error under the field."
+msgstr "Seva inakagua msimbo na kuonyesha kosa chini ya uga."
+
+msgid "The server owns the value and can fill or clear it."
+msgstr "Seva inamiliki thamani na inaweza kuijaza au kuifuta."
+
+msgid "Pattern"
+msgstr "Mtindo"
+
+msgid "The pattern decides which characters can be typed. Here only capital letters."
+msgstr "Mtindo unaamua herufi zipi zinaweza kuandikwa. Hapa ni herufi kubwa tu."
+
+msgid "Booking letters"
+msgstr "Herufi za uhifadhi"
+
+msgid "Disabled"
+msgstr "Imezimwa"
+
+msgid "A disabled code field shows its value and takes no input."
+msgstr "Uga wa msimbo uliozimwa unaonyesha thamani yake bila kupokea maandishi."
+
+msgid "Code already used"
+msgstr "Msimbo umeshatumika"
+
+msgid "Invalid"
+msgstr "Si sahihi"
+
+msgid "A wrong code gets the danger border and a message that says what to do."
+msgstr "Msimbo usio sahihi unapata mpaka wa hatari na ujumbe unaoeleza cha kufanya."
+
+msgid "That code is not right. Ask for a new one."
+msgstr "Msimbo huo si sahihi. Omba mwingine."
+
+msgid "Four digits"
+msgstr "Tarakimu nne"
+
+msgid "A short code such as a PIN."
+msgstr "Msimbo mfupi kama PIN."
+
+msgid "Four digit PIN"
+msgstr "PIN ya tarakimu nne"
+
+msgid "Right to left"
+msgstr "Kulia kwenda kushoto"
+
+msgid "Codes are read left to right even on a right-to-left page, so keep the field itself in that direction."
+msgstr "Misimbo husomwa kushoto kwenda kulia hata kwenye ukurasa wa kulia kwenda kushoto, kwa hiyo uga wenyewe ubaki hivyo."
+
+msgid "The pattern decides which characters can be typed: digits only, or letters and digits."
+msgstr "Mtindo unaamua herufi zipi zinaweza kuandikwa: tarakimu tu, au herufi na tarakimu."
+
+msgid "Digits only"
+msgstr "Tarakimu tu"

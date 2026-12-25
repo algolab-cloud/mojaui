@@ -6,6 +6,13 @@ defmodule MojaUI.Examples.Meter.Levels do
 
   def title, do: dgettext("examples", "Levels")
 
+  def description,
+    do:
+      dgettext(
+        "examples",
+        "A meter shows how much of a limit is used, with a tone for how close it is."
+      )
+
   @impl true
   def render(assigns) do
     ~H"""

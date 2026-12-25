@@ -5,7 +5,7 @@
   "depends_on": ["button", "icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "ellipsis", "disabled", "patch"],
+  "examples": ["ellipsis", "basic", "simple", "icons_only", "disabled", "patch", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

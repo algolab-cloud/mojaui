@@ -12,10 +12,11 @@ defmodule MojaUIDocs.Components.TimelineTest do
     """)
   end
 
-  test "the list, its hook and the item" do
+  test "the list and the item, with no script" do
     with_locale("en", fn ->
       html = render_at(~N[2026-12-22 09:05:00])
-      assert attr_of(html, "ol#t", "phx-hook") == "MojaUI.Components.Timeline.Timeline"
+      refute html =~ "phx-hook"
+      refute html =~ "<style"
       assert attr_of(html, "ol#t", "aria-label") == "Timeline"
       assert attr_of(html, "li#e1", "data-day") == "2026-12-22"
       assert attr_of(html, "time", "datetime") == "2026-12-22T09:05:00"
@@ -23,6 +24,24 @@ defmodule MojaUIDocs.Components.TimelineTest do
       assert html =~ "Today"
       assert "rounded-full" in classes(html, "[data-slot=timeline-marker]")
     end)
+  end
+
+  test "each day has a key of its own, and moja_ui.css compares every digit of it" do
+    key = &attr_of(render_at(&1), "li#e1", "data-day-key")
+
+    assert key.(~N[2026-12-22 00:00:00]) == key.(~N[2026-12-22 23:59:00])
+
+    # One step in each digit, so days that share all the others.
+    days = [~D[2026-12-22] | Enum.map(0..9, &Date.add(~D[2026-12-22], 4 ** &1))]
+    assert days |> Enum.map(key) |> Enum.uniq() |> length() == 11
+
+    css = File.read!(Path.expand("../../../priv/registry/theme/moja_ui.css", __DIR__))
+
+    for place <- ?a..?j, digit <- 0..3 do
+      token = "[data-day-key~=#{<<place>>}#{digit}]"
+      # Once for the heading, once for the line.
+      assert length(String.split(css, "#{token} + #{token}")) == 3, token
+    end
   end
 
   test "yesterday, an older day and a date with no time" do

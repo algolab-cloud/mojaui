@@ -9,6 +9,10 @@ defmodule MojaUI.Examples.Popover.ServerOpen do
   def title, do: dgettext("examples", "Opened from the server")
 
   @impl MojaUIDocs.Example
+  def description,
+    do: dgettext("examples", "The server opens and closes it.")
+
+  @impl MojaUIDocs.Example
   def tick?, do: true
 
   @impl true

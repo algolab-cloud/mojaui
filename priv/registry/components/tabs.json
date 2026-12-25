@@ -5,7 +5,7 @@
   "depends_on": [],
   "js": ["tabs"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "server_value", "live_panel", "vertical", "nav"],
+  "examples": ["basic", "line", "vertical", "icons", "disabled", "server_value", "live_panel", "nav", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }
