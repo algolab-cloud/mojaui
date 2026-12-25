@@ -46,6 +46,7 @@ defmodule MojaUI.Components.Icon do
     calculator credit-card scroll-text settings log-out
     smile user star
     file-text image file-audio play pause download rotate-ccw upload
+    terminal file-code text-wrap
   )
 
   attr :name, :string,
@@ -723,6 +724,37 @@ defmodule MojaUI.Components.Icon do
       <path d="M12 3v12" />
       <path d="m17 8-5-5-5 5" />
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "terminal"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M12 19h8" />
+      <path d="m4 17 6-6-6-6" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "file-code"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 12.5 8 15l2 2.5" />
+      <path d="m14 12.5 2 2.5-2 2.5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "text-wrap"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m16 16-3 3 3 3" />
+      <path d="M3 12h14.5a1 1 0 0 1 0 7H13" />
+      <path d="M3 19h6" />
+      <path d="M3 5h18" />
     </.lucide>
     """
   end

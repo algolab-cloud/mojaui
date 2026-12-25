@@ -7,7 +7,11 @@ defmodule MojaUI.Examples.CodeBlock.HighlightedLines do
   def title, do: dgettext("examples", "Highlighted lines")
 
   def description,
-    do: dgettext("examples", "The highlighter marks the lines that matter with a class.")
+    do:
+      dgettext(
+        "examples",
+        "The lines that matter are marked, and the numbers start where the file does."
+      )
 
   defp code do
     String.trim_trailing("""
@@ -15,13 +19,6 @@ defmodule MojaUI.Examples.CodeBlock.HighlightedLines do
       {:ok, assign(socket, :count, 0)}
     end
     """)
-  end
-
-  # Marks the second line: any class on a token becomes a span around it.
-  def mark(code, _language) do
-    for {line, n} <- Enum.with_index(String.split(code, "\n"), 1) do
-      [{if(n == 2, do: "bg-info/15 font-semibold"), line}]
-    end
   end
 
   def render(assigns) do
@@ -32,7 +29,8 @@ defmodule MojaUI.Examples.CodeBlock.HighlightedLines do
         code={code()}
         title="counter.ex"
         line_numbers
-        highlight={&mark/2}
+        start_line={12}
+        highlight_lines={[13]}
       />
     </div>
     """

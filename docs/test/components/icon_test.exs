@@ -19,6 +19,7 @@ defmodule MojaUIDocs.Components.IconTest do
     calculator credit-card scroll-text settings log-out
     smile user star
     file-text image file-audio play pause download rotate-ccw upload
+    terminal file-code text-wrap
   )
 
   @notices Path.expand("../../../THIRD_PARTY_NOTICES.md", __DIR__)
@@ -32,7 +33,7 @@ defmodule MojaUIDocs.Components.IconTest do
   end
 
   test "the list has 65 distinct names" do
-    assert length(@builtin) == 65
+    assert length(@builtin) == 68
     assert @builtin == Enum.uniq(@builtin)
   end
 

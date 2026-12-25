@@ -3,7 +3,6 @@ defmodule MojaUI.Examples.Drawer.SnapPoints do
   use MojaUIDocs.Example
 
   import MojaUI.Components.Drawer
-  import MojaUI.Components.Button
 
   @impl MojaUIDocs.Example
   def title, do: dgettext("examples", "Resting heights")

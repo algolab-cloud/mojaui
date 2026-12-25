@@ -8,7 +8,10 @@ defmodule MojaUI.Examples.CodeBlock.Diff do
 
   def description,
     do:
-      dgettext("examples", "A highlighter for a diff colours the lines by their first character.")
+      dgettext(
+        "examples",
+        "A plus or a minus at the start of a line marks it. Copy takes the new version."
+      )
 
   defp code do
     String.trim_trailing("""
@@ -21,20 +24,10 @@ defmodule MojaUI.Examples.CodeBlock.Diff do
     """)
   end
 
-  def diff(code, _language) do
-    for line <- String.split(code, "\n") do
-      case line do
-        "+" <> _ -> [{"bg-success/15", line}]
-        "-" <> _ -> [{"bg-destructive/15", line}]
-        _ -> [{nil, line}]
-      end
-    end
-  end
-
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full max-w-xl p-6">
-      <.code_block id="code-block-diff" code={code()} title="mix.exs" highlight={&diff/2} />
+      <.code_block id="code-block-diff" code={code()} title="mix.exs" diff line_numbers />
     </div>
     """
   end

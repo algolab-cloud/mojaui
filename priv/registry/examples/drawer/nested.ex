@@ -50,11 +50,11 @@ defmodule MojaUI.Examples.Drawer.Nested do
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground">{dgettext("examples", "Email")}</dt>
-                <dd>amani@example.com</dd>
+                <dd>{"amani@example.com"}</dd>
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-muted-foreground">{dgettext("examples", "Language")}</dt>
-                <dd>Kiswahili</dd>
+                <dd>{"Kiswahili"}</dd>
               </div>
             </dl>
             <.drawer_footer>

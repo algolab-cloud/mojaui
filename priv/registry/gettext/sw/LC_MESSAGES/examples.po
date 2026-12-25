@@ -76,9 +76,6 @@ msgstr "Alama inayoenda mahali ni kiungo halisi."
 msgid "A bar that shows how far a task has got, or that it is working when its length is not known."
 msgstr "Upau unaoonyesha kazi imefika wapi, au kwamba inaendelea pale ambapo urefu wake haujulikani."
 
-msgid "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in."
-msgstr "Kizuizi cha msimbo chenye kichwa hiari, namba za mistari, kitufe cha kunakili na uangaziaji kwenye seva kupitia kazi ambayo mwenyeji huipitisha."
-
 msgid "A border around the whole group and padding in each row, for a settings panel."
 msgstr "Mpaka kuzunguka kundi zima na nafasi ndani ya kila mstari, kwa paneli ya mipangilio."
 
@@ -301,9 +298,6 @@ msgstr "Kundi la vitufe vya duara asilia katika umbo la shadcn, lenye id, jina, 
 msgid "A header, content and footer around a small form."
 msgstr "Kichwa, maudhui na chini ya kadi kuzunguka fomu ndogo."
 
-msgid "A highlighter for a diff colours the lines by their first character."
-msgstr "Kipaka rangi cha mabadiliko huipa mistari rangi kwa herufi yake ya kwanza."
-
 msgid "A hint on the reaction says who reacted."
 msgstr "Kidokezo kwenye hisia kinasema nani aliitikia."
 
@@ -336,6 +330,9 @@ msgstr "Fomu hai"
 
 msgid "A long body scrolls inside the dialog."
 msgstr "Maudhui marefu yanasogea ndani ya dirisha."
+
+msgid "A long file opens to its full height, and stays open when the server sends something."
+msgstr "Faili ndefu hufunguka kwa urefu wake wote, na hubaki wazi seva ikituma kitu."
 
 msgid "A long file scrolls inside a fixed height."
 msgstr "Faili ndefu inasogea ndani ya urefu uliowekwa."
@@ -448,6 +445,9 @@ msgstr "Jedwali la kawaida kwa sehemu za shadcn: kichwa, mwili, kijachini, mista
 msgid "A plan the person cannot open yet: the heading is dimmed and takes no clicks."
 msgstr "Mpango ambao mtu hawezi kuufungua bado: kichwa kimefifishwa na hakibofyeki."
 
+msgid "A plus or a minus at the start of a line marks it. Copy takes the new version."
+msgstr "Alama ya kujumlisha au kutoa mwanzoni mwa mstari huuweka alama. Kunakili huchukua toleo jipya."
+
 msgid "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."
 msgstr "Kidukizo kinachoonyesha maelezo kuhusu kipengele kinapopata kitovu cha kibodi au kipanya kinapokipitia."
 
@@ -474,9 +474,6 @@ msgstr "Orodha ya paa za mlalo zilizopangwa kwa cheo, zenye thamani na sehemu ya
 
 msgid "A real LiveView upload: choose files and watch the progress."
 msgstr "Upakiaji halisi wa LiveView: chagua faili na utazame maendeleo."
-
-msgid "A red border for a command that removes data."
-msgstr "Mpaka mwekundu kwa amri inayofuta data."
 
 msgid "A red icon and a red action for deleting."
 msgstr "Ikoni nyekundu na kitendo chekundu kwa kufuta."
@@ -1285,6 +1282,9 @@ msgstr "Kundi la vitufe"
 msgid "Buttons"
 msgstr "Vitufe"
 
+msgid "Buttons in the header"
+msgstr "Vitufe kwenye kichwa"
+
 msgid "Buttons under the calendar set the value on the server."
 msgstr "Vitufe chini ya kalenda huweka thamani kwenye seva."
 
@@ -1956,9 +1956,6 @@ msgstr "Ufute mazungumzo haya?"
 
 msgid "Deleted on the server: %{count}"
 msgstr "Imefutwa kwenye seva: %{count}"
-
-msgid "Deletes every record"
-msgstr "Inafuta rekodi zote"
 
 msgid "Deleting"
 msgstr "Inafuta"
@@ -4069,6 +4066,9 @@ msgstr "Mipango, haibadilishwi"
 msgid "Plans, one not offered"
 msgstr "Mipango, mmoja haupatikani"
 
+msgid "Play again"
+msgstr "Cheza tena"
+
 msgid "Please call before visiting."
 msgstr "Tafadhali piga simu kabla ya kutembelea."
 
@@ -4278,6 +4278,9 @@ msgstr "Kumbukumbu"
 
 msgid "Records as stacked rows, with details and a footer on each."
 msgstr "Rekodi kama mistari iliyopangwa, kila moja na maelezo na sehemu ya chini."
+
+msgid "Red, for an error or output that failed."
+msgstr "Nyekundu, kwa hitilafu au matokeo yaliyoshindwa."
 
 msgid "Redo"
 msgstr "Rudia"
@@ -5349,6 +5352,9 @@ msgstr "Kiungo cha maandishi"
 msgid "Text styles"
 msgstr "Mitindo ya maandishi"
 
+msgid "Text that streams in"
+msgstr "Maandishi yanayoingia taratibu"
+
 msgid "Textarea"
 msgstr "Eneo la maandishi"
 
@@ -5520,9 +5526,6 @@ msgstr "Kichwa kinasomwa kutoka kulia."
 msgid "The height limit is a class on the content."
 msgstr "Kikomo cha urefu ni darasa kwenye maudhui."
 
-msgid "The highlighter marks the lines that matter with a class."
-msgstr "Kipaka rangi huweka alama kwenye mistari muhimu kwa darasa."
-
 msgid "The icon leads from the right."
 msgstr "Ikoni inaanzia upande wa kulia."
 
@@ -5546,6 +5549,9 @@ msgstr "Lebo inaanzia kulia."
 
 msgid "The labels start on the right."
 msgstr "Lebo zinaanzia kulia."
+
+msgid "The lines that matter are marked, and the numbers start where the file does."
+msgstr "Mistari muhimu imewekwa alama, na namba huanza pale faili inapoanzia."
 
 msgid "The link stays the same."
 msgstr "Kiungo kinabaki vilevile."
@@ -5646,6 +5652,9 @@ msgstr "Seti ileile kila moja na ikoni."
 msgid "The second button opens more settings beside it."
 msgstr "Kitufe cha pili hufungua mipangilio zaidi kando yake."
 
+msgid "The server adds a little every second. The end stays in view while it grows."
+msgstr "Seva huongeza kidogo kila sekunde. Mwisho hubaki ukionekana yanapoongezeka."
+
 msgid "The server can open this card too."
 msgstr "Seva nayo inaweza kufungua kadi hii."
 
@@ -5660,6 +5669,9 @@ msgstr "Seva inaikunja"
 
 msgid "The server decides which section is open: each button assigns a new value."
 msgstr "Seva ndiyo inaamua sehemu iliyo wazi: kila kitufe huipa thamani mpya."
+
+msgid "The server did not start"
+msgstr "Seva haikuwaka"
 
 msgid "The server filters the rows while the person types."
 msgstr "Seva inachuja mistari mtu anapoandika."
@@ -6564,6 +6576,9 @@ msgstr "Inafanya kazi kwenye simu"
 msgid "Workspace"
 msgstr "Ofisi"
 
+msgid "Wrap long lines"
+msgstr "Kunja mistari mirefu"
+
 msgid "Wrapping lines"
 msgstr "Kukunja mistari"
 
@@ -6650,6 +6665,9 @@ msgstr "Jina lako"
 
 msgid "Your order has left"
 msgstr "Oda yako imeondoka"
+
+msgid "Your own buttons sit before the copy button. This one wraps the long lines."
+msgstr "Vitufe vyako hukaa kabla ya kitufe cha kunakili. Hiki hukunja mistari mirefu."
 
 msgid "Your own close button"
 msgstr "Kitufe chako cha kufunga"

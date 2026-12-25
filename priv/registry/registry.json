@@ -583,7 +583,7 @@
     {
       "name": "code_block",
       "class": "b",
-      "description": "A block of code with an optional title, line numbers, a copy button and server-side highlighting through a function the host passes in.",
+      "description": "A block of code with a title and buttons, line numbers, marked and changed lines, a button for the rest, text that streams in, and colours made on the server.",
       "files": [
         "components/code_block.ex"
       ],
@@ -601,8 +601,11 @@
         "highlighted",
         "highlighted_lines",
         "diff",
+        "actions",
         "wrap",
         "height",
+        "show_more",
+        "streaming",
         "size",
         "destructive",
         "tabs",
@@ -612,11 +615,13 @@
       "gettext": [
         "Code copied",
         "Copy code",
-        "Could not copy"
+        "Could not copy",
+        "Show less",
+        "Show more"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "a34ce72ef963246b7dc84afa5a9105a5a8e9761f5390864ae773413fdf462108"
+      "sha256": "f79d0b0890c29ffb22268c0cc30d106ed2d4dad8bcdd90c4a85a02d8ba54d5f3"
     },
     {
       "name": "collapsible",
@@ -1370,7 +1375,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "5e478344077e0c7cfb14e62e6c3f3bdda3826d07caf986c648572b966030d114"
+      "sha256": "d608d0c84cd46849f6126ec63d595975514aa29199ca4785bce73dea939c5c6f"
     },
     {
       "name": "input",
