@@ -52,7 +52,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
   defp own_main?(component, example) do
     entry = MojaUIDocs.Registry.get(component) || %{}
 
-    MojaUIDocs.Examples.source(component, example) =~ "<.sidebar_inset" or
+    (MojaUIDocs.Examples.source(component, example) || "") =~ "<.sidebar_inset" or
       (entry["block"] == true and
          Enum.any?([component | entry["depends_on"] || []], &(&1 in @with_main)))
   end
