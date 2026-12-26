@@ -20,13 +20,13 @@ cd my_app
 
 ### 2. Ongeza kifurushi
 
-MojaUI bado haiko kwenye Hex. Hadi iwepo, tumia nakala ya msimbo wake, hapa ikiwa kwenye folda kando ya programu yako:
+MojaUI bado haiko kwenye Hex. Hadi iwepo, ichukue kutoka GitHub:
 
 ```elixir
 # mix.exs
 defp deps do
   [
-    {:moja_ui, path: "../moja_ui"},
+    {:moja_ui, github: "algolab-cloud/mojaui"},
     # ...
   ]
 end
@@ -34,10 +34,11 @@ end
 
 ```sh
 mix deps.get
-ln -s ../../moja_ui deps/moja_ui
 ```
 
-Kiungo hicho ni cha kitegemezi cha njia (path) tu. esbuild inatafuta vifurushi ndani ya `deps/`, na kitegemezi cha njia hakimo humo. Bila kiungo, ujenzi unasimama na `Could not resolve "moja_ui/dialog"`.
+`mix.lock` inahifadhi toleo hasa ulilopata; `mix deps.update moja_ui` inaleta jipya zaidi.
+
+Ili kufanyia kazi MojaUI yenyewe, tumia `{:moja_ui, path: "../moja_ui"}` na uiunganishe mara moja kwa `ln -s ../../moja_ui deps/moja_ui`. esbuild inatafuta vifurushi ndani ya `deps/`, na kitegemezi cha njia (path) hakimo humo. Bila kiungo, ujenzi unasimama na `Could not resolve "moja_ui/dialog"`.
 
 ### 3. Iandae
 

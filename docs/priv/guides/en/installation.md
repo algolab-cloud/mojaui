@@ -20,13 +20,13 @@ cd my_app
 
 ### 2. Add the package
 
-MojaUI is not on Hex yet. Until it is, use a checkout of its source, here in a folder beside your app:
+MojaUI is not on Hex yet. Until it is, take it from GitHub:
 
 ```elixir
 # mix.exs
 defp deps do
   [
-    {:moja_ui, path: "../moja_ui"},
+    {:moja_ui, github: "algolab-cloud/mojaui"},
     # ...
   ]
 end
@@ -34,10 +34,11 @@ end
 
 ```sh
 mix deps.get
-ln -s ../../moja_ui deps/moja_ui
 ```
 
-The link is only for a path dependency. esbuild looks for packages in `deps/`, and a path dependency is not there. Without the link the build stops with `Could not resolve "moja_ui/dialog"`.
+`mix.lock` keeps the exact version you got; `mix deps.update moja_ui` fetches a newer one.
+
+To work on MojaUI itself, use `{:moja_ui, path: "../moja_ui"}` and link it once with `ln -s ../../moja_ui deps/moja_ui`. esbuild looks for packages in `deps/`, and a path dependency is not there. Without the link the build stops with `Could not resolve "moja_ui/dialog"`.
 
 ### 3. Set it up
 

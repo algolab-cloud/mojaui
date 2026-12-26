@@ -233,7 +233,7 @@ Re-copy: pagination, data_list, table, toolbar, date_range_filter, chart, bar_li
 time_chart, segmented, bubble, select, calendar, date_picker, dropdown_menu,
 context_menu, menubar, tooltip, checkbox, radio_group, switch.
 
-## 0.1.0-alpha.1 (Phase 1 gate; a tag in the private repository, not on Hex)
+## 0.1.0-alpha.1 (Phase 1 gate; not on Hex)
 
 The core, the installer and six components taken all the way through.
 

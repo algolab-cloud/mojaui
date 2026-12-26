@@ -6,12 +6,19 @@ you own and edit them; a small package keeps the parts that must stay
 upgradable, and the interactive widgets get their behaviour from UI SDK. Text
 ships in English and Kiswahili.
 
-**Status: pre-alpha, not ready for use.**
+**Status: pre-alpha.** You can install it and try it, but names and markup may
+still change before the first release. It is not on Hex yet.
 
 ## Quick start
 
-The package is not released yet. Once it is a dependency of a Phoenix 1.8 app
-(LiveView 1.1, Tailwind 4, the default esbuild set-up; no Node needed):
+In a Phoenix 1.8 app (LiveView 1.1, Tailwind 4, the default esbuild set-up; no
+Node needed), add MojaUI to `deps` in `mix.exs`:
+
+```elixir
+{:moja_ui, github: "algolab-cloud/mojaui"}
+```
+
+Then:
 
 ```sh
 mix deps.get

@@ -2,7 +2,7 @@
 
 MojaUI ni seti ya vijenzi vya Phoenix LiveView, vyenye mwonekano wa shadcn/ui. Unanakili vijenzi unavyotaka kwenye programu yako, na kuanzia hapo ni msimbo wako. Kifurushi kidogo kinabaki nyuma yao kwa sehemu ambazo lazima ziwe rahisi kusasisha.
 
-MojaUI bado haijatolewa, na majina yanaweza kubadilika. [Mabadiliko](/docs/changelog) yanaeleza kilichokamilika.
+MojaUI iko katika hatua za mwanzo (pre-alpha): unaweza kuisakinisha kutoka GitHub, lakini majina yanaweza kubadilika. [Mabadiliko](/docs/changelog) yanaeleza kilichokamilika.
 
 ## Kwa nini kunakili
 

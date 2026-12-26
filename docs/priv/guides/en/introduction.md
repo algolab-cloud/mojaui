@@ -2,7 +2,7 @@
 
 MojaUI is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
 
-MojaUI is not released yet, and names may still change. The [Changelog](/docs/changelog) says what is done.
+MojaUI is pre-alpha: you can install it from GitHub, but names may still change. The [Changelog](/docs/changelog) says what is done.
 
 ## Why copy
 
