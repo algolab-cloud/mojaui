@@ -296,7 +296,7 @@ defmodule MojaUIDocsWeb.DocComponents do
     |> Enum.with_index()
     |> Enum.map_join(fn
       {part, i} when rem(i, 2) == 1 ->
-        ~s(<code class="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.85em]">) <>
+        ~s(<code class="rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.85em]">) <>
           escape(part) <> "</code>"
 
       {part, _} ->

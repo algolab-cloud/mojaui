@@ -286,7 +286,7 @@ Radius tokens follow `--radius: 0.625rem`:
 
 | Utility | px | Used for |
 |---|---|---|
-| `rounded-xs` | 4 | checkbox, a count on a 16 px line |
+| `rounded-xs` | 4 | checkbox, inline code, a count on a 16 px line |
 | `rounded-sm` | 6 | text labels: badges, filter chips, tags, reactions, counts, keys; items inside floating lists (menu items, select options) |
 | `rounded-md` | 8 | controls: buttons, inputs, select triggers, toggles, menu and select lists, tooltips |
 | `rounded-lg` | 10 | dialogs, alerts |
