@@ -1,5 +1,6 @@
-// Serves an exported site as GitHub Pages does: plain files under a base path, gzip, and
-// 404.html for every other address.
+// Serves an exported site as GitHub Pages does: plain files under a base path, gzip, a part
+// of a file for whoever asks for one (Safari plays no sound without), and 404.html for every
+// other address.
 //
 //   node scripts/pages-serve.mjs DIR [--base /mojaui] [--port 4182]
 
@@ -46,6 +47,13 @@ createServer(async (request, response) => {
     if (!packed.has(key)) packed.set(key, gzipSync(body))
     body = packed.get(key)
     headers["content-encoding"] = "gzip"
+  }
+  const part = found && !headers["content-encoding"] && /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "")
+  headers["accept-ranges"] = "bytes"
+  if (status === 200 && part && Number(part[1]) < body.length) {
+    const from = Number(part[1]), to = Math.min(part[2] ? Number(part[2]) : Infinity, body.length - 1)
+    headers["content-range"] = `bytes ${from}-${to}/${body.length}`
+    return response.writeHead(206, headers).end(body.subarray(from, to + 1))
   }
   response.writeHead(status, headers).end(request.method === "HEAD" ? undefined : body)
 }).listen(port, () => console.log(`${root} on http://localhost:${port}${base}/`))
