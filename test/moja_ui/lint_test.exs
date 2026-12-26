@@ -101,7 +101,7 @@ defmodule MojaUI.LintTest do
 
         def box(assigns) do
           ~H"""
-          <ui-select phx-hook="Tabs" class="bg-red-500 rounded rounded-[2px] ring-ring/50 outline-none ring-1 #fff">
+          <ui-select phx-hook="Tabs" class="bg-red-500 rounded rounded-[2px] rounded-full px-2 ring-ring/50 outline-none ring-1 #fff">
             Hello
             <.link navigate={~p"/x"} />
           </ui-select>
@@ -113,9 +113,11 @@ defmodule MojaUI.LintTest do
       found = source |> Lint.lint_source("lib/x.ex") |> Enum.map(& &1.id) |> Enum.sort()
 
       assert found ==
-               Enum.sort(~w(palette hex radius-arbitrary radius-bare ring-opacity focus-pair
+               Enum.sort(
+                 ~w(palette hex radius-arbitrary radius-bare radius-pill ring-opacity focus-pair
                             ui-tag-outside-sdk-root ui-tag-outside-components verified-route
-                            hook-name bare-text))
+                            hook-name bare-text)
+               )
     end
 
     test "a dgettext string is prose, not a class string" do

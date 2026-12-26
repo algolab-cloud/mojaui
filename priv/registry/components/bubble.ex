@@ -16,18 +16,18 @@ defmodule MojaUI.Components.Bubble do
   the column.
 
   `variant` is `default` (primary), `secondary`, `muted`, `tinted` (a light
-  wash of the primary colour), `outline`, `ghost` (no pill at all, for long
+  wash of the primary colour), `outline`, `ghost` (no box at all, for long
   text that should read like a paragraph) and `destructive`.
 
-  `bubble_content` is the pill itself. With `navigate`, `patch` or `href` it
-  renders a link, with `type` a button — the whole pill becomes the click
-  target, for quick replies and similar. `bubble_reactions` is a small pill
+  `bubble_content` is the box itself. With `navigate`, `patch` or `href` it
+  renders a link, with `type` a button — the whole box becomes the click
+  target, for quick replies and similar. `bubble_reactions` is a small box
   of emoji or buttons pinned to a corner of the bubble (`side` `top` or
   `bottom`, `align` `start` or `end`); it drops its own padding when the
   children are buttons.
 
   `bubble_group` is for bubbles without the rest of a message — a run of
-  pills, for instance in a picker.
+  boxes, for instance in a picker.
 
   ## Keyboard
 
@@ -112,7 +112,7 @@ defmodule MojaUI.Components.Bubble do
 
   @doc """
   The `bubble` class string for `variant` — for layouts that style their own
-  pill element instead of using `bubble_content`.
+  box element instead of using `bubble_content`.
   """
   @spec bubble_variants(keyword() | map()) :: String.t()
   def bubble_variants(opts \\ []), do: variants(@styles, opts)
@@ -135,7 +135,7 @@ defmodule MojaUI.Components.Bubble do
     required: true,
     doc: "`bubble_content` and `bubble_reactions`."
 
-  @doc "The pill."
+  @doc "The box."
   def bubble(assigns) do
     assigns = assign(assigns, :classes, cn([variants(@styles, assigns), assigns.class]))
 
@@ -172,7 +172,7 @@ defmodule MojaUI.Components.Bubble do
     doc: "The message text."
 
   @doc """
-  The pill itself: the rounded, coloured part the text sits in.
+  The box itself: the rounded, coloured part the text sits in.
   """
   def bubble_content(assigns) do
     link_attrs =
@@ -260,7 +260,7 @@ defmodule MojaUI.Components.Bubble do
     required: true,
     doc: "Emoji, or `button`s of emoji."
 
-  @doc "A small pill of reactions pinned to a corner of the bubble."
+  @doc "A small box of reactions pinned to a corner of the bubble."
   def bubble_reactions(assigns) do
     assigns = assign(assigns, :classes, cn([variants(@reaction_styles, assigns), assigns.class]))
 

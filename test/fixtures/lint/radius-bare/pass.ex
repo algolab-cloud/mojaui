@@ -1,7 +1,7 @@
 defmodule Fixture.RadiusBarePass do
   use Phoenix.Component
 
-  @base "border rounded-md px-2 rounded-full"
+  @base "border rounded-md px-2"
 
   def box(assigns) do
     assigns = assign(assigns, :base, @base)

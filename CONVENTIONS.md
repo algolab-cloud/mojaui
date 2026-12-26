@@ -298,7 +298,7 @@ Radius tokens follow `--radius: 0.625rem`:
 - Never a bare `rounded`, never `rounded-[…]`, never `rounded-none` on a control,
   never `rounded-full` on something that is not round.
 - A text label is never a pill, also where the registry item has `rounded-full`
-  (`badge`, the reactions of `bubble`). Its corners come from the radius scale and are
+  (`badge`, the reactions of `bubble`); `mix moja_ui.lint` reports one (`radius-pill`). Its corners come from the radius scale and are
   about a quarter of its height, so they follow the theme
   (`docs/decisions/M4-11-label-corners.md`). `--radius-xs` stops at 5 px and
   `--radius-sm` at 8 px, so that holds with the largest corners too.

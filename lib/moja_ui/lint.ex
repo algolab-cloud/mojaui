@@ -16,6 +16,9 @@ defmodule MojaUI.Lint do
     * `hex`: a hex colour (`#fff`) in a class value or in a `~H` string.
     * `radius-arbitrary`: `rounded-[…]`. Use a radius token.
     * `radius-bare`: `rounded` with no size. Use `rounded-md` and so on.
+    * `radius-pill`: `rounded-full` and side padding (`px-…`) in one class
+      string. That is a text label drawn as a pill; use `rounded-sm`. Round
+      things (an avatar, a dot, a track) have a size, not side padding.
     * `ring-opacity`: `ring-ring/…`. The focus ring is full opacity.
     * `focus-pair`: `outline-none` and a `ring-*` utility in one class
       string, unless the string also has `ring-inset` (the text-field recipe).
@@ -70,6 +73,8 @@ defmodule MojaUI.Lint do
   @hex_re ~r/(?<![&\w#])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\w-])/
   @radius_arbitrary_re ~r/(?<![\w-])rounded(?:-[a-z]+)?-\[/
   @radius_bare_re ~r/(?<![\w-])rounded(?![\w-])/
+  @radius_full_re ~r/(?<![\w-])rounded-full(?![\w-])/
+  @side_padding_re ~r/(?<![\w-])(?:px|ps|pe)-(?!0(?![\w.])|px(?![\w-]))/
   @ring_opacity_re ~r/(?<![\w-])ring-ring\//
   @outline_none_re ~r/(?<![\w-])outline-none(?![\w-])/
   @ring_re ~r/(?<![\w-])ring-/
@@ -88,6 +93,7 @@ defmodule MojaUI.Lint do
     {"hex", "a hex colour in a class or template string; use a token"},
     {"radius-arbitrary", "an arbitrary radius; use a radius token (rounded-md, rounded-xs)"},
     {"radius-bare", "a bare `rounded`; use a sized one (rounded-md, rounded-lg)"},
+    {"radius-pill", "a text label drawn as a pill; use rounded-sm, which follows the theme"},
     {"ring-opacity", "`ring-ring/…`; the focus ring is drawn by moja_ui.css at full opacity"},
     {"focus-pair",
      "`outline-none` with a ring utility; only text fields do this, with `ring-inset`"},
@@ -200,6 +206,15 @@ defmodule MojaUI.Lint do
         for {m, _} <- scan(@radius_bare_re, text),
             do: hit(code, path, off + m, "radius-bare", "bare `rounded`; use a sized radius")
 
+      pill =
+        if Regex.match?(@side_padding_re, text) do
+          for {m, _} <- scan(@radius_full_re, text),
+              do:
+                hit(code, path, off + m, "radius-pill", "a label drawn as a pill; use rounded-sm")
+        else
+          []
+        end
+
       opacity =
         for {m, _} <- scan(@ring_opacity_re, text),
             do:
@@ -232,7 +247,7 @@ defmodule MojaUI.Lint do
             []
         end
 
-      palette ++ hex ++ arbitrary ++ bare ++ opacity ++ pair
+      palette ++ hex ++ arbitrary ++ bare ++ pill ++ opacity ++ pair
     end
   end
 
