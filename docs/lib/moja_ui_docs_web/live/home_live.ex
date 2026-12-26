@@ -26,7 +26,7 @@ defmodule MojaUIDocsWeb.HomeLive do
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash} sidebar={false}>
       <.hero id="home" title={dgettext("pages", "Your own component library for LiveView")}>
-        <:note>{dgettext("docs", "Pre-alpha, not ready for use.")}</:note>
+        <:note>{dgettext("docs", "Pre-alpha. Names may still change.")}</:note>
         <p id="tagline">
           {dgettext(
             "docs",

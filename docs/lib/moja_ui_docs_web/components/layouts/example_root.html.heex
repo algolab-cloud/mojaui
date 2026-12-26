@@ -15,7 +15,8 @@
           root.setAttribute("data-theme", theme);
           root.style.colorScheme = theme;
         };
-        let theme = root.getAttribute("data-theme-forced");
+        let theme =
+          root.getAttribute("data-theme-forced") || new URLSearchParams(location.search).get("theme");
         // Inside a page of the site (a frame), the site's switch is followed.
         if (!theme) {
           window.addEventListener("storage", (e) => {

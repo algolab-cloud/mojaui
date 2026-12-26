@@ -410,7 +410,8 @@ defmodule MojaUIDocsWeb.DocComponents do
     assigns = assign(assigns, previous: previous, next: next)
 
     ~H"""
-    <div class="flex min-w-0 gap-10">
+    <%!-- The column of "On this page" has its width before it arrives, so the text does not move. --%>
+    <div class={["min-w-0", !@wide && "xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-10"]}>
       <article
         id={@id}
         class={[
@@ -487,7 +488,7 @@ defmodule MojaUIDocsWeb.DocComponents do
         </nav>
       </article>
 
-      <aside :if={!@wide} class="hidden w-56 shrink-0 xl:block">
+      <aside :if={!@wide} class="hidden xl:block">
         <.toc_rail :if={@toc != []} entries={@toc} />
       </aside>
     </div>

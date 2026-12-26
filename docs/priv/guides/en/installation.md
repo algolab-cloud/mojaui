@@ -20,7 +20,7 @@ cd my_app
 
 ### 2. Add the package
 
-MojaUI is not on Hex yet. Until it is, take it from GitHub:
+MojaUI is not on Hex yet. Until it is, take it from [GitHub](https://github.com/algolab-cloud/mojaui):
 
 ```elixir
 # mix.exs

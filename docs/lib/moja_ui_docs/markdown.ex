@@ -121,7 +121,7 @@ defmodule MojaUIDocs.Markdown do
           "docs",
           "Components for Phoenix LiveView in the look of shadcn/ui. Copy them into your app and make them your own."
         ),
-      dgettext("docs", "Pre-alpha, not ready for use."),
+      dgettext("docs", "Pre-alpha. Names may still change."),
       for {_id, title, pages} <- Nav.sections() do
         ["## " <> title, list(pages, base)]
       end,

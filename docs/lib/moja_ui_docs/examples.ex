@@ -76,6 +76,10 @@ defmodule MojaUIDocs.Examples do
     |> Enum.sort_by(fn %{name: e} -> {e != "basic", e} end)
   end
 
+  @doc "What the examples of a component are called: `[{title, name}]`."
+  def titles(component),
+    do: for(example <- for_component(component), do: {example.module.title(), example.name})
+
   @doc """
   The examples of a component in the order of its registry entry (the first is
   the page's main one). A file that the entry does not list comes last.
@@ -183,6 +187,20 @@ defmodule MojaUIDocs.Examples do
   @spec source(String.t(), String.t()) :: String.t() | nil
   def source(component, example),
     do: Map.get(@sources, {normalize(component), normalize(example)})
+
+  @components Path.expand("../../../priv/registry/components", __DIR__)
+
+  @doc "Whether the registry has a component file of this name."
+  @spec component_source?(String.t()) :: boolean()
+  def component_source?(name), do: File.exists?(Path.join(@components, name <> ".ex"))
+
+  @doc "The source of a component, as the registry has it."
+  @spec component_source(String.t()) :: String.t()
+  def component_source(name), do: File.read!(Path.join(@components, name <> ".ex"))
+
+  @doc "Every example, as `{component, example}`."
+  @spec names() :: [{String.t(), String.t()}]
+  def names, do: @sources |> Map.keys() |> Enum.sort()
 
   @doc false
   def normalize(name), do: String.replace(name, "-", "_")

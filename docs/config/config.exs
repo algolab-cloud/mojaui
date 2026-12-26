@@ -9,7 +9,9 @@ import Config
 
 config :moja_ui_docs,
   namespace: MojaUIDocs,
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  # The link in the header; without it the site shows none.
+  repository_url: "https://github.com/algolab-cloud/mojaui"
 
 # Configure the endpoint
 config :moja_ui_docs, MojaUIDocsWeb.Endpoint,

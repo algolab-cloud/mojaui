@@ -214,7 +214,8 @@ defmodule MojaUIDocsWeb.SearchLive do
           input.dispatchEvent(new InputEvent("input", { bubbles: true }));
         },
         visit() {
-          const here = location.pathname;
+          // The static site has other addresses for the same pages.
+          const here = window.mojaPath?.() ?? location.pathname;
           const paths = read().filter((path) => path !== here);
           this.pushEvent("recent", { paths });
           if (here === "/") return;

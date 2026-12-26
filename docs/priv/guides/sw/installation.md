@@ -20,7 +20,7 @@ cd my_app
 
 ### 2. Ongeza kifurushi
 
-MojaUI bado haiko kwenye Hex. Hadi iwepo, ichukue kutoka GitHub:
+MojaUI bado haiko kwenye Hex. Hadi iwepo, ichukue kutoka [GitHub](https://github.com/algolab-cloud/mojaui):
 
 ```elixir
 # mix.exs

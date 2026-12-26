@@ -22,8 +22,6 @@ defmodule MojaUIDocsWeb.BlockFrame do
 
   alias MojaUIDocs.{Examples, Registry}
 
-  @components Path.expand("../../../../priv/registry/components", __DIR__)
-
   @impl true
   def mount(socket),
     do:
@@ -43,7 +41,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
     {:ok,
      socket
      |> assign_new(:files, fn -> files(assigns.entry) end)
-     |> assign(:examples, examples(assigns.entry))}
+     |> assign(:examples, Examples.titles(assigns.entry["name"]))}
   end
 
   @impl true
@@ -68,16 +66,13 @@ defmodule MojaUIDocsWeb.BlockFrame do
       else: {:noreply, socket}
   end
 
-  defp examples(entry),
-    do: for(e <- Examples.for_component(entry["name"]), do: {e.module.title(), e.name})
-
   # The example that uses the block, the block itself, then what it is built of.
   defp files(entry) do
     name = entry["name"]
 
     [{"example", "#{name}_example.ex"}, {name, "#{name}.ex"}] ++
       for dep <- Enum.sort(entry["depends_on"] || []),
-          File.exists?(Path.join(@components, dep <> ".ex")),
+          Examples.component_source?(dep),
           do: {dep, dep <> ".ex"}
   end
 
@@ -87,7 +82,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
     do: Examples.host_source(name, Examples.source(name, example))
 
   defp read(_entry, file, _example),
-    do: @components |> Path.join(file <> ".ex") |> File.read!() |> Examples.host_module()
+    do: file |> Examples.component_source() |> Examples.host_module()
 
   @impl true
   def render(assigns) do
