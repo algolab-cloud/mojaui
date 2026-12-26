@@ -6,7 +6,7 @@
 //        [--part 1/3]
 
 import { chromium, webkit } from "@playwright/test"
-import { readdirSync, writeFileSync } from "node:fs"
+import { readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 
 const [dir, url, ...rest] = process.argv.slice(2)
@@ -43,12 +43,14 @@ const work = async () => {
   // A frame that is taken out of the page stops loading.
   page.on("requestfailed", (r) => !/\/missing-/.test(r.url()) && !/ERR_ABORTED|cancel/i.test(r.failure()?.errorText ?? "") && fault("failed: " + r.url()))
   page.on("response", async (r) => {
+    if (open) r.request().sizes().then((size) => (bytes += size.responseBodySize), () => {})
     if (r.status() >= 400 && !/\/missing-/.test(r.url())) fault(`${r.status()}: ${r.url()}`)
     if (!/^(blob|data):/.test(r.url()) && !r.url().startsWith(base + "/")) fault("outside the site: " + r.url())
   })
   while (pages.length) {
     path = pages.shift()
     open = true
+    bytes = 0
     try {
       await page.goto(`${base}/${path && path + "/"}`)
       if (await page.locator("#moja-static").count()) {
@@ -69,6 +71,7 @@ const work = async () => {
         if (seen.shift >= 0.01) { shifted++; fault(`moved while it loaded: ${seen.shift.toFixed(4)}`) }
       }
     } catch (e) { fault("open: " + e.message) }
+    if (bytes) transferred.push([bytes, path])
     open = false
   }
   await context.close()
@@ -86,6 +89,9 @@ for (const { path, text } of faults) {
 }
 for (const [kind, paths] of [...kinds].sort((a, b) => b[1].length - a[1].length).slice(0, Number(option("--show", 15))))
   console.log(`${paths.length} pages (${paths.slice(0, 3).join(", ")}): ${kind}\n`)
+transferred.sort((a, b) => b[0] - a[0])
+const kb = ([n, path]) => `${path || "/"} ${Math.round(n / 1000)} KB`
+console.log(`most to load: ${transferred.slice(0, 6).map(kb).join(", ")}; half of the pages under ${kb(transferred[transferred.length >> 1] ?? [0, ""]).split(" ").slice(-2).join(" ")}`)
 const bad = new Set(faults.map((f) => f.path)).size
 console.log(`${option("--browser", "chromium")}: ${total} pages opened, ${total - bad} without a fault, ${bad} with (${Math.round((Date.now() - from) / 1000)} s)`)
 process.exit(bad ? 1 : 0)

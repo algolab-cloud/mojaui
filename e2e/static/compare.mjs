@@ -74,12 +74,13 @@ const controls = () => {
   const at = (el) => { const path = []; for (; el && el !== document.body; el = el.parentElement) path.unshift([...el.parentElement.children].indexOf(el)); return path }
   const seen = (el) => { const b = el.getBoundingClientRect(); return b.width > 1 && b.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest("[inert], [aria-hidden=true]") }
   const all = [...document.querySelectorAll("button, a[href], input, textarea, select, summary, [role=button], [role=option], [role^=menuitem], [role=tab], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=combobox], [role=treeitem], [contenteditable=true]")]
-  return all.filter((el) => seen(el) && !el.disabled && el.getAttribute("aria-disabled") !== "true").map((el) => {
+  // A field for files is hidden behind a button of its own.
+  return all.filter((el) => (seen(el) || el.type === "file") && !el.disabled && el.getAttribute("aria-disabled") !== "true").map((el) => {
     const type = el.localName === "input" ? el.type : el.localName
     const kind = el.localName === "select" ? "select" : /^(text|email|password|search|tel|url|number|textarea)$/.test(type) ? "type" : type === "file" ? "file" : /^(date|time|month|week|datetime-local|color|range)$/.test(type) ? "keys" : el.getAttribute("role") === "slider" ? "keys" : "press"
     // A link away from the example ends it.
     const away = el.localName === "a" && !el.getAttribute("href").startsWith("#") && el.dataset.phxLink !== "patch" && !el.getAttribute("phx-click")
-    return away || el.target === "_blank" || el.hasAttribute("download") ? null : { kind, path: at(el), key: `${kind} ${el.id || el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30)}` }
+    return away || el.target === "_blank" || el.hasAttribute("download") ? null : { kind, path: at(el), key: `${kind} ${el.id.replace(/^phx-.*/, "") || el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30)}` }
   }).filter(Boolean)
 }
 
