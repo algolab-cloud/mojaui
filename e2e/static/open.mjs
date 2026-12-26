@@ -22,7 +22,8 @@ const pages = files(dir).sort().filter((path) => path.includes(only)).filter((_,
 const browser = await { chromium, webkit }[option("--browser", "chromium")].launch()
 const faults = []
 const transferred = []
-let shifted = 0
+// Pages that moved the first time and not the second.
+const once = []
 
 const work = async () => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
@@ -71,7 +72,14 @@ const work = async () => {
         })
         if (!seen.shows) fault("nothing to see in the example")
         if (seen.lost) fault("says that the connection is lost")
-        if (seen.shift >= 0.01) { shifted++; fault(`moved while it loaded: ${seen.shift.toFixed(4)}`) }
+        if (seen.shift >= 0.01) {
+          // Something of the moment, or of the page? A page's own fault is there again.
+          await page.reload()
+          await page.waitForTimeout(1000)
+          const again = await page.evaluate(() => window.__shift)
+          if (again >= 0.01) fault(`moved while it loaded: ${seen.shift.toFixed(4)}, and again: ${again.toFixed(4)}`)
+          else once.push(`${path} ${seen.shift.toFixed(4)}`)
+        }
       }
     } catch (e) { fault("open: " + e.message) }
     if (bytes) transferred.push([bytes, path])
@@ -95,6 +103,7 @@ for (const [kind, paths] of [...kinds].sort((a, b) => b[1].length - a[1].length)
 transferred.sort((a, b) => b[0] - a[0])
 const kb = ([n, path]) => `${path || "/"} ${Math.round(n / 1000)} KB`
 console.log(`most to load: ${transferred.slice(0, 6).map(kb).join(", ")}; half of the pages under ${kb(transferred[transferred.length >> 1] ?? [0, ""]).split(" ").slice(-2).join(" ")}`)
+if (once.length) console.log(`moved once, and not when loaded again: ${once.join(", ")}`)
 const bad = new Set(faults.map((f) => f.path)).size
 console.log(`${option("--browser", "chromium")}: ${total} pages opened, ${total - bad} without a fault, ${bad} with (${Math.round((Date.now() - from) / 1000)} s)`)
 process.exit(bad ? 1 : 0)

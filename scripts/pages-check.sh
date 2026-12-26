@@ -72,7 +72,7 @@ parts() {
   for i in "${!pids[@]}"; do wait "${pids[$i]}" || bad=1; done
   for ((i = 1; i <= many; i++)); do
     if [ "$bad" = 1 ]; then grep -vE '^ +(✓|-) ' "$work/part-$i" | tail -n 150
-    else grep -E 'pages opened|most to load|examples:|[0-9]+ (passed|skipped|flaky)' "$work/part-$i"; fi
+    else grep -E 'pages opened|most to load|moved once|examples:|[0-9]+ (passed|skipped|flaky)' "$work/part-$i"; fi
   done
   [ "$bad" = 0 ] || failed=1
 }
