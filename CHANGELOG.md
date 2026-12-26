@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 856 examples.
+144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 857 examples.
 
 ### The docs site
 
@@ -115,6 +115,13 @@ Re-copy: timeline, message_scroller, pagination.
 - Fast presses all count: the server's answer to an older press no longer undoes a newer one
   (toggle group, select, combobox, calendar, date picker and every other widget with
   `on_change` or `on_open_change`). What the server says last is shown once nothing is pending.
+- A choice the server refuses goes back: once a widget has seen the server keep one of its
+  choices, an answer that changes nothing puts it back to the server's value. An app that handles
+  `on_change` without keeping the value sees no change. `data-moja-controlled` on the component
+  lets the server refuse the very first choice too. The fix is in the package's JavaScript:
+  rebuild your bundle.
+- `time_chart`: `title_tag`, the level of its heading.
+- `mix moja_ui.lint`: `radius-pill`, a text label with `rounded-full` and side padding.
 - `chart`: `window.loadEcharts`, a function that fetches the library when a page shows its first
   chart. Apps that set `window.echarts` themselves stay as they are.
 - `sidebar_inset` has `tag`, and `sidebar_simple` `page_tag`: a `div` inside a layout with a
@@ -139,7 +146,7 @@ Re-copy: timeline, message_scroller, pagination.
   step that runs.
 Re-copy: calendar, date_picker, combobox, drawer, code_block, carousel, card, funnel_chart,
 slider, marker, trace, hover_card, context_menu, dropdown_menu, select, tooltip, icon, badge, bubble,
-filter_chip, tags_input, toolbar, sidebar, dashboard_full.
+filter_chip, tags_input, toolbar, sidebar, time_chart, dashboard_simple, dashboard_full.
 
 ### Component pages
 

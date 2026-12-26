@@ -5,7 +5,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
 
     * `?theme=light|dark` forces the theme (the root layout reads `@theme`).
     * `?frame=1` is the blocks gallery's preview: the example fills the window,
-      with no padding, border or corners of its own. `?frame=center` puts it in
+      with no padding, border or corners of its own, and its landmarks carry the
+      name of the block, since several frames stand on one page. `?frame=center` puts it in
       the middle instead, for one that is no taller than its form.
     * `?locale=en|sw` sets the language, as on every page.
     * The example is a live component with id `"example"`. When its `tick?/0`
@@ -41,6 +42,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
      |> assign(:theme, theme(params["theme"]))
      |> assign(:frame, params["frame"])
      |> assign(:tag, if(own_main?(component, example), do: "div", else: "main"))
+     |> assign(:frame_name, params["frame"] && String.replace(component, "_", " "))
      |> assign(:page_title, module.title())
      |> assign(:tick, 0)
      |> assign(:this_page, "/examples/#{component}/#{example}")
@@ -52,7 +54,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
   defp own_main?(component, example) do
     entry = MojaUIDocs.Registry.get(component) || %{}
 
-    (MojaUIDocs.Examples.source(component, example) || "") =~ "<.sidebar_inset" or
+    (MojaUIDocs.Examples.source(component, example) || "") =~
+      ~r/<\.sidebar_inset(?![^>]*tag="div")/ or
       (entry["block"] == true and
          Enum.any?([component | entry["depends_on"] || []], &(&1 in @with_main)))
   end
@@ -108,6 +111,45 @@ defmodule MojaUIDocsWeb.ExampleLive do
       />
     </.dynamic_tag>
     <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
+    <span :if={@frame_name} id="frame-name" hidden phx-hook=".FrameNames" phx-update="ignore">
+      {@frame_name}
+    </span>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".FrameNames">
+      // Several frames on a page have a "Main menu" each: the name of the block is
+      // added to every landmark, and again when a patch has put the old name back.
+      const LANDMARKS =
+        "main, nav, aside, section, form, [role=main], [role=navigation], [role=complementary], [role=region], [role=search], header, footer"
+      const PARTS = "main, section, article, nav, aside, [role=main], [role=region]"
+      export default {
+        mounted() {
+          const name = this.el.textContent.trim()
+          const mark = () => {
+            for (const el of document.querySelectorAll(LANDMARKS)) {
+              // A header inside a part of the page is no landmark.
+              if (el.matches("header, footer") && el.parentElement.closest(PARTS)) continue
+              const by = el.getAttribute("aria-labelledby")
+              const label = el.getAttribute("aria-label")
+              if (by !== null) {
+                if (!by.split(" ").includes(this.el.id))
+                  el.setAttribute("aria-labelledby", `${by} ${this.el.id}`)
+              } else if (label !== null) {
+                if (!label.endsWith(name)) el.setAttribute("aria-label", `${label}, ${name}`)
+              } else if (el.matches("main, nav, aside, header, footer")) el.setAttribute("aria-label", name)
+            }
+          }
+          mark()
+          this.observer = new MutationObserver(mark)
+          this.observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributeFilter: ["aria-label", "aria-labelledby"],
+          })
+        },
+        destroyed() {
+          this.observer.disconnect()
+        },
+      }
+    </script>
     """
   end
 end

@@ -72,7 +72,7 @@ defmodule MojaUI.Examples.Sidebar.Offcanvas do
           </.sidebar_content>
           <.sidebar_rail label={dgettext("examples", "Show or hide the menu")} />
         </.sidebar>
-        <.sidebar_inset>
+        <.sidebar_inset tag="div">
           <header class="flex h-12 items-center gap-2 border-b px-3">
             <.sidebar_trigger for={"#{@id}-bar"} />
             <span class="text-sm font-medium">{dgettext("examples", "Overview")}</span>

@@ -20,7 +20,7 @@ Wazi kwa kawaida; `framed` huchora mpaka. Safu ni nyembamba, kipande cha juu tu 
 
 ## Sifa
 
-- `time_chart`: `title` (lazima), `series` (lazima), `data` (lazima), `x_label` (lazima), `max`, `cap`, `every`, `height` (170 kawaida), `note`, `framed`, `id`, `class`, `rest`.
+- `time_chart`: `title` (lazima), `title_tag` (ngazi ya kichwa: `h2`, `h3` au `h4`; `h3` kawaida), `series` (lazima), `data` (lazima), `x_label` (lazima), `max`, `cap`, `every`, `height` (170 kawaida), `note`, `framed`, `id`, `class`, `rest`.
 
 ## Kibodi
 

@@ -1,6 +1,6 @@
 // The landmarks of the site's pages: one `<main>`, not inside another, and no two
 // with the same role and name (axe's best-practice rules, beside the WCAG ones the
-// other specs check). A frame is a page of its own and is judged as one.
+// other specs check). The block pages are judged together with all their frames.
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures/moja";
@@ -17,6 +17,30 @@ const notes = async (page: Page) =>
     .flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target}`));
 
 test.describe("landmarks @docs", () => {
+  for (const path of ["/blocks", "/blocks/sidebar", "/blocks/dashboard", "/blocks/app"])
+    test(`${path} with its frames: names and heading order`, async ({ page, gotoPage }) => {
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await gotoPage(path, { locale: "en" });
+      const frames = page.locator("main iframe");
+      const count = await frames.count();
+      expect(count).toBeGreaterThan(1);
+      for (let i = 0; i < count; i++) {
+        await frames.nth(i).scrollIntoViewIfNeeded();
+        await expect(
+          frames.nth(i).contentFrame().locator("[data-phx-main].phx-connected"),
+        ).toBeAttached({ timeout: 30_000 });
+      }
+      const { violations } = await new AxeBuilder({ page })
+        .options({ runOnly: { type: "tag", values: ["cat.semantics", "cat.keyboard"] } })
+        .analyze();
+      expect(
+        violations
+          .filter((v) => /^(landmark|region|heading)/.test(v.id))
+          .flatMap((v) => v.nodes.map((n) => `${v.id} ${JSON.stringify(n.target)}`)),
+      ).toEqual([]);
+    });
+
   for (const path of [
     "/",
     "/blocks",
@@ -27,6 +51,7 @@ test.describe("landmarks @docs", () => {
     "/examples/dashboard",
     "/components/carousel",
     "/components/data_table",
+    "/components/sidebar",
   ])
     for (const width of [1440, 390])
       test(`${path} at ${width} px`, async ({ page, gotoPage }) => {

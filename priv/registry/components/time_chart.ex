@@ -47,6 +47,12 @@ defmodule MojaUI.Components.TimeChart do
 
   attr :id, :string, default: nil
   attr :title, :string, required: true, doc: "The heading, also the caption of the hidden table."
+
+  attr :title_tag, :string,
+    default: "h3",
+    values: ~w(h2 h3 h4),
+    doc: "The heading's level: one below the heading the chart stands under."
+
   attr :series, :list, required: true, doc: "`%{name, color, hatch?}` for each stacked series."
   attr :data, :list, required: true, doc: "`%{label, values}` for each column."
 
@@ -90,7 +96,9 @@ defmodule MojaUI.Components.TimeChart do
     >
       <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <div class="me-auto flex flex-wrap items-baseline gap-x-2">
-          <h3 class="text-sm font-medium text-foreground">{@title}</h3>
+          <.dynamic_tag tag_name={@title_tag} class="text-sm font-medium text-foreground">
+            {@title}
+          </.dynamic_tag>
           <span :if={@note} data-slot="time-chart-note">{@note}</span>
         </div>
         <span

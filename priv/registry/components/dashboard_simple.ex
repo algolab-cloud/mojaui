@@ -167,6 +167,7 @@ defmodule MojaUI.Components.DashboardSimple do
           :if={!@loading && @chart && @chart.data != []}
           id={"#{@id}-chart"}
           title={@chart.title}
+          title_tag="h2"
           x_label={@chart.x_label}
           series={@chart.series}
           data={@chart.data}

@@ -175,7 +175,7 @@ defmodule MojaUI.Examples.Sidebar.App do
           <.sidebar_rail />
         </.sidebar>
 
-        <.sidebar_inset class="min-w-0">
+        <.sidebar_inset tag="div" class="min-w-0">
           <header class="flex h-14 shrink-0 items-center gap-2 border-b px-4">
             <.sidebar_trigger for="app-sidebar" class="-ms-1" />
             <.separator orientation="vertical" class="me-2 max-h-4" />

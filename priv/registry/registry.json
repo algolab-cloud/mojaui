@@ -67,7 +67,7 @@
       "js": [
         "alert_dialog"
       ],
-      "js_gz_kb": 49.3,
+      "js_gz_kb": 49.5,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -314,7 +314,7 @@
     {
       "name": "badge",
       "class": "a",
-      "description": "A small round label in six variants, which becomes a link with navigate, patch or href.",
+      "description": "A small label in six variants, which becomes a link with navigate, patch or href.",
       "files": [
         "components/badge.ex"
       ],
@@ -416,7 +416,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "740206dfd48ee5bcbd17010f77ebd1a95364a0ea187c287a460899b0ebbbba75"
+      "sha256": "2be58417fb4d2ce016c456474d022ab3a3817b7c85caab5c64035311f171013b"
     },
     {
       "name": "button",
@@ -499,7 +499,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 38.8,
+      "js_gz_kb": 39,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -899,7 +899,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 92.3,
+      "js_gz_kb": 92.5,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -948,7 +948,7 @@
       "js": [
         "command"
       ],
-      "js_gz_kb": 45.2,
+      "js_gz_kb": 45.4,
       "sdk_strategy": "attrs",
       "examples": [
         "inline",
@@ -1030,7 +1030,7 @@
       "js": [
         "context_menu"
       ],
-      "js_gz_kb": 79.4,
+      "js_gz_kb": 79.6,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1135,7 +1135,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "f95284324f6d348ac852ae553022ff51dda622a42464ff061c90d0a11fa59235"
+      "sha256": "b241dc191c02e12474c52f757e11a0a9a2787e9b1a25199bf8bfb6492c97078d"
     },
     {
       "name": "data_list",
@@ -1224,7 +1224,7 @@
         "popover",
         "calendar"
       ],
-      "js_gz_kb": 107.2,
+      "js_gz_kb": 107.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1269,7 +1269,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 123.7,
+      "js_gz_kb": 124.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1320,7 +1320,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 211.7,
+      "js_gz_kb": 212.3,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1355,7 +1355,7 @@
       "js": [
         "dialog"
       ],
-      "js_gz_kb": 64.9,
+      "js_gz_kb": 65.1,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1392,7 +1392,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.8,
+      "js_gz_kb": 66.9,
       "sdk_strategy": "attrs",
       "examples": [
         "demo",
@@ -1430,7 +1430,7 @@
       "js": [
         "menu"
       ],
-      "js_gz_kb": 78.9,
+      "js_gz_kb": 79,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1469,7 +1469,7 @@
       "js": [
         "menu_extras"
       ],
-      "js_gz_kb": 79.4,
+      "js_gz_kb": 79.6,
       "sdk_strategy": "ignore",
       "examples": [
         "checkbox_items",
@@ -1703,7 +1703,7 @@
       "js": [
         "hover_card"
       ],
-      "js_gz_kb": 48.2,
+      "js_gz_kb": 48.4,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -2015,7 +2015,7 @@
       "js": [
         "menubar"
       ],
-      "js_gz_kb": 83.1,
+      "js_gz_kb": 83.3,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -2172,7 +2172,7 @@
       "js": [
         "navigation_menu"
       ],
-      "js_gz_kb": 52.2,
+      "js_gz_kb": 52.4,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -2321,7 +2321,7 @@
         "popover",
         "command"
       ],
-      "js_gz_kb": 113.6,
+      "js_gz_kb": 114.0,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -2408,7 +2408,7 @@
       "js": [
         "popover"
       ],
-      "js_gz_kb": 68.4,
+      "js_gz_kb": 68.6,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -2712,7 +2712,7 @@
       "js": [
         "select"
       ],
-      "js_gz_kb": 88,
+      "js_gz_kb": 88.2,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -2774,7 +2774,7 @@
       "js": [
         "drawer"
       ],
-      "js_gz_kb": 66.8,
+      "js_gz_kb": 66.9,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -3993,7 +3993,7 @@
       "js": [
         "tabs"
       ],
-      "js_gz_kb": 34.7,
+      "js_gz_kb": 34.8,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -4155,7 +4155,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "14b95890206bf47fe03f03f83be5273ae24a82e6bb992a82fc46e63ecb95812c"
+      "sha256": "952608f50fe08c72a42cb0b8201726aff5f51446d73f84b793012afbcc333334"
     },
     {
       "name": "time_input",
@@ -4267,7 +4267,7 @@
       "js": [
         "toggle_group"
       ],
-      "js_gz_kb": 30.4,
+      "js_gz_kb": 30.5,
       "sdk_strategy": "ignore",
       "examples": [
         "single",
@@ -4278,6 +4278,7 @@
         "spacing",
         "custom",
         "disabled",
+        "refused",
         "rtl"
       ],
       "gettext": [],
@@ -4354,7 +4355,7 @@
       "js": [
         "tooltip"
       ],
-      "js_gz_kb": 50.9,
+      "js_gz_kb": 51,
       "sdk_strategy": "ignore",
       "examples": [
         "icon_button",
@@ -4416,7 +4417,7 @@
       "js": [
         "tree"
       ],
-      "js_gz_kb": 41,
+      "js_gz_kb": 41.1,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
