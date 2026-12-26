@@ -6,7 +6,7 @@
 //        [--part 1/3]
 
 import { chromium, webkit } from "@playwright/test"
-import { readdirSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 
 const [dir, url, ...rest] = process.argv.slice(2)
@@ -53,6 +53,9 @@ const work = async () => {
     bytes = 0
     try {
       await page.goto(`${base}/${path && path + "/"}`)
+      // A page that only leads to another: it has to arrive there.
+      const to = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(readFileSync(join(dir, path, "index.html"), "utf8"))?.[1]
+      if (to) await page.waitForURL((url) => url.pathname === to, { timeout: 15000 })
       if (await page.locator("#moja-static").count()) {
         await page.waitForFunction(() => [...document.querySelectorAll("[data-phx-session]")].every((v) => v.classList.contains("phx-connected")), null, { timeout: 15000 })
           .catch(() => fault("a view did not start"))
