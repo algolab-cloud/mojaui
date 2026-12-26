@@ -19,6 +19,10 @@
 // - The server-search protocol of docs/decisions/M0-03-server-search.md: a
 //   debounced query push with a sequence number, items in one JSON attribute,
 //   stale replies dropped, the value re-sent after a reconnect.
+// - LiveView writes the attributes of an ignored root even while a newer press
+//   waits for its answer. A value or open state that arrives then belongs to an
+//   older press: it is kept back, and what the server says last is written once
+//   nothing is pending.
 
 const KEY = "__mojaUI";
 const ROOT = "[data-moja-root]";
@@ -29,6 +33,10 @@ const SYNCED = [
   "data-moja-value",
   "data-moja-open",
 ];
+// LiveView's mark on a root whose press the server has not answered. It goes with
+// the answer to the newest press, in the same task as that answer's patch.
+const LOCK = "data-phx-ref-lock";
+const ANSWERS = ["data-moja-value", "data-moja-open"];
 const CHANGE_EVENTS = ["valuechange", "checkedchange", "pressedchange"];
 const OPEN_EVENTS = ["openchange"];
 // A failed download is tried three times more: after 1, 3 and 9 seconds.
@@ -52,7 +60,7 @@ export function install(win) {
   const state = (el) => {
     let st = states.get(el);
     if (!st) {
-      st = { sent: 0, applied: 0, dropped: 0, stale: false, labels: null };
+      st = { sent: 0, applied: 0, dropped: 0, stale: false, labels: null, held: new Set() };
       states.set(el, st);
     }
     return st;
@@ -213,6 +221,13 @@ export function install(win) {
       return;
     }
     bind(root, el, st);
+    if (!initial && root.hasAttribute(LOCK)) {
+      for (const n of names) if (ANSWERS.includes(n)) st.held.add(n);
+      names = names.filter((n) => !ANSWERS.includes(n));
+    } else if (st.held.size) {
+      names = [...names, ...st.held];
+      st.held.clear();
+    }
     if (names.includes("data-moja-text")) syncText(root, el);
     if (names.includes("data-moja-value-label")) syncLabel(root, el, st);
     if (names.includes("data-moja-items")) syncItems(root, el, st);
@@ -256,7 +271,7 @@ export function install(win) {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: SYNCED,
+    attributeFilter: [...SYNCED, LOCK],
   });
 
   // --- Server pushes ------------------------------------------------------

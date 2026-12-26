@@ -101,6 +101,9 @@ Re-copy: timeline, message_scroller, pagination.
 
 ### More in the components
 
+- Fast presses all count: the server's answer to an older press no longer undoes a newer one
+  (toggle group, select, combobox, calendar, date picker and every other widget with
+  `on_change` or `on_open_change`). What the server says last is shown once nothing is pending.
 - `calendar` and `date_picker`: a range or several days, months side by side, week numbers,
   booked days, a choice of month and year; ready-made periods, and a date with a time.
 - `combobox`: groups, a clear button, items with more than text, the first match marked, and
@@ -118,7 +121,6 @@ Re-copy: timeline, message_scroller, pagination.
 - `marker_content`: `shimmer`, for work in progress. Already installed: copy the
   `moja-shimmer` block of `moja_ui.css` into yours. `trace`: the same shine on the title of a
   step that runs.
-
 Re-copy: calendar, date_picker, combobox, drawer, code_block, carousel, card, funnel_chart,
 slider, marker, trace, hover_card, context_menu, dropdown_menu, select, tooltip, icon.
 

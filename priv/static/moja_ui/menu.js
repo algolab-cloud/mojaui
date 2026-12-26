@@ -1,1 +1,1 @@
-import{b as m}from"./chunk-LZPKH4HW.js";m("menu",()=>import("./chunk-BFEHVWJY.js"),"ui-menu");
+import{b as m}from"./chunk-GPW2A3Z4.js";m("menu",()=>import("./chunk-BFEHVWJY.js"),"ui-menu");

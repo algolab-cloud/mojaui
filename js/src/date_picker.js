@@ -32,6 +32,7 @@ register(
 
 const KEY = "__mojaDatePicker";
 const ROOT = "[data-moja-date-picker]";
+const LOCK = "data-phx-ref-lock";
 
 function json(raw) {
   try {
@@ -216,11 +217,15 @@ function install(win) {
   );
 
   // The server set the value: the runtime writes it to the calendar (which
-  // fires nothing); the trigger and the input follow here, with no event.
+  // fires nothing); the trigger and the input follow here, with no event. As in
+  // the runtime, what arrives while a press waits for its answer is kept back.
+  const held = new WeakSet();
   new win.MutationObserver((records) => {
     for (const r of records) {
       const root = r.target;
       if (!root.matches(ROOT)) continue;
+      if (r.attributeName !== LOCK) held.add(root);
+      if (root.hasAttribute(LOCK) || !held.delete(root)) continue;
       const field = timeField(root);
       const time = root.getAttribute("data-moja-time");
       if (field && field.value !== time) field.value = time;
@@ -229,7 +234,7 @@ function install(win) {
   }).observe(doc.documentElement, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-moja-value", "data-moja-time"],
+    attributeFilter: ["data-moja-value", "data-moja-time", LOCK],
   });
 
   // Presets choose through the calendar's API, so the choice is a real

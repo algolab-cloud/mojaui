@@ -16,6 +16,10 @@ defmodule MojaUI.SDK do
   differs. A property write fires no UI SDK event, so a value the server sets
   is never sent back to it.
 
+  While a push from the wrapper waits for its answer, a value or an open state
+  that arrives is kept back, for it may answer an older press. Once the newest
+  push is answered, what the server rendered last is written.
+
   ## The two strategies
 
   LiveView patches the page after every render, and a patch would remove what

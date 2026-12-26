@@ -682,3 +682,135 @@ test("preload fetches a widget's code once, and a failure is silent", async () =
   assert.equal(tries, 2, "the first element needs no download");
   assert.equal(await p.api.preload("unknown"), false);
 });
+
+// LiveView marks a root from the push of a press until the answer to its newest
+// one, and still writes the attributes of an ignored root meanwhile.
+const LOCK = "data-phx-ref-lock";
+const pressed = (p, value, ref) => {
+  p.$("#r [data-moja-el]")._value = value;
+  p.$("#r").setAttribute(LOCK, ref);
+};
+// An answer: the lock goes first if nothing newer was pushed, then the patch.
+const answered = async (p, value, { last = false } = {}) => {
+  if (last) p.$("#r").removeAttribute(LOCK);
+  if (value !== undefined) p.$("#r").setAttribute("data-moja-value", value);
+  await settle();
+};
+
+test("the answer to an older press never undoes a newer one", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, "a", 1);
+  pressed(p, "b", 2);
+  await answered(p, "a");
+  assert.equal(el.value, "b");
+  pressed(p, "c", 3);
+  await answered(p, "b");
+  assert.equal(el.value, "c");
+  await answered(p, "c", { last: true });
+  assert.equal(el.value, "c");
+  assert.deepEqual(el.writes, []);
+  assert.deepEqual(p.heard, []);
+});
+
+test("several values: the answer to an older press never undoes a newer one", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, ["a"], 1);
+  pressed(p, ["a", "b"], 2);
+  await answered(p, '["a"]');
+  assert.deepEqual(el.value, ["a", "b"]);
+  await answered(p, '["a","b"]', { last: true });
+  assert.deepEqual(el.value, ["a", "b"]);
+  assert.deepEqual(el.writes, []);
+});
+
+test("a press the server refused gives way once nothing is pending", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, "a", 1);
+  pressed(p, "b", 2);
+  await answered(p, "a");
+  assert.equal(el.value, "b");
+  // The server stays with "a", so the last answer brings no change at all.
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, "a");
+});
+
+test("a change of the server's own waits for the answer, then wins", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, "a", 1);
+  await answered(p, "z");
+  assert.equal(el.value, "a");
+  await answered(p, "y", { last: true });
+  assert.equal(el.value, "y");
+  p.$("#r").setAttribute("data-moja-value", "x");
+  await settle();
+  assert.equal(el.value, "x");
+});
+
+test("an older answer does not open again what was closed since", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  el._open = false;
+  p.$("#r").setAttribute(LOCK, 2);
+  p.$("#r").setAttribute("data-moja-open", "true");
+  await settle();
+  assert.equal(el.open, false);
+  p.$("#r").removeAttribute(LOCK);
+  p.$("#r").setAttribute("data-moja-open", "false");
+  await settle();
+  assert.equal(el.open, false);
+  assert.deepEqual(el.writes, []);
+});
+
+test("a command in the task of the last answer is not undone by what waited", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, "b", 2);
+  await answered(p, "a");
+  p.$("#r").removeAttribute(LOCK);
+  p.$("#r").dispatchEvent(
+    new p.win.CustomEvent("moja:set-value", {
+      bubbles: true,
+      detail: { value: "z" },
+    }),
+  );
+  await settle();
+  assert.equal(el.value, "z");
+});
+
+test("a reconnect with a press pending keeps the newest press, then follows the server", async () => {
+  const p = page(ROOT());
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  pressed(p, "a", 1);
+  pressed(p, "b", 2);
+  await answered(p, "a");
+  const send = (type, kind) =>
+    p.win.dispatchEvent(new p.win.CustomEvent(type, { detail: { kind } }));
+  send("phx:page-loading-start", "error");
+  // The join drops the locks, then patches with what a new process renders.
+  p.$("#r").removeAttribute(LOCK);
+  p.$("#r").setAttribute("data-moja-value", "first");
+  send("phx:page-loading-stop", "initial");
+  await settle();
+  assert.equal(el.value, "b");
+  p.$("#r").setAttribute("data-moja-value", "pear");
+  await settle();
+  assert.equal(el.value, "pear");
+});

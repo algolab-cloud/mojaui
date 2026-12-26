@@ -45,6 +45,8 @@ function applyValue(root) {
   const calendar = root.querySelector("ui-calendar");
   const raw = root.getAttribute(VALUE) || null;
   if (!calendar || !("value" in calendar)) return;
+  // A press waits for its answer: the runtime writes the value after it.
+  if (root.hasAttribute("data-phx-ref-lock")) return;
   // Several days and ranges are a JSON list.
   const value = raw?.startsWith("[") ? JSON.parse(raw) : raw;
   if (String(calendar.value ?? "") !== String(value ?? ""))
