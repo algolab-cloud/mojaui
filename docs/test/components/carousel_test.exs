@@ -71,7 +71,7 @@ defmodule MojaUIDocs.Components.CarouselTest do
       for {module, en, sw} <- [
             {MojaUI.Examples.Carousel.Start, "Back to the first", "Rudi ya kwanza"},
             {MojaUI.Examples.Carousel.Autoplay, "Stop the slides", "Simamisha slaidi"},
-            {MojaUI.Examples.Carousel.Loop, "Photos", "Picha"}
+            {MojaUI.Examples.Carousel.Loop, "Photos in a circle", "Picha zinazozunguka"}
           ],
           {locale, text} <- [{"en", en}, {"sw", sw}] do
         with_locale(locale, fn -> assert render_component(module, id: "e") =~ text end)

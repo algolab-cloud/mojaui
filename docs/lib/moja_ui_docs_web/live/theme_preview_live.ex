@@ -81,11 +81,17 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
   @impl true
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
+  # The builder shows one or two of these pages in frames beside its own `<main>`.
+  defp main_name("light"), do: dgettext("docs", "Preview, light")
+  defp main_name("dark"), do: dgettext("docs", "Preview, dark")
+  defp main_name(_site), do: dgettext("docs", "Preview")
+
   @impl true
   def render(%{scene: "cards"} = assigns) do
     ~H"""
     <main
       id="scene-cards"
+      aria-label={main_name(@theme)}
       class="gap-6 bg-muted/50 p-4 *:mb-6 *:break-inside-avoid sm:columns-2 md:p-6 lg:columns-3"
     >
       <h1 class="sr-only">{dgettext("docs", "Cards")}</h1>
@@ -132,7 +138,7 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
           </.sidebar_group>
         </.sidebar_content>
       </.sidebar>
-      <.sidebar_inset>
+      <.sidebar_inset aria-label={main_name(@theme)}>
         <header class="flex flex-wrap items-center gap-3 border-b px-4 py-3 md:px-6">
           <h1 class="me-auto text-lg font-semibold">{dgettext("docs", "Sales")}</h1>
           <.button variant="outline" size="sm">
@@ -236,7 +242,11 @@ defmodule MojaUIDocsWeb.ThemePreviewLive do
 
   def render(%{scene: "forms"} = assigns) do
     ~H"""
-    <main id="scene-forms" class="grid items-start gap-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-3">
+    <main
+      id="scene-forms"
+      aria-label={main_name(@theme)}
+      class="grid items-start gap-6 p-4 md:grid-cols-2 md:p-6 lg:grid-cols-3"
+    >
       <%!-- The open menu comes first: in one column it would cover the form above it. --%>
       <h1 class="sr-only">{dgettext("docs", "Forms")}</h1>
       <div class="grid gap-6">

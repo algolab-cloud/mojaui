@@ -20,7 +20,7 @@ defmodule MojaUI.Examples.Carousel.Loop do
     <div id={@id} data-tick={@tick} class="flex w-full min-w-0 justify-center p-6 px-16">
       <.carousel
         id="carousel-loop"
-        label={dgettext("examples", "Photos")}
+        label={dgettext("examples", "Photos in a circle")}
         loop
         class="w-full min-w-0 max-w-md sm:[--per-view:3]"
       >

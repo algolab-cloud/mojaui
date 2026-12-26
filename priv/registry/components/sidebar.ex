@@ -551,6 +551,11 @@ defmodule MojaUI.Components.Sidebar do
     """
   end
 
+  attr :tag, :string,
+    default: "main",
+    values: ~w(main div),
+    doc: "`div` inside a page that has a `<main>` already: a page may hold only one."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -558,7 +563,8 @@ defmodule MojaUI.Components.Sidebar do
   @doc "The page beside the sidebar."
   def sidebar_inset(assigns) do
     ~H"""
-    <main
+    <.dynamic_tag
+      tag_name={@tag}
       data-slot="sidebar-inset"
       class={
         cn([
@@ -570,7 +576,7 @@ defmodule MojaUI.Components.Sidebar do
       {@rest}
     >
       {render_slot(@inner_block)}
-    </main>
+    </.dynamic_tag>
     """
   end
 

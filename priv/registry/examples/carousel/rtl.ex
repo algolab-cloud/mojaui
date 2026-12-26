@@ -14,7 +14,7 @@ defmodule MojaUI.Examples.Carousel.Rtl do
     <div id={@id} dir="rtl" class="flex w-full min-w-0 items-center justify-center p-6 px-16">
       <.carousel
         id="carousel-rtl"
-        label={dgettext("examples", "Photos")}
+        label={dgettext("examples", "Photos from right to left")}
         class="w-full min-w-0 max-w-xs"
       >
         <.carousel_content>

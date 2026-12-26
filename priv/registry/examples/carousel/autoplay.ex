@@ -20,7 +20,7 @@ defmodule MojaUI.Examples.Carousel.Autoplay do
     <div id={@id} data-tick={@tick} class="flex w-full min-w-0 justify-center p-6 px-16">
       <.carousel
         id="carousel-autoplay"
-        label={dgettext("examples", "Photos")}
+        label={dgettext("examples", "Photos that change by themselves")}
         autoplay={3000}
         loop
         class="w-full min-w-0 max-w-xs"

@@ -495,7 +495,10 @@ defmodule MojaUI.Components.DataTable do
             total: @info.total
           )}
         </p>
-        <.pagination class="mx-0 w-auto">
+        <.pagination
+          label={dgettext("moja_ui", "Pages of %{label}", label: @label)}
+          class="mx-0 w-auto"
+        >
           <.pagination_content class="gap-2">
             <.pagination_item>
               <.page_button

@@ -32,7 +32,7 @@ defmodule MojaUI.Examples.Carousel.Start do
     >
       <.carousel
         id="carousel-start"
-        label={dgettext("examples", "Photos")}
+        label={dgettext("examples", "Strip of photos")}
         value={@slide}
         align="center"
         on_change="moved"

@@ -78,6 +78,12 @@ defmodule MojaUI.Components.SidebarSimple do
   attr :shortcut, :any, default: "b", doc: "As on `sidebar`; `false` for none."
   attr :label, :string, default: nil, doc: "The navigation's name. Defaults to \"Main menu\"."
   attr :sidebar_class, :any, default: nil, doc: "Merged onto the sidebar's container."
+
+  attr :page_tag, :string,
+    default: "main",
+    values: ~w(main div),
+    doc: "`div` inside a layout that has a `<main>` already: a page may hold only one."
+
   attr :class, :any, default: nil, doc: "Merged into the classes of the whole block."
   attr :rest, :global
 
@@ -96,7 +102,7 @@ defmodule MojaUI.Components.SidebarSimple do
     """
   end
 
-  @layout ~w(id brand brand_note brand_icon user breadcrumb open on_open_change target cookie shortcut label sidebar_class class rest account_menu actions)a
+  @layout ~w(id brand brand_note brand_icon user breadcrumb open on_open_change target cookie shortcut label sidebar_class page_tag class rest account_menu actions)a
 
   @doc false
   # What a sidebar block passes on to `sidebar_layout`, with the default path.
@@ -147,6 +153,12 @@ defmodule MojaUI.Components.SidebarSimple do
   attr :shortcut, :any, default: "b", doc: "As on `sidebar`; `false` for none."
   attr :label, :string, default: nil, doc: "The navigation's name. Defaults to \"Main menu\"."
   attr :sidebar_class, :any, default: nil, doc: "Merged onto the sidebar's container."
+
+  attr :page_tag, :string,
+    default: "main",
+    values: ~w(main div),
+    doc: "`div` inside a layout that has a `<main>` already: a page may hold only one."
+
   attr :class, :any, default: nil, doc: "Merged into the classes of the whole block."
   attr :rest, :global
 
@@ -205,7 +217,7 @@ defmodule MojaUI.Components.SidebarSimple do
         <.sidebar_rail :if={@rail} />
       </.sidebar>
 
-      <.sidebar_inset class="min-w-0">
+      <.sidebar_inset tag={@page_tag} class="min-w-0">
         <header class="flex min-h-14 shrink-0 items-center gap-2 border-b px-4">
           <.sidebar_trigger for={"#{@id}-sidebar"} class="-ms-1 max-md:size-10" />
           <.separator

@@ -106,7 +106,8 @@ defmodule MojaUIDocsWeb.ShowcaseDashboard do
         cookie={false}
         shortcut={false}
         target={@myself}
-        class="h-full min-h-0 [&>main]:overflow-auto"
+        page_tag="div"
+        class="h-full min-h-0 **:data-[slot=sidebar-inset]:overflow-auto"
         sidebar_class="absolute h-full"
       >
         <:account_menu>

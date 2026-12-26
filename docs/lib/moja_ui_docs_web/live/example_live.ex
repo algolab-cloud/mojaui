@@ -23,6 +23,9 @@ defmodule MojaUIDocsWeb.ExampleLive do
   """
   use MojaUIDocsWeb, :live_view
 
+  # The blocks that draw the page beside a sidebar, and so its `<main>`.
+  @with_main ~w(sidebar_simple sidebar_topbar)
+
   @impl true
   def mount(%{"component" => component, "example" => example} = params, _session, socket) do
     module =
@@ -37,11 +40,21 @@ defmodule MojaUIDocsWeb.ExampleLive do
      |> assign(:module, module)
      |> assign(:theme, theme(params["theme"]))
      |> assign(:frame, params["frame"])
+     |> assign(:tag, if(own_main?(component, example), do: "div", else: "main"))
      |> assign(:page_title, module.title())
      |> assign(:tick, 0)
      |> assign(:this_page, "/examples/#{component}/#{example}")
      |> assign(:next_page, next_page(component, example))
      |> assign(:query, %{}), layout: false}
+  end
+
+  # The page beside a sidebar is a `<main>` itself, and a page may hold only one.
+  defp own_main?(component, example) do
+    entry = MojaUIDocs.Registry.get(component) || %{}
+
+    MojaUIDocs.Examples.source(component, example) =~ "<.sidebar_inset" or
+      (entry["block"] == true and
+         Enum.any?([component | entry["depends_on"] || []], &(&1 in @with_main)))
   end
 
   defp frame_class("1"),
@@ -81,7 +94,8 @@ defmodule MojaUIDocsWeb.ExampleLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <main
+    <.dynamic_tag
+      tag_name={@tag}
       id="example-root"
       class={frame_class(@frame)}
     >
@@ -92,7 +106,7 @@ defmodule MojaUIDocsWeb.ExampleLive do
         this_page={@this_page}
         next_page={@next_page}
       />
-    </main>
+    </.dynamic_tag>
     <MojaUI.Components.Sonner.toaster id="toaster" flash={@flash} />
     """
   end
