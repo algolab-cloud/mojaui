@@ -16,14 +16,27 @@ test.describe("home @docs", () => {
       });
     });
 
-  test("a phone gets a short wall, a wide screen all of it", async ({ page, gotoPage }) => {
+  test("a phone gets a small picture of the wall that takes no press, a wide screen all of it", async ({ page, gotoPage }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoPage("/", { locale: "en" });
-    const wall = page.locator("#wall");
-    expect((await wall.boundingBox())!.height).toBeLessThan(2 * 844);
-    await expect(page.locator("#wall-chat-list")).toBeVisible();
-    await expect(page.locator("#wall-calls")).toBeHidden();
+    const section = page.locator("section", { has: page.locator("#wall") });
+    expect((await section.boundingBox())!.height).toBeLessThan(600);
+    // Two columns and the edge of a third, each at under half its size.
+    const [first, second, third] = await Promise.all(
+      ["#wall-search", "#wall-sales", "#wall-pay"].map((id) => page.locator(id).boundingBox()),
+    );
+    expect(first!.width).toBeLessThan(180);
+    expect(second!.x).toBeGreaterThan(first!.x + 100);
+    expect(third!.x).toBeLessThan(390);
+    // Nothing in it takes the focus: from the last button the next stop is under it.
+    await expect(page.locator("#wall-frame")).toHaveAttribute("inert", "");
+    // The page is patched, and it stays so.
+    await page.evaluate(() => (window as any).liveSocket.disconnect());
+    await page.evaluate(() => (window as any).liveSocket.connect());
+    await expect(page.locator("[data-phx-main].phx-connected")).toBeAttached();
+    await expect(page.locator("#wall-frame")).toHaveAttribute("inert", "");
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator("#wall-frame")).not.toHaveAttribute("inert");
     await expect(page.locator("#wall-calls")).toBeVisible();
     await expect(page.locator("#wall-pay")).toBeVisible();
   });

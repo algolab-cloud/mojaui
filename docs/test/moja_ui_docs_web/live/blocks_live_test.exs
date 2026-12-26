@@ -22,6 +22,20 @@ defmodule MojaUIDocsWeb.BlocksLiveTest do
     end
   end
 
+  # Missing: run `node scripts/block-pictures.mjs` with the site running.
+  test "every block has its two pictures for a phone, and no picture is left over", %{conn: conn} do
+    names = for %{"block" => true, "name" => name} <- Registry.components(), do: name
+    dir = Application.app_dir(:moja_ui_docs, "priv/static/images/blocks")
+
+    assert Enum.sort(File.ls!(dir)) ==
+             Enum.sort(for n <- names, t <- ~w(light dark), do: "#{n}-#{t}.webp")
+
+    {:ok, view, _html} = live(conn, "/blocks/sign-in?locale=en")
+    picture = ~s(#block-sign_in_simple a[href="/components/sign_in_simple"] img)
+    assert has_element?(view, picture <> ~s([src^="/images/blocks/sign_in_simple-light"]))
+    assert has_element?(view, picture <> ~s([src^="/images/blocks/sign_in_simple-dark"]))
+  end
+
   test "the row of kinds patches, and the page says which it is", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/blocks?locale=en")
     assert has_element?(view, ~s(#blocks-nav a[aria-current=page]), "Featured")
@@ -44,10 +58,11 @@ defmodule MojaUIDocsWeb.BlocksLiveTest do
     view |> element("#{block} button[value=code]") |> render_click()
     assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.SignInSimpleBasic")
 
-    view |> element("#{block}-files") |> render_change(%{"file" => "../registry"})
+    file = element(view, ~s(#{block} button[phx-value-file="sign_in_simple"]))
+    render_click(file, %{"file" => "../registry"})
     assert has_element?(view, "#{block} [data-slot=code-block]", "MyAppWeb.SignInSimpleBasic")
 
-    view |> element("#{block}-files") |> render_change(%{"file" => "sign_in_simple"})
+    render_click(file)
 
     assert has_element?(
              view,

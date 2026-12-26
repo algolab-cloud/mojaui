@@ -104,177 +104,189 @@ defmodule MojaUIDocsWeb.BlockFrame do
       )
 
     ~H"""
-    <section id={@id} aria-labelledby={"#{@id}-title"} class="flex min-w-0 flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <.segmented_tabs
-          class="max-md:order-2"
-          items={[
-            %{value: "preview", label: dgettext("pages", "Preview")},
-            %{value: "code", label: dgettext("pages", "Code")}
-          ]}
-          value={@view}
-          label={dgettext("pages", "Preview or code")}
-          on_change="view"
-          target={@myself}
-        />
-        <.separator orientation="vertical" class="h-4! max-md:hidden" />
-        <h2 id={"#{@id}-title"} class="min-w-0 flex-1 text-sm font-medium max-md:basis-full">
-          <.link navigate={"/components/" <> @name} class="hover:underline hover:underline-offset-4">
-            {@title}
-          </.link>
-        </h2>
-        <form
-          :if={length(@examples) > 1}
-          id={"#{@id}-examples"}
-          phx-change="example"
-          phx-target={@myself}
-          class="max-md:order-3"
-        >
-          <.native_select
-            id={"#{@id}-example"}
-            name="example"
-            size="sm"
-            value={@example}
-            options={@examples}
-            aria-label={dgettext("pages", "Example")}
-            class="max-w-72"
-          />
-        </form>
-        <div
-          :if={@view == "preview"}
-          role="group"
-          aria-label={dgettext("pages", "Preview")}
-          class="flex h-9 items-center gap-0.5 rounded-md border p-0.5 max-md:order-3"
-        >
-          <.button
-            :for={
-              {width, icon, text} <- [
-                {"computer", "monitor", dgettext("pages", "Computer width")},
-                {"tablet", "tablet", dgettext("pages", "Tablet width")},
-                {"phone", "smartphone", dgettext("pages", "Phone width")}
-              ]
-            }
-            variant="ghost"
-            size="icon"
-            label={text}
-            title={text}
-            aria-pressed={to_string(@width == width)}
-            phx-click="width"
-            phx-value-width={width}
-            phx-target={@myself}
-            class="size-7.5 rounded-sm aria-pressed:bg-accent max-lg:hidden"
-          >
-            <.page_icon name={icon} />
-          </.button>
-          <.separator orientation="vertical" class="mx-0.5 h-4! max-lg:hidden" />
-          <.button
-            variant="ghost"
-            size="icon"
-            href={@src}
-            target="_blank"
-            label={dgettext("pages", "Open in a new tab")}
-            title={dgettext("pages", "Open in a new tab")}
-            class="size-7.5 rounded-sm"
-          >
-            <.page_icon name="maximize" />
-          </.button>
-          <.button
-            variant="ghost"
-            size="icon"
-            label={dgettext("pages", "Load again")}
-            title={dgettext("pages", "Load again")}
-            phx-click="refresh"
-            phx-target={@myself}
-            class="size-7.5 rounded-sm"
-          >
-            <.page_icon name="refresh-cw" class="size-3.5" />
-          </.button>
-        </div>
-        <.copy_button
-          id={"#{@id}-copy"}
-          text={@command}
-          label={dgettext("pages", "Copy: %{text}", text: @command)}
-          variant="outline"
-          size="default"
-          class="max-w-full font-mono text-xs max-lg:hidden"
-        >
-          <span class="truncate">{@command}</span>
-        </.copy_button>
-      </div>
-
-      <div class={["rounded-xl bg-muted/60", @view != "preview" && "hidden"]}>
-        <div class={[
-          "mx-auto overflow-hidden rounded-xl border bg-background",
-          @width == "tablet" && "max-w-3xl",
-          @width == "phone" && "max-w-97.5"
-        ]}>
-          <iframe
-            id={"#{@id}-frame-#{@turn}"}
-            src={@src}
-            title={@title}
-            loading="lazy"
-            class={["block w-full bg-background", height(@name)]}
-          ></iframe>
-        </div>
-      </div>
-
-      <div
-        :if={@code}
-        class={["flex min-w-0 overflow-hidden rounded-xl border max-md:flex-col", height(@name)]}
+    <section id={@id} aria-labelledby={"#{@id}-title"} class="min-w-0">
+      <%!-- A phone is too narrow for the frame and its controls: a picture, and the way to the block. --%>
+      <.link
+        navigate={"/components/" <> @name}
+        data-slot="block-picture"
+        class="group grid grid-cols-1 gap-3 rounded-xl md:hidden"
       >
-        <nav
-          aria-label={dgettext("pages", "Files")}
-          class="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-e bg-muted/40 p-2 pt-4 max-md:hidden"
-        >
-          <div :for={{heading, files} <- grouped(@files)} class="grid gap-0.5">
-            <p class="mb-1 px-2 text-xs text-muted-foreground">{heading}</p>
-            <button
-              :for={{file, text} <- files}
-              type="button"
-              aria-current={@file == file && "true"}
-              phx-click="file"
-              phx-value-file={file}
+        <span class="flex items-baseline justify-between gap-4 text-sm">
+          <span class="min-w-0 truncate font-medium group-hover:underline group-hover:underline-offset-4">
+            {@title}
+          </span>
+          <span class="shrink-0 font-mono text-xs text-muted-foreground">{@name}</span>
+        </span>
+        <img
+          :for={{theme, class} <- [{"light", "dark:hidden"}, {"dark", "hidden dark:block"}]}
+          src={picture(@name, theme)}
+          alt=""
+          width="800"
+          height="500"
+          loading="lazy"
+          class={["h-auto w-full rounded-xl border", class]}
+        />
+      </.link>
+      <div class="flex flex-col gap-3 max-md:hidden">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <.segmented_tabs
+            items={[
+              %{value: "preview", label: dgettext("pages", "Preview")},
+              %{value: "code", label: dgettext("pages", "Code")}
+            ]}
+            value={@view}
+            label={dgettext("pages", "Preview or code")}
+            on_change="view"
+            target={@myself}
+          />
+          <.separator orientation="vertical" class="h-4!" />
+          <h2 id={"#{@id}-title"} class="min-w-0 flex-1 text-sm font-medium">
+            <.link navigate={"/components/" <> @name} class="hover:underline hover:underline-offset-4">
+              {@title}
+            </.link>
+          </h2>
+          <form
+            :if={length(@examples) > 1}
+            id={"#{@id}-examples"}
+            phx-change="example"
+            phx-target={@myself}
+          >
+            <.native_select
+              id={"#{@id}-example"}
+              name="example"
+              size="sm"
+              value={@example}
+              options={@examples}
+              aria-label={dgettext("pages", "Example")}
+              class="max-w-72"
+            />
+          </form>
+          <div
+            :if={@view == "preview"}
+            role="group"
+            aria-label={dgettext("pages", "Preview")}
+            class="flex h-9 items-center gap-0.5 rounded-md border p-0.5"
+          >
+            <.button
+              :for={
+                {width, icon, text} <- [
+                  {"computer", "monitor", dgettext("pages", "Computer width")},
+                  {"tablet", "tablet", dgettext("pages", "Tablet width")},
+                  {"phone", "smartphone", dgettext("pages", "Phone width")}
+                ]
+              }
+              variant="ghost"
+              size="icon"
+              label={text}
+              title={text}
+              aria-pressed={to_string(@width == width)}
+              phx-click="width"
+              phx-value-width={width}
               phx-target={@myself}
-              class="flex h-8 items-center gap-2 rounded-md px-2 text-start font-mono text-xs hover:bg-accent aria-current:bg-accent aria-current:font-medium"
+              class="size-7.5 rounded-sm aria-pressed:bg-accent max-lg:hidden"
             >
-              <.page_icon name="file-code" class="text-muted-foreground" />
-              <span class="truncate">{text}</span>
-            </button>
+              <.page_icon name={icon} />
+            </.button>
+            <.separator orientation="vertical" class="mx-0.5 h-4! max-lg:hidden" />
+            <.button
+              variant="ghost"
+              size="icon"
+              href={@src}
+              target="_blank"
+              label={dgettext("pages", "Open in a new tab")}
+              title={dgettext("pages", "Open in a new tab")}
+              class="size-7.5 rounded-sm"
+            >
+              <.page_icon name="maximize" />
+            </.button>
+            <.button
+              variant="ghost"
+              size="icon"
+              label={dgettext("pages", "Load again")}
+              title={dgettext("pages", "Load again")}
+              phx-click="refresh"
+              phx-target={@myself}
+              class="size-7.5 rounded-sm"
+            >
+              <.page_icon name="refresh-cw" class="size-3.5" />
+            </.button>
           </div>
-        </nav>
-        <form
-          id={"#{@id}-files"}
-          phx-change="file"
-          phx-target={@myself}
-          class="border-b p-2 md:hidden"
-        >
-          <.native_select
-            id={"#{@id}-file"}
-            name="file"
-            value={@file}
-            options={Enum.map(@files, fn {file, text} -> {text, file} end)}
-            aria-label={dgettext("pages", "File")}
-          />
-        </form>
-        <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
-          <.file_code
-            id={"#{@id}-code-#{@file}"}
-            title={path(@files, @file)}
-            code={@code}
-            class="rounded-none border-0"
-          />
+          <.copy_button
+            id={"#{@id}-copy"}
+            text={@command}
+            label={dgettext("pages", "Copy: %{text}", text: @command)}
+            variant="outline"
+            size="default"
+            class="max-w-full font-mono text-xs max-lg:hidden"
+          >
+            <span class="truncate">{@command}</span>
+          </.copy_button>
         </div>
+
+        <div class={["rounded-xl bg-muted/60", @view != "preview" && "hidden"]}>
+          <div class={[
+            "mx-auto overflow-hidden rounded-xl border bg-background",
+            @width == "tablet" && "max-w-3xl",
+            @width == "phone" && "max-w-97.5"
+          ]}>
+            <iframe
+              id={"#{@id}-frame-#{@turn}"}
+              src={@src}
+              title={@title}
+              loading="lazy"
+              class={["block w-full bg-background", height(@name)]}
+            ></iframe>
+          </div>
+        </div>
+
+        <div
+          :if={@code}
+          class={["flex min-w-0 overflow-hidden rounded-xl border", height(@name)]}
+        >
+          <nav
+            aria-label={dgettext("pages", "Files")}
+            class="flex w-64 shrink-0 flex-col gap-4 overflow-y-auto border-e bg-muted/40 p-2 pt-4"
+          >
+            <div :for={{heading, files} <- grouped(@files)} class="grid gap-0.5">
+              <p class="mb-1 px-2 text-xs text-muted-foreground">{heading}</p>
+              <button
+                :for={{file, text} <- files}
+                type="button"
+                aria-current={@file == file && "true"}
+                phx-click="file"
+                phx-value-file={file}
+                phx-target={@myself}
+                class="flex h-8 items-center gap-2 rounded-md px-2 text-start font-mono text-xs hover:bg-accent aria-current:bg-accent aria-current:font-medium"
+              >
+                <.page_icon name="file-code" class="text-muted-foreground" />
+                <span class="truncate">{text}</span>
+              </button>
+            </div>
+          </nav>
+          <div class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <.file_code
+              id={"#{@id}-code-#{@file}"}
+              title={path(@files, @file)}
+              code={@code}
+              class="rounded-none border-0"
+            />
+          </div>
+        </div>
+        <p :if={@code} class="flex items-start gap-2 text-sm text-muted-foreground">
+          <.icon name="info" class="mt-0.5" />
+          {dgettext(
+            "pages",
+            "MyAppWeb stands for your app. The command puts its real name in."
+          )}
+        </p>
       </div>
-      <p :if={@code} class="flex items-start gap-2 text-sm text-muted-foreground">
-        <.icon name="info" class="mt-0.5" />
-        {dgettext(
-          "pages",
-          "MyAppWeb stands for your app. The command puts its real name in."
-        )}
-      </p>
     </section>
     """
   end
+
+  # Drawn by scripts/block-pictures.mjs.
+  defp picture(name, theme),
+    do: MojaUIDocsWeb.Endpoint.static_path("/images/blocks/#{name}-#{theme}.webp")
 
   defp grouped([example, block | rest]) do
     [

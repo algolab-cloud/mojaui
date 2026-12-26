@@ -325,3 +325,25 @@ test.describe("the code is escaped", () => {
     ).toHaveText("def");
   });
 });
+
+test("lines that go on past the edge fade there, until scrolled to their end", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoExample("code_block", "demo");
+  const block = page.locator("[data-slot=code-block]").first();
+  const pre = block.locator("[data-slot=code-block-pre]");
+  const mask = () => pre.evaluate((el) => getComputedStyle(el).maskImage);
+  await expect(block).toHaveAttribute("data-more-end", "");
+  expect(await mask()).toContain("linear-gradient(to right");
+  await pre.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+  await expect(block).not.toHaveAttribute("data-more-end");
+  expect(await mask()).toBe("none");
+  await pre.evaluate((el) => (el.scrollLeft = 0));
+  await expect(block).toHaveAttribute("data-more-end", "");
+  // With room for every line there is nothing to fade.
+  await page.setViewportSize({ width: 1440, height: 844 });
+  await block.evaluate((el) => (el.style.width = "1200px"));
+  await expect(block).not.toHaveAttribute("data-more-end");
+});

@@ -135,58 +135,44 @@ defmodule MojaUIDocsWeb.HomeWall do
   @impl true
   def render(assigns) do
     ~H"""
-    <div id={@id} class="grid items-start gap-6 md:grid-cols-2">
-      <div class="grid items-start gap-6 xl:grid-cols-2">
+    <div id={@id} class="grid grid-cols-2 items-start gap-6">
+      <div class="grid items-start gap-6 max-md:grid-cols-2 xl:grid-cols-2">
         <div class="flex min-w-0 flex-col gap-6">
           <.controls id={@id} />
           <.menus />
-          <.wide>
-            <.usage id={@id} limit={@limit} myself={@myself} />
-            <.team id={@id} roles={@roles} myself={@myself} />
-          </.wide>
+          <.usage id={@id} limit={@limit} myself={@myself} />
+          <.team id={@id} roles={@roles} myself={@myself} />
         </div>
         <div class="flex min-w-0 flex-col gap-6">
           <.income id={@id} range={@range} myself={@myself} />
-          <.wide>
-            <.calls id={@id} calls={@calls} myself={@myself} />
-            <.channels id={@id} />
-            <.import_progress />
-          </.wide>
+          <.calls id={@id} calls={@calls} myself={@myself} />
+          <.channels id={@id} />
+          <.import_progress />
         </div>
       </div>
-      <div class="grid items-start gap-6 xl:grid-cols-2">
-        <.wide>
-          <div class="flex min-w-0 flex-col gap-6">
-            <.payment
-              id={@id}
-              method={@method}
-              phone={@phone}
-              error={@pay_error}
-              paid={@paid}
-              myself={@myself}
-            />
-            <.booking id={@id} day={@day} slot={@slot} myself={@myself} />
-            <.verify id={@id} code={@code} myself={@myself} />
-          </div>
-        </.wide>
+      <div class="grid items-start gap-6 max-md:grid-cols-2 xl:grid-cols-2">
+        <div class="flex min-w-0 flex-col gap-6">
+          <.payment
+            id={@id}
+            method={@method}
+            phone={@phone}
+            error={@pay_error}
+            paid={@paid}
+            myself={@myself}
+          />
+          <.booking id={@id} day={@day} slot={@slot} myself={@myself} />
+          <.verify id={@id} code={@code} myself={@myself} />
+        </div>
         <div class="flex min-w-0 flex-col gap-6">
           <.chat id={@id} messages={@messages} myself={@myself} />
-          <.wide>
-            <.delivery id={@id} />
-            <.alerts id={@id} />
-            <.feedback id={@id} stars={@stars} myself={@myself} />
-          </.wide>
+          <.delivery id={@id} />
+          <.alerts id={@id} />
+          <.feedback id={@id} stars={@stars} myself={@myself} />
         </div>
       </div>
     </div>
     """
   end
-
-  slot :inner_block, required: true
-
-  # What a phone leaves out: in one column the whole wall is some eight screens long.
-  defp wide(assigns),
-    do: ~H|<div class="max-md:hidden md:contents">{render_slot(@inner_block)}</div>|
 
   # ---------------------------------------------------------------------------
   # First column

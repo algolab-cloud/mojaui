@@ -17,7 +17,11 @@
 - The site has a font of its own, Inter, served by the site itself. Components do not need it.
 - The theme builder shows fonts in groups, each name in its own letters.
 - The theme builder's preview starts light or dark as the site is.
-- A phone gets a short wall on the home page, and code there never runs under a copy button.
+- A phone gets a small picture of the wall on the home page, and code there never runs under a copy button.
+- On a phone `/blocks` is a list of pictures, light or dark as the page is, each leading to its block.
+- The chart library is a file of its own, fetched by the first chart: a page without one carries
+  about half the JavaScript.
+- One `<main>` on every page of the gallery and the examples, and no two landmarks of one name.
 - `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
   page; an example may have a `description/0`, and `full?/0` for a preview with no padding.
@@ -104,11 +108,16 @@ Re-copy: timeline, message_scroller, pagination.
 - Fast presses all count: the server's answer to an older press no longer undoes a newer one
   (toggle group, select, combobox, calendar, date picker and every other widget with
   `on_change` or `on_open_change`). What the server says last is shown once nothing is pending.
+- `chart`: `window.loadEcharts`, a function that fetches the library when a page shows its first
+  chart. Apps that set `window.echarts` themselves stay as they are.
+- `sidebar_inset` has `tag`, and `sidebar_simple` `page_tag`: a `div` inside a layout with a
+  `<main>` of its own. The pager of a `data_table` is named after its table.
 - `calendar` and `date_picker`: a range or several days, months side by side, week numbers,
   booked days, a choice of month and year; ready-made periods, and a date with a time.
 - `combobox`: groups, a clear button, items with more than text, the first match marked, and
   opened from a button.
 - `drawer`: four sides, sizes, resting heights, a drawer in a drawer, and `desktop="dialog"`.
+- `code_block`: lines that go on past the edge fade out there.
 - `code_block`: `lines` with colours made on the server, marked and changed lines, a start line,
   wrap, "Show more", text that streams in, `:actions` and `:footer`. It has no border now, and
   its bar stands on the same grey as the code.

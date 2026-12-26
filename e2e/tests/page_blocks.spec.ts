@@ -108,23 +108,40 @@ test.describe("blocks @docs", () => {
     await expect(email).toHaveValue("");
   });
 
-  test("on a phone the file is chosen from a list", async ({
+  test("a phone gets a list of pictures in the page's theme, and no live block", async ({
     page,
     gotoPage,
+    forEachTheme,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await gotoPage("/blocks/sign-in", { locale: "en" });
-    const block = page.locator("#block-sign_in_simple");
-    await block.getByRole("button", { name: "Code", exact: true }).click();
-    await block
-      .getByLabel("File", { exact: true })
-      .selectOption("sign_in_simple.ex");
-    await expect(block.locator("[data-slot=code-block]")).toContainText(
-      "defmodule MyAppWeb.Components.UI.SignInSimple",
-    );
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(390);
+    const frames: string[] = [];
+    page.on("request", (r) => {
+      if (/\/examples\/\w+\/\w+\?/.test(r.url())) frames.push(r.url());
+    });
+    await forEachTheme(async (theme) => {
+      await gotoPage("/blocks", { theme, locale: "en" });
+      const pictures = page.locator("#blocks [data-slot=block-picture]");
+      await expect(pictures).toHaveCount(7);
+      const other = theme === "light" ? "dark" : "light";
+      const first = pictures.first();
+      await expect(first).toContainText("dashboard_full");
+      await expect(first.locator(`img[src*="-${theme}"]`)).toBeVisible();
+      await expect(first.locator(`img[src*="-${other}"]`)).toBeHidden();
+      for (const picture of await pictures.all()) {
+        await picture.scrollIntoViewIfNeeded();
+        const image = picture.locator(`img[src*="-${theme}"]`);
+        await expect
+          .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+          .toBe(800);
+        const box = (await image.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(390);
+      }
+      await expect(page.locator("#blocks iframe").first()).toBeHidden();
+    });
+    expect(frames).toEqual([]);
+    await page.locator("#block-sidebar_teams [data-slot=block-picture]").click();
+    await expect(page).toHaveURL(/\/components\/sidebar_teams/);
   });
 
   test("the theme switch reaches the previews", async ({ page }) => {

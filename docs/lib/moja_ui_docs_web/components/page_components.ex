@@ -33,7 +33,7 @@ defmodule MojaUIDocsWeb.PageComponents do
       <p :if={@note != []} class="text-sm font-medium text-muted-foreground">
         {render_slot(@note)}
       </p>
-      <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{@title}</h1>
+      <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{@title}</h1>
       <div class="max-w-2xl text-base text-pretty text-foreground/80 sm:text-lg">
         {render_slot(@inner_block)}
       </div>

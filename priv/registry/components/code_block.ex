@@ -173,7 +173,7 @@ defmodule MojaUI.Components.CodeBlock do
     <figure
       id={@id}
       phx-hook=".CodeBlock"
-      phx-mounted={JS.ignore_attributes(["data-copied", "data-expanded"])}
+      phx-mounted={JS.ignore_attributes(["data-copied", "data-expanded", "data-more-end"])}
       data-slot="code-block"
       data-copied-text={@copied_text}
       data-failed-text={@failed_text}
@@ -217,18 +217,22 @@ defmodule MojaUI.Components.CodeBlock do
         data-slot="code-block-pre"
         tabindex="0"
         style={@capped? && "--max-lines: #{@max_lines}"}
-        class={[
-          "m-0 overflow-x-auto bg-transparent font-mono outline-none " <>
-            "focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring",
-          if(@size == "sm", do: "py-2.5 text-xs leading-5", else: "py-4 text-sm leading-6"),
-          @header? && "pt-0",
-          @capped? && "max-h-[calc(var(--max-lines)*1lh+1rem)]",
-          @capped? && !@expandable && "overflow-y-auto",
-          @capped? && @expandable &&
-            "overflow-y-hidden group-data-[expanded=true]/code-block:max-h-none",
-          @more? &&
-            "mask-b-from-60% group-data-[expanded=true]/code-block:mask-none"
-        ]}
+        class={
+          [
+            "m-0 overflow-x-auto bg-transparent font-mono outline-none " <>
+              "focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring",
+            if(@size == "sm", do: "py-2.5 text-xs leading-5", else: "py-4 text-sm leading-6"),
+            @header? && "pt-0",
+            @capped? && "max-h-[calc(var(--max-lines)*1lh+1rem)]",
+            @capped? && !@expandable && "overflow-y-auto",
+            @capped? && @expandable &&
+              "overflow-y-hidden group-data-[expanded=true]/code-block:max-h-none",
+            # Lines go on past the edge: they fade out there, until scrolled to their end.
+            "group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]",
+            @more? &&
+              "mask-b-from-60% group-data-[expanded=true]/code-block:mask-b-from-100%"
+          ]
+        }
       ><code
           data-slot="code-block-code"
           data-line-numbers={@line_numbers && "true"}
@@ -300,6 +304,10 @@ defmodule MojaUI.Components.CodeBlock do
             this.copy(btn);
           };
           this.el.addEventListener("click", this.onClick);
+          // A scroll does not bubble, but it is seen on its way down.
+          this.el.addEventListener("scroll", () => this.edge(), { capture: true, passive: true });
+          this.sizes = new ResizeObserver(() => this.edge());
+          this.sizes.observe(this.pre());
           this.follow = true;
           this.updated();
         },
@@ -317,6 +325,16 @@ defmodule MojaUI.Components.CodeBlock do
           // The last addition arrives together with the end of `streaming`.
           if (this.follow && (this.streamed || this.el.getAttribute("aria-busy") === "true"))
             pre.scrollTop = pre.scrollHeight;
+          this.edge();
+        },
+
+        // Whether a line goes on past the right edge (code reads left to right).
+        edge() {
+          const pre = this.pre();
+          this.el.toggleAttribute(
+            "data-more-end",
+            pre.scrollWidth - pre.clientWidth - pre.scrollLeft > 1,
+          );
         },
 
         expand(more) {
@@ -330,6 +348,7 @@ defmodule MojaUI.Components.CodeBlock do
 
         destroyed() {
           this.el.removeEventListener("click", this.onClick);
+          this.sizes.disconnect();
           clearTimeout(this.timer);
         },
 

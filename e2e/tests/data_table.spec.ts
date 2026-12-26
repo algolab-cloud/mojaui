@@ -125,6 +125,38 @@ for (const width of [1440, 390]) {
       await expect(page.locator("#invoices-select-all")).toBeFocused();
     });
 
+    test("a filter goes back to the first page, and a bulk action spares what it hides", async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("data_table", "basic");
+      await page.locator("#invoices-row-2-select").click();
+      await page.locator("#invoices-next").click();
+      await expect(page.locator("#invoices-row-6")).toBeVisible();
+      const filter = page.getByRole("textbox", { name: "Filter invoices" });
+      await filter.fill("inv01");
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 1–3 of 3");
+      await expect(filter).toBeFocused();
+      await page.locator("#invoices-row-11-select").click();
+      await page.locator("#invoices-bulk").getByRole("button", { name: "Delete" }).click();
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 1–2 of 2");
+      await filter.fill("nothing");
+      await expect(page.getByText("No invoice matches")).toBeVisible();
+      await filter.fill("");
+      await expect(page.locator("#invoices-range")).toHaveText("Showing 1–5 of 11");
+      await expect(page.locator("#invoices-row-2")).toBeVisible();
+    });
+
+    test("the menu chooses the columns, with the keyboard too", async ({ page, gotoExample }) => {
+      await gotoExample("data_table", "basic");
+      await page.getByRole("button", { name: "Columns" }).press("Enter");
+      const amount = page.getByRole("menuitemcheckbox", { name: "Amount" });
+      await expect(amount).toHaveAttribute("aria-checked", "true");
+      await amount.press("Enter");
+      await expect(page.locator("#invoices-sort-amount")).toHaveCount(0);
+      await expect(page.locator("#invoices-sort-date")).toHaveCount(1);
+    });
+
     test("the pager stops at the last page and keeps the focus", async ({ page, gotoExample }) => {
       await gotoExample("data_table", "basic");
       const next = page.locator("#invoices-next");

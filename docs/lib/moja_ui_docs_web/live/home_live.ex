@@ -43,9 +43,15 @@ defmodule MojaUIDocsWeb.HomeLive do
 
       <section
         aria-label={dgettext("pages", "MojaUI at work")}
-        class="bg-linear-to-b from-background to-muted to-20% px-4 pb-16 sm:px-6 dark:to-background"
+        class="overflow-hidden bg-linear-to-b from-background to-muted to-20% px-4 pb-16 max-md:h-140 max-md:mask-b-from-50% max-md:pb-0 sm:px-6 dark:to-background"
       >
-        <div class="mx-auto max-w-360">
+        <%!-- A phone gets a small picture of it, the wall itself drawn at under half its size. --%>
+        <div
+          id="wall-frame"
+          phx-hook=".Wall"
+          phx-mounted={Phoenix.LiveView.JS.ignore_attributes("inert")}
+          class="mx-auto max-w-360 max-md:w-350 max-md:origin-top-left max-md:scale-45 max-md:rtl:origin-top-right"
+        >
           <.live_component module={MojaUIDocsWeb.HomeWall} id="wall" />
         </div>
       </section>
@@ -63,7 +69,10 @@ defmodule MojaUIDocsWeb.HomeLive do
               )}
             </p>
             <div class="flex items-center justify-between gap-3 rounded-lg border bg-card py-2 ps-4 pe-2 font-mono text-sm">
-              <code tabindex="0" class="min-w-0 rounded-sm overflow-x-auto whitespace-nowrap">{"mix moja_ui.add button dialog data_table"}</code>
+              <code
+                tabindex="0"
+                class="min-w-0 overflow-x-auto rounded-sm whitespace-nowrap max-sm:mask-r-from-[calc(100%-2rem)] max-sm:pe-8"
+              >{"mix moja_ui.add button dialog data_table"}</code>
               <.copy_button
                 id="copy-add"
                 text="mix moja_ui.add button dialog data_table"
@@ -91,6 +100,20 @@ defmodule MojaUIDocsWeb.HomeLive do
         </div>
       </section>
     </Layouts.app>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".Wall">
+      // At under half its size the wall is a picture: nothing in it takes a press or the focus.
+      export default {
+        mounted() {
+          this.phone = matchMedia("(width < 48rem)");
+          this.fit = () => this.el.toggleAttribute("inert", this.phone.matches);
+          this.phone.addEventListener("change", this.fit);
+          this.fit();
+        },
+        destroyed() {
+          this.phone.removeEventListener("change", this.fit);
+        },
+      };
+    </script>
     """
   end
 
