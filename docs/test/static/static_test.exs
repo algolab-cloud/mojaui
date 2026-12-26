@@ -61,7 +61,9 @@ defmodule MojaUIDocs.StaticTest do
 
     all =
       for hex <- @hexes do
-        for mode <- [:light, :dark], token <- Theme.colour_tokens(), reduce: Theme.shuffle(%Theme{}) do
+        for mode <- [:light, :dark],
+            token <- Theme.colour_tokens(),
+            reduce: Theme.shuffle(%Theme{}) do
           theme -> own(theme, mode, token, hex)
         end
       end
@@ -70,8 +72,15 @@ defmodule MojaUIDocs.StaticTest do
       for i <- 1..220 do
         for _ <- 1..rem(i, 5)//1, reduce: Theme.shuffle(%Theme{}) do
           theme ->
-            hex = Integer.to_string(:rand.uniform(0x1000000) - 1, 16) |> String.pad_leading(6, "0")
-            own(theme, Enum.random([:light, :dark]), Enum.random(Theme.colour_tokens()), "#" <> hex)
+            hex =
+              Integer.to_string(:rand.uniform(0x1000000) - 1, 16) |> String.pad_leading(6, "0")
+
+            own(
+              theme,
+              Enum.random([:light, :dark]),
+              Enum.random(Theme.colour_tokens()),
+              "#" <> hex
+            )
         end
       end
 
@@ -123,7 +132,13 @@ defmodule MojaUIDocs.StaticTest do
       code = Theme.encode(theme)
 
       wanted =
-        [code, code, Theme.css(theme), SiteTheme.style(theme), MojaUIDocs.ThemeBuilder.file(theme)]
+        [
+          code,
+          code,
+          Theme.css(theme),
+          SiteTheme.style(theme),
+          MojaUIDocs.ThemeBuilder.file(theme)
+        ]
         |> Enum.map(&IO.iodata_to_binary/1)
 
       assert got == wanted, "the theme #{code} differs"
@@ -131,7 +146,16 @@ defmodule MojaUIDocs.StaticTest do
   end
 
   test "codes that are none are refused in the same way", context do
-    codes = ["", "a", "a1", "b1HvWXNBcL", "zzzzzzzz", "a1HvWXNBcM", "a!", String.duplicate("a9", 400)]
+    codes = [
+      "",
+      "a",
+      "a1",
+      "b1HvWXNBcL",
+      "zzzzzzzz",
+      "a1HvWXNBcM",
+      "a!",
+      String.duplicate("a9", 400)
+    ]
 
     there =
       run(context, "codes", [{Theme, :decode, 1}], JSON.encode!(codes), """
@@ -151,7 +175,12 @@ defmodule MojaUIDocs.StaticTest do
     terms =
       ["", "é", "a longer text than twelve bytes", nil, true, :é, :"ne—w", [], {}, %{}, 0, -5] ++
         [1.5, 0.0, -2.25e10, 134_217_727, 134_217_728, -134_217_728, 2 ** 40, 2 ** 64, -(2 ** 70)] ++
-        [{nil, "", [%{value: "", label: "Any"}]}, ["a", "b", 1], [[1, 2], [3]], %{"a" => {1, 2.5}}]
+        [
+          {nil, "", [%{value: "", label: "Any"}]},
+          ["a", "b", 1],
+          [[1, 2], [3]],
+          %{"a" => {1, 2.5}}
+        ]
 
     there =
       run(context, "hashes", [], ["[", Enum.map_intersperse(terms, ",", &Emit.value/1), "]"], """
@@ -165,7 +194,8 @@ defmodule MojaUIDocs.StaticTest do
     line =
       File.read!(Path.expand("../support/static_needs_a_server.ex", __DIR__))
       |> String.split("\n")
-      |> Enum.find_index(&(&1 =~ "File.read")) |> Kernel.+(1)
+      |> Enum.find_index(&(&1 =~ "File.read"))
+      |> Kernel.+(1)
 
     assert {:error, faults} = Bundle.build(context.compiler, [[MojaUIDocs.Test.NeedsAServer]])
 

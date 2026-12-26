@@ -84,7 +84,9 @@ defmodule MojaUIDocsWeb.GuidesTest do
     test "every link leads to a page" do
       docs = for {slug, _title} <- GuideLive.pages(), do: "/docs/#{slug}"
       components = for %{"name" => name} <- Registry.components(), do: "/components/#{name}"
-      known = MapSet.new(docs ++ components ++ @site_pages)
+
+      known =
+        MapSet.new([MojaUIDocsWeb.Layouts.repository_url() | docs ++ components ++ @site_pages])
 
       for {l, slug} <- guides(),
           [link] <-

@@ -31,9 +31,12 @@ defmodule MojaUIDocsWeb.SiteTest do
       refute has_element?(view, "#all-components a[href='/components/sign_in_simple']")
     end
 
-    test "nothing links to a repository while the setting is off", %{conn: conn} do
-      assert MojaUIDocsWeb.Layouts.repository_url() == nil
-      refute conn |> get("/components/dialog") |> html_response(200) =~ "github.com"
+    test "every page links to the repository", %{conn: conn} do
+      url = MojaUIDocsWeb.Layouts.repository_url()
+      assert "https://github.com/" <> _ = url
+
+      for path <- ["/", "/components/dialog", "/docs/installation"],
+          do: assert(conn |> get(path) |> html_response(200) =~ ~s(href="#{url}"), path)
     end
   end
 

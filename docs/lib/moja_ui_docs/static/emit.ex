@@ -18,6 +18,15 @@ defmodule MojaUIDocs.Static.Emit do
   # do, so a guard made of them needs no `try`.
   @choosy ~w(and or not)a
 
+  # What LiveView asks before each part of a template. They answer true or false too.
+  @changed [
+    {Phoenix.LiveView.Engine, :changed_assign?, 2},
+    {Phoenix.LiveView.Engine, :nested_changed_assign?, 4}
+  ]
+
+  # A path in the code (`__ENV__.file`) says where the site was built. It starts here instead.
+  @root Path.expand("../../../..", __DIR__) <> "/"
+
   # Modules that ask a function where it was written (`Function.info/2`).
   @named [TwMerge.Config]
 
@@ -34,6 +43,7 @@ defmodule MojaUIDocs.Static.Emit do
       atoms: MapSet.new(),
       lines: %{},
       line: nil,
+      tests: MapSet.new(),
       replace: replace,
       natives: natives
     })
@@ -158,7 +168,31 @@ defmodule MojaUIDocs.Static.Emit do
     {names, :cerl.fun_body(core), env}
   end
 
-  defp bind(env, var, js), do: Map.put(env, :cerl.var_name(var), js)
+  defp bind(env, var, js) do
+    known(var, false)
+    Map.put(env, :cerl.var_name(var), js)
+  end
+
+  # Notes whether a variable is known to be true or false (`test?/1`).
+  defp known(var, yes?) do
+    st = Process.get(:emit)
+    change = if yes?, do: &MapSet.put/2, else: &MapSet.delete/2
+    Process.put(:emit, %{st | tests: change.(st.tests, :cerl.var_name(var))})
+  end
+
+  # The answer of `ask`, asked while the variable of a `let` is known as a test, if it is one.
+  defp with_let(core, ask) do
+    before = Process.get(:emit).tests
+
+    case :cerl.let_vars(core) do
+      [var] -> known(var, test?(:cerl.let_arg(core)))
+      vars -> Enum.each(vars, &known(&1, false))
+    end
+
+    answer = ask.(:cerl.let_body(core))
+    Process.put(:emit, %{Process.get(:emit) | tests: before})
+    answer
+  end
 
   # Whether a call to `self` stands at the end of the body.
   defp loops?(core, self) do
@@ -195,16 +229,8 @@ defmodule MojaUIDocs.Static.Emit do
 
         case {vars, simple?(arg)} do
           {[var], true} ->
-            {pre, js} = ex(arg, env)
-
-            if atomic?(js) do
-              [pre, gen(:cerl.let_body(core), target, bind(env, var, js))]
-            else
-              name = fresh()
-
-              [pre, "const ", name, "=", js, ";"] ++
-                [gen(:cerl.let_body(core), target, bind(env, var, name))]
-            end
+            {pre, inner} = keep(var, arg, :cerl.let_body(core), env)
+            [pre, gen(:cerl.let_body(core), target, inner)]
 
           _ ->
             names = Enum.map(vars, fn _ -> fresh() end)
@@ -282,6 +308,28 @@ defmodule MojaUIDocs.Static.Emit do
     end
   end
 
+  # The variable of a `let`: a name for its value, or the value itself where that is as good.
+  defp keep(var, arg, body, env) do
+    test? = test?(arg)
+    {pre, js} = ex(arg, env)
+
+    {pre, js} =
+      if atomic?(js) or (pre == [] and test? and safe?(arg) and uses(body, var) <= 1) do
+        {pre, js}
+      else
+        name = fresh()
+        {[pre, "const ", name, "=", js, ";"], name}
+      end
+
+    env = bind(env, var, js)
+    known(var, test?)
+    {pre, env}
+  end
+
+  defp uses(core, var) do
+    :cerl_trees.fold(fn node, n -> if same?(node, var), do: n + 1, else: n end, 0, core)
+  end
+
   # The new values are all made before the first is put in its place.
   defp assign_all([one], [arg]), do: [one, "=", arg, ";"]
 
@@ -344,6 +392,45 @@ defmodule MojaUIDocs.Static.Emit do
   end
 
   defp gen_case(core, target, env) do
+    cond do
+      match?({_, _}, field(core)) ->
+        plain(core, target, env)
+
+      parts = choice(core) ->
+        {arg, yes, no} = parts
+        {pre, test} = ex(arg, env)
+        test = if test?(arg), do: test, else: [test, "===true"]
+        [pre, "if(", test, "){", gen(yes, target, env), "}else{", gen(no, target, env), "}"]
+
+      true ->
+        gen_clauses(core, target, env)
+    end
+  end
+
+  # `map.field`: the value in the map, or what Elixir does when there is none.
+  defp field(core) do
+    with :case <- :cerl.type(core),
+         [found, other] <- :cerl.case_clauses(core),
+         [pat] <- :cerl.clause_pats(found),
+         :map <- :cerl.type(pat),
+         [pair] <- :cerl.map_es(pat),
+         true <- plain_guard?(found) and plain_guard?(other),
+         value = :cerl.map_pair_val(pair),
+         :var <- :cerl.type(value),
+         true <- same?(:cerl.clause_body(found), value),
+         inner = :cerl.clause_body(other),
+         :case <- :cerl.type(inner),
+         call = :cerl.case_arg(inner),
+         :call <- :cerl.type(call),
+         true <- literal?(:cerl.call_module(call), :elixir_erl_pass),
+         true <- literal?(:cerl.call_name(call), :no_parens_remote) do
+      {:cerl.case_arg(core), :cerl.map_pair_key(pair)}
+    else
+      _ -> nil
+    end
+  end
+
+  defp gen_clauses(core, target, env) do
     arg = :cerl.case_arg(core)
     clauses = :cerl.case_clauses(core)
 
@@ -435,17 +522,27 @@ defmodule MojaUIDocs.Static.Emit do
       literal?(List.last(:cerl.call_args(core)), true)
   end
 
-  # `a and b`, `a or b`: a case of true, false and (never) something else.
+  # `a and b`, `a or b`, `if`: a case of true, false and (never) something else.
   defp choice(core) do
     with :case <- :cerl.type(core),
-         [yes, no | rest] <- :cerl.case_clauses(core),
-         [p, q] <- :cerl.clause_pats(yes) ++ :cerl.clause_pats(no),
-         true <- literal?(p, true) and literal?(q, false),
-         true <- plain_guard?(yes) and plain_guard?(no),
-         true <- rest == [] or (length(rest) == 1 and test?(:cerl.case_arg(core))) do
+         [one, two | rest] <- :cerl.case_clauses(core),
+         [p, q] <- :cerl.clause_pats(one) ++ :cerl.clause_pats(two),
+         true <- plain_guard?(one) and plain_guard?(two),
+         {yes, no} <- sides(p, q, one, two),
+         true <- rest == [] or (length(rest) == 1 and test?(:cerl.case_arg(core))),
+         # Without a third clause, something else than true and false is an error to be told.
+         true <- rest != [] or literal?(p, true) or test?(:cerl.case_arg(core)) do
       {:cerl.case_arg(core), :cerl.clause_body(yes), :cerl.clause_body(no)}
     else
       _ -> nil
+    end
+  end
+
+  defp sides(p, q, one, two) do
+    cond do
+      literal?(p, true) and literal?(q, false) -> {one, two}
+      literal?(p, false) and literal?(q, true) -> {two, one}
+      true -> nil
     end
   end
 
@@ -459,13 +556,18 @@ defmodule MojaUIDocs.Static.Emit do
       :literal ->
         is_boolean(:cerl.concrete(core))
 
+      :var ->
+        MapSet.member?(Process.get(:emit).tests, :cerl.var_name(core))
+
       :call ->
-        :cerl.is_literal(:cerl.call_module(core)) and :cerl.is_literal(:cerl.call_name(core)) and
-          :cerl.concrete(:cerl.call_module(core)) == :erlang and
-          :cerl.concrete(:cerl.call_name(core)) in @tests
+        {m, f} = {:cerl.call_module(core), :cerl.call_name(core)}
+
+        :cerl.is_literal(m) and :cerl.is_literal(f) and
+          ((:cerl.concrete(m) == :erlang and :cerl.concrete(f) in @tests) or
+             {:cerl.concrete(m), :cerl.concrete(f), length(:cerl.call_args(core))} in @changed)
 
       :let ->
-        test?(:cerl.let_body(core))
+        with_let(core, &test?/1)
 
       :case ->
         case choice(core) do
@@ -494,7 +596,7 @@ defmodule MojaUIDocs.Static.Emit do
 
     case :cerl.type(core) do
       :let ->
-        safe?(:cerl.let_arg(core)) and safe?(:cerl.let_body(core))
+        safe?(:cerl.let_arg(core)) and with_let(core, &safe?/1)
 
       :case ->
         case choice(core) do
@@ -705,8 +807,10 @@ defmodule MojaUIDocs.Static.Emit do
   # --- expressions ----------------------------------------------------------------------
 
   # Expressions with no statements of their own can be put where the value is used.
-  defp simple?(core),
-    do: :cerl.type(core) not in [:case, :letrec, :try, :catch, :let, :seq, :values, :receive]
+  defp simple?(core) do
+    :cerl.type(core) not in [:case, :letrec, :try, :catch, :let, :seq, :values, :receive] or
+      match?({_, _}, field(core))
+  end
 
   defp atomic?(js), do: IO.iodata_to_binary(js) =~ ~r/\A(?:[\w$]+|\x01[^\x02]*\x02)\z/
 
@@ -735,6 +839,19 @@ defmodule MojaUIDocs.Static.Emit do
   defp ex(core, env) do
     core = simpler(core)
 
+    case field(core) do
+      {map, key} ->
+        {pre, [map, key]} = exs([map, key], env)
+        # Reached only when the map has no such field, but reached.
+        _ = remote({:elixir_erl_pass, :no_parens_remote, 2})
+        {pre, ["$.dot(", map, ",", key, ")"]}
+
+      nil ->
+        choose(core, env)
+    end
+  end
+
+  defp choose(core, env) do
     with {arg, yes, no} <- choice(core),
          {pre, test} <- ex(arg, env),
          {[], a} <- ex(yes, no_loop(env)),
@@ -817,10 +934,25 @@ defmodule MojaUIDocs.Static.Emit do
         note(:calls, {:unsupported, :receive, 0})
         {[], "$.primop.receive()"}
 
+      :let ->
+        case :cerl.let_vars(core) do
+          [var] ->
+            {pre, env} = keep(var, :cerl.let_arg(core), :cerl.let_body(core), no_loop(env))
+            {more, js} = ex(:cerl.let_body(core), env)
+            {tidy([pre, more]), js}
+
+          _ ->
+            stated(core, env)
+        end
+
       _ ->
-        name = fresh()
-        {["let ", name, ";", gen(core, {:vars, [name]}, no_loop(env))], name}
+        stated(core, env)
     end
+  end
+
+  defp stated(core, env) do
+    name = fresh()
+    {["let ", name, ";", gen(core, {:vars, [name]}, no_loop(env))], name}
   end
 
   defp line(n) when is_integer(n) and n > 0, do: n
@@ -1072,6 +1204,7 @@ defmodule MojaUIDocs.Static.Emit do
   def value(n) when is_integer(n) and abs(n) <= 9_007_199_254_740_991, do: Integer.to_string(n)
   def value(n) when is_integer(n), do: [Integer.to_string(n), "n"]
   def value(f) when is_float(f), do: ["new Flt(", Float.to_string(f), ")"]
+  def value(@root <> file), do: bytes(file)
   def value(b) when is_binary(b), do: bytes(b)
   def value([]), do: "NIL"
 
@@ -1080,6 +1213,10 @@ defmodule MojaUIDocs.Static.Emit do
     tail = if tail == [], do: [], else: [",", value(tail)]
     ["T([", proper |> Enum.map(&value/1) |> Enum.intersperse(","), "]", tail, ")"]
   end
+
+  # What the machine made of a pattern is of no use to a browser (`re` in `natives.js`).
+  def value({:re_pattern, _, _, _, made} = pattern) when made != "",
+    do: pattern |> put_elem(4, "") |> value()
 
   def value(tuple) when is_tuple(tuple),
     do: ["[", tuple |> Tuple.to_list() |> Enum.map(&value/1) |> Enum.intersperse(","), "]"]

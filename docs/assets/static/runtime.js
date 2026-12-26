@@ -52,6 +52,14 @@ export const $ = {
     m.defined = true
     Object.assign(m.own, functions, natives.get(name))
   },
+  // `map.field`
+  dot(m, key) {
+    const v = m instanceof term.EMap ? term.mget(m, key) : undefined
+    if (v !== undefined) return v
+    const [is, what] = table("elixir_erl_pass").calls["no_parens_remote/2"](m, key)
+    if (is === A("ok")) return what
+    throw err(what)
+  },
   dyn: (m, key) => {
     if (m instanceof Atom) return table(m.name).calls[key]
     throw err([A("undef"), utf8.from(String(m))])
