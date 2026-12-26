@@ -68,6 +68,27 @@ test("live navigation to many charts fetches it once, and nothing moves @docs", 
   expect(seen).toHaveLength(1);
 });
 
+test("a chart far down the page is fetched for when it comes near", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.addInitScript(() =>
+    document.addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = "body { padding-top: 4000px }";
+      document.head.append(style);
+    }),
+  );
+  const seen = downloads(page);
+  await gotoExample("chart", "bar");
+  await page.waitForTimeout(500);
+  expect(seen).toEqual([]);
+  await expect(ready(page)).toHaveCount(0);
+  await page.locator("[data-slot=chart]").scrollIntoViewIfNeeded();
+  await expect(ready(page)).toHaveCount(1);
+  expect(seen).toHaveLength(1);
+});
+
 test("it loads and draws under a strict content security policy", async ({
   page,
   context,
@@ -111,6 +132,7 @@ test("an app that sets window.echarts itself draws as before, and fetches nothin
   gotoExample,
 }) => {
   await gotoExample("chart", "bar");
+  await expect(ready(page)).toHaveCount(1);
   const url = await page.evaluate(
     () => performance.getEntriesByType("resource").map((r) => r.name).find((n) => /\/js\/echarts/.test(n)),
   );

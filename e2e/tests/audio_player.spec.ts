@@ -48,6 +48,8 @@ const ready = (page: Page, id: string) =>
  * sounds made here and the examples' own. (Headless Chromium is also started
  * with `--mute-audio`; WebKit has no such switch.)
  */
+// `@sound`: the sound has to play. scripts/pages-check.sh leaves these out, and says so, where
+// the browser plays none even on a blank page (static/sound.mjs).
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
@@ -78,7 +80,7 @@ test.describe("axe", () => {
   }
 });
 
-test("play and pause from the keyboard, and the button says which", async ({
+test("play and pause from the keyboard, and the button says which", { tag: "@sound" }, async ({
   page,
   gotoExample,
 }) => {
@@ -131,7 +133,7 @@ test("in right-to-left the left arrow moves on", async ({
   await expect.poll(() => currentTime(page, "example-one")).toBeCloseTo(5, 0);
 });
 
-test("speed, download, and both stay after server patches", async ({
+test("speed, download, and both stay after server patches", { tag: "@sound" }, async ({
   page,
   gotoExample,
 }) => {
@@ -180,7 +182,7 @@ test("a reconnect keeps the sound where it is", async ({
   expect(await currentTime(page, "example-one")).toBeCloseTo(5, 0);
 });
 
-test("only one sound plays at a time", async ({ page, gotoExample }) => {
+test("only one sound plays at a time", { tag: "@sound" }, async ({ page, gotoExample }) => {
   await gotoExample("audio_player", "list");
   await page.getByRole("button", { name: "Play Message 1" }).click();
   await expect(player(page, "example-1")).toHaveAttribute(
@@ -202,7 +204,7 @@ test("only one sound plays at a time", async ({ page, gotoExample }) => {
   await expect(page.getByRole("link")).toHaveCount(0);
 });
 
-test("loading, a server error, and a sound that cannot be read", async ({
+test("loading, a server error, and a sound that cannot be read", { tag: "@sound" }, async ({
   page,
   gotoExample,
 }) => {

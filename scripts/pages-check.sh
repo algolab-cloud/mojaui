@@ -11,9 +11,12 @@
 #      example, nothing that moves (e2e/static/open.mjs);
 #   2. every example is pressed, typed into and chosen from on both sites, in English and in
 #      Kiswahili, and has to look the same afterwards (e2e/static/compare.mjs);
-#   3. the browser tests of the docs app run on the files (e2e/tests, with axe).
+#   3. the browser tests of the docs app run on the files (e2e/tests, with axe), in the
+#      browsers that PAGES_TESTS names ("chromium webkit"). Where a browser plays no sound even
+#      on a blank page, the tests that need one are left out and named at the end.
 #
-# At most PAGES_WORKERS (6) browser pages at a time. Exit status 0 means that all passed.
+# At most PAGES_WORKERS (6) browser pages at a time. Exit status 0 means that all that
+# can run here passed.
 
 set -uo pipefail
 
@@ -25,6 +28,7 @@ workers="${PAGES_WORKERS:-6}"
 work="$(mktemp -d "${TMPDIR:-/tmp}/moja_ui_pages.XXXXXX")"
 servers=()
 failed=0
+not_run=
 
 say() { printf '\n==> %s\n' "$*"; }
 stop() { printf '\npages-check: %s\n' "$*" >&2; exit 1; }
@@ -84,9 +88,24 @@ for locale in en sw; do
     node static/compare.mjs "http://localhost:$live" "$site" --locale "$locale" --workers "$(( workers > 5 ? workers / 3 : 1 ))" --part "{i}/3"
 done
 export E2E_STATIC_BASE="$base" E2E_DOCS_URL="http://localhost:$port"
-for browser in ${PAGES_TESTS:-chromium}; do
+for browser in ${PAGES_TESTS:-chromium webkit}; do
+  only=()
+  node static/sound.mjs "$browser"
+  if [ $? = 3 ]; then
+    list="$(./node_modules/.bin/playwright test --project "$browser" --grep @sound --list | grep -F "[$browser]")"
+    [ -n "$list" ] || stop "no test has the tag @sound"
+    not_run+="$list"$'\n'
+    only=(--grep-invert @sound)
+    say "$browser plays no sound on this machine, not even on a blank page: $(wc -l <<<"$list" | tr -d ' ') tests CANNOT RUN HERE"
+    printf '%s\n' "$list"
+  fi
   parts "the browser tests on the files, $browser" 2 \
-    npx playwright test --project "$browser" --workers "$each" --shard "{i}/2" --output "$work/results-{i}"
+    ./node_modules/.bin/playwright test --project "$browser" --workers "$each" --shard "{i}/2" --output "$work/results-{i}" ${only[@]+"${only[@]}"}
 done
 
-if [ "$failed" = 0 ]; then say "all passed"; else stop "FAILED"; fi
+if [ -n "$not_run" ]; then
+  say "could not run here, and did not pass ($(printf '%s' "$not_run" | wc -l | tr -d ' ')): no sound plays in this browser on this machine"
+  printf '%s' "$not_run"
+fi
+if [ "$failed" != 0 ]; then stop "FAILED"; fi
+if [ -n "$not_run" ]; then say "all that could run here passed"; else say "all passed"; fi

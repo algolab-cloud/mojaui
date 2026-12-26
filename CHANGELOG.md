@@ -4,6 +4,11 @@
 
 144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 857 examples.
 
+### Fixed
+
+- Calendar and date picker: a key that moves to another month keeps the focus in Chromium, also
+  when the day that was left still shows there.
+
 ### The docs site
 
 - A new frame: a header with a search (Cmd or Ctrl K) over guides, components and blocks in
@@ -19,8 +24,10 @@
 - The theme builder's preview starts light or dark as the site is.
 - A phone gets a small picture of the wall on the home page, and code there never runs under a copy button.
 - On a phone `/blocks` is a list of pictures, light or dark as the page is, each leading to its block.
-- The chart library is a file of its own, fetched by the first chart: a page without one carries
-  about half the JavaScript.
+- The chart library is a file of its own, fetched when a chart comes near the screen: a page
+  without one carries about half the JavaScript.
+- The whole site can be files: `mix moja_ui.docs.export`, and `scripts/pages-release.sh` for the
+  export with its checks (`docs/decisions/P1-01-static-site.md`).
 - One `<main>` on every page of the gallery and the examples, and no two landmarks of one name.
 - `/components/chart` shows nine charts and leads to the gallery at `/charts/area`.
 - `priv/registry/docs/<name>.usage.md` and `<name>.usage.sw.md` add a guide to a component's
