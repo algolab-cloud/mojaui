@@ -64,4 +64,15 @@ test.describe("colours @docs", () => {
       .poll(() => title.evaluate((el) => { const b = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(b.x + 5, b.y + 5)); }))
       .toBe(true);
   });
+
+  test("the heading takes two lines on a phone, in both languages", async ({ page, gotoPage }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const locale of ["en", "sw"] as const) {
+      await gotoPage("/colors", { locale });
+      const lines = await page
+        .locator("#colors-hero h1")
+        .evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+      expect(Math.round(lines)).toBe(2);
+    }
+  });
 });
