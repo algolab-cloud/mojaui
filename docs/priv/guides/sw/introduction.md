@@ -39,7 +39,7 @@ Seva inamiliki hali. Dialog ina `open`, select ina `value`, jedwali lina query, 
 
 ## Ulinganisho
 
-| | MojaUI | Kifurushi cha vijenzi ndani ya deps | shadcn/ui |
+| Swali | MojaUI | Kifurushi cha vijenzi ndani ya deps | shadcn/ui |
 |---|---|---|---|
 | Kwa | Phoenix LiveView | Phoenix LiveView | React |
 | Msimbo uko kwenye programu yako | Ndiyo | Hapana | Ndiyo |

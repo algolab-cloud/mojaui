@@ -39,7 +39,7 @@ The server owns the state. A dialog has `open`, a select has `value`, a table ha
 
 ## How it compares
 
-| | MojaUI | A component package in deps | shadcn/ui |
+| Question | MojaUI | A component package in deps | shadcn/ui |
 |---|---|---|---|
 | For | Phoenix LiveView | Phoenix LiveView | React |
 | The source is in your app | Yes | No | Yes |
