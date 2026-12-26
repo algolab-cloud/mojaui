@@ -64,6 +64,47 @@ import "./echarts"
 
 For a pie, add `PieChart` to both lists, for a radar `RadarChart` and `RadarComponent`. If the library is missing, the page still works: the chart's place shows a short message, and the browser's console says what to add.
 
+### Only on the pages that show a chart
+
+ECharts is a large part of an app's JavaScript. To download it only where a chart is, make it a file of its own.
+
+1. In `config/config.exs`, give esbuild both files: `js/app.js js/echarts.js --bundle …`.
+2. In `app.js`, write `import "./load_echarts"` in place of `import "./echarts"`, and make that file:
+
+```js
+// assets/js/load_echarts.js
+const src = document.currentScript?.dataset.echarts || "/assets/js/echarts.js"
+let loading
+
+window.loadEcharts = () =>
+  (loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script")
+    script.src = src
+    script.onload = resolve
+    script.onerror = () => {
+      loading = null
+      script.remove()
+      reject(new Error(`${src} did not load`))
+    }
+    document.head.append(script)
+  }))
+```
+
+3. In `root.html.heex`, say where the file is, on the script tag of `app.js`:
+
+```heex
+<script
+  defer
+  phx-track-static
+  type="text/javascript"
+  src={~p"/assets/js/app.js"}
+  data-echarts={~p"/assets/js/echarts.js"}
+>
+</script>
+```
+
+The first chart calls `window.loadEcharts` and draws when the file is there. The chart's box has its height from the start, so nothing on the page moves. Under a content security policy, `script-src 'self'` is enough. An app that sets `window.echarts` itself needs none of this.
+
 ## Describe the chart
 
 `options` is an ECharts option as an Elixir map. Any example from its documentation can be written this way, as long as it has no functions in it.

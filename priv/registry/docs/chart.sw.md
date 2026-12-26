@@ -37,6 +37,8 @@ echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, LegendCompone
 window.echarts = echarts
 ```
 
+Ili ipakuliwe tu kwenye ukurasa wenye chati, weka `window.loadEcharts` badala ya `window.echarts`: function inayorudisha promise na kuweka maktaba kwenye `window.echarts`. Chati ya kwanza huiita. Mwongozo wa Chati unaonyesha jinsi ya kufanya.
+
 Sajili aina za chati unazochora tu. Bila `window.echarts` chati haivunji ukurasa: kontena huonyesha ujumbe mfupi uliotafsiriwa (`data-state="missing"`) na konsoli ya kivinjari husema nini cha kuongeza.
 
 Hakuna kinachohitaji `unsafe-eval`. Chini ya sera ya usalama wa maudhui isiyo na `style-src 'unsafe-inline'`, weka `tooltip: %{renderMode: "richText"}`: kidokezo huchorwa ndani ya chati.

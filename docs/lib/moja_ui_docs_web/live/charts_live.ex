@@ -188,19 +188,19 @@ defmodule MojaUIDocsWeb.ChartsLive do
       // pointer moves it, as anywhere.
       export default {
         mounted() {
-          this.shown = new WeakSet();
-          this.show = () => {
+          // The library may still be on its way: until then no chart is ready.
+          this.timer = setInterval(() => {
+            if (document.querySelector("#charts [data-slot=chart] [data-state=loading]")) return;
+            clearInterval(this.timer);
             for (const el of document.querySelectorAll("#charts [data-slot=chart] [data-state=ready]")) {
-              const chart = window.echarts?.getInstanceByDom(el);
-              if (!chart || this.shown.has(chart)) continue;
-              this.shown.add(chart);
-              chart.dispatchAction({type: "showTip", seriesIndex: 0, dataIndex: 3});
+              window.echarts
+                ?.getInstanceByDom(el)
+                ?.dispatchAction({type: "showTip", seriesIndex: 0, dataIndex: 3});
             }
-          };
-          this.timer = setTimeout(this.show, 100);
+          }, 100);
         },
         destroyed() {
-          clearTimeout(this.timer);
+          clearInterval(this.timer);
         },
       };
     </script>

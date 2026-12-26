@@ -252,7 +252,7 @@ PATH="$NO_NODE_PATH" ROOT="$root" APP="$app" COMPONENTS="${components[*]}" elixi
 
   app_js = Path.join(app, "priv/static/assets/js/app.js")
   gz = app_js |> File.read!() |> :zlib.gzip() |> byte_size()
-  IO.puts("\nthe host bundle (LiveView, the installed widgets; with --all also the examples and ECharts): priv/static/assets/js/app.js " <>
+  IO.puts("\nthe host bundle (LiveView, the installed widgets; with --all also the examples): priv/static/assets/js/app.js " <>
     "#{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
 '
 
@@ -272,7 +272,7 @@ if [ -n "$all" ]; then
     IO.puts("widgets: #{map_size(manifest["widgets"])}; every widget and shared chunk, once: #{length(files)} files, #{Float.round(total / 1024, 1)} kB gzipped")
     app_js = Path.join(app, "priv/static/assets/js/app.js")
     gz = app_js |> File.read!() |> :zlib.gzip() |> byte_size()
-    IO.puts("host bundle with every widget, the examples and ECharts: priv/static/assets/js/app.js #{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
+    IO.puts("host bundle with every widget and the examples (ECharts is a file of its own): priv/static/assets/js/app.js #{Float.round(File.stat!(app_js).size / 1024, 1)} kB, #{Float.round(gz / 1024, 1)} kB gzipped")
   '
 fi
 

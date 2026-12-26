@@ -60,6 +60,11 @@ defmodule MojaUI.Components.Chart do
   works too and is simply larger. Use `SVGRenderer` (the default `renderer`) or
   `CanvasRenderer` with `renderer="canvas"`.
 
+  To download it only on a page that shows a chart, set `window.loadEcharts`
+  instead of `window.echarts`: a function that returns a promise and puts the
+  library on `window.echarts`. The first chart calls it. The Charts guide shows
+  how, with the bundler a new Phoenix app comes with.
+
   Nothing here needs `unsafe-eval` or an inline script. ECharts' tooltip does use
   inline styles; under a content security policy without
   `style-src 'unsafe-inline'`, set `tooltip: %{renderMode: "richText"}`, which
@@ -157,7 +162,8 @@ defmodule MojaUI.Components.Chart do
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Chart">
       // Draws the ECharts options in `data-options`. ECharts is not bundled
-      // here: the host puts it on `window.echarts` (see the component doc).
+      // here: the host puts it on `window.echarts`, at once or when
+      // `window.loadEcharts` is called (see the component doc).
       const CSS_VAR = /^var\((--[\w-]+)\)$/;
 
       // ECharts parses colours itself, to derive hover shades, and only
@@ -335,13 +341,28 @@ defmodule MojaUI.Components.Chart do
           else this.begin();
         },
 
-        begin() {
+        async begin() {
+          if (!window.echarts && typeof window.loadEcharts === "function") {
+            // A patch while the library is on its way starts nothing twice. The
+            // box has its height already, so nothing moves when it is drawn.
+            this.el.dataset.state = "loading";
+            if (this.loading) return;
+            this.loading = true;
+            try {
+              await window.loadEcharts();
+            } catch (error) {
+              console.error(`MojaUI chart #${this.el.id}: window.loadEcharts failed.`, error);
+            }
+            this.loading = false;
+            if (this.gone) return;
+          }
           if (!window.echarts) return this.showMissing();
           this.el.replaceChildren();
           this.start();
         },
 
         destroyed() {
+          this.gone = true;
           this.resizer?.disconnect();
           this.themer?.disconnect();
           this.chart?.dispose();

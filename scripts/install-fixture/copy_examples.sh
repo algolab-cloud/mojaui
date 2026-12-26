@@ -42,8 +42,12 @@ done
 # may fall back to long polling, which has none.
 perl -ni -e 'print unless /longPollFallbackMs/' "$app/assets/js/app.js"
 
-# The chart component draws with ECharts, which the host brings.
-printf 'import "%s/docs/assets/js/echarts.js"\n' "$root" >>"$app/assets/js/app.js"
+# The chart component draws with ECharts, which the host brings: a file of its own,
+# fetched by the first chart, as the Charts guide says.
+printf 'import "%s/docs/assets/js/echarts.js"\n' "$root" >"$app/assets/js/echarts.js"
+printf 'import "%s/docs/assets/js/load_echarts.js"\n' "$root" >>"$app/assets/js/app.js"
+perl -pi -e 's{js/app\.js --bundle}{js/app.js js/echarts.js --bundle}' "$app/config/config.exs"
+grep -q 'js/echarts.js --bundle' "$app/config/config.exs"
 
 perl -0pi -e 's/^(\s*)live "\/all", AllLive\n/$1live "\/all", AllLive\n\n$1live_session :examples, root_layout: {SliceAppWeb.Layouts, :example_root} do\n$1  live "\/examples\/:component\/:example", ExamplesLive\n$1end\n/m' "$web/router.ex"
 grep -q 'ExamplesLive' "$web/router.ex"

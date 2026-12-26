@@ -59,7 +59,13 @@
     <style :if={css = assigns[:preview_css] || assigns[:site_theme_css]} id="site-theme">
       <%= raw(css) %>
     </style>
-    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    <script
+      defer
+      phx-track-static
+      type="text/javascript"
+      src={~p"/assets/js/app.js"}
+      data-echarts={~p"/assets/js/echarts.js"}
+    >
     </script>
   </head>
   <body class="min-h-svh bg-background text-foreground antialiased">

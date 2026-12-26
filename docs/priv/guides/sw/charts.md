@@ -64,6 +64,47 @@ import "./echarts"
 
 Kwa pie, ongeza `PieChart` kwenye orodha zote mbili, kwa rada `RadarChart` na `RadarComponent`. Maktaba ikikosekana, ukurasa bado unafanya kazi: mahali pa chati panaonyesha ujumbe mfupi, na konsoli ya kivinjari inasema cha kuongeza.
 
+### Kwenye kurasa zenye chati tu
+
+ECharts ni sehemu kubwa ya JavaScript ya programu. Ili ipakuliwe tu penye chati, ifanye faili yake yenyewe.
+
+1. Ndani ya `config/config.exs`, ipe esbuild faili zote mbili: `js/app.js js/echarts.js --bundle …`.
+2. Ndani ya `app.js`, andika `import "./load_echarts"` mahali pa `import "./echarts"`, na utengeneze faili hiyo:
+
+```js
+// assets/js/load_echarts.js
+const src = document.currentScript?.dataset.echarts || "/assets/js/echarts.js"
+let loading
+
+window.loadEcharts = () =>
+  (loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script")
+    script.src = src
+    script.onload = resolve
+    script.onerror = () => {
+      loading = null
+      script.remove()
+      reject(new Error(`${src} did not load`))
+    }
+    document.head.append(script)
+  }))
+```
+
+3. Ndani ya `root.html.heex`, sema faili iko wapi, kwenye tagi ya script ya `app.js`:
+
+```heex
+<script
+  defer
+  phx-track-static
+  type="text/javascript"
+  src={~p"/assets/js/app.js"}
+  data-echarts={~p"/assets/js/echarts.js"}
+>
+</script>
+```
+
+Chati ya kwanza inaita `window.loadEcharts` na kuchorwa faili ikishafika. Kisanduku cha chati kina urefu wake tangu mwanzo, kwa hiyo hakuna kinachosogea kwenye ukurasa. Chini ya sera ya usalama wa maudhui, `script-src 'self'` inatosha. Programu inayoweka `window.echarts` yenyewe haihitaji haya.
+
 ## Eleza chati
 
 `options` ni chaguo za ECharts zikiwa map ya Elixir. Mfano wowote wa maelezo yake unaweza kuandikwa hivi, ilimradi hauna function ndani yake.
