@@ -4,7 +4,8 @@ defmodule MojaUI.Components.Badge do
 
   Markup only, no JavaScript. It renders a `<span>`, or a link when `navigate`,
   `patch` or `href` is given, with the same classes. The variants are shadcn/ui
-  new-york v4's, and the badge is round (`rounded-full`) as there.
+  new-york v4's. Its corners are `rounded-sm` (6 px at the default `--radius`),
+  where shadcn's are fully round, so they follow the corners of your theme.
 
       <.badge>New</.badge>
       <.badge variant="secondary">Draft</.badge>
@@ -33,14 +34,15 @@ defmodule MojaUI.Components.Badge do
   @moja_ui_name "badge"
 
   # The class strings of the shadcn/ui new-york v4 `badge` registry item, in
-  # order. Removed on purpose (CONVENTIONS.md, "Focus"):
+  # order, with `rounded-sm` for `rounded-full` (CONVENTIONS.md, "Shapes": a text
+  # label is never a pill). Removed on purpose (CONVENTIONS.md, "Focus"):
   # `focus-visible:border-ring`, `focus-visible:ring-[3px]`,
   # `focus-visible:ring-ring/50` and the destructive variant's
   # `focus-visible:ring-destructive/*`. `moja_ui.css` draws one outline for every
   # `:focus-visible` element instead.
   @styles [
     base:
-      "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full " <>
+      "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-sm " <>
         "border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap " <>
         "transition-[color,box-shadow] " <>
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>

@@ -1,5 +1,5 @@
-// Badge (class A): shadcn's round label. This proves what the browser decides:
-// the pill shape and height, that the text is never clipped (the descender
+// Badge (class A): shadcn's label, slightly rounded. This proves what the browser decides:
+// the shape and height, the corners that follow the theme, that the text is never clipped (the descender
 // check with a "gyp" label), the link focus outline and navigation, the six
 // variants, and axe on every example in both themes.
 import { test, expect } from "../fixtures/moja";
@@ -31,7 +31,7 @@ test.describe("axe", () => {
 });
 
 test.describe("shapes", () => {
-  test("a badge is a pill 22 px high with 8 px of side padding", async ({
+  test("a badge has 6 px corners, is 22 px high with 8 px of side padding", async ({
     page,
     gotoExample,
   }) => {
@@ -51,8 +51,7 @@ test.describe("shapes", () => {
         whiteSpace: c.whiteSpace,
       };
     });
-    // rounded-full is a very large radius, so the ends are half circles
-    expect(s.radius).toBeGreaterThanOrEqual(box!.height / 2);
+    expect(s.radius).toBeCloseTo(6, 1);
     expect(s).toMatchObject({
       px: "8px",
       fontSize: "12px",
@@ -60,6 +59,28 @@ test.describe("shapes", () => {
       overflow: "hidden",
       whiteSpace: "nowrap",
     });
+  });
+
+  test("its corners follow the theme, and are never those of a pill", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("badge", "variants");
+    const badge = page.locator('[data-slot="badge"]').first();
+    for (const [radius, px] of [
+      ["0rem", 0],
+      ["0.375rem", 3.6],
+      ["1.375rem", 8],
+    ] as const) {
+      await page.evaluate(
+        (r) => document.documentElement.style.setProperty("--radius", r),
+        radius,
+      );
+      const got = await badge.evaluate((el) =>
+        parseFloat(getComputedStyle(el).borderTopLeftRadius),
+      );
+      expect(got, radius).toBeCloseTo(px, 1);
+    }
   });
 
   test("the six variants do not all look alike", async ({

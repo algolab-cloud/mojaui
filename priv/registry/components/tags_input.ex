@@ -84,7 +84,7 @@ defmodule MojaUI.Components.TagsInput do
                   "text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2 " <>
                   "disabled:pointer-events-none pointer-coarse:w-8"
 
-  @suggestion_class "inline-flex h-7 items-center gap-1 rounded-md border border-input px-2 " <>
+  @suggestion_class "inline-flex h-7 items-center gap-1 rounded-sm border border-input px-2 " <>
                       "text-xs hover:bg-accent hover:text-accent-foreground " <>
                       "disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-10"
 

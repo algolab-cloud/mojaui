@@ -38,12 +38,14 @@ Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 - Kingo za checkbox, radio na switch zinaonekana kwa urahisi zaidi, angalau 3:1 dhidi ya ukurasa.
 - Baada ya muunganisho kukatika, kalenda zinaonyesha siku iliyoshikwa na seva.
 
+- Beji, vichujio na mitikio vina pembe za mviringo kidogo zinazofuata mandhari yako. Kabla, beji zilikuwa na ncha za duara daima. Kama ulisakinisha kabla, chukua faili zilizotajwa hapa chini, na nakili mstari wa `--radius-sm` kutoka `moja_ui.css` ya kifurushi kwenda yako. Ukitaka beji moja ibaki duara, ipe `class="rounded-full"`.
+
 ### Majina yaliyobadilika
 
 - `pagination_link` inapokea `current`. Ilikuwa `is_active`.
 - `data_list_item` inapokea `current`. Ilikuwa `active`.
 
-Nakili tena: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, bubble, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
+Nakili tena: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, badge, bubble, filter_chip, tags_input, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
 
 ## 0.1.0-alpha.1
 

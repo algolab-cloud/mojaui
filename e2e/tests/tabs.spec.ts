@@ -5,6 +5,12 @@
 // navigation; nav_tabs as links with aria-current; axe in both themes.
 import { test, expect, type Page } from "../fixtures/moja";
 
+type Settle = {
+  page: Page;
+  serverTickWhileOpen: (page: Page, options: { ticks: number }) => Promise<unknown>;
+  reconnect: (page: Page) => Promise<unknown>;
+};
+
 const EXAMPLES = [
   "basic",
   "server_value",
@@ -241,48 +247,61 @@ test.describe("server state", () => {
 
   // `selected` and `hidden` in the server's markup are for the time before the
   // script. Afterwards no patch or rejoin may bring back or take away a panel.
+  const only = async (page: Page, id: string, value: string) => {
+    const shown = page.locator(`[id^="${id}-content-"]:visible`);
+    await expect(shown).toHaveCount(1);
+    await expect(shown).toHaveId(`${id}-content-${value}`);
+  };
+  const settled = async (
+    { page, serverTickWhileOpen, reconnect }: Settle,
+    id: string,
+    value: string,
+  ) => {
+    await only(page, id, value);
+    await serverTickWhileOpen(page, { ticks: 2 });
+    await only(page, id, value);
+    await reconnect(page);
+    await serverTickWhileOpen(page, { ticks: 1 });
+    await only(page, id, value);
+  };
+
   test("one panel shows through server patches of `selected` and a reconnect", async ({
     page,
     gotoExample,
     serverTickWhileOpen,
     reconnect,
   }) => {
-    const only = async (id: string, value: string) => {
-      const shown = page.locator(`[id^="${id}-content-"]:visible`);
-      await expect(shown).toHaveCount(1);
-      await expect(shown).toHaveId(`${id}-content-${value}`);
-    };
-    const settled = async (id: string, value: string) => {
-      await only(id, value);
-      await serverTickWhileOpen(page, { ticks: 2 });
-      await only(id, value);
-      await reconnect(page);
-      await serverTickWhileOpen(page, { ticks: 1 });
-      await only(id, value);
-    };
-
+    const on = { page, serverTickWhileOpen, reconnect };
     // `selected` follows the server's value here.
     await gotoExample("tabs", "server_value");
-    await settled("tabs-server", "overview");
+    await settled(on, "tabs-server", "overview");
     await page.locator("#tabs-server-set-reports").click();
-    await settled("tabs-server", "reports");
+    await settled(on, "tabs-server", "reports");
     // The rejoined server says "overview" again and the widget keeps its tab, so
     // the server has to move away and back for a change to reach it.
     await page.locator("#tabs-server-set-reports").click();
     await expect(page.locator("#tabs-server-value")).toHaveText("reports");
     await page.locator("#tabs-server-set-overview").click();
-    await settled("tabs-server", "overview");
+    await settled(on, "tabs-server", "overview");
     await tab(page, "tabs-server", "analytics").click();
-    await settled("tabs-server", "analytics");
+    await settled(on, "tabs-server", "analytics");
+  });
 
+  test("one panel shows when `selected` stays on the first and that panel is patched", async ({
+    page,
+    gotoExample,
+    serverTickWhileOpen,
+    reconnect,
+  }) => {
+    const on = { page, serverTickWhileOpen, reconnect };
     // Here it stays on the first panel, and only that panel is patched.
     await gotoExample("tabs", "live_panel");
     await tab(page, "tabs-live", "activity").click();
-    await only("tabs-live", "activity");
-    await settled("tabs-live", "activity");
+    await only(page, "tabs-live", "activity");
+    await settled(on, "tabs-live", "activity");
     await tab(page, "tabs-live", "notes").click();
     await page.locator("#tabs-live-note").fill("ab");
-    await settled("tabs-live", "notes");
+    await settled(on, "tabs-live", "notes");
   });
 
   test("selection and ARIA survive server ticks, a reconnect and live navigation", async ({

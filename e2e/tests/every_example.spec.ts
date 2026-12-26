@@ -1,5 +1,5 @@
 // Every example in the registry, at 390 px, in both languages: it fits the
-// screen, no id is used twice, and the page raises no error. In Kiswahili and
+// screen, no id is used twice, no text label is a pill, and the page raises no error. In Kiswahili and
 // both themes axe finds nothing serious, and a lost connection that comes back
 // leaves the same parts on the page, with no error. Each component's
 // page shows its examples together, so it is the same component several times
@@ -7,6 +7,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, onServerMessage } from "../fixtures/moja";
+import { pills } from "../fixtures/pills";
 
 const registry = JSON.parse(
   readFileSync(
@@ -86,6 +87,10 @@ for (const { component, name, examples } of parts) {
         expect
           .soft(await page.evaluate(inspect), `${example} ${locale}`)
           .toEqual({ overflow: 0, twice: [] });
+        if (locale === "en")
+          expect
+            .soft(await pills(page), `${example}: text labels with round ends`)
+            .toEqual([]);
       }
     }
     expect(errors).toEqual([]);

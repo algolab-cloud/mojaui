@@ -1,6 +1,6 @@
 defmodule MojaUI.Components.Bubble do
   @moduledoc """
-  The coloured pill a chat message is written on.
+  The coloured box a chat message is written on.
 
   Markup only, no JavaScript. The look is shadcn/ui new-york v4's `bubble` and
   its parts:
@@ -228,7 +228,7 @@ defmodule MojaUI.Components.Bubble do
 
   @reaction_styles [
     base:
-      "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-full " <>
+      "absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm " <>
         "bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card has-[button]:p-0",
     variants: [
       side: %{

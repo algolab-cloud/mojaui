@@ -38,12 +38,14 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 - The edges of checkboxes, radios and switches are easier to see, at least 3:1 against the page.
 - After a lost connection, calendars show the day the server holds.
 
+- Badges, filter chips and reactions have slightly rounded corners that follow your theme. Before, badges were always fully round. If you installed before, take the files listed below, and copy the `--radius-sm` line from the package's `moja_ui.css` into yours. To keep one round badge, give it `class="rounded-full"`.
+
 ### Changed names
 
 - `pagination_link` takes `current`. It was `is_active`.
 - `data_list_item` takes `current`. It was `active`.
 
-Re-copy: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, bubble, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
+Re-copy: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, badge, bubble, filter_chip, tags_input, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
 
 ## 0.1.0-alpha.1
 

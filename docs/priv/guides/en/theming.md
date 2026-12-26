@@ -115,13 +115,15 @@ One number sets them all. With the default of `0.625rem`:
 
 | Class | Size | Used for |
 |---|---|---|
-| `rounded-xs` | 4 px | Checkboxes |
-| `rounded-sm` | 6 px | Rows in menus and lists |
+| `rounded-xs` | 4 px | Checkboxes, the smallest counts |
+| `rounded-sm` | 6 px | Badges, filter chips, tags, rows in menus and lists |
 | `rounded-md` | 8 px | Buttons, fields, tooltips |
 | `rounded-lg` | 10 px | Dialogs, alerts |
 | `rounded-xl` | 14 px | Cards |
 
-Set `--radius: 0.5rem` for a stricter look, or `0.875rem` for a softer one. At `0`, every corner is square.
+Set `--radius: 0.5rem` for a stricter look, or `0.875rem` for a softer one. At `0`, every corner is square. The two smallest stop at 5 px and 8 px, so a checkbox is never a circle and a badge never a pill.
+
+Only things that are round by nature are always round: avatars, radio buttons, switches, dots, slider handles, progress tracks and spinners.
 
 ## A colour of your own
 

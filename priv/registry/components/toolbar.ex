@@ -122,7 +122,7 @@ defmodule MojaUI.Components.Toolbar do
           <span
             :if={@more_count > 0}
             data-more-count
-            class="inline-flex min-w-5 items-center justify-center rounded-md bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
+            class="inline-flex min-w-5 items-center justify-center rounded-xs bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
           >
             {@more_count}
           </span>

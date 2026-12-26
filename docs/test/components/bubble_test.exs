@@ -102,7 +102,7 @@ defmodule MojaUIDocs.Components.BubbleTest do
     assert attr_of(html, "#r", "data-align") == "end"
 
     for class <- ~w(absolute z-10 flex w-fit shrink-0 items-center justify-center gap-1
-                    rounded-full bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card
+                    rounded-sm bg-muted px-1.5 py-0.5 text-sm ring-3 ring-card
                     has-[button]:p-0 bottom-0 translate-y-3/4 end-3) do
       assert class in classes, "bubble_reactions lacks #{class}"
     end

@@ -286,21 +286,26 @@ Radius tokens follow `--radius: 0.625rem`:
 
 | Utility | px | Used for |
 |---|---|---|
-| `rounded-xs` | 4 | checkbox |
-| `rounded-sm` | 6 | items inside floating lists (menu items, select options) |
+| `rounded-xs` | 4 | checkbox, a count on a 16 px line |
+| `rounded-sm` | 6 | text labels: badges, filter chips, tags, reactions, counts, keys; items inside floating lists (menu items, select options) |
 | `rounded-md` | 8 | controls: buttons, inputs, select triggers, toggles, menu and select lists, tooltips |
 | `rounded-lg` | 10 | dialogs, alerts |
 | `rounded-xl` | 14 | cards |
 | `rounded-2xl` | 18 | large surfaces, where the registry item has it |
-| `rounded-full` | – | round things only: avatar, switch, radio, badge, dots, progress, spinner |
+| `rounded-full` | – | round things only: avatar, switch, radio, dots, slider handle, progress, spinner, step and timeline markers, carousel arrows |
 
 - Side sheets have no radius.
 - Never a bare `rounded`, never `rounded-[…]`, never `rounded-none` on a control,
   never `rounded-full` on something that is not round.
+- A text label is never a pill, also where the registry item has `rounded-full`
+  (`badge`, the reactions of `bubble`). Its corners come from the radius scale and are
+  about a quarter of its height, so they follow the theme
+  (`docs/decisions/M4-11-label-corners.md`). `--radius-xs` stops at 5 px and
+  `--radius-sm` at 8 px, so that holds with the largest corners too.
 - When the registry item uses an arbitrary radius (the tooltip arrow's
   `rounded-[2px]`), use the nearest token (`rounded-xs`) and record the change in
   `docs/decisions/`.
-- When the plan and the registry disagree on a shape, the registry wins. When
+- When the plan and the registry disagree on another shape, the registry wins. When
   the lint and the registry disagree, stop and report it.
 
 ---

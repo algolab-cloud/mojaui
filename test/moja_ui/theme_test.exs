@@ -127,6 +127,9 @@ defmodule MojaUI.ThemeTest do
       for name <- ~w(xs sm md lg xl 2xl), do: resolve.(value(decls, "--radius-" <> name))
 
     assert got == [4.0, 6.0, 8.0, 10.0, 14.0, 18.0]
+
+    # A badge is 22 px high: with the largest corners it must not become a pill.
+    assert value(decls, "--radius-sm") == "min(calc(var(--radius) * 0.6), 8px)"
   end
 
   # The tokens of space, borders and shadows stand in for Tailwind's own values, so an app

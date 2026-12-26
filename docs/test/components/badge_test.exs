@@ -15,14 +15,15 @@ defmodule MojaUIDocs.Components.BadgeTest do
     "link" => "underline-offset-4"
   }
 
-  test "the default badge is a round span with the shadcn shape classes" do
+  test "the default badge is a slightly rounded span with the shadcn shape classes" do
     assigns = %{}
     html = rendered_to_string(~H"<Badge.badge>New</Badge.badge>")
     classes = classes(html, "span")
 
     assert attr_of(html, "span", "data-slot") == "badge"
     assert attr_of(html, "span", "data-variant") == "default"
-    assert "rounded-full" in classes
+    assert "rounded-sm" in classes
+    refute "rounded-full" in classes
     assert "border" in classes
     assert "border-transparent" in classes
     assert "px-2" in classes
@@ -106,7 +107,7 @@ defmodule MojaUIDocs.Components.BadgeTest do
     assert attr_of(html, "a", "data-phx-link") == "redirect"
     assert attr_of(html, "a", "href") == "/payments"
     assert attr_of(html, "a", "data-slot") == "badge"
-    assert "rounded-full" in classes(html, "a")
+    assert "rounded-sm" in classes(html, "a")
     assert "[a&]:hover:bg-primary/90" in classes(html, "a")
     refute html =~ "<span"
 

@@ -396,7 +396,7 @@ defmodule MojaUI.Components.DashboardFull do
     ~H"""
     {@label}<span
       :if={@count}
-      class="ms-1.5 rounded-sm bg-muted-foreground/15 px-1 text-xs tabular-nums"
+      class="ms-1.5 rounded-xs bg-muted-foreground/15 px-1 text-xs tabular-nums"
     >{@count}</span>
     """
   end

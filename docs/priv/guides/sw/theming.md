@@ -115,13 +115,15 @@ Namba moja inaziweka zote. Kwa thamani ya kawaida ya `0.625rem`:
 
 | Darasa | Ukubwa | Matumizi |
 |---|---|---|
-| `rounded-xs` | 4 px | Visanduku vya kuchagua |
-| `rounded-sm` | 6 px | Safu za menyu na orodha |
+| `rounded-xs` | 4 px | Visanduku vya kuchagua, idadi ndogo kabisa |
+| `rounded-sm` | 6 px | Beji, vichujio, lebo, safu za menyu na orodha |
 | `rounded-md` | 8 px | Vitufe, uga, tooltip |
 | `rounded-lg` | 10 px | Dialog, alert |
 | `rounded-xl` | 14 px | Kadi |
 
-Weka `--radius: 0.5rem` kwa mwonekano mkali zaidi, au `0.875rem` kwa ulio laini. Kwa `0`, kila pembe inakuwa mraba.
+Weka `--radius: 0.5rem` kwa mwonekano mkali zaidi, au `0.875rem` kwa ulio laini. Kwa `0`, kila pembe inakuwa mraba. Mbili ndogo zaidi zinaishia 5 px na 8 px, kwa hiyo kisanduku hakiwi duara kamwe, wala beji haiwi na ncha za duara.
+
+Vitu vilivyo duara kwa asili tu ndivyo vinabaki duara daima: avatar, vitufe vya radio, switch, nukta, vishikio vya slider, njia za maendeleo na spinner.
 
 ## Rangi yako mwenyewe
 

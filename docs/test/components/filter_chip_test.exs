@@ -3,7 +3,7 @@ defmodule MojaUIDocs.Components.FilterChipTest do
 
   import MojaUI.Components.FilterChip
 
-  test "a chip is a rounded-md button, not a pill" do
+  test "a chip is a rounded-sm button, not a pill" do
     assigns = %{}
 
     html =
@@ -14,7 +14,7 @@ defmodule MojaUIDocs.Components.FilterChipTest do
     assert attr_of(html, "button", "type") == "button"
     assert attr_of(html, "button", "phx-click") == "open"
     classes = classes(html, "button")
-    assert "rounded-md" in classes
+    assert "rounded-sm" in classes
     refute "rounded-full" in classes
     assert "bg-accent" in classes
     assert "mt-1" in classes

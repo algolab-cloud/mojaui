@@ -209,9 +209,10 @@
   --color-link: var(--link);
 
   /* 4, 6, 8, 10, 14 and 18 px at --radius: 0.625rem, and none of them round at
-     0. The smallest stops at 5 px, so a checkbox never looks like a radio. */
+     0. The smallest stops at 5 px, so a checkbox never looks like a radio, and
+     the next at 8 px, so a badge is never a pill. */
   --radius-xs: min(calc(var(--radius) * 0.4), 5px);
-  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-sm: min(calc(var(--radius) * 0.6), 8px);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);

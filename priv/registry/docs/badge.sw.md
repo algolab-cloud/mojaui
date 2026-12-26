@@ -1,6 +1,6 @@
 Lebo ndogo inayoweka alama kwenye kitu: idadi, kundi, neno la hali.
 
-HTML tu, hakuna JavaScript. Inatoa `<span>`, au kiungo ukiweka `navigate`, `patch` au `href`, na madarasa yale yale. Aina ni za shadcn/ui new-york v4, na beji ni ya duara (`rounded-full`) kama huko.
+HTML tu, hakuna JavaScript. Inatoa `<span>`, au kiungo ukiweka `navigate`, `patch` au `href`, na madarasa yale yale. Aina ni za shadcn/ui new-york v4, lakini pembe zake ni `rounded-sm` (6 px kwa `--radius` ya kawaida), si duara kama huko, kwa hiyo zinafuata pembe za mandhari yako.
 
 ```heex
 <.badge>Mpya</.badge>

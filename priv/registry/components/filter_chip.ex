@@ -49,7 +49,7 @@ defmodule MojaUI.Components.FilterChip do
       data-active={to_string(@active)}
       class={
         cn([
-          "inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm font-medium",
+          "inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium",
           "transition-colors disabled:pointer-events-none disabled:opacity-50",
           (@active && "border-foreground/20 bg-accent text-foreground") ||
             "border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -101,7 +101,7 @@ defmodule MojaUI.Components.FilterChip do
         aria-label={
           dgettext("moja_ui", "Remove filter %{label}: %{value}", label: label, value: value)
         }
-        class="inline-flex items-center gap-1 rounded-md border border-input bg-background py-0.5 ps-2.5 pe-1.5 text-foreground transition-colors hover:bg-accent"
+        class="inline-flex items-center gap-1 rounded-sm border border-input bg-background py-0.5 ps-2.5 pe-1.5 text-foreground transition-colors hover:bg-accent"
       >
         <span class="text-muted-foreground">{label}</span> {value}
         <.icon name="x" class="size-3 text-muted-foreground" />

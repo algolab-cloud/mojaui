@@ -105,6 +105,13 @@ Re-copy: timeline, message_scroller, pagination.
 
 ### More in the components
 
+- A text label is slightly rounded, no longer a pill: `badge` and the reactions of `bubble` have
+  `rounded-sm` (6 px) in place of `rounded-full`, and follow `--radius`. `filter_chip`, the
+  suggestions of `tags_input` and small counts have corners in proportion to their height. Avatars,
+  radios, switches, dots, slider handles and progress tracks stay round. Already installed: nothing
+  changes until you take the new files with `mix moja_ui.update`; then copy the `--radius-sm` line
+  of `moja_ui.css` into yours, which stops at 8 px so a badge is no pill with large corners either.
+  `class="rounded-full"` still makes one badge round.
 - Fast presses all count: the server's answer to an older press no longer undoes a newer one
   (toggle group, select, combobox, calendar, date picker and every other widget with
   `on_change` or `on_open_change`). What the server says last is shown once nothing is pending.
@@ -131,7 +138,8 @@ Re-copy: timeline, message_scroller, pagination.
   `moja-shimmer` block of `moja_ui.css` into yours. `trace`: the same shine on the title of a
   step that runs.
 Re-copy: calendar, date_picker, combobox, drawer, code_block, carousel, card, funnel_chart,
-slider, marker, trace, hover_card, context_menu, dropdown_menu, select, tooltip, icon.
+slider, marker, trace, hover_card, context_menu, dropdown_menu, select, tooltip, icon, badge, bubble,
+filter_chip, tags_input, toolbar, sidebar, dashboard_full.
 
 ### Component pages
 

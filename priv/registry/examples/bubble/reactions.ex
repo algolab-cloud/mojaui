@@ -37,7 +37,7 @@ defmodule MojaUI.Examples.Bubble.Reactions do
             phx-target={@myself}
             aria-label={dgettext("examples", "Thumbs up")}
             aria-pressed={@liked}
-            class="rounded-md px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
+            class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
             data-on={@liked}
           >
             👍
@@ -45,7 +45,7 @@ defmodule MojaUI.Examples.Bubble.Reactions do
           <button
             type="button"
             aria-label={dgettext("examples", "Thumbs down")}
-            class="rounded-md px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
+            class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
           >
             👎
           </button>

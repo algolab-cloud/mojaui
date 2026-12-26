@@ -552,7 +552,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
         {name}
         <span
           :if={value == "checks" and @failures > 0}
-          class="inline-flex min-w-5 items-center justify-center rounded-sm bg-destructive px-1 text-xs text-white tabular-nums dark:bg-destructive/60"
+          class="inline-flex min-w-5 items-center justify-center rounded-xs bg-destructive px-1 text-xs text-white tabular-nums dark:bg-destructive/60"
         >
           {@failures}<span class="sr-only">{dgettext("docs", "pairs fail")}</span>
         </span>
