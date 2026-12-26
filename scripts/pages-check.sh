@@ -37,6 +37,8 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+# A Mac that falls asleep on the way fails the tests that were running.
+if command -v caffeinate >/dev/null; then caffeinate -ims -w $$ & fi
 trap 'exit 1' INT TERM
 
 for used in "$port" "$live"; do
