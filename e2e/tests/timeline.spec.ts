@@ -19,8 +19,14 @@ test("one heading for each day", async ({ page, gotoExample }) => {
 
 test("a policy that forbids inline styles changes nothing", async ({
   page,
+  context,
+  browserName,
   gotoExample,
 }) => {
+  // Chromium no longer knows that a page answered by a route is a local one, and
+  // refuses it a WebSocket to this machine.
+  if (browserName === "chromium")
+    await context.grantPermissions(["local-network-access"]);
   await page.route("**/*", async (route) => {
     if (route.request().resourceType() !== "document") return route.fallback();
     const response = await route.fetch();
