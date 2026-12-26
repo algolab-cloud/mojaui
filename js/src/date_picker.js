@@ -17,6 +17,7 @@
 //   and this file sends the change, since neither of them knows it all.
 import "./shared/calendar_names.js";
 import "./shared/calendar_bounds.js";
+import "./shared/calendar_focus.js";
 import { addMonths } from "./shared/calendar_names.js";
 import { install as runtime, register } from "./runtime.js";
 
