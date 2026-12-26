@@ -572,7 +572,20 @@ defmodule MojaUIDocs.Static.Export do
       env: Application.fetch_env!(:tailwind, :moja_ui_docs)[:env]
     )
 
-    0 = Tailwind.install_and_run(:export, [])
+    status = Tailwind.install_and_run(:export, [])
+
+    # macOS kills a program whose signature it does not accept.
+    if status != 0 do
+      Mix.raise(
+        "tailwind stopped with status #{status}" <>
+          if(status == 137 and match?({:unix, :darwin}, :os.type()),
+            do:
+              ". If macOS refuses it, sign it: codesign --force --sign - #{Tailwind.bin_path()}",
+            else: ""
+          )
+      )
+    end
+
     digested(site, "assets/css/app.css", Address.css(File.read!(file), site))
   end
 
