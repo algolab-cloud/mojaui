@@ -2,7 +2,7 @@
 // tokens in both themes, follows a server update and a reconnect, says what is
 // missing when the host has no echarts, and axe on every example in both themes.
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, staticBase } from "../fixtures/moja";
 
 const EXAMPLES = ["bar", "live"] as const;
 
@@ -285,6 +285,7 @@ test.describe("lifecycle", () => {
   });
 
   test("live navigation disposes every chart @docs", async ({ page, gotoPage }) => {
+    test.skip(staticBase !== undefined, "there the next page is another file, and nothing is left");
     await page.addInitScript(() => {
       let library: any;
       (window as any).__charts = [];

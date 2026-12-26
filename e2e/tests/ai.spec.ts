@@ -1,5 +1,5 @@
 // The pieces for AI chat, and the example page with the pretend assistant.
-import { test, expect, onServerMessage } from "../fixtures/moja";
+import { test, expect, onServerMessage, staticBase } from "../fixtures/moja";
 
 test.describe("the chat page @docs", () => {
   test("passes axe while it answers and after, and fits a phone", async ({
@@ -117,7 +117,8 @@ test.describe("the chat page @docs", () => {
     await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue(
       "my next question",
     );
-    await page.reload();
+    // The conversation is in the page there, and a page that is loaded again is a new one.
+    if (staticBase === undefined) await page.reload();
     await expect(page.locator("#page-chat")).toContainText(
       "so that air can pass.",
       { timeout: 15_000 },

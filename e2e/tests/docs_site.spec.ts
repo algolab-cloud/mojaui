@@ -1,7 +1,7 @@
 // The frame of the docs site: search, menu, code, copy, "On this page", the
 // navigation. In both languages where words matter, at 1440 and 390 px.
 import type { Page } from "@playwright/test";
-import { test, expect, waitConnected } from "../fixtures/moja";
+import { test, expect, waitConnected, at, staticBase, staticPath } from "../fixtures/moja";
 
 const open = async (page: Page, path: string) => {
   await page.goto(path);
@@ -31,7 +31,7 @@ test.describe("search @docs", () => {
     await field.fill("tooltip");
     await expect(option(page).first()).toHaveText(/^\s*Tooltip\s*$/);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/components\/tooltip$/);
+    await expect(page).toHaveURL(at(/\/components\/tooltip$/));
     await expect(page.locator("#component h1")).toHaveText("Tooltip");
     await expect(page.locator("#docs-search-content")).toBeHidden();
 
@@ -175,7 +175,7 @@ test("the page is copied and shown as Markdown @docs", async ({
   await expect(view).toBeVisible();
   await expect(view).toHaveAttribute(
     "href",
-    /\/components\/badge\.md\?locale=en/,
+    staticBase === undefined ? /\/components\/badge\.md\?locale=en/ : /\/components\/badge\.md$/,
   );
 });
 
@@ -216,7 +216,7 @@ test("the navigation keeps its place and shows the current page @docs", async ({
   expect(await inView()).toBe(true);
   const before = await nav.evaluate((el) => el.scrollTop);
   expect(before).toBeGreaterThan(0);
-  await nav.locator('a[href="/components/toolbar"]').click();
+  await nav.locator(`a[href="${staticPath("/components/toolbar")}"]`).click();
   await expect(page.locator("#component h1")).toHaveText("Toolbar");
   expect(
     Math.abs((await nav.evaluate((el) => el.scrollTop)) - before),
@@ -231,9 +231,9 @@ test("the menu of a phone has everything @docs", async ({ page }) => {
   await page.locator("#site-menu-trigger-button").click();
   const menu = page.locator("#site-menu-content");
   await expect(menu.getByRole("link", { name: "Kiswahili" })).toBeVisible();
-  await expect(menu.locator('a[href="/components/tree"]')).toBeAttached();
-  await menu.locator('a[href="/docs/theming"]').click();
-  await expect(page).toHaveURL(/\/docs\/theming$/);
+  await expect(menu.locator(`a[href="${staticPath("/components/tree")}"]`)).toBeAttached();
+  await menu.locator(`a[href="${staticPath("/docs/theming")}"]`).click();
+  await expect(page).toHaveURL(at(/\/docs\/theming$/));
   await expect(page.locator("#guide h1")).toHaveText("Theming");
   await expect(page.locator("#site-menu-content")).toBeHidden();
 });

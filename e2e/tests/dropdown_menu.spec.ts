@@ -3,7 +3,7 @@
 // across server patches, links, remounting with new items, geometry against
 // shadcn/ui, and axe in both themes.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, at } from "../fixtures/moja";
 
 const EXAMPLES = [
   "basic",
@@ -315,7 +315,7 @@ test.describe("events and server state", () => {
     await page.keyboard.press("Enter");
     await page.keyboard.press("ArrowDown"); // Icon docs
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/components\/icon$/);
+    await expect(page).toHaveURL(at(/\/components\/icon$/));
   });
 
   test("new items from the server remount the menu", async ({

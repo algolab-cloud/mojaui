@@ -3,7 +3,7 @@
 // other specs check). The block pages are judged together with all their frames.
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, staticBase } from "../fixtures/moja";
 
 const notes = async (page: Page) =>
   (
@@ -64,6 +64,8 @@ test.describe("landmarks @docs", () => {
     page,
     gotoPage,
   }) => {
+    // The static page was written with one preview, and a preview is never loaded twice.
+    test.skip(staticBase !== undefined, "there the first is called Preview");
     await gotoPage("/themes?view=both", { locale: "en" });
     for (const name of ["Preview, light", "Preview, dark"])
       await expect(

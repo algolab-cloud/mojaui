@@ -1,7 +1,7 @@
 // Button (class A): no keyboard widget of its own, so this proves what the
 // browser decides: the D7 focus outline, the shadcn heights, the link and
 // loading behaviour, the Kiswahili text, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
 // with Option+Tab, because "Press Tab to highlight each item" is off by default.
@@ -162,7 +162,7 @@ test.describe("shapes", () => {
 test.describe("links", () => {
   test("Enter follows a navigate link", async ({ page, gotoExample }) => {
     await gotoExample("button", "link");
-    const link = page.locator('a[data-phx-link="redirect"]');
+    const link = page.locator(`a[href="${staticPath("/components/button")}"]`);
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/components\/button/);

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../fixtures/moja";
 
 test("the home page loads and the LiveView connects", async ({ page }) => {
   await page.goto("/");

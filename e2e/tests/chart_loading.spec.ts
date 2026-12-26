@@ -117,7 +117,7 @@ test("an app that sets window.echarts itself draws as before, and fetches nothin
   const library = await (await request.get(url!)).text();
   const seen = downloads(page);
   // As such an app is: the library is in its own bundle.
-  await page.route(/\/assets\/js\/app[^/]*\.js/, async (route) => {
+  await page.route(/\/assets\/js\/(app|static)[^/]*\.js/, async (route) => {
     const app = await route.fetch();
     await route.fulfill({
       response: app,

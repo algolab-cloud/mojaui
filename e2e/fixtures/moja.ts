@@ -107,6 +107,44 @@ export interface SameBoxOptions {
 /** Set inside the Playwright container by `scripts/e2e-docker.sh`. */
 export const inContainer = process.env.MOJA_E2E_CONTAINER === "1";
 
+/**
+ * The path beneath which the exported site stands (`/mojaui`), set by
+ * `scripts/pages-check.sh`: the same tests then run on the static files. A
+ * test says where it goes in the app's words, and `staticPath` in the files'.
+ */
+export const staticBase = process.env.E2E_STATIC_BASE;
+
+export function staticPath(path: string): string {
+  const url = new URL(path, "http://placeholder");
+  if (staticBase === undefined || url.host !== "placeholder" || url.pathname.startsWith(`${staticBase}/`)) return path;
+  const locale = url.searchParams.get("locale") === "sw" ? "/sw" : "";
+  url.searchParams.delete("locale");
+  const file = /\.\w+$/.test(url.pathname) || url.pathname.endsWith("/") ? "" : "/";
+  return staticBase + locale + url.pathname + file + url.search + url.hash;
+}
+
+/** The app's address of a page, wherever the site stands. */
+export function appPath(address: string | URL): string {
+  const url = new URL(address);
+  if (staticBase === undefined) return url.pathname + url.search;
+  let path = url.pathname.slice(staticBase.length);
+  if (/^\/sw(\/|$)/.test(path)) {
+    path = path.slice(3) || "/";
+    url.searchParams.set("locale", "sw");
+  }
+  if (path.length > 1) path = path.replace(/\/$/, "");
+  // A theme has an address of its own there too, but no file: the page goes by `preset`.
+  const preset = url.searchParams.get("preset");
+  if (path === "/themes" && preset) {
+    path += `/${preset}`;
+    url.searchParams.delete("preset");
+  }
+  return path + url.search;
+}
+
+/** `await expect(page).toHaveURL(at(/\/components\/icon$/))`, in the app's words. */
+export const at = (wanted: RegExp) => (url: URL) => wanted.test(appPath(url));
+
 const CONNECTED = "[data-phx-main].phx-connected";
 const AXE_TAGS = [
   "wcag2a",
@@ -248,6 +286,7 @@ export async function pushCount(page: Page): Promise<number> {
  * polling, and a listener on WebSocket frames alone then hears nothing more.
  */
 export function onServerMessage(page: Page, fn: (raw: string) => void): void {
+  if (staticBase !== undefined) return void onPageMessage(page, fn);
   page.on("websocket", (ws) => {
     ws.on("framereceived", ({ payload }) => {
       if (typeof payload === "string") fn(payload);
@@ -264,14 +303,42 @@ export function onServerMessage(page: Page, fn: (raw: string) => void): void {
   });
 }
 
+// The exported site has its server in the page: Phoenix's own socket tells what it hears.
+const heard = new WeakMap<Page, ((raw: string) => void)[]>();
+async function onPageMessage(page: Page, fn: (raw: string) => void): Promise<void> {
+  if (heard.has(page)) return void heard.get(page)!.push(fn);
+  const all = [fn];
+  heard.set(page, all);
+  await page.exposeFunction("__mojaHeard", (raw: string) => all.forEach((f) => f(raw)));
+  await page.addInitScript(() => {
+    const w = window as any;
+    let socket: any;
+    Object.defineProperty(w, "liveSocket", {
+      configurable: true,
+      get: () => socket,
+      set(value) {
+        socket = value;
+        // As it comes: LiveView's client writes into a message when it has it.
+        const decode = socket.socket.decode;
+        socket.socket.decode = (raw: any, done: (m: any) => void) =>
+          decode(raw, (m) => {
+            w.__mojaHeard(JSON.stringify([m.join_ref, m.ref, m.topic, m.event, m.payload]));
+            done(m);
+          });
+      },
+    });
+  });
+}
+
 // LiveView `diff` messages received per page, counted from the socket itself.
 const diffFrames = new WeakMap<Page, { count: number }>();
 
-function trackSocket(page: Page): void {
+async function trackSocket(page: Page): Promise<void> {
   if (diffFrames.has(page)) return;
   const counter = { count: 0 };
   diffFrames.set(page, counter);
-  onServerMessage(page, (raw) => {
+  const listen = staticBase === undefined ? onServerMessage : onPageMessage;
+  await listen(page, (raw) => {
     try {
       // Phoenix serializer v2: [join_ref, ref, topic, event, payload]
       const msg = JSON.parse(raw);
@@ -435,6 +502,14 @@ type MojaFixtures = {
 };
 
 export const test = base.extend<MojaFixtures>({
+  page: async ({ page }, use) => {
+    if (staticBase !== undefined) {
+      const goto = page.goto.bind(page);
+      page.goto = (path, options) => goto(staticPath(path), options);
+    }
+    await use(page);
+  },
+
   // The project's theme: dark in visual-dark-* projects, light elsewhere.
   theme: async ({}, use, testInfo) => use(projectTheme(testInfo)),
 
@@ -469,7 +544,7 @@ export const test = base.extend<MojaFixtures>({
   // Count LiveView diffs from the first navigation on.
   _socketTracker: [
     async ({ page }, use) => {
-      trackSocket(page);
+      await trackSocket(page);
       await use();
     },
     { auto: true },

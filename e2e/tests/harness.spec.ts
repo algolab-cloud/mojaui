@@ -1,7 +1,7 @@
 // Proves the fixtures in fixtures/moja.ts. The navigation, reconnect and axe
 // tests run on the docs home page; the geometry tests run on small pages set
 // with page.setContent, so they need nothing from the docs app.
-import { test, expect, inContainer } from "../fixtures/moja";
+import { test, expect, inContainer, staticBase } from "../fixtures/moja";
 
 const CONNECTED = "[data-phx-main].phx-connected";
 
@@ -51,6 +51,7 @@ test.describe("navigation and the socket", () => {
     serverTickWhileOpen,
     pushCount,
   }) => {
+    test.skip(staticBase !== undefined, "no socket leaves that page");
     await page.addInitScript(() =>
       sessionStorage.setItem("phx:fallback:LongPoll", "true"),
     );

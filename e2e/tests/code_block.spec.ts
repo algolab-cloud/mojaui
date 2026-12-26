@@ -1,6 +1,6 @@
 // Code block (class B): axe in both themes, copy with an announcement for a
 // screen reader (the status region), a failed copy, escaping, the keyboard.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, onServerMessage } from "../fixtures/moja";
 
 const EXAMPLES = [
   "demo",
@@ -226,9 +226,7 @@ test.describe("long, changed and growing code", () => {
     gotoExample,
   }) => {
     const frames: string[] = [];
-    page.on("websocket", (ws) =>
-      ws.on("framereceived", (f) => frames.push(String(f.payload))),
-    );
+    onServerMessage(page, (raw) => frames.push(raw));
     await stubClipboard(page);
     await gotoExample("code_block", "streaming");
     const block = page.locator("#code-block-streaming");

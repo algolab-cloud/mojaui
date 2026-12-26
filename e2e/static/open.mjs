@@ -1,0 +1,91 @@
+// Opens every page of an exported site and says what is wrong with it: an error on the console,
+// a request that failed or left the site, a WebSocket, a view that did not start, an empty
+// frame, or content that moved while it loaded.
+//
+//   node e2e/static/open.mjs DIR URL [--browser chromium|webkit] [--workers 6] [--only TEXT]
+//        [--part 1/3]
+
+import { chromium, webkit } from "@playwright/test"
+import { readdirSync, writeFileSync } from "node:fs"
+import { join, relative } from "node:path"
+
+const [dir, url, ...rest] = process.argv.slice(2)
+const option = (name, other) => { const i = rest.indexOf(name); return i < 0 ? other : rest[i + 1] }
+const [part, parts] = option("--part", "1/1").split("/").map(Number)
+const only = option("--only", "")
+const base = url.replace(/\/$/, "")
+
+const files = (at) => readdirSync(at, { withFileTypes: true }).flatMap((f) =>
+  f.isDirectory() ? files(join(at, f.name)) : f.name === "index.html" ? [relative(dir, at)] : [])
+const pages = files(dir).sort().filter((path) => path.includes(only)).filter((_, i) => i % parts === part - 1)
+
+const browser = await { chromium, webkit }[option("--browser", "chromium")].launch()
+const faults = []
+const transferred = []
+let shifted = 0
+
+const work = async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  await context.addInitScript(() => {
+    window.__shift = 0
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value
+      }).observe({ type: "layout-shift", buffered: true })
+    } catch (_) {}
+  })
+  const page = await context.newPage()
+  let path, bytes = 0, open = false
+  const fault = (text) => open && faults.push({ path, text: text.replaceAll(base, "").slice(0, 700) })
+  page.on("console", (m) => m.type() === "error" && !/\/missing-/.test(m.location().url) && fault("console: " + m.text()))
+  page.on("pageerror", (e) => fault("error: " + (e.stack || e.message)))
+  page.on("websocket", (w) => fault("websocket: " + w.url()))
+  // A frame that is taken out of the page stops loading.
+  page.on("requestfailed", (r) => !/\/missing-/.test(r.url()) && !/ERR_ABORTED|cancel/i.test(r.failure()?.errorText ?? "") && fault("failed: " + r.url()))
+  page.on("response", async (r) => {
+    if (r.status() >= 400 && !/\/missing-/.test(r.url())) fault(`${r.status()}: ${r.url()}`)
+    if (!/^(blob|data):/.test(r.url()) && !r.url().startsWith(base + "/")) fault("outside the site: " + r.url())
+  })
+  while (pages.length) {
+    path = pages.shift()
+    open = true
+    try {
+      await page.goto(`${base}/${path && path + "/"}`)
+      if (await page.locator("#moja-static").count()) {
+        await page.waitForFunction(() => [...document.querySelectorAll("[data-phx-session]")].every((v) => v.classList.contains("phx-connected")), null, { timeout: 15000 })
+          .catch(() => fault("a view did not start"))
+        await page.waitForTimeout(60)
+        const seen = await page.evaluate(() => {
+          const root = document.querySelector("#example-root > *")
+          const box = root?.getBoundingClientRect()
+          const shows = !root || [...root.querySelectorAll("*"), root].some((el) => {
+            const b = el.getBoundingClientRect()
+            return b.width > 3 && b.height > 3 && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false
+          })
+          return { shows, height: box ? document.documentElement.scrollHeight : null, shift: window.__shift, lost: !document.querySelector("#connection-lost[hidden]") && !!document.querySelector("#connection-lost") }
+        })
+        if (!seen.shows) fault("nothing to see in the example")
+        if (seen.lost) fault("says that the connection is lost")
+        if (seen.shift >= 0.01) { shifted++; fault(`moved while it loaded: ${seen.shift.toFixed(4)}`) }
+      }
+    } catch (e) { fault("open: " + e.message) }
+    open = false
+  }
+  await context.close()
+}
+
+const total = pages.length, from = Date.now()
+await Promise.all(Array.from({ length: Number(option("--workers", 6)) }, work))
+await browser.close()
+
+const kinds = new Map()
+for (const { path, text } of faults) {
+  const kind = text.replace(/-[0-9a-f]{10}\.js/g, ".js").slice(0, 420)
+  if (!kinds.has(kind)) kinds.set(kind, [])
+  if (!kinds.get(kind).includes(path)) kinds.get(kind).push(path)
+}
+for (const [kind, paths] of [...kinds].sort((a, b) => b[1].length - a[1].length).slice(0, Number(option("--show", 15))))
+  console.log(`${paths.length} pages (${paths.slice(0, 3).join(", ")}): ${kind}\n`)
+const bad = new Set(faults.map((f) => f.path)).size
+console.log(`${option("--browser", "chromium")}: ${total} pages opened, ${total - bad} without a fault, ${bad} with (${Math.round((Date.now() - from) / 1000)} s)`)
+process.exit(bad ? 1 : 0)

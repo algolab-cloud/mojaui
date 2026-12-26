@@ -91,7 +91,7 @@ for (const [name, example] of EXAMPLES)
       await page.waitForFunction(() => document.fonts.status === "loaded");
       const before = await boxes(page);
       expect(Object.keys(before).length).toBeGreaterThan(0);
-      expect(await page.evaluate(() => "liveSocket" in window)).toBe(false);
+      expect(await page.evaluate(() => typeof (window as any).liveSocket)).toBe("undefined");
 
       release();
       await waitConnected(page);

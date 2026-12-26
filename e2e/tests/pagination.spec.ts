@@ -3,7 +3,7 @@
 // that cannot be reached, the patch-driven page that changes with no reload,
 // the shadcn shapes, the Kiswahili names, and axe on every example in both
 // themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, appPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links with
 // Option+Tab. Elsewhere it is plain Tab.
@@ -322,6 +322,6 @@ test.describe("languages", () => {
     await expect(page.locator("#patch-status")).toHaveText("Ukurasa wa 1 kati ya 10");
     await page.getByRole("link", { name: "Nenda kwenye ukurasa unaofuata" }).click();
     await expect(page.locator("#patch-status")).toHaveText("Ukurasa wa 2 kati ya 10");
-    expect(new URL(page.url()).searchParams.get("locale")).toBe("sw");
+    expect(appPath(page.url())).toContain("locale=sw");
   });
 });

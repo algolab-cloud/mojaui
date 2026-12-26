@@ -1,7 +1,7 @@
 // Item (class A): the shadcn row as the browser draws it, the link item (hover,
 // the D7 focus outline, Enter), the variants and sizes, the list roles, the
 // Kiswahili text, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links and buttons with
 // Option+Tab. Elsewhere it is plain Tab.
@@ -220,7 +220,7 @@ test.describe("links", () => {
 
   test("Enter follows a navigate link", async ({ page, gotoExample }) => {
     await gotoExample("item", "links");
-    const link = page.locator('a[data-phx-link="redirect"]');
+    const link = page.locator(`a[href="${staticPath("/components/item")}"]`);
     await expect(link).toHaveCount(1);
     await link.focus();
     await page.keyboard.press("Enter");

@@ -3,7 +3,7 @@
 // `checked`), focus that is not lost, the cards below 640 px with the table's
 // roles, the sort and the page in the URL, the four states, and axe.
 import type { Page } from "@playwright/test";
-import { test, expect, pushCount } from "../fixtures/moja";
+import { test, expect, pushCount, appPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
 // with Option+Tab, because "Press Tab to highlight each item" is off by default.
@@ -301,7 +301,7 @@ test("the sort and the page live in the URL, over a reload and Back", async ({
   await page.locator("#contacts-next").click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.locator("#contacts-range")).toHaveText("Inaonyesha 5–8 kati ya 9");
-  expect(new URL(page.url()).searchParams.get("locale")).toBe("sw");
+  expect(appPath(page.url())).toContain("locale=sw");
   await page.reload();
   await expect(names.first()).toContainText("Eshe");
   await page.goBack();
@@ -349,8 +349,8 @@ test("on the docs page a row opens in place @docs", async ({ page, gotoPage }) =
   await gotoPage("/components/data_table", { locale: "sw" });
   await page.locator("#people-row-1 td").nth(1).click();
   await expect(page.locator("#opened-person")).toHaveText("Umefungua: Amina");
-  expect(new URL(page.url()).pathname).toBe("/components/data_table");
-  expect(new URL(page.url()).searchParams.get("locale")).toBe("sw");
+  expect(appPath(page.url())).toMatch(/^\/components\/data_table\?/);
+  expect(appPath(page.url())).toContain("locale=sw");
 });
 
 test("the new examples in Kiswahili", async ({ page, gotoExample }) => {

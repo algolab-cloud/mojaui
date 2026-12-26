@@ -2,7 +2,7 @@
 // the shape and height, the corners that follow the theme, that the text is never clipped (the descender
 // check with a "gyp" label), the link focus outline and navigation, the six
 // variants, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links with
 // Option+Tab. Elsewhere it is plain Tab.
@@ -238,7 +238,7 @@ test.describe("links", () => {
     gotoExample,
   }) => {
     await gotoExample("badge", "link");
-    const link = page.locator('a[data-phx-link="redirect"]');
+    const link = page.locator(`a[href="${staticPath("/components/badge")}"]`);
     await link.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/components\/badge/);

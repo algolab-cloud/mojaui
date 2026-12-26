@@ -1,7 +1,7 @@
 // The theme builder: a choice shows in the preview without loading it again, the
 // address keeps it, and the keys leave text fields alone.
 import { type Locator, type Page } from "@playwright/test";
-import { test, expect, gotoPage, axeCheck, reconnect, waitConnected } from "../fixtures/moja";
+import { test, expect, gotoPage, axeCheck, reconnect, waitConnected, at } from "../fixtures/moja";
 
 const frame = (page: Page, mode = "light", scene = "cards") => page.frameLocator(`#preview-${mode}-${scene}`);
 const side = (page: Page) => page.locator("aside").first();
@@ -67,7 +67,7 @@ test("the address, a reload and a lost connection keep theme and steps @docs", a
   await open(page);
   await choose(page, "base", "sand");
   await choose(page, "accent", "violet");
-  await expect(page).toHaveURL(/\/themes\/a\w{6,}/);
+  await expect(page).toHaveURL(at(/\/themes\/a\w{6,}/));
   const wanted = await code(page);
   const shown = await colour(page);
   await reconnect(page);
@@ -84,7 +84,7 @@ test("the address, a reload and a lost connection keep theme and steps @docs", a
   await expect.poll(() => code(page)).not.toBe(wanted);
   await undo.click();
   await expect(undo).toBeDisabled();
-  await expect(page).toHaveURL(/\/themes(\?|$)/);
+  await expect(page).toHaveURL(at(/\/themes(\?|$)/));
 });
 
 test("keys work on the page and in the preview, never while typing @docs", async ({ page }) => {

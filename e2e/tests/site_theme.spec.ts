@@ -1,6 +1,6 @@
 // A theme from the builder, worn by the whole docs site, and the way back.
 import { type Locator } from "@playwright/test";
-import { test, expect, gotoPage } from "../fixtures/moja";
+import { test, expect, gotoPage, at } from "../fixtures/moja";
 
 const colour = (button: Locator) =>
   button.evaluate(async (el) => {
@@ -13,7 +13,7 @@ test("the whole site wears it, through a visit of other pages, and takes it off 
   const side = page.locator("aside").first();
   await side.getByRole("button", { name: /^Theme colour/ }).click();
   await page.locator('#side-accent-form label:has(input[value="teal"])').click();
-  await expect(page).toHaveURL(/\/themes\/a\w+/);
+  await expect(page).toHaveURL(at(/\/themes\/a\w+/));
   await page.keyboard.press("Escape");
   const preview = page.frameLocator("#preview-light-cards");
   await expect(preview.locator("[data-phx-main].phx-connected")).toBeAttached();
@@ -27,6 +27,6 @@ test("the whole site wears it, through a visit of other pages, and takes it off 
   expect(await own()).toBe(teal);
   await bar.getByRole("button", { name: "Back to normal" }).click();
   await expect(bar).toHaveCount(0);
-  await expect(page).toHaveURL(/\/components\/button$/);
+  await expect(page).toHaveURL(at(/\/components\/button$/));
   await expect(page.locator("#site-theme")).toHaveCount(0);
 });
