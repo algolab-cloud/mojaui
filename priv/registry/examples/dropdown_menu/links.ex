@@ -27,7 +27,7 @@ defmodule MojaUI.Examples.DropdownMenu.Links do
             {dgettext("examples", "Icon docs")}
           </.dropdown_menu_item>
           <.dropdown_menu_separator />
-          <.dropdown_menu_item href="/registry.json">
+          <.dropdown_menu_item href="/r/registry.json">
             {dgettext("examples", "Registry file")}
           </.dropdown_menu_item>
         </.dropdown_menu_content>

@@ -8,6 +8,16 @@ defmodule MojaUI.Examples.AppInbox.Error do
   def title, do: dgettext("examples", "When they do not load")
 
   @impl true
+  def mount(socket), do: {:ok, assign(socket, :loading, false)}
+
+  @impl true
+  # An example only: the second try fails too.
+  def handle_event("again", _params, socket) do
+    send_update_after(__MODULE__, [id: socket.assigns.id, loading: false], 1000)
+    {:noreply, assign(socket, :loading, true)}
+  end
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
@@ -16,8 +26,10 @@ defmodule MojaUI.Examples.AppInbox.Error do
         folders={folders()}
         folder="inbox"
         messages={[]}
-        error
+        loading={@loading}
+        error={!@loading}
         on_retry="again"
+        target={@myself}
         class="h-full"
       >
         <:body></:body>

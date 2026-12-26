@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.SignUpCard.Loading do
   def title, do: dgettext("examples", "While the account is made")
 
   @impl true
+  # It is on its way already.
+  def handle_event("create", _params, socket), do: {:noreply, socket}
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full">
@@ -16,6 +20,7 @@ defmodule MojaUI.Examples.SignUpCard.Loading do
         class="min-h-160 rounded-xl"
         form={to_form(%{"name" => "Asha K.", "email" => "asha@example.com"}, as: "making")}
         on_submit="create"
+        target={@myself}
         loading
         disabled
       >

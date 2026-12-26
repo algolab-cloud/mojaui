@@ -8,6 +8,10 @@ defmodule MojaUI.Examples.SignInCard.Loading do
   def title, do: dgettext("examples", "While the host checks")
 
   @impl true
+  # It is on its way already.
+  def handle_event("sign_in", _params, socket), do: {:noreply, socket}
+
+  @impl true
   def render(assigns) do
     ~H"""
     <div id={@id} class="w-full">
@@ -16,6 +20,7 @@ defmodule MojaUI.Examples.SignInCard.Loading do
         class="min-h-160 rounded-xl"
         form={to_form(%{"email" => "asha@example.com"}, as: "checking")}
         on_submit="sign_in"
+        target={@myself}
         loading
         disabled
       >
