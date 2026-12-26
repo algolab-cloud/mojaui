@@ -814,3 +814,119 @@ test("a reconnect with a press pending keeps the newest press, then follows the 
   await settle();
   assert.equal(el.value, "pear");
 });
+
+// A press as a person makes it: the element takes the value, its event is
+// relayed, and LiveView marks the root as it pushes.
+const chooses = (p, value, ref) => {
+  const el = p.$("#r [data-moja-el]");
+  p.win.liveSocket.execJS = (root) => root.setAttribute(LOCK, ref);
+  el._value = value;
+  el.dispatchEvent(
+    new p.win.CustomEvent("valuechange", {
+      composed: true,
+      cancelable: true,
+      detail: { value },
+    }),
+  );
+};
+const PUSHES = `data-moja-on-change='[["push",{"event":"changed"}]]'`;
+
+test("a refused press goes back, in an app that has kept a press before", async () => {
+  const p = page(ROOT(PUSHES));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  chooses(p, "a", 1);
+  await answered(p, "a", { last: true });
+  chooses(p, "b", 2);
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, "a");
+  // Two at once, both refused: it goes back after the second answer.
+  chooses(p, "b", 3);
+  chooses(p, "c", 4);
+  await settle();
+  assert.equal(el.value, "c");
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, "a");
+  // Away, back and away again, all refused.
+  chooses(p, "b", 5);
+  chooses(p, "a", 6);
+  chooses(p, "c", 7);
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, "a");
+  assert.ok(!p.heard.includes("input"));
+});
+
+test("several values: a refused press goes back, in whatever order the server keeps them", async () => {
+  const p = page(ROOT(PUSHES));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  chooses(p, ["b", "a"], 1);
+  await answered(p, '["a","b"]', { last: true });
+  chooses(p, ["b", "a", "c"], 2);
+  await answered(p, undefined, { last: true });
+  assert.deepEqual(el.value, ["a", "b"]);
+});
+
+test("a single group, which renders a list and sends one item: refused presses go back", async () => {
+  const p = page(ROOT(`data-moja-single ${PUSHES}`));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  chooses(p, ["a"], 1);
+  await answered(p, '["a"]', { last: true });
+  chooses(p, ["b"], 2);
+  await answered(p, undefined, { last: true });
+  assert.deepEqual(el.value, ["a"]);
+  // Pressed off, and refused.
+  chooses(p, [], 3);
+  await answered(p, undefined, { last: true });
+  assert.deepEqual(el.value, ["a"]);
+});
+
+test("an app that handles the event and keeps no value keeps the press", async () => {
+  const p = page(ROOT(PUSHES));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  for (const [i, value] of ["a", "b", "a"].entries()) {
+    chooses(p, value, i + 1);
+    await answered(p, undefined, { last: true });
+    assert.equal(el.value, value);
+  }
+  // Nor does a value the server sets for a reason of its own change that.
+  p.$("#r").setAttribute("data-moja-value", "z");
+  await settle();
+  assert.equal(el.value, "z");
+  chooses(p, "b", 4);
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, "b");
+});
+
+test("data-moja-controlled: the very first press can be refused", async () => {
+  const p = page(ROOT(`data-moja-controlled ${PUSHES}`));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  chooses(p, "a", 1);
+  assert.equal(el.value, "a");
+  await answered(p, undefined, { last: true });
+  assert.equal(el.value, null);
+});
+
+test("a press lost with the connection is not a refused one", async () => {
+  const p = page(ROOT(`data-moja-controlled ${PUSHES}`));
+  p.connect();
+  await settle();
+  const el = p.$("ui-fake");
+  chooses(p, "a", 1);
+  const send = (type, kind) =>
+    p.win.dispatchEvent(new p.win.CustomEvent(type, { detail: { kind } }));
+  send("phx:page-loading-start", "error");
+  p.$("#r").removeAttribute(LOCK);
+  await settle();
+  send("phx:page-loading-stop", "initial");
+  await settle();
+  assert.equal(el.value, "a");
+});

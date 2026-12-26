@@ -20,6 +20,18 @@ defmodule MojaUI.SDK do
   that arrives is kept back, for it may answer an older press. Once the newest
   push is answered, what the server rendered last is written.
 
+  ## When the server says no
+
+  A server that refuses a press renders the same value as before, so LiveView
+  sends no change. An app that handles `on_change` without keeping the value looks
+  the same, and there the press must stay. The runtime tells them apart by what it
+  has seen: once an answer has brought back a press of this widget, the server
+  keeps its value, and from then on an answer that changes nothing puts the
+  widget back to it. For the very first press there is nothing to go by. Give
+  the component `data-moja-controlled` when the server may refuse that one too:
+
+      <.toggle_group id="day" value={@day} on_change="day" data-moja-controlled>
+
   ## The two strategies
 
   LiveView patches the page after every render, and a patch would remove what

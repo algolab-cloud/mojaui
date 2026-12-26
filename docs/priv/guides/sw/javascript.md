@@ -35,6 +35,16 @@ Kwa dialog, menyu au popover ni `%{"id" => id, "open" => true}` au `false`.
 
 Kinachowekwa na seva hakirudishwi kwake. Ukiweka `role` mpya, select inaionyesha na hakuna tukio linalofuata, kwa hiyo hakuna mzunguko.
 
+### Seva ikikataa
+
+`handle_event/3` yako inaweza kukataa chaguo: acha assign ilivyo, na wijeti inairudia. Inafanya hivyo ikishaona kwamba seva yako inashika thamani, yaani baada ya chaguo la kwanza ulilokubali. Ili kukataa hata lile la kwanza kabisa, ongeza `data-moja-controlled`:
+
+```heex
+<.toggle_group id="day" value={@day} on_change="day" label="Day" data-moja-controlled>
+```
+
+Kama seva yako inashughulikia tukio bila kushika thamani, usiiongeze: chaguo la mtu linabaki. Ijaribu chini ya [toggle_group](/components/toggle_group).
+
 ## Fungua na funga bila seva
 
 `MojaUI.JS` inafanya kazi ndani ya `phx-click` yoyote:

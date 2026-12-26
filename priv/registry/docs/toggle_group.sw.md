@@ -20,6 +20,7 @@ Kitufe kinaweza kuwa na aikoni ya Lucide (`icon`), inayoonyeshwa kabla ya maandi
 - `type="single"`: `value` ni thamani ya kitufe kilichobonyezwa au `nil`, na `on_change` inapokea `%{"id" => id, "value" => "bold"}` (au `nil`).
 - `type="multiple"`: `value` ni orodha, na `on_change` inapokea `%{"id" => id, "value" => ["bold", "italic"]}`, kwa mpangilio wa vitufe.
 - Seva ndiyo inayomiliki `value`. Ikibadilisha, vitufe vingine hubonyezwa bila tukio lolote kurudi. Bila `on_change` seva haiambiwi.
+- Seva ikikataa chaguo, vitufe vinarudi kwenye thamani yake. Ongeza `data-moja-controlled` kama inaweza kukataa hata chaguo la kwanza kabisa.
 - Thamani hulinganishwa kama maneno; atomu zinakubaliwa.
 
 Kifuniko kina `phx-update="ignore"`, kwa hiyo sasisho halifuti kamwe kile UI SDK iliandika. Vitufe vikibadilika (thamani, majina, aikoni au maandishi mengine), `id` ya kifuniko hubeba hashi fupi yake, ili LiveView ikiweke upya kikundi. Kubadilika kwa `value` peke yake hakukiweki upya.

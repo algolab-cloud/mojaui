@@ -23,6 +23,10 @@
 //   waits for its answer. A value or open state that arrives then belongs to an
 //   older press: it is kept back, and what the server says last is written once
 //   nothing is pending.
+// - An answer that changes nothing is a refusal in an app that keeps the value,
+//   and means nothing in one that does not, and the page looks the same. So a
+//   widget goes back to the server's value only when an answer has brought one
+//   of its own presses before, or when the root has data-moja-controlled.
 
 const KEY = "__mojaUI";
 const ROOT = "[data-moja-root]";
@@ -60,7 +64,7 @@ export function install(win) {
   const state = (el) => {
     let st = states.get(el);
     if (!st) {
-      st = { sent: 0, applied: 0, dropped: 0, stale: false, labels: null, held: new Set() };
+      st = { sent: 0, applied: 0, dropped: 0, stale: false, labels: null, held: new Set(), asked: new Set() };
       states.set(el, st);
     }
     return st;
@@ -84,6 +88,32 @@ export function install(win) {
     } catch (_e) {
       return null;
     }
+  };
+
+  // For comparing what was sent with what the server renders: several values in
+  // any order are the same, and so are one item and a list of it (a single
+  // toggle group renders the list and sends the item).
+  const key = (v) => {
+    const list = typeof v === "string" && v.startsWith("[") ? json(v) : v;
+    if (!Array.isArray(list)) return String(v ?? "");
+    return list.length > 1
+      ? JSON.stringify(list.map(String).sort())
+      : String(list[0] ?? "");
+  };
+
+  // The newest press is answered. See "An answer that changes nothing" above.
+  const settle = (root, st, answered) => {
+    const said = root.getAttribute("data-moja-value");
+    if (answered) st.keeps ||= st.asked.has(key(said));
+    else if (
+      said !== null &&
+      !st.stale &&
+      key(said) !== st.last &&
+      (st.keeps || root.hasAttribute("data-moja-controlled"))
+    )
+      // Written again, it reaches all who follow it, such as a picker's text.
+      root.setAttribute("data-moja-value", said);
+    st.asked.clear();
   };
 
   // Run fn once the element's class is defined.
@@ -228,6 +258,8 @@ export function install(win) {
       names = [...names, ...st.held];
       st.held.clear();
     }
+    if (st.asked.size && !root.hasAttribute(LOCK))
+      settle(root, st, names.includes("data-moja-value"));
     if (names.includes("data-moja-text")) syncText(root, el);
     if (names.includes("data-moja-value-label")) syncLabel(root, el, st);
     if (names.includes("data-moja-items")) syncItems(root, el, st);
@@ -323,6 +355,10 @@ export function install(win) {
       change ? "data-moja-on-change" : "data-moja-on-open-change",
       detail,
     );
+    if (change && root.hasAttribute(LOCK)) {
+      const st = state(elementOf(root));
+      st.asked.add((st.last = key(value)));
+    }
   };
 
   // UI SDK's events do not bubble (they are composed), so one capture
@@ -465,6 +501,7 @@ export function install(win) {
       if (!el) continue;
       const st = state(el);
       st.stale = true;
+      st.asked.clear();
       // A choice the server has not answered (LiveView's mark on the element
       // that pushed) is lost with the socket. The rendered value never changed
       // for it, so the rejoin may bring no change to notice either.

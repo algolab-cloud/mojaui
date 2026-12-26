@@ -35,6 +35,16 @@ For a dialog, a menu or a popover it is `%{"id" => id, "open" => true}` or `fals
 
 What the server sets is not sent back to it. If you assign a new `role`, the select shows it and no event follows, so there is no loop.
 
+### When the server says no
+
+Your `handle_event/3` may refuse a choice: keep the assign as it is, and the widget goes back to it. It does so as soon as it has seen that your server keeps the value, which is after the first choice you accept. To refuse the very first one as well, add `data-moja-controlled`:
+
+```heex
+<.toggle_group id="day" value={@day} on_change="day" label="Day" data-moja-controlled>
+```
+
+If your server handles the event but does not keep the value, leave it out: the choice of the person stays. Try it under [toggle_group](/components/toggle_group).
+
 ## Open and close without the server
 
 `MojaUI.JS` works in any `phx-click`:
