@@ -287,6 +287,17 @@ up() { curl -fsS -o /dev/null "http://127.0.0.1:${port}/slice"; }
 if curl -fsS -o /dev/null "http://127.0.0.1:${port}/" 2>/dev/null; then
   fail "something already answers on port $port"
 fi
+# In development Phoenix looks for changed files at every request, one request at a
+# time: up to seconds for each page on a busy machine, and the tests give up. Nothing
+# changes here from now on, so the check is turned off and the app compiled again
+# first. Everything before this step ran with the config `mix phx.new` wrote.
+grep -q 'code_reloader: true' "$app/config/dev.exs" || fail "config/dev.exs has no code_reloader: true"
+sed 's/code_reloader: true/code_reloader: false/' "$app/config/dev.exs" >"$work/dev.exs"
+cp "$work/dev.exs" "$app/config/dev.exs"
+(
+  cd "$app"
+  PATH="$NO_NODE_PATH" MIX_ENV=dev mix compile --warnings-as-errors >"$work/compile-server.log" 2>&1
+) || { cat "$work/compile-server.log" >&2; fail "compile without the code reloader"; }
 (
   PATH="$NO_NODE_PATH" PORT="$port" MIX_ENV=dev exec mix phx.server
 ) >"$work/server.log" 2>&1 &
