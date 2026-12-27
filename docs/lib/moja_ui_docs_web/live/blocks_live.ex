@@ -80,6 +80,7 @@ defmodule MojaUIDocsWeb.BlocksLive do
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash} sidebar={false}>
       <.hero id="blocks-hero" title={dgettext("pages", "Whole screens, ready to change")}>
+        <:note><.announcement /></:note>
         <p>
           {dgettext(
             "pages",
@@ -100,7 +101,13 @@ defmodule MojaUIDocsWeb.BlocksLive do
           label={dgettext("pages", "Kinds of blocks")}
           current={@group}
           items={@groups}
-        />
+        >
+          <:actions>
+            <.button variant="secondary" size="sm" navigate="/components#all-blocks">
+              {dgettext("pages", "Browse all blocks")}
+            </.button>
+          </:actions>
+        </.page_nav>
         <div id={"blocks-" <> @group} class="mt-6 flex flex-col gap-16 md:gap-20">
           <.live_component
             :for={entry <- @blocks}

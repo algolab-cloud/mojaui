@@ -101,6 +101,7 @@ defmodule MojaUIDocsWeb.ChartsLive do
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash} sidebar={false}>
       <.hero id="charts-hero" title={dgettext("pages", "Charts in your own colours")}>
+        <:note><.announcement /></:note>
         <p>
           {dgettext(
             "pages",

@@ -26,6 +26,11 @@ defmodule MojaUIDocsWeb.Layouts do
   attr :locale, :string, required: true
   attr :current_path, :string, default: "/"
   attr :sidebar, :boolean, default: true, doc: "`false`: a full-width page, no navigation."
+
+  attr :footer, :boolean,
+    default: true,
+    doc: "`false`: omit the site footer (e.g. full-screen builder)."
+
   attr :flash, :map, default: %{}, doc: "The page's flash, shown as toasts."
   slot :inner_block, required: true
 
@@ -33,7 +38,7 @@ defmodule MojaUIDocsWeb.Layouts do
     assigns = assign(assigns, header: Nav.header(), sections: Nav.sections())
 
     ~H"""
-    <div class="min-h-svh bg-background text-foreground">
+    <div class="flex min-h-svh flex-col bg-background text-foreground">
       <a
         href="#content"
         class="fixed start-4 -top-20 z-50 inline-flex h-9 items-center rounded-md border bg-background px-3 text-sm font-medium focus:top-4"
@@ -56,7 +61,7 @@ defmodule MojaUIDocsWeb.Layouts do
             <span class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
               M
             </span>
-            <span>MojaUI</span>
+            <span class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
           </.link>
           <nav aria-label={dgettext("docs", "Main")} class="hidden items-center text-sm lg:flex">
             <.link
@@ -74,7 +79,7 @@ defmodule MojaUIDocsWeb.Layouts do
               id="search-button"
               phx-click={MojaUI.JS.open("#docs-search")}
               aria-haspopup="dialog"
-              class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-2 sm:h-8 sm:w-56 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 xl:w-64"
+              class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-1 sm:h-8 sm:w-44 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 md:w-52 xl:w-64"
             >
               <Icon.icon name="search" class="sm:hidden" />
               <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
@@ -85,27 +90,42 @@ defmodule MojaUIDocsWeb.Layouts do
                 <span class="[[data-mac]_&]:hidden">Ctrl K</span>
               </Kbd.kbd>
             </button>
+            <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block" />
             <Button.button
               :if={repository_url()}
               href={repository_url()}
               variant="ghost"
-              size="sm"
+              size="icon-sm"
+              label={dgettext("docs", "Source code")}
+              title={dgettext("docs", "Source code")}
               class="hidden sm:inline-flex"
             >
-              {dgettext("docs", "Source code")} <Icon.icon name="external-link" />
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
             </Button.button>
             <div class="hidden sm:block">
               <.language_switch locale={@locale} path={@current_path} />
             </div>
             <.theme_toggle />
+            <span aria-hidden="true" class="mx-1 hidden h-4 w-px bg-border sm:block" />
+            <Button.button
+              navigate="/themes"
+              size="sm"
+              title={dgettext("docs", "Theme builder")}
+              class="hidden h-8 gap-1 px-2.5 sm:inline-flex"
+            >
+              <Icon.icon name="plus" class="size-3.5" />
+              <span>{dgettext("docs", "New")}</span>
+            </Button.button>
           </div>
         </div>
       </header>
 
-      <main :if={!@sidebar} id="content" class="min-w-0">
+      <main :if={!@sidebar} id="content" class="min-w-0 flex-1">
         {render_slot(@inner_block)}
       </main>
-      <div :if={@sidebar} class="mx-auto flex max-w-[90rem] gap-6 px-4 lg:px-6">
+      <div :if={@sidebar} class="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 px-4 lg:px-6">
         <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
           <nav
             id="docs-nav"
@@ -140,6 +160,19 @@ defmodule MojaUIDocsWeb.Layouts do
           {render_slot(@inner_block)}
         </main>
       </div>
+
+      <footer :if={@footer} class="border-t py-6">
+        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 text-center text-sm text-muted-foreground lg:px-6">
+          <span>{dgettext("docs", "Built for Phoenix LiveView.")}</span>
+          <span :if={repository_url()}>
+            {dgettext("docs", "The source code is available on")}
+            <a
+              href={repository_url()}
+              class="font-medium text-foreground underline underline-offset-4"
+            >GitHub</a>.
+          </span>
+        </div>
+      </footer>
 
       <div
         id="connection-lost"

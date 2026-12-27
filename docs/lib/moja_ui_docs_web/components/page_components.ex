@@ -27,20 +27,33 @@ defmodule MojaUIDocsWeb.PageComponents do
   def hero(assigns) do
     ~H"""
     <section
-      class="mx-auto flex max-w-4xl flex-col items-center gap-3 px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-16"
+      class="mx-auto flex max-w-5xl flex-col items-center gap-3 px-4 pt-10 pb-8 text-center sm:px-6 sm:pt-14 sm:pb-12"
       {@rest}
     >
-      <p :if={@note != []} class="text-sm font-medium text-muted-foreground">
+      <div
+        :if={@note != []}
+        class="inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1 text-xs font-medium text-foreground"
+      >
         {render_slot(@note)}
-      </p>
+      </div>
       <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{@title}</h1>
-      <div class="max-w-2xl text-base text-pretty text-foreground/80 sm:text-lg">
+      <div class="max-w-2xl text-base text-pretty text-muted-foreground sm:text-lg">
         {render_slot(@inner_block)}
       </div>
-      <div :if={@actions != []} class="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div :if={@actions != []} class="mt-2 flex flex-wrap items-center justify-center gap-2">
         {render_slot(@actions)}
       </div>
     </section>
+    """
+  end
+
+  @doc "The small announcement chip at the top of landing pages."
+  def announcement(assigns) do
+    ~H"""
+    <.link navigate="/examples/chat" class="inline-flex items-center gap-1.5 hover:underline">
+      <span>{dgettext("pages", "Trace, Code Block and AI chat")}</span>
+      <.icon name="arrow-right" class="size-3.5 rtl:-scale-x-100" />
+    </.link>
     """
   end
 

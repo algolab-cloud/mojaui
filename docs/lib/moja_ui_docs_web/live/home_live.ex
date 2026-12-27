@@ -26,7 +26,7 @@ defmodule MojaUIDocsWeb.HomeLive do
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash} sidebar={false}>
       <.hero id="home" title={dgettext("pages", "Your own component library for LiveView")}>
-        <:note>{dgettext("docs", "Pre-alpha. Names may still change.")}</:note>
+        <:note><.announcement /></:note>
         <p id="tagline">
           {dgettext(
             "docs",
@@ -43,7 +43,7 @@ defmodule MojaUIDocsWeb.HomeLive do
 
       <section
         aria-label={dgettext("pages", "MojaUI at work")}
-        class="overflow-hidden bg-linear-to-b from-background to-muted to-20% px-4 pb-16 max-md:h-140 max-md:mask-b-from-50% max-md:pb-0 sm:px-6 dark:to-background"
+        class="relative overflow-hidden px-4 pb-8 max-md:h-136 max-md:pb-0 sm:px-6 md:max-h-[82rem]"
       >
         <%!-- A phone gets a small picture of it, the wall itself drawn at under half its size. --%>
         <div
@@ -54,45 +54,35 @@ defmodule MojaUIDocsWeb.HomeLive do
         >
           <.live_component module={MojaUIDocsWeb.HomeWall} id="wall" />
         </div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background via-background/85 to-transparent"
+        />
       </section>
 
       <section id="own" class="border-t">
-        <div class="mx-auto grid max-w-360 gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:gap-16">
-          <div class="flex min-w-0 flex-col gap-4">
-            <h2 class="text-3xl font-semibold tracking-tight text-balance">
-              {dgettext("pages", "One command, and the code is yours")}
-            </h2>
-            <p class="text-pretty text-muted-foreground">
-              {dgettext(
-                "pages",
-                "The source goes into your app, in your folder, in your language. Read it, change it, ship it. A small package keeps the JavaScript up to date."
-              )}
-            </p>
-            <div class="flex items-center justify-between gap-3 rounded-lg border bg-card py-2 ps-4 pe-2 font-mono text-sm">
-              <code
-                tabindex="0"
-                class="min-w-0 overflow-x-auto rounded-sm whitespace-nowrap max-sm:mask-r-from-[calc(100%-2rem)] max-sm:pe-8"
-              >{"mix moja_ui.add button dialog data_table"}</code>
-              <.copy_button
-                id="copy-add"
-                text="mix moja_ui.add button dialog data_table"
-                label={dgettext("pages", "Copy the command")}
-              />
-            </div>
+        <div class="mx-auto flex max-w-360 flex-col gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex items-center justify-between gap-3 rounded-lg border bg-card py-1.5 ps-3.5 pe-1.5 font-mono text-sm lg:min-w-96">
+            <code
+              tabindex="0"
+              class="min-w-0 overflow-x-auto rounded-sm whitespace-nowrap max-sm:mask-r-from-[calc(100%-2rem)] max-sm:pe-8"
+            >{"mix moja_ui.add button dialog data_table"}</code>
+            <.copy_button
+              id="copy-add"
+              text="mix moja_ui.add button dialog data_table"
+              label={dgettext("pages", "Copy the command")}
+            />
           </div>
-          <ul class="min-w-0 divide-y border-y">
-            <li :for={{path, title, note} <- links(@counts)}>
+          <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <li :for={{path, title} <- links(@counts)}>
               <.link
                 navigate={path}
-                class="group flex items-center gap-4 rounded-sm py-4"
+                class="group inline-flex items-center gap-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                <span class="grid flex-1 gap-0.5">
-                  <span class="font-medium">{title}</span>
-                  <span class="text-sm text-muted-foreground">{note}</span>
-                </span>
+                <span>{title}</span>
                 <.icon
                   name="arrow-right"
-                  class="text-muted-foreground transition-transform duration-150 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+                  class="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                 />
               </.link>
             </li>
@@ -119,16 +109,11 @@ defmodule MojaUIDocsWeb.HomeLive do
 
   defp links(counts) do
     [
-      {"/components", dgettext("pages", "%{count} components", count: counts.components),
-       dgettext("pages", "From a button to a data table, each with live examples.")},
-      {"/blocks", dgettext("pages", "%{count} blocks", count: counts.blocks),
-       dgettext("pages", "Sidebars, sign-in pages and a dashboard, ready to change.")},
-      {"/examples/dashboard", dgettext("pages", "Whole pages"),
-       dgettext("pages", "A dashboard, a list of tasks and a sign-in page, to try.")},
-      {"/charts/area", dgettext("pages", "Charts"),
-       dgettext("pages", "In your colours, with a table for screen readers.")},
-      {"/colors", dgettext("pages", "Colours"),
-       dgettext("pages", "The whole Tailwind palette, one click to copy.")}
+      {"/components", dgettext("pages", "%{count} components", count: counts.components)},
+      {"/blocks", dgettext("pages", "%{count} blocks", count: counts.blocks)},
+      {"/examples/dashboard", dgettext("pages", "Whole pages")},
+      {"/charts/area", dgettext("pages", "Charts")},
+      {"/colors", dgettext("pages", "Colours")}
     ]
   end
 end

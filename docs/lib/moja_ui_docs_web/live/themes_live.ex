@@ -286,6 +286,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
       current_path={if @code == Theme.encode(%Theme{}), do: "/themes", else: "/themes/" <> @code}
       flash={@flash}
       sidebar={false}
+      footer={false}
     >
       <div
         id="theme-builder"

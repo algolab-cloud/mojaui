@@ -162,12 +162,13 @@ defmodule MojaUIDocsWeb.HomeWall do
           />
           <.booking id={@id} day={@day} slot={@slot} myself={@myself} />
           <.verify id={@id} code={@code} myself={@myself} />
+          <.feedback id={@id} stars={@stars} myself={@myself} />
         </div>
         <div class="flex min-w-0 flex-col gap-6">
+          <.connect_device />
           <.chat id={@id} messages={@messages} myself={@myself} />
           <.delivery id={@id} />
           <.alerts id={@id} />
-          <.feedback id={@id} stars={@stars} myself={@myself} />
         </div>
       </div>
     </div>
@@ -181,8 +182,8 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp controls(assigns) do
     ~H"""
-    <.card class="gap-5 py-5">
-      <.card_content class="grid gap-5 px-5">
+    <.card class="gap-5 rounded-2xl border-border/70 py-5 shadow-xs">
+      <.card_content class="grid gap-4 px-5">
         <div class="flex flex-wrap gap-2">
           <.button>
             {dgettext("pages", "Save")}<.icon name="arrow-right" class="rtl:-scale-x-100" />
@@ -190,7 +191,7 @@ defmodule MojaUIDocsWeb.HomeWall do
           <.button variant="secondary">{dgettext("pages", "Preview")}</.button>
           <.button variant="outline">{dgettext("pages", "Cancel")}</.button>
         </div>
-        <.input_group>
+        <.input_group class="border-transparent bg-muted/60 shadow-none">
           <.input_group_addon><.icon name="search" /></.input_group_addon>
           <.input_group_input
             id={"#{@id}-search"}
@@ -207,7 +208,7 @@ defmodule MojaUIDocsWeb.HomeWall do
           name="note"
           placeholder={dgettext("pages", "Write a note")}
           aria-label={dgettext("pages", "Note")}
-          class="min-h-20"
+          class="min-h-20 border-transparent bg-muted/60 shadow-none"
         />
         <div class="flex items-center justify-between gap-3">
           <div class="flex gap-2">
@@ -252,28 +253,37 @@ defmodule MojaUIDocsWeb.HomeWall do
             />
           </div>
         </div>
-        <.button_group label={dgettext("pages", "Actions")} class="w-full">
-          <.button variant="outline" class="flex-1">{dgettext("pages", "Share")}</.button>
-          <.dropdown_menu id={"#{@id}-more"}>
-            <.dropdown_menu_trigger>
-              <.button variant="outline" size="icon" label={dgettext("pages", "More actions")}>
-                <.icon name="chevron-down" />
-              </.button>
-            </.dropdown_menu_trigger>
-            <.dropdown_menu_content align="end" class="w-48">
-              <.dropdown_menu_item>
-                <.icon name="copy" />{dgettext("pages", "Make a copy")}
-              </.dropdown_menu_item>
-              <.dropdown_menu_item>
-                <.icon name="download" />{dgettext("pages", "Download")}
-              </.dropdown_menu_item>
-              <.dropdown_menu_separator />
-              <.dropdown_menu_item variant="destructive">
-                {dgettext("pages", "Delete")}
-              </.dropdown_menu_item>
-            </.dropdown_menu_content>
-          </.dropdown_menu>
-        </.button_group>
+        <div class="flex items-center justify-between gap-2">
+          <.button variant="outline" size="sm" navigate="/components/alert_dialog">
+            {dgettext("pages", "Alert Dialog")}
+          </.button>
+          <.button_group label={dgettext("pages", "Actions")}>
+            <.button variant="outline" size="sm">{dgettext("pages", "Share")}</.button>
+            <.dropdown_menu id={"#{@id}-more"}>
+              <.dropdown_menu_trigger>
+                <.button
+                  variant="outline"
+                  size="icon-sm"
+                  label={dgettext("pages", "More actions")}
+                >
+                  <.icon name="chevron-down" />
+                </.button>
+              </.dropdown_menu_trigger>
+              <.dropdown_menu_content align="end" class="w-48">
+                <.dropdown_menu_item>
+                  <.icon name="copy" />{dgettext("pages", "Make a copy")}
+                </.dropdown_menu_item>
+                <.dropdown_menu_item>
+                  <.icon name="download" />{dgettext("pages", "Download")}
+                </.dropdown_menu_item>
+                <.dropdown_menu_separator />
+                <.dropdown_menu_item variant="destructive">
+                  {dgettext("pages", "Delete")}
+                </.dropdown_menu_item>
+              </.dropdown_menu_content>
+            </.dropdown_menu>
+          </.button_group>
+        </div>
       </.card_content>
     </.card>
     """
@@ -281,7 +291,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp menus(assigns) do
     ~H"""
-    <div class="grid grid-cols-2 gap-6">
+    <div class="grid grid-cols-2 gap-4">
       <.menu
         title={dgettext("pages", "Shop")}
         items={[
@@ -290,6 +300,26 @@ defmodule MojaUIDocsWeb.HomeWall do
           {:page, "truck", dgettext("pages", "Deliveries"), false},
           {:icon, "users", dgettext("pages", "Customers"), false},
           {:icon, "scroll-text", dgettext("pages", "Reports"), false}
+        ]}
+      />
+      <.menu
+        title={dgettext("pages", "Support")}
+        items={[
+          {:icon, "circle-question-mark", dgettext("pages", "Help centre"), false},
+          {:icon, "file-text", dgettext("pages", "Docs"), false},
+          {:icon, "mail", dgettext("pages", "Contact us"), false},
+          {:icon, "life-buoy", dgettext("pages", "Status"), false},
+          {:icon, "globe", dgettext("pages", "Community"), false}
+        ]}
+      />
+      <.menu
+        title={dgettext("pages", "Planning")}
+        items={[
+          {:icon, "chart-column", dgettext("pages", "Analytics"), true},
+          {:page, "wallet", dgettext("pages", "Budget"), false},
+          {:icon, "calendar", dgettext("pages", "Calendar"), false},
+          {:icon, "list-checks", dgettext("pages", "Tasks"), false},
+          {:page, "store", dgettext("pages", "Branches"), false}
         ]}
       />
       <.menu
@@ -311,7 +341,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp menu(assigns) do
     ~H"""
-    <.card class="min-w-0 gap-2 px-2 py-4">
+    <.card class="min-w-0 gap-2 rounded-2xl border-border/70 px-2 py-4 shadow-xs">
       <p class="px-2 text-xs font-medium text-muted-foreground">{@title}</p>
       <ul class="grid gap-0.5">
         <li
@@ -336,7 +366,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp usage(assigns) do
     ~H"""
-    <.card class="gap-5 py-5">
+    <.card class="gap-5 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Plan usage")}</.card_title>
         <.card_description>{dgettext("pages", "Renews on 1 December.")}</.card_description>
@@ -388,7 +418,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp team(assigns) do
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Team")}</.card_title>
         <.card_description>{dgettext("pages", "Who can see and change what.")}</.card_description>
@@ -442,7 +472,7 @@ defmodule MojaUIDocsWeb.HomeWall do
     assigns = assign(assigns, :data, Enum.take(income_data(), -String.to_integer(assigns.range)))
 
     ~H"""
-    <.card class="gap-5 py-5">
+    <.card class="gap-5 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Sales")}</.card_title>
         <.card_description>{dgettext("pages", "Paid orders, by month")}</.card_description>
@@ -459,7 +489,7 @@ defmodule MojaUIDocsWeb.HomeWall do
           />
         </.card_action>
       </.card_header>
-      <.card_content class="grid gap-5 px-5">
+      <.card_content class="grid gap-4 px-5">
         <.chart
           id={"#{@id}-sales"}
           class="h-52"
@@ -472,44 +502,48 @@ defmodule MojaUIDocsWeb.HomeWall do
           rows={@data}
           options={
             %{
+              color: ["var(--foreground)", "var(--muted-foreground)"],
               tooltip: %{trigger: "axis", axisPointer: %{type: "shadow"}},
               legend: %{bottom: 0},
               grid: %{left: 0, right: 0, top: 8, bottom: 32},
               xAxis: %{type: "category", data: Enum.map(@data, &hd/1), axisLine: %{show: false}},
-              yAxis: %{type: "value", axisLabel: %{show: false}},
+              yAxis: %{type: "value", axisLabel: %{show: false}, splitLine: %{show: false}},
               series: [
                 %{
                   name: dgettext("pages", "Online"),
                   type: "bar",
-                  barMaxWidth: 16,
+                  barMaxWidth: 20,
                   data: Enum.map(@data, &Enum.at(&1, 1)),
-                  itemStyle: %{borderRadius: 4}
+                  itemStyle: %{borderRadius: 6, opacity: 0.88}
                 },
                 %{
                   name: dgettext("pages", "Shop"),
                   type: "bar",
-                  barMaxWidth: 16,
+                  barMaxWidth: 20,
                   data: Enum.map(@data, &Enum.at(&1, 2)),
-                  itemStyle: %{borderRadius: 4}
+                  itemStyle: %{borderRadius: 6, opacity: 0.35}
                 }
               ]
             }
           }
         />
         <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-lg bg-muted p-4">
+          <div class="rounded-xl bg-muted/60 p-4">
             <p class="text-xs text-muted-foreground">{dgettext("pages", "This month")}</p>
             <p class="mt-1 text-lg font-semibold tabular-nums">12.4 M</p>
-            <p class="mt-1 flex items-center gap-1 text-xs text-success">
+            <p class="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
               <.page_icon name="trending-up" class="size-3.5" />8.2%
             </p>
           </div>
-          <div class="rounded-lg bg-muted p-4">
+          <div class="rounded-xl bg-muted/60 p-4">
             <p class="text-xs text-muted-foreground">{dgettext("pages", "Average order")}</p>
             <p class="mt-1 text-lg font-semibold tabular-nums">46,500</p>
             <p class="mt-1 text-xs text-muted-foreground">{dgettext("pages", "267 orders")}</p>
           </div>
         </div>
+        <.button navigate="/charts/bar" class="w-full">
+          {dgettext("pages", "View full report")}
+        </.button>
       </.card_content>
     </.card>
     """
@@ -539,7 +573,7 @@ defmodule MojaUIDocsWeb.HomeWall do
       )
 
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Calls today")}</.card_title>
         <.card_action>
@@ -617,10 +651,14 @@ defmodule MojaUIDocsWeb.HomeWall do
       dgettext("pages", "Shop")
     ]
 
-    assigns = assign(assigns, :rows, Enum.zip_with(names, [46, 28, 15, 11], &[&1, &2]))
+    assigns =
+      assign(assigns,
+        rows: Enum.zip_with(names, [46, 28, 15, 11], &[&1, &2]),
+        alphas: [0.9, 0.62, 0.36, 0.16]
+      )
 
     ~H"""
-    <.card class="gap-2 py-5">
+    <.card class="gap-2 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Where customers reach us")}</.card_title>
         <.card_description>{dgettext("pages", "Share of contacts, last 30 days")}</.card_description>
@@ -643,7 +681,14 @@ defmodule MojaUIDocsWeb.HomeWall do
                   center: ["50%", "44%"],
                   itemStyle: %{borderColor: "var(--card)", borderWidth: 3, borderRadius: 4},
                   label: %{show: false},
-                  data: Enum.map(@rows, fn [name, value] -> %{name: name, value: value} end)
+                  data:
+                    Enum.zip_with(@rows, @alphas, fn [name, value], alpha ->
+                      %{
+                        name: name,
+                        value: value,
+                        itemStyle: %{color: "var(--foreground)", opacity: alpha}
+                      }
+                    end)
                 }
               ]
             }
@@ -656,7 +701,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp import_progress(assigns) do
     ~H"""
-    <.card class="gap-3 py-5">
+    <.card class="gap-3 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_content class="grid gap-3 px-5">
         <div class="flex items-center gap-3 text-sm">
           <.spinner class="text-muted-foreground" />
@@ -681,7 +726,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp payment(%{paid: true} = assigns) do
     ~H"""
-    <.card class="min-h-123 justify-center py-5">
+    <.card class="min-h-123 justify-center rounded-2xl border-border/70 py-5 shadow-xs">
       <.empty id={"#{@id}-paid"} role="status" class="border-0">
         <.empty_header>
           <.empty_media variant="icon"><.icon name="check" class="text-success" /></.empty_media>
@@ -702,7 +747,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp payment(assigns) do
     ~H"""
-    <.card class="min-h-123 gap-5 py-5">
+    <.card class="min-h-123 gap-5 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Pay invoice 1042")}</.card_title>
         <.card_description>{dgettext("pages", "Due in 3 days")}</.card_description>
@@ -746,6 +791,7 @@ defmodule MojaUIDocsWeb.HomeWall do
               placeholder="0700 000 000"
               aria-invalid={@error && "true"}
               aria-describedby={"#{@id}-pay-help"}
+              class="border-transparent bg-muted/60 shadow-none"
             />
             <p
               id={"#{@id}-pay-help"}
@@ -816,7 +862,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp booking(assigns) do
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Book a visit")}</.card_title>
         <.card_description>{dgettext("pages", "Choose a day, then a time.")}</.card_description>
@@ -869,7 +915,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp verify(assigns) do
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Check your phone")}</.card_title>
         <.card_description>
@@ -901,13 +947,41 @@ defmodule MojaUIDocsWeb.HomeWall do
   # ---------------------------------------------------------------------------
   # Fourth column
 
+  defp connect_device(assigns) do
+    ~H"""
+    <.card class="gap-4 rounded-2xl border-border/70 py-6 shadow-xs">
+      <.card_content class="grid justify-items-center gap-4 px-5 text-center">
+        <div class="rounded-xl bg-white p-3.5 shadow-xs ring-1 ring-black/5">
+          <svg
+            viewBox="0 0 21 21"
+            class="size-36 text-neutral-950"
+            role="img"
+            aria-label={dgettext("pages", "QR code to link a phone")}
+          >
+            <path
+              fill="currentColor"
+              d="M0 0h7v7H0zm1 1v5h5V1zm1 1h3v3H2zm12-2h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h1v1H9zm2 0h2v1h-2zM8 2h2v1H8zm3 0h1v2h-1zM8 4h1v2H8zm2 1h3v1h-3zM0 8h2v1H0zm3 0h3v1H3zm4 0h2v2H7zm3 0h2v1h-2zm3 0h3v1h-3zm4 0h4v1h-4zM1 10h2v2H1zm3 0h2v1H4zm4 1h2v1H8zm3-1h2v2h-2zm3 1h2v1h-2zm3-1h2v2h-2zm2 2h2v1h-2zM0 12h1v1H0zm4 0h3v1H4zm6 0h1v2h-1zm2 1h3v1h-3zm4 0h2v2h-2zM8 14h2v2H8zm3 1h2v1h-2zm3 0h2v2h-2zm4 0h3v1h-3zM8 17h1v2H8zm2 0h2v2h-2zm3 1h2v1h-2zm3-1h2v2h-2zm3 0h2v1h-2zM9 20h2v1H9zm3 0h3v1h-3zm4-1h2v2h-2zm3 0h2v2h-2z"
+            />
+          </svg>
+        </div>
+        <div class="grid gap-1">
+          <p class="font-semibold">{dgettext("pages", "Scan to connect your phone")}</p>
+          <p class="max-w-56 text-sm text-muted-foreground">
+            {dgettext("pages", "Open the app and scan this code to link your device.")}
+          </p>
+        </div>
+      </.card_content>
+    </.card>
+    """
+  end
+
   attr :id, :string, required: true
   attr :messages, :list, required: true
   attr :myself, :any, required: true
 
   defp chat(assigns) do
     ~H"""
-    <.card class="h-123 gap-0 py-0">
+    <.card class="h-112 gap-0 rounded-2xl border-border/70 py-0 shadow-xs">
       <div class="flex items-center gap-3 border-b px-5 py-4">
         <.avatar>
           <.avatar_fallback>{"HD"}</.avatar_fallback>
@@ -1001,7 +1075,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp delivery(assigns) do
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Order 2087")}</.card_title>
         <.card_description>{dgettext("pages", "2 parcels, 6.4 kg")}</.card_description>
@@ -1041,7 +1115,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp alerts(assigns) do
     ~H"""
-    <.card class="gap-4 py-5">
+    <.card class="gap-4 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_header class="px-5">
         <.card_title>{dgettext("pages", "Tell me about")}</.card_title>
       </.card_header>
@@ -1080,7 +1154,7 @@ defmodule MojaUIDocsWeb.HomeWall do
 
   defp feedback(assigns) do
     ~H"""
-    <.card class="gap-3 py-5">
+    <.card class="gap-3 rounded-2xl border-border/70 py-5 shadow-xs">
       <.card_content class="grid justify-items-center gap-3 px-5 text-center">
         <p class="font-semibold">{dgettext("pages", "How was the visit?")}</p>
         <form id={"#{@id}-feedback"} phx-change="rate" phx-target={@myself}>

@@ -7,10 +7,16 @@ defmodule MojaUIDocsWeb.ComponentsLive do
 
   alias MojaUIDocs.{Markdown, Nav}
 
+  @new_paths ~w(/components/code_block /components/trace)
+
   @impl true
   def mount(_params, _session, socket) do
+    components = Nav.components()
+    new = Enum.filter(components, &(&1.path in @new_paths))
+
     groups = [
-      {"all-components", dgettext("docs", "All components"), Nav.components()},
+      {"new-components", dgettext("docs", "New components"), new},
+      {"all-components", dgettext("docs", "All components"), components},
       {"all-ai", dgettext("docs", "AI"), Nav.ai()},
       {"all-blocks", dgettext("docs", "Blocks"), Nav.blocks()}
     ]
@@ -19,6 +25,7 @@ defmodule MojaUIDocsWeb.ComponentsLive do
      socket
      |> assign(:page_title, dgettext("docs", "Components"))
      |> assign(:page_description, Markdown.index_description())
+     |> assign(:new_paths, MapSet.new(@new_paths))
      |> assign(:groups, Enum.reject(groups, fn {_, _, pages} -> pages == [] end))}
   end
 
@@ -47,8 +54,16 @@ defmodule MojaUIDocsWeb.ComponentsLive do
             </p>
             <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
               <li :for={page <- pages}>
-                <.link navigate={page.path} class="font-medium underline-offset-4 hover:underline">
-                  {page.title}
+                <.link
+                  navigate={page.path}
+                  class="inline-flex items-center gap-2 font-medium underline-offset-4 hover:underline"
+                >
+                  <span>{page.title}</span>
+                  <span
+                    :if={id == "all-components" and MapSet.member?(@new_paths, page.path)}
+                    aria-hidden="true"
+                    class="size-1.5 rounded-full bg-primary"
+                  />
                 </.link>
               </li>
             </ul>
