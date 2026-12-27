@@ -190,6 +190,22 @@ defmodule MojaUIDocs.StaticTest do
     assert there == Enum.map(terms, &:erlang.phash2/1)
   end
 
+  test "the pretend chat gives the browser reply on the static site", context do
+    assert MojaUIDocs.PretendChat.other_reply() =~ "reload the page or turn off your connection"
+
+    entries = [{Gettext, :put_locale, 2}, {MojaUIDocs.PretendChat, :other_reply, 0}]
+
+    there =
+      run(context, "chat-reply", entries, "null", """
+        $.gettext_backend("Elixir.MojaUIDocs.Gettext")
+        $.M("Elixir.Gettext")["put_locale/2"](A("Elixir.MojaUIDocs.Gettext"), bytes("en"))
+        return text($.M("Elixir.MojaUIDocs.Static.Browser")["other_reply/0"]())
+      """)
+
+    assert there =~ "This copy runs in your browser, so a reload starts a new conversation"
+    refute there =~ "reload the page or turn off your connection"
+  end
+
   test "code that no browser can run stops the export, with its file and line", context do
     line =
       File.read!(Path.expand("../support/static_needs_a_server.ex", __DIR__))

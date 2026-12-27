@@ -7,6 +7,7 @@ defmodule MojaUIDocs.Static.Browser do
   file, check a signature or draw the frame of the page, and what is called in their place.
   """
   use Phoenix.Component
+  use Gettext, backend: MojaUIDocs.Gettext
 
   alias MojaUI.Theme
   alias MojaUIDocsWeb.Plugs.{Locale, SiteTheme}
@@ -21,7 +22,8 @@ defmodule MojaUIDocs.Static.Browser do
       {MojaUIDocsWeb.Layouts, :app, 1} => {__MODULE__, :app, 1},
       {MojaUIDocs.Examples, :source, 2} => {__MODULE__, :example_source, 2},
       {MojaUIDocs.Examples, :component_source, 1} => {__MODULE__, :component_source, 1},
-      {MojaUIDocs.Nav, :search, 0} => {__MODULE__, :search, 0}
+      {MojaUIDocs.Nav, :search, 0} => {__MODULE__, :search, 0},
+      {MojaUIDocs.PretendChat, :other_reply, 0} => {__MODULE__, :other_reply, 0}
     }
   end
 
@@ -138,6 +140,14 @@ defmodule MojaUIDocs.Static.Browser do
 
   @doc "The list of the search, in the page's language."
   def search, do: data("search-" <> Gettext.get_locale(MojaUIDocs.Gettext) <> ".json")
+
+  @doc false
+  def other_reply do
+    dgettext(
+      "pages",
+      "I only pretend: there is no model behind this page, and what you write goes nowhere. I have an answer to three questions, which you find above the field.\n\nBut everything around me is real. Stop me in the middle, try the keyboard, or copy an answer. This copy runs in your browser, so a reload starts a new conversation; on a Phoenix server it goes on in its own process."
+    )
+  end
 
   @doc """
   A request that is no page: the answer that the controllers of the site give.

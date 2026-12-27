@@ -97,6 +97,19 @@ test.describe("the chat page @docs", () => {
     );
     expect(sent.some((raw) => raw.includes("I only pretend"))).toBe(false);
     expect(Math.max(...sent.map((raw) => raw.length))).toBeLessThan(1500);
+    await expect(stop).toBeHidden({ timeout: 15_000 });
+    if (staticBase !== undefined) {
+      await expect(last).toContainText(
+        "This copy runs in your browser, so a reload starts a new conversation",
+      );
+      await expect(last).not.toContainText(
+        "reload the page or turn off your connection",
+      );
+    } else {
+      await expect(last).toContainText(
+        "reload the page or turn off your connection",
+      );
+    }
   });
 
   test("the answer goes on through a lost connection and a reload", async ({

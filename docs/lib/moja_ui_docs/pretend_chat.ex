@@ -61,6 +61,14 @@ defmodule MojaUIDocs.PretendChat do
   @doc "Whether the conversation is so long that nothing more can be asked."
   def full?(chat), do: length(chat.turns) >= @most_turns
 
+  @doc false
+  def other_reply do
+    dgettext(
+      "pages",
+      "I only pretend: there is no model behind this page, and what you write goes nowhere. I have an answer to three questions, which you find above the field.\n\nBut everything around me is real. Stop me in the middle, reload the page or turn off your connection while I write: the answer goes on, and you see all of it when you are back."
+    )
+  end
+
   defp call(id, message) do
     GenServer.call({:via, Registry, {__MODULE__.Names, id}}, message)
   catch
@@ -267,13 +275,5 @@ defmodule MojaUIDocs.PretendChat do
     ]
   end
 
-  defp answer(:other) do
-    [
-      {:write,
-       dgettext(
-         "pages",
-         "I only pretend: there is no model behind this page, and what you write goes nowhere. I have an answer to three questions, which you find above the field.\n\nBut everything around me is real. Stop me in the middle, reload the page or turn off your connection while I write: the answer goes on, and you see all of it when you are back."
-       )}
-    ]
-  end
+  defp answer(:other), do: [{:write, __MODULE__.other_reply()}]
 end
