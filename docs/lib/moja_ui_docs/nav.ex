@@ -37,19 +37,41 @@ defmodule MojaUIDocs.Nav do
     current == "/" <> section or String.starts_with?(current, "/" <> section <> "/")
   end
 
+  @top_guides ~w(introduction ai-chat installation theming cli blocks registry ai changelog)
+
   @doc "The left navigation: `[{id, title, [page]}]`."
   @spec sections() :: [{String.t(), String.t(), [page()]}]
   def sections do
-    guides =
-      for {id, title, pages} <- MojaUIDocsWeb.GuideLive.sections(),
-          do: {"guides-#{id}", title, Enum.map(pages, &guide/1)}
+    all_guides = MojaUIDocsWeb.GuideLive.pages()
+    by_slug = Map.new(all_guides, fn {slug, title} -> {slug, guide({slug, title})} end)
 
-    (guides ++
-       [
-         {"components", dgettext("docs", "Components"), components()},
-         {"ai", dgettext("docs", "AI"), ai()},
-         {"blocks", dgettext("docs", "Blocks"), blocks()}
-       ])
+    top =
+      [
+        by_slug["introduction"],
+        page("/components", dgettext("docs", "Components")),
+        by_slug["ai-chat"],
+        by_slug["installation"],
+        by_slug["theming"],
+        by_slug["cli"],
+        by_slug["blocks"],
+        by_slug["registry"],
+        by_slug["ai"],
+        by_slug["changelog"]
+      ]
+      |> Enum.reject(&is_nil/1)
+
+    more_guides =
+      for {slug, title} <- all_guides,
+          slug not in @top_guides,
+          do: guide({slug, title})
+
+    [
+      {"sections", dgettext("docs", "Sections"), top},
+      {"components", dgettext("docs", "Components"), components()},
+      {"ai", dgettext("docs", "AI"), ai()},
+      {"blocks", dgettext("docs", "Blocks"), blocks()},
+      {"guides", dgettext("docs", "Guides"), more_guides}
+    ]
     |> Enum.reject(fn {_, _, pages} -> pages == [] end)
   end
 
