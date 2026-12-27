@@ -489,7 +489,23 @@ defmodule MojaUIDocsWeb.DocComponents do
       </article>
 
       <aside :if={!@wide} class="hidden xl:block">
-        <.toc_rail :if={@toc != []} entries={@toc} />
+        <div class="sticky top-14 flex max-h-[calc(100svh-3.5rem)] flex-col gap-6 overflow-y-auto overscroll-contain py-10">
+          <.toc_rail :if={@toc != []} entries={@toc} />
+          <div class="rounded-xl border border-border/70 bg-muted/40 p-4 text-sm">
+            <p class="font-semibold text-foreground">
+              {dgettext("docs", "Build your theme")}
+            </p>
+            <p class="mt-1.5 text-xs leading-5 text-muted-foreground">
+              {dgettext(
+                "docs",
+                "Pick colours, fonts and corners live, then copy one command into your Phoenix app."
+              )}
+            </p>
+            <.button navigate="/themes" variant="outline" size="sm" class="mt-3 bg-background">
+              {dgettext("docs", "Open Theme builder")}
+            </.button>
+          </div>
+        </div>
       </aside>
     </div>
     """
@@ -612,7 +628,7 @@ defmodule MojaUIDocsWeb.DocComponents do
       id="toc"
       phx-hook=".Toc"
       aria-labelledby="toc-title"
-      class="docs-fade-y sticky top-14 max-h-[calc(100svh-3.5rem)] overflow-y-auto overscroll-contain py-10 text-sm"
+      class="text-sm"
     >
       <h2 id="toc-title" class="mb-2 text-xs font-medium text-muted-foreground">
         {dgettext("docs", "On this page")}

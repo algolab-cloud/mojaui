@@ -17,8 +17,8 @@ defmodule MojaUIDocsWeb.GuideLive do
   use MojaUIDocsWeb, :live_view
   use Gettext, backend: MojaUIDocs.Gettext
 
+  alias MojaUI.Components.Button
   import MojaUIDocsWeb.DocComponents
-
   import MojaUIDocsWeb.ExampleFrame
 
   alias MojaUIDocs.{ComponentPage, Guides}
@@ -134,6 +134,16 @@ defmodule MojaUIDocsWeb.GuideLive do
 
   @impl true
   def render(assigns) do
+    all_toc = toc(assigns.guide.body)
+    h2_toc = Enum.filter(all_toc, &(&1.level == 2))
+
+    assigns =
+      assign(assigns,
+        page_toc: if(assigns.page == "installation", do: h2_toc, else: all_toc),
+        new_app_id: Enum.at(h2_toc, 1) && Enum.at(h2_toc, 1).id,
+        existing_app_id: Enum.at(h2_toc, 2) && Enum.at(h2_toc, 2).id
+      )
+
     ~H"""
     <Layouts.app locale={@locale} current_path={@current_path} flash={@flash}>
       <.doc_page
@@ -142,8 +152,13 @@ defmodule MojaUIDocsWeb.GuideLive do
         title={@guide.title}
         description={@guide.description}
         path={"/docs/" <> @page}
-        toc={toc(@guide.body)}
+        toc={@page_toc}
       >
+        <.install_intro
+          :if={@page == "installation"}
+          new_app_id={@new_app_id}
+          existing_app_id={@existing_app_id}
+        />
         <%= for {segment, i} <- @segments do %>
           <%= case segment do %>
             <% {:markdown, text} -> %>
@@ -154,6 +169,84 @@ defmodule MojaUIDocsWeb.GuideLive do
         <% end %>
       </.doc_page>
     </Layouts.app>
+    """
+  end
+
+  attr :new_app_id, :string, default: nil
+  attr :existing_app_id, :string, default: nil
+
+  defp install_intro(assigns) do
+    ~H"""
+    <div class="mb-10 space-y-6">
+      <div class="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm leading-6 text-foreground dark:border-emerald-500/30 dark:bg-emerald-500/10">
+        <strong class="font-semibold">{dgettext("docs", "Recommended for new projects:")}</strong>
+        {dgettext("docs", "Use")}
+        <.link navigate="/themes" class="font-medium underline underline-offset-4">
+          {dgettext("docs", "Theme builder")}
+        </.link>
+        {dgettext(
+          "docs",
+          "to pick your preset visually and generate the right setup command for your app."
+        )}
+      </div>
+
+      <p class="text-sm text-foreground">
+        {dgettext("docs", "Choose the setup that matches your starting point.")}
+      </p>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <.link
+          navigate="/themes"
+          class="flex flex-col gap-1.5 rounded-xl bg-muted/60 p-4 transition-colors hover:bg-muted"
+        >
+          <span class="text-sm font-semibold text-foreground">
+            {dgettext("docs", "Use Theme builder")}
+          </span>
+          <span class="text-xs leading-5 text-muted-foreground">
+            {dgettext("docs", "Build your preset visually and generate a setup command.")}
+          </span>
+        </.link>
+        <a
+          :if={@new_app_id}
+          href={"#" <> @new_app_id}
+          class="flex flex-col gap-1.5 rounded-xl bg-muted/60 p-4 transition-colors hover:bg-muted"
+        >
+          <span class="text-sm font-semibold text-foreground">
+            {dgettext("docs", "Use the CLI")}
+          </span>
+          <span class="text-xs leading-5 text-muted-foreground">
+            {dgettext("docs", "Create a new Phoenix 1.8 app and install MojaUI from the terminal.")}
+          </span>
+        </a>
+        <a
+          :if={@existing_app_id}
+          href={"#" <> @existing_app_id}
+          class="flex flex-col gap-1.5 rounded-xl bg-muted/60 p-4 transition-colors hover:bg-muted"
+        >
+          <span class="text-sm font-semibold text-foreground">
+            {dgettext("docs", "Existing project")}
+          </span>
+          <span class="text-xs leading-5 text-muted-foreground">
+            {dgettext("docs", "Add MojaUI to a Phoenix LiveView app you already created.")}
+          </span>
+        </a>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <h2 class="scroll-m-20 text-xl font-semibold tracking-tight">
+          {dgettext("docs", "Use Theme builder")}
+        </h2>
+        <p class="leading-7 text-foreground">
+          {dgettext(
+            "docs",
+            "Build your preset visually, preview your choices in light and dark mode, and copy one command into your Phoenix app."
+          )}
+        </p>
+        <div>
+          <Button.button navigate="/themes">{dgettext("docs", "Open Theme builder")}</Button.button>
+        </div>
+      </div>
+    </div>
     """
   end
 

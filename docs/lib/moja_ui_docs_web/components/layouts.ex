@@ -135,7 +135,7 @@ defmodule MojaUIDocsWeb.Layouts do
         {render_slot(@inner_block)}
       </main>
       <div :if={@sidebar} class="mx-auto flex w-full max-w-[90rem] flex-1 gap-6 px-4 lg:px-6">
-        <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 lg:block">
+        <div class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 border-e border-border/50 pe-4 lg:block">
           <nav
             id="docs-nav"
             phx-hook=".NavScroll"
