@@ -108,10 +108,13 @@ for (const dir of ["ltr", "rtl"] as const) {
       );
     const check = async (scope: string) => {
       await expect.poll(async () => (await gaps(scope)).length).toBeGreaterThan(0);
-      for (const gap of await gaps(scope)) {
-        expect(gap.middle).toBeLessThanOrEqual(0.5);
-        expect(gap.end).toBeCloseTo(4, 0);
-      }
+      // Where it comes to rest: a panel that opens is still moving.
+      await expect(async () => {
+        for (const gap of await gaps(scope)) {
+          expect(gap.middle).toBeLessThanOrEqual(0.5);
+          expect(gap.end).toBeCloseTo(4, 0);
+        }
+      }).toPass({ timeout: 3000 });
     };
     await gotoExample(block, example);
     await page.evaluate((d) => (document.documentElement.dir = d), dir);
