@@ -382,6 +382,7 @@ defmodule MojaUIDocs.Static.Export do
           view: view,
           route: {info.route, info.path_params},
           session: Plug.Conn.get_session(conn),
+          title: conn.assigns[:page_title],
           components: components,
           recorded: recorded
         })
@@ -780,6 +781,7 @@ defmodule MojaUIDocs.Static.Export do
         id: id,
         view: pack(kind.view),
         session: pack(Map.take(page.session, ["locale"])),
+        title: page.title,
         paths: paths(site, page),
         own: kind.view != Page,
         parts: for(part <- kind.parts, do: pack(part(part)))

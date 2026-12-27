@@ -55,23 +55,29 @@ const work = async () => {
     try {
       await page.goto(`${base}/${path && path + "/"}`)
       // A page that only leads to another: it has to arrive there.
-      const to = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(readFileSync(join(dir, path, "index.html"), "utf8"))?.[1]
+      const html = readFileSync(join(dir, path, "index.html"), "utf8")
+      const to = /http-equiv="refresh" content="0; url=([^"]+)"/.exec(html)?.[1]
       if (to) await page.waitForURL((url) => url.pathname === to, { timeout: 15000 })
+      const expectedTitle = to ? null : /<title[^>]*>([^<]*)<\/title>/.exec(html)?.[1] ?? null
       if (await page.locator("#moja-static").count()) {
         await page.waitForFunction(() => [...document.querySelectorAll("[data-phx-session]")].every((v) => v.classList.contains("phx-connected")), null, { timeout: 15000 })
           .catch(() => fault("a view did not start"))
         await page.waitForTimeout(60)
-        const seen = await page.evaluate(() => {
+        const seen = await page.evaluate(async (rawTitle) => {
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
           const root = document.querySelector("#example-root > *")
           const box = root?.getBoundingClientRect()
           const shows = !root || [...root.querySelectorAll("*"), root].some((el) => {
             const b = el.getBoundingClientRect()
             return b.width > 3 && b.height > 3 && el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) !== false
           })
-          return { shows, height: box ? document.documentElement.scrollHeight : null, shift: window.__shift, lost: !document.querySelector("#connection-lost[hidden]") && !!document.querySelector("#connection-lost") }
-        })
+          const wantTitle = rawTitle === null ? null : new DOMParser().parseFromString(`<title>${rawTitle}</title>`, "text/html").title
+          return { shows, height: box ? document.documentElement.scrollHeight : null, shift: window.__shift, lost: !document.querySelector("#connection-lost[hidden]") && !!document.querySelector("#connection-lost"), title: document.title, wantTitle }
+        }, expectedTitle)
         if (!seen.shows) fault("nothing to see in the example")
         if (seen.lost) fault("says that the connection is lost")
+        if (seen.title === "MojaUI · MojaUI" || (seen.wantTitle !== null && seen.title !== seen.wantTitle))
+          fault(`title changed: ${JSON.stringify(seen.title)} (wanted ${JSON.stringify(seen.wantTitle)})`)
         if (seen.shift >= 0.01) {
           // Something of the moment, or of the page? A page's own fault is there again.
           await page.reload()

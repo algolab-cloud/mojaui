@@ -17,7 +17,9 @@ defmodule MojaUIDocs.Static.Page do
     page = Browser.page()
 
     if Enum.any?(page.parts, &ticks?/1), do: :timer.send_interval(1000, self(), :tick)
-    {:ok, assign(socket, statics: page.statics, parts: page.parts, query: %{}, tick: 0)}
+    socket = assign(socket, statics: page.statics, parts: page.parts, query: %{}, tick: 0)
+    socket = if page.title, do: assign(socket, :page_title, page.title), else: socket
+    {:ok, socket}
   end
 
   # As `ExampleLive`: the page of one example ticks, a page of the documentation does not.

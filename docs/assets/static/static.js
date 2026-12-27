@@ -29,6 +29,7 @@ const start = (data) => {
   $.vsn = data.vsn
   site.base = data.base
   site.files = data.files
+  site.title = data.page.title ?? null
 
   if (data.code) {
     const session = [text("locale"), text(data.locale)]
@@ -97,6 +98,7 @@ const page = (data, main) => {
       ...(data.search ? [text(data.search[0]), map({ view: unpack(data.search[1]), session: site.session, "routed?": false })] : []),
     ]),
     route: map({ view: unpack(of.view), paths: T(of.paths.map(([path, params]) => [text(path), unpack(params)])) }),
+    title: of.title == null ? A("nil") : text(of.title),
     frame: statics,
     statics,
     parts: T(of.own ? [] : names.map((name) => (name === "toaster" ? A("toaster") : unpack(of.parts[name])))),

@@ -9,6 +9,7 @@ test.describe("home @docs", () => {
       await forEachTheme(async (theme) => {
         await gotoPage("/", { theme, locale: theme === "dark" ? "sw" : "en" });
         await expect(page.locator("#wall-sales [data-state=ready] svg")).toBeAttached();
+        await expect(page).toHaveTitle(theme === "dark" ? "Mwanzo · MojaUI" : "Home · MojaUI");
         // The theme's colour transitions have ended.
         await page.waitForTimeout(300);
         await axeCheck(page);

@@ -11,7 +11,7 @@ const CHANNEL = A("Elixir.Phoenix.LiveView.Channel"), UPLOAD = A("Elixir.Phoenix
 const ENDPOINT = A("Elixir.MojaUIDocsWeb.Endpoint"), WIRE = A("moja_wire")
 
 // The page: its address, its views and the data that came with it. Set by `start`.
-export const site = { page: null, html: null, base: "", session: null, files: {}, flash: null }
+export const site = { page: null, html: null, title: null, base: "", session: null, files: {}, flash: null }
 
 // --- terms that travel -----------------------------------------------------------------------
 
@@ -198,7 +198,10 @@ export class Transport {
     // Another page is another file: the reader goes there.
     if (payload.redirect && site.elsewhere(payload.redirect)) return site.leave(payload.redirect)
     // A page with nothing alive in it answers with itself: hooks and commands need no more.
-    if (site.html !== null) return reply({ rendered: { s: [site.html] }, liveview_version: $.vsn })
+    if (site.html !== null) {
+      const rendered = site.title == null ? { s: [site.html] } : { s: [site.html], t: site.title }
+      return reply({ rendered, liveview_version: $.vsn })
+    }
     const channel = new Server(CHANNEL, nil)
     this.channels.set(topic, channel)
     channel.stopped = (reason) => { if (reason === A("killed")) this.emit(topic, "phx_error", {}, null, ref) }
