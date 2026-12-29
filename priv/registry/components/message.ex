@@ -73,6 +73,10 @@ defmodule MojaUI.Components.Message do
     values: ~w(start end),
     doc: "`end` flips the row: avatar last, bubble at the end edge. Sent messages."
 
+  attr :animate, :boolean,
+    default: false,
+    doc: "Rises into place when it is put in the page, for a message that has just come."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -92,6 +96,7 @@ defmodule MojaUI.Components.Message do
       class={
         cn([
           "group/message relative flex w-full min-w-0 gap-2 text-sm data-[align=end]:flex-row-reverse",
+          @animate && "animate-enter",
           @class
         ])
       }

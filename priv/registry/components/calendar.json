@@ -5,7 +5,7 @@
   "depends_on": ["button", "icon"],
   "js": ["calendar"],
   "sdk_strategy": "ignore",
-  "examples": ["basic", "range", "multiple", "month_year", "presets", "date_time", "booked", "range_limits", "week_numbers", "min_max", "cell_size", "server_value", "rtl"],
+  "examples": ["basic", "range", "multiple", "month_year", "presets", "date_time", "booked", "range_limits", "week_numbers", "min_max", "cell_size", "server_value", "round", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

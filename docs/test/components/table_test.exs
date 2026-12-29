@@ -128,4 +128,48 @@ defmodule MojaUIDocs.Components.TableTest do
     assert attr_of(html, box, "tabindex") == nil
     assert attr_of(html, box, "role") == nil
   end
+
+  test "size, stripes, lines and a heading that stays are off until they are asked for" do
+    assigns = %{}
+    plain = rendered_to_string(~H|<.table id="t">x</.table>|)
+    assert classes(plain, "#t") == ~w(w-full caption-bottom text-sm)
+
+    html =
+      rendered_to_string(~H|<.table id="t" size="sm" striped lines="cells" sticky>x</.table>|)
+
+    classes = classes(html, "#t")
+    assert "[&_td]:py-1" in classes
+    assert "[&_thead_th]:sticky" in classes
+    assert "[&_:is(th,td):not(:last-child)]:border-e" in classes
+    # a selected or hovered row keeps its own fill
+    assert Enum.any?(classes, &(&1 =~ "nth-child(even):not(:hover,[data-state=selected])"))
+  end
+
+  test "only a row that asks for it comes in" do
+    assigns = %{}
+    html = rendered_to_string(~H|<table>
+  <tbody>
+    <.table_row id="r" enter>
+      <td>x</td>
+    </.table_row>
+  </tbody>
+</table>|)
+    assert "animate-enter" in classes(html, "#r")
+    html = rendered_to_string(~H|<table>
+  <tbody>
+    <.table_row id="r">
+      <td>x</td>
+    </.table_row>
+  </tbody>
+</table>|)
+    refute "animate-enter" in classes(html, "#r")
+  end
+
+  test "an unknown size raises" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/size "huge"/, fn ->
+      rendered_to_string(~H|<.table size="huge">x</.table>|)
+    end
+  end
 end

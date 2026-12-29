@@ -77,14 +77,14 @@ defmodule MojaUI.Components.Popover do
   # - `origin-(--radix-popover-content-transform-origin)` is UI SDK's
   #   `origin-(--transform-origin)`.
   # - Radix's `data-[state=…]:animate-*` and `slide-in-from-*` classes need
-  #   tw-animate-css, which MojaUI does not ship. UI SDK marks the first and
+  #   tw-animate-css, which mojaui does not ship. UI SDK marks the first and
   #   last frame with `data-starting-style` and `data-ending-style`, so the same
   #   fade and zoom are plain transitions on those attributes, off under
   #   reduced motion.
   # - `m-0`: UI SDK shows the content in the top layer (the `popover`
   #   attribute), whose browser style centres it with `margin: auto`.
   @content "z-50 m-0 w-72 origin-(--transform-origin) rounded-md border bg-popover p-4 " <>
-             "text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out " <>
+             "text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
              "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
              "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
              "motion-reduce:transition-none"

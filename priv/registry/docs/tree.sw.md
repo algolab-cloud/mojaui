@@ -20,6 +20,8 @@ Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva
 
 `open` huorodhesha matawi yaliyofunguliwa. Iache ili kivinjari kikumbuke; itoe, pamoja na `on_open_change`, seva ikiyamiliki. Tawi la `lazy` hutuma `on_load` linapofunguliwa mara ya kwanza. Jibu kwa kuweka `children` kwenye kitu hicho. Ikishindikana weka `failed`. Baada ya sekunde kumi bila jibu huhesabiwa kuwa imeshindikana.
 
+`guides` huchora mstari chini ya kila tawi lililofunguliwa. `size="sm"` hupunguza kimo cha mistari, kwa paneli ya pembeni. Ukiwa na `animate` vitu vya tawi huingia linapofunguka.
+
 ## Sifa
 
 - `id`: inahitajika isipokuwa `field` imetolewa.
@@ -36,6 +38,9 @@ Kimejengwa juu ya mti wa UI SDK (`import "moja_ui/tree"`). Inabaki hai, ili seva
 - `on_open_change`: la matawi yaliyofunguliwa.
 - `on_load`: la kupakia tawi.
 - `target`: `phx-target` ya matukio.
+- `guides`: huchora mstari chini ya kila tawi lililofunguliwa.
+- `size`: `sm`: mistari ya 28 px, kwa paneli ya pembeni. Kwenye simu hubaki na kimo chake.
+- `animate`: vitu vya tawi huingia linapofunguka.
 - `class`: madarasa ya ziada kwenye mti.
 - `rest`: sifa nyingine kwenye kifuniko. `aria-describedby` huenda kwenye mti.
 

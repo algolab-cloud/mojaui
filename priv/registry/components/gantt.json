@@ -1,0 +1,11 @@
+{
+  "name": "gantt",
+  "class": "b",
+  "description": "A plan on a time line: tasks and their parts, progress, milestones, what waits for what, and planned against real dates.",
+  "depends_on": ["button", "icon", "skeleton"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["project", "construction", "capacity", "editable", "compact", "states", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

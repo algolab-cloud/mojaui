@@ -2,7 +2,7 @@ defmodule MojaUIDocsWeb.ChartsLive do
   @moduledoc """
   The chart gallery, `/charts/:type`: every example of the `chart` component
   whose name starts with that type, live, each with its code to copy or to read
-  in a sheet. A new `priv/registry/examples/chart/bar_….ex` shows up by itself.
+  in a sheet. `looks` has the options that every type shares. A new `priv/registry/examples/chart/bar_….ex` shows up by itself.
   """
   use Phoenix.LiveView
   use Gettext, backend: MojaUIDocs.Gettext
@@ -19,15 +19,19 @@ defmodule MojaUIDocsWeb.ChartsLive do
   @types %{
     "area" => ["area_"],
     "bar" => ["bar_"],
+    "composed" => ["composed_"],
+    "heatmap" => ["heatmap_"],
     "line" => ["line_"],
+    "looks" => ~w(playground select reveal background legend loading group),
     "pie" => ["pie_", "donut"],
     "radar" => ["radar_"],
     "radial" => ["radial_"],
+    "sankey" => ["sankey_"],
     "tooltip" => ["tooltip_"]
   }
   # The one with a choice comes first, then the plainest one.
-  @first ~w(interactive basic vertical bar)
-  @wide ~w(area_interactive bar_interactive line_interactive)
+  @first ~w(interactive basic vertical bar playground select)
+  @wide ~w(area_interactive bar_interactive line_interactive heatmap_year playground select)
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, assign(socket, shown: nil, open: false)}
@@ -70,7 +74,8 @@ defmodule MojaUIDocsWeb.ChartsLive do
     |> Enum.filter(&String.starts_with?(&1.name, prefixes))
     |> Enum.map(&%{&1 | source: Examples.host_source("chart", &1.source)})
     |> Enum.sort_by(fn %{name: name} ->
-      {Enum.find_index(@first, &String.ends_with?(name, "_" <> &1)) || length(@first), name}
+      {Enum.find_index(@first, &String.ends_with?("_" <> name, "_" <> &1)) || length(@first),
+       name}
     end)
   end
 
@@ -79,9 +84,13 @@ defmodule MojaUIDocsWeb.ChartsLive do
       {"area", dgettext("pages", "Area charts"), "/charts/area"},
       {"bar", dgettext("pages", "Bar charts"), "/charts/bar"},
       {"line", dgettext("pages", "Line charts"), "/charts/line"},
+      {"composed", dgettext("pages", "Mixed charts"), "/charts/composed"},
       {"pie", dgettext("pages", "Pie charts"), "/charts/pie"},
       {"radar", dgettext("pages", "Radar charts"), "/charts/radar"},
       {"radial", dgettext("pages", "Radial charts"), "/charts/radial"},
+      {"heatmap", dgettext("pages", "Heatmaps"), "/charts/heatmap"},
+      {"sankey", dgettext("pages", "Flow charts"), "/charts/sankey"},
+      {"looks", dgettext("pages", "Looks"), "/charts/looks"},
       {"tooltip", dgettext("pages", "Tooltips"), "/charts/tooltip"}
     ]
   end
@@ -89,9 +98,13 @@ defmodule MojaUIDocsWeb.ChartsLive do
   defp type_icon("area"), do: "chart-area"
   defp type_icon("bar"), do: "chart-column"
   defp type_icon("line"), do: "chart-line"
+  defp type_icon("composed"), do: "trending-up"
   defp type_icon("pie"), do: "chart-pie"
   defp type_icon("radar"), do: "radar"
   defp type_icon("radial"), do: "loader"
+  defp type_icon("heatmap"), do: "calendar-days"
+  defp type_icon("sankey"), do: "blocks"
+  defp type_icon("looks"), do: "palette"
   defp type_icon("tooltip"), do: "mouse-pointer-2"
 
   @impl true

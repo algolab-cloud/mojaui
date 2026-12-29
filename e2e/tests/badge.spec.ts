@@ -2,7 +2,7 @@
 // the shape and height, the corners that follow the theme, that the text is never clipped (the descender
 // check with a "gyp" label), the link focus outline and navigation, the six
 // variants, and axe on every example in both themes.
-import { test, expect, staticPath } from "../fixtures/moja";
+import { test, expect, corners, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links with
 // Option+Tab. Elsewhere it is plain Tab.
@@ -31,7 +31,7 @@ test.describe("axe", () => {
 });
 
 test.describe("shapes", () => {
-  test("a badge has 6 px corners, is 22 px high with 8 px of side padding", async ({
+  test("a badge has rounded-sm corners, is 22 px high with 8 px of side padding", async ({
     page,
     gotoExample,
   }) => {
@@ -51,7 +51,7 @@ test.describe("shapes", () => {
         whiteSpace: c.whiteSpace,
       };
     });
-    expect(s.radius).toBeCloseTo(6, 1);
+    expect(s.radius).toBeCloseTo(parseFloat(corners.sm), 1);
     expect(s).toMatchObject({
       px: "8px",
       fontSize: "12px",

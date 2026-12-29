@@ -27,15 +27,15 @@ of radius `r` on a square pulls the tip back by `r * (sqrt(2) - 1)`:
 | 2 px (registry) | 0.83 px |
 | 4 px (`rounded-xs`) | 1.66 px |
 
-So MojaUI's tip is about 0.8 px shorter and a little rounder than shadcn's. The
+So mojaui's tip is about 0.8 px shorter and a little rounder than shadcn's. The
 box of the arrow is the same, so nothing else moves.
 
 Screenshot comparison, made on the day with Chromium at 6x, the real registry
-item (Radix, `top` side, `sideOffset` 0) above, MojaUI's tooltip below, both on
+item (Radix, `top` side, `sideOffset` 0) above, mojaui's tooltip below, both on
 white, cropped to the arrow:
 
 - Radix: a clearly pointed tip with a slight rounding.
-- MojaUI: the same triangle with a visibly rounder tip.
+- mojaui: the same triangle with a visibly rounder tip.
 
 The difference is visible only when zoomed in; at 1x the two read the same.
 
@@ -43,10 +43,10 @@ The difference is visible only when zoomed in; at 1x the two read the same.
 
 The registry item was rendered with the real Radix Tooltip (`@radix-ui/react-tooltip`
 1.x, React 19) and Tailwind 4 in a scratch page, with the item's class strings
-unchanged, and measured in Chromium. MojaUI's `top` tooltip was measured the same
+unchanged, and measured in Chromium. mojaui's `top` tooltip was measured the same
 way on `/examples/tooltip/basic`.
 
-| Measure (side `top`) | Registry (Radix) | MojaUI |
+| Measure (side `top`) | Registry (Radix) | mojaui |
 |---|---|---|
 | Bubble height (`py-1.5`, `text-xs`) | 28 px | 28 px |
 | Bubble width, text "Add to library" | 100.3 px | 100.3 px |

@@ -145,6 +145,70 @@ end
 - **Namba.** `axisLabel: %{formatterKind: "compact"}` inaandika 12K kwa 12000, na `"percent"` inaandika asilimia. Ndani ya tooltip ni `valueKind`.
 - **Thamani zinazokosekana.** `nil` inaacha pengo kwenye mstari.
 
+## Chagua mwonekano
+
+Mwonekano wa chati ni seti ya majina, kwa hiyo hakuna map ya chaguo ya kujifunza, na chaguo la mtumiaji linaweza kuhifadhiwa. Jina kwenye chati linahusu mfululizo wote; jina hilo hilo ndani ya mfululizo mmoja linauhusu huo tu.
+
+```heex
+<.chart
+  id="calls"
+  label="Calls by month"
+  class="h-72"
+  fill="gradient"
+  reveal="start"
+  legend="bottom"
+  tooltip="glass"
+  highlight
+  options={
+    %{
+      tooltip: %{trigger: "axis"},
+      xAxis: %{type: "category", data: @months},
+      yAxis: %{type: "value"},
+      series: [
+        %{name: "Answered", type: "bar", data: @answered, pending: 1},
+        %{name: "Missed", type: "bar", data: @missed, fill: "hatched"}
+      ]
+    }
+  }
+/>
+```
+
+| Unataka | Andika |
+|---|---|
+| Pau, maeneo au vipande visivyo vya rangi moja tu | `fill`: `gradient`, `fade`, `duotone`, `outline`, `blocks` |
+| Mfululizo unaotofautika bila rangi, hata kwenye karatasi | `fill`: `dots`, `lines`, `hatched`, `checks` |
+| Mstari mwingine | `stroke`: `dashed`, `flowing`; `dots`: `dot`, `ring`, `square`, `diamond`, `halo`; `glow` |
+| Kusema kwamba thamani za mwisho zinaweza kubadilika | `pending: 1` ndani ya mfululizo |
+| Chati ionekane kwa mwendo | `reveal`: `start`, `end`, `center`, `edges`, `up`, `sweep` |
+| Msomaji aone mfululizo mmoja, au muda hadi sasa | `highlight`, `trace` |
+| Msomaji akuze sehemu | `brush` |
+| Chati mbili zionyeshe siku ile ile pamoja | `group` ile ile kwa zote mbili |
+| Picha ya kusubiri hadi nambari zifike | `loading={@loading}` |
+
+`reveal` hufunua mchoro uliokamilika, kwa hiyo hakuna wakati unaoonyesha thamani isiyo sahihi. Hufanyika mara moja, chati inapoonekana kwa mara ya kwanza, na haifanyiki kabisa kwa msomaji aliyeomba mwendo mdogo.
+
+`brush` inahitaji sehemu moja zaidi ya ECharts: ongeza `DataZoomComponent` kwenye orodha zote mbili za `echarts.js`. Kwa heatmap ongeza `HeatmapChart`, `VisualMapComponent` na, kwa siku, `CalendarComponent`; kwa mtiririko, `SankeyChart`.
+
+Mstari unaweza pia kupita rangi kadhaa: `lineStyle: %{color: %{type: "linear", x: 0, y: 0, x2: 1, y2: 0, colorStops: [%{offset: 0, color: "var(--chart-1)"}, %{offset: 1, color: "var(--chart-3)"}]}}`.
+
+<!-- example: chart/playground -->
+
+### Alama inapobonyezwa
+
+```heex
+<.chart … on_select="month" />
+```
+
+```elixir
+def handle_event("month", %{"index" => index}, socket) do
+  {:noreply, assign(socket, month: index)}
+end
+```
+
+Tukio huleta `series`, `name`, `value` na `index`. Ndani ya LiveComponent ongeza `target={@myself}`. Chati haina vitufe vya kibodi, kwa hiyo toa chaguo hilo hilo kwenye jedwali au orodha ya kuchagua.
+
+<!-- example: chart/select -->
+
 ## Data inayobadilika
 
 Badilisha assign, na chati inahamia kwenye thamani mpya. Hakuna hook ya kuandika.

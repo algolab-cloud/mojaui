@@ -466,4 +466,51 @@ defmodule MojaUIDocs.Components.FieldTest do
       refute has_element?(view, "[role=alert]")
     end
   end
+
+  describe "mark, description above and movement" do
+    defp render_marked(extra) do
+      assigns = %{extra: Map.new(extra)}
+
+      rendered_to_string(~H"""
+      <Field.field :let={c} id="who" label="Name" description="Help" {@extra}>
+        <input id={c.id} />
+      </Field.field>
+      """)
+    end
+
+    test "required is a star that is read as a word, optional is in words" do
+      with_locale("en", fn ->
+        html = render_marked(mark: "required")
+        assert html =~ ~s(<span aria-hidden="true">*</span>)
+        assert html =~ ~s|<span class="sr-only">(required)</span>|
+        assert render_marked(mark: "optional") =~ "(optional)"
+      end)
+
+      with_locale("sw", fn ->
+        assert render_marked(mark: "required") =~ "(inahitajika)"
+        assert render_marked(mark: "optional") =~ "(si lazima)"
+      end)
+
+      refute render_marked([]) =~ "field-mark"
+    end
+
+    test "the description goes before the control, once" do
+      assert render_marked([]) =~ ~r/<input.*field-description/s
+
+      above = render_marked(description_position: "above")
+      assert above =~ ~r/field-description.*<input/s
+      assert length(String.split(above, "who-description")) == 2
+    end
+
+    test "an error opens over its height only when asked" do
+      refute render_marked(errors: ["Wrong"]) =~ "starting:"
+
+      html = render_marked(errors: ["Wrong"], animate: true)
+      error = classes(html, "[data-slot=field-error]")
+      assert "starting:grid-rows-[0fr]" in error
+      assert "duration-(--motion-base)" in error
+      assert attr_of(html, "[data-slot=field-error]", "role") == "alert"
+      assert html =~ "Wrong"
+    end
+  end
 end

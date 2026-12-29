@@ -1,6 +1,8 @@
 defmodule MojaUIDocs.Components.PanelTest do
   use MojaUIDocs.ComponentCase, async: true
 
+  alias MojaUI.Components.Panel
+
   import MojaUI.Components.Panel
 
   defp boxed(assigns) do
@@ -58,5 +60,31 @@ defmodule MojaUIDocs.Components.PanelTest do
     assert "text-end" in classes(html, "dd")
     assert "bg-muted/70" in classes(html, "[data-slot=frame]")
     assert "rounded-md" in classes(html, "[data-slot=frame-panel]")
+  end
+
+  test "facts stand in rows, or in columns with the label above" do
+    assigns = %{}
+
+    rows = rendered_to_string(~H|<Panel.facts id="f">
+  <:row label="A">1</:row>
+</Panel.facts>|)
+    assert classes(rows, "#f") == ["text-sm"]
+    assert "text-end" in classes(rows, "#f dd")
+    assert "justify-between" in classes(rows, "#f > div")
+
+    columns =
+      rendered_to_string(~H|<Panel.facts id="f" layout="columns">
+  <:row label="A">1</:row>
+</Panel.facts>|)
+
+    assert "grid" in classes(columns, "#f")
+    refute "text-end" in classes(columns, "#f dd")
+
+    assert_raise ArgumentError, fn ->
+      assigns = %{layout: "x"}
+      rendered_to_string(~H|<Panel.facts layout={@layout}>
+  <:row label="A">1</:row>
+</Panel.facts>|)
+    end
   end
 end

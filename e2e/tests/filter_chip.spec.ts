@@ -1,6 +1,6 @@
 // Filter chip: a rounded-sm button (not a pill), the selected look, removable
 // active filters that patch the URL, axe in both themes, Kiswahili names.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 for (const example of ["basic", "active_filters"] as const) {
   test(`the ${example} example has no serious or critical finding`, async ({
@@ -17,7 +17,7 @@ for (const example of ["basic", "active_filters"] as const) {
   });
 }
 
-test("a chip is 32px high with a 6px radius and toggles its look on a click", async ({
+test("a chip is 32px high with rounded-sm corners and toggles its look on a click", async ({
   page,
   gotoExample,
 }) => {
@@ -25,7 +25,7 @@ test("a chip is 32px high with a 6px radius and toggles its look on a click", as
   const chip = page.locator("#chip-status");
   const box = await chip.boundingBox();
   expect(box?.height).toBeCloseTo(32, 0);
-  expect(await chip.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("6px");
+  expect(await chip.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(corners.sm);
   await expect(chip).toHaveAttribute("data-active", "false");
   await chip.click();
   await expect(chip).toHaveAttribute("data-active", "true");

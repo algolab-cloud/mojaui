@@ -18,6 +18,25 @@ defmodule MojaUIDocs.Components.CalendarTest do
     String.split(class)
   end
 
+  describe "day_shape" do
+    test "round makes circles, and round ends for the band of a range" do
+      square = template_classes(calendar_html(), "ui-calendar-day")
+      assert "rounded-md" in square
+      refute "rounded-full" in square
+
+      round = template_classes(calendar_html(day_shape: "round"), "ui-calendar-day")
+      assert "rounded-full" in round
+      refute "rounded-md" in round
+
+      range =
+        template_classes(calendar_html(day_shape: "round", mode: "range"), "ui-calendar-day")
+
+      assert "data-range-middle:first:rounded-s-full" in range
+      refute "data-range-middle:first:rounded-s-md" in range
+      assert "[&amp;:is([data-range-start],[data-range-end])]:before:rounded-full" in range
+    end
+  end
+
   describe "markup" do
     test "ids derive from the calendar's id; the wrapper is a moja root" do
       html = calendar_html()

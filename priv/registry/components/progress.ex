@@ -18,7 +18,7 @@ defmodule MojaUI.Components.Progress do
   smaller one an empty bar, and `aria-valuenow` is clamped the same way). With
   `value={nil}` the task has started but its length is not known: the bar is
   *indeterminate*, `aria-valuenow` is left out, as ARIA asks, and the indicator
-  pulses. The pulse stops under `prefers-reduced-motion`, and the indicator stays
+  travels. It stops under `prefers-reduced-motion`, and the indicator stays
   as a static segment.
 
   The indicator is as wide as the value, from the start edge, so it fills from
@@ -45,6 +45,20 @@ defmodule MojaUI.Components.Progress do
   attr :label, :string,
     default: nil,
     doc: "The accessible name (`aria-label`). Required: a bar has no text of its own."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The height: `sm` is 4 px, `default` 8 px and `lg` 12 px."
+
+  attr :tone, :string,
+    default: "primary",
+    values: ~w(primary neutral success destructive),
+    doc: "The colour of the bar and its track."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The bar fills from nothing when it first shows. A later change always moves."
 
   attr :class, :any, default: nil
   attr :rest, :global, doc: "Spread on the track: `id`, `aria-describedby`, `aria-valuetext`."
@@ -80,7 +94,9 @@ defmodule MojaUI.Components.Progress do
       aria-valuenow={@now}
       data-slot="progress"
       data-state={@state}
-      class={cn(["relative h-2 w-full overflow-hidden rounded-full bg-primary/20", @class])}
+      class={
+        cn(["relative w-full overflow-hidden rounded-full", height(@size), track(@tone), @class])
+      }
       {@rest}
     >
       <div
@@ -88,14 +104,32 @@ defmodule MojaUI.Components.Progress do
         {@indicator_attrs}
         class={
           cn([
-            "h-full bg-primary transition-all",
-            @state == "indeterminate" && "w-1/3 animate-pulse motion-reduce:animate-none"
+            "h-full rounded-full transition-[width] duration-(--motion-slow) ease-enter",
+            fill(@tone),
+            @animate && @state != "indeterminate" && "animate-fill",
+            @state == "indeterminate" &&
+              "absolute inset-y-0 start-0 w-2/5 animate-travel motion-reduce:animate-none"
           ])
         }
       />
     </div>
     """
   end
+
+  defp height("sm"), do: "h-1"
+  defp height("default"), do: "h-2"
+  defp height("lg"), do: "h-3"
+
+  # Literal class names, so Tailwind's scanner sees each one.
+  defp track("primary"), do: "bg-primary/20"
+  defp track("neutral"), do: "bg-muted"
+  defp track("success"), do: "bg-success/20"
+  defp track("destructive"), do: "bg-destructive/20"
+
+  defp fill("primary"), do: "bg-primary"
+  defp fill("neutral"), do: "bg-muted-foreground"
+  defp fill("success"), do: "bg-success"
+  defp fill("destructive"), do: "bg-destructive"
 
   defp require_label!(%{label: label}) when label in [nil, ""] do
     raise ArgumentError,

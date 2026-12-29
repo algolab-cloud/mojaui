@@ -14,6 +14,8 @@ Kujaza hubadilika kuanzia asilimia 80 ya kikomo (`data-state="warn"`) na kuwa `d
 ## Sifa
 
 - `meter`: `value` (lazima), `max` (lazima), `label` (lazima), `tone` (`neutral`, `primary`), `show_text`, `id`, `class`, `rest`.
+- `size`: kimo: `sm`, `default` au `lg`.
+- `animate`: upau unajaa kutoka mwanzo unapoonekana mara ya kwanza.
 
 ## Kibodi
 

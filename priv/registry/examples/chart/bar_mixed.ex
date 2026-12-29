@@ -12,7 +12,7 @@ defmodule MojaUI.Examples.Chart.BarMixed do
   def render(assigns) do
     names = [
       dgettext("examples", "Phone"),
-      dgettext("examples", "WhatsApp"),
+      dgettext("examples", "Chat"),
       dgettext("examples", "Web chat"),
       dgettext("examples", "SMS"),
       dgettext("examples", "Other")

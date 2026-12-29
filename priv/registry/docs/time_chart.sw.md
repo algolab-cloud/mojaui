@@ -18,8 +18,15 @@ Wazi kwa kawaida; `framed` huchora mpaka. Safu ni nyembamba, kipande cha juu tu 
 
 `x_label` inahitajika (ni jina la safu wima ya kwanza ya jedwali) na kuchora bila hiyo kunatoa `ArgumentError`. Mchoro ni `aria-hidden`: jedwali lililofichwa lina nambari zile zile kwa visoma-skrini, na `title` kama kichwa chake. Maandishi yanayoonekana yanatoka kwa mtumiaji wa kijenzi, kwa hiyo yeye ndiye anayetafsiri.
 
+`animate` hufanya nguzo zikue kutoka kwenye mhimili chati inapoonekana mara ya kwanza; badiliko la baadaye la thamani husogea daima. `values` husema jinsi namba zinavyosomwa: `title` (kidokezo cha kivinjari), `hover`, paneli ndogo kando ya nguzo yenye mstari kwa kila mfululizo na jumla, au `totals`, jumla ikiandikwa juu ya kila nguzo, kwa chati yenye nguzo chache. Zote tatu ni za macho: jedwali lina namba zile zile.
+
+`hover="dim"` hufifisha nguzo nyingine kielekezi kikiwa kwenye moja.
+
 ## Sifa
 
+- `values`: jinsi namba za nguzo zinavyoonekana: `title` (kawaida), `hover` au `totals`.
+- `hover`: `none` au `dim`: nguzo nyingine zinafifia kielekezi kikiwa kwenye moja.
+- `animate`: nguzo hukua chati inapoonekana mara ya kwanza.
 - `time_chart`: `title` (lazima), `title_tag` (ngazi ya kichwa: `h2`, `h3` au `h4`; `h3` kawaida), `series` (lazima), `data` (lazima), `x_label` (lazima), `max`, `cap`, `every`, `height` (170 kawaida), `note`, `framed`, `id`, `class`, `rest`.
 
 ## Kibodi

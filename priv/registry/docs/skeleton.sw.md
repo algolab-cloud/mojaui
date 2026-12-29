@@ -15,6 +15,7 @@ Ni `bg-accent` yenye `animate-pulse` na `rounded-md`. Mdundo unasimama chini ya 
 
 ## Sifa
 
+- `animation`: `pulse`, `wave` (mwanga unapita) au `none`.
 - `class`: madarasa ya ziada, yanayoipa ukubwa: `h-4 w-48`, `size-12 rounded-full`. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye kipengele.
 

@@ -71,8 +71,8 @@ defmodule MojaUIDocs.Components.CheckboxTest do
     test "the tick is a Lucide check that CSS shows when the input is checked" do
       html = render_checkbox(id: "terms")
 
-      assert "peer-checked:block" in classes(html, "svg")
-      assert "hidden" in classes(html, "svg")
+      assert "peer-checked:visible" in classes(html, "svg")
+      assert "invisible" in classes(html, "svg")
       assert "size-3.5" in classes(html, "svg")
       assert "text-primary-foreground" in classes(html, "svg")
       assert attr_of(html, "svg", "aria-hidden") == "true"
@@ -400,6 +400,41 @@ defmodule MojaUIDocs.Components.CheckboxTest do
         en = with_locale("en", fn -> render_component(module, id: "example") end)
         sw = with_locale("sw", fn -> render_component(module, id: "example") end)
         assert en != sw, "#{inspect(module)} did not change with the locale"
+      end
+    end
+  end
+
+  describe "size, mark and tone" do
+    test "the defaults add nothing" do
+      assert render_checkbox(id: "x") ==
+               render_checkbox(id: "x", size: "default", mark: "check", tone: "primary")
+    end
+
+    test "a size changes the box, its wrapper and the mark together" do
+      for {size, box, mark} <- [{"sm", "size-3.5", "size-3"}, {"lg", "size-5", "size-4"}] do
+        html = render_checkbox(id: "x", size: size)
+        assert box in classes(html, "input[type=checkbox]")
+        assert box in classes(html, "[data-slot=checkbox-wrapper]")
+        assert mark in classes(html, "svg")
+        refute "size-4" in classes(html, "input[type=checkbox]")
+      end
+    end
+
+    test "mark x draws a cross; a tone replaces the colour in both themes" do
+      refute render_checkbox(id: "x", mark: "x") =~ "M20 6 9 17l-5-5"
+
+      html = render_checkbox(id: "x", tone: "success")
+      box = classes(html, "input[type=checkbox]")
+      assert "checked:bg-success" in box
+      assert "dark:checked:bg-success" in box
+      refute "checked:bg-primary" in box
+      refute "dark:checked:bg-primary" in box
+      assert "text-success-foreground" in classes(html, "svg")
+    end
+
+    test "an unknown tone raises" do
+      assert_raise ArgumentError, ~r/invalid value "loud" for attribute tone/, fn ->
+        render_checkbox(id: "x", tone: "loud")
       end
     end
   end

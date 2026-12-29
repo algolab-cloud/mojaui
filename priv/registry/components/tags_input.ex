@@ -9,6 +9,10 @@ defmodule MojaUI.Components.TagsInput do
         <.tags_input {c} max={5} />
       </.field>
 
+  `variant` (`outline`, `filled`, `underline`) and `size` (`sm`, `default`, `lg`) are those of
+  `input`. With `animate` a new tag rises into its place, and when one is removed the
+  others slide to close the gap.
+
   ## Adding and removing
 
   `Enter` or a comma adds the typed word. Pasted text with commas, semicolons,
@@ -73,6 +77,29 @@ defmodule MojaUI.Components.TagsInput do
          "has-[input[aria-invalid=true]:focus-visible]:ring-destructive " <>
          "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50"
 
+  # The rows start at the top and the space above and below fills the least height, so
+  # a second row does not move the first. The default size without `animate` keeps the
+  # space it always had, where one row is centred and moves 1 px when a second comes.
+  @steady "content-start py-1.25"
+
+  @styles [
+    base: @box,
+    variants: [
+      size: %{
+        "default" => "",
+        "sm" => "min-h-8 content-start py-0.75",
+        "lg" => "min-h-10 content-start px-2.5 py-1.75"
+      },
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground px-1 shadow-none dark:bg-transparent"
+      }
+    ],
+    defaults: [variant: "outline", size: MojaUI.default(:size, "default")]
+  ]
+
   @field_class "h-6 min-w-24 flex-1 bg-transparent px-1 text-base outline-none " <>
                  "placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm " <>
                  "pointer-coarse:h-8"
@@ -114,6 +141,23 @@ defmodule MojaUI.Components.TagsInput do
       ~s(An event name or a `%JS{}`, sent while the person types; receives `%{"id" => id, "q" => text}`.)
 
   attr :target, :any, default: nil, doc: "`phx-target` for `on_search`."
+
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
+  attr :size, :string,
+    default: MojaUI.default(:size, "default"),
+    values: ~w(default sm lg),
+    doc: "The least height of the box: 36 px, 32 px or 40 px."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "A new tag rises into its place, and the others slide when one is removed."
+
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged into the classes of the box, so the caller wins."
 
@@ -149,7 +193,14 @@ defmodule MojaUI.Components.TagsInput do
       |> assign(:encoded, JSON.encode!(tags))
       |> assign(:slot, @slot)
       |> assign(:search, to_js(assigns.on_search, assigns.target))
-      |> assign(:box_class, cn([@box, assigns.class]))
+      |> assign(
+        :box_class,
+        cn([
+          variants(@styles, assigns),
+          assigns.animate && assigns.size == "default" && @steady,
+          assigns.class
+        ])
+      )
       |> assign(:field_class, @field_class)
       |> assign(:suggestion_class, @suggestion_class)
 
@@ -163,6 +214,7 @@ defmodule MojaUI.Components.TagsInput do
       data-name={@name}
       data-max={@max}
       data-disabled={@disabled && "true"}
+      data-animate={@animate}
       data-on-search={@search}
       data-added={dgettext("moja_ui", "%{tag} added", tag: @slot)}
       data-removed={dgettext("moja_ui", "%{tag} removed", tag: @slot)}
@@ -229,7 +281,9 @@ defmodule MojaUI.Components.TagsInput do
           <.icon name="plus" class="size-3" />{suggestion}
         </button>
       </div>
-      <template data-tag-template><.tag tag={@slot} disabled={false} /></template>
+      <template data-tag-template>
+        <.tag tag={@slot} disabled={false} class={@animate && "duration-(--motion-base) ease-enter"} />
+      </template>
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".TagsInput">
       // The tags live here, between patches: the list, the hidden inputs and the
@@ -406,6 +460,7 @@ defmodule MojaUI.Components.TagsInput do
         draw() {
           const off = this.field.disabled;
           const source = this.template.content.firstElementChild;
+          const before = this.places();
           this.list.replaceChildren(
             ...this.tags.map((tag) => {
               const item = source.cloneNode(true);
@@ -420,6 +475,7 @@ defmodule MojaUI.Components.TagsInput do
               return item;
             }),
           );
+          this.slide(before);
           const name = this.el.dataset.name;
           if (!name) return;
           this.values.replaceChildren(
@@ -432,6 +488,39 @@ defmodule MojaUI.Components.TagsInput do
               return input;
             }),
           );
+        },
+
+        // Where each tag is, by its text. Nothing when the tags do not move.
+        places() {
+          if (!this.el.hasAttribute("data-animate")) return null;
+          return new Map(
+            [...this.list.children].map((item) => [
+              item.querySelector("[data-tag-text]").textContent,
+              item.getBoundingClientRect(),
+            ]),
+          );
+        },
+
+        // A tag that was there slides from its old place, a new one rises. The length is
+        // the one of the class on the tag, which is 0 when movement is off.
+        slide(before) {
+          if (!before) return;
+          for (const item of this.list.children) {
+            const style = getComputedStyle(item);
+            const duration = Number.parseFloat(style.transitionDuration) * 1000;
+            if (!duration) return;
+            const old = before.get(item.querySelector("[data-tag-text]").textContent);
+            const now = item.getBoundingClientRect();
+            const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 6];
+            if (old && !x && !y) continue;
+            item.animate(
+              [
+                { translate: `${x}px ${y}px`, opacity: old ? 1 : 0 },
+                { translate: "0 0", opacity: 1 },
+              ],
+              { duration, easing: style.transitionTimingFunction },
+            );
+          }
         },
 
         // A refusal is shown; what was added or removed is only read out.
@@ -466,12 +555,17 @@ defmodule MojaUI.Components.TagsInput do
 
   attr :tag, :string, required: true
   attr :disabled, :boolean, required: true
+  attr :class, :any, default: nil
 
   defp tag(assigns) do
     assigns = assign(assigns, tag_class: @tag_class, remove_class: @remove_class)
 
     ~H"""
-    <li data-slot="tags-input-tag" aria-disabled={@disabled && "true"} class={@tag_class}>
+    <li
+      data-slot="tags-input-tag"
+      aria-disabled={@disabled && "true"}
+      class={cn([@tag_class, @class])}
+    >
       <span data-tag-text class="truncate">{@tag}</span>
       <button
         type="button"

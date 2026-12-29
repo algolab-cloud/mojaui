@@ -258,7 +258,7 @@ defmodule MojaUIDocs.Components.FormTest do
       assert has_element?(view, "#guide h1", "Fomu")
       assert has_element?(view, "#guide", "Wijeti kama select")
       assert has_element?(view, "#guide", "form/3 ya LiveViewTest haizioni")
-      refute html =~ "MojaUI does not copy a form library"
+      refute html =~ "mojaui does not copy a form library"
     end
   end
 end

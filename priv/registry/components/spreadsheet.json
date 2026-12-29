@@ -1,0 +1,11 @@
+{
+  "name": "spreadsheet",
+  "class": "b",
+  "description": "A grid of cells to type, copy, paste, fill and undo in, as in a spreadsheet.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "budget", "roster", "readonly"],
+  "since": "0.1.0",
+  "changed_in": []
+}

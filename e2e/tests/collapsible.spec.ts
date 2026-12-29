@@ -114,7 +114,10 @@ test.describe("open state across a server patch", () => {
   }) => {
     await gotoExample("collapsible", "tick");
     await serverTickWhileOpen(page, { ticks: 2 });
-    await expect(page.locator("#collapsible-tick")).not.toHaveAttribute("open", "");
+    await expect(page.locator("#collapsible-tick")).not.toHaveAttribute(
+      "open",
+      "",
+    );
   });
 });
 
@@ -161,7 +164,9 @@ test.describe("owned by the server (on_open_change)", () => {
 
     await page.locator("#collapsible-server-close").click();
     await expect(root).not.toHaveAttribute("open", "");
-    await expect(page.locator("#collapsible-server-changes")).toContainText("0");
+    await expect(page.locator("#collapsible-server-changes")).toContainText(
+      "0",
+    );
   });
 
   test("a section the person opened stays open across ticks; a reconnect gives the server's fresh state", async ({
@@ -179,7 +184,9 @@ test.describe("owned by the server (on_open_change)", () => {
     // The server owns the state, and a reconnect mounts the example again:
     // the page and the server agree on what it is (closed, as at the start).
     await reconnect(page);
-    await expect(page.locator("#collapsible-server-state")).toContainText("closed");
+    await expect(page.locator("#collapsible-server-state")).toContainText(
+      "closed",
+    );
     await expect(root).not.toHaveAttribute("open", "");
   });
 });
@@ -198,4 +205,35 @@ test.describe("languages", () => {
     await gotoExample("collapsible", "basic", { locale: "sw" });
     await expect(page.getByText("Onyesha 3 zaidi")).toBeVisible();
   });
+});
+
+test("opens over its height where the browser can, and at once under reduced motion", async ({
+  page,
+  gotoExample,
+}) => {
+  const heights = () =>
+    page
+      .locator("details")
+      .first()
+      .evaluate(async (el) => {
+        const seen = new Set<number>();
+        el.querySelector("summary")!.click();
+        const end = performance.now() + 1200;
+        while (performance.now() < end) {
+          seen.add(Math.round(el.getBoundingClientRect().height));
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+        return seen.size;
+      });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("collapsible", "basic");
+  const can = await page.evaluate(() =>
+    CSS.supports("interpolate-size: allow-keywords"),
+  );
+  // Slowly, so that a browser that draws few frames is seen between the two ends.
+  await page.addStyleTag({ content: "html:root { --motion: 4 }" });
+  if (can) expect(await heights()).toBeGreaterThan(3);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoExample("collapsible", "basic");
+  expect(await heights()).toBeLessThanOrEqual(2);
 });

@@ -4,7 +4,7 @@
 // form's phx-change, a value the server sets (no echo), a typed value that
 // survives server patches and a reconnect, shadcn's box (the same one as an
 // input), and axe in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 import type { Locator, Page } from "@playwright/test";
 
 const EXAMPLES = [
@@ -707,7 +707,7 @@ test.describe("shadcn's box", () => {
     });
     expect(style.height).toBe("36px");
     expect(style.boxSizing).toBe("border-box");
-    expect(style.radius).toBe("8px");
+    expect(style.radius).toBe(corners.md);
     expect(style.border).toBe("1px");
     expect(style.borderStyle).toBe("solid");
     expect(style.background).toBe("rgba(0, 0, 0, 0)");
@@ -847,4 +847,65 @@ test.describe("shadcn's box", () => {
     expect(style.opacity).toBe("0.5");
     expect(style.events).toBe("none");
   });
+});
+
+test("number_input/controls passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("number_input", "controls", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("the number moves to its new value, and stays still when movement is off", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("number_input", "controls");
+  const input = page.locator("#example-end");
+  const moved = () =>
+    input.evaluate((el: HTMLInputElement) => {
+      const seen: number[] = [];
+      const real = el.animate.bind(el);
+      el.animate = (...args) => {
+        seen.push(1);
+        return real(...args);
+      };
+      el.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+      );
+      el.animate = real;
+      return seen.length;
+    });
+  expect(await moved()).toBe(1);
+  await expect(input).toHaveValue("13");
+  await page.addStyleTag({ content: "html:root { --motion: 0 }" });
+  expect(await moved()).toBe(0);
+  await expect(input).toHaveValue("14");
+});
+
+test("with both buttons at the end the number comes first", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("number_input", "controls");
+  const root = page.locator("#example-end-root");
+  const left = async (selector: string) =>
+    (await root.locator(selector).boundingBox())!.x;
+  expect(await left("input")).toBeLessThan(
+    await left('[data-number-step="-1"]'),
+  );
+  expect(await left('[data-number-step="-1"]')).toBeLessThan(
+    await left('[data-number-step="1"]'),
+  );
+  await root.locator('[data-number-step="1"]').click();
+  await expect(page.locator("#example-end")).toHaveValue("13");
+  await expect(
+    page.locator('#example-none-root [data-number-step="1"]'),
+  ).toBeHidden();
 });

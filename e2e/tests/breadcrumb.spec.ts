@@ -9,7 +9,13 @@ import { test, expect, expectAligned } from "../fixtures/moja";
 const tabKey = (browserName: string) =>
   browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 
-const EXAMPLES = ["basic", "ellipsis", "separator"] as const;
+const EXAMPLES = [
+  "basic",
+  "ellipsis",
+  "separator",
+  "trail",
+  "separators",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -21,7 +27,9 @@ test.describe("axe", () => {
     }) => {
       await forEachTheme(async (theme) => {
         await gotoExample("breadcrumb", example, { theme });
-        await expect(page.locator("nav[data-slot=breadcrumb]")).toBeVisible();
+        await expect(
+          page.locator("nav[data-slot=breadcrumb]").first(),
+        ).toBeVisible();
         await axeCheck(page);
       });
     });
@@ -48,7 +56,9 @@ test.describe("keyboard", () => {
 
     // The current page and the separators never take focus.
     await page.keyboard.press(tab);
-    await expect(page.locator("nav[data-slot=breadcrumb] :focus")).toHaveCount(0);
+    await expect(page.locator("nav[data-slot=breadcrumb] :focus")).toHaveCount(
+      0,
+    );
     const tabindex = await page
       .locator("[data-slot=breadcrumb-page]")
       .getAttribute("tabindex");
@@ -81,7 +91,11 @@ test.describe("keyboard", () => {
       await expect(first).toBeFocused();
       const style = await first.evaluate((el) => {
         const s = getComputedStyle(el);
-        return { style: s.outlineStyle, width: s.outlineWidth, offset: s.outlineOffset };
+        return {
+          style: s.outlineStyle,
+          width: s.outlineWidth,
+          offset: s.outlineOffset,
+        };
       });
       expect(style).toEqual({ style: "solid", width: "2px", offset: "2px" });
     });
@@ -99,7 +113,12 @@ test.describe("shape", () => {
     const list = page.locator("[data-slot=breadcrumb-list]");
     const listStyle = await list.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { display: s.display, fontSize: s.fontSize, gap: s.columnGap, color: s.color };
+      return {
+        display: s.display,
+        fontSize: s.fontSize,
+        gap: s.columnGap,
+        color: s.color,
+      };
     });
     expect(listStyle.display).toBe("flex");
     expect(listStyle.fontSize).toBe("14px");
@@ -180,18 +199,26 @@ test.describe("ellipsis and menu", () => {
     await expect(trigger).toHaveAttribute("aria-haspopup", "menu");
 
     await page.keyboard.press(tab);
-    await expect(page.locator("a[data-slot=breadcrumb-link]").first()).toBeFocused();
+    await expect(
+      page.locator("a[data-slot=breadcrumb-link]").first(),
+    ).toBeFocused();
     await page.keyboard.press(tab);
     await expect(trigger).toBeFocused();
     await page.keyboard.press(tab);
-    await expect(page.locator("a[data-slot=breadcrumb-link]").nth(1)).toBeFocused();
+    await expect(
+      page.locator("a[data-slot=breadcrumb-link]").nth(1),
+    ).toBeFocused();
 
     await trigger.focus();
     await page.keyboard.press("Enter");
     const content = page.locator("ui-menu-content");
     await expect(content).toBeVisible();
     await expect(page.getByRole("menuitem")).toHaveCount(3);
-    await expectAligned(content, trigger, { side: "bottom", offset: 4, align: "start" });
+    await expectAligned(content, trigger, {
+      side: "bottom",
+      offset: 4,
+      align: "start",
+    });
 
     await page.keyboard.press("Escape");
     await expect(content).toBeHidden();
@@ -203,8 +230,12 @@ test.describe("ellipsis and menu", () => {
     gotoExample,
   }) => {
     await gotoExample("breadcrumb", "ellipsis", { locale: "en" });
-    await expect(page.getByRole("button", { name: "Show hidden levels" })).toBeVisible();
-    const box = await page.locator("[data-slot=breadcrumb-ellipsis]").boundingBox();
+    await expect(
+      page.getByRole("button", { name: "Show hidden levels" }),
+    ).toBeVisible();
+    const box = await page
+      .locator("[data-slot=breadcrumb-ellipsis]")
+      .boundingBox();
     // the example sizes it down to size-4, as shadcn's does
     expect(box?.width).toBeCloseTo(16, 0);
 
@@ -221,13 +252,41 @@ test.describe("languages", () => {
     gotoExample,
   }) => {
     await gotoExample("breadcrumb", "basic", { locale: "en" });
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
     await expect(page.locator("[aria-current=page]")).toHaveText("Breadcrumb");
 
     await gotoExample("breadcrumb", "basic", { locale: "sw" });
-    await expect(page.getByRole("navigation", { name: "Njia ya ukurasa" })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Njia ya ukurasa" }),
+    ).toBeVisible();
     await expect(page.getByRole("link", { name: "Mwanzo" })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }),
+    ).toHaveCount(0);
   });
+});
+
+test("the dots of a trail open the hidden levels and hand the focus on", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("breadcrumb", "trail");
+  const trail = page.getByRole("navigation", { name: "Breadcrumb" }).first();
+  await expect(trail.getByRole("link", { name: "Home" })).toBeVisible();
+  const hidden = trail.getByText("Reports");
+  await expect(hidden).toBeHidden();
+
+  const dots = trail.getByRole("button", { name: "Show the full path" });
+  await dots.focus();
+  await page.keyboard.press("Enter");
+  await expect(hidden).toBeVisible();
+  await expect(dots).toBeHidden();
+  await expect(trail.getByRole("link", { name: "Reports" })).toBeFocused();
+  // one mark between any two of the five levels
+  await expect(
+    trail.locator("[data-slot=breadcrumb-separator]:visible"),
+  ).toHaveCount(4);
 });

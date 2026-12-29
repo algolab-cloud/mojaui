@@ -20,6 +20,24 @@ Safu inayosogea ni mahali pa kitovu (`tabindex="0"`), kwa sababu inaweza kusogea
 
 Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si kwenye sehemu zake: `<.carousel class="[--carousel-gap:0.25rem]">`.
 
+## Uko wapi
+
+`carousel_dots` huchora nukta (au mstari, `line`) kwa kila slaidi na kutia alama inayoonekana; kubonyeza huenda kwenye slaidi hiyo. `carousel_thumbnails` hubeba picha ndogo zinazofanya vivyo hivyo:
+
+```heex
+<.carousel_dots count={length(@photos)} />
+
+<.carousel_thumbnails>
+  <.carousel_thumbnail :for={{photo, i} <- Enum.with_index(@photos)} index={i}>
+    <img src={photo.small} alt="" />
+  </.carousel_thumbnail>
+</.carousel_thumbnails>
+```
+
+Zote huwekwa ndani ya karoseli, baada ya `carousel_content`. Slaidi kadhaa zikionekana kwa pamoja, za mwisho haziji mwanzoni kamwe, kwa hiyo ipe `count` idadi ya mahali safu inaweza kusimama: slaidi 5 zenye 3 zinazoonekana husimama mahali 3.
+
+`effect` huitofautisha slaidi inayoonekana na majirani zake: `dim` huwafanya wafifie, `scale` huwafanya wadogo pia. Inafaa pamoja na `align="center"`.
+
 ## Sifa
 
 ### carousel
@@ -29,6 +47,7 @@ Pengo kati ya slaidi ni `--carousel-gap` (1rem). Libadilishe kwenye karoseli, si
 - `value`: Slaidi ya kuonyesha, kuanzia 0. Ikibadilishwa, karoseli husogea, na hakuna tukio linalorudi.
 - `per_view`: Slaidi ngapi zionekane kwa pamoja, 1 hadi 6. Kwa skrini nyingine: `class="md:[--per-view:3]"`.
 - `align`: `start` (kawaida), au `center` ili slaidi itulie katikati.
+- `effect`: Jinsi majirani wa slaidi inayoonekana wanavyoonekana: `none` (kawaida), `dim` au `scale`.
 - `loop`: Baada ya slaidi ya mwisho huja ya kwanza.
 - `autoplay`: Husogea yenyewe baada ya milisekunde hizo. Husubiri chini ya kipanya, kitovu kikiwa ndani na ukurasa ukiwa umefichwa, na haianzi kwa mtu aliyeomba mwendo mdogo. Weka `carousel_play` ndani.
 - `on_change`: Jina la tukio au `%JS{}`, hutumwa slaidi inayoonekana ikibadilika: `%{"id" => id, "value" => index}`. `target` ni `phx-target` yake.
@@ -71,6 +90,30 @@ Husimamisha slaidi zinazosogea zenyewe, na kuziendesha tena.
 - `class`: Madarasa ya ziada.
 - `rest`: Sifa nyingine.
 
+### carousel_dots
+
+- `count`: Nukta ngapi: idadi ya mahali safu inaweza kusimama.
+- `variant`: `dot` (kawaida), inayopanuka kwa slaidi inayoonekana, au `line` yenye upana mmoja.
+- `label`: Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa.
+- `class`: Madarasa ya ziada.
+- `rest`: Sifa nyingine.
+
+### carousel_thumbnails
+
+- `label`: Jina la kikundi. Kawaida ni "Chagua slaidi" kwa lugha ya ukurasa.
+- `class`: Madarasa ya ziada.
+- `rest`: Sifa nyingine.
+- `inner_block`: `carousel_thumbnail` moja kwa kila slaidi.
+
+### carousel_thumbnail
+
+- `index`: Slaidi inayokwenda, kuanzia 0.
+- `label`: Jina la kitufe. Kawaida ni "Nenda kwenye slaidi 1" kwa lugha ya ukurasa.
+- `hover`: `none` au `grow`: picha inakua kidogo chini ya kielekezi na kwa kitovu cha kibodi.
+- `class`: Madarasa ya ziada.
+- `rest`: Sifa nyingine.
+- `inner_block`: Picha yenye `alt` tupu.
+
 ## Kibodi
 
 Mtindo: Carousel
@@ -78,7 +121,7 @@ Mtindo: Carousel
 | Kitufe | Kitendo |
 | --- | --- |
 | `Tab` | Huhamisha kitovu kati ya safu ya slaidi na vitufe |
-| `Enter` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
-| `Space` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, au endesha na simamisha |
+| `Enter` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, nukta, picha ndogo, au endesha na simamisha |
+| `Space` | Huwasha kitufe chenye kitovu: iliyotangulia, inayofuata, nukta, picha ndogo, au endesha na simamisha |
 | `ArrowRight` | Huonyesha slaidi inayofuata (iliyotangulia kwa `dir="rtl"`); wima: `ArrowDown` |
 | `ArrowLeft` | Huonyesha slaidi iliyotangulia (inayofuata kwa `dir="rtl"`); wima: `ArrowUp` |

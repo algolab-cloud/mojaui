@@ -3,7 +3,7 @@
 // side of that. It is a file of its own, fetched by the first chart on a page
 // (load_echarts.js). Only the parts the gallery draws are registered.
 import * as echarts from "echarts/core"
-import {BarChart, LineChart, PieChart, RadarChart, GaugeChart} from "echarts/charts"
+import {BarChart, LineChart, PieChart, RadarChart, GaugeChart, HeatmapChart, SankeyChart} from "echarts/charts"
 import {
   GridComponent,
   PolarComponent,
@@ -11,6 +11,9 @@ import {
   TooltipComponent,
   LegendComponent,
   MarkLineComponent,
+  DataZoomSliderComponent,
+  VisualMapComponent,
+  CalendarComponent,
 } from "echarts/components"
 import {SVGRenderer} from "echarts/renderers"
 
@@ -20,12 +23,17 @@ echarts.use([
   PieChart,
   RadarChart,
   GaugeChart,
+  HeatmapChart,
+  SankeyChart,
   GridComponent,
   PolarComponent,
   RadarComponent,
   TooltipComponent,
   LegendComponent,
   MarkLineComponent,
+  DataZoomSliderComponent,
+  VisualMapComponent,
+  CalendarComponent,
   SVGRenderer,
 ])
 

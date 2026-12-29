@@ -83,7 +83,7 @@ defmodule MojaUI.Components.Tabs do
   @trigger [
     "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 " <>
       "rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap " <>
-      "text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full " <>
+      "text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full " <>
       "group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground " <>
       "disabled:pointer-events-none disabled:opacity-50 " <>
       "data-disabled:pointer-events-none data-disabled:opacity-50 " <>
@@ -212,6 +212,7 @@ defmodule MojaUI.Components.Tabs do
     ~H"""
     <ui-tabs-list
       id={"#{@for}-list"}
+      data-slide={@variant}
       aria-label={@label}
       data-variant={@variant}
       class={cn([@classes, @class])}
@@ -360,7 +361,7 @@ defmodule MojaUI.Components.Tabs do
 
     ~H"""
     <nav id={@id} aria-label={@label} data-orientation="horizontal" class="group/tabs" {@rest}>
-      <div data-variant={@variant} class={cn([@classes, @class])}>
+      <div data-variant={@variant} data-slide={@variant} class={cn([@classes, @class])}>
         <.link
           :for={item <- @item}
           navigate={item[:navigate]}

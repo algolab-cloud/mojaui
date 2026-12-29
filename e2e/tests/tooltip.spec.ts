@@ -5,14 +5,14 @@
 // from the trigger (sideOffset 0 plus the 10 px arrow) and the arrow's centre is
 // 2 px inside the bubble's edge.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 // Safari does not Tab to buttons unless "Press Tab to highlight each item" is
 // on, so on WebKit (macOS) the same move is Option+Tab. Elsewhere it is Tab.
 const tabKey = (browserName: string) =>
   browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 
-const EXAMPLES = ["basic", "sides", "icon_button"] as const;
+const EXAMPLES = ["basic", "sides", "icon_button", "looks"] as const;
 const GAP = 10;
 
 const trigger = (page: Page, name: string | RegExp) =>
@@ -168,10 +168,10 @@ test.describe("shapes (shadcn/ui new-york v4)", () => {
     });
     expect(style.bg).toBe(style.token);
     expect(style.fg).toBe(style.tokenText);
-    expect(style.radius).toBe("8px"); // rounded-md
+    expect(style.radius).toBe(corners.md); // rounded-md
     expect(style.padding).toBe("6px 12px"); // py-1.5 px-3
     expect(style.fontSize).toBe("12px"); // text-xs
-    expect(style.arrowRadius).toBe("4px"); // rounded-xs, in place of rounded-[2px]
+    expect(style.arrowRadius).toBe(corners.xs); // rounded-xs, in place of rounded-[2px]
     expect(style.arrowBg).toBe(style.token);
     expect([style.arrowW, style.arrowH]).toEqual(["10px", "10px"]); // size-2.5
   });
@@ -343,4 +343,24 @@ test.describe("accessibility", () => {
       });
     });
   }
+});
+
+test("a tooltip with no arrow sits closer, in the colours of a menu", async ({
+  browserName,
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("tooltip", "looks");
+  const button = trigger(page, "Long");
+  // the keyboard opens it, and it is the third one
+  for (let n = 0; n < 3; n++) await page.keyboard.press(tabKey(browserName));
+  await expect(button).toBeFocused();
+  const tip = page.getByText("Orders you place today keep the old price.");
+  await expect(tip).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [t, b] = [await box(tip), await box(button)];
+      return Math.round(b.y - (t.y + t.height));
+    })
+    .toBe(4);
 });

@@ -11,31 +11,31 @@ defmodule MojaUI.Examples.Alert.CustomColors do
     do:
       dgettext(
         "examples",
-        "The theme's success, warning and info tokens colour an alert through class."
+        "A light tint with a coloured icon; the text keeps the colour of the page."
       )
 
   def render(assigns) do
     ~H"""
     <div id={@id} class="grid w-full max-w-xl gap-4 p-6">
-      <.alert class="border-success/40 bg-success/10">
+      <.alert variant="success">
         <:icon><.icon name="circle-check" /></:icon>
         <.alert_title class="line-clamp-none">
           {dgettext("examples", "Payment received")}
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           {dgettext("examples", "TZS 45,000 is now on your account.")}
         </.alert_description>
       </.alert>
-      <.alert class="border-warning/50 bg-warning/10 [&>svg]:text-warning">
+      <.alert variant="warning">
         <:icon><.icon name="triangle-alert" /></:icon>
         <.alert_title class="line-clamp-none">
           {dgettext("examples", "Your trial ends in three days")}
         </.alert_title>
-        <.alert_description class="text-foreground">
+        <.alert_description>
           {dgettext("examples", "Add a way to pay to keep your numbers.")}
         </.alert_description>
       </.alert>
-      <.alert class="border-info/40 bg-info/10 [&>svg]:text-info">
+      <.alert variant="info">
         <:icon><.icon name="info" /></:icon>
         <.alert_title class="line-clamp-none">
           {dgettext("examples", "Scheduled maintenance on Sunday")}

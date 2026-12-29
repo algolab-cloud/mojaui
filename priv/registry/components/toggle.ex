@@ -51,7 +51,7 @@ defmodule MojaUI.Components.Toggle do
   @styles [
     base:
       "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap " <>
-        "transition-[color,box-shadow] hover:bg-muted hover:text-muted-foreground " <>
+        "transition-[color,background-color,box-shadow,scale] duration-(--motion-fast) ease-enter active:scale-(--press) hover:bg-muted hover:text-muted-foreground " <>
         "disabled:pointer-events-none disabled:opacity-50 " <>
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
         "dark:aria-invalid:ring-destructive/40 " <>

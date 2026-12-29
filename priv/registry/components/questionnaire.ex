@@ -22,6 +22,9 @@ defmodule MojaUI.Components.Questionnaire do
         <:question field={:notes} type="text" title="Anything else?" />
       </.questionnaire>
 
+  `progress="bar"` draws a bar that moves with the step beside its "Question 2 of 5", and
+  `animate` lets each question rise into its place as it comes.
+
   ## The answers are form fields
 
   The component is one `<form>`. Every question stays in the page, and the ones
@@ -75,6 +78,7 @@ defmodule MojaUI.Components.Questionnaire do
 
   import MojaUI.Components.Button, only: [button: 1]
   import MojaUI.Components.Checkbox, only: [checkbox: 1]
+  import MojaUI.Components.Progress, only: [progress: 1]
   import MojaUI.Components.RadioGroup, only: [radio_group_item: 1]
   import MojaUI.Components.Textarea, only: [textarea: 1]
 
@@ -107,6 +111,13 @@ defmodule MojaUI.Components.Questionnaire do
 
   attr :on_submit, :any, required: true, doc: "`phx-submit` of the last step."
   attr :target, :any, default: nil, doc: "`phx-target` for the three events."
+
+  attr :progress, :string,
+    default: "text",
+    values: ~w(text bar),
+    doc: "How far one is: in words, or in words with a bar."
+
+  attr :animate, :boolean, default: false, doc: "Each question rises into its place."
 
   attr :submit_label, :string,
     default: nil,
@@ -168,6 +179,15 @@ defmodule MojaUI.Components.Questionnaire do
       >
         {dgettext("moja_ui", "Question %{step} of %{total}", step: @step, total: @total)}
       </p>
+      <%!-- The words above say the same, so the bar is only for the eye. --%>
+      <div :if={@progress == "bar"} aria-hidden="true" data-slot="questionnaire-bar">
+        <.progress
+          value={@step}
+          max={@total}
+          size="sm"
+          label={dgettext("moja_ui", "Question %{step} of %{total}", step: @step, total: @total)}
+        />
+      </div>
       <fieldset
         :for={q <- @questions}
         id={q.id}
@@ -175,7 +195,7 @@ defmodule MojaUI.Components.Questionnaire do
         tabindex="-1"
         aria-describedby={"#{@id}-progress#{q.description && " #{q.id}-description"}"}
         data-slot="questionnaire-item"
-        class="min-w-0 border-0 p-0"
+        class={["min-w-0 border-0 p-0", @animate && "animate-enter"]}
       >
         <legend
           data-slot="questionnaire-title"

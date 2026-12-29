@@ -271,7 +271,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
   end
 
   defp unread(:version),
-    do: dgettext("docs", "This code is from a newer version of MojaUI than this site.")
+    do: dgettext("docs", "This code is from a newer version of mojaui than this site.")
 
   defp unread(:invalid),
     do: dgettext("docs", "This is not a preset code. Copy it again, whole.")
@@ -814,6 +814,18 @@ defmodule MojaUIDocsWeb.ThemesLive do
     """
   end
 
+  # As long a bar as the movement takes.
+  defp sample(%{field: :motion} = assigns) do
+    ~H"""
+    <span
+      aria-hidden="true"
+      class="flex h-5 w-7 shrink-0 items-center rounded-xs border bg-background px-1"
+    >
+      <span class="h-1 bg-foreground" style={"width:calc(#{Catalog.motion(@value)} * 62.5%)"}></span>
+    </span>
+    """
+  end
+
   ## Own colours
 
   attr :id, :string, required: true
@@ -1112,7 +1124,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
                 {dgettext("docs", "New app")}
               </.tabs_trigger>
               <.tabs_trigger for="get-code-tabs" value="existing">
-                {dgettext("docs", "App with MojaUI")}
+                {dgettext("docs", "App with mojaui")}
               </.tabs_trigger>
               <.tabs_trigger for="get-code-tabs" value="css">{dgettext("docs", "CSS")}</.tabs_trigger>
               <.tabs_trigger for="get-code-tabs" value="prompt">
@@ -1125,7 +1137,7 @@ defmodule MojaUIDocsWeb.ThemesLive do
               <p>
                 {dgettext(
                   "docs",
-                  "Add MojaUI to the app as the installation guide says, but give init the preset:"
+                  "Add mojaui to the app as the installation guide says, but give init the preset:"
                 )}
                 <.link
                   href="/docs/installation"

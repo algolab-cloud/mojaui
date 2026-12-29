@@ -188,6 +188,17 @@ defmodule MojaUIDocs.Components.SelectTest do
       refute select_html() =~ "<ui-select-label"
     end
 
+    test "the button has its name before the script arrives" do
+      html = select_html(label: "Fruit")
+      assert attr_of(html, "ui-select-label", "id") == "fruit-label"
+      assert attr_of(html, "#fruit-trigger", "aria-labelledby") == "fruit-label"
+
+      # Without a label the text in the button is its name.
+      plain = select_html()
+      assert attr_of(plain, "#fruit-trigger", "aria-labelledby") == nil
+      assert attr_of(plain, "#fruit-trigger > span", "aria-hidden") == nil
+    end
+
     test "disabled and required reach the element and the button" do
       html = select_html(disabled: true, required: true)
       assert attr_of(html, "ui-select", "disabled") == ""

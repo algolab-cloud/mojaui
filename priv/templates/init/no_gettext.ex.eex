@@ -1,6 +1,6 @@
 defmodule <%= @module %> do
   @moduledoc """
-  Stands in for Gettext in the MojaUI components of an app without Gettext.
+  Stands in for Gettext in the mojaui components of an app without Gettext.
 
   Written by `mix moja_ui.init --no-gettext`. Each copied component has
   `import <%= @module %>` where it would have `use Gettext`, so its

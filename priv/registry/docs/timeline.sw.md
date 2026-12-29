@@ -36,6 +36,7 @@ Saa zinaonyeshwa kama zilivyotolewa: toa `at` kwa saa za eneo la msomaji, na `to
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine.
 - `avatar`: picha ya mtu badala ya aikoni.
+- `animate`: tukio linapanda mahali pake linapowekwa kwenye ukurasa. Kwa tukio jipya tu, si ya mwanzo.
 - `inner_block`: maandishi ya tukio.
 
 ## Kibodi

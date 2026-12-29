@@ -2,7 +2,7 @@
 
 A chat with an assistant is an ordinary LiveView. The server gets the words of the answer and sends them on; the page needs no script of yours and no client library. This guide shows how to put it together so that it stays quick, can be stopped and survives a lost connection.
 
-MojaUI does not talk to a model. You bring the client you like, and give its words to the page.
+mojaui does not talk to a model. You bring the client you like, and give its words to the page.
 
 <!-- example: chat/demo -->
 

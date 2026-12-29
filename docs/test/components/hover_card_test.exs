@@ -135,4 +135,26 @@ defmodule MojaUIDocs.Components.HoverCardTest do
       assert html =~ "The server sees the card open."
     end
   end
+
+  test "a size replaces the width and the space" do
+    for {size, width} <- [{"sm", "w-52"}, {"default", "w-64"}, {"lg", "w-80"}] do
+      assigns = %{size: size}
+
+      html =
+        rendered_to_string(
+          ~H|<HoverCard.hover_card_content size={@size}>x</HoverCard.hover_card_content>|
+        )
+
+      widths = for "w-" <> _ = class <- classes(html, "ui-hover-card-content"), do: class
+      assert widths == [width]
+    end
+
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/"xl"/, fn ->
+      rendered_to_string(
+        ~H|<HoverCard.hover_card_content size="xl">x</HoverCard.hover_card_content>|
+      )
+    end
+  end
 end

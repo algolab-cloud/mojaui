@@ -117,10 +117,21 @@ defmodule MojaUI.Components.Stepper do
                   do: "me-2 mt-4 h-px min-w-4 flex-1",
                   else: "absolute start-4 top-9 bottom-1 w-px"
                 ),
-                if(step.done, do: "bg-primary", else: "bg-border")
+                "bg-border"
               ])
             }
-          />
+          >
+            <span class={[
+              "block bg-primary transition-[width,height] duration-(--motion-slow) ease-enter",
+              if(@across, do: "h-full", else: "w-full"),
+              case {@across, step.done} do
+                {true, true} -> "w-full"
+                {true, false} -> "w-0"
+                {false, true} -> "h-full"
+                {false, false} -> "h-0"
+              end
+            ]}></span>
+          </span>
         </li>
       </ol>
       <div :if={@across} data-slot="stepper-compact" class="grid gap-2 sm:hidden">
@@ -143,7 +154,7 @@ defmodule MojaUI.Components.Stepper do
             :for={step <- @steps}
             class={
               cn([
-                "h-1 flex-1 rounded-full",
+                "h-1 flex-1 rounded-full transition-colors duration-(--motion-slow) ease-enter",
                 cond do
                   step.error -> "bg-destructive"
                   step.done or step.current -> "bg-primary"
@@ -199,7 +210,7 @@ defmodule MojaUI.Components.Stepper do
       data-slot="stepper-marker"
       class={
         cn([
-          "relative flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium tabular-nums",
+          "relative flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium tabular-nums transition-colors duration-(--motion-slow) ease-enter",
           cond do
             @step.error -> "border-destructive text-destructive"
             @step.done -> "border-primary bg-primary text-primary-foreground"

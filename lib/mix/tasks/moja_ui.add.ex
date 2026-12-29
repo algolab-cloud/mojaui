@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.MojaUi.Add do
-  @shortdoc "Copies MojaUI components into this app"
+  @shortdoc "Copies mojaui components into this app"
 
   @moduledoc """
-  Copies MojaUI components, and the components they need, into this app.
+  Copies mojaui components, and the components they need, into this app.
 
       mix moja_ui.add select dialog
       mix moja_ui.add --all

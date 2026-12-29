@@ -19,6 +19,29 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 - Ready-made sections of a screen: twelve for signing in and up, fifteen sidebars, two dashboards, and pages for settings, messages and the first steps of a new account. See [Blocks](/docs/blocks).
 
+### More movement, and more to choose
+
+- The mark of [tabs](/components/tabs) slides to the tab you choose. [accordion](/components/accordion) and [collapsible](/components/collapsible) open smoothly in browsers that can.
+- [animated_number](/components/animated_number) is new: digits that roll to a new value. So are [copy_button](/components/copy_button) and [hold_button](/components/hold_button), which asks for a long press before it deletes. [stat](/components/stat) can use it.
+- Menus, lists, popovers and dialogs follow `--motion` too, and the [theme builder](/themes) has a choice of movement.
+- [switch](/components/switch) has a large size and icons, [progress](/components/progress) has sizes and colours, [skeleton](/components/skeleton) has a wave, and [accordion](/components/accordion) can be separate boxes.
+- [alert](/components/alert) can be closed, and [rating](/components/rating) can be hearts.
+
+### Movement, and a calm default
+
+- [button](/components/button) gives a little when pressed, and with `state` its label says Saving, then Done.
+- The tick of a [checkbox](/components/checkbox) is drawn, and [toasts](/components/sonner) make room for each other.
+- One variable, `--motion`, slows, speeds up or stops it all. A person's own setting for less motion is followed. See [Theming](/docs/theming).
+- The default look is now Calm: faint lines, hardly any shadow and softer corners. The look before it is Standard in the [theme builder](/themes). Your app keeps the look it has; for the new one, run `mix moja_ui.theme a1vtHo3ljI`.
+- If you installed before, copy the `--motion` line and the block "Motion" from the package's `moja_ui.css`.
+
+### Cards, tables and status colours
+
+- [card](/components/card) has surfaces: a line, a quiet fill, and a frame with raised panels.
+- [icon_tile](/components/icon_tile) gives an icon the same size and surface everywhere.
+- [badge](/components/badge) and [alert](/components/alert) have `success`, `warning` and `info`.
+- [data_table](/components/data_table) opens a detail under a row, shows totals, keeps its heading and one column in view, and has a frame, stripes and low rows.
+
 ### New for forms
 
 - [password_input](/components/password_input) shows and hides what is typed, and warns about Caps Lock.
@@ -37,6 +60,7 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 - Nothing moves while a page loads: menus, tabs, calendars and the command list keep their place.
 - The edges of checkboxes, radios and switches are easier to see, at least 3:1 against the page.
 - After a lost connection, calendars show the day the server holds.
+- The arrow keys and Page Up and Page Down keep focus in a calendar when they change the month. Before, Chrome often lost it. Rebuild your bundle.
 
 - Badges, filter chips and reactions have slightly rounded corners that follow your theme. Before, badges were always fully round. If you installed before, take the files listed below, and copy the `--radius-sm` line from the package's `moja_ui.css` into yours. To keep one round badge, give it `class="rounded-full"`.
 - A choice your server refuses goes back to the server's value. See [JavaScript and hooks](/docs/javascript).
@@ -46,7 +70,7 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 - `pagination_link` takes `current`. It was `is_active`.
 - `data_list_item` takes `current`. It was `active`.
 
-Re-copy: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, badge, bubble, filter_chip, tags_input, dashboard_simple, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
+Re-copy: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, card, alert, data_table, badge, bubble, filter_chip, tags_input, dashboard_simple, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
 
 ## 0.1.0-alpha.1
 

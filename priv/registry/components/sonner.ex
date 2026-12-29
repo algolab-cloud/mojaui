@@ -78,12 +78,17 @@ defmodule MojaUI.Components.Sonner do
   # `--normal-text: var(--popover-foreground)`, `--normal-border: var(--border)`
   # and `--border-radius: var(--radius)` over sonner's own CSS (16 px padding,
   # 13 px text, 6 px gap, 356 px wide). The same values as utilities, with a
-  # short fade that `motion-reduce` turns off.
+  # short slide from the edge that `motion-reduce` turns off.
   @toast_class "pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border " <>
                  "bg-popover p-4 text-[13px] text-popover-foreground shadow-lg " <>
-                 "transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none " <>
-                 "data-[state=opening]:scale-95 data-[state=opening]:opacity-0 " <>
-                 "data-[state=closed]:scale-95 data-[state=closed]:opacity-0"
+                 "transition-[opacity,translate,scale] duration-(--motion-base) ease-enter " <>
+                 "motion-reduce:transition-none " <>
+                 "data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 " <>
+                 "in-data-[y=top]:data-[state=opening]:-translate-y-4 " <>
+                 "data-[state=closed]:scale-97 data-[state=closed]:opacity-0"
+
+  # A filled mark: the shape in the status colour, its sign cut out of it.
+  @glyph "size-4.5 stroke-popover"
 
   attr :id, :string, required: true, doc: "The region's id. One toaster per page."
 
@@ -124,6 +129,7 @@ defmodule MojaUI.Components.Sonner do
       |> assign(:flash_sig, flash_signature(flashes))
       |> assign(:y, if(String.starts_with?(assigns.position, "top"), do: "top", else: "bottom"))
       |> assign(:toast_class, @toast_class)
+      |> assign(:glyph, @glyph)
 
     ~H"""
     <section
@@ -176,23 +182,23 @@ defmodule MojaUI.Components.Sonner do
           <button
             type="button"
             data-slot="toast-action"
-            class={cn([button_variants(variant: "default", size: "xs"), "ms-auto shrink-0"])}
+            class={cn([button_variants(variant: "secondary", size: "xs"), "ms-auto shrink-0"])}
             hidden
           ></button>
           <button
             type="button"
             data-slot="toast-close"
             aria-label={dgettext("moja_ui", "Close")}
-            class="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none"
+            class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none"
           >
             <.icon name="x" />
           </button>
         </li>
       </template>
-      <template data-icon="success"><.icon name="circle-check" class="text-success" /></template>
-      <template data-icon="info"><.icon name="info" class="text-info" /></template>
-      <template data-icon="warning"><.icon name="triangle-alert" class="text-warning" /></template>
-      <template data-icon="error"><.icon name="circle-x" class="text-destructive" /></template>
+      <template data-icon="success"><.icon name="circle-check" class={[@glyph, "fill-success"]} /></template>
+      <template data-icon="info"><.icon name="info" class={[@glyph, "fill-info"]} /></template>
+      <template data-icon="warning"><.icon name="triangle-alert" class={[@glyph, "fill-warning"]} /></template>
+      <template data-icon="error"><.icon name="circle-x" class={[@glyph, "fill-destructive"]} /></template>
       <template data-icon="loading">
         <.icon name="loader-circle" class="animate-spin motion-reduce:animate-none" />
       </template>
@@ -201,6 +207,7 @@ defmodule MojaUI.Components.Sonner do
       const VARIANTS = ["default", "success", "info", "warning", "error", "loading"];
       const FLASH_VARIANTS = ["info", "success", "warning", "error"];
       const OUT_MS = 200;
+      const SLIDE = { duration: 240, easing: "cubic-bezier(0.16, 1, 0.3, 1)" };
 
       export default {
         mounted() {
@@ -350,8 +357,8 @@ defmodule MojaUI.Components.Sonner do
           this.toasts.set(rec.id, rec);
           this.fill(rec);
           this.syncLive();
-          this.list.appendChild(li);
-          if (this.reduced.matches) {
+          this.slide(() => this.list.appendChild(li));
+          if (this.still()) {
             li.dataset.state = "open";
           } else {
             requestAnimationFrame(() =>
@@ -361,6 +368,26 @@ defmodule MojaUI.Components.Sonner do
             );
           }
           this.startTimer(rec);
+        },
+
+        still() {
+          const motion = getComputedStyle(this.el).getPropertyValue("--motion").trim();
+          return this.reduced.matches || motion === "0";
+        },
+
+        // Changes the list, and lets the toasts that stay glide to their new places.
+        slide(change) {
+          const open = this.still()
+            ? []
+            : this.liveItems().filter((li) => li.dataset.state === "open");
+          const from = open.map((li) => li.getBoundingClientRect().top);
+          change();
+          open.forEach((li) => li.slideAnimation?.cancel());
+          open.forEach((li, i) => {
+            const by = from[i] - li.getBoundingClientRect().top;
+            if (Math.abs(by) < 1) return;
+            li.slideAnimation = li.animate([{ translate: `0 ${by}px` }, { translate: "0 0" }], SLIDE);
+          });
         },
 
         fill(rec) {
@@ -402,8 +429,8 @@ defmodule MojaUI.Components.Sonner do
           li.removeAttribute("tabindex");
           li.setAttribute("aria-hidden", "true");
           li.querySelectorAll("button").forEach((b) => (b.disabled = true));
-          if (this.reduced.matches) li.remove();
-          else setTimeout(() => li.remove(), OUT_MS);
+          if (this.still()) li.remove();
+          else setTimeout(() => this.slide(() => li.remove()), OUT_MS);
           while (this.toasts.size < this.max && this.queue.length > 0) {
             this.mount(this.queue.shift());
           }

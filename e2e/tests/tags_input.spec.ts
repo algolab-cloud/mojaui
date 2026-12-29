@@ -32,13 +32,13 @@ async function paste(page: Page, id: string, text: string) {
   await field(page, id).evaluate((el, value) => {
     const data = new DataTransfer();
     data.setData("text", value);
-    el.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
+    const event = new ClipboardEvent("paste", {
+      bubbles: true,
+      cancelable: true,
+    });
+    // Firefox ignores clipboardData in the ClipboardEvent init dict.
+    Object.defineProperty(event, "clipboardData", { value: data });
+    el.dispatchEvent(event);
   }, text);
 }
 
@@ -175,9 +175,7 @@ test.describe("adding and removing", () => {
     await expect(
       page.getByRole("button", { name: "Ondoa Umeme" }),
     ).toBeVisible();
-    await expect(status(page, "example-topics")).toHaveText(
-      "Umeme imeongezwa",
-    );
+    await expect(status(page, "example-topics")).toHaveText("Umeme imeongezwa");
   });
 });
 
@@ -261,4 +259,61 @@ test.describe("the form and the server", () => {
     await field(page, "post_tags").press("Enter");
     await expect(page.locator("#example-saved")).toContainText("Water, Roads");
   });
+});
+
+test("tags_input/looks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("tags_input", "looks", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("tags move into place when asked, and not when movement is off", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("tags_input", "looks");
+  await page.evaluate(() => {
+    const real = Element.prototype.animate;
+    (window as any).moves = 0;
+    Element.prototype.animate = function (...args) {
+      if (this.matches('[data-slot="tags-input-tag"]')) (window as any).moves++;
+      return real.apply(this, args);
+    };
+  });
+  const moves = () => page.evaluate(() => (window as any).moves);
+  await add(page, "example-filled", "Health");
+  await expect(tags(page, "example-filled")).toHaveText([
+    "Water",
+    "Roads",
+    "Schools",
+    "Health",
+  ]);
+  expect(await moves()).toBe(1);
+  await remove(page, "example-filled", "Water").click();
+  await expect(tags(page, "example-filled")).toHaveCount(3);
+  expect(await moves()).toBeGreaterThan(1);
+  const before = await moves();
+  await page.addStyleTag({ content: "html:root { --motion: 0 }" });
+  await add(page, "example-filled", "Parks");
+  await expect(tags(page, "example-filled")).toHaveCount(4);
+  expect(await moves()).toBe(before);
+});
+
+test("a second row does not move the first", async ({ page, gotoExample }) => {
+  await gotoExample("tags_input", "looks");
+  const first = tags(page, "example-filled").first();
+  const box = page.locator('#example-filled-root [data-slot="tags-input-box"]');
+  const top = (await first.boundingBox())!.y;
+  const height = (await box.boundingBox())!.height;
+  expect(height).toBe(36);
+  await add(page, "example-filled", "Health", "Parks", "Markets", "Transport");
+  expect((await box.boundingBox())!.height).toBeGreaterThan(height);
+  expect((await first.boundingBox())!.y).toBe(top);
 });

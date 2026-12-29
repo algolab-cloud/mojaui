@@ -361,4 +361,51 @@ defmodule MojaUIDocs.Components.InputOtpTest do
       assert attr_of(html, "#example-code-root", "data-moja-value") == ""
     end
   end
+
+  describe "looks and answers" do
+    test "separate gives each slot its own box, and sizes change it" do
+      html = render_otp(variant: "separate", size: "lg")
+      slot = classes(html, "[data-otp-slot]")
+
+      assert "rounded-md" in slot
+      assert "border-s" in slot
+      assert "h-10" in slot
+      refute "h-9" in slot
+      assert "gap-2" in classes(html, "[data-slot=input-otp-group]")
+    end
+
+    test "mask draws dots, and the input keeps the code" do
+      html = render_otp(value: "12", mask: true)
+      chars = for slot <- slots(html), do: slot |> LazyHTML.text() |> String.trim()
+
+      assert chars == ["•", "•", "", "", "", ""]
+      assert attr_of(html, "input", "value") == "12"
+    end
+
+    test "success: nothing by default, an empty message place, then the tick and the words" do
+      refute render_otp([]) =~ "role=\"status\""
+
+      waiting = render_otp(success: false)
+      assert waiting =~ "role=\"status\""
+      refute waiting =~ "input-otp-success"
+
+      html = with_locale("en", fn -> render_otp(success: true) end)
+      assert attr_of(html, "#code-root", "data-success") == "true"
+      assert html =~ "input-otp-success"
+      assert html =~ "Code accepted"
+
+      assert with_locale("sw", fn -> render_otp(success: true) end) =~ "Msimbo umekubaliwa"
+    end
+
+    test "a refused code is never shown as accepted" do
+      html = render_otp(success: true, invalid: true)
+      assert attr_of(html, "#code-root", "data-success") == nil
+      refute html =~ "input-otp-success"
+    end
+
+    test "movement only when asked" do
+      assert attr_of(render_otp([]), "#code-root", "data-animate") == nil
+      assert "duration-(--motion-slow)" in classes(render_otp(animate: true), "#code-slots")
+    end
+  end
 end

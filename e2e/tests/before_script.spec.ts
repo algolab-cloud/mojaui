@@ -55,8 +55,8 @@ const boxes = (page: Page) =>
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
       const text = texts.currentNode.textContent!.trim();
-      // A number alone is the counter of an example that ticks.
-      if (!text || /^\d$/.test(text)) continue;
+      // The counter of an example that ticks: a number alone, or after these words.
+      if (!text || /^(Server updates: )?\d+$/.test(text)) continue;
       if (!shown(texts.currentNode.parentElement!)) continue;
       const range = document.createRange();
       range.selectNodeContents(texts.currentNode);
@@ -87,8 +87,25 @@ for (const [name, example] of EXAMPLES)
         page.locator("#example-root [data-slot], #example-root button").first(),
       ).toBeVisible();
       await page.evaluate((d) => (document.documentElement.dir = d), dir);
-      // Not `fonts.ready`: in WebKit that waits for the scripts too.
-      await page.waitForFunction(() => document.fonts.status === "loaded");
+      // Not `fonts.ready`, which waits for the scripts in WebKit, nor `fonts.status`, which
+      // does in Firefox and is "loaded" before any font has begun: each font by name.
+      await page.waitForFunction(() =>
+        [
+          ...document.querySelectorAll<HTMLLinkElement>(
+            'link[rel="stylesheet"]',
+          ),
+        ].every((link) => link.sheet),
+      );
+      await page.evaluate(async () => {
+        const used = new Set<string>();
+        for (const el of document.querySelectorAll(
+          "#example-root, #example-root *",
+        )) {
+          const s = getComputedStyle(el);
+          used.add(`${s.fontStyle} ${s.fontWeight} 16px ${s.fontFamily}`);
+        }
+        await Promise.all([...used].map((font) => document.fonts.load(font)));
+      });
       const before = await boxes(page);
       expect(Object.keys(before).length).toBeGreaterThan(0);
       expect(await page.evaluate(() => typeof (window as any).liveSocket)).toBe("undefined");

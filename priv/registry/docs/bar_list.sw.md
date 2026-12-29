@@ -18,9 +18,13 @@ Kila kipengele ni ramani yenye `:label` na `:value` (nambari), na hiari `:displa
 
 `title` ni kichwa na pia jina la orodha kwa teknolojia saidizi. Paa ni pambo: thamani na sehemu ziko kwenye maandishi kando yake.
 
+`hover="dim"` hufifisha pau nyingine kielekezi kikiwa kwenye mstari. Maneno yanabaki kama yalivyo.
+
 ## Sifa
 
 - `bar_list`: `title` (lazima), `items` (lazima), `note`, `show_share` (kweli kawaida), `framed` (uongo kawaida), `empty`, `id`, `class`, `rest`.
+- `hover`: `none` au `dim`: pau nyingine zinafifia kielekezi kikiwa kwenye mstari.
+- `animate`: pau zinajaa kutoka mwanzo orodha inapoonekana mara ya kwanza.
 
 ## Kibodi
 

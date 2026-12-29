@@ -207,3 +207,50 @@ test.describe("the server", () => {
     await expect(page.locator("#account_password-error")).toBeVisible();
   });
 });
+
+test("password_input/requirements passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("password_input", "requirements", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("requirements are met one by one, and the typed password stays", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("password_input", "requirements");
+  const input = page.locator("#join_password");
+  const met = page.locator(
+    '[data-slot="password-requirements"] [data-met="true"]',
+  );
+  const line = page.locator('[data-slot="password-strength-line"]');
+  await expect(met).toHaveCount(0);
+  await input.pressSequentially("aB");
+  await expect(met).toHaveCount(2);
+  await expect(line).toHaveAttribute("style", "width: 50%");
+  await input.pressSequentially("345678");
+  await expect(met).toHaveCount(4);
+  await expect(page.getByText("4 of 4 met")).toHaveCount(1);
+  await expect(input).toHaveValue("aB345678");
+});
+
+test("the strength line is as wide as the field", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("password_input", "requirements");
+  const box = (await page
+    .locator('[data-slot="password-input-box"]')
+    .boundingBox())!;
+  const track = (await page
+    .locator('[data-slot="password-strength-line"]')
+    .locator("..")
+    .boundingBox())!;
+  expect(Math.abs(track.width - box.width)).toBeLessThan(1);
+});

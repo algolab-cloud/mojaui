@@ -2,7 +2,7 @@
 // month name read in the browser, Monday first in sw), min, max and
 // unavailable dates, a server-set value with no echo, ARIA across server
 // ticks, a reconnect and a live navigation, axe in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 import type { Page } from "@playwright/test";
 
 const EXAMPLES = ["basic", "min_max", "server_value"] as const;
@@ -159,6 +159,39 @@ test.describe("keyboard (APG date grid)", () => {
     // Tab leaves the grid after one stop.
     await page.keyboard.press("Tab");
     await expect.poll(() => focusedDay(page)).toBeNull();
+  });
+
+  test("focus follows a key into a month that shares a week with this one", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("calendar", "basic");
+    const { day, next } = cal(page, "calendar-basic");
+    await day("2026-10-01").focus();
+    // Each pair crosses into the other month and comes back.
+    const steps: [string, string][] = [
+      ["ArrowUp", "2026-09-24"],
+      ["PageDown", "2026-10-24"],
+      ["ArrowDown", "2026-10-31"],
+      ["PageDown", "2026-11-30"],
+      ["ArrowDown", "2026-12-07"],
+      ["ArrowUp", "2026-11-30"],
+      ["PageDown", "2026-12-30"],
+      // January 2027 has six rows, December five.
+      ["ArrowDown", "2027-01-06"],
+      ["ArrowUp", "2026-12-30"],
+    ];
+    for (const [key, date] of steps) {
+      await page.keyboard.press(key);
+      await expect.poll(() => focusedDay(page), `${key} ${date}`).toBe(date);
+      await expect(day(date)).toHaveAttribute("tabindex", "0");
+    }
+
+    // A button that changes the month keeps focus.
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(day("2027-01-20")).toBeVisible();
+    await expect(next).toBeFocused();
   });
 
   test("Enter and Space choose the focused day; the server hears each once", async ({
@@ -323,7 +356,7 @@ test.describe("look", () => {
       const s = getComputedStyle(e);
       return { radius: s.borderTopLeftRadius, bg: s.backgroundColor, primary };
     });
-    expect(styles.radius).toBe("8px");
+    expect(styles.radius).toBe(corners.md);
     expect(styles.bg).toBe(styles.primary);
   });
 
@@ -536,4 +569,28 @@ test.describe("ranges and several days", () => {
       }
     });
   });
+});
+
+test("calendar/round passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("calendar", "round", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("round days are circles", async ({ page, gotoExample }) => {
+  await gotoExample("calendar", "round");
+  const day = cal(page, "calendar-round").day("2026-10-16");
+  await expect(day).toBeVisible();
+  const box = (await day.boundingBox())!;
+  expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  const radius = await day.evaluate((el) =>
+    Number.parseFloat(getComputedStyle(el).borderTopLeftRadius),
+  );
+  expect(radius).toBeGreaterThanOrEqual(box.width / 2);
 });

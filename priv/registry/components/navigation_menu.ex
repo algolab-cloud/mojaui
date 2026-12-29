@@ -91,6 +91,12 @@ defmodule MojaUI.Components.NavigationMenu do
   (`current={@live_action == :start}`); it follows a `patch` or a `navigate`
   without the panels closing. Following a link closes the menu.
 
+  ## Links that move
+
+  `hover` on a `navigation_menu_link` is for a link with a title and a text in a panel:
+  `lift` raises it a little, and `nudge` moves the arrow that is its last icon. The keyboard
+  focus does the same.
+
   ## Keyboard
 
   Pattern: Disclosure Navigation Menu
@@ -130,7 +136,7 @@ defmodule MojaUI.Components.NavigationMenu do
   #   `div` (`absolute top-full left-0 isolate z-50 flex justify-center`) is
   #   gone, and the viewport's and a panel's `mt-1.5` are `side-offset="6"`.
   # - Radix's `data-[state=…]:animate-*`, `zoom-*`, `fade-*` and
-  #   `slide-*-52` classes need tw-animate-css, which MojaUI does not ship. UI
+  #   `slide-*-52` classes need tw-animate-css, which mojaui does not ship. UI
   #   SDK marks the first and last frame with `data-starting-style` and
   #   `data-ending-style`, and says which way a panel moves with `data-motion`,
   #   so the same zoom, fade and 13 rem slide are plain transitions, off under
@@ -151,11 +157,11 @@ defmodule MojaUI.Components.NavigationMenu do
                    "data-disabled:opacity-50 data-open:bg-accent/50 data-open:text-accent-foreground " <>
                    "data-open:hover:bg-accent data-open:focus:bg-accent"
 
-  @chevron "relative top-px ms-1 size-3 transition duration-300 group-data-open:rotate-180 motion-reduce:transition-none"
+  @chevron "relative top-px ms-1 size-3 transition duration-(--motion-base) ease-enter group-data-open:rotate-180 motion-reduce:transition-none"
 
   @content "start-0 top-0 w-max p-2 pe-2.5 " <>
              "group-data-[viewport=true]/navigation-menu:absolute " <>
-             "transition-[opacity,translate] duration-200 motion-reduce:transition-none " <>
+             "transition-[opacity,translate] duration-(--motion-base) ease-enter motion-reduce:transition-none " <>
              "data-[motion=from-end]:data-starting-style:translate-x-52 " <>
              "data-[motion=from-end]:data-starting-style:rtl:-translate-x-52 " <>
              "data-[motion=from-start]:data-starting-style:-translate-x-52 " <>
@@ -181,7 +187,7 @@ defmodule MojaUI.Components.NavigationMenu do
 
   @viewport_classes "z-50 m-0 h-(--viewport-height) w-(--viewport-width) origin-(--transform-origin) " <>
                       "overflow-hidden rounded-md border bg-popover text-popover-foreground shadow " <>
-                      "transition-[width,height,scale] duration-200 " <>
+                      "transition-[width,height,scale] duration-(--motion-base) ease-enter " <>
                       "data-starting-style:scale-90 data-ending-style:scale-95 motion-reduce:transition-none"
 
   @link "flex flex-col gap-1 rounded-sm p-2 text-sm transition-all " <>
@@ -190,10 +196,14 @@ defmodule MojaUI.Components.NavigationMenu do
           "aria-[current=page]:hover:bg-accent aria-[current=page]:focus:bg-accent " <>
           "[&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground"
 
+  # The movement itself is `data-hover` in `moja_ui.css`.
+  @hovers ~w(none lift nudge)
+  @lift "[--lift:2px] duration-(--motion-base) ease-enter hover:shadow-sm focus-visible:shadow-sm"
+
   # The registry's `h-1.5` strip under the bar and the 45 degree square on it.
   @indicator "absolute [left:var(--active-item-left)] top-full z-[1] flex h-1.5 w-(--active-item-width) " <>
                "items-end justify-center overflow-hidden opacity-0 transition-[opacity,left,width] " <>
-               "duration-200 data-visible:opacity-100 motion-reduce:transition-none"
+               "duration-(--motion-base) ease-enter data-visible:opacity-100 motion-reduce:transition-none"
 
   @doc """
   The class string of a trigger, for a top-level link that sits in the bar next
@@ -478,6 +488,11 @@ defmodule MojaUI.Components.NavigationMenu do
   attr :patch, :string, doc: "As on `Phoenix.Component.link/1`."
   attr :href, :string, doc: "As on `Phoenix.Component.link/1`."
 
+  attr :hover, :string,
+    default: "none",
+    values: @hovers,
+    doc: "Movement under the pointer: the link goes up a little, or its last icon moves on."
+
   attr :close_on_select, :boolean,
     default: nil,
     doc: "Whether following the link closes the menu. UI SDK's own: yes."
@@ -493,7 +508,7 @@ defmodule MojaUI.Components.NavigationMenu do
     assigns =
       assigns
       |> assign(:part, assigns.id || link_id(assigns))
-      |> assign(:link, @link)
+      |> assign(link: @link, lift: @lift)
 
     ~H"""
     <ui-navigation-menu-link
@@ -508,7 +523,8 @@ defmodule MojaUI.Components.NavigationMenu do
         patch={assigns[:patch]}
         href={assigns[:href]}
         aria-current={@current && "page"}
-        class={cn([@link, @class])}
+        data-hover={hover(@hover)}
+        class={cn([@link, @hover == "lift" && @lift, @class])}
         {MojaUI.SDK.part_attrs()}
         {@rest}
       >
@@ -516,6 +532,14 @@ defmodule MojaUI.Components.NavigationMenu do
       </.link>
     </ui-navigation-menu-link>
     """
+  end
+
+  defp hover("none"), do: nil
+  defp hover(hover) when hover in @hovers, do: hover
+
+  defp hover(hover) do
+    raise ArgumentError,
+          "<.navigation_menu_link> has no hover #{inspect(hover)}; use one of #{inspect(@hovers)}"
   end
 
   ## Indicator

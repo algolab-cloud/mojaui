@@ -1,4 +1,4 @@
-# The Playwright container for MojaUI's browser tests (plan 8.6).
+# The Playwright container for mojaui's browser tests (plan 8.6).
 #
 # Screenshot baselines are made and compared only here, so they never depend on
 # the fonts and the renderer of a developer's machine. The image carries the

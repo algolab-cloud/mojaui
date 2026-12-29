@@ -23,9 +23,10 @@ Swichi isiyo na maandishi yanayoonekana karibu nayo inahitaji jina: `<.label for
 - `value`: thamani ya fomu: `true` au `"true"` inaiwasha swichi. Ukiweka `field`, inatoka kwenye uga.
 - `field`: uga wa fomu, kama `@form[:notifications]`. Unatoa id, jina, hali na `aria-invalid`.
 - `checked`: hali. Ikiwa `nil`, inasomwa kutoka `value`.
-- `size`: `default` au `sm`.
+- `size`: `sm`, `default` au `lg`.
 - `hidden_input`: tuma `"false"` kutoka kwa input iliyofichwa swichi ikiwa imezimwa, kama Phoenix inavyofanya.
 - `disabled`: inazima swichi.
+- `on_icon`, `off_icon`: aikoni kwenye kitufe kinapowashwa na kinapozimwa, kama `check` na `x`.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`.
 - `rest`: sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-label`), `phx-*`.
 

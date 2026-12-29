@@ -24,6 +24,9 @@ defmodule MojaUI.Components.FileUpload do
   A picture gets a small preview unless `preview={false}`; one the browser cannot
   show, such as a HEIC photo in most browsers, gets the icon of its kind.
 
+  With `animate` a chosen file rises into the list, and the icon of the drop area lifts
+  while a file is held over it. `icon` is another icon for that area.
+
   Entries live in the LiveView process. After a reconnect the list is empty; if
   files were listed, a message says the connection was lost and to choose them
   again.
@@ -81,6 +84,12 @@ defmodule MojaUI.Components.FileUpload do
 
   attr :compact, :boolean, default: false, doc: "A button and the list, with no drop area."
   attr :preview, :boolean, default: true, doc: "A small preview of a picture."
+  attr :icon, :string, default: "upload", doc: "The icon of the drop area."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "A chosen file rises into the list, and the area answers a file held over it."
+
   attr :disabled, :boolean, default: false
 
   attr :errors, :list,
@@ -142,7 +151,15 @@ defmodule MojaUI.Components.FileUpload do
           ])
         }
       >
-        <.icon :if={!@compact} name="upload" class="size-5 text-muted-foreground" />
+        <.icon
+          :if={!@compact}
+          name={@icon}
+          class={[
+            "size-5 text-muted-foreground",
+            @animate &&
+              "transition-[translate,color] duration-(--motion-base) ease-enter in-[.phx-drop-target-active]:-translate-y-1 in-[.phx-drop-target-active]:text-foreground"
+          ]}
+        />
         <span class="inline-flex">
           <.live_file_input
             upload={@upload}
@@ -184,6 +201,7 @@ defmodule MojaUI.Components.FileUpload do
         <li
           :for={entry <- @upload.entries}
           data-slot="file-upload-item"
+          class={@animate && "animate-enter"}
           data-ref={entry.ref}
           data-key={"#{entry.client_name}|#{entry.client_size}"}
         >
@@ -233,7 +251,7 @@ defmodule MojaUI.Components.FileUpload do
             for (const file of list || []) this.files.set(key(file), file);
             // LiveView drops a chosen file without a word when nothing handles the change.
             if (list?.length && !this.input().form?.hasAttribute(this.liveSocket.binding("change")))
-              console.error(`MojaUI file_upload #${this.el.id}: its form needs a phx-change.`);
+              console.error(`mojaui file_upload #${this.el.id}: its form needs a phx-change.`);
           };
           // A picture the browser cannot show. LiveView ignores the <img> in patches, so
           // it stays hidden, and the icon after it takes its place. "error" does not bubble.

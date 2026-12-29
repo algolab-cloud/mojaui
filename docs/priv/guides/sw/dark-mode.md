@@ -12,7 +12,7 @@ Weka `class="dark"` au `data-theme="dark"` kwenye `<html>`. Yoyote inafaa, na ha
 
 ## Katika programu mpya ya Phoenix
 
-`mix phx.new` tayari ina swichi yenye chaguo tatu: ya mfumo, mwanga na giza. Inaweka `data-theme`, ambayo MojaUI inaielewa. Huna cha kufanya.
+`mix phx.new` tayari ina swichi yenye chaguo tatu: ya mfumo, mwanga na giza. Inaweka `data-theme`, ambayo mojaui inaielewa. Huna cha kufanya.
 
 ## Swichi yako mwenyewe
 
@@ -63,6 +63,6 @@ Tumia majina ya rangi ya mandhari na mara chache utahitaji `dark:`. `bg-card` ni
 
 ## Vizuri kujua
 
-- `init` inageuza variant ya giza ya programu mpya ya Phoenix kuwa maoni, kwa sababu ilijua `data-theme` tu. Ya MojaUI inajua zote mbili.
+- `init` inageuza variant ya giza ya programu mpya ya Phoenix kuwa maoni, kwa sababu ilijua `data-theme` tu. Ya mojaui inajua zote mbili.
 - Chati zinabadilisha rangi zenyewe mandhari inapobadilika.
 - Giza si mwanga uliogeuzwa. Angalia rangi zako katika zote mbili. [Mandhari](/docs/theming) inaonyesha kila jozi inawekwa wapi.

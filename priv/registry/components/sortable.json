@@ -1,0 +1,11 @@
+{
+  "name": "sortable",
+  "class": "b",
+  "description": "Rows, tiles or nested items that a person puts in another order, by pointer, touch or keys.",
+  "depends_on": ["icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "grid", "nested", "looks", "whole_item", "refused", "live", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

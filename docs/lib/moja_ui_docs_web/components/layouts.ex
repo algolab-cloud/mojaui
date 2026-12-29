@@ -58,19 +58,7 @@ defmodule MojaUIDocsWeb.Layouts do
             id="brand"
             class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-              class="size-5 shrink-0 text-foreground"
-            >
-              <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z" />
-              <path
-                opacity="0.45"
-                d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"
-              />
-            </svg>
-            <span class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
+            <.logo />
           </.link>
           <nav aria-label={dgettext("docs", "Main")} class="hidden items-center text-sm lg:flex">
             <.link
@@ -91,7 +79,7 @@ defmodule MojaUIDocsWeb.Layouts do
               class="inline-flex size-9 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:me-1 sm:h-8 sm:w-44 sm:justify-start sm:bg-muted sm:ps-3 sm:pe-1.5 md:w-52 xl:w-64"
             >
               <Icon.icon name="search" class="sm:hidden" />
-              <span class="sr-only min-w-0 flex-1 truncate text-start sm:not-sr-only">
+              <span class="sr-only min-w-0 flex-1 text-start sm:not-sr-only sm:truncate">
                 {dgettext("docs", "Search documentation…")}
               </span>
               <Kbd.kbd aria-hidden="true" class="hidden bg-background sm:inline-flex">
@@ -146,19 +134,23 @@ defmodule MojaUIDocsWeb.Layouts do
           </nav>
           <%!-- Before the first paint; the hook does it after a live navigation. --%>
           <script>
-            window.mojaDocsNav && window.mojaDocsNav()
+            window.mojaDocsNav && window.mojaDocsNav(true)
           </script>
           <script :type={Phoenix.LiveView.ColocatedHook} name=".NavScroll">
             // The navigation is a new element on each page: it takes the place
             // the reader left it at, and brings the current page into view.
             export default {
               mounted() {
-                window.mojaDocsNav?.();
+                // Placed by the script above when the page was loaded whole: a second time
+                // can move it by half a pixel.
+                if (!this.el.mojaPlaced) window.mojaDocsNav?.();
+                delete this.el.mojaPlaced;
                 this.onScroll = () => {
                   try {
                     sessionStorage.setItem("moja-docs:nav", String(this.el.scrollTop));
                   } catch (_) {}
                 };
+                this.onScroll();
                 this.el.addEventListener("scroll", this.onScroll, { passive: true });
               },
             };
@@ -170,7 +162,8 @@ defmodule MojaUIDocsWeb.Layouts do
         </main>
       </div>
 
-      <footer :if={@footer} class="border-t py-6">
+      <MojaUIDocsWeb.SiteFooter.footer :if={@footer and !@sidebar} repository={repository_url()} />
+      <footer :if={@footer and @sidebar} class="border-t py-6">
         <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-center gap-x-1.5 gap-y-1 px-4 text-center text-sm text-muted-foreground lg:px-6">
           <span>{dgettext("docs", "Built for Phoenix LiveView.")}</span>
           <span :if={repository_url()}>
@@ -326,9 +319,10 @@ defmodule MojaUIDocsWeb.Layouts do
         if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
         // The left navigation: back to where the reader left it, with the
         // current page in view.
-        window.mojaDocsNav = () => {
+        window.mojaDocsNav = (first) => {
           const nav = document.getElementById("docs-nav");
           if (!nav || !nav.clientHeight) return;
+          if (first) nav.mojaPlaced = true;
           try { nav.scrollTop = Number(sessionStorage.getItem("moja-docs:nav")) || 0; } catch (_) {}
           const link = nav.querySelector("[aria-current]");
           if (!link) return;
@@ -342,18 +336,32 @@ defmodule MojaUIDocsWeb.Layouts do
     """
   end
 
+  @doc "The logo of mojaui, an m over a u, and its name."
+  def logo(assigns) do
+    ~H"""
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5 shrink-0">
+      <path d="M3 7.35Q3 6.4 3.8 5.95C5.8 4.95 7.8 5.05 9.8 6.3C11.2 7.2 12.8 7.2 14.2 6.3C16.2 5.05 18.2 4.95 20.2 5.95Q21 6.4 21 7.35V9.65Q21 10.6 20.2 10.15C18.2 9.15 16.2 9.25 14.2 10.5C12.8 11.4 11.2 11.4 9.8 10.5C7.8 9.25 5.8 9.15 3.8 10.15Q3 10.6 3 9.65Z" />
+      <path
+        opacity="0.45"
+        d="M7.5 14.65Q7.5 13.7 8.3 14.25C10.3 15.55 13.7 15.55 15.7 14.25Q16.5 13.7 16.5 14.65V16.95Q16.5 17.9 15.7 18.45C13.7 19.75 10.3 19.75 8.3 18.45Q7.5 17.9 7.5 16.95Z"
+      />
+    </svg>
+    <span class="tracking-tight">moja<span class="text-muted-foreground">ui</span></span>
+    """
+  end
+
+  @doc "What a search engine or a chat shows of a page: description, address, languages."
   attr :title, :string, default: nil
   attr :description, :string, default: nil
   attr :path, :string, required: true
 
-  @doc "What a search engine or a chat shows of a page: description, address, languages."
   def social(assigns) do
     base = MojaUIDocsWeb.Endpoint.url()
 
     assigns =
       assign(assigns,
         title:
-          if(assigns.title in [nil, "MojaUI"], do: "MojaUI", else: assigns.title <> " · MojaUI"),
+          if(assigns.title in [nil, "mojaui"], do: "mojaui", else: assigns.title <> " · mojaui"),
         description:
           assigns.description || MojaUIDocs.Nav.about(assigns.path) || site_description(),
         url: base <> canonical(assigns.path),
@@ -373,7 +381,7 @@ defmodule MojaUIDocsWeb.Layouts do
     />
     <link :if={@markdown} rel="alternate" type="text/markdown" href={@markdown} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="MojaUI" />
+    <meta property="og:site_name" content="mojaui" />
     <meta property="og:title" content={@title} />
     <meta property="og:description" content={@description} />
     <meta property="og:url" content={@url} />

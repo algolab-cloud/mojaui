@@ -331,3 +331,23 @@ test("the line for a lost connection takes no room until it says something", asy
     "none"
   );
 });
+
+test("file_upload/animated passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("file_upload", "animated", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("a chosen file rises into the list", async ({ page, gotoExample }) => {
+  await gotoExample("file_upload", "animated");
+  await page.locator('input[type="file"]').setInputFiles([file("a.pdf")]);
+  const row = page.locator('[data-slot="file-upload-item"]');
+  await expect(row).toBeVisible();
+  await expect(row).toHaveClass(/animate-enter/);
+});

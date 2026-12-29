@@ -37,7 +37,7 @@ defmodule MojaUI.Components.Menubar do
   the menubar's `id`. A checked state the server changes later travels on the
   wrapper: spread `menubar_state/1` on `menubar/1`.
 
-  The triggers keep the focus outline of every MojaUI control; an open
+  The triggers keep the focus outline of every mojaui control; an open
   menu's trigger shows shadcn's accent background.
 
   ## Keyboard
@@ -70,7 +70,7 @@ defmodule MojaUI.Components.Menubar do
 
   @content_classes "z-50 m-0 max-h-(--available-height) min-w-[12rem] origin-(--transform-origin) " <>
                      "overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " <>
-                     "text-popover-foreground shadow-md transition-[opacity,scale] duration-100 " <>
+                     "text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
                      "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
                      "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
                      "motion-reduce:transition-none"

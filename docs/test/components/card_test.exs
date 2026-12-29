@@ -56,6 +56,41 @@ defmodule MojaUIDocs.Components.CardTest do
     assert "w-96" in classes
   end
 
+  test "variant changes the surface, and a frame raises its panels" do
+    render = fn variant ->
+      assigns = %{variant: variant}
+
+      rendered_to_string(~H"""
+      <Card.card id="v" variant={@variant}>
+        <Card.card_content id="p" class="p-0">x</Card.card_content>
+      </Card.card>
+      """)
+    end
+
+    outline = classes(render.("outline"), "#v")
+    assert "border" in outline
+    refute "shadow-sm" in outline
+
+    muted = classes(render.("muted"), "#v")
+    assert "bg-muted/50" in muted
+    refute "bg-card" in muted
+
+    frame = render.("frame")
+    assert attr_of(frame, "#v", "data-variant") == "frame"
+
+    for c <- ~w|p-1 gap-1 bg-muted/50 [--card-spacing:1rem] *:data-[slot=card-content]:bg-card|,
+        do: assert(c in classes(frame, "#v"), "a frame lacks #{c}")
+
+    refute "py-[var(--card-spacing)]" in classes(frame, "#v")
+    # a table or a list can fill its panel
+    assert "p-0" in classes(frame, "#p")
+    refute "py-[var(--card-panel-y)]" in classes(frame, "#p")
+    # a card inside a frame is not framed itself
+    assert "[--card-panel-y:0px]" in outline
+
+    assert_raise ArgumentError, ~r/variant.*loud/s, fn -> render.("loud") end
+  end
+
   test "every part has its data-slot and its classes" do
     html = render_card()
 
@@ -153,6 +188,48 @@ defmodule MojaUIDocs.Components.CardTest do
           ~w(card card_header card_title card_description card_action card_content card_footer)a,
         attr <- ~w(class rest inner_block) do
       assert MojaUIDocs.SwDoc.attr_doc(sw, fun, attr), "card.sw.md lacks #{fun} #{attr}"
+    end
+  end
+
+  test "a title with a path is a link over the whole card" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <Card.card id="c" interactive tone="primary">
+        <Card.card_title href="/orders/1">Order 1</Card.card_title>
+      </Card.card>
+      """)
+
+    assert attr_of(html, "[data-slot=card-link]", "href") == "/orders/1"
+    assert "after:inset-0" in classes(html, "[data-slot=card-link]")
+    # the link is stretched over the nearest positioned parent: the card
+    assert "relative" in classes(html, "#c")
+    assert "hover:shadow-md" in classes(html, "#c")
+    assert "border-primary/60" in classes(html, "#c")
+    # it does not move under the pointer
+    refute html =~ "hover:-translate"
+  end
+
+  test "a plain card has no link, no tone and no movement" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<Card.card id="c">
+  <Card.card_title>Plan</Card.card_title>
+</Card.card>|)
+
+    refute html =~ "card-link"
+    refute html =~ "animate-enter"
+    refute html =~ "hover:"
+    refute "relative" in classes(html, "#c")
+  end
+
+  test "an unknown tone raises" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/tone "warning"/, fn ->
+      rendered_to_string(~H|<Card.card tone="warning">x</Card.card>|)
     end
   end
 end

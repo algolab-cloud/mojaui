@@ -2,7 +2,7 @@
 // that it stops under reduced motion), that the block is not invisible against
 // its background in either theme, the sizes the caller gives it, and axe on
 // every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["card", "list"] as const;
 
@@ -152,7 +152,7 @@ test.describe("shapes", () => {
     const lineBox = await line.boundingBox();
     expect(lineBox!.width).toBeCloseTo(250, 0);
     expect(lineBox!.height).toBeCloseTo(16, 0);
-    await expect(line).toHaveCSS("border-top-left-radius", "8px");
+    await expect(line).toHaveCSS("border-top-left-radius", corners.md);
   });
 
   test("a skeleton says nothing to a screen reader; the region says it is busy", async ({

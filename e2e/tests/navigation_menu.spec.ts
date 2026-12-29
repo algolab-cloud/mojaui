@@ -9,7 +9,7 @@
 // Written for three engines. WebKit on a Mac does not Tab through links, so a
 // test never relies on Tab to go from link to link: it moves with the arrow
 // keys, and uses Tab only where UI SDK handles it (trigger to panel and back).
-import { test, expect, type Locator, type Page } from "../fixtures/moja";
+import { test, expect, type Locator, type Page, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["basic", "no_viewport", "server_state", "viewport"] as const;
 
@@ -90,7 +90,7 @@ test.describe("shape (shadcn navigation-menu)", () => {
     const t = trigger(page, id, "guides");
     const box = (await t.boundingBox())!;
     expect(box.height).toBeCloseTo(36, 0);
-    expect(await css(t, "border-top-left-radius")).toBe("8px");
+    expect(await css(t, "border-top-left-radius")).toBe(corners.md);
     expect(await css(t, "padding-left")).toBe("16px");
     expect(await css(t, "font-size")).toBe("14px");
     expect(await css(t, "font-weight")).toBe("500");
@@ -106,7 +106,7 @@ test.describe("shape (shadcn navigation-menu)", () => {
     // A top-level link takes the trigger's look.
     const docs = link(page, id, "changelog");
     expect((await docs.boundingBox())!.height).toBeCloseTo(36, 0);
-    expect(await css(docs, "border-top-left-radius")).toBe("8px");
+    expect(await css(docs, "border-top-left-radius")).toBe(corners.md);
     expect(await css(docs, "padding-left")).toBe("16px");
     expect(await css(docs, "font-weight")).toBe("500");
   });
@@ -153,13 +153,13 @@ test.describe("shape (shadcn navigation-menu)", () => {
         offset: 6,
         align: "start",
       });
-      expect(await css(p, "border-top-left-radius")).toBe("8px");
+      expect(await css(p, "border-top-left-radius")).toBe(corners.md);
       expect(await css(p, "border-top-width")).toBe("1px");
       expect(await css(p, "box-shadow")).not.toBe("none");
       expect(await css(p, "overflow")).toBe("hidden");
-      // A link in it: 6 px radius, 8 px padding, 14 px text.
+      // A link in it: rounded-sm, 8 px padding, 14 px text.
       const first = p.locator("a").first();
-      expect(await css(first, "border-top-left-radius")).toBe("6px");
+      expect(await css(first, "border-top-left-radius")).toBe(corners.sm);
       expect(await css(first, "padding-top")).toBe("8px");
       expect(await css(first, "font-size")).toBe("14px");
       await page.keyboard.press("Escape");
@@ -187,7 +187,7 @@ test.describe("shape (shadcn navigation-menu)", () => {
         align: "start",
         tolerance: 1.5,
       });
-      expect(await css(viewport, "border-top-left-radius")).toBe("8px");
+      expect(await css(viewport, "border-top-left-radius")).toBe(corners.md);
       expect(await css(viewport, "border-top-width")).toBe("1px");
       expect(await css(viewport, "box-shadow")).not.toBe("none");
       expect(await css(viewport, "overflow")).toBe("hidden");

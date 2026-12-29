@@ -50,7 +50,7 @@ defmodule Mix.Tasks.MojaUi.ThemeTest do
     init!(fixture, ["--preset", code])
 
     has!(css(fixture), @teal)
-    assert css(fixture) =~ "MojaUI theme."
+    assert css(fixture) =~ "mojaui theme."
     assert manifest(fixture)["theme"] == code
   end
 
@@ -85,6 +85,18 @@ defmodule Mix.Tasks.MojaUi.ThemeTest do
     assert css(fixture) == shipped
   end
 
+  test "the look that shipped before Calm is nobody's edit", fixture do
+    init!(fixture)
+    path = Path.join(fixture.root, @file_name)
+    {:ok, old, []} = Stylesheet.put(css(fixture), Stylesheet.values(%Theme{style: "standard"}))
+    File.write!(path, old)
+
+    output = Enum.join(theme!(fixture, [Theme.encode(%Theme{}), "--yes"]), "\n")
+
+    refute output =~ "You have edited"
+    has!(css(fixture), %Theme{})
+  end
+
   test "own edits are shown and kept", fixture do
     init!(fixture)
     theme!(fixture, [Theme.encode(@teal), "--yes"])
@@ -104,7 +116,7 @@ defmodule Mix.Tasks.MojaUi.ThemeTest do
 
   test "--replace-edits shows them and takes the preset's", fixture do
     init!(fixture)
-    edit!(fixture, "--radius: 0.625rem;", "--radius: 3px;")
+    edit!(fixture, "--radius: 0.875rem;", "--radius: 3px;")
     output = Enum.join(theme!(fixture, [Theme.encode(@rose), "--yes", "--replace-edits"]), "\n")
 
     assert output =~ "The preset replaces them"
@@ -132,7 +144,7 @@ defmodule Mix.Tasks.MojaUi.ThemeTest do
   test "a file from an older version stays, and a new one lies beside it", fixture do
     init!(fixture)
     edit!(fixture, "  --density: 0.25rem;\n", "")
-    edit!(fixture, "--radius: 0.625rem;", "--radius: 3px;")
+    edit!(fixture, "--radius: 0.875rem;", "--radius: 3px;")
     old = css(fixture)
 
     output = Enum.join(theme!(fixture, [Theme.encode(@rose), "--yes"]), "\n")
@@ -151,7 +163,7 @@ defmodule Mix.Tasks.MojaUi.ThemeTest do
 
     assert {:raised, message, _} = theme(fixture, ["nonsense", "--yes"])
     assert message =~ "is not a preset code"
-    assert {:raised, message, _} = theme(fixture, ["b1HvWXNBcL", "--yes"])
+    assert {:raised, message, _} = theme(fixture, ["c1HvWXNBcL", "--yes"])
     assert message =~ "newer version"
     assert HostFixture.snapshot(fixture.root) == before
   end

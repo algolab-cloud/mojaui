@@ -160,3 +160,24 @@ test("a chosen answer is filled, and the focus outline is on its box", async ({
     .poll(() => chosen.evaluate((el) => getComputedStyle(el).backgroundColor))
     .not.toBe(before);
 });
+
+test("the bar moves with the step", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("questionnaire", "bar", { theme });
+    await axeCheck(page);
+  });
+  const fill = page.locator('[data-slot="progress-indicator"]');
+  const before = (await fill.boundingBox())!.width;
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("group", { name: "Which tools do you use today?" }),
+  ).toBeVisible();
+  await expect
+    .poll(async () => (await fill.boundingBox())!.width)
+    .toBeGreaterThan(before * 1.8);
+});

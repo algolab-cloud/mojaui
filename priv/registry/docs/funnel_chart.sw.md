@@ -24,7 +24,7 @@ Namba haikatwi kamwe. Seva hukokotoa upana ambao hatua zinahitaji kwa thamani na
 
 ## Sifa
 
-- `funnel_chart`: `id` (lazima), `stages` (lazima), `layers` (3 kawaida), `gap` (4 kawaida), `label`, `class`, `rest`.
+- `funnel_chart`: `id` (lazima), `stages` (lazima), `layers` (3 kawaida), `gap` (4 kawaida), `label`, `animate` (inajichora inapoonekana mara ya kwanza), `class`, `rest`.
 
 ## Kibodi
 

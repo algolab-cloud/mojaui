@@ -1,0 +1,11 @@
+{
+  "name": "filter_builder",
+  "class": "c",
+  "description": "Filters that a person puts together from a field, an operator and a value, shown as chips and sent as plain data.",
+  "depends_on": ["button", "checkbox", "icon", "input", "native_select", "popover"],
+  "js": ["popover"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "url", "many_fields", "options", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

@@ -260,4 +260,77 @@ defmodule MojaUIDocs.Components.TextareaTest do
       end
     end
   end
+
+  describe "looks" do
+    test "the defaults add nothing, and there is no wrapper" do
+      plain = render_textarea(id: "x")
+      assert plain == render_textarea(id: "x", variant: "outline", resize: "auto")
+      refute plain =~ "textarea-wrapper"
+    end
+
+    test "filled, underline, sizes and resize" do
+      assert "bg-muted" in classes(render_textarea(id: "x", variant: "filled"), "textarea")
+      assert "border-x-0" in classes(render_textarea(id: "x", variant: "underline"), "textarea")
+      assert "min-h-20" in classes(render_textarea(id: "x", size: "lg"), "textarea")
+
+      both = classes(render_textarea(id: "x", size: "lg", variant: "underline"), "textarea")
+      assert "px-1" in both
+      refute "px-4" in both
+      assert "resize-none" in classes(render_textarea(id: "x", resize: "none"), "textarea")
+    end
+  end
+
+  describe "counter" do
+    test "counts characters, not bytes, against maxlength, and describes the textarea" do
+      html =
+        with_locale("en", fn ->
+          render_textarea(
+            id: "bio",
+            value: "né\r\nw",
+            maxlength: "80",
+            counter: true,
+            "aria-describedby": "help"
+          )
+        end)
+
+      assert html =~ "4 / 80"
+      assert html =~ "4 of 80 characters"
+      assert attr_of(html, "textarea", "aria-describedby") == "help bio-count"
+      assert attr_of(html, "textarea", "maxlength") == "80"
+      assert attr_of(html, "[data-slot=textarea-count]", "data-near") == nil
+    end
+
+    test "in Kiswahili, and without a limit" do
+      with_locale("sw", fn ->
+        assert render_textarea(value: "abc", maxlength: 9, counter: true) =~
+                 "herufi 3 kati ya 9"
+
+        assert render_textarea(value: "abc", counter: true) =~ "Herufi 3"
+      end)
+    end
+
+    test "stands out from nine tenths of the limit" do
+      count = fn n ->
+        [value: String.duplicate("a", n), maxlength: 10, counter: true]
+        |> render_textarea()
+        |> attr_of("[data-slot=textarea-count]", "data-near")
+      end
+
+      assert count.(8) == nil
+      assert count.(9) == "true"
+    end
+
+    test "takes its count from the field, and keeps the field's name and id" do
+      assigns = %{form: user_form(%{"bio" => "Hello"})}
+
+      html =
+        rendered_to_string(~H"""
+        <Textarea.textarea field={@form[:bio]} counter maxlength="20" />
+        """)
+
+      assert html =~ "5 / 20"
+      assert attr_of(html, "textarea", "name") == "user[bio]"
+      assert attr_of(html, "textarea", "aria-describedby") == "user_bio-count"
+    end
+  end
 end

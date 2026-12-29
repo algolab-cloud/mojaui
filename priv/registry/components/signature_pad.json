@@ -1,0 +1,11 @@
+{
+  "name": "signature_pad",
+  "class": "b",
+  "description": "A field that is signed with a finger, a pen or the mouse, or by typing a name, and sent as an SVG path or a PNG.",
+  "depends_on": ["button", "field", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "form", "looks", "png", "saved", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

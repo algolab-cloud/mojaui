@@ -73,12 +73,18 @@ defmodule MojaUI.Components.Accordion do
       "The item the server opens (a string or atom), or a list of them for `multiple`. " <>
         "A change replaces the items whose state changed."
 
+  attr :variant, :string,
+    default: "line",
+    values: ~w(line separate),
+    doc: "`line` puts a line between the items; `separate` makes each a box of its own."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
   slot :inner_block,
     required: true,
-    doc: "The items. `:let` gives `%{name:, group:, open_values:}`: spread it on each item."
+    doc:
+      "The items. `:let` gives `%{name:, group:, open_values:, variant:}`: spread it on each item."
 
   def accordion(assigns) do
     type = assigns.type
@@ -97,7 +103,8 @@ defmodule MojaUI.Components.Accordion do
       assign(assigns, :group, %{
         name: if(type == "single", do: "#{assigns.id}-#{token}"),
         group: "#{assigns.id}-#{token}",
-        open_values: open_values
+        open_values: open_values,
+        variant: assigns.variant
       })
 
     ~H"""
@@ -143,6 +150,11 @@ defmodule MojaUI.Components.Accordion do
     default: [],
     doc: "The values the server opens, from the accordion's `:let`."
 
+  attr :variant, :string,
+    default: "line",
+    values: ~w(line separate),
+    doc: "From the accordion's `:let`."
+
   attr :id, :string,
     default: nil,
     doc:
@@ -175,7 +187,14 @@ defmodule MojaUI.Components.Accordion do
       phx-mounted={JS.ignore_attributes("open")}
       data-slot="accordion-item"
       data-value={@value}
-      class={cn(["border-b last:border-b-0 [&[open]>summary>svg]:rotate-180", @class])}
+      class={
+        cn([
+          "border-b last:border-b-0 [&[open]>summary>svg[data-mark=chevron]]:rotate-180 [&[open]>summary>svg[data-mark=plus]]:rotate-45",
+          @variant == "separate" &&
+            "mb-2 rounded-lg border bg-card px-4 text-card-foreground shadow-xs last:mb-0 last:border-b",
+          @class
+        ])
+      }
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -194,7 +213,14 @@ defmodule MojaUI.Components.Accordion do
 
   attr :class, :any, default: nil
   attr :rest, :global
-  slot :inner_block, required: true, doc: "The heading text. A Lucide `chevron-down` follows it."
+
+  attr :icon, :string,
+    default: "chevron",
+    values: ~w(chevron plus none),
+    doc:
+      "The mark at the end: a `chevron` that turns over, a `plus` that turns to a cross, or none."
+
+  slot :inner_block, required: true, doc: "The heading text. The mark follows it."
 
   def accordion_trigger(assigns) do
     ~H"""
@@ -203,7 +229,7 @@ defmodule MojaUI.Components.Accordion do
       class={
         cn([
           "flex flex-1 cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 " <>
-            "text-start text-sm font-medium transition-all hover:underline " <>
+            "text-start text-sm font-medium transition-colors hover:underline " <>
             "[&::-webkit-details-marker]:hidden",
           @class
         ])
@@ -212,8 +238,10 @@ defmodule MojaUI.Components.Accordion do
     >
       {render_slot(@inner_block)}
       <.icon
-        name="chevron-down"
-        class="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none"
+        :if={@icon != "none"}
+        name={if @icon == "plus", do: "plus", else: "chevron-down"}
+        data-mark={@icon}
+        class="pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--motion-base) ease-enter"
       />
     </summary>
     """

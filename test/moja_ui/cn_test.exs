@@ -51,6 +51,43 @@ defmodule MojaUI.CNTest do
                "border opacity-50"
     end
 
+    test "a value from a variable replaces, and is replaced, like any other" do
+      for {name, value} <- [
+            {"w", "72"},
+            {"min-w", "40"},
+            {"max-h", "9"},
+            {"px", "4"},
+            {"start", "1"},
+            {"scale", "95"},
+            {"rounded", "md"},
+            {"duration", "150"},
+            {"z", "50"},
+            {"opacity", "50"}
+          ] do
+        {fixed, variable} = {"#{name}-#{value}", "#{name}-(--some-x)"}
+        assert cn([fixed, variable]) == variable
+        assert cn([variable, fixed]) == fixed
+        assert cn(["data-open:#{fixed}", "data-open:#{variable}"]) == "data-open:#{variable}"
+        # Another state, or another property, stays.
+        assert cn([fixed, "hover:#{variable}"]) == "#{fixed} hover:#{variable}"
+      end
+
+      assert cn("-start-1 -start-(--x)") == "-start-(--x)"
+    end
+
+    test "a colour from a variable is no size, and the other way round" do
+      assert cn("text-sm text-(--x)") == "text-sm text-(--x)"
+      assert cn("text-red-500 text-(--x)") == "text-(--x)"
+      assert cn("border-2 border-(--x)") == "border-2 border-(--x)"
+    end
+
+    test "a class list that was merged before is only looked up" do
+      classes = "p-1 p-2 cached-once"
+      assert cn(classes) == "p-2 cached-once"
+      TwMerge.Cache.insert("merge:" <> classes, "from the cache")
+      assert cn(classes) == "from the cache"
+    end
+
     test "anything else raises" do
       assert_raise ArgumentError, ~r/cn\/1 expects strings/, fn -> cn([1]) end
     end

@@ -1,8 +1,8 @@
 // Empty (class A): the shadcn frame and media tile as the browser draws them, the
 // layout of the parts, the Kiswahili text, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
-const EXAMPLES = ["no_results", "inbox"] as const;
+const EXAMPLES = ["no_results", "inbox", "looks"] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -14,7 +14,7 @@ test.describe("axe", () => {
     }) => {
       await forEachTheme(async (theme) => {
         await gotoExample("empty", example, { theme });
-        await expect(page.locator('[data-slot="empty"]')).toBeVisible();
+        await expect(page.locator('[data-slot="empty"]').first()).toBeVisible();
         await axeCheck(page);
       });
     });
@@ -35,7 +35,7 @@ test.describe("shape", () => {
       const s = getComputedStyle(el);
       return { radius: s.borderTopLeftRadius, fill: s.backgroundColor };
     });
-    expect(style.radius).toBe("10px");
+    expect(style.radius).toBe(corners.lg);
     expect(style.fill).not.toBe("rgba(0, 0, 0, 0)");
     const icon = await tile.locator("svg").boundingBox();
     expect(icon?.width).toBeCloseTo(24, 0);
@@ -67,7 +67,7 @@ test.describe("shape", () => {
     });
     expect(text.align).toBe("center");
     expect(text.border).toBe("dashed");
-    expect(text.radius).toBe("10px");
+    expect(text.radius).toBe(corners.lg);
   });
 
   test("the title is 18px medium and the description is 14px and muted", async ({
@@ -138,4 +138,30 @@ test.describe("languages", () => {
     ).toBeVisible();
     await expect(page.getByText("No results found")).toHaveCount(0);
   });
+});
+
+test("the parts come in one after the other, and are there at once with less motion", async ({
+  page,
+  gotoExample,
+}) => {
+  const read = () =>
+    page
+      .locator("[data-slot=empty-header]")
+      .first()
+      .evaluate((el) =>
+        [...el.children].map((child) => {
+          const s = getComputedStyle(child);
+          return [s.animationName, parseFloat(s.animationDelay)] as const;
+        }),
+      );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("empty", "looks");
+  const parts = await read();
+  expect(parts.every(([name]) => name === "moja-enter")).toBe(true);
+  expect(parts[1][1]).toBeGreaterThan(parts[0][1]);
+  expect(parts[2][1]).toBeGreaterThan(parts[1][1]);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gotoExample("empty", "looks");
+  expect((await read()).map(([, delay]) => delay)).toEqual([0, 0, 0]);
 });

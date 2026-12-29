@@ -13,6 +13,9 @@ defmodule MojaUI.Components.Calendar do
   With `on_change`, the server is sent `%{"id" => id, "value" => "2026-10-16"}`
   when the person picks a date.
 
+  `day_shape="round"` draws the days as circles; in a range the band between the two ends
+  has round ends too.
+
   ## Several dates and ranges
 
   `mode="multiple"` lets the person turn any number of days on and off, and
@@ -164,6 +167,11 @@ defmodule MojaUI.Components.Calendar do
                  "[&:is([data-range-start],[data-range-end])]:before:rounded-md " <>
                  "[&:is([data-range-start],[data-range-end])]:before:bg-primary"
 
+  # `day_shape="round"`: a day is as wide as it is high, so this is a circle.
+  @round_day_class "rounded-full"
+  @round_range_class "data-range-middle:first:rounded-s-full data-range-middle:last:rounded-e-full " <>
+                       "[&:is([data-range-start],[data-range-end])]:before:rounded-full"
+
   @doc """
   The calendar. See the moduledoc.
   """
@@ -218,6 +226,11 @@ defmodule MojaUI.Components.Calendar do
   attr :fixed_weeks, :boolean,
     default: false,
     doc: "Always six week rows, so the height never changes."
+
+  attr :day_shape, :string,
+    default: "square",
+    values: ~w(square round),
+    doc: "The shape of a day: the corners of a button, or a circle."
 
   attr :show_week_numbers, :boolean,
     default: false,
@@ -283,6 +296,7 @@ defmodule MojaUI.Components.Calendar do
         disabled={@disabled}
         show_outside_days={@show_outside_days}
         fixed_weeks={@fixed_weeks}
+        day_shape={@day_shape}
         caption={@caption}
         week_starts_on={@week_starts_on}
         locale={@locale}
@@ -329,6 +343,16 @@ defmodule MojaUI.Components.Calendar do
     Phoenix.Component.assign(assigns, :remount, remount)
   end
 
+  defp day_class(%{day_shape: shape, mode: mode}) do
+    base = [@day_class, if(mode == "range", do: @range_class, else: @selected_class)]
+
+    case {shape, mode} do
+      {"round", "range"} -> cn([base, @round_day_class, @round_range_class])
+      {"round", _mode} -> cn([base, @round_day_class])
+      {"square", _mode} -> base
+    end
+  end
+
   @doc false
   # The `<ui-calendar>` element and its parts, without the wrapper. `calendar`
   # puts it in its own `sdk_root`; `date_picker` puts it in its popup.
@@ -353,6 +377,7 @@ defmodule MojaUI.Components.Calendar do
   attr :disabled, :boolean, default: false
   attr :show_outside_days, :boolean, default: true
   attr :fixed_weeks, :boolean, default: false
+  attr :day_shape, :string, default: "square"
   attr :caption, :string, default: "label"
   attr :week_starts_on, :integer, required: true
   attr :locale, :string, required: true
@@ -391,10 +416,7 @@ defmodule MojaUI.Components.Calendar do
       ])
       |> assign(:weekday_class, @weekday_class)
       |> assign(:weeks_class, [@weeks_class, assigns.show_week_numbers && @week_number_class])
-      |> assign(:day_class, [
-        @day_class,
-        if(assigns.mode == "range", do: @range_class, else: @selected_class)
-      ])
+      |> assign(:day_class, day_class(assigns))
 
     ~H"""
     <ui-calendar

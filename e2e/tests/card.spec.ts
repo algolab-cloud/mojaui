@@ -1,10 +1,21 @@
 // Card (class A): shadcn's surface. This proves what the browser decides: the
-// 14 px radius, the 1 px border, the shadow, the 24 px padding and gaps, the
+// the xl radius, the 1 px border, the shadow, the 24 px padding and gaps, the
 // action placed at the end of the header, the Kiswahili text, and axe on every
 // example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "action", "plain"] as const;
+const EXAMPLES = [
+  "basic",
+  "variants",
+  "frame",
+  "usage",
+  "feature",
+  "deck",
+  "action",
+  "plain",
+  "link",
+  "tones",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -26,7 +37,7 @@ test.describe("axe", () => {
 });
 
 test.describe("shapes", () => {
-  test("the card is rounded-xl (14px), 1px bordered, shadowed, padded 24", async ({
+  test("the card is rounded-xl, 1px bordered, shadowed, padded 24", async ({
     page,
     gotoExample,
   }) => {
@@ -43,7 +54,7 @@ test.describe("shapes", () => {
         shadow: c.boxShadow,
       };
     });
-    expect(s.radius).toBe("14px");
+    expect(s.radius).toBe(corners.xl);
     expect(s.border).toBe("1px");
     expect(s.py).toBe("24px");
     expect(s.gap).toBe("24px");
@@ -143,6 +154,38 @@ test.describe("shapes", () => {
   });
 });
 
+test.describe("frame", () => {
+  test("the panels are raised on the tray, 4 px in, with a smaller corner", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("card", "frame");
+    const s = await page.evaluate(() => {
+      const card = document.querySelector('[data-slot="card"]')!;
+      const panels = [...card.querySelectorAll('[data-slot="card-content"]')];
+      const [tray, first, second] = [card, ...panels].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      const c = getComputedStyle(panels[0]);
+      return {
+        count: panels.length,
+        inset: first.left - tray.left,
+        gap: second.top - first.bottom,
+        radius: c.borderTopLeftRadius,
+        sameFill: c.backgroundColor === getComputedStyle(card).backgroundColor,
+      };
+    });
+    // 1 px of border and 4 px of tray
+    expect(s).toEqual({
+      count: 2,
+      inset: 5,
+      gap: 4,
+      radius: corners.lg,
+      sameFill: false,
+    });
+  });
+});
+
 test.describe("languages", () => {
   test("the text reads in English and in Kiswahili", async ({
     page,
@@ -158,4 +201,31 @@ test.describe("languages", () => {
     await expect(page.locator('[data-slot="card-title"]')).toHaveText("Salio");
     await expect(page.getByRole("button", { name: "Lipa sasa" })).toBeVisible();
   });
+});
+
+test("the title's link covers the card, and the button stays above it", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("card", "link");
+  const card = page.locator("[data-slot=card]").first();
+  const hit = (at: "corner" | "button") =>
+    card.evaluate((el, where) => {
+      const box = (
+        where === "button" ? el.querySelector("button")! : el
+      ).getBoundingClientRect();
+      const [x, y] =
+        where === "button"
+          ? [box.x + box.width / 2, box.y + box.height / 2]
+          : [box.x + 24, box.bottom - 8];
+      return document.elementFromPoint(x, y)?.closest("a, button")?.tagName;
+    }, at);
+  expect(await hit("corner")).toBe("A");
+  expect(await hit("button")).toBe("BUTTON");
+
+  // it answers the pointer and stays where it is
+  const before = await card.boundingBox();
+  await card.hover({ position: { x: 24, y: 24 } });
+  await page.waitForTimeout(400);
+  expect(await card.boundingBox()).toEqual(before);
 });

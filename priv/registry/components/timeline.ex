@@ -82,6 +82,12 @@ defmodule MojaUI.Components.Timeline do
   attr :time_label, :string, default: nil, doc: "Replaces the time, such as \"just now\"."
   attr :icon, :string, default: nil, doc: "A Lucide icon name for the marker."
   attr :title, :string, default: nil
+
+  attr :animate, :boolean,
+    default: false,
+    doc:
+      "Rises into place when it is put in the page, for an event that arrives while a person looks. Not for the first ones."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -105,7 +111,7 @@ defmodule MojaUI.Components.Timeline do
       data-slot="timeline-item"
       data-day={@day}
       data-day-key={@day_key}
-      class={cn(["group/event", @class])}
+      class={cn(["group/event", @animate && "animate-enter", @class])}
       {@rest}
     >
       <h3

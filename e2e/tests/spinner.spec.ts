@@ -4,7 +4,7 @@
 // both themes.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["sizes", "inline"] as const;
+const EXAMPLES = ["sizes", "inline", "variants"] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -124,5 +124,36 @@ test.describe("motion", () => {
     expect(
       await spinner.evaluate((el) => getComputedStyle(el).animationName),
     ).toBe("none");
+  });
+});
+
+test.describe("other signs", () => {
+  test("the parts fade in turn, and stand still under reduced motion", async ({
+    page,
+    gotoExample,
+  }) => {
+    const read = () =>
+      page.locator('[data-variant="dots"] rect').evaluateAll((els) =>
+        els.slice(0, 3).map((el) => {
+          const s = getComputedStyle(el);
+          return [s.animationName, s.animationDelay];
+        }),
+      );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await gotoExample("spinner", "variants");
+    const moving = await read();
+    expect(moving.map(([name]) => name)).toEqual([
+      "moja-beat",
+      "moja-beat",
+      "moja-beat",
+    ]);
+    expect(new Set(moving.map(([, delay]) => delay)).size).toBe(3);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect((await read()).map(([name]) => name)).toEqual([
+      "none",
+      "none",
+      "none",
+    ]);
   });
 });

@@ -18,7 +18,7 @@ No. Phoenix's own esbuild and Tailwind are enough. Only the optional chart libra
 
 ## Can I use it beside daisyUI or CoreComponents?
 
-Yes. Both can stay on one page with MojaUI, which helps when you move an app over screen by screen. [Installation](/docs/installation) shows how to share the names.
+Yes. Both can stay on one page with mojaui, which helps when you move an app over screen by screen. [Installation](/docs/installation) shows how to share the names.
 
 ## Can I use it without LiveView?
 

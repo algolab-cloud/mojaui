@@ -82,7 +82,7 @@ test.describe("drawing", () => {
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6);
     await page.mouse.move(box.x + box.width * 0.52, box.y + box.height * 0.65);
     await expect(page.getByText("Calls").first()).toBeVisible();
-    await expect(page.locator("div[style*='border-radius: 8px']").first()).toBeVisible();
+    await expect(page.locator("div[style*='border-radius: var(--radius)']").first()).toBeVisible();
   });
 });
 
@@ -207,7 +207,7 @@ test.describe("options are data", () => {
 
   test("a chart type the host did not register leaves the page working", async ({ page, gotoExample }) => {
     await gotoExample("chart", "live");
-    await redrawWith(page, { series: [{ type: "sankey", data: [] }] });
+    await redrawWith(page, { series: [{ type: "candlestick", data: [] }] });
     await page.getByRole("button", { name: "Add a reading" }).click();
     await expect(page.getByRole("table", { name: "Readings" }).getByRole("row")).toHaveCount(7);
   });
@@ -344,11 +344,13 @@ test("under a strict content security policy the chart draws, with a richText to
   // blocks its WebSocket to this machine.
   if (browserName === "chromium") await page.context().grantPermissions(["local-network-access"]);
   await page.route("**/examples/**", async (route) => {
-    const response = await route.fetch();
+    // Firefox also accepts zstd, which `route.fetch()` does not decode.
+    const response = await route.fetch({ headers: { ...route.request().headers(), "accept-encoding": "gzip" } });
+    const { "content-encoding": _, "content-length": __, ...headers } = response.headers();
     await route.fulfill({
       response,
       headers: {
-        ...response.headers(),
+        ...headers,
         "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; connect-src 'self' ws:",
       },
     });

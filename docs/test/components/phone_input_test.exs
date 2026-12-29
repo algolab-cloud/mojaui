@@ -70,4 +70,44 @@ defmodule MojaUIDocs.Components.PhoneInputTest do
       assert html =~ "Msimbo wa nchi"
     end)
   end
+
+  describe "looks" do
+    test "outline is the default and adds nothing" do
+      assert render_look([]) == render_look(variant: "outline")
+    end
+
+    test "filled is a grey ground, underline one line in a colour that shows" do
+      filled = classes(render_look(variant: "filled"), look_box())
+      assert "bg-muted" in filled
+      assert "border-transparent" in filled
+      refute "bg-transparent" in filled
+      refute "border-input" in filled
+
+      underline = classes(render_look(variant: "underline"), look_box())
+      assert "border-x-0" in underline
+      assert "border-t-0" in underline
+      assert "border-muted-foreground" in underline
+      refute "shadow-xs" in underline
+    end
+
+    test "size lg is larger, and an unknown variant raises" do
+      large = classes(render_look(size: "lg"), look_box())
+      assert "h-10" in large
+      refute "h-9" in large
+
+      assert_raise ArgumentError, ~r/invalid value "loud" for attribute variant/, fn ->
+        render_look(variant: "loud")
+      end
+    end
+  end
+
+  defp look_box, do: ~s([data-slot="phone-input"] > div)
+
+  defp render_look(extra) do
+    assigns = %{extra: Map.new(extra)}
+
+    rendered_to_string(~H"""
+    <PhoneInput.phone_input id="look" name="look" {@extra} />
+    """)
+  end
 end

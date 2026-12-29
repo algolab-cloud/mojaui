@@ -1,11 +1,11 @@
 {
   "name": "alert",
   "class": "a",
-  "description": "A short message that stands out from the page, with a title, a description and an optional icon, in two variants.",
-  "depends_on": [],
+  "description": "A short message that stands out from the page, with a title, a description and an optional icon, in five variants.",
+  "depends_on": ["icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "destructive", "action", "custom_colors", "notice", "rtl"],
+  "examples": ["basic", "destructive", "action", "custom_colors", "notice", "dismissible", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

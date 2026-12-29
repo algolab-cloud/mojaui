@@ -23,6 +23,8 @@ Kwa vipengele vinavyohitaji HTML yake yenyewe, tumia kizuizi cha ndani cha kundi
 </.radio_group>
 ```
 
+`variant="card"` inachora kila kipengele kama kadi inayoweza kubonyezwa popote, yenye `icon` ukipenda, na inaonyesha iliyochaguliwa kwa mpaka na usuli wake. Ukiweka `orientation="horizontal"` kadi zinagawana upana na kushuka mstari. `size` ni `sm`, `default` au `lg`.
+
 Ukiweka `field={@form[:plan]}`, id, jina na thamani iliyochaguliwa vinatoka kwenye uga wa fomu. Uga ukiwa umetumika na una makosa, kundi na kila kitufe vinapata `aria-invalid="true"`. Ndani ya `<.field>`, sambaza ramani kwenye kundi, na lipe jina la lebo ya uga, kwa kuwa `<label for>` haiwezi kuelekeza kwenye kundi:
 
 ```heex
@@ -44,10 +46,12 @@ Bila `name`, vitufe vinashiriki `id` ya kundi kama jina lao, kwa hiyo vitufe vya
 - `value`: thamani iliyochaguliwa (inalinganishwa kama maandishi). Ukiweka `field`, inatoka kwenye uga.
 - `field`: uga wa fomu, kama `@form[:plan]`. Unatoa id, jina, thamani na `aria-invalid`.
 - `orientation`: `vertical` (kawaida) au `horizontal`.
+- `variant`: `default`, au `card` inayochora kila `:item` kama kadi inayoweza kubonyezwa popote.
+- `size`: kitufe cha px 16 (`default`), px 14 (`sm`) au px 20 (`lg`). Kwenye kadi pia nafasi ya ndani.
 - `disabled`: inazima kila kitufe kwenye kundi.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye kundi.
 - `rest`: sifa nyingine zinazopelekwa kwenye kundi: `aria-label` au `aria-labelledby` (moja inahitajika), `phx-*`.
-- `item`: kitufe kimoja pamoja na lebo yake. Sifa: `value` (kinachotumwa kikichaguliwa), `id`, `label`, `description`, `disabled`, `class`.
+- `item`: kitufe kimoja pamoja na lebo yake. Sifa: `value` (kinachotumwa kikichaguliwa), `id`, `label`, `description`, `icon` (kwa `variant="card"`), `disabled`, `class`.
 - `inner_block`: vipengele vyenye HTML yake. `:let` inapokea ramani ya kusambaza kwenye kila `radio_group_item/1`.
 
 ### radio_group_item
@@ -58,6 +62,7 @@ Bila `name`, vitufe vinashiriki `id` ya kundi kama jina lao, kwa hiyo vitufe vya
 - `selected`: thamani iliyochaguliwa ya kundi. Kitufe hiki kinateuliwa ikiwa inalingana na `value`.
 - `checked`: inabatilisha ulinganisho wa `selected` na `value`.
 - `invalid`: inaweka `aria-invalid="true"`. Inatoka kwenye ramani ya kundi.
+- `size`: px 16, px 14 au px 20. Inatoka kwenye ramani ya kundi.
 - `disabled`: inazima kitufe.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`.
 - `rest`: sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-describedby`), `phx-*`.

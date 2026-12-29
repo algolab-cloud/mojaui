@@ -365,4 +365,50 @@ defmodule MojaUIDocs.Components.SliderTest do
       end
     end
   end
+
+  describe "size, tone, marks and bubble" do
+    test "a plain slider stays one native input" do
+      refute render_slider(id: "v", value: 5) =~ ~s(data-slot="slider-thumb")
+    end
+
+    test "size and tone reach the thumb and the filled part, and the input keeps its id" do
+      html = render_slider(id: "v", name: "v", value: 40, size: "lg", tone: "success")
+
+      assert "bg-success" in classes(html, "[data-slot=slider-range]")
+      thumb = classes(html, "[data-slot=slider-thumb]")
+      assert "size-6" in thumb
+      assert "border-success" in thumb
+      refute "size-4" in thumb
+      assert "[--thumb:1.5rem]" in classes(html, "#v-slider")
+      assert attr_of(html, "#v", "name") == "v"
+      assert attr_of(html, "#v", "value") == "40"
+    end
+
+    test "they need an id" do
+      assert_raise ArgumentError, ~r/needs an :id/, fn -> render_slider(size: "sm") end
+    end
+
+    test "marks stand at their place, with a text when there is one" do
+      html = render_slider(id: "v", min: 0, max: 50, marks: [10, {50, "Most"}])
+
+      assert html =~ "--at: 0.2"
+      assert html =~ "--at: 1.0"
+      assert html =~ "Most"
+      assert attr_of(html, "[data-slot=slider-mark]", "aria-hidden") == "true"
+    end
+
+    test "the bubble shows the number and suffix, which a screen reader hears from the input" do
+      html = render_slider(id: "v", value: 40, bubble: "always", suffix: "%")
+
+      assert html =~ ~r/slider-bubble[^>]*>\s*40%/
+      assert attr_of(html, "#v", "aria-valuetext") == "40%"
+      assert attr_of(html, "[data-slot=slider-bubble]", "aria-hidden") == "true"
+      refute "opacity-0" in classes(html, "[data-slot=slider-bubble]")
+
+      html = render_slider(id: "v", bubble: "active")
+      assert html =~ ~r/slider-bubble[^>]*>\s*50</
+      assert "opacity-0" in classes(html, "[data-slot=slider-bubble]")
+      assert attr_of(html, "#v", "aria-valuetext") == nil
+    end
+  end
 end

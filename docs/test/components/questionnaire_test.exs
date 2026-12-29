@@ -48,6 +48,15 @@ defmodule MojaUIDocs.Components.QuestionnaireTest do
     assert has?(html, ~s(#q-notes textarea[name="q[notes]"]))
   end
 
+  test "a bar and movement only when asked; the bar is not read a second time" do
+    refute has?(render_q(), "[data-slot=progress]")
+    refute render_q() =~ "animate-enter"
+
+    html = render_q(step: 2, progress: "bar", animate: true)
+    assert has?(html, "[data-slot=questionnaire-bar][aria-hidden=true] [aria-valuenow='2']")
+    assert "animate-enter" in classes(html, "#q-tools")
+  end
+
   test "an empty answer is sent too" do
     html = render_q()
     assert has?(html, ~s(#q-role input[type=hidden][name="q[role]"][value=""]))

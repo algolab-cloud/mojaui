@@ -4,7 +4,14 @@
 // example in both themes.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["image", "fallback", "sizes", "group"] as const;
+const EXAMPLES = [
+  "image",
+  "fallback",
+  "sizes",
+  "group",
+  "status",
+  "looks",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -208,5 +215,23 @@ test.describe("languages", () => {
       page.getByText("Hakuna picha: herufi za kwanza zinaonekana."),
     ).toBeVisible();
     await expect(page.getByText("No picture")).toHaveCount(0);
+  });
+});
+
+test.describe("status", () => {
+  test("the dot stands on the corner and is not clipped, and has a word", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("avatar", "status");
+    const avatar = page.locator("[data-slot=avatar]").first();
+    const dot = avatar.locator("[data-slot=avatar-status]");
+    await expect(dot).toHaveText("Online");
+    const [a, d] = [await avatar.boundingBox(), await dot.boundingBox()];
+    expect(d!.x + d!.width).toBeCloseTo(a!.x + a!.width, 0);
+    expect(d!.y + d!.height).toBeCloseTo(a!.y + a!.height, 0);
+    expect(await avatar.evaluate((el) => getComputedStyle(el).overflow)).toBe(
+      "visible",
+    );
   });
 });

@@ -153,9 +153,10 @@ test("a pasted ISO date fills the parts", async ({ page, gotoExample }) => {
   await page.evaluate(() => {
     const data = new DataTransfer();
     data.setData("text", "2025-11-30");
-    document.activeElement!.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
-    );
+    const event = new ClipboardEvent("paste", { bubbles: true });
+    // Firefox ignores clipboardData in the ClipboardEvent init dict.
+    Object.defineProperty(event, "clipboardData", { value: data });
+    document.activeElement!.dispatchEvent(event);
   });
   await expect(value(page, "example-issued")).toHaveValue("2025-11-30");
   await expect(part(page, "example-issued")).toHaveValue("30");

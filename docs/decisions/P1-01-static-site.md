@@ -4,7 +4,7 @@ Card pages/static. Written on 26 Dec 2026.
 
 ## The question
 
-GitHub Pages serves files. MojaUI's site is a LiveView app: 243 of its 857 examples have code on
+GitHub Pages serves files. mojaui's site is a LiveView app: 243 of its 857 examples have code on
 the server, and so have the search, the theme builder, the blocks and the example pages. On the
 static site all of them must work, and a change to a component, an example or a guide must not
 need a second change anywhere.

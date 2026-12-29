@@ -20,6 +20,24 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 
 `breadcrumb_ellipsis` inawakilisha ngazi ulizoziacha. Inachora `ellipsis` ya Lucide na neno lililofichwa "Zaidi". Iweke ndani ya kifyatuo cha `dropdown_menu` ili watu wafikie ngazi hizo.
 
+`variant` kwenye kitenganishi huchagua alama nyingine: `slash`, `dot` au `arrow`.
+
+## Kutoka kwenye orodha
+
+`breadcrumb_trail` huchora njia nzima kutoka kwenye orodha, na hukunja katikati ya njia ndefu. Kubonyeza nukta tatu hufungua ngazi zilizoachwa na kuweka kitovu kwenye ya kwanza yake, bila kwenda kwenye seva:
+
+```heex
+<.breadcrumb_trail
+  id="njia"
+  max={4}
+  items={[
+    %{label: "Mwanzo", navigate: "/"},
+    %{label: "Ripoti", navigate: "/reports"},
+    %{label: "Mauzo"}
+  ]}
+/>
+```
+
 ## Sifa
 
 ### breadcrumb
@@ -58,6 +76,7 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 
 ### breadcrumb_separator
 
+- `variant`: alama pasipo maudhui: `chevron` (kawaida), `slash`, `dot` au `arrow`.
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<li>`.
 - `inner_block`: kitenganishi chako. Bila maudhui kinachora `chevron-right`.
@@ -68,6 +87,17 @@ Maandishi ya HTML tu, hakuna JavaScript. Unganisha sehemu kama katika shadcn/ui 
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<span>`.
 
+### breadcrumb_trail
+
+- `id`: inahitajika: nukta tatu na ngazi zilizofichwa hupatikana kwa kitambulisho hiki.
+- `items`: orodha ya ramani zenye `label` na `navigate`, `patch` au `href`. Ya mwisho ni ukurasa wa sasa.
+- `max`: ngazi ngapi zionekane kwa wingi, pamoja na ya kwanza. Angalau 2.
+- `separator`: alama kati ya ngazi mbili: `chevron`, `slash`, `dot` au `arrow`.
+- `label`: jina la `<nav>` kwa teknolojia saidizi. Kawaida ni "Njia ya ukurasa".
+- `expand_label`: jina la kitufe cha nukta tatu. Kawaida ni "Onyesha njia nzima".
+- `class`: madarasa ya ziada.
+- `rest`: sifa nyingine zinazopelekwa kwenye `<nav>`.
+
 ## Kibodi
 
 Mtindo: Breadcrumb
@@ -75,4 +105,5 @@ Mtindo: Breadcrumb
 | Kitufe | Kitendo |
 | --- | --- |
 | `Tab` | Huhamia kiungo kinachofuata kwenye njia. Ukurasa wa sasa hauna kitovu |
-| `Enter` | Hufuata kiungo chenye kitovu |
+| `Enter` | Hufuata kiungo chenye kitovu. Kwenye nukta tatu za `breadcrumb_trail`, hufungua ngazi zilizofichwa |
+| `Space` | Kwenye nukta tatu za `breadcrumb_trail`, hufungua ngazi zilizofichwa |

@@ -295,4 +295,51 @@ defmodule MojaUIDocs.Components.CarouselTest do
     assert source =~ ~s(phx-hook=".Carousel")
     refute source =~ ~r/phx-hook="[A-Z]/
   end
+
+  test "dots: one for each place, named in both languages, the first one marked" do
+    assigns = %{}
+    html = fn -> rendered_to_string(~H|<Carousel.carousel_dots count={3} />|) end
+
+    dots = html.() |> LazyHTML.from_fragment() |> LazyHTML.query("button")
+    assert LazyHTML.attribute(dots, "data-carousel-go") == ["0", "1", "2"]
+    assert LazyHTML.attribute(dots, "aria-current") == ["true"]
+
+    with_locale("en", fn ->
+      assert attr_of(html.(), "[data-carousel-go='2']", "aria-label") == "Go to slide 3"
+      assert attr_of(html.(), "[role=group]", "aria-label") == "Choose a slide"
+    end)
+
+    with_locale("sw", fn ->
+      assert attr_of(html.(), "[data-carousel-go='2']", "aria-label") == "Nenda kwenye slaidi 3"
+      assert attr_of(html.(), "[role=group]", "aria-label") == "Chagua slaidi"
+    end)
+  end
+
+  test "a small picture goes to its slide, and its name can be changed" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<Carousel.carousel_thumbnail index={1} label="The harbour">x</Carousel.carousel_thumbnail>|
+      )
+
+    assert attr_of(html, "button", "data-carousel-go") == "1"
+    assert attr_of(html, "button", "aria-label") == "The harbour"
+    refute attr_of(html, "button", "aria-current")
+  end
+
+  test "an effect is off by default, and an unknown one raises" do
+    assigns = %{}
+    plain = rendered_to_string(~H|<Carousel.carousel id="c">x</Carousel.carousel>|)
+    refute attr_of(plain, "#c", "data-effect")
+    refute Enum.any?(classes(plain, "#c"), &(&1 =~ "opacity"))
+
+    html = rendered_to_string(~H|<Carousel.carousel id="c" effect="scale">x</Carousel.carousel>|)
+    assert attr_of(html, "#c", "data-effect") == "scale"
+    assert Enum.any?(classes(html, "#c"), &(&1 =~ "scale-90"))
+
+    assert_raise ArgumentError, ~r/"spin"/, fn ->
+      rendered_to_string(~H|<Carousel.carousel id="c" effect="spin">x</Carousel.carousel>|)
+    end
+  end
 end

@@ -28,6 +28,12 @@ defmodule MojaUI.Components.Stat do
   which makes it an image with that name. A `nil` point is missing: the line
   breaks there, it does not fall to zero.
 
+  With `animate` and an `id` the digits roll to a new value and the graph is drawn
+  from its start when it first shows.
+
+  `hover="grow"` lets the figure grow a little while the pointer is on the stat, or the
+  keyboard focus is on its link. The stat itself stays.
+
   A stat is a `dt` and `dd` pair, so always put it in a `stat_band`, which is
   the `dl`.
 
@@ -39,9 +45,11 @@ defmodule MojaUI.Components.Stat do
   """
   use MojaUI.Component
   use Gettext, backend: MojaUI.Host.Gettext
+  import MojaUI.Components.AnimatedNumber, only: [animated_number: 1]
   import MojaUI.Components.Icon, only: [icon: 1]
 
   @moja_ui_name "stat"
+  @hovers ~w(none grow)
 
   attr :id, :string, default: nil
   attr :cols, :integer, default: 4, values: [2, 3, 4, 5, 6], doc: "Columns from the md width up."
@@ -118,9 +126,22 @@ defmodule MojaUI.Components.Stat do
     values: ~w(default accent alert muted),
     doc: "`accent` colours the one figure that matters, `alert` marks a problem."
 
+  attr :animate, :boolean,
+    default: false,
+    doc:
+      "The digits roll when the value changes, and the graph is drawn when it first shows. Needs an `id`."
+
+  attr :hover, :string,
+    default: "none",
+    values: @hovers,
+    doc: "`grow`: the figure grows a little under the pointer."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :action, doc: "A small link under the figure."
+
+  def stat(%{animate: true, id: nil}),
+    do: raise(ArgumentError, "<.stat animate> needs an `id`, so its digits can keep their place")
 
   def stat(assigns) do
     assigns =
@@ -133,6 +154,7 @@ defmodule MojaUI.Components.Stat do
     <div
       id={@id}
       data-slot="stat"
+      data-hover={hover(@hover)}
       class={
         cn([
           "flex min-w-0 flex-col gap-1.5 [[data-framed=true]_&]:border-s [[data-framed=true]_&]:border-t [[data-framed=true]_&]:border-border [[data-framed=true]_&]:px-4 [[data-framed=true]_&]:py-3.5",
@@ -161,13 +183,19 @@ defmodule MojaUI.Components.Stat do
         </span>
       </dt>
       <dd class="flex min-w-0 items-end justify-between gap-3">
-        <span class="flex min-w-0 items-baseline gap-1 whitespace-nowrap">
+        <%!-- Rolling digits cannot end in an ellipsis: cut, they would read as another
+              number. So they keep their width, and the graph gives way. --%>
+        <span class={[
+          "flex items-baseline gap-1 whitespace-nowrap",
+          if(@animate, do: "shrink-0", else: "min-w-0")
+        ]}>
           <span :if={@prefix} class="text-sm font-medium text-muted-foreground">{@prefix}</span>
           <span
             data-stat-value
             class={
               cn([
-                "truncate text-3xl font-semibold leading-none tracking-tight tabular-nums",
+                !@animate && "truncate",
+                "text-3xl font-semibold leading-none tracking-tight tabular-nums",
                 @tone == "default" && "text-foreground",
                 @tone == "accent" && "text-primary",
                 @tone == "alert" && "text-destructive",
@@ -175,7 +203,8 @@ defmodule MojaUI.Components.Stat do
               ])
             }
           >
-            {display(@value)}
+            <.animated_number :if={@animate} id={"#{@id}-value"} value={display(@value)} />
+            {if !@animate, do: display(@value)}
           </span>
           <span :if={@unit} class="text-sm font-medium text-muted-foreground">{@unit}</span>
           <span :if={@of} data-stat-of class="text-sm font-medium text-muted-foreground">
@@ -188,13 +217,20 @@ defmodule MojaUI.Components.Stat do
           width={80}
           height={32}
           label={@spark_label}
-          class="shrink-0 text-chart-1"
+          class={["text-chart-1", if(@animate, do: "min-w-0 shrink animate-reveal", else: "shrink-0")]}
         />
       </dd>
       <dd :if={@note} class="min-w-0 text-xs leading-snug text-muted-foreground">{@note}</dd>
       <dd :if={@action != []} class="text-xs font-medium">{render_slot(@action)}</dd>
     </div>
     """
+  end
+
+  defp hover("none"), do: nil
+  defp hover(hover) when hover in @hovers, do: hover
+
+  defp hover(hover) do
+    raise ArgumentError, "<.stat> has no hover #{inspect(hover)}; use one of #{inspect(@hovers)}"
   end
 
   defp display(nil), do: "—"

@@ -4,7 +4,7 @@
 // press, pressed state and ARIA across ticks, a reconnect and live
 // navigation, disabled items, icon-only names, shadcn's joined shape, axe in
 // both themes.
-import { test, expect, type Page } from "../fixtures/moja";
+import { test, expect, type Page, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "single",
@@ -324,7 +324,7 @@ test.describe("shape", () => {
         };
       });
     expect(await style(first)).toEqual({
-      ss: "8px",
+      ss: corners.md,
       se: "0px",
       bs: "1px",
       be: "1px",
@@ -337,7 +337,7 @@ test.describe("shape", () => {
     });
     expect(await style(last)).toEqual({
       ss: "0px",
-      se: "8px",
+      se: corners.md,
       bs: "0px",
       be: "1px",
     });

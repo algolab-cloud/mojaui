@@ -135,16 +135,16 @@ test.describe("shape", () => {
 });
 
 test.describe("indeterminate", () => {
-  test("the indicator pulses", async ({ page, gotoExample }) => {
+  test("the indicator travels", async ({ page, gotoExample }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await gotoExample("progress", "indeterminate");
     const name = await page
       .locator('[data-slot="progress-indicator"]')
       .evaluate((el) => getComputedStyle(el).animationName);
-    expect(name).toBe("pulse");
+    expect(name).toBe("moja-travel");
   });
 
-  test("the pulse stops under reduced motion and the indicator stays", async ({
+  test("the travel stops under reduced motion and the indicator stays", async ({
     page,
     gotoExample,
   }) => {

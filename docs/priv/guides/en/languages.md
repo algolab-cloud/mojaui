@@ -1,6 +1,6 @@
 # Languages
 
-Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. MojaUI ships them in English and Kiswahili. Other languages are yours to add.
+Every word a component says by itself goes through Gettext: "Close", "Loading", "Page 2 of 5", and what only a screen reader hears. mojaui ships them in English and Kiswahili. Other languages are yours to add.
 
 ## Where the texts are
 

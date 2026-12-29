@@ -12,7 +12,7 @@ pull request checklist. A rule there is not a suggestion.
 
 ## What this is
 
-MojaUI is a component library for Phoenix LiveView in the look of shadcn/ui
+mojaui is a component library for Phoenix LiveView in the look of shadcn/ui
 new-york v4. Components are copied into a host app (`mix moja_ui.add`), where the
 host owns them. A small Hex package keeps the parts that must stay upgradable.
 Interactive widgets (class C) get their behaviour from UI SDK (`@ui-sdk/web`).
@@ -22,7 +22,7 @@ Interactive widgets (class C) get their behaviour from UI SDK (`@ui-sdk/web`).
 Some entries appear only as the cards that build them land.
 
 ```
-lib/                    The Hex package (the core): MojaUI, MojaUI.CN (cn/1,
+lib/                    The Hex package (the core): mojaui, MojaUI.CN (cn/1,
                         variants/2), MojaUI.Component, MojaUI.SDK (sdk_root/1),
                         MojaUI.JS, MojaUI.Test, MojaUI.Registry
 lib/mix/tasks/          mix moja_ui.init, theme, add, list, diff, update, doctor, lint

@@ -58,8 +58,8 @@ export class Process {
     if (!this.alive) return
     this.alive = false
     this.stopped?.(reason)
-    for (const [ref, [target, watcher]] of watchers)
-      if (target === this.pid) { watchers.delete(ref); send(watcher, [A("DOWN"), ref, A("process"), this.pid, reason]) }
+    for (const [ref, [target, watcher, tag]] of watchers)
+      if (target === this.pid) { watchers.delete(ref); send(watcher, [tag ?? A("DOWN"), ref, A("process"), this.pid, reason]) }
   }
 }
 
@@ -90,8 +90,17 @@ const settle = async (work) => {
 const later = (act) => (outbox ? outbox.push(act) : act())
 
 export const send = (to, message) => {
+  if (to instanceof Ref) return answer(to, message)
   const target = to instanceof Pid ? pid.get(to) : names.get(show(to))
   later(() => queueMicrotask(() => target?.deliver(message)))
+  return message
+}
+
+// To a monitor that also stands for its watcher (`alias: :reply_demonitor`): the first answer
+// ends it, and no news of the end follows.
+const answer = (ref, message) => {
+  const watch = watchers.get(ref)
+  later(() => { if (watch && watchers.delete(ref)) pid.get(watch[1])?.deliver(message) })
   return message
 }
 
@@ -156,6 +165,20 @@ native("Elixir.GenServer", {
   "stop/1": (to) => (find(to)?.stop(NORMAL), OK),
   "stop/3": (to, reason) => (find(to)?.stop(reason), OK),
 })
+// A task runs its function when the first message is there: LiveView's `start_async` and
+// `assign_async` begin by telling the task who waits for it. The function finds it with `receive`.
+class Task extends Process {
+  constructor(work) { super(); this.work = work }
+  receive(message) {
+    this.queue = [message, ...this.queue.filter((m) => m !== message)]
+    looked = 0
+    call(this.work)
+    later(() => this.stop(NORMAL))
+  }
+}
+native("Elixir.Task", {
+  "start_link/1": (work) => [OK, new Task(work).pid],
+})
 native("Elixir.DynamicSupervisor", {
   "start_child/2": (_sup, [module, arg]) => $.dyn(module, "start_link/1")(arg),
 })
@@ -211,7 +234,7 @@ native("erlang", {
   "cancel_timer/1": cancel,
   "cancel_timer/2": cancel,
   "monitor/2": (_, target) => { const ref = new Ref(); watchers.set(ref, [target, current.pid]); return ref },
-  "monitor/3": (_, target) => { const ref = new Ref(); watchers.set(ref, [target, current.pid]); return ref },
+  "monitor/3": (_, target, opts) => { const ref = new Ref(); watchers.set(ref, [target, current.pid, option(opts, "tag")]); return ref },
   "demonitor/1": (ref) => { watchers.delete(ref); return true },
   "demonitor/2": (ref) => { watchers.delete(ref); return true },
   "process_flag/2": () => false,
@@ -219,6 +242,7 @@ native("erlang", {
   "garbage_collect/1": () => true,
   "link/1": () => true,
   "unlink/1": () => true,
+  "exit/2": (p, reason) => { later(() => pid.get(p)?.stop(reason)); return true },
 })
 // A pause: the handler starts again when it is over, and goes past it.
 native("Elixir.Process", {

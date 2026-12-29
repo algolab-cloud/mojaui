@@ -5,7 +5,14 @@
 // both themes.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "footer", "caption", "checkbox"] as const;
+const EXAMPLES = [
+  "basic",
+  "footer",
+  "caption",
+  "checkbox",
+  "looks",
+  "enter",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -35,7 +42,12 @@ test.describe("shape", () => {
     expect(headBox?.height).toBeCloseTo(40, 0);
     const headStyle = await head.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { px: s.paddingLeft, weight: s.fontWeight, align: s.textAlign, size: s.fontSize };
+      return {
+        px: s.paddingLeft,
+        weight: s.fontWeight,
+        align: s.textAlign,
+        size: s.fontSize,
+      };
     });
     expect(headStyle.px).toBe("8px");
     expect(headStyle.weight).toBe("500");
@@ -75,14 +87,19 @@ test.describe("shape", () => {
   }) => {
     await gotoExample("table", "basic");
     const amount = page.locator("td.tabular-nums").first();
-    expect(await amount.evaluate((el) => getComputedStyle(el).fontVariantNumeric)).toContain(
-      "tabular-nums",
-    );
-    expect(await amount.evaluate((el) => getComputedStyle(el).textAlign)).toMatch(/^(end|right)$/);
+    expect(
+      await amount.evaluate((el) => getComputedStyle(el).fontVariantNumeric),
+    ).toContain("tabular-nums");
+    expect(
+      await amount.evaluate((el) => getComputedStyle(el).textAlign),
+    ).toMatch(/^(end|right)$/);
     // the last column's text ends where the table ends (within the cell padding)
     const table = await page.locator("table").boundingBox();
     const cell = await amount.boundingBox();
-    expect((cell?.x ?? 0) + (cell?.width ?? 0)).toBeCloseTo((table?.x ?? 0) + (table?.width ?? 0), 0);
+    expect((cell?.x ?? 0) + (cell?.width ?? 0)).toBeCloseTo(
+      (table?.x ?? 0) + (table?.width ?? 0),
+      0,
+    );
   });
 
   test("the caption sits below the table in muted text", async ({
@@ -93,7 +110,9 @@ test.describe("shape", () => {
     const caption = page.locator("caption[data-slot=table-caption]");
     const captionBox = await caption.boundingBox();
     const bodyBox = await page.locator("tbody").boundingBox();
-    expect(captionBox?.y).toBeGreaterThan((bodyBox?.y ?? 0) + (bodyBox?.height ?? 0));
+    expect(captionBox?.y).toBeGreaterThan(
+      (bodyBox?.y ?? 0) + (bodyBox?.height ?? 0),
+    );
     const style = await caption.evaluate((el) => {
       const s = getComputedStyle(el);
       return { fontSize: s.fontSize, marginTop: s.marginTop, color: s.color };
@@ -115,7 +134,11 @@ test.describe("shape", () => {
     const footer = page.locator("tfoot[data-slot=table-footer]");
     const style = await footer.evaluate((el) => {
       const s = getComputedStyle(el);
-      return { weight: s.fontWeight, top: s.borderTopWidth, bg: s.backgroundColor };
+      return {
+        weight: s.fontWeight,
+        top: s.borderTopWidth,
+        bg: s.backgroundColor,
+      };
     });
     expect(style.weight).toBe("500");
     expect(style.top).toBe("1px");
@@ -123,7 +146,9 @@ test.describe("shape", () => {
     await expect(footer).toContainText("750.00");
     // the footer's last row has no bottom border
     expect(
-      await footer.locator("tr").evaluate((el) => getComputedStyle(el).borderBottomWidth),
+      await footer
+        .locator("tr")
+        .evaluate((el) => getComputedStyle(el).borderBottomWidth),
     ).toBe("0px");
   });
 
@@ -157,7 +182,9 @@ test.describe("scroll container", () => {
     await page.setViewportSize({ width: 320, height: 800 });
     await gotoExample("table", "basic");
     const metrics = await page.evaluate(() => {
-      const container = document.querySelector("[data-slot=table-container]") as HTMLElement;
+      const container = document.querySelector(
+        "[data-slot=table-container]",
+      ) as HTMLElement;
       return {
         containerScroll: container.scrollWidth,
         containerClient: container.clientWidth,
@@ -181,7 +208,9 @@ test.describe("selected rows (native checkbox column)", () => {
     const selected = page.locator("tbody tr[data-state=selected]");
     await expect(selected).toHaveCount(1);
     await expect(page.locator("tr[aria-selected]")).toHaveCount(0);
-    const filled = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const filled = await selected.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
     const plain = await page
       .locator("tbody tr:not([data-state])")
       .first()
@@ -216,7 +245,10 @@ test.describe("selected rows (native checkbox column)", () => {
     const first = page.getByRole("checkbox", { name: "Select row INV001" });
     await first.focus();
     await page.keyboard.press("Space");
-    await expect(page.locator("tbody tr").nth(0)).toHaveAttribute("data-state", "selected");
+    await expect(page.locator("tbody tr").nth(0)).toHaveAttribute(
+      "data-state",
+      "selected",
+    );
   });
 });
 
@@ -226,21 +258,72 @@ test.describe("languages", () => {
     gotoExample,
   }) => {
     await gotoExample("table", "basic", { locale: "en" });
-    await expect(page.getByRole("columnheader", { name: "Invoice" })).toBeVisible();
-    await expect(page.getByRole("columnheader", { name: "Amount" })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "Credit card" }).first()).toBeVisible();
+    await expect(
+      page.getByRole("columnheader", { name: "Invoice" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("columnheader", { name: "Amount" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Credit card" }).first(),
+    ).toBeVisible();
 
     await gotoExample("table", "basic", { locale: "sw" });
-    await expect(page.getByRole("columnheader", { name: "Ankara" })).toBeVisible();
-    await expect(page.getByRole("columnheader", { name: "Kiasi" })).toBeVisible();
-    await expect(page.getByRole("cell", { name: "Kadi ya benki" }).first()).toBeVisible();
-    await expect(page.getByRole("columnheader", { name: "Invoice" })).toHaveCount(0);
+    await expect(
+      page.getByRole("columnheader", { name: "Ankara" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("columnheader", { name: "Kiasi" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Kadi ya benki" }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("columnheader", { name: "Invoice" }),
+    ).toHaveCount(0);
 
     await gotoExample("table", "caption", { locale: "sw" });
-    await expect(page.locator("caption")).toHaveText("Orodha ya ankara zako za hivi karibuni");
+    await expect(page.locator("caption")).toHaveText(
+      "Orodha ya ankara zako za hivi karibuni",
+    );
 
     await gotoExample("table", "checkbox", { locale: "sw" });
-    await expect(page.getByRole("checkbox", { name: "Chagua mstari INV001" })).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Chagua mistari yote" })).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Chagua mstari INV001" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Chagua mistari yote" }),
+    ).toBeVisible();
   });
+});
+
+test("a sticky heading stays while the rows scroll under it", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("table", "looks");
+  const box = page.locator("[data-slot=table-container]");
+  const head = page.getByRole("columnheader").first();
+  const before = (await head.boundingBox())!.y;
+  await box.evaluate((el) => el.scrollTo(0, 120));
+  await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBe(120);
+  expect((await head.boundingBox())!.y).toBeCloseTo(before, 0);
+  // the rows do not show through it
+  expect(
+    await head.evaluate((el) => getComputedStyle(el).backgroundColor),
+  ).not.toMatch(/, 0\)$|transparent/);
+});
+
+test("only the row that is added comes in", async ({ page, gotoExample }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("table", "enter");
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: "Add a call" }).click();
+  await expect(rows).toHaveCount(3);
+  expect(
+    await rows.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).animationName),
+    ),
+  ).toEqual(["moja-enter", "none", "none"]);
 });

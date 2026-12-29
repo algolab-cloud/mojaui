@@ -111,4 +111,67 @@ defmodule MojaUIDocs.Components.PasswordInputTest do
       assert render_component(Strength, id: "example") =~ "password-strength"
     end)
   end
+
+  describe "looks" do
+    test "outline is the default and adds nothing" do
+      assert password([]) == password(variant: "outline")
+    end
+
+    test "filled is a grey ground, underline one line in a colour that shows" do
+      filled = classes(password(variant: "filled"), ~s([data-slot="password-input-box"]))
+      assert "bg-muted" in filled
+      assert "border-transparent" in filled
+      refute "bg-transparent" in filled
+      refute "border-input" in filled
+
+      underline = classes(password(variant: "underline"), ~s([data-slot="password-input-box"]))
+      assert "border-x-0" in underline
+      assert "border-t-0" in underline
+      assert "border-muted-foreground" in underline
+      refute "shadow-xs" in underline
+    end
+
+    test "size lg is larger, and an unknown variant raises" do
+      large = classes(password(size: "lg"), ~s([data-slot="password-input-box"]))
+      assert "h-10" in large
+      refute "h-9" in large
+
+      assert_raise ArgumentError, ~r/invalid value "loud" for attribute variant/, fn ->
+        password(variant: "loud")
+      end
+    end
+  end
+
+  describe "meter and requirements" do
+    test "bars by default; a line as wide as the level, which moves" do
+      refute password(strength: 2) =~ "password-strength-line"
+
+      html = password(strength: 3, meter: "line")
+      line = ~s([data-slot="password-strength-line"])
+      assert attr_of(html, line, "style") == "width: 75%"
+      assert "duration-(--motion-slow)" in classes(html, line)
+      assert "bg-primary" in classes(html, line)
+
+      # The word goes under the line, which is as wide as the field.
+      assert "flex-col" in classes(html, ~s([data-slot="password-strength"]))
+      refute "flex-col" in classes(password(strength: 3), ~s([data-slot="password-strength"]))
+    end
+
+    test "each requirement says whether it is met, and the list describes the input" do
+      requirements = [%{text: "Eight", met: true}, %{text: "Number", met: false}]
+      html = with_locale("en", fn -> password(requirements: requirements) end)
+
+      assert html =~ ~r/data-met="true".*Met:.*Eight.*data-met="false".*Not met:.*Number/s
+      assert html =~ "1 of 2 met"
+      assert attr_of(html, "input", "aria-describedby") =~ "-requirements"
+
+      html = with_locale("sw", fn -> password(requirements: requirements) end)
+      assert html =~ ~r/Limetimizwa:.*Halijatimizwa:/s
+      assert html =~ "Masharti 1 kati ya 2 yametimizwa"
+    end
+
+    test "no list, no markup" do
+      refute password([]) =~ "password-requirements"
+    end
+  end
 end

@@ -20,7 +20,7 @@ cd my_app
 
 ### 2. Ongeza kifurushi
 
-MojaUI bado haiko kwenye Hex. Hadi iwepo, ichukue kutoka [GitHub](https://github.com/algolab-cloud/mojaui):
+mojaui bado haiko kwenye Hex. Hadi iwepo, ichukue kutoka [GitHub](https://github.com/algolab-cloud/mojaui):
 
 ```elixir
 # mix.exs
@@ -38,7 +38,7 @@ mix deps.get
 
 `mix.lock` inahifadhi toleo hasa ulilopata; `mix deps.update moja_ui` inaleta jipya zaidi.
 
-Ili kufanyia kazi MojaUI yenyewe, tumia `{:moja_ui, path: "../moja_ui"}` na uiunganishe mara moja kwa `ln -s ../../moja_ui deps/moja_ui`. esbuild inatafuta vifurushi ndani ya `deps/`, na kitegemezi cha njia (path) hakimo humo. Bila kiungo, ujenzi unasimama na `Could not resolve "moja_ui/dialog"`.
+Ili kufanyia kazi mojaui yenyewe, tumia `{:moja_ui, path: "../moja_ui"}` na uiunganishe mara moja kwa `ln -s ../../moja_ui deps/moja_ui`. esbuild inatafuta vifurushi ndani ya `deps/`, na kitegemezi cha njia (path) hakimo humo. Bila kiungo, ujenzi unasimama na `Could not resolve "moja_ui/dialog"`.
 
 ### 3. Iandae
 
@@ -57,7 +57,7 @@ import MyAppWeb.CoreComponents, except: [button: 1, icon: 1, input: 1, table: 1]
 use MyAppWeb.Components.UI
 ```
 
-`CoreComponents` ya Phoenix ina `button`, `icon`, `input` na `table` zake. `except:` inaiachia MojaUI majina hayo, na sehemu nyingine ya `CoreComponents` inafanya kazi kama zamani.
+`CoreComponents` ya Phoenix ina `button`, `icon`, `input` na `table` zake. `except:` inaiachia mojaui majina hayo, na sehemu nyingine ya `CoreComponents` inafanya kazi kama zamani.
 
 ### 5. Ongeza vijenzi
 
@@ -84,7 +84,7 @@ defmodule MyAppWeb.HelloLive do
       <.card class="mx-auto max-w-sm">
         <.card_header>
           <.card_title>Hello</.card_title>
-          <.card_description>Your first MojaUI screen.</.card_description>
+          <.card_description>Your first mojaui screen.</.card_description>
         </.card_header>
         <.card_content>
           <form id="greet" phx-submit="greet" class="grid gap-4">
@@ -142,7 +142,7 @@ Vijenzi vinakwenda `apps/my_app_web/lib/my_app_web/components/ui/`. Kwa kitegeme
 | Faili | Badiliko |
 |---|---|
 | `assets/css/moja_ui.css` | Mpya. Mandhari: rangi, pembe na hali ya giza. |
-| `assets/css/app.css` | `@import` moja baada ya ile ya Tailwind. Variant ya giza ya Phoenix inakuwa maoni, kwa sababu ya MojaUI inachukua nafasi yake na inajua `data-theme="dark"` pia. |
+| `assets/css/app.css` | `@import` moja baada ya ile ya Tailwind. Variant ya giza ya Phoenix inakuwa maoni, kwa sababu ya mojaui inachukua nafasi yake na inajua `data-theme="dark"` pia. |
 | `assets/js/moja_ui.js` | Mpya. Import moja kwa kila wijeti unayosakinisha. |
 | `assets/js/app.js` | Mstari mmoja: `import "./moja_ui"`. |
 | `lib/my_app/application.ex` | `TwMerge.Cache` ikiwa mtoto wa kwanza. Inahifadhi madarasa yaliyounganishwa kwenye kumbukumbu. |

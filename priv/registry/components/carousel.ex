@@ -22,6 +22,27 @@ defmodule MojaUI.Components.Carousel do
   - `loop` goes round: after the last slide comes the first. It needs two slides
     more than are in view; with fewer, the buttons scroll back instead.
 
+  ## Where you are
+
+  `carousel_dots` draws a dot (or a `line`) for each slide and marks the one in view;
+  a press goes to that slide. `carousel_thumbnails` holds small pictures that do the same:
+
+      <.carousel_dots count={length(@photos)} />
+
+      <.carousel_thumbnails>
+        <.carousel_thumbnail :for={{photo, i} <- Enum.with_index(@photos)} index={i}>
+          <img src={photo.small} alt="" />
+        </.carousel_thumbnail>
+      </.carousel_thumbnails>
+
+  Both go inside the carousel, after `carousel_content`. With several slides in view the
+  last ones never come first, so give `count` the places the row can stop at: 5 slides
+  with 3 in view stop at 3.
+
+  `effect` sets the slide in view apart from its neighbours, for a row where they
+  show: `dim` makes them lighter, `scale` smaller too. It goes well with
+  `align="center"`.
+
   ## Moving by itself
 
   `autoplay` is the time each slide stays, in milliseconds. It waits while the
@@ -62,8 +83,8 @@ defmodule MojaUI.Components.Carousel do
   | Key | Action |
   |---|---|
   | `Tab` | Moves between the slides' row and the buttons |
-  | `Enter` | Activates the focused button: previous, next, or play and stop |
-  | `Space` | Activates the focused button: previous, next, or play and stop |
+  | `Enter` | Activates the focused button: previous, next, a dot, a small picture, or play and stop |
+  | `Space` | Activates the focused button: previous, next, a dot, a small picture, or play and stop |
   | `ArrowRight` | Shows the next slide (the previous one in `dir="rtl"`); vertical: `ArrowDown` |
   | `ArrowLeft` | Shows the previous slide (the next one in `dir="rtl"`); vertical: `ArrowUp` |
   """
@@ -73,6 +94,7 @@ defmodule MojaUI.Components.Carousel do
   import MojaUI.Components.Icon, only: [icon: 1]
 
   @moja_ui_name "carousel"
+  @hovers ~w(none grow)
 
   @orientations ~w(horizontal vertical)
 
@@ -83,6 +105,21 @@ defmodule MojaUI.Components.Carousel do
     4 => "[--per-view:4]",
     5 => "[--per-view:5]",
     6 => "[--per-view:6]"
+  }
+
+  # The size changes on what is in the slide: the hook measures the slide itself.
+  # Nothing is lighter until the hook has marked the slide in view.
+  @dim "[&_[data-slot=carousel-item]]:transition-opacity [&_[data-slot=carousel-item]]:duration-(--motion-slow) " <>
+         "[&:has([data-slot=carousel-item][data-current])_[data-slot=carousel-item]:not([data-current])]:opacity-60"
+
+  @effects %{
+    "none" => nil,
+    "dim" => @dim,
+    "scale" =>
+      @dim <>
+        " [&_[data-slot=carousel-item]>*]:transition-[scale] [&_[data-slot=carousel-item]>*]:duration-(--motion-slow) " <>
+        "[&_[data-slot=carousel-item]>*]:ease-enter " <>
+        "[&:has([data-slot=carousel-item][data-current])_[data-slot=carousel-item]:not([data-current])>*]:scale-90"
   }
 
   @doc """
@@ -113,6 +150,11 @@ defmodule MojaUI.Components.Carousel do
     values: ~w(start center),
     doc: "Where a slide rests: at the start, or in the middle."
 
+  attr :effect, :string,
+    default: "none",
+    values: ~w(none dim scale),
+    doc: "How the neighbours of the slide in view look: lighter, or smaller too."
+
   attr :loop, :boolean, default: false, doc: "After the last slide comes the first."
 
   attr :autoplay, :integer,
@@ -140,6 +182,7 @@ defmodule MojaUI.Components.Carousel do
         dgettext("moja_ui", "%{index} of %{total}", index: "{index}", total: "{total}")
       )
       |> assign(:per_view_class, @per_view[assigns.per_view])
+      |> assign(:effect_class, effect(assigns.effect))
       |> assign(:push_change, to_js(assigns.on_change, assigns.target))
 
     ~H"""
@@ -148,8 +191,11 @@ defmodule MojaUI.Components.Carousel do
       role="region"
       aria-roledescription="carousel"
       aria-label={@label}
-      class={cn(["group/carousel relative [--carousel-gap:1rem]", @per_view_class, @class])}
+      class={
+        cn(["group/carousel relative [--carousel-gap:1rem]", @per_view_class, @effect_class, @class])
+      }
       data-slot="carousel"
+      data-effect={@effect != "none" && @effect}
       data-orientation={@orientation}
       data-slide-label={@slide_label}
       data-value={@value}
@@ -189,6 +235,12 @@ defmodule MojaUI.Components.Carousel do
             if (play && this.owns(play)) {
               this.playing = !this.playing;
               this.sync();
+              return this.wait();
+            }
+            const go = event.target.closest("[data-carousel-go]");
+            if (go && this.owns(go)) {
+              if (this.round && this.pending !== null) this.arrange();
+              this.show(Number(go.dataset.carouselGo));
               return this.wait();
             }
             const button = event.target.closest(
@@ -367,7 +419,7 @@ defmodule MojaUI.Components.Carousel do
             const order = this.round ? String((index - current + before + count) % count) : "";
             if (slide.style.order === order) return;
             // A patch leaves the slide's `style` alone from here on.
-            if (!moved) for (const s of slides) this.js().ignoreAttributes(s, ["style"]);
+            if (!moved) for (const s of slides) this.js().ignoreAttributes(s, ["style", "data-current"]);
             slide.style.order = order;
             moved = true;
           });
@@ -443,6 +495,20 @@ defmodule MojaUI.Components.Carousel do
             const label = template.replace("{index}", index + 1).replace("{total}", slides.length);
             if (slide.getAttribute("aria-label") !== label) slide.setAttribute("aria-label", label);
           });
+          if (this.el.dataset.effect) {
+            slides.forEach((slide, index) => {
+              if (!this.round) this.js().ignoreAttributes(slide, ["data-current"]);
+              slide.toggleAttribute("data-current", index === current);
+            });
+          }
+          for (const go of this.el.querySelectorAll("[data-carousel-go]")) {
+            if (!this.owns(go)) continue;
+            // A patch leaves the mark alone, so it does not jump back and slide again.
+            this.js().ignoreAttributes(go, ["aria-current"]);
+            const on = Number(go.dataset.carouselGo) === current;
+            if (on) go.setAttribute("aria-current", "true");
+            else go.removeAttribute("aria-current");
+          }
           this.el.toggleAttribute("data-playing", this.playing);
           const travelled = Math.abs(position);
           const loop = this.el.dataset.loop === "true" && max > 1;
@@ -654,6 +720,147 @@ defmodule MojaUI.Components.Carousel do
       <span class="sr-only">{@label || dgettext("moja_ui", "Next slide")}</span>
     </button>
     """
+  end
+
+  @doc """
+  A dot for each slide. The one in view is marked, and a press goes to a slide.
+  """
+  attr :count, :integer, required: true, doc: "How many dots: the places the row can stop at."
+
+  attr :variant, :string,
+    default: "dot",
+    values: ~w(dot line),
+    doc: "A `dot` that grows wide for the slide in view, or a `line` of one width."
+
+  attr :label, :string,
+    default: nil,
+    doc: "The name of the group. Defaults to \"Choose a slide\" in the page's language."
+
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  def carousel_dots(assigns) do
+    if assigns.variant not in ~w(dot line) do
+      raise ArgumentError,
+            "<.carousel_dots> has no variant #{inspect(assigns.variant)}; use dot or line"
+    end
+
+    ~H"""
+    <div
+      role="group"
+      aria-label={@label || dgettext("moja_ui", "Choose a slide")}
+      data-slot="carousel-dots"
+      class={cn(["mt-3 flex flex-wrap items-center justify-center", @class])}
+      {@rest}
+    >
+      <button
+        :for={index <- 0..(@count - 1)//1}
+        type="button"
+        data-carousel-go={index}
+        aria-current={index == 0 && "true"}
+        aria-label={go_label(index)}
+        class="group/go flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm px-0.5"
+      >
+        <span class={[
+          "block rounded-full bg-muted-foreground/40 transition-[width,background-color] duration-(--motion-base) ease-enter",
+          "group-hover/go:bg-muted-foreground group-aria-[current=true]/go:bg-primary",
+          if(@variant == "line",
+            do: "h-1 w-6",
+            else: "h-2 w-2 group-aria-[current=true]/go:w-5"
+          )
+        ]}></span>
+      </button>
+    </div>
+    """
+  end
+
+  @doc """
+  A row of small pictures, one `carousel_thumbnail` for each slide.
+  """
+  attr :label, :string,
+    default: nil,
+    doc: "The name of the group. Defaults to \"Choose a slide\" in the page's language."
+
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  def carousel_thumbnails(assigns) do
+    ~H"""
+    <div
+      role="group"
+      aria-label={@label || dgettext("moja_ui", "Choose a slide")}
+      data-slot="carousel-thumbnails"
+      class={cn(["mt-3 flex flex-wrap items-center justify-center gap-2", @class])}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  @doc """
+  One small picture. A press goes to its slide, and the one in view has a line around it.
+  """
+  attr :index, :integer, required: true, doc: "The slide it goes to, counted from 0."
+
+  attr :label, :string,
+    default: nil,
+    doc: "The accessible name. Defaults to \"Go to slide 1\" in the page's language."
+
+  attr :hover, :string,
+    default: "none",
+    values: @hovers,
+    doc: "`grow`: the picture grows a little under the pointer and with the keyboard focus."
+
+  attr :class, :any, default: nil
+  attr :rest, :global
+  slot :inner_block, required: true, doc: "A picture with an empty `alt`."
+
+  def carousel_thumbnail(assigns) do
+    ~H"""
+    <button
+      type="button"
+      data-slot="carousel-thumbnail"
+      data-hover={hover(@hover)}
+      data-carousel-go={@index}
+      aria-current={@index == 0 && "true"}
+      aria-label={@label || go_label(@index)}
+      class={
+        cn([
+          "size-14 cursor-pointer overflow-hidden rounded-md border opacity-60 transition-[opacity,box-shadow] duration-(--motion-base) ease-enter",
+          "hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-primary",
+          "[&_img]:size-full [&_img]:object-cover",
+          @hover != "none" && "transition-[opacity,box-shadow,scale]",
+          @class
+        ])
+      }
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </button>
+    """
+  end
+
+  defp hover("none"), do: nil
+  defp hover(hover) when hover in @hovers, do: hover
+
+  defp hover(hover) do
+    raise ArgumentError,
+          "<.carousel_thumbnail> has no hover #{inspect(hover)}; use one of #{inspect(@hovers)}"
+  end
+
+  defp go_label(index), do: dgettext("moja_ui", "Go to slide %{index}", index: index + 1)
+
+  defp effect(effect) do
+    case @effects do
+      %{^effect => class} ->
+        class
+
+      _ ->
+        raise ArgumentError,
+              "<.carousel> has no effect #{inspect(effect)}; use none, dim or scale"
+    end
   end
 
   @doc """

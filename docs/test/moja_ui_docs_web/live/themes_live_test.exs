@@ -107,7 +107,7 @@ defmodule MojaUIDocsWeb.ThemesLiveTest do
       {:ok, view, _} = live(conn, "/themes/rubbish?scene=x&view=y&lock=z&locale=en")
       assert has_element?(view, "[role=alert]", "This is not a preset code")
       assert now(view) == @default
-      {:ok, view, _} = live(conn, "/themes/b1HvWXNBcL?locale=en")
+      {:ok, view, _} = live(conn, "/themes/c1HvWXNBcL?locale=en")
       assert has_element?(view, "[role=alert]", "newer version")
     end
   end

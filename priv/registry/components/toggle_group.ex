@@ -69,7 +69,7 @@ defmodule MojaUI.Components.ToggleGroup do
   # - No `spacing`: the items always touch, as shadcn's default.
   @item [
     "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap " <>
-      "transition-[color,box-shadow] hover:bg-muted hover:text-muted-foreground " <>
+      "transition-[color,background-color,box-shadow] duration-(--motion-fast) ease-enter hover:bg-muted hover:text-muted-foreground " <>
       "disabled:pointer-events-none disabled:opacity-50 " <>
       "data-disabled:pointer-events-none data-disabled:opacity-50 " <>
       "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>

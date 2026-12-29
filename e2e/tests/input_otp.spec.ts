@@ -5,7 +5,7 @@
 // shadcn's geometry, the caret, and axe in both themes.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 import type { Locator, Page } from "@playwright/test";
 
 const EXAMPLES = [
@@ -693,8 +693,8 @@ test.describe("shadcn's shape", () => {
       expect(b.end).toBe("1px");
       // Only the first slot has a start border: the others share their neighbour's.
       expect(b.start).toBe(i === 0 ? "1px" : "0px");
-      expect(b.radiusStart).toBe(i === 0 ? "8px" : "0px");
-      expect(b.radiusEnd).toBe(i === 5 ? "8px" : "0px");
+      expect(b.radiusStart).toBe(i === 0 ? corners.md : "0px");
+      expect(b.radiusEnd).toBe(i === 5 ? corners.md : "0px");
       if (i > 0) expect(b.x).toBeCloseTo(boxes[i - 1].x + 36, 0);
     }
   });
@@ -898,4 +898,58 @@ test.describe("the source", () => {
       for (const hook of hooks) expect(hook.startsWith(".")).toBe(true);
     }
   });
+});
+
+test("input_otp/states passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("input_otp", "states", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("a refused code shakes the row, and a right one gets a tick and is read out", async ({
+  page,
+  gotoExample,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoExample("input_otp", "states");
+  const root = page.locator("#example-code-root");
+  const input = page.locator("#example-code");
+  await page.locator("#example-code-slots").evaluate((el: HTMLElement) => {
+    const real = el.animate.bind(el);
+    el.animate = (...args) => {
+      (window as any).shaken = ((window as any).shaken || 0) + 1;
+      return real(...args);
+    };
+  });
+  await input.focus();
+  await page.keyboard.type("1111");
+  await expect(root).toHaveAttribute("data-invalid", "true");
+  expect(await page.evaluate(() => (window as any).shaken)).toBe(1);
+  await page.keyboard.press("Home");
+  await page.keyboard.type("1234");
+  await expect(root).toHaveAttribute("data-success", "true");
+  await expect(root.locator('[data-slot="input-otp-success"]')).toBeVisible();
+  await expect(root.getByRole("status")).toHaveText("Code accepted");
+  await expect(input).toHaveValue("1234");
+});
+
+test("mask draws dots and keeps the code in the input", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("input_otp", "states");
+  const input = page.locator("#example-pin");
+  await input.focus();
+  await page.keyboard.type("34");
+  await expect(input).toHaveValue("1234");
+  const shown = await page
+    .locator("#example-pin-slots [data-otp-char]")
+    .allTextContents();
+  expect(shown.map((text) => text.trim())).toEqual(["•", "•", "•", "•"]);
 });

@@ -1,11 +1,11 @@
 defmodule MojaUI.Test do
   @moduledoc """
-  Helpers for testing screens that use MojaUI components with
+  Helpers for testing screens that use mojaui components with
   `Phoenix.LiveViewTest`.
 
   ## Why these exist
 
-  MojaUI's interactive controls (class C) are form-associated custom elements:
+  mojaui's interactive controls (class C) are form-associated custom elements:
   the browser sends their value with the form, so `phx-change` and submit work
   with no hook. `Phoenix.LiveViewTest` reads the form from the server-rendered
   HTML and does not see these elements, so `form/3` and `render_change/2` with

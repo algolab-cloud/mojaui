@@ -1,6 +1,6 @@
 # Zana za AI
 
-Wasaidizi wa kuandika msimbo wanafanya vizuri na MojaUI kwa sababu rahisi: vijenzi viko kwenye repo yako, ambako zana inaweza kuvisoma. Mistari michache inaboresha zaidi.
+Wasaidizi wa kuandika msimbo wanafanya vizuri na mojaui kwa sababu rahisi: vijenzi viko kwenye repo yako, ambako zana inaweza kuvisoma. Mistari michache inaboresha zaidi.
 
 ## Iambie kanuni
 
@@ -9,7 +9,7 @@ Weka hii kwenye faili inayosomwa na zana yako, kama `AGENTS.md` au `CLAUDE.md`, 
 ```text
 ## User interface
 
-- Use the MojaUI components in lib/my_app_web/components/ui. Read the
+- Use the mojaui components in lib/my_app_web/components/ui. Read the
   @moduledoc of a component before you use it: it has a sample and the keys.
 - See what exists with `mix moja_ui.list`, and add with
   `mix moja_ui.add <name> --yes`. Never copy a component by hand.

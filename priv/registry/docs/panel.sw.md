@@ -12,6 +12,8 @@ Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts
 
 `framed` (kawaida `true`) huchora sanduku: mpaka, rangi ya kadi na pembe za `rounded-xl`. Kwa `framed={false}` sehemu ni wazi: hakuna sanduku, ni mistari tu chini ya kichwa na juu ya sehemu ya chini, ili ukurasa uwe na kadi chache. Inafanya kazi vivyo hivyo ndani ya `frame_panel` au kwenye ukurasa wazi. Kichwa ni `h2`; `heading` huweka kiwango kingine.
 
+`<.facts layout="columns">` huweka kila jina juu ya thamani yake, kwa safu wima zinazotosha: kwa rekodi yenye thamani nyingi fupi.
+
 ## Sifa
 
 ### panel
@@ -34,6 +36,7 @@ Maandishi ya HTML tu. `panel/1` ni sehemu; `band/1` ni jina lenye mstari; `facts
 
 ### facts
 
+- `layout`: `rows` (jina mwanzoni, thamani mwishoni) au `columns` (jina juu ya thamani, kwa safu wima zinazotosha).
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine.
 - `row`: jina (`label`) na thamani; yaliyomo ni thamani.

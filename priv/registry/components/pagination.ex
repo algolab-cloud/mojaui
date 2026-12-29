@@ -28,8 +28,23 @@ defmodule MojaUI.Components.Pagination do
   so it is neither focusable nor followed. The words "Previous" and "Next" are
   hidden on a narrow screen; the link keeps its accessible name there.
 
-  The ellipsis has the hidden text "More pages". Working out which pages to show
-  is the caller's job: this component only draws what it is given.
+  The ellipsis has the hidden text "More pages".
+
+  ## From a number of pages
+
+  `pagination_pages` works out which pages to show, and draws all of it:
+
+      <.pagination>
+        <.pagination_pages page={@page} count={@count} path={&("?page=" <> to_string(&1))} />
+      </.pagination>
+
+  The row keeps its number of places, so previous and next stay where they are while
+  the person goes through the pages. With `on_page` in place of `path` it sends that
+  event with `page` (a string), as `data_table` does.
+
+  `variant` picks the look: `numbers`; `segmented`, a tray in which the mark of the current
+  page slides to the next one; `compact`, "Page 2 of 9" between the two arrows; or
+  `dots`, for a handful of pages where the number says little.
 
   ## Keyboard
 
@@ -253,6 +268,217 @@ defmodule MojaUI.Components.Pagination do
       <.icon name="ellipsis" class="size-4" />
       <span class="sr-only">{@label || dgettext("moja_ui", "More pages")}</span>
     </span>
+    """
+  end
+
+  @doc """
+  The whole list: previous, the pages with an ellipsis where some are left out,
+  and next.
+  """
+  attr :page, :integer, required: true, doc: "The current page, from 1."
+  attr :count, :integer, required: true, doc: "How many pages there are."
+
+  attr :path, :any,
+    default: nil,
+    doc: "A function from a page to a path, which the links patch to."
+
+  attr :on_page, :any,
+    default: nil,
+    doc: "Event name or `%JS{}`, in place of `path`. Sends `page`."
+
+  attr :target, :any, default: nil, doc: "`phx-target` for `on_page`."
+
+  attr :variant, :string,
+    default: "numbers",
+    values: ~w(numbers segmented compact dots),
+    doc: "The look. `dots` is for a handful of pages."
+
+  attr :siblings, :integer,
+    default: 1,
+    doc: "How many pages to show on each side of the current one."
+
+  attr :size, :string, default: "default", values: ~w(default sm), doc: "36 or 32 px."
+  attr :class, :any, default: nil, doc: "Merged on the list."
+  attr :rest, :global
+
+  def pagination_pages(assigns) do
+    %{path: path, on_page: on_page, variant: variant} = assigns
+
+    if path == nil == (on_page == nil) do
+      raise ArgumentError, "<.pagination_pages> needs either `path` or `on_page`."
+    end
+
+    if variant not in ~w(numbers segmented compact dots) do
+      raise ArgumentError,
+            "<.pagination_pages> has no variant #{inspect(variant)}; " <>
+              "use numbers, segmented, compact or dots"
+    end
+
+    count = max(assigns.count, 1)
+    page = assigns.page |> max(1) |> min(count)
+
+    places =
+      case variant do
+        "compact" -> []
+        "dots" -> Enum.to_list(1..count)
+        _ -> places(page, count, max(assigns.siblings, 0))
+      end
+
+    assigns =
+      assigns
+      |> assign(page: page, count: count, places: places)
+      |> assign(:icon_size, if(assigns.size == "sm", do: "icon-sm", else: "icon"))
+
+    ~H"""
+    <.pagination_content
+      data-variant={@variant}
+      data-slide={@variant == "segmented" && "box"}
+      class={
+        cn([
+          @variant == "segmented" && "gap-0.5 rounded-lg bg-muted p-1",
+          @variant == "dots" && "gap-0",
+          @class
+        ])
+      }
+      {@rest}
+    >
+      <.pagination_item>
+        <.step
+          to={@page - 1}
+          disabled={@page <= 1}
+          label={dgettext("moja_ui", "Go to previous page")}
+          size={@icon_size}
+          path={@path}
+          on_page={@on_page}
+          target={@target}
+        >
+          <.icon name="chevron-left" class="rtl:-scale-x-100" />
+        </.step>
+      </.pagination_item>
+      <.pagination_item :if={@variant == "compact"} class="px-2 text-sm tabular-nums">
+        <span aria-current="page">
+          {dgettext("moja_ui", "Page %{page} of %{count}", page: @page, count: @count)}
+        </span>
+      </.pagination_item>
+      <.pagination_item :for={place <- @places}>
+        <.pagination_ellipsis :if={place == :gap} class={@size == "sm" && "size-8"} />
+        <.step
+          :if={place != :gap and @variant != "dots"}
+          to={place}
+          current={place == @page}
+          size={@icon_size}
+          path={@path}
+          on_page={@on_page}
+          target={@target}
+          class="tabular-nums"
+        >
+          {place}
+        </.step>
+        <.step
+          :if={place != :gap and @variant == "dots"}
+          to={place}
+          current={place == @page}
+          label={dgettext("moja_ui", "Page %{n}", n: place)}
+          dot
+          path={@path}
+          on_page={@on_page}
+          target={@target}
+        >
+          <span class={[
+            "block h-2 rounded-full transition-[width,background-color] duration-(--motion-base) ease-enter",
+            if(place == @page, do: "w-5 bg-primary", else: "w-2 bg-muted-foreground/40")
+          ]}></span>
+        </.step>
+      </.pagination_item>
+      <.pagination_item>
+        <.step
+          to={@page + 1}
+          disabled={@page >= @count}
+          label={dgettext("moja_ui", "Go to next page")}
+          size={@icon_size}
+          path={@path}
+          on_page={@on_page}
+          target={@target}
+        >
+          <.icon name="chevron-right" class="rtl:-scale-x-100" />
+        </.step>
+      </.pagination_item>
+    </.pagination_content>
+    """
+  end
+
+  # The first page, the last one and those around the current one. A gap always
+  # stands for two pages or more, and the number of places never changes.
+  defp places(page, count, siblings) do
+    room = 2 * siblings + 5
+
+    cond do
+      count <= room ->
+        Enum.to_list(1..count)
+
+      page <= siblings + 3 ->
+        Enum.to_list(1..(room - 2)) ++ [:gap, count]
+
+      page >= count - siblings - 2 ->
+        [1, :gap] ++ Enum.to_list((count - room + 3)..count)
+
+      true ->
+        [1, :gap] ++ Enum.to_list((page - siblings)..(page + siblings)) ++ [:gap, count]
+    end
+  end
+
+  attr :to, :integer, required: true
+  attr :current, :boolean, default: false
+  attr :disabled, :boolean, default: false
+  attr :label, :string, default: nil
+  attr :size, :string, default: "icon"
+  attr :dot, :boolean, default: false
+  attr :path, :any, required: true
+  attr :on_page, :any, required: true
+  attr :target, :any, required: true
+  attr :class, :any, default: nil
+  slot :inner_block, required: true
+
+  # One place in `pagination_pages`: a link with `path`, a button with `on_page`.
+  defp step(assigns) do
+    variant = if assigns.current, do: "outline", else: "ghost"
+
+    assigns =
+      assign(
+        assigns,
+        :classes,
+        if(assigns.dot,
+          do: "flex h-6 min-w-6 items-center justify-center rounded-sm",
+          else: cn([button_variants(variant: variant, size: assigns.size), assigns.class])
+        )
+      )
+
+    ~H"""
+    <.page_link
+      :if={@path}
+      slot_name="pagination-link"
+      link_attrs={if @disabled, do: [], else: [patch: @path.(@to)]}
+      disabled={@disabled}
+      current={@current}
+      label={@label}
+      class={@classes}
+    >
+      {render_slot(@inner_block)}
+    </.page_link>
+    <button
+      :if={!@path}
+      type="button"
+      disabled={@disabled}
+      aria-current={@current && "page"}
+      aria-label={@label}
+      data-slot="pagination-link"
+      phx-click={@on_page}
+      phx-target={@target}
+      phx-value-page={@to}
+      class={@classes}
+    >
+      {render_slot(@inner_block)}
+    </button>
     """
   end
 

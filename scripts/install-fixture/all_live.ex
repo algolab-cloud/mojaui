@@ -65,7 +65,7 @@ defmodule SliceAppWeb.AllLive do
     ~H"""
     <Layouts.app flash={@flash}>
       <div id="all" class="flex flex-col gap-6">
-        <h1 class="text-2xl font-semibold tracking-tight">MojaUI all components</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">mojaui all components</h1>
         <.toolbar
           for={@form}
           id="all-toolbar"

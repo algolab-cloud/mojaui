@@ -76,7 +76,7 @@ const work = async () => {
         }, expectedTitle)
         if (!seen.shows) fault("nothing to see in the example")
         if (seen.lost) fault("says that the connection is lost")
-        if (seen.title === "MojaUI · MojaUI" || (seen.wantTitle !== null && seen.title !== seen.wantTitle))
+        if (seen.title === "mojaui · mojaui" || (seen.wantTitle !== null && seen.title !== seen.wantTitle))
           fault(`title changed: ${JSON.stringify(seen.title)} (wanted ${JSON.stringify(seen.wantTitle)})`)
         if (seen.shift >= 0.01) {
           // Something of the moment, or of the page? A page's own fault is there again.

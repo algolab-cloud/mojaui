@@ -1,10 +1,10 @@
 # Commands
 
-MojaUI has seven Mix tasks. Run them from the root of your app, or from the web app of an umbrella. `mix help moja_ui.add` prints the full text of one.
+mojaui has seven Mix tasks. Run them from the root of your app, or from the web app of an umbrella. `mix help moja_ui.add` prints the full text of one.
 
 | Task | What it does |
 |---|---|
-| `mix moja_ui.init` | Sets MojaUI up, once |
+| `mix moja_ui.init` | Sets mojaui up, once |
 | `mix moja_ui.add` | Copies components and blocks into your app |
 | `mix moja_ui.list` | Shows what there is and what you have |
 | `mix moja_ui.diff` | Compares your copies with the registry |

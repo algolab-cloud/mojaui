@@ -37,7 +37,8 @@ test("live navigation to many charts fetches it once, and nothing moves @docs", 
   await page.addInitScript(() => {
     (window as any).__shift = 0;
     new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) (window as any).__shift += (e as any).value;
+      for (const e of list.getEntries())
+        (window as any).__shift += (e as any).value;
     }).observe({ type: "layout-shift", buffered: true });
   });
   const seen = downloads(page);
@@ -52,7 +53,9 @@ test("live navigation to many charts fetches it once, and nothing moves @docs", 
   await page.evaluate(() =>
     (window as any).liveSocket.js().navigate("/charts/area"),
   );
-  await expect(page.locator('[data-slot="chart"] [data-state="loading"]').first()).toBeAttached();
+  await expect(
+    page.locator('[data-slot="chart"] [data-state="loading"]').first(),
+  ).toBeAttached();
   const boxes = () =>
     page
       .locator('[data-slot="chart"]')
@@ -102,11 +105,19 @@ test("it loads and draws under a strict content security policy", async ({
   page.on("console", (m) => /echarts/.test(m.text()) && blocked.push(m.text()));
   await page.route("**/*", async (route) => {
     if (route.request().resourceType() !== "document") return route.fallback();
-    const response = await route.fetch();
+    // Firefox also accepts zstd, which `route.fetch()` does not decode.
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
+    const {
+      "content-encoding": _,
+      "content-length": __,
+      ...headers
+    } = response.headers();
     await route.fulfill({
       response,
       headers: {
-        ...response.headers(),
+        ...headers,
         "content-security-policy":
           "script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'",
       },
@@ -140,9 +151,17 @@ test("an app that sets window.echarts itself draws as before, and fetches nothin
   const seen = downloads(page);
   // As such an app is: the library is in its own bundle.
   await page.route(/\/assets\/js\/(app|static)[^/]*\.js/, async (route) => {
-    const app = await route.fetch();
+    const app = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
+    const {
+      "content-encoding": _,
+      "content-length": __,
+      ...headers
+    } = app.headers();
     await route.fulfill({
       response: app,
+      headers,
       body: `${library}\n${await app.text()}`,
     });
   });

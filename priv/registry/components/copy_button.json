@@ -1,0 +1,16 @@
+{
+  "name": "copy_button",
+  "class": "b",
+  "description": "A button that copies a text, turns its icon into a tick and says that it did.",
+  "depends_on": [
+    "button",
+    "icon"
+  ],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": [
+    "basic"
+  ],
+  "since": "0.1.0",
+  "changed_in": []
+}

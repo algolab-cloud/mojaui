@@ -17,11 +17,14 @@ defmodule MojaUI.Components.Alert do
         <.alert_description>Check the card details and try again.</.alert_description>
       </.alert>
 
+  `success`, `warning` and `info` are a light tint with a coloured icon; the text
+  keeps the colour of the page.
+
   The `icon` slot is optional. When it is there the icon takes its own column
   (`size-4`, in the colour of the text); without it the text uses the full width.
 
-  The role says how loud the message is. A `default` alert is `role="status"`:
-  a polite live region, read when it appears but not interrupting. A
+  The role says how loud the message is. Every alert but `destructive` is
+  `role="status"`: a polite live region, read when it appears but not interrupting. A
   `destructive` alert is `role="alert"`: assertive, read at once. Pass `role` to
   choose another. An alert that is already on the page when it loads is not
   announced either way; a live region announces what is *added* to it, so show
@@ -37,6 +40,8 @@ defmodule MojaUI.Components.Alert do
   No keys of its own. It is not focusable and takes no action.
   """
   use MojaUI.Component
+  use Gettext, backend: MojaUI.Host.Gettext
+  import MojaUI.Components.Icon, only: [icon: 1]
 
   @moja_ui_name "alert"
 
@@ -56,7 +61,16 @@ defmodule MojaUI.Components.Alert do
         "default" => "bg-card text-card-foreground",
         "destructive" =>
           "bg-card text-destructive *:data-[slot=alert-description]:text-destructive " <>
-            "[&>svg]:text-current"
+            "[&>svg]:text-current",
+        "success" =>
+          "border-success/20 bg-success/5 text-foreground " <>
+            "*:data-[slot=alert-description]:text-foreground [&>svg]:text-success",
+        "warning" =>
+          "border-warning/25 bg-warning/5 text-foreground " <>
+            "*:data-[slot=alert-description]:text-foreground [&>svg]:text-warning",
+        "info" =>
+          "border-info/20 bg-info/5 text-foreground " <>
+            "*:data-[slot=alert-description]:text-foreground [&>svg]:text-info"
       }
     ],
     defaults: [variant: "default"]
@@ -71,11 +85,30 @@ defmodule MojaUI.Components.Alert do
   @spec alert_variants(keyword() | map()) :: String.t()
   def alert_variants(opts \\ []), do: variants(@styles, opts)
 
-  attr :variant, :string, default: "default", values: ~w(default destructive)
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default destructive success warning info),
+    doc: "`success`, `warning` and `info` are light tints with a coloured icon."
 
   attr :role, :string,
     default: nil,
-    doc: "`status` for `default`, `alert` for `destructive`, unless you pass one."
+    doc: "`alert` for `destructive`, `status` for the others, unless you pass one."
+
+  attr :id, :string, default: nil, doc: "Required with `dismissible`."
+
+  attr :dismissible, :boolean,
+    default: false,
+    doc: "A close button that fades the alert away in the browser."
+
+  attr :on_dismiss, :any,
+    default: nil,
+    doc: "Event name or `%JS{}`, sent when it is dismissed. Remove the alert on the server then."
+
+  attr :target, :any, default: nil, doc: "`phx-target` for `on_dismiss`."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "Fades and rises into place when it first shows, for an alert that arrives later."
 
   attr :class, :any, default: nil
   attr :rest, :global
@@ -83,14 +116,26 @@ defmodule MojaUI.Components.Alert do
   slot :icon, doc: "An optional icon, usually `<.icon name=\"info\" />`. Decorative."
   slot :inner_block, required: true
 
+  def alert(%{dismissible: true, id: nil}),
+    do: raise(ArgumentError, "<.alert dismissible> needs an `id`, to know what to close")
+
   def alert(assigns) do
     assigns =
       assigns
-      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))
+      |> assign(
+        :classes,
+        cn([
+          variants(@styles, assigns),
+          assigns.dismissible && "pe-11",
+          assigns.animate && "animate-enter",
+          assigns.class
+        ])
+      )
       |> assign(:live_role, assigns.role || default_role(assigns.variant))
 
     ~H"""
     <div
+      id={@id}
       role={@live_role}
       data-slot="alert"
       data-variant={@variant}
@@ -98,8 +143,37 @@ defmodule MojaUI.Components.Alert do
       {@rest}
     >
       {render_slot(@icon)}{render_slot(@inner_block)}
+      <button
+        :if={@dismissible}
+        type="button"
+        aria-label={dgettext("moja_ui", "Close")}
+        phx-click={dismiss(@id, @on_dismiss, @target)}
+        data-slot="alert-close"
+        class="absolute end-2 top-2 inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-foreground/5 hover:text-foreground"
+      >
+        <.icon name="x" class="size-4" />
+      </button>
     </div>
     """
+  end
+
+  # The class stays in the browser for the length of the fade, and `hide` waits
+  # as long. Without movement the alert goes at once: the transition is empty.
+  defp dismiss(id, event, target) do
+    js =
+      JS.hide(
+        to: "##{id}",
+        time: 200,
+        transition:
+          {"transition-[opacity,scale] duration-(--motion-fast) ease-enter",
+           "opacity-100 scale-100", "opacity-0 scale-95"}
+      )
+
+    case event do
+      nil -> js
+      %JS{ops: ops} -> %JS{js | ops: js.ops ++ ops}
+      name -> if(target, do: JS.push(js, name, target: target), else: JS.push(js, name))
+    end
   end
 
   defp default_role("destructive"), do: "alert"

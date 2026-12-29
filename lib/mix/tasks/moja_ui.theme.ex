@@ -2,7 +2,7 @@ defmodule Mix.Tasks.MojaUi.Theme do
   @shortdoc "Writes a preset's values into your theme file"
 
   @moduledoc """
-  Gives an app that has MojaUI another theme.
+  Gives an app that has mojaui another theme.
 
       mix moja_ui.theme CODE
       mix moja_ui.theme CODE --dry-run
@@ -14,7 +14,7 @@ defmodule Mix.Tasks.MojaUi.Theme do
 
   ## Your own edits
 
-  A value that is neither the last preset's nor the shipped one is an edit of
+  A value that is neither the last preset's nor a shipped one is an edit of
   yours. Each is printed with the preset's value beside it, and **kept**, unless you
   give `--replace-edits`. A theme is checked for contrast as a whole, so look at
   the kept ones again.
@@ -70,7 +70,8 @@ defmodule Mix.Tasks.MojaUi.Theme do
     current = read!(css, @file_name)
     shipped_css = File.read!(shipped(opts))
     wanted = Stylesheet.values(theme)
-    edits = edits(current, [last(manifest), read!(shipped_css, "the package's theme")], wanted)
+    shipped = read!(shipped_css, "the package's theme")
+    edits = edits(current, [last(manifest), shipped, first_look()], wanted)
     values = if opts[:replace_edits], do: wanted, else: without(wanted, edits)
 
     print_edits(edits, opts)
@@ -115,7 +116,7 @@ defmodule Mix.Tasks.MojaUi.Theme do
 
     Mix.shell().info([
       :yellow,
-      "#{@file_name} has no #{Enum.join(names, ", ")}: it is from another version of MojaUI. " <>
+      "#{@file_name} has no #{Enum.join(names, ", ")}: it is from another version of mojaui. " <>
         "Your file is untouched.",
       :reset
     ])
@@ -138,6 +139,9 @@ defmodule Mix.Tasks.MojaUi.Theme do
     |> Enum.find(&(&1 && File.regular?(&1))) ||
       Mix.raise("moja_ui.theme: the package has no priv/registry/theme/moja_ui.css")
   end
+
+  # What `moja_ui.css` shipped with before "calm": nobody's edit either.
+  defp first_look, do: Stylesheet.values(%Theme{style: "standard"})
 
   defp last(manifest) do
     case Theme.decode(manifest["theme"]) do
@@ -211,7 +215,7 @@ defmodule Mix.Tasks.MojaUi.Theme do
         theme
 
       {:error, :version} ->
-        Mix.raise("#{task}: preset #{code} is from a newer version of MojaUI. Update moja_ui")
+        Mix.raise("#{task}: preset #{code} is from a newer version of mojaui. Update moja_ui")
 
       {:error, :invalid} ->
         Mix.raise("#{task}: #{inspect(code)} is not a preset code. Copy it again, whole")

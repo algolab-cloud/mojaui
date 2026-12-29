@@ -1,6 +1,6 @@
 # Third-party notices
 
-MojaUI includes or adapts work from the projects below. Each keeps its own
+mojaui includes or adapts work from the projects below. Each keeps its own
 licence.
 
 ## UI SDK (`@ui-sdk/web`, `@ui-sdk/core`)
@@ -20,6 +20,42 @@ The prebuilt JavaScript in `priv/static/moja_ui/` bundles UI SDK. Its `LICENSE`
 - Source: <https://github.com/shadcn-ui/ui>
 
 The component class strings are a port of the shadcn/ui new-york v4 registry.
+
+## ReUI
+
+- Licence: MIT, <https://github.com/keenthemes/reui/blob/main/LICENSE.md>
+- Copyright (c) 2025 Keenthemes Inc
+- Source: <https://github.com/keenthemes/reui>, commit `34c839ca`
+
+`icon_tile`, the `frame` variant of `card` and the looks of `data_table` are adapted
+from the free components in that repository, with our own tokens. `event_calendar` follows
+its free Event Calendar in look and behaviour: adapted from the files of
+`registry-reui/bases/radix/reui/event-calendar` (bar, content, month, time grid, agenda,
+event, moving, types, words) and from the free examples `c-event-calendar-1` to `5`,
+written again for LiveView. The bar of `gantt` is adapted from its free `gantt-nav.tsx`.
+Nothing comes from
+its paid blocks, icons or templates, which are under another licence.
+
+## beUI
+
+- Licence: MIT, <https://github.com/starc007/ui-components/blob/main/LICENSE>
+- Copyright (c) 2026 Saurabh Chauhan
+- Source: <https://github.com/starc007/ui-components>, commit `18aa6e1e`
+
+The curve `ease-enter`, the size of a pressed button, the states of `button`, the drawn tick
+of `checkbox`, the filled marks and the movement of `sonner`, the theme style "Calm", and the
+ideas of the sliding tab mark and of the rolling digits in `animated_number` are
+adapted from it, written again in CSS and the browser's own animations. Nothing comes from
+its paid components or templates.
+
+## Evil Charts
+
+- Licence: MIT, <https://github.com/legions-developer/evilcharts/blob/main/LICENSE>
+- Copyright (c) 2026 Gurbinder
+- Source: <https://github.com/legions-developer/evilcharts>, commit `4c2dd7c9`
+
+Several looks of `chart` (patterns, glow, flowing dashes, a frosted tooltip, an unfinished last
+period) follow ideas from it. They are written again for ECharts; no code was copied.
 
 ## Lucide
 

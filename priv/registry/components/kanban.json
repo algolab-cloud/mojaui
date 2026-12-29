@@ -1,0 +1,11 @@
+{
+  "name": "kanban",
+  "class": "b",
+  "description": "A board of columns whose cards a person moves within a column and to another one.",
+  "depends_on": ["icon", "sortable"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "limits", "columns", "compact", "refused", "live", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

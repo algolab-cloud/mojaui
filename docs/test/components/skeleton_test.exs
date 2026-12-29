@@ -41,6 +41,18 @@ defmodule MojaUIDocs.Components.SkeletonTest do
     end
   end
 
+  test "the wave crosses the same block, and none stands still" do
+    assigns = %{}
+    wave = classes(rendered_to_string(~H|<Skeleton.skeleton id="k1" animation="wave" />|), "#k1")
+    assert "animate-wave" in wave
+    assert "bg-accent" in wave
+    assert "motion-reduce:animate-none" in wave
+    refute "animate-pulse" in wave
+
+    none = classes(rendered_to_string(~H|<Skeleton.skeleton id="k1" animation="none" />|), "#k1")
+    refute Enum.any?(none, &String.starts_with?(&1, "animate-"))
+  end
+
   test "no class uses a palette colour, a hex value or a bare radius" do
     assigns = %{}
     html = rendered_to_string(~H|<Skeleton.skeleton id="k1" />|)

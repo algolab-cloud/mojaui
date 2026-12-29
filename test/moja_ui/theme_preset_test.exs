@@ -9,8 +9,12 @@ defmodule MojaUI.ThemePresetTest do
   describe "the code" do
     test "of the shipped look is short and fixed" do
       # Saved codes must keep their meaning. If this fails, the format changed.
-      assert Theme.encode(%Theme{}) == "a1HvWXNBcL"
-      assert Theme.decode("a1HvWXNBcL") == {:ok, %Theme{}}
+      assert Theme.encode(%Theme{}) == "a1vtHo3ljI"
+      assert Theme.decode("a1vtHo3ljI") == {:ok, %Theme{}}
+
+      # The look shipped before it, shadcn/ui's own. The theme file names this code.
+      assert Theme.decode("a1HvWXNBcL") == {:ok, %Theme{style: "standard"}}
+      assert @css =~ "mix moja_ui.theme a1HvWXNBcL"
     end
 
     test "comes back as the same theme, every choice of every field" do
@@ -20,6 +24,19 @@ defmodule MojaUI.ThemePresetTest do
         assert Theme.decode(code) == {:ok, theme}
         assert byte_size(code) <= 10
       end
+    end
+
+    test "takes the second version only for a movement of its own" do
+      for motion <- Theme.options(:motion) do
+        code = Theme.encode(%Theme{motion: motion})
+        assert String.first(code) == if(motion == "standard", do: "a", else: "b")
+        # Every other choice, and own colours, come back with it.
+        theme = %Theme{style: "round", motion: motion, own: %{{:dark, "link"} => "#0a7f5b"}}
+        assert Theme.decode(Theme.encode(theme)) == {:ok, theme}
+      end
+
+      assert Theme.values(%Theme{motion: "none"}).shared["motion"] == "0"
+      assert Theme.values(%Theme{}).shared["motion"] == "1"
     end
 
     test "carries own colours, in one spelling whatever the order they were given in" do
@@ -65,7 +82,9 @@ defmodule MojaUI.ThemePresetTest do
             "a",
             "a0",
             "a0" <> "1HvWXNBcL",
-            "b27",
+            "c27",
+            # A code of the first version is not one of the second.
+            "b1HvWXNBcL",
             "a1HvWXNBcL ",
             "a1Hv-WXNBc",
             "<script>",
@@ -75,7 +94,7 @@ defmodule MojaUI.ThemePresetTest do
         assert Theme.decode(rubbish) == {:error, :invalid}
       end
 
-      assert Theme.decode("b1HvWXNBcL") == {:error, :version}
+      assert Theme.decode("c1HvWXNBcL") == {:error, :version}
     end
 
     test "shuffle keeps what is locked" do

@@ -30,6 +30,12 @@ defmodule MojaUI.Components.Tooltip do
   text. The element itself keeps `id={@id}`, so `MojaUI.JS.open("#save-tip")`
   and tests use the id you wrote.
 
+  `variant="popover"` is a quiet bubble in the colours of a menu, with a line around it,
+  for a longer hint. `size` is `sm`, `default` or `lg`, which wraps at 20rem. With
+  `arrow={false}` the bubble has no arrow and sits closer:
+
+      <.tooltip_content variant="popover" size="lg" arrow={false}>…</.tooltip_content>
+
   A tooltip cannot be focused and shows nothing on a touch screen (a tap only
   presses the trigger). Never put the only copy of information a touch user
   needs in a tooltip: it takes plain text, no links or buttons. Use a popover
@@ -53,6 +59,31 @@ defmodule MojaUI.Components.Tooltip do
   # from the trigger; UI SDK's `side-offset` is the whole gap, so the same
   # number is added here and the gap matches shadcn's.
   @arrow_size 10
+
+  # Without the arrow, the bubble's distance from the trigger.
+  @gap 4
+
+  @variants %{
+    "default" => nil,
+    "popover" => "border bg-popover text-popover-foreground shadow-md"
+  }
+
+  @sizes %{
+    "sm" => "px-2 py-1 text-[11px]",
+    "default" => nil,
+    "lg" => "max-w-80 px-4 py-2.5 text-sm"
+  }
+
+  # The line goes on around the arrow: a border on all four sides, and only the
+  # half outside the bubble is drawn. The corners are those of the square before
+  # it is turned, so they are physical, like `data-side`.
+  @popover_arrow [
+    "border bg-popover fill-popover",
+    "data-[side=top]:[clip-path:polygon(100%_0,100%_100%,0_100%)]",
+    "data-[side=bottom]:[clip-path:polygon(0_0,100%_0,0_100%)]",
+    "data-[side=left]:[clip-path:polygon(0_0,100%_0,100%_100%)]",
+    "data-[side=right]:[clip-path:polygon(0_0,0_100%,100%_100%)]"
+  ]
 
   attr :id, :string,
     required: true,
@@ -117,6 +148,18 @@ defmodule MojaUI.Components.Tooltip do
 
   attr :align_offset, :integer, default: 0, doc: "Moves it along that edge, in px."
 
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default popover),
+    doc: "`popover`: the colours of a menu, with a line around it."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The space and the type. `lg` is for a sentence, and wraps at 20rem."
+
+  attr :arrow, :boolean, default: true, doc: "The arrow that points at the trigger."
+
   attr :side_offset, :integer,
     default: 0,
     doc: "Pixels between the arrow's tip and the trigger, as shadcn's `sideOffset`."
@@ -126,7 +169,14 @@ defmodule MojaUI.Components.Tooltip do
   slot :inner_block, required: true, doc: "Plain text."
 
   def tooltip_content(assigns) do
-    assigns = assign(assigns, :gap, assigns.side_offset + @arrow_size)
+    assigns =
+      assigns
+      |> assign(:gap, assigns.side_offset + if(assigns.arrow, do: @arrow_size, else: @gap))
+      |> assign(:look, [
+        fetch!(@variants, :variant, assigns.variant),
+        fetch!(@sizes, :size, assigns.size)
+      ])
+      |> assign(:arrow_look, assigns.variant == "popover" && @popover_arrow)
 
     ~H"""
     <ui-tooltip-content
@@ -138,31 +188,48 @@ defmodule MojaUI.Components.Tooltip do
       class={
         cn([
           "z-50 m-0 w-fit origin-(--transform-origin) rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-balance text-background",
-          "overflow-visible transition-[opacity,scale] duration-150 ease-out",
+          "overflow-visible transition-[opacity,scale] duration-(--motion-fast) ease-enter",
           "data-starting-style:scale-95 data-starting-style:opacity-0",
           "data-ending-style:scale-95 data-ending-style:opacity-0",
           "data-instant:transition-none motion-reduce:transition-none",
+          @look,
           @class
         ])
       }
       {@rest}
     >
       {render_slot(@inner_block)}
-      <ui-tooltip-arrow class={
-        cn([
-          "z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground",
-          # UI SDK writes `position`, and `left` or `top` along the edge; these
-          # classes put the arrow on the edge that faces the trigger. `data-side`
-          # is where the bubble landed, in physical terms, so the horizontal
-          # sides use physical `left-full` and `right-full` on purpose.
-          "data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)]",
-          "data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)]",
-          "data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)]",
-          "data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]"
-        ])
-      } />
+      <ui-tooltip-arrow
+        :if={@arrow}
+        class={
+          cn([
+            "z-50 size-2.5 rotate-45 rounded-xs bg-foreground fill-foreground",
+            # UI SDK writes `position`, and `left` or `top` along the edge; these
+            # classes put the arrow on the edge that faces the trigger. `data-side`
+            # is where the bubble landed, in physical terms, so the horizontal
+            # sides use physical `left-full` and `right-full` on purpose.
+            "data-[side=top]:top-full data-[side=top]:-translate-y-[calc(50%+2px)]",
+            "data-[side=bottom]:bottom-full data-[side=bottom]:translate-y-[calc(50%+2px)]",
+            "data-[side=left]:left-full data-[side=left]:-translate-x-[calc(50%+2px)]",
+            "data-[side=right]:right-full data-[side=right]:translate-x-[calc(50%+2px)]",
+            @arrow_look
+          ])
+        }
+      />
     </ui-tooltip-content>
     """
+  end
+
+  defp fetch!(map, name, value) do
+    case map do
+      %{^value => class} ->
+        class
+
+      _ ->
+        raise ArgumentError,
+              "<.tooltip_content> has no #{name} #{inspect(value)}; " <>
+                "use one of #{inspect(Map.keys(map))}"
+    end
   end
 
   # The rendered content, as sdk_root's `remount` term: a change of text gives

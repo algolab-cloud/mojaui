@@ -8,6 +8,8 @@ HTML pamoja na hook yetu (`.NumberInput`) iliyo ndani ya faili ya kijenzi, bila 
 </.field>
 ```
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 ## Kwa nini sehemu ya maandishi
 
 Sehemu ni `type="text"` yenye `inputmode="decimal"` na `role="spinbutton"`, si `type="number"`. Sehemu ya namba huchora kipanga chake, hubadilisha thamani kwa gurudumu la kipanya, hupokea herufi kwenye Firefox, huonyesha thamani kwa lugha ya kivinjari, na hurudisha thamani tupu mtu akiwa katikati ya kuandika `1.`. Hii huhifadhi maandishi kama yalivyoandikwa, huruhusu tu herufi za namba, hutuma thamani yenye `.` kama alama ya desimali, na hupiga hatua zake yenyewe, kwa hiyo hatua ya `0.1` haionyeshi kamwe `0.30000000000000004`. Simu bado inaonyesha kibodi ya desimali. `min`, `max` na `step` hupelekwa kwa teknolojia saidizi kama `aria-valuemin`, `aria-valuemax` na `aria-valuenow`.
@@ -19,6 +21,8 @@ Sehemu ni `type="text"` yenye `inputmode="decimal"` na `role="spinbutton"`, si `
 Kushikilia kitufe hurudia hatua baada ya kusimama kidogo.
 
 Thamani hufika kwa seva kama ya sehemu yoyote ya maandishi: `phx-change` ya fomu huipokea baada ya kila hatua. Vitufe haviko kwenye mpangilio wa Tab (vitufe vya kibodi hufanya kazi hiyo hiyo), na vinapewa jina na `decrease_label` na `increase_label`.
+
+`controls` ni mahali pa vitufe: `split` ni kimoja kila upande, `end` ni vyote viwili mwishoni na namba mwanzoni, na `none` inaviacha, kwa safu nyembamba ambapo vitufe vya kibodi vinatosha. `animate` inafanya namba isogee juu au chini kidogo inapobadilishwa kwa hatua, ili mwelekeo uonekane.
 
 ## Seva ndiyo inayomiliki thamani
 
@@ -37,7 +41,10 @@ Sehemu ya kuandika haina maandishi yanayoonekana yenyewe. Ipe jina kwa `<.label 
 - `min`: thamani ya chini kabisa. Namba, au `nil` kama hakuna.
 - `max`: thamani ya juu kabisa. Namba, au `nil` kama hakuna.
 - `step`: ukubwa wa hatua moja. `PageUp` na `PageDown` huchukua kumi.
-- `size`: `default` ni `h-9` (px 36), `sm` ni `h-8`.
+- `variant`: mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi.
+- `size`: `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`.
+- `controls`: vitufe: `split` (kimoja kila upande), `end` (vyote viwili mwishoni) au `none`.
+- `animate`: namba inasogea kidogo juu au chini inapobadilishwa kwa hatua.
 - `disabled`: huzima sehemu na vitufe vyote viwili.
 - `decrease_label`: jina la kitufe cha kushusha. Chaguo-msingi ni "Punguza" kwa lugha ya ukurasa.
 - `increase_label`: jina la kitufe cha kupandisha. Chaguo-msingi ni "Ongeza" kwa lugha ya ukurasa.

@@ -131,6 +131,11 @@ const examples: Record<string, string[]> = {
   trace: ["basic"],
 };
 
+// An example that grows by itself is shot once its last words are there.
+const settledText: Record<string, string> = {
+  "message_scroller-streaming": "I'll post the result in this thread.",
+};
+
 for (const [component, names] of Object.entries(examples)) {
   test.describe(`${component} @visual`, () => {
     for (const name of names) {
@@ -142,6 +147,11 @@ for (const [component, names] of Object.entries(examples)) {
         await gotoExample(component, name);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await page.evaluate(() => document.fonts.ready);
+        const last = settledText[`${component}-${name}`];
+        if (last)
+          await expect(page.getByText(last)).toBeInViewport({
+            timeout: 20_000,
+          });
         await expect(page).toHaveScreenshot(`${component}-${name}.png`, {
           fullPage: true,
         });

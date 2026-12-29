@@ -77,19 +77,19 @@ defmodule MojaUI.Components.Dialog do
   #   focus:ring-offset-2 focus:outline-hidden` on the close button are gone.
   # - Logical direction: `left-[50%]` is `start-1/2` with the `rtl:` translate
   #   that undoes it, `right-4` is `end-4`, `sm:text-left` is `sm:text-start`.
-  # - Radix's `data-[state=…]:animate-*` classes need tw-animate-css, which MojaUI
+  # - Radix's `data-[state=…]:animate-*` classes need tw-animate-css, which mojaui
   #   does not ship. UI SDK marks the first and last frame with
   #   `data-starting-style` and `data-ending-style`, so the same fade and zoom
   #   are plain transitions on those attributes, off under reduced motion.
   # - The close button's `data-[state=open]:*` colours: UI SDK sets no state on a
   #   close part, so they are dropped.
-  @overlay "fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 " <>
+  @overlay "fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter " <>
              "data-starting-style:opacity-0 data-ending-style:opacity-0 " <>
              "motion-reduce:transition-none"
 
   @content "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] " <>
              "-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border " <>
-             "bg-background p-6 shadow-lg duration-200 " <>
+             "bg-background p-6 shadow-lg duration-(--motion-base) ease-enter " <>
              "transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 " <>
              "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
              "motion-reduce:transition-none sm:max-w-lg"

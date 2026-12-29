@@ -176,7 +176,7 @@ defmodule Mix.Tasks.MojaUi.InitTest do
       output = Enum.join(init!(fixture, ["--yes"]), "\n")
 
       assert output =~
-               "lib/my_app_web/components/core_components.ex defines button, icon, input, as MojaUI does."
+               "lib/my_app_web/components/core_components.ex defines button, icon, input, as mojaui does."
 
       assert output =~ "import MyAppWeb.CoreComponents\n"
 
@@ -394,7 +394,7 @@ defmodule Mix.Tasks.MojaUi.InitTest do
 
       assert patched =~
                ~s|\n/* @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *)); | <>
-                 ~s|(replaced by MojaUI's dark variant in moja_ui.css, which also matches .dark) */\n|
+                 ~s|(replaced by mojaui's dark variant in moja_ui.css, which also matches .dark) */\n|
 
       refute patched =~ ~r/^@custom-variant dark/m
       assert patched =~ ~r/^@custom-variant phx-click-loading/m

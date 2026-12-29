@@ -2,7 +2,7 @@
 // back, the server's open state with no echo, a live form and content the
 // server patches while it is open, ARIA across ticks, a reconnect and live
 // navigation, placement against the trigger, axe in both themes.
-import { test, expect, type Page } from "../fixtures/moja";
+import { test, expect, type Page, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "basic",
@@ -455,7 +455,7 @@ test.describe("placement", () => {
       offset: 4,
       align: "start",
     });
-    // shadcn's box: 288 px wide, 8 px radius, 16 px padding, a 1 px border.
+    // shadcn's box: 288 px wide, rounded-md, 16 px padding, a 1 px border.
     const style = await content.evaluate((el) => {
       const s = getComputedStyle(el);
       return {
@@ -467,7 +467,7 @@ test.describe("placement", () => {
     });
     expect(style).toEqual({
       width: 288,
-      radius: "8px",
+      radius: corners.md,
       padding: "16px",
       border: "1px",
     });

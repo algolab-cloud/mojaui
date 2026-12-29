@@ -4,10 +4,36 @@ msgstr "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%{column}, row %{row}: %{message}"
+msgstr ""
+
+msgid "%{column}: place %{place} of %{count}"
+msgstr ""
+
+msgid "%{count} character"
+msgid_plural "%{count} characters"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} chosen"
+msgstr ""
+
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%{count} minutes"
+msgstr ""
+
+msgid "%{count} more on %{day}"
+msgstr ""
+
+msgid "%{count} of %{limit} characters"
+msgstr ""
+
+msgid "%{count} of %{total} met"
+msgstr ""
 
 msgid "%{count} results"
 msgstr ""
@@ -20,13 +46,85 @@ msgstr[1] ""
 msgid "%{current} of %{total}"
 msgstr ""
 
+msgid "%{day} %{month}"
+msgstr ""
+
+msgid "%{day} %{month} %{year}"
+msgstr ""
+
 msgid "%{done} of %{count} done"
+msgstr ""
+
+msgid "%{from} to %{to}"
 msgstr ""
 
 msgid "%{index} of %{total}"
 msgstr ""
 
 msgid "%{label} did not load. Try again."
+msgstr ""
+
+msgid "%{label} is back as it was."
+msgstr ""
+
+msgid "%{label} is back in its place."
+msgstr ""
+
+msgid "%{label} is no longer here."
+msgstr ""
+
+msgid "%{label} is no longer in the schedule."
+msgstr ""
+
+msgid "%{label} is now %{when}."
+msgstr ""
+
+msgid "%{label} moved to %{list}, position %{position} of %{count}."
+msgstr ""
+
+msgid "%{label} moved to %{when}."
+msgstr ""
+
+msgid "%{label} moved to position %{position} of %{count}."
+msgstr ""
+
+msgid "%{label} picked up. %{change}."
+msgstr ""
+
+msgid "%{label} picked up. %{list}, position %{position} of %{count}."
+msgstr ""
+
+msgid "%{label} picked up. Position %{position} of %{count}."
+msgstr ""
+
+msgid "%{label} put down as it was."
+msgstr ""
+
+msgid "%{label} put down in the same place."
+msgstr ""
+
+msgid "%{label} saved. %{change}."
+msgstr ""
+
+msgid "%{label} was not changed."
+msgstr ""
+
+msgid "%{label} was not moved."
+msgstr ""
+
+msgid "%{list} is full."
+msgstr ""
+
+msgid "%{list}, position %{position} of %{count}."
+msgstr ""
+
+msgid "%{low} and %{high}"
+msgstr ""
+
+msgid "%{month} %{year}"
+msgstr ""
+
+msgid "%{n}% done"
 msgstr ""
 
 msgid "%{size} B"
@@ -56,13 +154,85 @@ msgstr ""
 msgid "%{value} out of %{max}"
 msgstr ""
 
+msgid "%{weekday} %{day} %{month}"
+msgstr ""
+
+msgid "%{weekday} %{day} %{month} %{year}"
+msgstr ""
+
+msgid "(optional)"
+msgstr ""
+
+msgid "(required)"
+msgstr ""
+
+msgid "+%{count} more"
+msgstr ""
+
+msgid "1 card"
+msgid_plural "%{count} cards"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 card of at most %{limit}"
+msgid_plural "%{count} cards of at most %{limit}"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 day"
+msgid_plural "%{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 day later than planned"
+msgid_plural "%{count} days later than planned"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 event"
+msgid_plural "%{count} events"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 hour"
+msgstr ""
+
+msgid "1 pinned"
+msgid_plural "%{count} pinned"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "1 result"
 msgstr ""
+
+msgid "1 row"
+msgid_plural "%{count} rows"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "1 row not saved"
+msgid_plural "%{count} rows not saved"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "1 row selected"
 msgid_plural "%{count} rows selected"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "1 value to correct"
+msgid_plural "%{count} values to correct"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "12 hours"
+msgstr ""
+
+msgid "24 hours"
+msgstr ""
+
+msgid "A line every"
+msgstr ""
 
 msgid "A link works once and for a short time. Ask for a new one."
 msgstr ""
@@ -82,13 +252,40 @@ msgstr ""
 msgid "Add %{tag}"
 msgstr ""
 
+msgid "Add an event on %{day}"
+msgstr ""
+
+msgid "Add filter"
+msgstr ""
+
 msgid "Added"
+msgstr ""
+
+msgid "Agenda"
 msgstr ""
 
 msgid "All"
 msgstr ""
 
+msgid "All day"
+msgstr ""
+
 msgid "All done"
+msgstr ""
+
+msgid "All of %{name}"
+msgstr ""
+
+msgid "All of these"
+msgstr ""
+
+msgid "And %{count} more"
+msgstr ""
+
+msgid "Any of these"
+msgstr ""
+
+msgid "Apply"
 msgstr ""
 
 msgid "Apr"
@@ -97,10 +294,16 @@ msgstr ""
 msgid "April"
 msgstr ""
 
+msgid "Archive"
+msgstr ""
+
 msgid "Ask for a new link"
 msgstr ""
 
 msgid "At most %{count} files, up to %{size} each"
+msgstr ""
+
+msgid "Audio"
 msgstr ""
 
 msgid "Aug"
@@ -109,19 +312,40 @@ msgstr ""
 msgid "August"
 msgstr ""
 
+msgid "Away"
+msgstr ""
+
 msgid "Back"
 msgstr ""
 
 msgid "Back to sign in"
 msgstr ""
 
+msgid "Behaviour"
+msgstr ""
+
 msgid "Belgium"
+msgstr ""
+
+msgid "Below the target of %{target}"
 msgstr ""
 
 msgid "Breadcrumb"
 msgstr ""
 
+msgid "Brightness"
+msgstr ""
+
 msgid "Burundi"
+msgstr ""
+
+msgid "Busy"
+msgstr ""
+
+msgid "Button to add on a day"
+msgstr ""
+
+msgid "Calendar file"
 msgstr ""
 
 msgid "Canada"
@@ -133,10 +357,31 @@ msgstr ""
 msgid "Caps Lock is on"
 msgstr ""
 
+msgid "Cells"
+msgstr ""
+
+msgid "Cells copied: {cells}"
+msgstr ""
+
+msgid "Cells pasted: {cells} of {all}"
+msgstr ""
+
+msgid "Cells: {cells}"
+msgstr ""
+
+msgid "Cells: {cells} · Sum: {sum} · Average: {average}"
+msgstr ""
+
+msgid "Change %{label}"
+msgstr ""
+
 msgid "Change the height"
 msgstr ""
 
 msgid "Changes"
+msgstr ""
+
+msgid "Changes that are not saved"
 msgstr ""
 
 msgid "China"
@@ -154,6 +399,9 @@ msgstr ""
 msgid "Choose %{time} or later."
 msgstr ""
 
+msgid "Choose a colour"
+msgstr ""
+
 msgid "Choose a date"
 msgstr ""
 
@@ -166,7 +414,13 @@ msgstr ""
 msgid "Choose a new password"
 msgstr ""
 
+msgid "Choose a slide"
+msgstr ""
+
 msgid "Choose files"
+msgstr ""
+
+msgid "Clear"
 msgstr ""
 
 msgid "Clear filters"
@@ -178,7 +432,19 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
+msgid "Clock"
+msgstr ""
+
 msgid "Close"
+msgstr ""
+
+msgid "Close all"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Code accepted"
 msgstr ""
 
 msgid "Code copied"
@@ -187,13 +453,28 @@ msgstr ""
 msgid "Collapsed"
 msgstr ""
 
+msgid "Colour"
+msgstr ""
+
+msgid "Colour as text"
+msgstr ""
+
 msgid "Columns"
 msgstr ""
 
 msgid "Command palette"
 msgstr ""
 
+msgid "Compact"
+msgstr ""
+
 msgid "Continue with email"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Copy"
 msgstr ""
 
 msgid "Copy code"
@@ -220,10 +501,19 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
+msgid "Data"
+msgstr ""
+
 msgid "Date range"
 msgstr ""
 
 msgid "Day"
+msgstr ""
+
+msgid "Day begins at"
+msgstr ""
+
+msgid "Day ends at"
 msgstr ""
 
 msgid "Dec"
@@ -233,6 +523,9 @@ msgid "December"
 msgstr ""
 
 msgid "Decrease"
+msgstr ""
+
+msgid "Default"
 msgstr ""
 
 msgid "Deleted"
@@ -250,16 +543,46 @@ msgstr ""
 msgid "Do this later"
 msgstr ""
 
+msgid "Document"
+msgstr ""
+
 msgid "Done"
 msgstr ""
 
 msgid "Done:"
 msgstr ""
 
+msgid "Down"
+msgstr ""
+
 msgid "Down %{change}"
 msgstr ""
 
 msgid "Download %{name}"
+msgstr ""
+
+msgid "Drag over free time to add"
+msgstr ""
+
+msgid "Drag the ends to change the length"
+msgstr ""
+
+msgid "Drag to move"
+msgstr ""
+
+msgid "Draw instead"
+msgstr ""
+
+msgid "Drawing"
+msgstr ""
+
+msgid "E-book"
+msgstr ""
+
+msgid "E-mail message"
+msgstr ""
+
+msgid "Easy to read"
 msgstr ""
 
 msgid "Egypt"
@@ -301,10 +624,25 @@ msgstr ""
 msgid "February"
 msgstr ""
 
+msgid "File"
+msgstr ""
+
 msgid "Files"
 msgstr ""
 
+msgid "Filter %{column}"
+msgstr ""
+
+msgid "Filter by"
+msgstr ""
+
 msgid "Filters"
+msgstr ""
+
+msgid "Filters in force: %{count}"
+msgstr ""
+
+msgid "Filter…"
 msgstr ""
 
 msgid "Finish the date."
@@ -313,7 +651,16 @@ msgstr ""
 msgid "Finish the time."
 msgstr ""
 
+msgid "Fold %{label}"
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
 msgid "Folders"
+msgstr ""
+
+msgid "Font"
 msgstr ""
 
 msgid "Forgot password?"
@@ -322,13 +669,25 @@ msgstr ""
 msgid "Forgot your password?"
 msgstr ""
 
+msgid "Format"
+msgstr ""
+
 msgid "Fr"
 msgstr ""
 
 msgid "France"
 msgstr ""
 
+msgid "Fri"
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
 msgid "From"
+msgstr ""
+
+msgid "From %{time}"
 msgstr ""
 
 msgid "Funnel chart"
@@ -343,19 +702,43 @@ msgstr ""
 msgid "Give your email and we send a link to choose a new one."
 msgstr ""
 
+msgid "Go to a date"
+msgstr ""
+
 msgid "Go to next page"
 msgstr ""
 
 msgid "Go to previous page"
 msgstr ""
 
+msgid "Go to slide %{index}"
+msgstr ""
+
 msgid "Good"
+msgstr ""
+
+msgid "Hard to read"
 msgstr ""
 
 msgid "Highest value"
 msgstr ""
 
+msgid "Hold Shift and press the arrow keys to move it."
+msgstr ""
+
 msgid "Hour"
+msgstr ""
+
+msgid "Hours"
+msgstr ""
+
+msgid "How the filters are put together"
+msgstr ""
+
+msgid "Hue"
+msgstr ""
+
+msgid "Image"
 msgstr ""
 
 msgid "Increase"
@@ -394,6 +777,12 @@ msgstr ""
 msgid "Kenya"
 msgstr ""
 
+msgid "Key or certificate"
+msgstr ""
+
+msgid "Lanes"
+msgstr ""
+
 msgid "Larger than %{size}"
 msgstr ""
 
@@ -406,13 +795,34 @@ msgstr ""
 msgid "Last month"
 msgstr ""
 
+msgid "Last stroke removed"
+msgstr ""
+
+msgid "Length of a free time"
+msgstr ""
+
+msgid "Level %{level}"
+msgstr ""
+
+msgid "Line of the present time"
+msgstr ""
+
+msgid "Lines"
+msgstr ""
+
 msgid "Live"
+msgstr ""
+
+msgid "Load more"
 msgstr ""
 
 msgid "Loading"
 msgstr ""
 
 msgid "Loading %{label}"
+msgstr ""
+
+msgid "Loading more rows"
 msgstr ""
 
 msgid "Look in your email"
@@ -436,6 +846,9 @@ msgstr ""
 msgid "March"
 msgstr ""
 
+msgid "Mark days off"
+msgstr ""
+
 msgid "May"
 msgstr ""
 
@@ -445,6 +858,9 @@ msgstr ""
 msgid "Messages"
 msgstr ""
 
+msgid "Met:"
+msgstr ""
+
 msgid "Minute"
 msgstr ""
 
@@ -452,6 +868,12 @@ msgid "Mo"
 msgstr ""
 
 msgid "Modified"
+msgstr ""
+
+msgid "Mon"
+msgstr ""
+
+msgid "Monday"
 msgstr ""
 
 msgid "Month"
@@ -467,6 +889,21 @@ msgid "More for %{name}"
 msgstr ""
 
 msgid "More pages"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Move %{column} earlier"
+msgstr ""
+
+msgid "Move %{column} later"
+msgstr ""
+
+msgid "Move %{label}"
+msgstr ""
+
+msgid "Moves in steps of"
 msgstr ""
 
 msgid "Mozambique"
@@ -490,13 +927,22 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
+msgid "Next day"
+msgstr ""
+
 msgid "Next month"
 msgstr ""
 
 msgid "Next slide"
 msgstr ""
 
+msgid "Next week"
+msgstr ""
+
 msgid "Nigeria"
+msgstr ""
+
+msgid "No"
 msgstr ""
 
 msgid "No change, %{change}"
@@ -505,10 +951,16 @@ msgstr ""
 msgid "No data"
 msgstr ""
 
+msgid "No dates yet"
+msgstr ""
+
 msgid "No message fits"
 msgstr ""
 
 msgid "No messages"
+msgstr ""
+
+msgid "No more rows"
 msgstr ""
 
 msgid "No more than %{count} tag"
@@ -528,6 +980,21 @@ msgstr ""
 msgid "No results"
 msgstr ""
 
+msgid "None"
+msgstr ""
+
+msgid "Not assigned"
+msgstr ""
+
+msgid "Not met:"
+msgstr ""
+
+msgid "Not saved"
+msgstr ""
+
+msgid "Not signed yet"
+msgstr ""
+
 msgid "Nothing fits these filters"
 msgstr ""
 
@@ -538,6 +1005,9 @@ msgid "Nothing here."
 msgstr ""
 
 msgid "Nothing on this day."
+msgstr ""
+
+msgid "Nothing planned."
 msgstr ""
 
 msgid "Nothing yet"
@@ -564,10 +1034,40 @@ msgstr ""
 msgid "October"
 msgstr ""
 
+msgid "Offline"
+msgstr ""
+
+msgid "On this page"
+msgstr ""
+
+msgid "Online"
+msgstr ""
+
+msgid "Only for large text"
+msgstr ""
+
+msgid "Opacity"
+msgstr ""
+
+msgid "Open %{label}"
+msgstr ""
+
+msgid "Open all"
+msgstr ""
+
 msgid "Optional"
 msgstr ""
 
+msgid "Options"
+msgstr ""
+
+msgid "PDF"
+msgstr ""
+
 msgid "PM"
+msgstr ""
+
+msgid "Page %{n}"
 msgstr ""
 
 msgid "Page %{page} of %{count}"
@@ -606,6 +1106,9 @@ msgstr ""
 msgid "Pick dates"
 msgstr ""
 
+msgid "Pinned"
+msgstr ""
+
 msgid "Planner"
 msgstr ""
 
@@ -615,10 +1118,31 @@ msgstr ""
 msgid "Play the slides"
 msgstr ""
 
+msgid "Position %{position} of %{count}, level %{level}."
+msgstr ""
+
+msgid "Position %{position} of %{count}."
+msgstr ""
+
 msgid "Position in %{name}"
 msgstr ""
 
+msgid "Presentation"
+msgstr ""
+
+msgid "Press Space to pick it up, the arrow keys to move it, Space to put it down and Escape to put it back."
+msgstr ""
+
+msgid "Press Space to pick it up. The left and right arrow keys move it, with Shift its end and with Alt its start. The up and down arrow keys change the progress. Space saves and Escape puts it back."
+msgstr ""
+
+msgid "Press again to confirm"
+msgstr ""
+
 msgid "Previous"
+msgstr ""
+
+msgid "Previous day"
 msgstr ""
 
 msgid "Previous month"
@@ -627,7 +1151,19 @@ msgstr ""
 msgid "Previous slide"
 msgstr ""
 
+msgid "Previous week"
+msgstr ""
+
+msgid "Program"
+msgstr ""
+
 msgid "Projects"
+msgstr ""
+
+msgid "Q%{n}"
+msgstr ""
+
+msgid "Quarter"
 msgstr ""
 
 msgid "Question %{step} of %{total}"
@@ -642,6 +1178,12 @@ msgstr ""
 msgid "Records"
 msgstr ""
 
+msgid "Redo"
+msgstr ""
+
+msgid "Region"
+msgstr ""
+
 msgid "Remove %{name}"
 msgstr ""
 
@@ -651,10 +1193,37 @@ msgstr ""
 msgid "Remove filter %{label}: %{value}"
 msgstr ""
 
+msgid "Repeats"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Reset to defaults"
+msgstr ""
+
 msgid "Resize"
 msgstr ""
 
+msgid "Results: %{count}"
+msgstr ""
+
+msgid "Row"
+msgstr ""
+
 msgid "Row actions"
+msgstr ""
+
+msgid "Row height"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Rows of"
+msgstr ""
+
+msgid "Rows under"
 msgstr ""
 
 msgid "Running"
@@ -666,6 +1235,15 @@ msgstr ""
 msgid "Sa"
 msgstr ""
 
+msgid "Sat"
+msgstr ""
+
+msgid "Saturation"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
 msgid "Saudi Arabia"
 msgstr ""
 
@@ -673,6 +1251,9 @@ msgid "Save"
 msgstr ""
 
 msgid "Save the new password"
+msgstr ""
+
+msgid "Scale"
 msgstr ""
 
 msgid "Scroll to end"
@@ -685,6 +1266,15 @@ msgid "Scrollable region"
 msgstr ""
 
 msgid "Search"
+msgstr ""
+
+msgid "Search a field"
+msgstr ""
+
+msgid "Search a value"
+msgstr ""
+
+msgid "Search all levels"
 msgstr ""
 
 msgid "Search countries"
@@ -702,10 +1292,19 @@ msgstr ""
 msgid "Select all on this page"
 msgstr ""
 
+msgid "Select all rows"
+msgstr ""
+
 msgid "Select an option"
 msgstr ""
 
+msgid "Select group"
+msgstr ""
+
 msgid "Select row"
+msgstr ""
+
+msgid "Select view"
 msgstr ""
 
 msgid "Send"
@@ -738,6 +1337,9 @@ msgstr ""
 msgid "Share of the first stage"
 msgstr ""
 
+msgid "Should have ended"
+msgstr ""
+
 msgid "Show less"
 msgstr ""
 
@@ -753,16 +1355,31 @@ msgstr ""
 msgid "Show results"
 msgstr ""
 
+msgid "Show the full path"
+msgstr ""
+
 msgid "Showing %{first}–%{last} of %{total}"
 msgstr ""
 
 msgid "Sidebar"
 msgstr ""
 
+msgid "Sign here"
+msgstr ""
+
 msgid "Sign in"
 msgstr ""
 
 msgid "Sign in with the new one."
+msgstr ""
+
+msgid "Signature"
+msgstr ""
+
+msgid "Signature cleared"
+msgstr ""
+
+msgid "Signed"
 msgstr ""
 
 msgid "Skip"
@@ -783,7 +1400,13 @@ msgstr ""
 msgid "Speed of %{name}"
 msgstr ""
 
+msgid "Spreadsheet"
+msgstr ""
+
 msgid "Stage"
+msgstr ""
+
+msgid "Starts before %{label} has ended"
 msgstr ""
 
 msgid "Steps"
@@ -793,6 +1416,9 @@ msgid "Stop"
 msgstr ""
 
 msgid "Stop the slides"
+msgstr ""
+
+msgid "Stripes"
 msgstr ""
 
 msgid "Strong"
@@ -807,16 +1433,37 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
+msgid "Sun"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "Swatches"
+msgstr ""
+
 msgid "Sweden"
 msgstr ""
 
+msgid "Table view"
+msgstr ""
+
+msgid "Take a colour from the screen"
+msgstr ""
+
 msgid "Tanzania"
+msgstr ""
+
+msgid "Task"
 msgstr ""
 
 msgid "Team:"
 msgstr ""
 
 msgid "Teams"
+msgstr ""
+
+msgid "Text file"
 msgstr ""
 
 msgid "Th"
@@ -834,6 +1481,12 @@ msgstr ""
 msgid "The connection was lost. Choose the files again."
 msgstr ""
 
+msgid "The next rows did not load."
+msgstr ""
+
+msgid "The target of %{target} is reached"
+msgstr ""
+
 msgid "The upload failed"
 msgstr ""
 
@@ -849,10 +1502,28 @@ msgstr ""
 msgid "This sound could not be played"
 msgstr ""
 
+msgid "This time is taken"
+msgstr ""
+
 msgid "This year"
 msgstr ""
 
+msgid "Thu"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
 msgid "Time"
+msgstr ""
+
+msgid "Time line, %{dates}"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Time zone: %{zone}"
 msgstr ""
 
 msgid "Timeline"
@@ -887,6 +1558,12 @@ msgstr ""
 msgid "Tu"
 msgstr ""
 
+msgid "Tue"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
 msgid "Turkey"
 msgstr ""
 
@@ -896,7 +1573,16 @@ msgstr ""
 msgid "Type a command or search…"
 msgstr ""
 
+msgid "Type your name"
+msgstr ""
+
+msgid "Type your name instead"
+msgstr ""
+
 msgid "Uganda"
+msgstr ""
+
+msgid "Undo"
 msgstr ""
 
 msgid "United Arab Emirates"
@@ -912,6 +1598,12 @@ msgid "Unread"
 msgstr ""
 
 msgid "Unread only"
+msgstr ""
+
+msgid "Until %{time}"
+msgstr ""
+
+msgid "Up"
 msgstr ""
 
 msgid "Up %{change}"
@@ -938,6 +1630,18 @@ msgstr ""
 msgid "Verify"
 msgstr ""
 
+msgid "Very easy to read"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "W%{week}"
+msgstr ""
+
 msgid "Waiting"
 msgstr ""
 
@@ -953,16 +1657,49 @@ msgstr ""
 msgid "Weak"
 msgstr ""
 
+msgid "Wed"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Week"
+msgstr ""
+
+msgid "Week %{week}"
+msgstr ""
+
+msgid "Week numbers"
+msgstr ""
+
+msgid "Week starts on"
+msgstr ""
+
 msgid "Week {number}"
 msgstr ""
 
+msgid "Weekends"
+msgstr ""
+
 msgid "Which messages"
+msgstr ""
+
+msgid "Width of %{column}"
+msgstr ""
+
+msgid "With %{names}"
+msgstr ""
+
+msgid "With Alt and Shift they move its end, with Ctrl and Shift its start."
 msgstr ""
 
 msgid "Write a message…"
 msgstr ""
 
 msgid "Year"
+msgstr ""
+
+msgid "Yes"
 msgstr ""
 
 msgid "Yesterday"
@@ -974,16 +1711,67 @@ msgstr ""
 msgid "You will use it the next time you sign in."
 msgstr ""
 
+msgid "Your name as your signature"
+msgstr ""
+
 msgid "Your password is changed"
 msgstr ""
 
 msgid "Zambia"
 msgstr ""
 
+msgid "after %{labels}"
+msgstr ""
+
+msgid "contains"
+msgstr ""
+
 msgid "dd"
 msgstr ""
 
+msgid "does not contain"
+msgstr ""
+
+msgid "is"
+msgstr ""
+
+msgid "is after"
+msgstr ""
+
+msgid "is any of"
+msgstr ""
+
+msgid "is before"
+msgstr ""
+
+msgid "is between"
+msgstr ""
+
+msgid "is empty"
+msgstr ""
+
+msgid "is less than"
+msgstr ""
+
+msgid "is more than"
+msgstr ""
+
+msgid "is none of"
+msgstr ""
+
+msgid "is not"
+msgstr ""
+
+msgid "is not empty"
+msgstr ""
+
+msgid "milestone"
+msgstr ""
+
 msgid "mm"
+msgstr ""
+
+msgid "not certain"
 msgstr ""
 
 msgid "of"
@@ -998,7 +1786,13 @@ msgstr ""
 msgid "or drop them here"
 msgstr ""
 
+msgid "planned %{dates}"
+msgstr ""
+
 msgid "results"
+msgstr ""
+
+msgid "starts with"
 msgstr ""
 
 msgid "to"
@@ -1014,6 +1808,9 @@ msgid "{day}/{month}/{year}"
 msgstr ""
 
 msgid "{from} – {to}"
+msgstr ""
+
+msgid "{month} {day}"
 msgstr ""
 
 msgid "{month} {day}, {year}"

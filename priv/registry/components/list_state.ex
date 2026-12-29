@@ -50,13 +50,19 @@ defmodule MojaUI.Components.ListState do
     doc: "Defaults to the translated \"Nothing here yet\"."
 
   attr :description, :string, default: nil, doc: "The line under the title."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm),
+    doc: "`sm` takes less room, for a list in a card or a column."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :action, doc: "A button under the text, such as \"Clear filters\" or \"Add the first\"."
 
   def list_empty(assigns) do
     ~H"""
-    <.empty class={cn(["md:p-10", @class])} {@rest}>
+    <.empty size={@size} class={cn([@size != "sm" && "md:p-10", @class])} {@rest}>
       <.empty_header>
         <.empty_media variant="icon"><.icon name={@icon} class="size-6" /></.empty_media>
         <.empty_title>{@title || dgettext("moja_ui", "Nothing here yet")}</.empty_title>

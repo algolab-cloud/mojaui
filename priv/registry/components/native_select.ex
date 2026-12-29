@@ -21,6 +21,11 @@ defmodule MojaUI.Components.NativeSelect do
 
       <.native_select id="fruit" name="fruit" value="banana" options={["Apple", "Banana"]} />
 
+  `variant` is the look of the box: `outline` (a border, the default), `filled` (a
+  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+  The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+  `password_input` and `phone_input`, so the fields of one form can match.
+
   Pass `field={@form[:fruit]}` and the id, name and chosen value come from the form
   field. When the field has been used and has errors, the select gets
   `aria-invalid="true"` and the destructive border. Inside `<.field>` the label,
@@ -64,12 +69,20 @@ defmodule MojaUI.Components.NativeSelect do
             "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
             "dark:aria-invalid:ring-destructive/40"
 
-  # The size changes the box through shadcn's `data-[size=sm]:*` classes above, so
-  # the variants are empty; they are here so an unknown size raises.
+  # `sm` changes the box through shadcn's `data-[size=sm]:*` classes above, so its
+  # variant is empty; it is here so an unknown size raises.
   @styles [
     base: @select,
-    variants: [size: %{"default" => "", "sm" => ""}],
-    defaults: [size: "default"]
+    variants: [
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground ps-1 shadow-none dark:bg-transparent"
+      },
+      size: %{"default" => "", "sm" => "", "lg" => "h-10 text-base"}
+    ],
+    defaults: [variant: "outline", size: "default"]
   ]
 
   @option "bg-[Canvas] text-[CanvasText]"
@@ -94,10 +107,17 @@ defmodule MojaUI.Components.NativeSelect do
     default: nil,
     doc: "Adds an empty first option with this text, such as \"Choose a fruit\"."
 
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
   attr :size, :string,
     default: "default",
-    values: ~w(default sm),
-    doc: "`default` is `h-9` (36 px), `sm` is `h-8`."
+    values: ~w(default sm lg),
+    doc: "`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`."
 
   attr :multiple, :boolean, default: false
   attr :disabled, :boolean, default: false

@@ -50,6 +50,10 @@ Kwa kawaida kila paneli ni kisanduku chake, kwenye safu ya juu kabisa, kimewekwa
 
 `current` kwenye `navigation_menu_link` huweka alama kwenye kiungo cha ukurasa unaoonyeshwa: kinapata `aria-current="page"` na mtindo wa rangi ya msisitizo. Kiweke kutoka kwenye njia (`current={@live_action == :start}`); kinafuata `patch` au `navigate` bila paneli kufungwa. Kufuata kiungo hufunga menyu.
 
+## Viungo vinavyosogea
+
+`hover` kwenye `navigation_menu_link` ni ya kiungo chenye kichwa na maandishi ndani ya paneli: `lift` hukiinua kidogo, na `nudge` husogeza mshale ambao ni ikoni yake ya mwisho. Kitovu cha kibodi hufanya vivyo hivyo.
+
 ## Sifa
 
 ### navigation_menu
@@ -109,6 +113,7 @@ Kwa kawaida kila paneli ni kisanduku chake, kwenye safu ya juu kabisa, kimewekwa
 - `navigate`: kama kwenye `Phoenix.Component.link/1`.
 - `patch`: kama kwenye `Phoenix.Component.link/1`.
 - `href`: kama kwenye `Phoenix.Component.link/1`.
+- `hover`: mwendo chini ya kielekezi: `none`, `lift` au `nudge`.
 - `close_on_select`: kama kufuata kiungo kunafunga menyu. Ya UI SDK yenyewe: ndiyo.
 - `class`: madarasa ya ziada kwenye `<a>`. Kiungo cha ngazi ya juu kinatoa `navigation_menu_trigger_style()`.
 - `rest`: sifa nyingine kwenye `<a>`.

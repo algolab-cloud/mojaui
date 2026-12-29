@@ -10,7 +10,7 @@ Most components send no JavaScript at all. This page is about the rest: where th
 `mix moja_ui.add` keeps the list of widgets in `assets/js/moja_ui.js`:
 
 ```js
-// UI SDK widgets used by MojaUI components. Managed by mix moja_ui.add.
+// UI SDK widgets used by mojaui components. Managed by mix moja_ui.add.
 import "moja_ui/dialog"
 import "moja_ui/select"
 ```

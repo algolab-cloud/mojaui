@@ -53,7 +53,7 @@ defmodule MojaUIDocs.Components.SwitchTest do
 
     test "an unknown size raises with the allowed values" do
       assert_raise ArgumentError,
-                   ~r/invalid value "huge" for attribute size.*"default", "sm"/,
+                   ~r/invalid value "huge" for attribute size.*"default", "lg", "sm"/,
                    fn ->
                      render_switch(id: "x", size: "huge")
                    end
@@ -65,7 +65,7 @@ defmodule MojaUIDocs.Components.SwitchTest do
       for class <- [
             "pointer-events-none",
             "absolute",
-            "block",
+            "flex",
             "rounded-full",
             "bg-background",
             "size-4",

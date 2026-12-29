@@ -46,17 +46,15 @@ defmodule MojaUIDocsWeb.ErrorHTML do
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
-        <title>{title(@code)} · MojaUI</title>
+        <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
+        <title>{title(@code)} · mojaui</title>
         <MojaUIDocsWeb.Layouts.theme_script />
         <link rel="stylesheet" href={~p"/assets/css/app.css"} />
       </head>
       <body class="flex min-h-svh flex-col bg-background text-foreground antialiased">
         <header class="mx-auto flex h-14 w-full max-w-[90rem] items-center px-4 lg:px-6">
           <a href="/" class="inline-flex h-9 items-center gap-2 rounded-md px-1 font-semibold lg:px-2">
-            <span class="inline-flex size-6 items-center justify-center rounded-sm bg-primary text-xs text-primary-foreground">
-              M
-            </span>
-            <span>MojaUI</span>
+            <MojaUIDocsWeb.Layouts.logo />
           </a>
         </header>
         <main class="mx-auto flex w-full max-w-160 flex-1 flex-col items-center justify-center px-4 pb-32 text-center">

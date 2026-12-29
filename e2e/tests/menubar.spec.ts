@@ -6,7 +6,7 @@
 // ticks, a reconnect and a live navigation, geometry against shadcn/ui, and
 // axe in both themes.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["basic", "with_options"] as const;
 
@@ -524,7 +524,7 @@ test.describe("shape", () => {
       };
     });
     expect(css).toEqual({
-      radius: "8px",
+      radius: corners.md,
       padding: "4px",
       border: "1px",
       shadow: true,
@@ -541,7 +541,7 @@ test.describe("shape", () => {
       };
     });
     expect(tcss).toEqual({
-      radius: "6px",
+      radius: corners.sm,
       paddingX: "8px",
       font: "500",
       size: "14px",
@@ -557,7 +557,7 @@ test.describe("shape", () => {
       const cs = getComputedStyle(el);
       return { radius: cs.borderTopLeftRadius, padding: cs.paddingLeft };
     });
-    expect(ccss).toEqual({ radius: "8px", padding: "4px" });
+    expect(ccss).toEqual({ radius: corners.md, padding: "4px" });
     // The open menu's trigger shows the accent.
     const open = await b.trigger("app-bar-file").evaluate((el) => {
       const probe = document.createElement("div");

@@ -46,9 +46,20 @@ defmodule MojaUI.Components.Slider do
   bottom. It fills the height of its box and is at least 11rem tall; `class` sets
   another height (`h-60 min-h-0`).
 
+  ## Size, colour, marks and the value
+
+  `size` is `sm`, `default` or `lg`, `tone` the colour of the filled part. `marks` draws
+  a small line at each number you give, with a text under it when you pass
+  `{number, text}`; the marks do not hold the handle, `step` does. `bubble` shows the
+  number at the handle: `active` while the handle has the focus, `always` all the time,
+  with `suffix` after it (`"%"`), which a screen reader hears too.
+
+  With any of these a slider is drawn like one with several handles, by the hook, so it
+  needs an `id`.
+
   ## The filled part
 
-  This is about the slider with one handle that lies flat; the others keep their
+  This is about the plain slider with one handle that lies flat; the others keep their
   filled part right by themselves.
 
   Firefox draws the filled part of the track itself, and keeps it under the thumb
@@ -107,6 +118,54 @@ defmodule MojaUI.Components.Slider do
           "[&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-primary " <>
           "[&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm"
 
+  # The box, the track across it and the thumb of each size; `--thumb` is the thumb's
+  # width, from which the track's ends are counted.
+  @sizes %{
+    "default" => %{
+      flat: "h-4 [--thumb:1rem]",
+      upright: "w-4 [--thumb:1rem]",
+      track_flat: "inset-y-[5px]",
+      track_upright: "inset-x-[5px]",
+      thumb: ""
+    },
+    "sm" => %{
+      flat: "h-3 [--thumb:0.75rem]",
+      upright: "w-3 [--thumb:0.75rem]",
+      track_flat: "inset-y-1",
+      track_upright: "inset-x-1",
+      thumb: "size-3"
+    },
+    "lg" => %{
+      flat: "h-6 [--thumb:1.5rem]",
+      upright: "w-6 [--thumb:1.5rem]",
+      track_flat: "inset-y-2",
+      track_upright: "inset-x-2",
+      thumb: "size-6"
+    }
+  }
+
+  @range_tones %{
+    "primary" => "bg-primary",
+    "neutral" => "bg-muted-foreground",
+    "success" => "bg-success",
+    "destructive" => "bg-destructive"
+  }
+
+  @thumb_tones %{
+    "primary" => "",
+    "neutral" => "border-muted-foreground",
+    "success" => "border-success",
+    "destructive" => "border-destructive"
+  }
+
+  # The number at a handle. The input next to it says the same to a screen reader.
+  @bubble "pointer-events-none absolute z-10 rounded-xs bg-primary px-1.5 py-0.5 text-xs " <>
+            "font-medium whitespace-nowrap text-primary-foreground tabular-nums"
+
+  @bubble_active "scale-75 opacity-0 transition-[scale,opacity] duration-(--motion-fast) " <>
+                   "ease-enter group-has-[input:focus]/thumb:scale-100 " <>
+                   "group-has-[input:focus]/thumb:opacity-100"
+
   @thumb "absolute size-4 rounded-full border border-primary bg-white shadow-sm " <>
            "after:absolute after:-inset-1.5 has-focus-visible:outline-2 " <>
            "has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
@@ -138,6 +197,27 @@ defmodule MojaUI.Components.Slider do
     default: nil,
     doc: "Names of the handles, lowest first, instead of \"Lowest value\" and \"Highest value\"."
 
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The handle: 12 px, 16 px or 24 px, and a track to match."
+
+  attr :tone, :string,
+    default: "primary",
+    values: ~w(primary neutral success destructive),
+    doc: "The colour of the filled part and the handle's line."
+
+  attr :marks, :list,
+    default: [],
+    doc: "Numbers to mark on the track, or `{number, text}` to write a text at the mark."
+
+  attr :bubble, :string,
+    default: "none",
+    values: ~w(none active always),
+    doc: "Shows the number at the handle: while it has the focus, or always."
+
+  attr :suffix, :string, default: nil, doc: "Written after the number in the bubble, such as `%`."
+
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged after the base classes, so the caller wins."
 
@@ -161,6 +241,10 @@ defmodule MojaUI.Components.Slider do
   def slider(%{value: value} = assigns) when is_list(value), do: handles(assigns, value)
 
   def slider(%{orientation: "vertical"} = assigns), do: handles(assigns, assigns[:value])
+
+  def slider(%{size: size, tone: tone, marks: marks, bubble: bubble} = assigns)
+      when size != "default" or tone != "primary" or marks != [] or bubble != "none",
+      do: handles(assigns, assigns[:value])
 
   def slider(assigns) do
     lo = number(assigns.min, 0)
@@ -195,7 +279,8 @@ defmodule MojaUI.Components.Slider do
   # One native input for each handle, invisible over a thumb of our own, so the
   # track can stand upright and hold several.
   defp handles(%{id: nil}, _value) do
-    raise ArgumentError, "slider needs an :id when it has several handles or is vertical"
+    raise ArgumentError,
+          "slider needs an :id when it has several handles, is vertical, or has a size, tone, marks or bubble"
   end
 
   defp handles(assigns, value) do
@@ -204,6 +289,8 @@ defmodule MojaUI.Components.Slider do
     several? = is_list(value)
     values = if several?, do: Enum.sort_by(value, &number(&1, lo)), else: [value]
     count = length(values)
+    # The browser starts an input without a value in the middle; so does the bubble.
+    shown = Enum.map(values, &(&1 || middle(lo, hi)))
     name = handle_name(assigns[:name], several?)
     fractions = Enum.map(values, &fraction(number(&1, (lo + hi) / 2), lo, hi))
 
@@ -215,10 +302,12 @@ defmodule MojaUI.Components.Slider do
         else: {%{}, assigns.rest}
 
     handles =
-      for {{value, at}, index} <- values |> Enum.zip(fractions) |> Enum.with_index(1) do
+      for {{value, shown, at}, index} <-
+            [values, shown, fractions] |> Enum.zip() |> Enum.with_index(1) do
         %{
           id: if(index == 1, do: assigns.id, else: "#{assigns.id}-#{index}"),
           value: value,
+          text: "#{shown}#{assigns.suffix}",
           style: "--at: #{at}",
           label: if(several?, do: handle_label(assigns.labels, index, count))
         }
@@ -227,6 +316,11 @@ defmodule MojaUI.Components.Slider do
     assigns =
       assigns
       |> assign(:several?, several?)
+      |> assign(:shape, Map.fetch!(@sizes, assigns.size))
+      |> assign(:range_tone, Map.fetch!(@range_tones, assigns.tone))
+      |> assign(:thumb_tone, Map.fetch!(@thumb_tones, assigns.tone))
+      |> assign(:mark_list, marks(assigns.marks, lo, hi))
+      |> assign(:bubble_class, [@bubble, assigns.bubble == "active" && @bubble_active])
       |> assign(:vertical?, assigns.orientation == "vertical")
       |> assign(:handles, handles)
       |> assign(:name, name)
@@ -246,10 +340,19 @@ defmodule MojaUI.Components.Slider do
       data-orientation={@orientation}
       data-min-distance={@min_distance}
       data-disabled={@disabled}
+      data-suffix={@suffix}
       class={
         cn([
           "relative block touch-none select-none",
-          if(@vertical?, do: "h-full min-h-44 w-4", else: "h-4 w-full"),
+          if(@vertical?,
+            do: ["h-full min-h-44", @shape.upright],
+            else: [
+              "w-full",
+              @shape.flat,
+              @bubble == "always" && "mt-8",
+              Enum.any?(@mark_list, & &1.text) && "mb-7"
+            ]
+          ),
           if(@disabled, do: "cursor-not-allowed opacity-50", else: "cursor-pointer"),
           @class
         ])
@@ -261,29 +364,51 @@ defmodule MojaUI.Components.Slider do
         data-slot="slider-track"
         class={[
           "absolute overflow-hidden rounded-full bg-muted",
-          if(@vertical?, do: "inset-y-0 inset-x-[5px]", else: "inset-x-0 inset-y-[5px]")
+          if(@vertical?,
+            do: ["inset-y-0", @shape.track_upright],
+            else: ["inset-x-0", @shape.track_flat]
+          )
         ]}
       >
         <span
           data-slot="slider-range"
           class={[
-            "absolute bg-primary",
+            "absolute",
+            @range_tone,
             if(@vertical?,
-              do: "inset-x-0 top-[calc(0.5rem_+_(100%_-_1rem)_*_(1_-_var(--high)))]",
-              else: "inset-y-0 end-[calc(0.5rem_+_(100%_-_1rem)_*_(1_-_var(--high)))]"
+              do: "inset-x-0 top-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_(1_-_var(--high)))]",
+              else: "inset-y-0 end-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_(1_-_var(--high)))]"
             ),
             range_start(@vertical?, @several?)
           ]}
         ></span>
       </span>
       <span
+        :for={mark <- @mark_list}
+        aria-hidden="true"
+        data-slot="slider-mark"
+        class={[
+          "pointer-events-none absolute flex items-center gap-1 text-xs text-muted-foreground tabular-nums",
+          if(@vertical?,
+            do:
+              "start-full ms-1 translate-y-1/2 bottom-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--at))]",
+            else:
+              "top-full mt-1 -translate-x-1/2 flex-col rtl:translate-x-1/2 start-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--at))]"
+          )
+        ]}
+        style={mark.style}
+      >
+        <span class={["bg-muted-foreground", if(@vertical?, do: "h-px w-1", else: "h-1 w-px")]}></span>
+        <span :if={mark.text} class="whitespace-nowrap">{mark.text}</span>
+      </span>
+      <span
         :for={handle <- @handles}
         data-slot="slider-thumb"
         class={[
-          thumb(),
+          cn(["group/thumb", thumb(), @shape.thumb, @thumb_tone]),
           if(@vertical?,
-            do: "inset-x-0 bottom-[calc((100%_-_1rem)_*_var(--at))]",
-            else: "inset-y-0 start-[calc((100%_-_1rem)_*_var(--at))]"
+            do: "inset-x-0 bottom-[calc((100%_-_var(--thumb))_*_var(--at))]",
+            else: "inset-y-0 start-[calc((100%_-_var(--thumb))_*_var(--at))]"
           )
         ]}
         style={handle.style}
@@ -298,10 +423,23 @@ defmodule MojaUI.Components.Slider do
           step={@step}
           disabled={@disabled}
           aria-label={handle.label}
+          aria-valuetext={@suffix && handle.text}
           aria-orientation={@vertical? && "vertical"}
           class="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
           {@input_rest}
         />
+        <span
+          :if={@bubble != "none"}
+          aria-hidden="true"
+          data-slot="slider-bubble"
+          class={[
+            @bubble_class,
+            if(@vertical?,
+              do: "end-full top-1/2 me-2 -translate-y-1/2",
+              else: "start-1/2 bottom-full mb-1.5 -translate-x-1/2 rtl:translate-x-1/2"
+            )
+          ]}
+        >{handle.text}</span>
       </span>
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".Slider">
@@ -335,6 +473,10 @@ defmodule MojaUI.Components.Slider do
           const parts = this.inputs().map((input) => {
             const part = this.part(input)
             input.parentElement.style.setProperty("--at", part)
+            const text = input.value + (this.el.dataset.suffix || "")
+            const bubble = input.parentElement.querySelector("[data-slot=slider-bubble]")
+            if (bubble && bubble.textContent !== text) bubble.textContent = text
+            if (this.el.dataset.suffix) input.setAttribute("aria-valuetext", text)
             return part
           })
           if (!parts.length) return
@@ -400,15 +542,27 @@ defmodule MojaUI.Components.Slider do
 
   defp thumb, do: @thumb
 
+  defp middle(lo, hi) do
+    half = (lo + hi) / 2
+    if half == trunc(half), do: trunc(half), else: half
+  end
+
+  defp marks(marks, lo, hi) do
+    for mark <- marks do
+      {at, text} = if is_tuple(mark), do: mark, else: {mark, nil}
+      %{text: text, style: "--at: #{fraction(number(at, lo), lo, hi)}"}
+    end
+  end
+
   # With one handle the filled part starts at the end of the track.
   defp range_start(true, false), do: "bottom-0"
   defp range_start(false, false), do: "start-0"
 
   defp range_start(true, true),
-    do: "bottom-[calc(0.5rem_+_(100%_-_1rem)_*_var(--low))]"
+    do: "bottom-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--low))]"
 
   defp range_start(false, true),
-    do: "start-[calc(0.5rem_+_(100%_-_1rem)_*_var(--low))]"
+    do: "start-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--low))]"
 
   defp group_attr?("aria-invalid"), do: false
   defp group_attr?("aria-" <> _name), do: true

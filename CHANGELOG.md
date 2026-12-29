@@ -2,7 +2,129 @@
 
 ## Unreleased
 
-144 registry entries (92 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 857 examples.
+161 registry entries (109 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 1075 examples.
+
+### Things to move, bigger tables, and charts with a look
+
+- `sortable`, `kanban` and `event_calendar`, new: rows, tiles, nested items, cards and events move by pointer,
+  touch or keys, with one event that the server may refuse.
+- `event_calendar`: month, week, day, several days, agenda and lanes (a column for each person or room), chosen from
+  a menu or with a key; settings that a person changes (`on_settings`); events with an icon, avatars or a badge,
+  stretched at both ends; free time taken by dragging; "+N more" opens the rest. `class` sets the height.
+  The title opens a month to go to a date, `loading` shows a skeleton, and a person can set the hours shown.
+- `event_calendar`: events that repeat (`MojaUI.Repeat`, which the host can use for its own ranges) and `time_zone`.
+- `gantt`, new: a schedule on a time line with links, milestones, summaries, planned against real dates, and
+  changes by pointer, touch or keys. Its bar is the calendar's: Today, the scale as a menu, arrows, the period shown.
+- `data_table`: groups with subtotals, rows under rows, pinned rows, a view that a person chooses, a filter row,
+  typing in a cell with "Save" and "Discard", column widths, and more rows on scroll. It is now class B: rebuild
+  your bundle. `MojaUI.TableQuery` keeps the state of all of it. A table that sets none of these is as before.
+- `data_table`: long lists with `on_window`, which keeps only the rows near the view in the page; rows in another
+  order with `on_order`, and columns with `columns_movable`, by pointer, touch or keys. `MojaUI.TableQuery`:
+  `window/2`, `select/3`, `reorder/3` and `unsort`.
+- Stripes, checks and grid lines (`chart`, `time_chart`, `gantt`, `color_picker`) are drawn in the right place in
+  Firefox.
+- `event_calendar` and `gantt`: in Safari the focus goes back to the button after its menu. `data_table`: Tab held
+  down in a long list waits for the next rows and no longer leaves the table.
+- `combobox`: pressed again while it still closes, it takes the focus and can be typed in. `kanban` and `sortable`: a card
+  dropped on a full list stays where it was, and the focus stays with a card that somebody else moves.
+- The website has a new home page: live tiles to play with, the large components, a theme to try, and questions.
+  The list of components shows a picture of each new one.
+- `MojaUI.CN`: a class list that was merged before is only looked up, which makes every component faster to render.
+  `w-(--name)` and the like now replace an earlier value, and are replaced by a later one.
+- `cell_chart`, new: a small line, bar, ring, change, score or shade inside a table cell.
+- `spreadsheet`, new: cells to choose as a range, copy, paste, fill and undo.
+- `color_picker`, `signature_pad`, `filter_builder`, `cascader`, `file_type` and `scroll_spy`, new.
+- `chart`: `fill`, `stroke`, `glow` and `dots` for the whole chart or for one series, `reveal`, `highlight`,
+  `trace`, `legend_shape`, `tooltip`, `background`, `brush`, `group`, `loading`, `on_select`, an unfinished last
+  period (`pending`), heatmaps and flow charts. 47 new examples and a playground that writes the line to copy.
+- **Movement on hover**, off by default: `hover` on `card`, `item`, `button`, `icon_tile`, `avatar`,
+  `avatar_group`, `badge`, `stat`, `bar_list`, `time_chart`, `empty_media`, `carousel_thumbnail` and
+  `navigation_menu_link`. It follows `--motion`, a touch does not start it, and the keyboard focus gives the
+  same. `card` is now class B, for the script of `hover="light"`: rebuild your bundle.
+- `facts`: `layout="columns"`. `list_empty`: `size="sm"`. `spinner`: the dots, bars and grid swell in turn.
+- More to choose in spinner, separator, avatar, kbd, empty, breadcrumb, pagination, scroll_area, table, tree,
+  time_chart, tooltip, hover_card, carousel and card; `breadcrumb_trail`, `pagination_pages`, `carousel_dots`
+  and `carousel_thumbnails`, new.
+- Form fields: the looks `outline`, `filled` and `underline`, and a large size. `textarea`: a counter.
+  `password_input`: requirements. `radio_group`: cards. `checkbox`: sizes and tones. `slider`: marks and a bubble
+  with the value. `input_otp`: separate boxes, masked, accepted. `field`: required and optional marks.
+  `calendar`: round days. `questionnaire`: a progress bar. `animate` on several of them.
+
+Copy the blocks after "Motion" from the package's `moja_ui.css` into yours, and for the new charts the list of
+ECharts parts from the guide "Charts".
+
+Re-copy: avatar, badge, bar_list, breadcrumb, button, calendar, card, carousel, chart, checkbox, data_table, empty,
+field, file_upload, hover_card, icon_tile, input, input_otp, item, kbd, list_state, native_select, navigation_menu,
+number_input, pagination, panel, password_input, phone_input, questionnaire, radio_group, scroll_area, separator,
+slider, spinner, stat, table, tags_input, textarea, time_chart, tooltip, tree.
+
+### More movement, and more to choose
+
+- Popups, dialogs, menus and the sidebar follow `--motion`; `select` and `combobox` open as a popover does.
+- `tabs`, `nav_tabs` and `segmented_tabs`: the mark slides to the chosen one (CSS anchors).
+- `accordion` and `collapsible`: open over their height, in browsers with `interpolate-size`.
+- `animated_number`, new: digits that roll to the new value. `stat`: `animate` uses it and draws the graph.
+- `switch`: size `lg`, `on_icon`, `off_icon`. `progress`: `size`, `tone`, `animate`, and the bar of no known
+  length travels. `meter`: `size`, `animate`. `bar_list`: `animate`. `skeleton`: `animation`.
+- `accordion`: `variant="separate"`, and `icon` on the trigger. `rating`: `icon`.
+- `alert`: `dismissible` with `on_dismiss`, and `animate`. `radio_group`, `stepper`, `toggle`: small movements.
+- `timeline_item`, `message` and `funnel_chart`: `animate`.
+- `swap`, new: one of several contents in one place. Every `transition-*` class without a length of its own
+  follows `--motion` too, in your own markup as well.
+- `copy_button` and `hold_button`, new. `badge`: `dot`, still or pulsing. `button`: the states change without a
+  blur, which froze WebKit where it has no graphics card.
+- The theme has `motion`: `standard`, `none`, `quick`, `slow`. A code with one of the last three starts with `b`.
+- `icon`: `heart`.
+
+Copy the blocks after "Motion" from the package's `moja_ui.css` into yours; without them these parts look as
+before and stand still.
+
+Re-copy: accordion, alert, alert_dialog, badge, bar_list, button, combobox, context_menu, date_picker, dialog,
+dropdown_menu, dropdown_menu_extras, funnel_chart, hover_card, icon, item, menubar, message, meter, navigation_menu, popover,
+progress, radio_group, rating, segmented, select, sidebar, skeleton, stat, stepper, switch, tabs, timeline, toggle,
+toggle_group, tooltip.
+
+### Calendar keys
+
+- `calendar` and `date_picker`: a key that moves into another month keeps focus on the day it moved to.
+  In Chromium focus was lost to the page whenever the two months shared a week. The fix is in
+  the JavaScript of the package: rebuild your bundle.
+
+### Movement, and a calm default
+
+- `--motion` in the theme: 1 as designed, 0 for none, and 0 by itself under reduced motion.
+  `ease-enter`, `--motion-fast`, `-base`, `-slow` and `--press` come with it. No new dependency.
+- `button`: a soft press, and `state` (`idle`, `loading`, `success`, `error`) with `loading_label`,
+  `success_label` and `error_label`. The label changes in place and the width stays.
+- `checkbox`: the tick is drawn. `sonner`: toasts slide in and make room for each other, with
+  filled marks and a quieter action. `time_chart` and `chart`: values move to their new place.
+- `kbd`: the smallest corner, so a key is no pill with softer corners.
+- `button` `xs` and `icon-xs`, and the small buttons in `sonner` and `toolbar`: `rounded-sm`, for the same reason.
+- `badge` and `alert`: fainter lines and tints in the soft variants.
+- **The default look is now "Calm"**, a ninth theme style: faint lines, hardly any shadow and softer
+  corners (`--radius: 0.875rem`). The look before it is the style "Standard":
+  `mix moja_ui.theme a1HvWXNBcL`. An app that has mojaui keeps its look; for the new one, run
+  `mix moja_ui.theme a1vtHo3ljI`.
+- Adapted from the MIT part of beUI: see `THIRD_PARTY_NOTICES.md`.
+
+Copy the lines of `--motion` and the block "Motion" from the package's `moja_ui.css` into yours; without
+them nothing moves.
+
+Re-copy: button, checkbox, sonner, badge, alert, kbd, toolbar, chart, time_chart.
+
+### Cards, tables and status colours
+
+- `card`: `variant`, with `outline`, `muted` and `frame` beside the default. A frame is a muted
+  tray whose `card_content` parts are raised panels. Five more examples.
+- `icon_tile`, new: a square that gives an icon the same size and surface everywhere.
+- `badge`: `success`, `warning`, `info` and `destructive-soft`. `alert`: `success`, `warning` and
+  `info`. Light tints with a coloured icon and text in the colour of the page.
+- `data_table`: a `:detail` that opens under a row, a `:toolbar`, totals with `foot`, a heading that
+  stays with `scroll_class`, a `pinned` column, `variant="frame"`, `size="sm"`, `striped` and `lines`.
+  `MojaUI.TableQuery` has `expand/2` and `expanded?/2`. `table`: `container_class`.
+- Some of these looks are adapted from the MIT part of ReUI: see `THIRD_PARTY_NOTICES.md`.
+
+Re-copy: card, badge, alert, table, data_table.
 
 ### Fixed
 

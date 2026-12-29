@@ -1,6 +1,6 @@
 # AI tools
 
-Coding assistants do well with MojaUI for a simple reason: the components are in your repository, where the tool can read them. A few lines make it better still.
+Coding assistants do well with mojaui for a simple reason: the components are in your repository, where the tool can read them. A few lines make it better still.
 
 ## Tell it the rules
 
@@ -9,7 +9,7 @@ Put this in the file your tool reads, such as `AGENTS.md` or `CLAUDE.md`, and ch
 ```text
 ## User interface
 
-- Use the MojaUI components in lib/my_app_web/components/ui. Read the
+- Use the mojaui components in lib/my_app_web/components/ui. Read the
   @moduledoc of a component before you use it: it has a sample and the keys.
 - See what exists with `mix moja_ui.list`, and add with
   `mix moja_ui.add <name> --yes`. Never copy a component by hand.

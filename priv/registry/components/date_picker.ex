@@ -121,7 +121,7 @@ defmodule MojaUI.Components.DatePicker do
   # a bordered box. The presets sit in two columns, so the popup keeps the
   # calendar's width. `m-0`: the top layer's `margin: auto` would centre it.
   @content "z-50 m-0 max-h-(--available-height) w-auto overflow-y-auto origin-(--transform-origin) rounded-md border bg-popover p-0 " <>
-             "text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out " <>
+             "text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
              "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
              "data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none"
 

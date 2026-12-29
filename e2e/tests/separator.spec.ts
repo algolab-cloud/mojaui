@@ -4,7 +4,13 @@
 // Kiswahili text, and axe on every example in both themes.
 import { test, expect } from "../fixtures/moja";
 
-const EXAMPLES = ["horizontal", "vertical", "semantic"] as const;
+const EXAMPLES = [
+  "horizontal",
+  "vertical",
+  "semantic",
+  "lines",
+  "label",
+] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -119,5 +125,26 @@ test.describe("languages", () => {
     await expect(page.getByText("Docs", { exact: true })).toBeVisible();
     await gotoExample("separator", "vertical", { locale: "sw" });
     await expect(page.getByText("Nyaraka", { exact: true })).toBeVisible();
+  });
+});
+
+test.describe("words in the line", () => {
+  test("the lines fill the room beside the words, on one or both sides", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("separator", "label");
+    const rows = page.locator("[data-slot=separator]");
+    const widths = (n: number) =>
+      rows
+        .nth(n)
+        .locator("> [aria-hidden=true]")
+        .evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().width),
+        );
+    const [before, after] = await widths(0);
+    expect(before).toBeGreaterThan(50);
+    expect(after).toBeCloseTo(before, 0);
+    expect(await widths(1)).toHaveLength(1);
   });
 });

@@ -19,6 +19,16 @@ defmodule MojaUI.Components.InputOtp do
   separator between the groups: `groups={[3, 3]}` draws `000-000`. The sizes
   must add up to `length`.
 
+  `variant` is `joined` (one row of boxes that share their lines) or `separate` (a box of
+  its own for each character). `size` is `sm`, `default` or `lg`. `mask` draws dots in
+  the slots, for a PIN typed where others can see the screen; the input itself stays a
+  text field, so a screen reader still reads what is typed.
+
+  `success` says that the code was right: the slots take the success colour, a tick
+  follows them and "Code accepted" is read out. Pass `false` until then, so the place
+  for the message is there. With `animate` each character rises into its slot, and the
+  row shakes once when the server refuses the code.
+
   `pattern` is `"digits"` (the default) or `"alphanumeric"`. A key the pattern
   does not allow is ignored, and a pasted or autofilled code is stripped of
   what it does not allow (`"123 456"` becomes `123456`). A paste of a full code
@@ -58,6 +68,7 @@ defmodule MojaUI.Components.InputOtp do
   | A digit (a letter or digit with `alphanumeric`) | Fills the slot and moves on |
   """
   use MojaUI.Component
+  use Gettext, backend: MojaUI.Host.Gettext
 
   import MojaUI.Components.Icon, only: [icon: 1]
 
@@ -72,9 +83,23 @@ defmodule MojaUI.Components.InputOtp do
                 "last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 " <>
                 "data-[active=true]:border-ring data-[active=true]:ring-[1.5px] " <>
                 "data-[active=true]:ring-inset data-[active=true]:ring-ring " <>
+                "group-data-[success=true]/otp:border-success " <>
                 "group-data-[invalid=true]/otp:border-destructive " <>
                 "group-data-[invalid=true]/otp:data-[active=true]:border-destructive " <>
                 "group-data-[invalid=true]/otp:data-[active=true]:ring-destructive"
+
+  @slot_styles [
+    base: @slot_class,
+    variants: [
+      variant: %{"joined" => "", "separate" => "rounded-md border-s"},
+      size: %{
+        "default" => "",
+        "sm" => "h-8 w-8",
+        "lg" => "h-10 w-10 text-base"
+      }
+    ],
+    defaults: [variant: "joined", size: "default"]
+  ]
 
   @patterns ~w(digits alphanumeric)
 
@@ -103,6 +128,26 @@ defmodule MojaUI.Components.InputOtp do
     default: "digits",
     values: @patterns,
     doc: "`digits` (a numeric keypad) or `alphanumeric` (letters and digits)."
+
+  attr :variant, :string,
+    default: "joined",
+    values: ~w(joined separate),
+    doc: "Boxes that share their lines, or a box for each character."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm lg),
+    doc: "Slots of 36 px, 32 px or 40 px."
+
+  attr :mask, :boolean, default: false, doc: "Draws a dot in place of each character."
+
+  attr :success, :boolean,
+    default: nil,
+    doc: "The code was accepted: success colour, a tick and a message. `false` until then."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "Characters rise into their slots, and the row shakes when the code is refused."
 
   attr :label, :string,
     default: nil,
@@ -157,7 +202,8 @@ defmodule MojaUI.Components.InputOtp do
       |> assign(:groups, with_starts(groups))
       |> assign(:code, code)
       |> assign(:invalid, invalid)
-      |> assign(:chars, String.graphemes(code))
+      |> assign(:chars, chars(code, assigns.mask))
+      |> assign(:accepted, assigns.success == true and not invalid)
       |> assign(:push_complete, to_js(assigns.on_complete, assigns.target))
       |> assign(:alphanumeric, assigns.pattern == "alphanumeric")
 
@@ -168,6 +214,9 @@ defmodule MojaUI.Components.InputOtp do
       data-slot="input-otp"
       data-pattern={@pattern}
       data-invalid={@invalid && "true"}
+      data-success={@accepted && "true"}
+      data-mask={@mask}
+      data-animate={@animate}
       data-moja-value={@code}
       data-moja-id={@id}
       data-on-complete={@push_complete}
@@ -198,19 +247,30 @@ defmodule MojaUI.Components.InputOtp do
         id={"#{@id}-slots"}
         phx-update="ignore"
         aria-hidden="true"
-        class="flex items-center gap-2"
+        class={["flex items-center gap-2", @animate && "duration-(--motion-slow) ease-enter"]}
       >
         <%= for {{start, size}, position} <- Enum.with_index(@groups) do %>
           <.input_otp_separator :if={position > 0} />
-          <.input_otp_group>
+          <.input_otp_group class={@variant == "separate" && "gap-2"}>
             <.input_otp_slot
               :for={index <- start..(start + size - 1)//1}
               index={index}
               char={Enum.at(@chars, index)}
+              variant={@variant}
+              size={@size}
             />
           </.input_otp_group>
         <% end %>
       </div>
+      <.icon
+        :if={@accepted}
+        name="check"
+        data-slot="input-otp-success"
+        class={["ms-2 size-5 text-success", @animate && "animate-enter"]}
+      />
+      <span :if={@success != nil} role="status" class="sr-only">
+        {if @accepted, do: dgettext("moja_ui", "Code accepted")}
+      </span>
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".InputOtp">
       // The code lives in one real <input> (opacity 0, over the slots). The
@@ -226,6 +286,7 @@ defmodule MojaUI.Components.InputOtp do
             this.el.dataset.pattern === "alphanumeric" ? /[^0-9A-Za-z]/g : /[^0-9]/g;
           this.server = this.el.dataset.mojaValue || "";
           this.previous = this.input.value;
+          this.invalid = this.el.dataset.invalid === "true";
           this.sent = new Map();
           this.blink();
 
@@ -248,6 +309,9 @@ defmodule MojaUI.Components.InputOtp do
         updated() {
           const server = this.el.dataset.mojaValue || "";
           let value = this.kept ?? this.input.value;
+          const invalid = this.el.dataset.invalid === "true";
+          if (invalid && !this.invalid) this.shake();
+          this.invalid = invalid;
           if (server !== this.server) {
             this.server = server;
             // The server giving back what the person just typed, after they typed on, is no news.
@@ -386,10 +450,39 @@ defmodule MojaUI.Components.InputOtp do
           this.slots.forEach((slot, index) => {
             const char = value[index] ?? "";
             const holder = slot.querySelector("[data-otp-char]");
-            if (holder.textContent !== char) holder.textContent = char;
+            const shown = char && this.el.hasAttribute("data-mask") ? "•" : char;
+            if (holder.textContent !== shown) {
+              holder.textContent = shown;
+              if (shown && this.drawn) this.rise(holder);
+            }
             slot.dataset.active = String(index === active);
             slot.dataset.caret = String(index === active && char === "");
           });
+          this.drawn = true;
+        },
+
+        // The length and curve of the class on the row; 0 when movement is off.
+        move(element, frames, part = 1) {
+          if (!this.el.hasAttribute("data-animate")) return;
+          const style = getComputedStyle(this.el.querySelector('[id$="-slots"]'));
+          const duration = Number.parseFloat(style.transitionDuration) * 1000 * part;
+          if (duration) element.animate(frames, { duration, easing: style.transitionTimingFunction });
+        },
+
+        rise(holder) {
+          this.move(
+            holder,
+            [
+              { translate: "0 40%", opacity: 0 },
+              { translate: "0 0", opacity: 1 },
+            ],
+            0.5,
+          );
+        },
+
+        shake() {
+          const frames = [0, -6, 5, -3, 2, 0].map((x) => ({ translate: `${x}px 0` }));
+          this.move(this.el.querySelector('[id$="-slots"]'), frames);
         },
 
         complete(value) {
@@ -451,11 +544,13 @@ defmodule MojaUI.Components.InputOtp do
   @doc "One character box, as shadcn's `InputOTPSlot`. The hook fills it in."
   attr :index, :integer, required: true, doc: "Its place in the code, from 0."
   attr :char, :string, default: nil, doc: "The character the server renders in it."
+  attr :variant, :string, default: "joined", values: ~w(joined separate)
+  attr :size, :string, default: "default", values: ~w(default sm lg)
   attr :class, :any, default: nil
   attr :rest, :global
 
   def input_otp_slot(assigns) do
-    assigns = assign(assigns, :slot_class, @slot_class)
+    assigns = assign(assigns, :slot_class, variants(@slot_styles, assigns))
 
     ~H"""
     <div
@@ -514,6 +609,9 @@ defmodule MojaUI.Components.InputOtp do
     {pairs, _} = Enum.map_reduce(groups, 0, fn size, start -> {{start, size}, start + size} end)
     pairs
   end
+
+  defp chars(code, true), do: List.duplicate("•", String.length(code))
+  defp chars(code, _mask), do: String.graphemes(code)
 
   defp code(nil, _length), do: ""
   defp code(value, length), do: value |> to_string() |> String.slice(0, length)

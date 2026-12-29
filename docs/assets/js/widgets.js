@@ -1,4 +1,4 @@
-// The MojaUI widgets and what every page of the site does with them. Both entries import it:
+// The mojaui widgets and what every page of the site does with them. Both entries import it:
 // app.js, with a server, and assets/static/static.js, for the static site.
 
 import "../../../js/src/select.js"

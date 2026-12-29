@@ -214,4 +214,37 @@ defmodule MojaUIDocs.Components.TooltipTest do
       end)
     end
   end
+
+  test "the colours of a menu, another size, and no arrow" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(
+        ~H|<Tooltip.tooltip_content variant="popover" size="lg" arrow={false}>x</Tooltip.tooltip_content>|
+      )
+
+    classes = classes(html, "ui-tooltip-content")
+    assert "bg-popover" in classes and "bg-foreground" not in classes
+    assert "text-sm" in classes and "text-xs" not in classes
+    refute html =~ "ui-tooltip-arrow"
+    # no arrow to make room for
+    assert attr_of(html, "ui-tooltip-content", "side-offset") == "4"
+
+    html =
+      rendered_to_string(
+        ~H|<Tooltip.tooltip_content variant="popover">x</Tooltip.tooltip_content>|
+      )
+
+    assert attr_of(html, "ui-tooltip-content", "side-offset") == "10"
+    assert "bg-popover" in classes(html, "ui-tooltip-arrow")
+    refute "bg-foreground" in classes(html, "ui-tooltip-arrow")
+  end
+
+  test "an unknown variant raises" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/variant "neon"/, fn ->
+      rendered_to_string(~H|<Tooltip.tooltip_content variant="neon">x</Tooltip.tooltip_content>|)
+    end
+  end
 end

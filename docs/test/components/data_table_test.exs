@@ -386,6 +386,122 @@ defmodule MojaUIDocs.Components.DataTableTest do
     end
   end
 
+  describe "a detail under a row" do
+    defp detailed(opts) do
+      assigns =
+        Map.merge(
+          %{rows: @rows, query: TableQuery.new(expanded: [2]), on_expand: "expand"},
+          Map.new(opts)
+        )
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} query={@query} on_expand={@on_expand} target="#h">
+        <:col :let={r} label="Name">{r.name}</:col>
+        <:col :let={r} label="Count">{r.n}</:col>
+        <:detail :let={r}>about {r.name}</:detail>
+      </.data_table>
+      """)
+    end
+
+    test "only an open one is rendered, and its button says so" do
+      html = detailed([])
+      assert text(html, "#t-row-2-detail") =~ "about Amina"
+      assert attr_of(html, "#t-row-2-detail td", "colspan") == "3"
+      refute html =~ "about Baraka"
+
+      assert attr_of(html, "#t-row-2-expand", "aria-expanded") == "true"
+      assert attr_of(html, "#t-row-2-expand", "aria-controls") == "t-row-2-detail"
+      assert attr_of(html, "#t-row-1-expand", "aria-expanded") == "false"
+      refute attr_of(html, "#t-row-1-expand", "aria-controls")
+      assert attr_of(html, "#t-row-1-expand", "aria-labelledby") == "t-row-1-expand t-row-1-title"
+      assert attr_of(html, "#t-row-1-expand", "phx-click") == "expand"
+      assert attr_of(html, "#t-row-1-expand", "phx-value-id") == "1"
+      assert attr_of(html, "#t-row-1-expand", "phx-target") == "#h"
+    end
+
+    test "raises without on_expand or a query, and for a stream" do
+      assert_raise ArgumentError, ~r/on_expand/, fn -> detailed(on_expand: nil) end
+      assert_raise ArgumentError, ~r/on_expand/, fn -> detailed(query: nil) end
+      stream = Phoenix.LiveView.LiveStream.new(:rows, make_ref(), @rows, [])
+      assert_raise ArgumentError, ~r/stream/, fn -> detailed(rows: stream) end
+    end
+
+    test "its button in English and in Kiswahili" do
+      for {locale, text} <- [{"en", "Details"}, {"sw", "Maelezo"}] do
+        html = with_locale(locale, fn -> detailed([]) end)
+        assert attr_of(html, "#t-row-1-expand", "aria-label") == text
+      end
+    end
+  end
+
+  describe "looks" do
+    test "a foot on a column makes a last row, only while the rows show" do
+      render = fn assigns ->
+        rendered_to_string(~H"""
+        <.data_table id="t" label="People" rows={@rows}>
+          <:col :let={r} label="Name" foot="Total">{r.name}</:col>
+          <:col :let={r} label="Note">{r.id}</:col>
+          <:col :let={r} label="Count" align="end" foot={24}>{r.n}</:col>
+        </.data_table>
+        """)
+      end
+
+      html = render.(%{rows: @rows})
+      assert html |> doc() |> LazyHTML.query("tfoot td") |> Enum.count() == 3
+      assert text(html, "tfoot") =~ "Total"
+      assert text(html, "tfoot") =~ "24"
+      refute render.(%{rows: []}) =~ "<tfoot"
+      refute table([]) =~ "<tfoot"
+    end
+
+    test "frame, small, striped, cell lines and a heading that stays" do
+      html =
+        table(
+          extra: %{
+            variant: "frame",
+            size: "sm",
+            striped: true,
+            lines: "cells",
+            scroll_class: "max-h-40"
+          }
+        )
+
+      assert "sm:bg-muted/50" in classes(html, "#t")
+      assert "max-h-40" in classes(html, "[data-slot=table-container]")
+      assert "max-sm:max-h-none" in classes(html, "[data-slot=table-container]")
+      for c <- ~w(sm:h-8 sm:sticky sm:top-0 sm:bg-card), do: assert(c in classes(html, "th"))
+      for c <- ~w(sm:py-1 sm:not-last:border-e), do: assert(c in classes(html, "tbody td"))
+      assert attr_of(html, "tbody", "class") =~ "nth-child(even_of"
+
+      plain = table([])
+      refute "sm:sticky" in classes(plain, "th")
+      refute "sm:py-1" in classes(plain, "tbody td")
+      refute attr_of(plain, "tbody", "class") =~ "nth-child"
+      assert "sm:border-0" in classes(table(extra: %{lines: "none"}), "tbody tr")
+    end
+
+    test "a pinned column stays with a fill of its own; the toolbar stands above" do
+      assigns = %{rows: @rows}
+
+      html =
+        rendered_to_string(~H"""
+        <.data_table id="t" label="People" rows={@rows}>
+          <:toolbar><b id="tools">Tools</b></:toolbar>
+          <:col :let={r} label="Name" pinned>{r.name}</:col>
+          <:col :let={r} label="Count">{r.n}</:col>
+        </.data_table>
+        """)
+
+      for c <- ~w(sm:sticky sm:start-0 sm:bg-background) do
+        assert c in classes(html, "#t-row-1-title")
+        assert c in classes(html, "th")
+      end
+
+      assert text(html, "[data-slot=data-table-toolbar]") =~ "Tools"
+      refute table([]) =~ "data-table-toolbar"
+    end
+  end
+
   test "a key that cannot be an id still gives one" do
     html = table(extra: %{row_key: &"#{&1.name} x", on_select: "select"})
     assert Enum.all?(row_ids(html), &(&1 =~ ~r/^t-row-\d+$/))
@@ -410,5 +526,620 @@ defmodule MojaUIDocs.Components.DataTableTest do
     assert attr_of(sw, "#t-clear", "aria-label") == "Ondoa uchaguzi"
     assert attr_of(sw, "#t-select-all", "aria-label") == "Chagua zote kwenye ukurasa huu"
     assert text(sw, "#t-next") =~ "Inayofuata"
+  end
+
+  describe "groups" do
+    @shops [
+      %{id: 1, name: "Baraka", area: "south", n: 3},
+      %{id: 2, name: "Amina", area: "north", n: 20},
+      %{id: 3, name: "Chausiku", area: "south", n: 1},
+      %{id: 4, name: "Daudi", area: nil, n: 5}
+    ]
+
+    defp grouped(opts \\ []) do
+      assigns =
+        Map.merge(
+          %{rows: @shops, query: TableQuery.new(), extra: %{on_group: "group"}},
+          Map.new(opts)
+        )
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="Shops" rows={@rows} query={@query} group_by={:area} {@extra}>
+        <:group :let={g}>Area {g.key || "none"}</:group>
+        <:col :let={r} label="Name" sort_key="name">{r.name}</:col>
+        <:col :let={r} label="Count" sort_key="n" subtotal={&Enum.sum(Enum.map(&1, fn r -> r.n end))}>
+          {r.n}
+        </:col>
+      </.data_table>
+      """)
+    end
+
+    test "each group is a body with a row heading, a count and a subtotal" do
+      html = with_locale("en", fn -> grouped() end)
+
+      assert all(html, "tbody", "id") == [
+               "t-group-south",
+               "t-group-north",
+               "t-group-#{:erlang.phash2("")}"
+             ]
+
+      assert all(html, "#t-group-south > tr", "id") == [
+               "t-group-south-head",
+               "t-row-1",
+               "t-row-3"
+             ]
+
+      assert attr_of(html, "#t-group-south th", "scope") == "rowgroup"
+      assert attr_of(html, "#t-group-south th", "role") == "rowheader"
+      assert text(html, "#t-group-south-title") =~ "Area south"
+      assert text(html, "#t-group-south th") =~ "2 rows"
+      assert text(html, "#t-group-south-head td") =~ "4"
+      assert with_locale("sw", fn -> grouped() end) |> text("#t-group-south th") =~ "Safu 2"
+    end
+
+    test "a row stands under the name of its group, past the button" do
+      html = grouped()
+      assert "sm:first:ps-10" in classes(html, "#t-row-1 td")
+      # without the button the name starts where the row does
+      refute "sm:first:ps-10" in classes(grouped(extra: %{}), "#t-row-1 td")
+    end
+
+    test "the rows sort inside their group, and the groups keep their order" do
+      html = grouped(query: TableQuery.new(sort_by: "name"))
+      assert row_ids(html) |> Enum.filter(&(&1 =~ "row")) == ~w(t-row-1 t-row-3 t-row-2 t-row-4)
+      html = grouped(query: TableQuery.new(sort_by: "n"))
+      assert row_ids(html) |> Enum.filter(&(&1 =~ "row")) == ~w(t-row-3 t-row-1 t-row-2 t-row-4)
+    end
+
+    test "a closed group keeps its row and its sum, and its button says so" do
+      closed = TableQuery.toggle_group(TableQuery.new(), %{"group" => "south"})
+      html = grouped(query: closed)
+      assert attr_of(html, "#t-group-south-toggle", "aria-expanded") == "false"
+      assert attr_of(html, "#t-group-north-toggle", "aria-expanded") == "true"
+      assert attr_of(html, "#t-group-south-toggle", "phx-value-group") == "south"
+      assert all(html, "#t-group-south > tr", "id") == ["t-group-south-head"]
+      assert text(html, "#t-group-south-head td") =~ "4"
+      assert attr_of(html, "#t-open-all", "phx-value-all") == "open"
+      assert attr_of(grouped(), "#t-open-all", "phx-value-all") == "closed"
+
+      # only the rows that were just opened come in
+      open = TableQuery.toggle_group(closed, %{"group" => "south"})
+      html = grouped(query: open)
+      assert "animate-enter" in classes(html, "#t-row-1")
+      refute "animate-enter" in classes(html, "#t-row-2")
+    end
+
+    test "a page counts rows, and a group that goes on has its row on the next page too" do
+      html = grouped(query: TableQuery.new(page_size: 1, page: 2))
+      assert all(html, "tbody > tr", "id") == ["t-group-south-head", "t-row-3"]
+      assert text(html, "#t-group-south-head td") =~ "4"
+    end
+
+    test "the box of a group chooses its rows, also when it is closed" do
+      query = TableQuery.new(selected: [1])
+      html = grouped(query: query, extra: %{on_group: "g", on_select: "s"})
+      assert attr_of(html, "#t-group-south-select", "phx-value-ids") == ~s(["1","3"])
+      assert attr_of(html, "#t-group-south-select", "data-indeterminate") == "true"
+      assert attr_of(html, "#t-group-north-select", "data-indeterminate") == nil
+    end
+
+    test "a page of a database list has no false count or sum" do
+      assert_raise ArgumentError, ~r/subtotal/, fn -> grouped(extra: %{total: 90}) end
+      assigns = %{rows: @shops, query: TableQuery.new()}
+
+      html =
+        rendered_to_string(~H"""
+        <.data_table id="t" label="Shops" rows={@rows} query={@query} total={90} group_by={:area}>
+          <:col :let={r} label="Name">{r.name}</:col>
+          <:col :let={r} label="Count" subtotal={fn _rows, area -> "sum of #{area}" end}>{r.n}</:col>
+        </.data_table>
+        """)
+
+      assert text(html, "#t-group-south-head td") =~ "sum of south"
+      refute text(html, "#t-group-south-head") =~ ~r/\d/
+      # without `on_group` there is nothing to press
+      refute html =~ ~s(aria-expanded=)
+    end
+  end
+
+  describe "rows under rows" do
+    @tasks [
+      %{
+        id: "a",
+        name: "Build",
+        sub: [
+          %{id: "b", name: "Walls", sub: [%{id: "c", name: "Bricks", sub: []}]},
+          %{id: "d", name: "Roof", sub: []}
+        ]
+      },
+      %{id: "e", name: "Open", sub: []}
+    ]
+
+    defp tree(query, extra \\ %{on_branch: "branch", on_select: "select"}) do
+      assigns = %{rows: @tasks, query: query, extra: extra}
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="Plan" rows={@rows} query={@query} children={:sub} {@extra}>
+        <:col :let={r} label="Task" sort_key="name">{r.name}</:col>
+      </.data_table>
+      """)
+    end
+
+    test "a branch shows its rows when it is open, with their level" do
+      assert row_ids(tree(TableQuery.new())) == ~w(t-row-a t-row-e)
+      html = with_locale("en", fn -> tree(TableQuery.new(branches: ["a", "b"])) end)
+      assert row_ids(html) == ~w(t-row-a t-row-b t-row-c t-row-d t-row-e)
+      assert attr_of(html, "#t-row-a-branch", "aria-expanded") == "true"
+      assert attr_of(html, "#t-row-c-branch", "aria-expanded") == nil
+      assert attr_of(html, "#t-row-c", "style") == "--depth:2"
+      assert text(html, "#t-row-c td:last-child") =~ "Level 3"
+      # the name of the row is only its name
+      assert text(html, "#t-row-c-title") |> String.trim() == "Bricks"
+      assert length(all(html, "#t-row-c [data-slot=data-table-guide]", "style")) == 2
+      assert html =~ "Level 2"
+      assert with_locale("sw", fn -> tree(TableQuery.new(branches: ["a"])) end) =~ "Ngazi ya 2"
+    end
+
+    test "sorting orders each level by itself" do
+      query = TableQuery.new(branches: ["a"], sort_by: "name", sort_dir: "desc")
+      assert row_ids(tree(query)) == ~w(t-row-e t-row-a t-row-b t-row-d)
+    end
+
+    test "a parent chooses the ends of its branch, and is mixed with some of them" do
+      html = tree(TableQuery.new(selected: ["c"], branches: ["a"]))
+      assert attr_of(html, "#t-row-a-select", "phx-value-ids") == ~s(["c","d"])
+      assert attr_of(html, "#t-row-a-select", "data-indeterminate") == "true"
+      assert attr_of(html, "#t-row-b", "data-state") == "selected"
+      assert attr_of(html, "#t-row-d-select", "phx-value-id") == "d"
+      assert attr_of(html, "#t-select-all", "phx-value-ids") == ~s(["c","d","e"])
+
+      all = tree(TableQuery.select(TableQuery.new(), %{"ids" => ["c", "d"]}))
+      assert attr_of(all, "#t-row-a", "data-state") == "selected"
+      assert with_locale("en", fn -> text(all, "#t-status") end) =~ "2"
+    end
+
+    test "without on_branch every row shows and there is no button" do
+      html = tree(nil, %{})
+      assert row_ids(html) == ~w(t-row-a t-row-b t-row-c t-row-d t-row-e)
+      refute html =~ ~s(aria-expanded=)
+    end
+  end
+
+  test "a pinned row is on every page, above or below, and says so" do
+    query = TableQuery.new(page_size: 1, page: 2, pins: %{3 => "bottom"})
+    assigns = %{rows: @rows ++ [%{id: 4, name: "Daudi", n: 9}], query: query}
+
+    html =
+      with_locale("en", fn ->
+        rendered_to_string(~H"""
+        <.data_table
+          id="t"
+          label="People"
+          rows={@rows}
+          query={@query}
+          row_pinned={&if(&1.id == 1, do: :top)}
+          scroll_class="max-h-96"
+        >
+          <:col :let={r} label="Name">{r.name}</:col>
+        </.data_table>
+        """)
+      end)
+
+    assert all(html, "tbody", "id") == ["t-pinned-top", "t-rows", "t-pinned-bottom"]
+    assert row_ids(html) == ~w(t-row-1 t-row-4 t-row-3)
+    assert text(html, "#t-pinned-top") =~ "Pinned"
+    assert "sm:sticky" in classes(html, "#t-pinned-top")
+    assert text(html, "#t-range") =~ "2–2 of 2"
+    assert text(html, "#t-range") =~ "· 2 pinned"
+    assert html |> doc() |> LazyHTML.query("[data-slot=data-table-pin]") |> Enum.count() == 2
+    assert text(html, "#t-rows") =~ "Daudi"
+  end
+
+  describe "the view" do
+    defp viewed(query, extra \\ %{on_view: "view"}) do
+      assigns = %{rows: @rows, query: query, extra: extra}
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} query={@query} {@extra}>
+        <:col :let={r} label="Name" key="name" always>{r.name}</:col>
+        <:col :let={r} label="Count" sort_key="n">{r.n}</:col>
+        <:col :let={r} label="Note">note {r.id}</:col>
+      </.data_table>
+      """)
+    end
+
+    test "columns hide and change place, and each button sends the whole order" do
+      html = with_locale("en", fn -> viewed(TableQuery.new(columns: "n,name,-3")) end)
+      heads = html |> doc() |> LazyHTML.query("th") |> LazyHTML.text()
+      assert heads =~ ~r/Count.*Name/s
+      refute heads =~ "Note"
+      assert attr_of(html, "#t-view-show-3", "phx-value-columns") == "n,name,3"
+      assert attr_of(html, "#t-view-chevron-down-n", "phx-value-columns") == "name,n,-3"
+      assert attr_of(html, "#t-view-chevron-up-n", "phx-click") == nil
+      assert attr_of(html, "#t-view-chevron-up-n", "aria-disabled") == "true"
+      assert attr_of(html, "#t-view-show-name", "disabled") == ""
+      assert attr_of(html, "#t-view-chevron-down-n", "aria-label") == "Move Count later"
+      assert with_locale("sw", fn -> viewed(TableQuery.new()) end) =~ "Sogeza Count nyuma"
+    end
+
+    test "a hidden column that is always there shows, and never all go" do
+      html = viewed(TableQuery.new(columns: "-name,-n,-3"))
+      assert length(all(html, "th", "scope")) == 1
+      html = viewed(TableQuery.new(columns: "-name,n,-3"))
+      assert length(all(html, "th", "scope")) == 2
+    end
+
+    test "the person's look comes before the table's" do
+      query = TableQuery.new(size: "sm", lines: "none", striped: false)
+      html = viewed(query, %{on_view: "view", striped: true})
+      assert attr_of(html, "#t-view-size-sm", "aria-pressed") == "true"
+      assert "sm:h-8" in classes(html, "th")
+      assert "sm:border-0" in classes(html, "#t-row-1")
+      refute html =~ "nth-child(even"
+      assert attr_of(html, "#t-view-striped", "phx-value-striped") == "true"
+    end
+  end
+
+  test "the filter row filters what it was given, stays when nothing matches, and has names" do
+    render = fn query ->
+      assigns = %{rows: @rows, query: query}
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} query={@query} on_filter="filter" on_select="s">
+        <:col :let={r} label="Name" key="name" filter="text">{r.name}</:col>
+        <:col :let={r} label="Count" key="count" field={:n} filter={[{"Three", 3}, {"One", 1}]}>
+          {r.n}
+        </:col>
+        <:filters>
+          <p id="mine">Mine</p>
+        </:filters>
+      </.data_table>
+      """)
+    end
+
+    html = with_locale("en", fn -> render.(TableQuery.new()) end)
+    assert attr_of(html, "form#t-filter", "phx-change") == "filter"
+    assert attr_of(html, "#t-filter-name", "form") == "t-filter"
+    assert attr_of(html, "#t-filter-name", "name") == "filter[name][has]"
+    assert attr_of(html, "#t-filter-count", "name") == "filter[count][is]"
+    assert attr_of(html, "#t-filter-name", "aria-label") == "Filter Name"
+    assert text(html, "[data-slot=data-table-filters]") =~ "Mine"
+    assert with_locale("sw", fn -> render.(TableQuery.new()) end) =~ "Chuja Name"
+
+    query =
+      TableQuery.new(selected: [1, 2])
+      |> TableQuery.filter(%{"filter" => %{"count" => %{"is" => "3"}}})
+
+    html = render.(query)
+    assert row_ids(html) == ["t-row-1"]
+    assert attr_of(html, "#t-filter-count option[selected]", "value") == "3"
+    # a chosen row that the filter hides is not counted
+    assert with_locale("en", fn -> text(html, "#t-status") end) =~ "1"
+
+    none = render.(TableQuery.filter(query, %{"filter" => %{"name" => %{"has" => "zz"}}}))
+    assert attr_of(none, "#t-filter-name", "value") == "zz"
+    refute "max-sm:hidden" in classes(none, "thead")
+  end
+
+  describe "editing" do
+    defp edited(query, extra \\ %{}) do
+      assigns = %{
+        rows: [%{id: 7, name: "Rice", stock: 3, open: true, kind: "a"}],
+        query: query,
+        extra:
+          Map.merge(
+            %{on_edit: "edit", on_save: "save", on_discard: "discard", target: "#host"},
+            extra
+          )
+      }
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="Stock" rows={@rows} query={@query} {@extra}>
+        <:col :let={r} label="Item" key="name">{r.name}</:col>
+        <:col :let={r} label="Stock" key="stock" editable="number">{r.stock} kg</:col>
+        <:col :let={r} label="Kind" key="kind" editable="select" options={~w(a b)}>{r.kind}</:col>
+        <:col label="Open" key="open" editable="switch"></:col>
+      </.data_table>
+      """)
+    end
+
+    defp draft(query, column, answer),
+      do:
+        TableQuery.edit(query, %{"id" => "7", "column" => column, "value" => "9"}, fn _, _, _ ->
+          answer
+        end)
+
+    test "an editable cell is a button with its field, named by the column and the row" do
+      html = edited(TableQuery.new())
+      assert attr_of(html, "#t", "phx-hook") =~ "DataTable"
+
+      assert [["push", %{"event" => "edit", "target" => "#host"}]] =
+               html |> attr_of("#t", "data-edit") |> Jason.decode!()
+
+      assert attr_of(html, "#t-row-7-stock-open", "aria-labelledby") ==
+               "t-col-stock t-row-7-title t-row-7-stock-open"
+
+      assert text(html, "#t-col-stock") =~ "Stock"
+      assert attr_of(html, "#t-row-7-stock-input", "value") == "3"
+      assert attr_of(html, "#t-row-7-stock-input", "tabindex") == "-1"
+      assert attr_of(html, "#t-row-7-stock", "data-was") == "3"
+      assert attr_of(html, "#t-row-7-kind-input option[selected]", "value") == "a"
+      assert attr_of(html, "#t-row-7-open-input", "phx-value-column") == "open"
+      assert attr_of(html, "#t-row-7-open-input", "checked") == ""
+      refute html =~ "t-unsaved"
+    end
+
+    test "a draft shows in the cell, marks its row and opens the bar" do
+      html = with_locale("en", fn -> edited(draft(TableQuery.new(), "stock", {:ok, 9})) end)
+      assert text(html, "#t-row-7-stock-open") =~ "9 kg"
+      assert text(html, "#t-row-7-stock-open") =~ "Not saved"
+      assert attr_of(html, "#t-row-7-stock", "data-was") == "3"
+      assert attr_of(html, "#t-row-7", "data-unsaved") == ""
+      assert text(html, "#t-unsaved") =~ "1 row not saved"
+      assert attr_of(html, "#t-save", "phx-click") == "save"
+      assert attr_of(html, "#t-discard", "phx-click") == "discard"
+      sw = with_locale("sw", fn -> edited(draft(TableQuery.new(), "stock", {:ok, 9})) end)
+      assert text(sw, "#t-unsaved") =~ "Safu 1 haijahifadhiwa"
+    end
+
+    test "a refused value stays in the field with its message, and Save waits" do
+      query = draft(TableQuery.new(), "stock", {:error, "Too many"})
+      html = edited(query)
+      assert attr_of(html, "#t-row-7-stock-input", "value") == "9"
+      assert attr_of(html, "#t-row-7-stock-input", "aria-invalid") == "true"
+      assert attr_of(html, "#t-row-7-stock-message", "role") == "alert"
+      assert attr_of(html, "#t-row-7-stock-input", "tabindex") == "0"
+      assert attr_of(html, "#t-row-7-stock-input", "aria-describedby") == "t-row-7-stock-message"
+      assert text(html, "#t-row-7-stock-message") =~ "Too many"
+      assert attr_of(html, "#t-save", "phx-click") == nil
+      assert attr_of(html, "#t-save", "aria-disabled") == "true"
+    end
+
+    test "raises without on_edit or a key" do
+      assigns = %{query: TableQuery.new()}
+
+      assert_raise ArgumentError, ~r/needs `on_edit`/, fn ->
+        rendered_to_string(~H"""
+        <.data_table id="t" label="x" rows={[]} query={@query}>
+          <:col label="a" key="a" editable="text"></:col>
+        </.data_table>
+        """)
+      end
+
+      assert_raise ArgumentError, ~r/needs a `key`/, fn ->
+        rendered_to_string(~H"""
+        <.data_table id="t" label="x" rows={[]} query={@query} on_edit="e">
+          <:col label="a" editable="text"></:col>
+        </.data_table>
+        """)
+      end
+
+      assert_raise ArgumentError, ~r/need a `query`/, fn -> edited(nil) end
+    end
+  end
+
+  test "the row for more: ready, loading, the end and an error, in both languages" do
+    render = fn more ->
+      assigns = %{more: more, rows: @rows}
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} more={@more} on_more="more">
+        <:col :let={r} label="Name">{r.name}</:col>
+      </.data_table>
+      """)
+    end
+
+    ready = with_locale("en", fn -> render.("ready") end)
+    assert attr_of(ready, "#t-more", "phx-click") == "more"
+    assert attr_of(ready, "#t-more", "data-more") == "ready"
+    assert text(ready, "#t-more-status") |> String.trim() == ""
+
+    loading = with_locale("en", fn -> render.("loading") end)
+    assert text(loading, "#t-more-status") =~ "Loading more rows"
+    refute loading =~ "data-more"
+
+    assert text(with_locale("sw", fn -> render.("end") end), "#t-more-status") =~
+             "Hakuna safu zaidi"
+
+    assert attr_of(with_locale("en", fn -> render.("error") end), "#t-more", "data-more") ==
+             "error"
+
+    refute render.(nil) =~ "t-more"
+  end
+
+  test "a column takes a width, and its edge is a separator with keys" do
+    assigns = %{rows: @rows, query: TableQuery.new(widths: %{"n" => 90})}
+
+    html =
+      with_locale("en", fn ->
+        rendered_to_string(~H"""
+        <.data_table id="t" label="People" rows={@rows} query={@query} resizable on_view="view">
+          <:col :let={r} label="Name" key="name" width={200}>{r.name}</:col>
+          <:col :let={r} label="Count" key="n">{r.n}</:col>
+          <:col :let={r} label="Id" key="id">{r.id}</:col>
+        </.data_table>
+        """)
+      end)
+
+    assert html |> attr_of("#t", "data-widths") |> Jason.decode!() == %{"n" => 90, "name" => 200}
+    assert attr_of(html, "th[data-col=n]", "style") == "--w:90px"
+    assert attr_of(html, "#t-width-name", "role") == "separator"
+    assert attr_of(html, "#t-width-name", "aria-label") == "Width of Name"
+    assert attr_of(html, "#t-width-name", "aria-valuenow") == "200"
+    # the last column takes what is left
+    assert attr_of(html, "#t-width-id", "role") == nil
+  end
+
+  test "without the new options there is no hook, and a stream raises for them" do
+    refute table([]) =~ "phx-hook"
+    assigns = %{rows: stream(@rows), query: TableQuery.new()}
+
+    for extra <- [%{group_by: :id}, %{children: :id}, %{on_view: "v"}] do
+      assigns = Map.put(assigns, :extra, extra)
+
+      assert_raise ArgumentError, ~r/stream/, fn ->
+        rendered_to_string(~H"""
+        <.data_table id="t" label="x" rows={@rows} query={@query} total={1} {@extra}>
+          <:col label="a"></:col>
+        </.data_table>
+        """)
+      end
+    end
+  end
+
+  describe "a long list" do
+    defp long(opts \\ []) do
+      assigns =
+        Map.merge(
+          %{
+            rows: for(n <- 1..10_000, do: %{id: n, name: "Row #{n}"}),
+            query: TableQuery.new(window: 20),
+            extra: %{}
+          },
+          Map.new(opts)
+        )
+        |> Map.update!(:extra, &Map.merge(%{scroll_class: "h-96", on_window: "window"}, &1))
+
+      rendered_to_string(~H"""
+      <.data_table
+        id="t"
+        label="Rows"
+        rows={@rows}
+        query={@query}
+        on_select="select"
+        {@extra}
+      >
+        <:col :let={r} label="Name" sort_key="name">{r.name}</:col>
+      </.data_table>
+      """)
+    end
+
+    test "has only the rows of the window, between the room of the others" do
+      query = TableQuery.window(TableQuery.new(window: 20), %{"first" => 500, "count" => 20})
+      html = long(query: query)
+      rows = all(html, "#t-rows > tr", "data-key")
+      assert {length(rows), hd(rows), List.last(rows)} == {20, "501", "520"}
+
+      assert attr_of(html, "[data-space=before] div", "style") ==
+               "height:calc(500 * var(--row-h))"
+
+      assert attr_of(html, "[data-space=after] div", "style") ==
+               "height:calc(9480 * var(--row-h))"
+
+      assert attr_of(html, "[data-space=before]", "aria-hidden") == "true"
+      assert attr_of(html, "#t-rows", "data-base") == "500"
+      assert all(html, "#t-next", "id") == []
+    end
+
+    test "says the number of each row and of them all" do
+      query = TableQuery.window(TableQuery.new(window: 20), %{"first" => 500, "count" => 20})
+      html = long(query: query)
+      assert attr_of(html, "table", "aria-rowcount") == "10001"
+      assert attr_of(html, "thead tr", "aria-rowindex") == "1"
+      assert hd(all(html, "#t-rows > tr", "aria-rowindex")) == "502"
+
+      # the fields of the filters are a row, and a pinned row stands before the others
+      query = TableQuery.pin(query, %{"id" => "7", "to" => "top"})
+      html = long(query: query, extra: %{on_filter: "filter"})
+      assert attr_of(html, "table", "aria-rowcount") == "10002"
+      assert attr_of(html, "#t-row-7", "aria-rowindex") == "3"
+      assert hd(all(html, "#t-rows > tr", "aria-rowindex")) == "504"
+      assert hd(all(html, "#t-rows > tr", "data-key")) == "502"
+    end
+
+    test "sorts all the rows before it cuts them" do
+      query = TableQuery.new(window: 10, sort_by: "name", sort_dir: "desc")
+      assert hd(all(long(query: query), "#t-rows > tr", "data-key")) == "9999"
+    end
+
+    test "the box in the header is for the whole list, in both languages" do
+      html = long(query: TableQuery.new(window: 20, selected: [3]))
+      assert attr_of(html, "#t-select-all", "phx-value-all") == "true"
+      assert all(html, "#t-select-all", "phx-value-ids") == []
+      assert attr_of(html, "#t-select-all", "data-indeterminate") == "true"
+      assert attr_of(html, "#t-select-all", "aria-label") == "Select all rows"
+      sw = with_locale("sw", fn -> long() end)
+      assert attr_of(sw, "#t-select-all", "aria-label") == "Chagua safu zote"
+      assert text(sw, "#t-seen") =~ "Inaonyesha 1–20 kati ya 10000"
+    end
+
+    test "raises for what it cannot do, and for half of its options" do
+      for {opts, message} <- [
+            {[extra: %{scroll_class: nil}], ~r/scroll_class/},
+            {[query: TableQuery.new()], ~r/:window/},
+            {[extra: %{on_window: nil}], ~r/needs `on_window`/},
+            {[extra: %{group_by: :name}], ~r/one height/},
+            {[extra: %{children: :kids}], ~r/one height/}
+          ] do
+        assert_raise ArgumentError, message, fn -> long(opts) end
+      end
+    end
+  end
+
+  describe "another order" do
+    defp order(opts \\ []) do
+      assigns =
+        Map.merge(
+          %{rows: @rows, query: TableQuery.new(), extra: %{on_order: "order"}},
+          Map.new(opts)
+        )
+        |> Map.update!(:extra, &Map.put_new(&1, :on_view, "view"))
+
+      rendered_to_string(~H"""
+      <.data_table id="t" label="People" rows={@rows} query={@query} {@extra}>
+        <:col :let={r} label="Name" sort_key="name" pinned>{r.name}</:col>
+        <:col :let={r} label="Count" key="n">{r.n}</:col>
+        <:col label="Note" key="-note">x</:col>
+      </.data_table>
+      """)
+    end
+
+    test "each row has a grip with its name, and none while a column is sorted" do
+      html = order()
+      assert all(html, "[data-move=row]", "id") == for(n <- 1..3, do: "t-row-#{n}-move")
+      assert attr_of(html, "#t-row-1-move", "aria-labelledby") == "t-row-1-move t-row-1-title"
+      assert attr_of(html, "#t-row-1-move", "aria-label") == "Move"
+      assert attr_of(html, "#t-row-1-move", "aria-describedby") == "t-move-help"
+      assert all(html, "[data-move=row][disabled]", "id") == []
+      assert length(all(html, "thead th", "role")) == length(all(html, "#t-row-1 td", "role"))
+
+      sorted = order(query: TableQuery.new(sort_by: "name"))
+      assert length(all(sorted, "[data-move=row][disabled]", "id")) == 3
+      sw = with_locale("sw", fn -> order() end)
+      assert attr_of(sw, "#t-row-1-move", "aria-label") == "Hamisha"
+    end
+
+    test "a page knows where its rows stand in the whole list" do
+      html = order(query: TableQuery.new(page_size: 2, page: 2))
+      assert attr_of(html, "#t-rows", "data-base") == "2"
+      assert attr_of(html, "#t-rows", "data-total") == "3"
+    end
+
+    test "a heading has a grip, but not a pinned one, and all columns are in one text" do
+      query = TableQuery.view(TableQuery.new(), %{"columns" => "name,%2Dnote,-n"})
+      html = order(query: query, extra: %{columns_movable: true})
+      assert all(html, "[data-move=column]", "aria-label") == ["Move Note"]
+      assert all(html, "th", "data-move-key") == ["%2Dnote"]
+      # as the "Table view" button writes it
+      assert attr_of(html, "#t", "data-columns") == "name,%2Dnote,-n"
+      assert attr_of(html, "#t", "data-view") =~ ~s("event":"view")
+    end
+
+    test "raises without on_view, and for a stream" do
+      assert_raise ArgumentError, ~r/needs `on_view`/, fn ->
+        order(extra: %{columns_movable: true, on_view: nil})
+      end
+
+      assert_raise ArgumentError, ~r/no `on_order`/, fn ->
+        order(rows: stream(@rows), query: nil, extra: %{on_order: "o", on_view: nil})
+      end
+    end
+
+    test "without the new options nothing of them is in the page" do
+      html = order(extra: %{})
+
+      for part <- ~w(data-move data-key data-parent aria-row data-base t-rows t-move data-columns),
+          do: refute(html =~ part, part)
+    end
   end
 end

@@ -1,12 +1,13 @@
 // Input, label and field (M1-10), in the browser: shadcn's box, the text-field
 // focus ring, typing across server validation, and the wiring a screen reader
 // reads (label, description, error). Class A: no widget script, so no APG keys.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES: Array<[string, string]> = [
   ["input", "basic"],
   ["input", "types"],
   ["input", "disabled"],
+  ["input", "looks"],
   ["label", "basic"],
   ["field", "form"],
   ["field", "description"],
@@ -77,7 +78,7 @@ test.describe("shadcn's box", () => {
 
     expect(style.height).toBe("36px");
     expect(style.boxSizing).toBe("border-box");
-    expect(style.radius).toBe("8px");
+    expect(style.radius).toBe(corners.md);
     expect(style.border).toBe("1px");
     expect(style.borderStyle).toBe("solid");
     expect(style.paddingInline).toEqual(["12px", "12px"]);
@@ -365,4 +366,36 @@ test.describe("the form example", () => {
     );
     await expect(page.locator("[role=alert]")).toHaveCount(0);
   });
+});
+
+test("field/marks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("field", "marks", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("the mark is part of the name, and the error is announced and whole once open", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("field", "marks");
+  const name = page.getByRole("textbox", { name: "Name (required)" });
+  await expect(name).toHaveAccessibleDescription("As it is on your card.");
+  await expect(
+    page.getByRole("textbox", { name: "Nickname (optional)" }),
+  ).toBeVisible();
+  await name.fill("A");
+  await name.fill("");
+  const error = page.getByRole("alert");
+  await expect(error).toBeVisible();
+  await expect
+    .poll(async () => (await error.boundingBox())!.height)
+    .toBeGreaterThan(14);
+  await expect(name).toHaveAttribute("aria-invalid", "true");
 });

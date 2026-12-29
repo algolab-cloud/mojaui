@@ -42,7 +42,7 @@ defmodule MojaUIDocs.Components.TimeChartTest do
     refute bottom =~ "border-t-2"
     assert top =~ "rounded-t-xs"
     assert top =~ "border-t-2"
-    assert top =~ "repeating-linear-gradient(135deg, var(--destructive)"
+    assert top =~ "repeating-linear-gradient(135deg in srgb, var(--destructive)"
   end
 
   test "the axis rounds up to four equal steps and the cap line is drawn" do
@@ -168,5 +168,62 @@ defmodule MojaUIDocs.Components.TimeChartTest do
       """)
 
     assert attr_of(html, "[data-slot=time-chart-cap]", "style") =~ "* 0.8)"
+  end
+
+  defp chart(attrs) do
+    assigns = %{
+      attrs:
+        Map.merge(
+          %{title: "Calls", x_label: "Hour", series: @series, data: @data},
+          Map.new(attrs)
+        )
+    }
+
+    rendered_to_string(~H|<TimeChart.time_chart {@attrs} />|)
+  end
+
+  test "the panel on hover names every series, the largest on top, with the total" do
+    html = chart(values: "hover")
+    # one reading only: the panel takes the place of the browser's tooltip
+    refute attr_of(html, "[data-slot=time-chart-col]", "title")
+
+    panel =
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("[data-slot=time-chart-panel]")
+      |> Enum.at(0)
+      |> LazyHTML.text()
+      |> String.split()
+
+    assert panel == ~w(09 Missed 1 Staff 3 4)
+    # beside the column, on the side that has room
+    assert "start-full" in classes(
+             html,
+             "[data-slot=time-chart-col]:nth-child(1) [data-slot=time-chart-panel]"
+           )
+
+    assert "end-full" in classes(
+             html,
+             "[data-slot=time-chart-col]:nth-child(2) [data-slot=time-chart-panel]"
+           )
+  end
+
+  test "totals stand on the columns that have one" do
+    html =
+      chart(
+        values: "totals",
+        data: [%{label: "09", values: [3, 1]}, %{label: "10", values: [0, nil]}]
+      )
+
+    totals = html |> LazyHTML.from_fragment() |> LazyHTML.query("[data-slot=time-chart-total]")
+    assert Enum.count(totals) == 1
+    assert totals |> LazyHTML.text() |> String.trim() == "4"
+    # four of an axis that ends at four
+    assert LazyHTML.attribute(totals, "style") == ["bottom: 100.0%"]
+  end
+
+  test "the columns grow only when asked" do
+    refute chart([]) =~ "starting:"
+    assert "starting:h-0!" in classes(chart(animate: true), "[data-slot=time-chart-segment]")
   end
 end

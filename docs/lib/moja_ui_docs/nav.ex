@@ -12,7 +12,7 @@ defmodule MojaUIDocs.Nav do
 
   @type page :: %{path: String.t(), title: String.t()}
 
-  @charts ~w(area bar line pie radar radial tooltip)
+  @charts ~w(area bar line composed pie radar radial heatmap sankey looks tooltip)
 
   @doc "The links of the header, those whose page exists."
   @spec header() :: [page()]
@@ -79,6 +79,24 @@ defmodule MojaUIDocs.Nav do
   def guides, do: Enum.map(Guides.pages(), &guide/1)
 
   defp guide({slug, title}), do: page("/docs/" <> slug, title)
+
+  # The newest first. A component is taken off when it is no news any more.
+  @new ~w(event_calendar gantt kanban spreadsheet sortable color_picker filter_builder cascader
+          cell_chart signature_pad animated_number file_type scroll_spy icon_tile hold_button
+          swap copy_button)
+
+  @doc "The names of the components that are new, the most important first."
+  @spec new() :: [String.t()]
+  def new, do: @new
+
+  @doc "The pages of the new components, in the order of `new/0`, each with its `:name`."
+  def new_components do
+    for name <- @new, entry = Registry.get(name) do
+      "/components/#{entry["name"]}"
+      |> page(Registry.title(entry["name"]))
+      |> Map.put(:name, entry["name"])
+    end
+  end
 
   @doc "The components, A to Z by readable title."
   def components, do: registry_pages(&(!&1["block"] and &1["group"] != "ai"))
@@ -167,9 +185,13 @@ defmodule MojaUIDocs.Nav do
   defp chart("area"), do: dgettext("docs", "Area charts")
   defp chart("bar"), do: dgettext("docs", "Bar charts")
   defp chart("line"), do: dgettext("docs", "Line charts")
+  defp chart("composed"), do: dgettext("docs", "Mixed charts")
   defp chart("pie"), do: dgettext("docs", "Pie charts")
   defp chart("radar"), do: dgettext("docs", "Radar charts")
   defp chart("radial"), do: dgettext("docs", "Radial charts")
+  defp chart("heatmap"), do: dgettext("docs", "Heatmaps")
+  defp chart("sankey"), do: dgettext("docs", "Flow charts")
+  defp chart("looks"), do: dgettext("docs", "Chart looks")
   defp chart("tooltip"), do: dgettext("docs", "Chart tooltips")
 
   @doc "The pages before and after `path` in reading order, `nil` at the ends."

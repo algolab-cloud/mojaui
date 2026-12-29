@@ -166,3 +166,15 @@ test.describe("in a field", () => {
     await expect(work).toHaveAccessibleDescription("Choose a country.");
   });
 });
+
+test("native_select/looks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("native_select", "looks", { theme });
+    await axeCheck(page);
+  });
+});

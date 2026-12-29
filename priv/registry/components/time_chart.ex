@@ -25,6 +25,15 @@ defmodule MojaUI.Components.TimeChart do
   steps. `cap` draws a dashed limit line with its label. A column shows its
   numbers in a native tooltip when hovered.
 
+  `animate` lets the columns grow from the axis when the chart first shows; a later
+  change of a value always moves. `values` says how the numbers are read:
+  `title` (the browser's own tooltip), `hover`, a small panel over the column with a
+  line for each series and the total, or `totals`, the total written on every
+  column, for a chart with few of them. All three are for the eye: the table has the
+  same numbers.
+
+  `hover="dim"` lets the other columns step back while the pointer is on one.
+
   Values are amounts from zero up. `nil` is missing: nothing is drawn and the
   tooltip and the table show a dash. A value below zero cannot be stacked, so it
   is not drawn either, but its number is shown.
@@ -44,6 +53,7 @@ defmodule MojaUI.Components.TimeChart do
   use MojaUI.Component
 
   @moja_ui_name "time_chart"
+  @hovers ~w(none dim)
 
   attr :id, :string, default: nil
   attr :title, :string, required: true, doc: "The heading, also the caption of the hidden table."
@@ -66,6 +76,21 @@ defmodule MojaUI.Components.TimeChart do
   attr :height, :integer, default: 170, doc: "The plot height in pixels."
   attr :note, :string, default: nil, doc: "Text beside the heading, such as the unit."
   attr :framed, :boolean, default: false, doc: "Draw a border around the chart."
+
+  attr :values, :string,
+    default: "title",
+    values: ~w(title hover totals),
+    doc: "How the numbers of a column show: a native tooltip, a panel on hover, or its total."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The columns grow when the chart first shows. A later change always moves."
+
+  attr :hover, :string,
+    default: "none",
+    values: @hovers,
+    doc: "`dim`: the other columns step back while the pointer is on one."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -79,12 +104,14 @@ defmodule MojaUI.Components.TimeChart do
     assigns =
       assigns
       |> assign(:y_max, y_max)
+      |> assign(:last, length(assigns.data) - 1)
       |> assign(:ticks, Enum.map(0..4, &(div(y_max, 4) * &1)))
 
     ~H"""
     <div
       id={@id}
       data-slot="time-chart"
+      data-hover={hover(@hover)}
       class={
         cn([
           "relative min-w-0",
@@ -120,27 +147,60 @@ defmodule MojaUI.Components.TimeChart do
         </div>
         <div
           class="relative flex items-end gap-[3px] pb-[18px]"
-          style="background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--border) calc(25% - 1px), var(--border) 25%) content-box"
+          style="background: linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 100% 25% content-box"
         >
           <div
             :for={{col, i} <- Enum.with_index(@data)}
             data-slot="time-chart-col"
-            title={column_title(col, @series)}
-            class="relative flex h-full min-w-0 flex-1 flex-col-reverse rounded-xs hover:bg-foreground/5"
+            title={@values != "hover" && column_title(col, @series)}
+            class="group/col relative flex h-full min-w-0 flex-1 flex-col-reverse rounded-xs hover:bg-foreground/5"
           >
             <span
               :for={{seg, index, top?} <- segments(col, @series, @y_max)}
               data-slot="time-chart-segment"
               class={
                 cn([
-                  "block min-h-0 border-background",
+                  "block min-h-0 border-background transition-[height] duration-(--motion-slow) ease-enter",
                   index > 0 && "border-t-2",
                   top? && "rounded-t-xs",
+                  @hover == "dim" && "transition-[height,opacity]",
+                  # The height is written inline, so its start has to outrank it.
+                  @animate && "starting:h-0!",
                   !seg.hatch && bg_class(seg.color)
                 ])
               }
               style={segment_style(seg)}
             ></span>
+            <span
+              :if={@values == "totals" and column_total(col) > 0}
+              data-slot="time-chart-total"
+              class="pointer-events-none absolute start-1/2 -translate-x-1/2 pb-0.5 text-[10px] leading-3 tabular-nums rtl:translate-x-1/2"
+              style={"bottom: #{ratio(column_total(col), @y_max) * 100}%"}
+            >
+              {format(column_total(col))}
+            </span>
+            <span
+              :if={@values == "hover"}
+              data-slot="time-chart-panel"
+              class={[
+                "pointer-events-none invisible absolute top-0 z-10 grid w-max gap-0.5 rounded-md border bg-popover p-2 text-xs text-popover-foreground opacity-0 shadow-md",
+                "transition-opacity duration-(--motion-fast) group-hover/col:visible group-hover/col:opacity-100",
+                panel_side(i, @last)
+              ]}
+            >
+              <span class="font-medium">{col.label}</span>
+              <span
+                :for={{s, v} <- Enum.reverse(pairs(@series, col))}
+                class="flex items-center gap-1.5"
+              >
+                <i class="inline-block size-2 shrink-0 rounded-full" style={swatch_style(s)}></i>
+                <span class="text-muted-foreground">{s.name}</span>
+                <span class="ms-auto ps-3 tabular-nums">{format(v)}</span>
+              </span>
+              <span :if={length(@series) > 1} class="mt-0.5 border-t pt-1 text-end tabular-nums">
+                {format(column_total(col))}
+              </span>
+            </span>
             <em
               :if={label_shown?(i, @every)}
               class="absolute -bottom-[17px] start-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] not-italic tabular-nums text-muted-foreground rtl:translate-x-1/2"
@@ -200,6 +260,14 @@ defmodule MojaUI.Components.TimeChart do
 
   defp require_x_label!(_assigns), do: :ok
 
+  defp hover("none"), do: nil
+  defp hover(hover) when hover in @hovers, do: hover
+
+  defp hover(hover) do
+    raise ArgumentError,
+          "<.time_chart> has no hover #{inspect(hover)}; use one of #{inspect(@hovers)}"
+  end
+
   @doc false
   # The largest stack raised to the next step, so the axis has four equal whole-number steps.
   def axis_max(top) do
@@ -230,6 +298,10 @@ defmodule MojaUI.Components.TimeChart do
 
   defp column_total(col), do: col.values |> Enum.filter(&(is_number(&1) and &1 > 0)) |> Enum.sum()
 
+  # Beside its column, on the side with room, so it covers neither the column nor the edge.
+  defp panel_side(index, last) when index * 2 <= last, do: "start-full ms-1"
+  defp panel_side(_index, _last), do: "end-full me-1"
+
   defp ratio(value, y_max), do: Float.round(value / y_max, 4)
 
   defp label_shown?(_i, every) when every <= 1, do: true
@@ -258,14 +330,15 @@ defmodule MojaUI.Components.TimeChart do
   # Thousands are grouped with a comma, as in English and Kiswahili.
   defp group(digits), do: String.replace(digits, ~r/\B(?=(\d{3})+$)/, ",")
 
+  # `in srgb`: Firefox draws a repeating gradient of oklch colours in the wrong places.
   defp segment_style(%{hatch: true} = seg) do
-    "height: #{seg.pct}%; background: repeating-linear-gradient(135deg, #{var(seg.color)} 0 2px, transparent 2px 5px)"
+    "height: #{seg.pct}%; background: repeating-linear-gradient(135deg in srgb, #{var(seg.color)} 0 2px, transparent 2px 5px)"
   end
 
   defp segment_style(seg), do: "height: #{seg.pct}%"
 
   defp swatch_style(%{hatch: true} = s) do
-    "background: repeating-linear-gradient(135deg, #{var(s.color)} 0 2px, transparent 2px 5px)"
+    "background: repeating-linear-gradient(135deg in srgb, #{var(s.color)} 0 2px, transparent 2px 5px)"
   end
 
   defp swatch_style(s), do: "background: #{var(s.color)}"

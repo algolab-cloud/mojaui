@@ -8,6 +8,8 @@ HTML pamoja na hook yetu (`.TagsInput`) iliyo ndani ya faili ya kijenzi, bila UI
 </.field>
 ```
 
+`variant` (`outline`, `filled`, `underline`) na `size` (`sm`, `default`, `lg`) ni zile za `input`. Ukiweka `animate` lebo mpya inapanda mahali pake, na moja ikiondolewa nyingine zinasogea kuziba pengo.
+
 ## Kuongeza na kuondoa
 
 `Enter` au koma huongeza neno lililoandikwa. Maandishi yaliyobandikwa yenye koma, nukta-mkato, tabo au mistari mipya hugawanywa kuwa lebo kadhaa. Kilichoandikwa bado wakati wa kutoka kwenye sehemu nacho huongezwa. Neno ambalo tayari lipo (kwa herufi zozote) hukataliwa, na pia lililozidi `max`; sehemu husema kwa nini.
@@ -38,6 +40,9 @@ Orodha ya kawaida chini ya `name[]`, kwa hiyo uga `post[tags]` hufika kama `%{"p
 - `suggestions`: maneno yanayotolewa kama vitufe chini ya sehemu.
 - `on_search`: jina la tukio au `%JS{}`, hutumwa mtu anapoandika.
 - `target`: `phx-target` ya `on_search`.
+- `variant`: mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi.
+- `size`: urefu wa chini kabisa wa umbo: px 36 (`default`), px 32 (`sm`) au px 40 (`lg`).
+- `animate`: lebo mpya inapanda mahali pake, na nyingine zinasogea moja ikiondolewa.
 - `disabled`: huzima sehemu, vitufe na thamani inayotumwa.
 - `class`: huunganishwa na madarasa ya kisanduku, kwa hiyo yako yanashinda.
 - `rest`: sifa zinazopelekwa kwenye sehemu ya kuandika: `placeholder`, `maxlength` (ya lebo moja), `aria-*`.

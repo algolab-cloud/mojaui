@@ -66,4 +66,4 @@ Nyekundu na kijani zinafanana kwa watu wengi. Andika "Imelipwa" kando ya nukta y
 3. Kuza hadi asilimia 200. Kitu kisikatwe.
 4. Endesha axe au Lighthouse. Zinapata majina yanayokosekana na rangi hafifu, lakini ni sehemu tu ya matatizo yote. Hatua ya 1 na 2 zinapata yaliyobaki.
 
-Kijenzi kikifanya kitu vibaya, hilo ni kosa la MojaUI, si la skrini yako.
+Kijenzi kikifanya kitu vibaya, hilo ni kosa la mojaui, si la skrini yako.

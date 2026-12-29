@@ -19,6 +19,13 @@ defmodule MojaUI.Components.Field do
   `<id>-error` when an error is shown. `aria-invalid` is `"true"` while an error
   is shown, so the control takes its destructive border.
 
+  `mark` says beside the label that an answer is `required` (a star, read as "required")
+  or `optional` (in words). Mark the rarer of the two in a form. It is only the text: pass
+  `required` to the control yourself.
+
+  `description_position="above"` puts the description between the label and the control,
+  for help that is needed before typing.
+
   ## Errors
 
   With `field`, errors show only after the control has been used
@@ -37,7 +44,9 @@ defmodule MojaUI.Components.Field do
   in from the options (`%{count}` too), as Gettext would.
 
   The error is a `role="alert"` block, so a screen reader announces it when it
-  appears. Several errors show as a list.
+  appears. Several errors show as a list. With `animate` the text opens over its height,
+  so the fields below move down and do not jump; a browser without `@starting-style`
+  shows it at once.
 
   ## Keyboard
 
@@ -46,6 +55,7 @@ defmodule MojaUI.Components.Field do
   No keys of its own. It is not focusable; its control is.
   """
   use MojaUI.Component
+  use Gettext, backend: MojaUI.Host.Gettext
 
   import MojaUI.Components.Label, only: [label: 1]
 
@@ -107,6 +117,20 @@ defmodule MojaUI.Components.Field do
     default: "vertical",
     values: ~w(vertical horizontal),
     doc: "`horizontal` puts the label and text beside the control."
+
+  attr :description_position, :string,
+    default: "below",
+    values: ~w(below above),
+    doc: "`above` puts the description before the control. For the vertical orientation."
+
+  attr :mark, :string,
+    default: nil,
+    values: [nil, "required", "optional"],
+    doc: "Says beside the label that an answer is required or optional."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The error text opens over its height when it appears."
 
   attr :disabled, :boolean,
     default: false,
@@ -182,23 +206,44 @@ defmodule MojaUI.Components.Field do
       <%= if @orientation == "horizontal" do %>
         <div data-slot="field-content" class={@content_class}>
           <.label id={"#{@id}-label"} for={@id} data-slot="field-label" class={@label_class}>
-            {@label}
+            {@label}<.field_mark :if={@mark} mark={@mark} />
           </.label>
           <.field_description :if={@description} id={"#{@id}-description"} class={@description_class}>
             {@description}
           </.field_description>
-          <.field_error :if={@messages != []} id={"#{@id}-error"} messages={@messages} />
+          <.field_error
+            :if={@messages != []}
+            id={"#{@id}-error"}
+            messages={@messages}
+            animate={@animate}
+          />
         </div>
         {render_slot(@inner_block, @control)}
       <% else %>
         <.label id={"#{@id}-label"} for={@id} data-slot="field-label" class={@label_class}>
-          {@label}
+          {@label}<.field_mark :if={@mark} mark={@mark} />
         </.label>
-        {render_slot(@inner_block, @control)}
-        <.field_description :if={@description} id={"#{@id}-description"} class={@description_class}>
+        <.field_description
+          :if={@description && @description_position == "above"}
+          id={"#{@id}-description"}
+          class={@description_class}
+        >
           {@description}
         </.field_description>
-        <.field_error :if={@messages != []} id={"#{@id}-error"} messages={@messages} />
+        {render_slot(@inner_block, @control)}
+        <.field_description
+          :if={@description && @description_position == "below"}
+          id={"#{@id}-description"}
+          class={@description_class}
+        >
+          {@description}
+        </.field_description>
+        <.field_error
+          :if={@messages != []}
+          id={"#{@id}-error"}
+          messages={@messages}
+          animate={@animate}
+        />
       <% end %>
     </div>
     """
@@ -216,8 +261,27 @@ defmodule MojaUI.Components.Field do
     """
   end
 
+  attr :mark, :string, required: true
+
+  defp field_mark(%{mark: "required"} = assigns) do
+    ~H"""
+    <span data-slot="field-mark" class="-ms-1 text-destructive">
+      <span aria-hidden="true">*</span><span class="sr-only">{dgettext("moja_ui", "(required)")}</span>
+    </span>
+    """
+  end
+
+  defp field_mark(%{mark: "optional"} = assigns) do
+    ~H"""
+    <span data-slot="field-mark" class="-ms-1 font-normal text-muted-foreground">
+      {dgettext("moja_ui", "(optional)")}
+    </span>
+    """
+  end
+
   attr :id, :string, required: true
   attr :messages, :list, required: true
+  attr :animate, :boolean, required: true
 
   defp field_error(assigns) do
     ~H"""
@@ -225,17 +289,33 @@ defmodule MojaUI.Components.Field do
       id={@id}
       role="alert"
       data-slot="field-error"
-      class="text-sm font-normal text-destructive"
+      class={[
+        "text-sm font-normal text-destructive",
+        @animate &&
+          "grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-(--motion-base) ease-enter starting:grid-rows-[0fr] starting:opacity-0"
+      ]}
     >
-      <%= case @messages do %>
-        <% [one] -> %>
-          {one}
-        <% many -> %>
-          <ul class="ms-4 flex list-disc flex-col gap-1">
-            <li :for={message <- many}>{message}</li>
-          </ul>
+      <%= if @animate do %>
+        <div class="min-h-0 overflow-hidden"><.error_text messages={@messages} /></div>
+      <% else %>
+        <.error_text messages={@messages} />
       <% end %>
     </div>
+    """
+  end
+
+  attr :messages, :list, required: true
+
+  defp error_text(assigns) do
+    ~H"""
+    <%= case @messages do %>
+      <% [one] -> %>
+        {one}
+      <% many -> %>
+        <ul class="ms-4 flex list-disc flex-col gap-1">
+          <li :for={message <- many}>{message}</li>
+        </ul>
+    <% end %>
     """
   end
 

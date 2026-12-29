@@ -1,6 +1,6 @@
 Maandishi yenye mtindo: vichwa, aya, nukuu, orodha, msimbo ndani ya mstari na mitindo ya maandishi madogo ya makala.
 
-Maandishi ya HTML tu, hakuna JavaScript. Ukurasa wa typography wa shadcn/ui ni mkusanyiko wa madarasa, si kijenzi, kwa hiyo MojaUI inageuza kila moja kuwa kijenzi cha kazi cha moduli hii moja, vyote vikiitwa `typography_*`:
+Maandishi ya HTML tu, hakuna JavaScript. Ukurasa wa typography wa shadcn/ui ni mkusanyiko wa madarasa, si kijenzi, kwa hiyo mojaui inageuza kila moja kuwa kijenzi cha kazi cha moduli hii moja, vyote vikiitwa `typography_*`:
 
 ```heex
 <.typography_h1>Maelezo ya toleo</.typography_h1>

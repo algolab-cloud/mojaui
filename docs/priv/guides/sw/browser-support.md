@@ -10,7 +10,7 @@
 
 ## Kwa nini hivi
 
-Menyu, orodha na tooltip zinakaa juu ya kila kitu kingine kwenye ukurasa. MojaUI inaiachia kazi hiyo Popover API ya kivinjari, badala ya script inayohesabu tabaka. Uga kama select na date picker unashiriki kwenye fomu kupitia `ElementInternals`. Firefox ilikuwa ya mwisho kupata Popover API, katika toleo la 125.
+Menyu, orodha na tooltip zinakaa juu ya kila kitu kingine kwenye ukurasa. mojaui inaiachia kazi hiyo Popover API ya kivinjari, badala ya script inayohesabu tabaka. Uga kama select na date picker unashiriki kwenye fomu kupitia `ElementInternals`. Firefox ilikuwa ya mwisho kupata Popover API, katika toleo la 125.
 
 ## Katika kivinjari cha zamani
 

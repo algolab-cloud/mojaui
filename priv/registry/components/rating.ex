@@ -54,6 +54,8 @@ defmodule MojaUI.Components.Rating do
   @choice "relative inline-flex cursor-pointer items-center justify-center rounded-sm " <>
             "text-muted-foreground has-[input:focus-visible]:outline-2 " <>
             "has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-ring " <>
+            "[&_svg]:transition-[scale,fill,color] [&_svg]:duration-(--motion-fast) [&_svg]:ease-enter " <>
+            "active:not-has-[input:disabled]:[&_svg]:scale-75 " <>
             "has-[input:disabled]:cursor-not-allowed pointer-coarse:h-10"
 
   # A star is filled when it, or a star after it, is the chosen one.
@@ -82,6 +84,10 @@ defmodule MojaUI.Components.Rating do
     default: "default",
     values: ~w(default sm),
     doc: "The stars' size: `default` is 20 px, `sm` is 16 px."
+
+  attr :icon, :string,
+    default: "star",
+    doc: "The shape: `star`, or another icon of one closed outline, such as `heart`."
 
   attr :label, :string,
     default: nil,
@@ -143,12 +149,12 @@ defmodule MojaUI.Components.Rating do
           cn(["relative inline-flex text-muted-foreground", fill(star, @level) == "full" && filled()])
         }
       >
-        <.icon name="star" class={@star_size} />
+        <.icon name={@icon} class={@star_size} />
         <span
           :if={fill(star, @level) == "half"}
           class="absolute inset-y-0 start-0 w-1/2 overflow-hidden"
         >
-          <.icon name="star" class={[@star_size, "fill-current text-primary"]} />
+          <.icon name={@icon} class={[@star_size, "fill-current text-primary"]} />
         </span>
       </span>
     </div>
@@ -201,7 +207,7 @@ defmodule MojaUI.Components.Rating do
           data-star
           class="sr-only"
         />
-        <.icon name="star" class={@star_size} />
+        <.icon name={@icon} class={@star_size} />
       </label>
       <label
         :if={@clearable and not @disabled}

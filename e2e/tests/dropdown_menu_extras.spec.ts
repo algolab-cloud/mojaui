@@ -5,7 +5,7 @@
 // open across server patches, ARIA that survives two ticks, a reconnect and a
 // live navigation, geometry against shadcn/ui, and axe in both themes.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "checkbox_items",
@@ -259,7 +259,7 @@ test.describe("checkbox items", () => {
     expect(look.outline).toBe("none");
   });
 
-  test("shape: room for the indicator at the start, a 6 px radius, the indicator 14 px", async ({
+  test("shape: room for the indicator at the start, a rounded-sm radius, the indicator 14 px", async ({
     page,
   }) => {
     const m = menu(page, "view-menu");
@@ -280,7 +280,7 @@ test.describe("checkbox items", () => {
           indicatorSize: spanBox.width,
         };
       });
-    expect(look.radius).toBe("6px");
+    expect(look.radius).toBe(corners.sm);
     expect(look.paddingStart).toBe("32px");
     expect(look.height).toBeGreaterThanOrEqual(32);
     expect(look.indicatorOffset).toBeCloseTo(8, 0);
@@ -588,7 +588,7 @@ test.describe("sub-menus", () => {
       const s = getComputedStyle(el);
       return { radius: s.borderTopLeftRadius, padding: s.paddingTop };
     });
-    expect(look).toEqual({ radius: "8px", padding: "4px" });
+    expect(look).toEqual({ radius: corners.md, padding: "4px" });
   });
 
   test("in right-to-left text the keys and the side are reversed", async ({

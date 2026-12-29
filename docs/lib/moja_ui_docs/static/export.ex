@@ -686,10 +686,10 @@ defmodule MojaUIDocs.Static.Export do
     """
     <!DOCTYPE html>
     <meta charset="utf-8" />
-    <title>MojaUI</title>
+    <title>mojaui</title>
     <link rel="canonical" href="#{site.origin}#{to}" />
     <meta http-equiv="refresh" content="0; url=#{to}" />
-    <a href="#{to}">MojaUI</a>
+    <a href="#{to}">mojaui</a>
     """
   end
 

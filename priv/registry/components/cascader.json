@@ -1,0 +1,11 @@
+{
+  "name": "cascader",
+  "class": "c",
+  "description": "A choice through several levels, such as a region, a district and a ward, with a way back and a search through all of them.",
+  "depends_on": ["button", "field", "icon", "input", "popover"],
+  "js": ["popover"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "columns", "form", "any_level", "server_value", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

@@ -14,6 +14,11 @@ defmodule MojaUI.Components.Input do
   px-3 py-1 shadow-xs`, the same box as a select trigger, so the two line up in
   one column. `size="sm"` gives `h-8`.
 
+  `variant` is the look of the box: `outline` (a border, the default), `filled` (a
+  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+  The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+  `password_input` and `phone_input`, so the fields of one form can match.
+
   Pass `field={@form[:email]}` and the id, name and value come from the form
   field. When the field has been used and has errors, the input gets
   `aria-invalid="true"` and the destructive border. Inside `<.field>` the label,
@@ -54,12 +59,19 @@ defmodule MojaUI.Components.Input do
         "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
         "aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40",
     variants: [
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground px-1 shadow-none dark:bg-transparent"
+      },
       size: %{
         "default" => "h-9 file:h-7",
-        "sm" => "h-8 file:h-6"
+        "sm" => "h-8 file:h-6",
+        "lg" => "h-10 file:h-8 md:text-base"
       }
     ],
-    defaults: [size: @default_size]
+    defaults: [variant: "outline", size: @default_size]
   ]
 
   @types ~w(text email password number search tel url date time datetime-local file)
@@ -75,10 +87,17 @@ defmodule MojaUI.Components.Input do
 
   attr :type, :string, default: "text", values: @types
 
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
   attr :size, :string,
     default: @default_size,
-    values: ~w(default sm),
-    doc: "`default` is `h-9` (36 px), `sm` is `h-8`."
+    values: ~w(default sm lg),
+    doc: "`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`."
 
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged after the base classes, so the caller wins."

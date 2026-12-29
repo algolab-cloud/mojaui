@@ -1,11 +1,11 @@
 {
   "name": "button",
   "class": "a",
-  "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
+  "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state and labels that report back.",
   "depends_on": ["icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["demo", "sizes", "default", "outline", "secondary", "ghost", "destructive", "text_link", "icon", "with_icon", "loading", "button_group", "link", "variants", "rtl"],
+  "examples": ["demo", "sizes", "default", "outline", "secondary", "ghost", "destructive", "text_link", "icon", "with_icon", "loading", "states", "button_group", "link", "variants", "hover", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

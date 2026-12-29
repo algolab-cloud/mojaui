@@ -100,4 +100,35 @@ defmodule MojaUIDocs.Components.TreeTest do
     assert_raise ArgumentError, ~r/`id`/, fn -> render_tree(id: nil) end
     assert_raise ArgumentError, ~r/choice/, fn -> render_tree(choice: "many") end
   end
+
+  test "guides, low rows and movement reach every level, and are off by default" do
+    items = [
+      %{
+        value: "a",
+        label: "A",
+        children: [%{value: "b", label: "B", children: [%{value: "c", label: "C"}]}]
+      }
+    ]
+
+    all = fn html, selector ->
+      html |> LazyHTML.from_fragment() |> LazyHTML.query(selector) |> LazyHTML.attribute("class")
+    end
+
+    plain = render_tree(items: items)
+    assert all.(plain, "ui-tree-group") == ["block ps-5", "block ps-5"]
+
+    html = render_tree(items: items, guides: true, size: "sm", animate: true)
+    assert [_, _] = groups = all.(html, "ui-tree-group")
+
+    for group <- groups do
+      assert group =~ "border-s"
+      # the items stay where they were: 1rem, the line and what is left of 1.25rem
+      assert group =~ "ms-4"
+      assert group =~ "starting:opacity-0"
+      refute group =~ "ps-5"
+    end
+
+    for row <- all.(html, "ui-tree-item-label"), do: assert(row =~ "h-7")
+    assert_raise ArgumentError, ~r/"tiny"/, fn -> render_tree(size: "tiny") end
+  end
 end

@@ -3,7 +3,7 @@
 // button), pause their clock while hovered or focused, come from the flash
 // exactly once across a live navigation, and send their action's event.
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "flash",
@@ -110,7 +110,7 @@ test.describe("shape", () => {
     const radius = await toasts(page)
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(radius).toBe("10px");
+    expect(radius).toBe(corners.lg);
   });
 
   test("at most three show; the next one waits for a free place", async ({
@@ -309,6 +309,46 @@ test.describe("push_event", () => {
     expect(
       await handle!.evaluate((el) => el.getAttribute("data-variant"))
     ).toBe("success");
+  });
+});
+
+test.describe("motion", () => {
+  const glide = (page: Page) =>
+    page.evaluate(async () => {
+      const first = () =>
+        document.querySelector("#toaster [data-slot=toast]")!.getBoundingClientRect().top;
+      const start = first();
+      const tops: number[] = [];
+      (document.querySelector("#sonner-variant-info") as HTMLElement).click();
+      const end = performance.now() + 1200;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        tops.push(first());
+      }
+      const last = tops.at(-1)!;
+      return { moved: start - last, between: tops.filter((t) => t < start - 2 && t > last + 2).length };
+    });
+
+  test("a toast makes room for the next one in steps, not in a jump", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("sonner", "variants");
+    await page.locator("#sonner-variant-success").click();
+    await settled(page);
+    const { moved, between } = await glide(page);
+    expect(moved).toBeGreaterThan(40);
+    expect(between).toBeGreaterThan(0);
+  });
+
+  test("under reduced motion it is there at once", async ({ page, gotoExample }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoExample("sonner", "variants");
+    await page.locator("#sonner-variant-success").click();
+    await settled(page);
+    const { moved, between } = await glide(page);
+    expect(moved).toBeGreaterThan(40);
+    expect(between).toBe(0);
   });
 });
 

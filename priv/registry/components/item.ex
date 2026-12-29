@@ -26,6 +26,13 @@ defmodule MojaUI.Components.Item do
   (`hover:bg-accent/50`). A link item should not hold another link or a button.
   shadcn does this with `asChild`.
 
+  `hover="lift"` raises the row a little, and `hover="nudge"` moves the arrow at its end:
+
+      <.item navigate="/billing" hover="nudge">
+        <.item_content>…</.item_content>
+        <.item_actions><.icon name="chevron-right" class="rtl:-scale-x-100" /></.item_actions>
+      </.item>
+
   ## Lists
 
   `item_group` is a plain container. shadcn gives it `role="list"`, but a list
@@ -55,7 +62,7 @@ defmodule MojaUI.Components.Item do
   @styles [
     base:
       "group/item flex flex-wrap items-center rounded-md border border-transparent text-sm " <>
-        "transition-colors duration-100",
+        "transition-colors duration-(--motion-fast)",
     variants: [
       variant: %{
         "default" => "bg-transparent",
@@ -65,9 +72,18 @@ defmodule MojaUI.Components.Item do
       size: %{
         "default" => "gap-4 p-4",
         "sm" => "gap-2.5 px-4 py-3"
+      },
+      # The movement itself is `data-hover` in `moja_ui.css`.
+      hover: %{
+        "none" => "",
+        "lift" =>
+          "[--lift:2px] transition-[translate,box-shadow,color,background-color] " <>
+            "duration-(--motion-base) ease-enter hover:shadow-sm focus-visible:shadow-sm " <>
+            "has-[:focus-visible]:shadow-sm",
+        "nudge" => ""
       }
     ],
-    defaults: [variant: "default", size: @default_size]
+    defaults: [variant: "default", size: @default_size, hover: "none"]
   ]
 
   @media_styles [
@@ -91,6 +107,11 @@ defmodule MojaUI.Components.Item do
     default: @default_size,
     values: ~w(default sm),
     doc: "`default` is `p-4`; `sm` is `px-4 py-3`."
+
+  attr :hover, :string,
+    default: "none",
+    values: ~w(none lift nudge),
+    doc: "Movement under the pointer: the row goes up a little, or the arrow at its end moves."
 
   attr :navigate, :string,
     default: nil,
@@ -122,6 +143,7 @@ defmodule MojaUI.Components.Item do
         cn([variants(@styles, assigns), link_attrs != [] && "hover:bg-accent/50", assigns.class])
       )
       |> assign(:link_attrs, link_attrs)
+      |> assign(:hover, assigns.hover != "none" && assigns.hover)
 
     markup(assigns)
   end
@@ -134,6 +156,7 @@ defmodule MojaUI.Components.Item do
       data-slot="item"
       data-variant={@variant}
       data-size={@size}
+      data-hover={@hover}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -143,7 +166,14 @@ defmodule MojaUI.Components.Item do
 
   defp markup(assigns) do
     ~H"""
-    <div class={@classes} data-slot="item" data-variant={@variant} data-size={@size} {@rest}>
+    <div
+      class={@classes}
+      data-slot="item"
+      data-variant={@variant}
+      data-size={@size}
+      data-hover={@hover}
+      {@rest}
+    >
       {render_slot(@inner_block)}
     </div>
     """

@@ -17,11 +17,15 @@ Badiliko hupakwa rangi kulingana na kama ni habari njema: `delta_dir` husema nam
 
 `sparkline` pia ni ya umma. Ni mstari mwembamba (pamoja na eneo hafifu hiari) juu ya nambari, unaoishia kwenye nukta. Hupata rangi yake kutoka `currentColor`. Ni pambo isipokuwa ukitoa `label`, ambayo huifanya picha yenye jina hilo.
 
+`hover="grow"` huacha namba ikue kidogo kielekezi kikiwa juu ya kipimo, au kibodi ikiwa kwenye kiungo chake. Kipimo chenyewe hakisogei.
+
 ## Sifa
 
 - `stat_band`: `id`, `cols` (2 hadi 6, kawaida 4), `framed` (uongo kawaida), `class`, `rest`, `inner_block`.
 - `stat`: `label` (lazima), `value` (lazima), `prefix`, `unit`, `of`, `of_label`, `note`, `delta`, `delta_dir` (`up`, `down`, `flat`), `delta_good` (`up`, `down`), `delta_label`, `spark`, `spark_label`, `tone` (`default`, `accent`, `alert`, `muted`), `id`, `class`, `rest`, kipande `action`.
 - `sparkline`: `points` (lazima), `width`, `height`, `area`, `label`, `class`, `rest`.
+- `hover`: `none` au `grow`: namba inakua kidogo chini ya kielekezi.
+- `animate`: tarakimu zinazunguka thamani inapobadilika, na grafu inajichora. Inahitaji `id`.
 
 ## Kibodi
 

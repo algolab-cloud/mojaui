@@ -11,6 +11,11 @@ defmodule MojaUI.Components.NumberInput do
         <.number_input {c} min={1} max={10} />
       </.field>
 
+  `variant` is the look of the box: `outline` (a border, the default), `filled` (a
+  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+  The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+  `password_input` and `phone_input`, so the fields of one form can match.
+
   ## Why a text field
 
   The field is `type="text"` with `inputmode="decimal"` and `role="spinbutton"`,
@@ -36,6 +41,11 @@ defmodule MojaUI.Components.NumberInput do
   The value reaches the server as any text field's does: a `phx-change` on the
   form receives it after every step. The buttons are not in the tab order (the
   keys do the same), and are named by `decrease_label` and `increase_label`.
+
+  `controls` is where the buttons are: `split` puts one at each end, `end` puts both at
+  the end and the number at the start, and `none` leaves them out, for a narrow column
+  where the keys are enough. `animate` lets the number move up or down a little when
+  it is stepped, so the direction shows.
 
   ## The server owns the value
 
@@ -83,15 +93,30 @@ defmodule MojaUI.Components.NumberInput do
         "dark:has-[input[aria-invalid=true]]:ring-destructive/40 " <>
         "data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50",
     variants: [
-      size: %{"default" => "h-9", "sm" => "h-8"}
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent"
+      },
+      size: %{"default" => "h-9", "sm" => "h-8", "lg" => "h-10"}
     ],
-    defaults: [size: @default_size]
+    defaults: [variant: "outline", size: @default_size]
   ]
 
   @step_class "inline-flex h-full shrink-0 items-center justify-center border-input " <>
                 "text-muted-foreground transition-colors select-none " <>
                 "hover:bg-accent hover:text-accent-foreground motion-reduce:transition-none " <>
                 "disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4"
+
+  @button_widths %{"default" => "w-9", "sm" => "w-8", "lg" => "w-10"}
+
+  # The place of the lower and of the raise button.
+  @ends %{
+    "split" => {"border-e", "border-s"},
+    "end" => {"order-1 border-s", "order-2 border-s"},
+    "none" => {"hidden", "hidden"}
+  }
 
   @field_class "h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-center text-base " <>
                  "tabular-nums outline-none selection:bg-primary " <>
@@ -116,10 +141,26 @@ defmodule MojaUI.Components.NumberInput do
   attr :max, :any, default: nil, doc: "The highest value. A number, or `nil` for none."
   attr :step, :any, default: 1, doc: "The size of one step. `PageUp` and `PageDown` take ten."
 
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
   attr :size, :string,
     default: @default_size,
-    values: ~w(default sm),
-    doc: "`default` is `h-9` (36 px), `sm` is `h-8`."
+    values: ~w(default sm lg),
+    doc: "`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`."
+
+  attr :controls, :string,
+    default: "split",
+    values: ~w(split end none),
+    doc: "The buttons: one at each end, both at the end, or none."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The number moves a little up or down when it is stepped."
 
   attr :disabled, :boolean, default: false
 
@@ -172,8 +213,18 @@ defmodule MojaUI.Components.NumberInput do
       |> assign(:step, number(assigns.step) || 1)
       |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))
       |> assign(:step_class, @step_class)
-      |> assign(:field_class, @field_class)
-      |> assign(:button_width, if(assigns.size == "sm", do: "w-8", else: "w-9"))
+      |> assign(
+        :field_class,
+        cn([
+          @field_class,
+          assigns.controls != "split" && "text-start",
+          (assigns.controls != "split" and assigns.variant == "underline") && "ps-1",
+          assigns.size == "lg" && "md:text-base",
+          assigns.animate && "duration-(--motion-fast) ease-enter"
+        ])
+      )
+      |> assign(:button_width, Map.fetch!(@button_widths, assigns.size))
+      |> assign(:ends, Map.fetch!(@ends, assigns.controls))
 
     ~H"""
     <div
@@ -185,6 +236,7 @@ defmodule MojaUI.Components.NumberInput do
       data-step={@step}
       data-moja-value={@text}
       data-disabled={@disabled && "true"}
+      data-animate={@animate}
       class={@classes}
     >
       <button
@@ -194,7 +246,7 @@ defmodule MojaUI.Components.NumberInput do
         aria-label={@decrease_label || dgettext("moja_ui", "Decrease")}
         disabled={@disabled || @at_min}
         data-number-step="-1"
-        class={cn([@step_class, @button_width, "border-e"])}
+        class={cn([@step_class, @button_width, elem(@ends, 0)])}
       >
         <.icon name="minus" />
       </button>
@@ -221,7 +273,7 @@ defmodule MojaUI.Components.NumberInput do
         aria-label={@increase_label || dgettext("moja_ui", "Increase")}
         disabled={@disabled || @at_max}
         data-number-step="1"
-        class={cn([@step_class, @button_width, "border-s"])}
+        class={cn([@step_class, @button_width, elem(@ends, 1)])}
       >
         <.icon name="plus" />
       </button>
@@ -378,11 +430,30 @@ defmodule MojaUI.Components.NumberInput do
         set(n) {
           const text = String(n);
           if (this.input.value === text) return this.sync();
+          const before = parse(this.input.value);
           this.input.value = text;
+          if (before !== null) this.roll(n > before ? 1 : -1);
           this.valid = text;
           this.sent.set(text, Date.now());
           this.input.dispatchEvent(new Event("input", { bubbles: true }));
           this.sync();
+        },
+
+        // The new number comes from the side it grows to. Its length is the one of
+        // the class on the input, which is 0 when movement is off.
+        roll(way) {
+          if (!this.el.hasAttribute("data-animate")) return;
+          const style = getComputedStyle(this.input);
+          const duration = Number.parseFloat(style.transitionDuration) * 1000;
+          if (!duration) return;
+          this.rolling?.cancel();
+          this.rolling = this.input.animate(
+            [
+              { translate: `0 ${way * 35}%`, opacity: 0.2 },
+              { translate: "0 0", opacity: 1 },
+            ],
+            { duration, easing: style.transitionTimingFunction },
+          );
         },
 
         // On leaving the field: hold what was typed to min and max.

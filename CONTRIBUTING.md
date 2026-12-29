@@ -1,4 +1,4 @@
-# Contributing to MojaUI
+# Contributing to mojaui
 
 Thank you for helping. This file is for people; coding agents also read
 `AGENTS.md`. The rules for components are in `CONVENTIONS.md`, and a pull request
@@ -15,7 +15,7 @@ that breaks one is sent back with a pointer to the rule.
 ## Set-up
 
 You need the versions in `.tool-versions` (Elixir, Erlang, Node.js and pnpm). Node
-is needed only to work on MojaUI itself; an app that uses MojaUI never needs it.
+is needed only to work on mojaui itself; an app that uses mojaui never needs it.
 
 ```sh
 mix deps.get                              # the core package
@@ -63,19 +63,20 @@ fail, and put the code back.
 ## Look and language
 
 Components match the shadcn/ui new-york v4 docs page of the same name, side by side,
-in both themes. The one deliberate difference is the focus ring (`CONVENTIONS.md`,
+in both themes, when the theme has the style "Standard". The default style, "Calm", has
+fainter lines, less shadow and softer corners. The one deliberate difference is the focus ring (`CONVENTIONS.md`,
 "Focus"). Text ships in English and Kiswahili; please write plain, everyday
 Kiswahili, and say in the pull request if you are unsure of a phrase so someone
 can check it.
 
 ## Licence
 
-MojaUI is released under the MIT licence (`LICENSE`). By contributing, you agree
+mojaui is released under the MIT licence (`LICENSE`). By contributing, you agree
 that your contribution is licensed under the same terms. Do not copy code into
-MojaUI from a source whose licence does not allow it, and do not add a dependency
+mojaui from a source whose licence does not allow it, and do not add a dependency
 without saying so in the pull request.
 
 ## Response time
 
-MojaUI is maintained in spare time. There is no promise of a response time before
+mojaui is maintained in spare time. There is no promise of a response time before
 version 1.0: an issue or pull request may wait. Opening one is still welcome.

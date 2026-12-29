@@ -97,7 +97,7 @@ defmodule MojaUIDocs.Components.RadioGroupTest do
       refute Enum.any?(classes, &String.contains?(&1, "ring-ring"))
       assert node_attr(free, "data-slot") == "radio-group-item"
 
-      assert "peer-checked:block" in classes(html, "svg")
+      assert "peer-checked:scale-100" in classes(html, "svg")
       assert "fill-primary" in classes(html, "svg")
       assert "size-2" in classes(html, "svg")
     end
@@ -320,6 +320,51 @@ defmodule MojaUIDocs.Components.RadioGroupTest do
       assert attr_of(html, "#example-one-team", "disabled") == ""
       assert attr_of(html, "#example-one-free", "disabled") == nil
       assert attr_of(html, "#example-all-free", "disabled") == ""
+    end
+  end
+
+  describe "cards and sizes" do
+    defp render_cards(extra) do
+      assigns = %{extra: Map.new(extra)}
+
+      rendered_to_string(~H"""
+      <RadioGroup.radio_group id="send" value="sms" aria-label="Send" {@extra}>
+        <:item value="sms" icon="phone" label="SMS" description="At once" />
+        <:item value="mail" label="Mail" disabled />
+      </RadioGroup.radio_group>
+      """)
+    end
+
+    test "a card is the label of its radio, named by the label and described by the help" do
+      html = render_cards(variant: "card")
+
+      assert attr_of(html, "[data-slot=radio-group-card]", "for") == "send-sms"
+      assert "has-[:checked]:border-primary" in classes(html, "[data-slot=radio-group-card]")
+      assert attr_of(html, "#send-sms", "aria-labelledby") == "send-sms-label"
+      assert attr_of(html, "#send-sms", "aria-describedby") == "send-sms-description"
+      assert attr_of(html, "#send-sms", "checked") == ""
+      assert attr_of(html, "#send-mail", "disabled") == ""
+      refute html =~ "radio-group-row"
+    end
+
+    test "flat cards share the width" do
+      group = classes(render_cards(variant: "card", orientation: "horizontal"), "#send")
+      assert "grid" in group
+      refute "flex" in group
+      assert "items-stretch" in group
+      refute "items-center" in group
+    end
+
+    test "the default draws rows, as before" do
+      html = render_cards([])
+      assert html =~ "radio-group-row"
+      refute html =~ "radio-group-card"
+    end
+
+    test "size changes the radio and its dot" do
+      html = render_cards(size: "lg")
+      assert "size-5" in classes(html, "#send-sms")
+      assert "size-2.5" in classes(html, "[data-slot=radio-group-item-wrapper] svg")
     end
   end
 end

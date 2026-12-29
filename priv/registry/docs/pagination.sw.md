@@ -22,6 +22,20 @@ Kiungo cha kilichotangulia au kinachofuata kisicho na pa kwenda kinakuwa `disabl
 
 Nukta tatu zina maandishi yaliyofichwa "Kurasa zaidi". Kuamua ni kurasa zipi zionyeshwe ni kazi ya mwito: kijenzi hiki kinachora tu kile unachokipa.
 
+## Kutoka kwenye idadi ya kurasa
+
+`pagination_pages` huamua kurasa za kuonyesha, na huchora yote:
+
+```heex
+<.pagination>
+  <.pagination_pages page={@page} count={@count} path={&("?page=" <> to_string(&1))} />
+</.pagination>
+```
+
+Safu huweka idadi yake ya nafasi, kwa hiyo iliyotangulia na inayofuata hubaki mahali pake. Ukiwa na `on_page` badala ya `path` hutuma tukio hilo lenye `page`, kama `data_table`.
+
+`variant` huchagua mwonekano: `numbers`; `segmented`, sinia ambamo alama ya ukurasa wa sasa huteleza hadi unaofuata; `compact`, "Ukurasa wa 2 kati ya 9" kati ya mishale miwili; au `dots`, kwa kurasa chache.
+
 ## Sifa
 
 ### pagination
@@ -82,6 +96,19 @@ Nukta tatu zina maandishi yaliyofichwa "Kurasa zaidi". Kuamua ni kurasa zipi zio
 - `label`: maandishi yaliyofichwa. Kawaida ni neno lililotafsiriwa la "Kurasa zaidi".
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<span>`.
+
+### pagination_pages
+
+- `page`: ukurasa wa sasa, kuanzia 1.
+- `count`: idadi ya kurasa.
+- `path`: kazi kutoka ukurasa hadi njia, ambayo viungo husasisha LiveView kwenda huko.
+- `on_page`: jina la tukio au `%JS{}`, badala ya `path`. Hutuma `page`.
+- `target`: `phx-target` ya `on_page`.
+- `variant`: mwonekano: `numbers`, `segmented`, `compact` au `dots`.
+- `siblings`: kurasa ngapi zionekane kila upande wa ukurasa wa sasa.
+- `size`: `default` (36 px) au `sm` (32 px).
+- `class`: madarasa ya ziada kwenye orodha.
+- `rest`: sifa nyingine zinazopelekwa kwenye orodha.
 
 ## Kibodi
 

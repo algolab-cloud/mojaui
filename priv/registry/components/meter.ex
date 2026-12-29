@@ -49,6 +49,16 @@ defmodule MojaUI.Components.Meter do
       "The level in words for a screen reader (`aria-valuetext`), such as \"80%\". Defaults to `value / max`."
 
   attr :show_text, :boolean, default: false, doc: "Write `value / max` beside the track."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The height: `sm` is 4 px, `default` 8 px and `lg` 12 px."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The bar fills from nothing when it first shows. A later change always moves."
+
   attr :class, :any, default: nil
   attr :rest, :global, doc: "Spread on the root element."
 
@@ -83,13 +93,14 @@ defmodule MojaUI.Components.Meter do
         aria-valuemax={@max}
         aria-valuenow={@level}
         aria-valuetext={@valuetext || "#{@value_text} / #{@max_text}"}
-        class="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted"
+        class={["relative min-w-0 flex-1 overflow-hidden rounded-full bg-muted", height(@size)]}
       >
         <div
           data-slot="meter-fill"
           class={
             cn([
-              "absolute inset-y-0 start-0 rounded-full transition-all motion-reduce:transition-none",
+              "absolute inset-y-0 start-0 rounded-full transition-[width,background-color] duration-(--motion-slow) ease-enter",
+              @animate && "animate-fill",
               fill(@state, @tone)
             ])
           }
@@ -102,6 +113,10 @@ defmodule MojaUI.Components.Meter do
     </div>
     """
   end
+
+  defp height("sm"), do: "h-1"
+  defp height("default"), do: "h-2"
+  defp height("lg"), do: "h-3"
 
   defp require_label!(%{label: label}) when label in [nil, ""] do
     raise ArgumentError,

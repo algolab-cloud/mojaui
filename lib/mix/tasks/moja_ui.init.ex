@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.MojaUi.Init do
-  @shortdoc "Sets up MojaUI in this app"
+  @shortdoc "Sets up mojaui in this app"
 
   @moduledoc """
-  Sets up MojaUI in a Phoenix app, once, before `mix moja_ui.add`.
+  Sets up mojaui in a Phoenix app, once, before `mix moja_ui.add`.
 
       mix moja_ui.init
       mix moja_ui.init --no-gettext
@@ -25,7 +25,7 @@ defmodule Mix.Tasks.MojaUi.Init do
 
     * `assets/css/app.css`: `@import "./moja_ui.css";` after the
       `@import "tailwindcss"` line, and the app's own one-line
-      `@custom-variant dark` turned into a comment, so MojaUI's variant
+      `@custom-variant dark` turned into a comment, so mojaui's variant
       (`.dark` or `[data-theme=dark]`) is the one Tailwind uses
     * `assets/js/app.js`: `import "./moja_ui"` after the last `import`
     * the application module: `TwMerge.Cache` in its children, which
@@ -34,7 +34,7 @@ defmodule Mix.Tasks.MojaUi.Init do
   When a file has no safe place for its line, `init` leaves it alone and
   prints the line to add. It never edits the web module: it prints the
   `use <Namespace>` line for `html_helpers`, and the `except:` list for the
-  `CoreComponents` functions that have the same names as MojaUI's (`button`,
+  `CoreComponents` functions that have the same names as mojaui's (`button`,
   `input`, `table`, `icon` in a new Phoenix app).
 
   Files that exist are kept: `init` does not overwrite your `moja_ui.css`, your
@@ -335,7 +335,7 @@ defmodule Mix.Tasks.MojaUi.Init do
 
     node_path_note(project)
 
-    Mix.shell().info("\nBrowser floor for MojaUI widgets: #{Init.browser_floor()}.")
+    Mix.shell().info("\nBrowser floor for mojaui widgets: #{Init.browser_floor()}.")
   end
 
   defp manual_step({where, line}) do
@@ -358,7 +358,7 @@ defmodule Mix.Tasks.MojaUi.Init do
          names when names != [] <- Init.collisions(source, registry_names(registry_dir)),
          except = Init.except_line(core_module, names),
          false <- String.contains?(web_source, except) do
-      "#{rel} defines #{Enum.join(names, ", ")}, as MojaUI does. " <>
+      "#{rel} defines #{Enum.join(names, ", ")}, as mojaui does. " <>
         "In html_helpers in #{web_rel}, replace\n\n" <>
         "        import #{core_module}\n\n     with\n\n        #{except}"
     else

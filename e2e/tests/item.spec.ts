@@ -1,7 +1,7 @@
 // Item (class A): the shadcn row as the browser draws it, the link item (hover,
 // the D7 focus outline, Enter), the variants and sizes, the list roles, the
 // Kiswahili text, and axe on every example in both themes.
-import { test, expect, staticPath } from "../fixtures/moja";
+import { test, expect, corners, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links and buttons with
 // Option+Tab. Elsewhere it is plain Tab.
@@ -28,7 +28,7 @@ test.describe("axe", () => {
 });
 
 test.describe("shape", () => {
-  test("an item is a 16px-padded row with an 8px radius, and the outline variant has a border", async ({
+  test("an item is a 16px-padded row with rounded-md corners, and the outline variant has a border", async ({
     page,
     gotoExample,
   }) => {
@@ -46,7 +46,7 @@ test.describe("shape", () => {
         borderColor: s.borderTopColor,
       };
     });
-    expect(style.radius).toBe("8px");
+    expect(style.radius).toBe(corners.md);
     expect(style.padding).toBe("16px");
     expect(style.gap).toBe("16px");
     expect(style.border).toBe("1px");

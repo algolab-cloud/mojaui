@@ -17,6 +17,9 @@ defmodule MojaUI.Components.Panel do
         <:footer>Prices include VAT.</:footer>
       </.panel>
 
+  `<.facts layout="columns">` sets each label above its value, in as many columns as fit:
+  for a record with many short values.
+
   `framed` (default `true`) draws the box: a border, the card colour and a
   `rounded-xl` corner. With `framed={false}` the panel is open: no box, only a rule
   under the header and over the footer, so a page can keep few boxed cards. It works
@@ -143,7 +146,24 @@ defmodule MojaUI.Components.Panel do
     """
   end
 
-  @doc "A definition list: the label at the start, the value at the end."
+  @facts [
+    base: "text-sm",
+    variants: [
+      layout: %{
+        "rows" => "",
+        "columns" =>
+          "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-4"
+      }
+    ],
+    defaults: [layout: "rows"]
+  ]
+
+  @doc "A definition list: the label at the start and the value at the end, or in columns."
+  attr :layout, :string,
+    default: "rows",
+    values: ~w(rows columns),
+    doc: "`columns` sets each label above its value, in as many columns as fit."
+
   attr :class, :any, default: nil
   attr :rest, :global
 
@@ -152,14 +172,21 @@ defmodule MojaUI.Components.Panel do
   end
 
   def facts(assigns) do
+    assigns = assign(assigns, :styles, @facts)
+
     ~H"""
-    <dl data-slot="facts" class={cn(["text-sm", @class])} {@rest}>
+    <dl data-slot="facts" class={cn([variants(@styles, %{layout: @layout}), @class])} {@rest}>
       <div
         :for={row <- @row}
-        class="flex justify-between gap-4 py-2.5 not-first:border-t"
+        class={
+          if(@layout == "columns",
+            do: "grid min-w-0 content-start gap-1",
+            else: "flex justify-between gap-4 py-2.5 not-first:border-t"
+          )
+        }
       >
         <dt class="flex-none text-muted-foreground">{row.label}</dt>
-        <dd class="min-w-0 text-end">{render_slot(row)}</dd>
+        <dd class={["min-w-0", @layout == "rows" && "text-end"]}>{render_slot(row)}</dd>
       </div>
     </dl>
     """

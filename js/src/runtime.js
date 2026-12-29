@@ -1,4 +1,4 @@
-// MojaUI runtime (plan 6.2). Bundled into every widget entry; a global guard
+// mojaui runtime (plan 6.2). Bundled into every widget entry; a global guard
 // keeps one instance per page however many entries import it.
 //
 // - UI SDK elements are defined only after the LiveView has joined (the first

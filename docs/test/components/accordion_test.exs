@@ -100,7 +100,7 @@ defmodule MojaUIDocs.Components.AccordionTest do
     item = classes(html, "details")
     assert "border-b" in item
     assert "last:border-b-0" in item
-    assert "[&[open]>summary>svg]:rotate-180" in item
+    assert "[&[open]>summary>svg[data-mark=chevron]]:rotate-180" in item
 
     trigger = classes(html, "summary")
 
@@ -122,7 +122,7 @@ defmodule MojaUIDocs.Components.AccordionTest do
     chevron = classes(html, "summary svg")
     assert "size-4" in chevron
     assert "transition-transform" in chevron
-    assert "motion-reduce:transition-none" in chevron
+    assert "duration-(--motion-base)" in chevron
     assert attr_of(html, "summary svg", "aria-hidden") == "true"
   end
 

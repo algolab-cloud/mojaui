@@ -1,11 +1,11 @@
 {
   "name": "badge",
   "class": "a",
-  "description": "A small label in six variants, which becomes a link with navigate, patch or href.",
+  "description": "A small label in ten variants, which becomes a link with navigate, patch or href.",
   "depends_on": [],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["variants", "icon", "with_spinner", "link", "custom_colors", "rtl"],
+  "examples": ["variants", "icon", "with_spinner", "link", "custom_colors", "dot", "hover", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

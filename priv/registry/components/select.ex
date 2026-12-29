@@ -93,7 +93,7 @@ defmodule MojaUI.Components.Select do
   # `SelectContent` and its popper viewport: as wide as the trigger
   # (`--anchor-width`, UI SDK's name for Radix's trigger width), never
   # narrower, and as tall as the room below it.
-  @content_class "relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+  @content_class "relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0"
 
   @item_class "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground"
 
@@ -226,23 +226,22 @@ defmodule MojaUI.Components.Select do
         disabled={@disabled}
         required={@required}
       >
-        <ui-select-label :if={@label} class="sr-only">{@label}</ui-select-label>
+        <ui-select-label :if={@label} id={"#{@id}-label"} class="sr-only">{@label}</ui-select-label>
         <ui-select-trigger>
           <button
             type="button"
             id={"#{@id}-trigger"}
             data-size={@size}
             data-placeholder={is_nil(@selected_label)}
+            aria-labelledby={@label && "#{@id}-label"}
             aria-invalid={@invalid}
             aria-describedby={@describedby}
             disabled={@disabled}
             class={@trigger_class}
           >
             <ui-select-value class={@value_class}></ui-select-value>
-            <span
-              aria-hidden="true"
-              class="hidden truncate in-[ui-select:not(:defined)]:block"
-            >
+            <%!-- Shown, and the name of a button without a label, until the script arrives. --%>
+            <span class="hidden truncate in-[ui-select:not(:defined)]:block">
               {@selected_label || @placeholder}
             </span>
             <.icon name="chevron-down" class="size-4 opacity-50" />

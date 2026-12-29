@@ -12,7 +12,7 @@ defmodule MojaUI.Examples.Chart.PieStacked do
   def render(assigns) do
     names = [
       dgettext("examples", "Phone"),
-      dgettext("examples", "WhatsApp"),
+      dgettext("examples", "Chat"),
       dgettext("examples", "Web chat"),
       dgettext("examples", "SMS"),
       dgettext("examples", "Other")
@@ -75,7 +75,7 @@ defmodule MojaUI.Examples.Chart.PieStacked do
           />
         </.card_content>
         <.card_footer class="text-sm">
-          {dgettext("examples", "WhatsApp grew the most, from 190 to 268.")}
+          {dgettext("examples", "Chat grew the most, from 190 to 268.")}
         </.card_footer>
       </.card>
     </div>

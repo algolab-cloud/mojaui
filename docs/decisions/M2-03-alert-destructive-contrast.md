@@ -5,7 +5,7 @@ Card M2-03. Written on 19 Dec 2026.
 ## Decision
 
 The shadcn/ui new-york v4 registry item `alert` has, in its `destructive`
-variant, `*:data-[slot=alert-description]:text-destructive/90`. MojaUI's alert
+variant, `*:data-[slot=alert-description]:text-destructive/90`. mojaui's alert
 has `*:data-[slot=alert-description]:text-destructive`: the same selector, at
 full strength. Every other class of the alert is the registry's.
 

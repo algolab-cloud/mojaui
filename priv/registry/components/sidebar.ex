@@ -271,7 +271,7 @@ defmodule MojaUI.Components.Sidebar do
         data-slot="sidebar-gap"
         class={
           cn([
-            "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-instant:transition-none",
+            "relative w-(--sidebar-width) bg-transparent transition-[width] duration-(--motion-base) ease-enter group-data-instant:transition-none",
             "group-data-[collapsible=offcanvas]:w-0",
             if(@variant in ["floating", "inset"],
               do: "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]",
@@ -286,7 +286,7 @@ defmodule MojaUI.Components.Sidebar do
         data-slot="sidebar-container"
         class={
           cn([
-            "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-200 ease-linear group-data-instant:transition-none md:flex",
+            "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-(--motion-base) ease-enter group-data-instant:transition-none md:flex",
             if(@side == "start",
               do: "start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]",
               else: "end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]"
@@ -697,7 +697,7 @@ defmodule MojaUI.Components.Sidebar do
       data-sidebar="group-label"
       class={
         cn([
-          "flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-200 ease-linear [&>svg]:size-4 [&>svg]:shrink-0",
+          "flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&>svg]:size-4 [&>svg]:shrink-0",
           "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
           @class
         ])

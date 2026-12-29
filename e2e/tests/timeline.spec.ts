@@ -29,9 +29,17 @@ test("a policy that forbids inline styles changes nothing", async ({
     await context.grantPermissions(["local-network-access"]);
   await page.route("**/*", async (route) => {
     if (route.request().resourceType() !== "document") return route.fallback();
-    const response = await route.fetch();
+    // Firefox also accepts zstd, which `route.fetch()` does not decode.
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "accept-encoding": "gzip" },
+    });
+    const {
+      "content-encoding": _,
+      "content-length": __,
+      ...rest
+    } = response.headers();
     const headers = {
-      ...response.headers(),
+      ...rest,
       "content-security-policy": "style-src 'self'",
     };
     await route.fulfill({ response, headers });

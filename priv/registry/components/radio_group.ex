@@ -30,6 +30,16 @@ defmodule MojaUI.Components.RadioGroup do
         </div>
       </.radio_group>
 
+  `variant="card"` draws each item as a card that can be pressed anywhere, with an
+  optional `icon` on it, and marks the chosen one with its border and ground. With
+  `orientation="horizontal"` the cards share the width and wrap. `size` is `sm`,
+  `default` or `lg`.
+
+      <.radio_group id="send" name="send" value="sms" variant="card" aria-label="Send by">
+        <:item value="sms" icon="phone" label="SMS" description="Arrives at once." />
+        <:item value="email" icon="mail" label="Email" description="With the receipt." />
+      </.radio_group>
+
   Pass `field={@form[:plan]}` and the id, name and chosen value come from the form
   field. When the field has been used and has errors, the group and every radio get
   `aria-invalid="true"`. Inside `<.field>`, spread the map on the group, and name
@@ -74,6 +84,22 @@ defmodule MojaUI.Components.RadioGroup do
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
           "dark:bg-input/30 dark:aria-invalid:ring-destructive/40"
 
+  @dot "pointer-events-none absolute inset-0 m-auto invisible size-2 scale-0 fill-primary " <>
+         "transition-[scale,visibility] duration-(--motion-base) ease-enter " <>
+         "peer-checked:visible peer-checked:scale-100"
+
+  @item_sizes %{"default" => "", "sm" => "size-3.5", "lg" => "size-5"}
+  @dot_sizes %{"default" => "", "sm" => "size-1.5", "lg" => "size-2.5"}
+
+  @card "flex items-start gap-3 rounded-lg border p-4 leading-normal " <>
+          "transition-colors has-[:checked]:border-primary has-[:checked]:bg-muted/50 " <>
+          "has-[[aria-invalid=true]]:border-destructive has-disabled:cursor-not-allowed " <>
+          "has-disabled:opacity-50 has-disabled:[&_input]:opacity-100"
+
+  @card_sizes %{"default" => "", "sm" => "gap-2.5 rounded-md p-3", "lg" => "gap-4 p-5"}
+
+  @card_columns "grid items-stretch grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-3"
+
   @styles [
     base: "",
     variants: [
@@ -98,6 +124,17 @@ defmodule MojaUI.Components.RadioGroup do
     doc: "A form field, such as `@form[:plan]`. Gives id, name, value and `aria-invalid`."
 
   attr :orientation, :string, default: "vertical", values: ~w(vertical horizontal)
+
+  attr :variant, :string,
+    default: "default",
+    values: ~w(default card),
+    doc: "`card` draws each `:item` as a card that can be pressed anywhere."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm lg),
+    doc: "The radio: 16 px, 14 px or 20 px. On a card also the space inside."
+
   attr :disabled, :boolean, default: false, doc: "Disables every radio in the group."
   attr :class, :any, default: nil, doc: "Merged after the base classes, on the group."
 
@@ -110,6 +147,7 @@ defmodule MojaUI.Components.RadioGroup do
     attr :id, :string, doc: "Defaults to the group's id and the value."
     attr :label, :string, doc: "The visible name of the radio."
     attr :description, :string, doc: "Help text under the label."
+    attr :icon, :string, doc: "An icon before the text. For `variant=\"card\"`."
     attr :disabled, :boolean
     attr :class, :any, doc: "Merged after the base classes, on the item's row."
   end
@@ -146,12 +184,21 @@ defmodule MojaUI.Components.RadioGroup do
       |> assign(:name, name)
       |> assign(:selected, assigns[:value])
       |> assign(:invalid, invalid?)
-      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))
+      |> assign(
+        :classes,
+        cn([
+          variants(@styles, assigns),
+          (assigns.variant == "card" and assigns.orientation == "horizontal") && @card_columns,
+          assigns.class
+        ])
+      )
+      |> assign(:card, cn([@card, Map.fetch!(@card_sizes, assigns.size)]))
       |> assign(:control, %{
         name: name,
         selected: assigns[:value],
         disabled: assigns.disabled,
-        invalid: invalid?
+        invalid: invalid?,
+        size: assigns.size
       })
 
     ~H"""
@@ -164,8 +211,36 @@ defmodule MojaUI.Components.RadioGroup do
       class={@classes}
       {@rest}
     >
+      <.label
+        :for={item <- if(@variant == "card", do: @item, else: [])}
+        for={item_id(@id, item)}
+        data-slot="radio-group-card"
+        class={cn([@card, item[:class]])}
+      >
+        <.icon :if={item[:icon]} name={item.icon} class="mt-0.5 size-4 text-muted-foreground" />
+        <span class="grid min-w-0 flex-1 gap-1">
+          <span id={"#{item_id(@id, item)}-label"} class="text-sm leading-tight font-medium">
+            {item[:label]}
+          </span>
+          <span
+            :if={item[:description]}
+            id={"#{item_id(@id, item)}-description"}
+            class="text-sm leading-normal font-normal text-muted-foreground"
+          >
+            {item.description}
+          </span>
+        </span>
+        <.radio_group_item
+          {@control}
+          id={item_id(@id, item)}
+          value={item.value}
+          disabled={@disabled || item[:disabled] || false}
+          aria-labelledby={"#{item_id(@id, item)}-label"}
+          aria-describedby={item[:description] && "#{item_id(@id, item)}-description"}
+        />
+      </.label>
       <div
-        :for={item <- @item}
+        :for={item <- if(@variant == "card", do: [], else: @item)}
         data-slot="radio-group-row"
         class={cn(["flex items-start gap-3", item[:class]])}
       >
@@ -208,6 +283,11 @@ defmodule MojaUI.Components.RadioGroup do
     default: false,
     doc: "Sets `aria-invalid=\"true\"`. From the group's map."
 
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm lg),
+    doc: "16 px, 14 px or 20 px. From the group's map."
+
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged after the base classes, on the `input`."
 
@@ -224,10 +304,15 @@ defmodule MojaUI.Components.RadioGroup do
     assigns =
       assigns
       |> assign(:is_checked, checked)
-      |> assign(:classes, cn([@item, assigns.class]))
+      |> assign(:box, Map.fetch!(@item_sizes, assigns.size))
+      |> assign(:dot, cn([@dot, Map.fetch!(@dot_sizes, assigns.size)]))
+      |> then(&assign(&1, :classes, cn([@item, &1.box, &1.class])))
 
     ~H"""
-    <span data-slot="radio-group-item-wrapper" class="relative inline-flex size-4 shrink-0 mt-px">
+    <span
+      data-slot="radio-group-item-wrapper"
+      class={cn(["relative inline-flex size-4 shrink-0 mt-px", @box])}
+    >
       <input
         type="radio"
         id={@id}
@@ -240,10 +325,7 @@ defmodule MojaUI.Components.RadioGroup do
         class={@classes}
         {@rest}
       />
-      <.icon
-        name="circle"
-        class="pointer-events-none absolute inset-0 m-auto hidden size-2 fill-primary peer-checked:block"
-      />
+      <.icon name="circle" class={@dot} />
     </span>
     """
   end

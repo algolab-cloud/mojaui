@@ -19,6 +19,29 @@ Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
 - Vipande vya skrini vilivyokamilika: kumi na viwili vya kuingia na kujisajili, pau kumi na tano za pembeni, dashibodi mbili, na kurasa za mipangilio, ujumbe na hatua za kwanza za akaunti mpya. Angalia [Sehemu tayari](/docs/blocks).
 
+### Mwendo zaidi, na chaguo zaidi
+
+- Alama ya [tabs](/components/tabs) inateleza hadi kichupo unachochagua. [accordion](/components/accordion) na [collapsible](/components/collapsible) hufunguka kwa ulaini katika vivinjari vinavyoweza.
+- [animated_number](/components/animated_number) ni mpya: tarakimu zinazozunguka hadi thamani mpya. Vivyo hivyo [copy_button](/components/copy_button) na [hold_button](/components/hold_button), kinachoomba kushikiliwa kabla ya kufuta. [stat](/components/stat) inaweza kuitumia.
+- Menyu, orodha, popover na dialog nazo hufuata `--motion`, na [kitengeneza mandhari](/themes) kina chaguo la mwendo.
+- [switch](/components/switch) ina ukubwa mkubwa na aikoni, [progress](/components/progress) ina ukubwa na rangi, [skeleton](/components/skeleton) ina wimbi, na [accordion](/components/accordion) inaweza kuwa visanduku tofauti.
+- [alert](/components/alert) inaweza kufungwa, na [rating](/components/rating) inaweza kuwa mioyo.
+
+### Mwendo, na utulivu kama kawaida
+
+- [button](/components/button) hupungua kidogo kinapobonyezwa, na kwa `state` maneno yake husema Inahifadhi, kisha Imekamilika.
+- Alama ya [checkbox](/components/checkbox) huchorwa, na [toast](/components/sonner) hupishana kwa ulaini.
+- Kigeu kimoja, `--motion`, hupunguza, huongeza kasi au husimamisha mwendo wote. Mpangilio wa mtu wa kupunguza mwendo hufuatwa. Angalia [Mandhari](/docs/theming).
+- Mwonekano wa kawaida sasa ni Tulivu: mistari hafifu, karibu hakuna kivuli na pembe laini. Mwonekano wa awali ni Kawaida kwenye [kitengeneza mandhari](/themes). Programu yako inabaki na mwonekano wake; kwa huu mpya, endesha `mix moja_ui.theme a1vtHo3ljI`.
+- Kama ulisakinisha kabla, nakili mstari wa `--motion` na sehemu ya "Motion" kutoka `moja_ui.css` ya kifurushi.
+
+### Kadi, majedwali na rangi za hali
+
+- [card](/components/card) ina nyuso: mstari, rangi tulivu, na fremu yenye paneli zilizoinuka.
+- [icon_tile](/components/icon_tile) inaipa ikoni ukubwa na uso uleule kila mahali.
+- [badge](/components/badge) na [alert](/components/alert) zina `success`, `warning` na `info`.
+- [data_table](/components/data_table) inafungua maelezo chini ya safu, inaonyesha jumla, inaacha kichwa na safu wima moja vionekane, na ina fremu, milia na safu fupi.
+
 ### Mapya kwa fomu
 
 - [password_input](/components/password_input) inaonyesha na kuficha kinachoandikwa, na inaonya kuhusu Caps Lock.
@@ -37,6 +60,7 @@ Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 - Hakuna kinachosogea ukurasa unapopakia: menyu, tabs, kalenda na orodha ya amri zinabaki mahali pake.
 - Kingo za checkbox, radio na switch zinaonekana kwa urahisi zaidi, angalau 3:1 dhidi ya ukurasa.
 - Baada ya muunganisho kukatika, kalenda zinaonyesha siku iliyoshikwa na seva.
+- Vitufe vya mishale, Page Up na Page Down vinaacha fokasi ndani ya kalenda vinapobadilisha mwezi. Kabla, Chrome iliipoteza mara nyingi. Jenga upya faili yako ya JavaScript.
 
 - Beji, vichujio na mitikio vina pembe za mviringo kidogo zinazofuata mandhari yako. Kabla, beji zilikuwa na ncha za duara daima. Kama ulisakinisha kabla, chukua faili zilizotajwa hapa chini, na nakili mstari wa `--radius-sm` kutoka `moja_ui.css` ya kifurushi kwenda yako. Ukitaka beji moja ibaki duara, ipe `class="rounded-full"`.
 - Chaguo ambalo seva yako imelikataa linarudi kwenye thamani ya seva. Angalia [JavaScript na hooks](/docs/javascript).
@@ -46,7 +70,7 @@ Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 - `pagination_link` inapokea `current`. Ilikuwa `is_active`.
 - `data_list_item` inapokea `current`. Ilikuwa `active`.
 
-Nakili tena: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, badge, bubble, filter_chip, tags_input, dashboard_simple, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
+Nakili tena: icon, select, calendar, chart, sidebar, pagination, data_list, table, toolbar, date_range_filter, bar_list, time_chart, segmented, card, alert, data_table, badge, bubble, filter_chip, tags_input, dashboard_simple, dashboard_full, date_picker, dropdown_menu, context_menu, menubar, tooltip, checkbox, radio_group, switch.
 
 ## 0.1.0-alpha.1
 

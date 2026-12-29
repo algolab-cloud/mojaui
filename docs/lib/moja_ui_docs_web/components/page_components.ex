@@ -50,9 +50,45 @@ defmodule MojaUIDocsWeb.PageComponents do
   @doc "The small announcement chip at the top of landing pages."
   def announcement(assigns) do
     ~H"""
-    <.link navigate="/examples/chat" class="inline-flex items-center gap-1.5 hover:underline">
-      <span>{dgettext("pages", "Trace, Code Block and AI chat")}</span>
+    <.link
+      navigate="/components#new-components"
+      class="inline-flex items-center gap-1.5 hover:underline"
+    >
+      <span>{dgettext("pages", "New: event calendar, Gantt, board and spreadsheet")}</span>
       <.icon name="arrow-right" class="size-3.5 rtl:-scale-x-100" />
+    </.link>
+    """
+  end
+
+  @doc "A component as a card: a picture of it in both themes, and its name."
+  attr :page, :map, required: true, doc: "An entry of `MojaUIDocs.Nav.new_components/0`."
+
+  def picture_card(assigns) do
+    ~H"""
+    <.link
+      navigate={@page.path}
+      class="group block overflow-hidden rounded-xl border bg-card transition-colors hover:border-ring/60"
+      data-picture-card={@page.name}
+    >
+      <span class="block overflow-hidden border-b bg-muted/40">
+        <img
+          :for={{theme, class} <- [{"light", "dark:hidden"}, {"dark", "hidden dark:block"}]}
+          src={MojaUIDocsWeb.Endpoint.static_path("/images/components/#{@page.name}-#{theme}.webp")}
+          alt=""
+          width="640"
+          height="400"
+          loading="lazy"
+          decoding="async"
+          class={["aspect-8/5 w-full object-cover", class]}
+        />
+      </span>
+      <span class="flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium">
+        {@page.title}
+        <.icon
+          name="arrow-right"
+          class="size-4 text-muted-foreground transition-transform duration-(--motion-base) group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+        />
+      </span>
     </.link>
     """
   end

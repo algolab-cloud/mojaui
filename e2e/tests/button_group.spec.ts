@@ -3,7 +3,10 @@
 // vertical, in left-to-right and right-to-left, with a dropdown menu among them;
 // axe in both themes on every example.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
+
+// The outer corner, as a number.
+const R = parseFloat(corners.md);
 
 const tabKey = (browserName: string) =>
   browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
@@ -72,9 +75,9 @@ test.describe("horizontal", () => {
     }
     for (const b of boxes) expect(b.height).toBeCloseTo(36, 0);
 
-    expect(await radii(buttons.nth(0))).toEqual([8, 0, 0, 8]);
+    expect(await radii(buttons.nth(0))).toEqual([R, 0, 0, R]);
     expect(await radii(buttons.nth(1))).toEqual([0, 0, 0, 0]);
-    expect(await radii(buttons.nth(2))).toEqual([0, 8, 8, 0]);
+    expect(await radii(buttons.nth(2))).toEqual([0, R, R, 0]);
 
     // One border between two buttons, not two.
     const borders = await buttons.evaluateAll((els) =>
@@ -125,8 +128,8 @@ test.describe("horizontal", () => {
     expect(input.height).toBeCloseTo(36, 0);
     expect(button.width).toBeCloseTo(36, 0);
 
-    expect(await radii(group.locator("> input"))).toEqual([8, 0, 0, 8]);
-    expect(await radii(group.locator("> button"))).toEqual([0, 8, 8, 0]);
+    expect(await radii(group.locator("> input"))).toEqual([R, 0, 0, R]);
+    expect(await radii(group.locator("> button"))).toEqual([0, R, R, 0]);
   });
 
   test("text, input and text join in a row", async ({ page, gotoExample }) => {
@@ -137,9 +140,9 @@ test.describe("horizontal", () => {
     const boxes = [await box(parts.nth(0)), await box(parts.nth(1)), await box(parts.nth(2))];
     expect(boxes[1].x).toBeCloseTo(boxes[0].x + boxes[0].width, 0);
     expect(boxes[2].x).toBeCloseTo(boxes[1].x + boxes[1].width, 0);
-    expect(await radii(parts.nth(0))).toEqual([8, 0, 0, 8]);
+    expect(await radii(parts.nth(0))).toEqual([R, 0, 0, R]);
     expect(await radii(parts.nth(1))).toEqual([0, 0, 0, 0]);
-    expect(await radii(parts.nth(2))).toEqual([0, 8, 8, 0]);
+    expect(await radii(parts.nth(2))).toEqual([0, R, R, 0]);
     await expect(group.locator("[data-slot=button-group-text]").first()).toHaveText("https://");
   });
 
@@ -156,8 +159,8 @@ test.describe("horizontal", () => {
     const [a, b] = [await box(follow), await box(trigger)];
     expect(b.x).toBeCloseTo(a.x + a.width, 0);
     expect(b.height).toBeCloseTo(a.height, 0);
-    await expect.poll(() => radii(follow)).toEqual([8, 0, 0, 8]);
-    await expect.poll(() => radii(trigger)).toEqual([0, 8, 8, 0]);
+    await expect.poll(() => radii(follow)).toEqual([R, 0, 0, R]);
+    await expect.poll(() => radii(trigger)).toEqual([0, R, R, 0]);
     expect(await trigger.evaluate((el) => getComputedStyle(el).borderInlineStartWidth)).toBe("0px");
 
     await trigger.click();
@@ -176,8 +179,8 @@ test.describe("horizontal", () => {
     // The first button is now at the right, and the second ends where it starts.
     expect(second.x + second.width).toBeCloseTo(first.x, 0);
     // `transition-all` animates the corners that the direction change flips.
-    await expect.poll(() => radii(buttons.nth(0))).toEqual([0, 8, 8, 0]);
-    await expect.poll(() => radii(buttons.nth(2))).toEqual([8, 0, 0, 8]);
+    await expect.poll(() => radii(buttons.nth(0))).toEqual([0, R, R, 0]);
+    await expect.poll(() => radii(buttons.nth(2))).toEqual([R, 0, 0, R]);
   });
 });
 
@@ -195,8 +198,8 @@ test.describe("vertical", () => {
     expect(b.x).toBeCloseTo(a.x, 0);
     expect(a.width).toBeCloseTo(36, 0);
 
-    expect(await radii(buttons.nth(0))).toEqual([8, 8, 0, 0]);
-    expect(await radii(buttons.nth(1))).toEqual([0, 0, 8, 8]);
+    expect(await radii(buttons.nth(0))).toEqual([R, R, 0, 0]);
+    expect(await radii(buttons.nth(1))).toEqual([0, 0, R, R]);
     expect(
       await buttons.nth(1).evaluate((el) => getComputedStyle(el).borderTopWidth),
     ).toBe("0px");
@@ -218,13 +221,13 @@ test.describe("nested", () => {
 
     // A group of one keeps all four corners round; the other two merge inside.
     const single = inner.nth(0).locator("> button");
-    expect(await radii(single)).toEqual([8, 8, 8, 8]);
+    expect(await radii(single)).toEqual([R, R, R, R]);
     const pair = inner.nth(2).locator("> button");
-    expect(await radii(pair.nth(0))).toEqual([8, 0, 0, 8]);
-    expect(await radii(pair.nth(1))).toEqual([0, 8, 8, 0]);
+    expect(await radii(pair.nth(0))).toEqual([R, 0, 0, R]);
+    expect(await radii(pair.nth(1))).toEqual([0, R, R, 0]);
     const search = inner.nth(1);
-    expect(await radii(search.locator("> input"))).toEqual([8, 0, 0, 8]);
-    expect(await radii(search.locator("> button"))).toEqual([0, 8, 8, 0]);
+    expect(await radii(search.locator("> input"))).toEqual([R, 0, 0, R]);
+    expect(await radii(search.locator("> button"))).toEqual([0, R, R, 0]);
   });
 });
 

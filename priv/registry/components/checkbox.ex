@@ -10,6 +10,11 @@ defmodule MojaUI.Components.Checkbox do
   The box is shadcn's: `size-4 rounded-xs border shadow-xs`, with
   `bg-primary` and a tick when checked.
 
+  `size` is `sm` (14 px), `default` (16 px) or `lg` (20 px). `mark` is the sign inside, a
+  `check` or an `x`; it is drawn as a line when the box is checked. `tone` is the colour
+  when checked: `primary`, `success` for something done, or `destructive` for something
+  that will be deleted.
+
   Pass `field={@form[:terms]}` and the id, name and state come from the form
   field. A boolean field sends `"false"` from a hidden input first, so an
   unchecked box still reaches the server, as in Phoenix's own `<.input
@@ -67,18 +72,51 @@ defmodule MojaUI.Components.Checkbox do
   # `focus-visible:ring-ring/50`.
   # Changed: `border-muted-foreground` for `border-input`, whose outline was 1.26:1.
   @base "peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs " <>
-          "transition-shadow disabled:cursor-not-allowed disabled:opacity-50 " <>
+          "transition-[background-color,border-color,box-shadow] duration-(--motion-fast) " <>
+          "disabled:cursor-not-allowed disabled:opacity-50 " <>
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20 " <>
           "checked:border-primary checked:bg-primary " <>
           "data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary " <>
           "dark:bg-input/30 dark:aria-invalid:ring-destructive/40 " <>
           "dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary"
 
+  @styles [
+    base: @base,
+    variants: [
+      size: %{"default" => "", "sm" => "size-3.5", "lg" => "size-5"},
+      tone: %{
+        "primary" => "",
+        "success" =>
+          "checked:border-success checked:bg-success dark:checked:bg-success " <>
+            "data-[indeterminate=true]:border-success data-[indeterminate=true]:bg-success " <>
+            "dark:data-[indeterminate=true]:bg-success",
+        "destructive" =>
+          "checked:border-destructive checked:bg-destructive dark:checked:bg-destructive " <>
+            "data-[indeterminate=true]:border-destructive " <>
+            "data-[indeterminate=true]:bg-destructive " <>
+            "dark:data-[indeterminate=true]:bg-destructive"
+      }
+    ],
+    defaults: [size: "default", tone: "primary"]
+  ]
+
+  # The wrapper and the sign for each size, and the sign for each tone.
+  @wrapper_sizes %{"default" => "", "sm" => "size-3.5", "lg" => "size-5"}
+  @mark_sizes %{"default" => "", "sm" => "size-3", "lg" => "size-4"}
+  @mark_tones %{
+    "primary" => "",
+    "success" => "text-success-foreground",
+    "destructive" => "text-white dark:text-background"
+  }
+
   @wrapper "relative inline-flex size-4 shrink-0 " <>
              "group-data-[orientation=horizontal]/field:order-first"
 
-  @tick "pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground " <>
-          "peer-checked:block"
+  # The tick is drawn from its short end: one dash as long as the path, moved in.
+  @tick "pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground " <>
+          "opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] " <>
+          "transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter " <>
+          "peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]"
   @dash "pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground " <>
           "peer-data-[indeterminate=true]:block"
 
@@ -107,6 +145,21 @@ defmodule MojaUI.Components.Checkbox do
     doc:
       "Whether to send `\"false\"` from a hidden input when unchecked. By default it is " <>
         "sent for a single boolean box with a name, and not for a group."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm lg),
+    doc: "16 px, 14 px or 20 px."
+
+  attr :mark, :string,
+    default: "check",
+    values: ~w(check x),
+    doc: "The sign in a checked box."
+
+  attr :tone, :string,
+    default: "primary",
+    values: ~w(primary success destructive),
+    doc: "The colour of a checked box."
 
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged after the base classes, on the `input`."
@@ -181,10 +234,10 @@ defmodule MojaUI.Components.Checkbox do
       |> assign(:submitted, submitted)
       |> assign(:is_checked, checked)
       |> assign(:hidden, hidden && name != nil)
-      |> assign(:classes, cn([@base, assigns.class]))
-      |> assign(:wrapper, @wrapper)
-      |> assign(:tick, @tick)
-      |> assign(:dash, @dash)
+      |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))
+      |> assign(:wrapper, cn([@wrapper, Map.fetch!(@wrapper_sizes, assigns.size)]))
+      |> assign(:tick, mark(@tick, assigns))
+      |> assign(:dash, mark(@dash, assigns))
 
     ~H"""
     <span data-slot="checkbox-wrapper" class={@wrapper}>
@@ -202,13 +255,16 @@ defmodule MojaUI.Components.Checkbox do
         {@rest}
       />
       <.icon :if={@indeterminate} name="minus" class={@dash} />
-      <.icon :if={!@indeterminate} name="check" class={@tick} />
+      <.icon :if={!@indeterminate} name={@mark} class={@tick} />
       <span :if={@indeterminate} id={"#{@id}-mixed"} class="sr-only">
         {dgettext("moja_ui", "Partly selected")}
       </span>
     </span>
     """
   end
+
+  defp mark(base, %{size: size, tone: tone}),
+    do: cn([base, Map.fetch!(@mark_sizes, size), Map.fetch!(@mark_tones, tone)])
 
   defp invalid(rest), do: Map.put_new(rest, :"aria-invalid", "true")
 end

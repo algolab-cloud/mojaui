@@ -4,6 +4,8 @@ HTML tu, hakuna JavaScript. Kinatoa `<input type="checkbox">` asilia, kwa hiyo `
 
 Umbo ni la shadcn: `size-4 rounded-xs border border-input shadow-xs`, na `bg-primary` pamoja na tiki kikiwa kimewashwa.
 
+`size` ni `sm` (px 14), `default` (px 16) au `lg` (px 20). `mark` ni alama ya ndani, `check` au `x`; inachorwa kama mstari kisanduku kinapoteuliwa. `tone` ni rangi kikiteuliwa: `primary`, `success` kwa jambo lililokamilika, au `destructive` kwa kitu kitakachofutwa.
+
 Ukiweka `field={@form[:terms]}`, id, jina na hali vinatoka kwenye uga wa fomu. Uga wa kweli/siyo kweli hutuma `"false"` kutoka kwa input iliyofichwa kwanza, kwa hiyo kisanduku ambacho hakijateuliwa bado kinamfikia seva, kama `<.input type="checkbox">` ya Phoenix. Ndani ya `<.field>` lebo, maelezo na maandishi ya kosa vinaunganishwa kwa ajili yako:
 
 ```heex
@@ -31,6 +33,9 @@ Kisanduku kisicho na maandishi yanayoonekana karibu nacho kinahitaji jina: `<.la
 - `checked`: hali. Ikiwa `nil`, inasomwa kutoka `value`, au kutoka kwenye orodha ya uga kwa kundi.
 - `indeterminate`: inaonyesha kistari na kinaelezwa kama "Imechaguliwa kwa sehemu". Inahitaji `id`. Seva inamiliki hali hii.
 - `hidden_input`: kama kutuma `"false"` kutoka kwa input iliyofichwa kisanduku kikiwa hakijateuliwa. Kwa kawaida inatumwa kwa kisanduku kimoja chenye jina, na haitumwi kwa kundi.
+- `size`: px 16 (`default`), px 14 (`sm`) au px 20 (`lg`).
+- `mark`: alama kwenye kisanduku kilichoteuliwa: `check` au `x`.
+- `tone`: rangi ya kisanduku kilichoteuliwa: `primary`, `success` au `destructive`.
 - `disabled`: kinazima kisanduku.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `input`.
 - `rest`: sifa nyingine zinazopelekwa kwenye `input`: `aria-*` (kama `aria-label`), `phx-*`.

@@ -423,3 +423,50 @@ test.describe("several handles", () => {
     expect(box.x + box.width).toBeLessThanOrEqual(390);
   });
 });
+
+test("slider/marks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("slider", "marks", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("the bubble and the spoken value follow the handle, and the marks stand under it", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("slider", "marks");
+  const slider = page.locator("#example-battery");
+  const box = page.locator("#example-battery-slider");
+  const bubble = box.locator('[data-slot="slider-bubble"]');
+  await expect(bubble).toHaveText("75%");
+  await slider.press("ArrowLeft");
+  await expect(bubble).toHaveText("50%");
+  await expect(slider).toHaveAttribute("aria-valuetext", "50%");
+  const middle = async (locator: ReturnType<typeof page.locator>) => {
+    const { x, width } = (await locator.boundingBox())!;
+    return x + width / 2;
+  };
+  const thumb = await middle(box.locator('[data-slot="slider-thumb"]'));
+  const mark = await middle(box.locator('[data-slot="slider-mark"]').nth(2));
+  expect(Math.abs(thumb - mark)).toBeLessThan(1);
+});
+
+test("an active bubble shows only while the handle has the focus", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("slider", "marks");
+  const bubble = page.locator(
+    '#example-volume-slider [data-slot="slider-bubble"]',
+  );
+  await expect(bubble).toHaveCSS("opacity", "0");
+  await page.locator("#example-volume").focus();
+  await expect(bubble).toHaveCSS("opacity", "1");
+  await expect(bubble).toHaveText("30");
+});

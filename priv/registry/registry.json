@@ -21,21 +21,24 @@
         "disabled",
         "server_value",
         "rtl",
-        "tick"
+        "tick",
+        "separate"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "719969ae181f9157ea21cd760036f6fb40f674a2a5641c455e8ba30a1a497d22"
+      "sha256": "11636f77234b0cf4d01feb5fc1ce8e596e483862b2f4335959e403b0f5efe42d"
     },
     {
       "name": "alert",
       "class": "a",
-      "description": "A short message that stands out from the page, with a title, a description and an optional icon, in two variants.",
+      "description": "A short message that stands out from the page, with a title, a description and an optional icon, in five variants.",
       "files": [
         "components/alert.ex"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "icon"
+      ],
       "js": [],
       "js_gz_kb": null,
       "sdk_strategy": null,
@@ -45,12 +48,15 @@
         "action",
         "custom_colors",
         "notice",
+        "dismissible",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "Close"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "cbb03ffc2c4d0bc805fd645609ab90f86ad10d06bfca57ddac687fdb4ca6bcf1"
+      "sha256": "c46bc84e648e90171d71f5d5799fdc6f7f4d61f095165a3ba67bbae1e0708760"
     },
     {
       "name": "alert_dialog",
@@ -84,7 +90,26 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "be5eaa1801bedd881d54289cee0cb306e50cd4ed59b3ea5b3001494765bff524"
+      "sha256": "749612ad34c4a043f434503644a85ce234626a80e6c6867e22f326b1653a30da"
+    },
+    {
+      "name": "animated_number",
+      "class": "a",
+      "description": "A number whose digits roll to their new value when the server changes it.",
+      "files": [
+        "components/animated_number.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "993e57eca0a5cb6140128897e00fc3b2b5070f28ba368eb20a85cf79671c6214"
     },
     {
       "name": "app_inbox",
@@ -304,17 +329,25 @@
         "group_count",
         "group_icon",
         "dropdown",
+        "status",
+        "looks",
+        "hover",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "Away",
+        "Busy",
+        "Offline",
+        "Online"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e3edb18d5af3a667d992a1ca7a94f869a3fffd87a1b9caf30f536d7baa188889"
+      "sha256": "7faa1a531667277cb05152d3632c8952381343c480ccf1f3a418fabddd0ab62c"
     },
     {
       "name": "badge",
       "class": "a",
-      "description": "A small label in six variants, which becomes a link with navigate, patch or href.",
+      "description": "A small label in ten variants, which becomes a link with navigate, patch or href.",
       "files": [
         "components/badge.ex"
       ],
@@ -328,12 +361,14 @@
         "with_spinner",
         "link",
         "custom_colors",
+        "dot",
+        "hover",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e998dbc8b4b6676f57ff596e82511f4d9fca7c00eeac373a5fa88e6f15e7847e"
+      "sha256": "2cbebca868d5f39fe977226e28a8974c46df511c2115128400de900d0d3d409b"
     },
     {
       "name": "bar_list",
@@ -351,6 +386,7 @@
         "framed",
         "live",
         "empty",
+        "hover",
         "rtl"
       ],
       "gettext": [
@@ -358,7 +394,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c4648e3df30ea06e8e11b64b6d05bdced04f4d7922671a808bdeb3dd27f97450"
+      "sha256": "883edd380e6fa2cc39f507177b8635c17ba1f95eab903d6356b5c4c9a8d66858"
     },
     {
       "name": "breadcrumb",
@@ -380,15 +416,18 @@
         "ellipsis",
         "dropdown",
         "link_component",
+        "trail",
+        "separators",
         "rtl"
       ],
       "gettext": [
         "Breadcrumb",
-        "More"
+        "More",
+        "Show the full path"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "163f1aa6541d1edbfc7e5b1ac8f33cb40b54b999989df1db8c56b869468720dd"
+      "sha256": "3bbdf3c7087eb3abdf3077fff3cd0cdc7b03c2e9bfff1e9d63c6d78ced121a6d"
     },
     {
       "name": "bubble",
@@ -421,7 +460,7 @@
     {
       "name": "button",
       "class": "a",
-      "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state.",
+      "description": "A button, or a link that looks like one, in six variants and eight sizes, with a loading state and labels that report back.",
       "files": [
         "components/button.ex"
       ],
@@ -443,17 +482,21 @@
         "icon",
         "with_icon",
         "loading",
+        "states",
         "button_group",
         "link",
         "variants",
+        "hover",
         "rtl"
       ],
       "gettext": [
+        "Done",
+        "Failed",
         "Loading"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "116982c2c0be908ae4f05e1160882f50f5a6e1320b775399b16ab7c65f39b0b7"
+      "sha256": "20e992bfd07dc020159155c7d2e5343068230c21a2c08322135c687cdfb20d96"
     },
     {
       "name": "button_group",
@@ -499,7 +542,7 @@
       "js": [
         "calendar"
       ],
-      "js_gz_kb": 39.2,
+      "js_gz_kb": 39.1,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -514,6 +557,7 @@
         "min_max",
         "cell_size",
         "server_value",
+        "round",
         "rtl"
       ],
       "gettext": [
@@ -556,11 +600,11 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "bb09769a47353ce2f0090b521faaeb3172778fe27b4019d65db757a2413ea9c0"
+      "sha256": "e61807b6c311d40a3fc2eb1f47a4718076ef4f77d86ca93476c63c362ca0e175"
     },
     {
       "name": "card",
-      "class": "a",
+      "class": "b",
       "description": "A bordered surface with a header, title, description, action, content and footer.",
       "files": [
         "components/card.ex"
@@ -571,17 +615,25 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "variants",
+        "frame",
+        "usage",
+        "feature",
+        "deck",
         "action",
         "image",
         "size",
         "spacing",
         "plain",
+        "link",
+        "tones",
+        "hover",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "571ae3c4739ba8c2cb9043ed1d8e063faa4e357e53408f992fe1372da5a43697"
+      "sha256": "80fce396eb288c33024749537a8a8159f9307e662f385c69a567a11e91cf162a"
     },
     {
       "name": "carousel",
@@ -606,10 +658,14 @@
         "autoplay",
         "vertical",
         "server_index",
+        "dots",
+        "thumbnails",
         "rtl"
       ],
       "gettext": [
         "%{index} of %{total}",
+        "Choose a slide",
+        "Go to slide %{index}",
         "Next slide",
         "Play the slides",
         "Previous slide",
@@ -617,7 +673,80 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "1803313df66b3fe14fc5af5c6628331ba5aeee0e43f542ed6e2372298bdc1ba2"
+      "sha256": "f1de2dc8bdc516d9635c5a5c56c9542eca52c6f0e6a4ad7a509c090a73b7758c"
+    },
+    {
+      "name": "cascader",
+      "class": "c",
+      "description": "A choice through several levels, such as a region, a district and a ward, with a way back and a search through all of them.",
+      "files": [
+        "components/cascader.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input",
+        "popover"
+      ],
+      "js": [
+        "popover"
+      ],
+      "js_gz_kb": 68.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "columns",
+        "form",
+        "any_level",
+        "server_value",
+        "rtl"
+      ],
+      "gettext": [
+        "All of %{name}",
+        "Back",
+        "Clear selection",
+        "No results",
+        "Options",
+        "Results: %{count}",
+        "Search all levels",
+        "Search…",
+        "Select an option"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a53e393fc572a3da36f2430ea138f90a0e297472f1e5e1e6c9ca405c94893ba1"
+    },
+    {
+      "name": "cell_chart",
+      "class": "a",
+      "description": "Very small charts for the cells of a table: a line, a bar with a target, a ring, a change, a score and a heat.",
+      "files": [
+        "components/cell_chart.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "stat"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "bars",
+        "heat",
+        "table"
+      ],
+      "gettext": [
+        "%{value} out of %{max}",
+        "Below the target of %{target}",
+        "Down",
+        "The target of %{target} is reached",
+        "Up"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "872397e270a53f8602f551b7905d761cfd23b942e794b228085c26f1c20e2882"
     },
     {
       "name": "chain_of_thought",
@@ -655,6 +784,13 @@
       "examples": [
         "bar",
         "live",
+        "playground",
+        "select",
+        "reveal",
+        "background",
+        "legend",
+        "loading",
+        "group",
         "area_interactive",
         "area_basic",
         "area_axes",
@@ -666,6 +802,12 @@
         "area_percent",
         "area_stacked",
         "area_step",
+        "area_brush",
+        "area_fade",
+        "area_glow",
+        "area_outline",
+        "area_patterns",
+        "area_pending",
         "bar_interactive",
         "bar_vertical",
         "bar_active",
@@ -677,6 +819,15 @@
         "bar_negative",
         "bar_stacked",
         "bar_track",
+        "bar_blocks",
+        "bar_brush",
+        "bar_duotone",
+        "bar_glow",
+        "bar_gradient",
+        "bar_hatched",
+        "bar_highest",
+        "bar_outline",
+        "bar_pending",
         "line_interactive",
         "line_basic",
         "line_average",
@@ -688,6 +839,12 @@
         "line_linear",
         "line_multiple",
         "line_step",
+        "line_flowing",
+        "line_glow",
+        "line_highlight",
+        "line_pending",
+        "line_shapes",
+        "line_trace",
         "pie_interactive",
         "pie_basic",
         "pie_labels",
@@ -696,11 +853,13 @@
         "pie_plain",
         "pie_rose",
         "pie_stacked",
+        "pie_patterns",
         "donut",
         "donut_active",
         "donut_half",
         "donut_rounded",
         "donut_text",
+        "donut_sweep",
         "radar_basic",
         "radar_circle",
         "radar_circle_filled",
@@ -713,12 +872,27 @@
         "radar_numbers",
         "radar_plain",
         "radar_scale",
+        "radar_glow",
+        "radar_patterns",
         "radial_bar",
         "radial_dial",
         "radial_gauge",
         "radial_grid",
         "radial_labels",
         "radial_stacked",
+        "radial_glow",
+        "radial_gradient",
+        "radial_half",
+        "composed_average",
+        "composed_goal",
+        "composed_last_year",
+        "heatmap_hours",
+        "heatmap_steps",
+        "heatmap_values",
+        "heatmap_year",
+        "sankey_budget",
+        "sankey_columns",
+        "sankey_orders",
         "tooltip_basic",
         "tooltip_crosshair",
         "tooltip_formatted",
@@ -727,14 +901,17 @@
         "tooltip_percent",
         "tooltip_plain",
         "tooltip_plain_box",
-        "tooltip_text"
+        "tooltip_text",
+        "tooltip_glass",
+        "tooltip_inverse"
       ],
       "gettext": [
+        "Loading",
         "The chart could not be drawn because the chart library is not loaded."
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8ae17e9b6fdf6580e0beecf4e2d545b60ef2f9e178fbbaa341c2c349e85ae98c"
+      "sha256": "62763cf2c471a2423340a272676e37b5b6ac5f67e9f30f0d54bb7cfc84cfad90"
     },
     {
       "name": "chat",
@@ -784,6 +961,7 @@
         "group",
         "table",
         "with_field",
+        "sizes",
         "rtl"
       ],
       "gettext": [
@@ -791,7 +969,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "069b5761749ad2859a22b8f606814be1d06ffcd7d157a9d092fd5bb4bd9b7c00"
+      "sha256": "452acde3db2894343d8be09906e7f8ad4750ce626ace568696d0fbb7ed8901b4"
     },
     {
       "name": "checkpoint",
@@ -884,6 +1062,55 @@
       "sha256": "8b51b788fc0de85d1efb4be3961e27d342d44669816aa6583312205543c5dd03"
     },
     {
+      "name": "color_picker",
+      "class": "c",
+      "description": "A field for a colour: an area and sliders to drag, a text field in four formats, swatches and the browser's eyedropper.",
+      "files": [
+        "components/color_picker.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon",
+        "input",
+        "native_select",
+        "popover"
+      ],
+      "js": [
+        "popover"
+      ],
+      "js_gz_kb": 68.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "inline",
+        "form",
+        "swatches",
+        "formats",
+        "server_value",
+        "rtl"
+      ],
+      "gettext": [
+        "Brightness",
+        "Choose a colour",
+        "Colour",
+        "Colour as text",
+        "Easy to read",
+        "Format",
+        "Hard to read",
+        "Hue",
+        "Only for large text",
+        "Opacity",
+        "Saturation",
+        "Swatches",
+        "Take a colour from the screen",
+        "Very easy to read"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "81cac2faec582685800a82bb20c0a641b1e164911981ca5d85f6ae3f20adcc72"
+    },
+    {
       "name": "combobox",
       "class": "c",
       "description": "A searchable list of options, opened from a button or typed into directly, filtered in the browser or searched on the server.",
@@ -899,7 +1126,7 @@
       "js": [
         "combobox"
       ],
-      "js_gz_kb": 92.5,
+      "js_gz_kb": 92.6,
       "sdk_strategy": "ignore",
       "examples": [
         "static",
@@ -931,7 +1158,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "60d0d913723b5073d3850d06047d48561dae09fd72ab568f12b8992982990812"
+      "sha256": "fe30f8042230767bcde02b7ca1cd856da7d2817461907ede6be79aa38aeb3fa0"
     },
     {
       "name": "command",
@@ -1047,7 +1274,33 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e5b20903ce84f33131fc3d539ae4411d63d44f7060a328d599080553196b8716"
+      "sha256": "837038a36981c62ed2119fa49151e256319b1f0e93c5ade6fafdcb5ee5914be9"
+    },
+    {
+      "name": "copy_button",
+      "class": "b",
+      "description": "A button that copies a text, turns its icon into a tick and says that it did.",
+      "files": [
+        "components/copy_button.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [
+        "Copied",
+        "Copy",
+        "Could not copy"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3c49245209317c8e813afca032e8e6a7d85c518a4a1e46f89f18bef63fd4449f"
     },
     {
       "name": "dashboard_full",
@@ -1161,7 +1414,7 @@
     },
     {
       "name": "data_table",
-      "class": "a",
+      "class": "b",
       "description": "A table with sorting, selection, bulk actions and pages, which becomes cards on a narrow screen.",
       "files": [
         "components/data_table.ex"
@@ -1170,8 +1423,11 @@
         "button",
         "checkbox",
         "icon",
+        "input",
         "list_state",
+        "native_select",
         "pagination",
+        "switch",
         "table"
       ],
       "js": [],
@@ -1179,6 +1435,11 @@
       "sdk_strategy": null,
       "examples": [
         "basic",
+        "frame",
+        "detail",
+        "totals",
+        "looks",
+        "scroll",
         "formatting",
         "row_actions",
         "filtering",
@@ -1188,24 +1449,85 @@
         "states",
         "stream",
         "workspace",
+        "groups",
+        "plan",
+        "late",
+        "queue",
+        "edit",
+        "rights",
+        "campaigns",
+        "log",
+        "parcels",
+        "order",
+        "order_tree",
         "rtl"
       ],
       "gettext": [
+        "%{column}: place %{place} of %{count}",
+        "%{label} is back in its place.",
+        "%{label} is no longer here.",
+        "%{label} moved to position %{position} of %{count}.",
+        "%{label} picked up. Position %{position} of %{count}.",
+        "%{label} put down in the same place.",
+        "%{label} was not moved.",
+        "1 pinned",
+        "1 row",
+        "1 row not saved",
         "1 row selected",
+        "1 value to correct",
         "Actions",
         "Actions on the selected rows",
+        "All",
+        "Cells",
+        "Changes that are not saved",
         "Clear selection",
+        "Close all",
+        "Columns",
+        "Compact",
+        "Default",
+        "Details",
+        "Discard",
+        "Filter %{column}",
+        "Filter…",
+        "Level %{level}",
+        "Lines",
+        "Load more",
+        "Loading more rows",
+        "Move",
+        "Move %{column} earlier",
+        "Move %{column} later",
+        "Move %{label}",
         "Next",
+        "No more rows",
+        "None",
+        "Not saved",
+        "Open all",
         "Page %{page} of %{count}",
         "Pages of %{label}",
+        "Pinned",
+        "Position %{position} of %{count}.",
+        "Press Space to pick it up, the arrow keys to move it, Space to put it down and Escape to put it back.",
         "Previous",
+        "Reset",
+        "Row height",
+        "Rows",
+        "Rows of",
+        "Rows under",
+        "Save",
         "Select all on this page",
+        "Select all rows",
+        "Select group",
         "Select row",
-        "Showing %{first}–%{last} of %{total}"
+        "Showing %{first}–%{last} of %{total}",
+        "Stripes",
+        "Table view",
+        "The next rows did not load.",
+        "Try again",
+        "Width of %{column}"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "1bf4bb8495dc37349ead433d4ec125bc212ce90324fb61e91483d753a61230e8"
+      "sha256": "445288943aa67044a137f5a4e61f5da0a8499e47842b5bd7d75a088e741d5dd5"
     },
     {
       "name": "date_input",
@@ -1224,7 +1546,7 @@
         "popover",
         "calendar"
       ],
-      "js_gz_kb": 107.8,
+      "js_gz_kb": 107.7,
       "sdk_strategy": "attrs",
       "examples": [
         "basic",
@@ -1269,7 +1591,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 124.5,
+      "js_gz_kb": 124.3,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1301,7 +1623,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "1bed2907a01a0d7d8b6c5435f08f197ecd034daf905a9dd6b4a084f485f5c950"
+      "sha256": "ad702b61acfe6b6cb33783d507efa150b0e620a57c7f61f3030f8a15c837156e"
     },
     {
       "name": "date_range_filter",
@@ -1320,7 +1642,7 @@
         "date_picker",
         "calendar"
       ],
-      "js_gz_kb": 212.7,
+      "js_gz_kb": 212.5,
       "sdk_strategy": "ignore",
       "examples": [
         "basic",
@@ -1374,7 +1696,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "0ccac8f0449886ea35972504af2f308b5fa24b5b613173f64899f07c81b64abf"
+      "sha256": "dac5399f0d5aa258446388ec9ce5e9a2eac6431b6dd9965d2898cfbc5fc8766d"
     },
     {
       "name": "drawer",
@@ -1453,7 +1775,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "727f471a05c5476c2246e4f6bfa933f3cee41643c67144a7f9e6d9aed72a66c6"
+      "sha256": "9d75c22e96c85e4c4c215f589af7bb5faec045707f39246bd6670c1f424a829c"
     },
     {
       "name": "dropdown_menu_extras",
@@ -1480,7 +1802,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "a47376e19a3109c345291271ff1fc5c4703e1946d9a978da0084c0b990f4a163"
+      "sha256": "3c30bd0b2c807c682c9b5129ec1de5e1df6ee0b14be0a457e0d25c62ca5b36c6"
     },
     {
       "name": "empty",
@@ -1501,12 +1823,169 @@
         "avatar_group",
         "input_group",
         "no_results",
+        "looks",
+        "hover",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "7f288520ec36bc9116e339341927f5c9fd4e40817d471686d843d606ed80347c"
+      "sha256": "6cc79b77d71931ac32cdc98570d03935844c2a04c0e0cc4ac7ab997007198bc2"
+    },
+    {
+      "name": "event_calendar",
+      "class": "b",
+      "description": "Events in a month, a week, a day, a list or lanes, which a person can choose, move, stretch and draw.",
+      "files": [
+        "components/event_calendar.ex"
+      ],
+      "depends_on": [
+        "button",
+        "calendar",
+        "icon",
+        "native_select",
+        "skeleton",
+        "switch"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "team",
+        "projects",
+        "rooms",
+        "appointments",
+        "add",
+        "week",
+        "choose",
+        "move",
+        "refused",
+        "agenda",
+        "dots",
+        "work_hours",
+        "repeating",
+        "lanes",
+        "lanes_week",
+        "time_zone",
+        "loading",
+        "live",
+        "rtl"
+      ],
+      "gettext": [
+        "%{count} minutes",
+        "%{count} more on %{day}",
+        "%{day} %{month}",
+        "%{day} %{month} %{year}",
+        "%{from} to %{to}",
+        "%{label} is now %{when}.",
+        "%{label} moved to %{when}.",
+        "%{label} was not moved.",
+        "%{month} %{year}",
+        "%{weekday} %{day} %{month}",
+        "%{weekday} %{day} %{month} %{year}",
+        "+%{count} more",
+        "1 day",
+        "1 event",
+        "1 hour",
+        "12 hours",
+        "24 hours",
+        "A line every",
+        "AM",
+        "Add an event on %{day}",
+        "Agenda",
+        "All day",
+        "Apr",
+        "April",
+        "Aug",
+        "August",
+        "Behaviour",
+        "Button to add on a day",
+        "Clock",
+        "Day",
+        "Day begins at",
+        "Day ends at",
+        "Dec",
+        "December",
+        "Drag over free time to add",
+        "Drag the ends to change the length",
+        "Drag to move",
+        "Feb",
+        "February",
+        "Fri",
+        "Friday",
+        "From %{time}",
+        "Go to a date",
+        "Hold Shift and press the arrow keys to move it.",
+        "Hours",
+        "Jan",
+        "January",
+        "Jul",
+        "July",
+        "Jun",
+        "June",
+        "Lanes",
+        "Length of a free time",
+        "Line of the present time",
+        "Loading",
+        "Mar",
+        "March",
+        "Mark days off",
+        "May",
+        "Mon",
+        "Monday",
+        "Month",
+        "Moves in steps of",
+        "Next",
+        "Next day",
+        "Next month",
+        "Next week",
+        "Not assigned",
+        "Nothing planned.",
+        "Nov",
+        "November",
+        "Oct",
+        "October",
+        "PM",
+        "Previous",
+        "Previous day",
+        "Previous month",
+        "Previous week",
+        "Region",
+        "Repeats",
+        "Reset to defaults",
+        "Sat",
+        "Saturday",
+        "Select view",
+        "Sep",
+        "September",
+        "Settings",
+        "Sun",
+        "Sunday",
+        "This time is taken",
+        "Thu",
+        "Thursday",
+        "Time zone",
+        "Time zone: %{zone}",
+        "Today",
+        "Tue",
+        "Tuesday",
+        "Until %{time}",
+        "View",
+        "W%{week}",
+        "Wed",
+        "Wednesday",
+        "Week",
+        "Week %{week}",
+        "Week numbers",
+        "Week starts on",
+        "Weekends",
+        "With %{names}",
+        "With Alt and Shift they move its end, with Ctrl and Shift its start."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "a0b00d796c660008d6fe3fc58f6d4f01183aa1b71646bf62785397e1d9e6e1ec"
     },
     {
       "name": "field",
@@ -1538,12 +2017,16 @@
         "description",
         "errors",
         "form",
+        "marks",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "(optional)",
+        "(required)"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "b879d80e433c6b764d698d763ecde36d285a9aae2b7835e4e4e8db6fc5a5a640"
+      "sha256": "2879869a4c6d7b1296352a1113c2e6f0adcbf02c49eb9243cb8f49c31032fbc5"
     },
     {
       "name": "file_tree",
@@ -1568,6 +2051,50 @@
       "sha256": null
     },
     {
+      "name": "file_type",
+      "class": "a",
+      "description": "An icon for a kind of file, found from its name or its MIME type, in the colours of the theme.",
+      "files": [
+        "components/file_type.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "looks",
+        "list",
+        "unknown",
+        "rtl"
+      ],
+      "gettext": [
+        "Archive",
+        "Audio",
+        "Calendar file",
+        "Code",
+        "Data",
+        "Document",
+        "Drawing",
+        "E-book",
+        "E-mail message",
+        "File",
+        "Folder",
+        "Font",
+        "Image",
+        "Key or certificate",
+        "PDF",
+        "Presentation",
+        "Program",
+        "Spreadsheet",
+        "Text file",
+        "Video"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "3d848de531925eb7f1ea4f059a040b6c4110539335aa337c2daee2c74a58ccc3"
+    },
+    {
       "name": "file_upload",
       "class": "b",
       "description": "A drop area and button for a LiveView upload, listing the files with progress, cancel, retry, sizes, refusals and picture previews.",
@@ -1589,6 +2116,7 @@
         "compact",
         "form",
         "retry",
+        "animated",
         "rtl"
       ],
       "gettext": [
@@ -1615,7 +2143,76 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "819b835577ef26040d75ed412263b255fdc9eba2e03ad62b809ee5325713da07"
+      "sha256": "df9edea6a8cdea7defe516788b21021123b4dce3970cfa98687d05368a19edc5"
+    },
+    {
+      "name": "filter_builder",
+      "class": "c",
+      "description": "Filters that a person puts together from a field, an operator and a value, shown as chips and sent as plain data.",
+      "files": [
+        "components/filter_builder.ex"
+      ],
+      "depends_on": [
+        "button",
+        "checkbox",
+        "icon",
+        "input",
+        "native_select",
+        "popover"
+      ],
+      "js": [
+        "popover"
+      ],
+      "js_gz_kb": 68.6,
+      "sdk_strategy": "attrs",
+      "examples": [
+        "basic",
+        "url",
+        "many_fields",
+        "options",
+        "rtl"
+      ],
+      "gettext": [
+        "%{count} chosen",
+        "%{low} and %{high}",
+        "Add filter",
+        "All of these",
+        "Any of these",
+        "Apply",
+        "Back",
+        "Clear filters",
+        "Filter by",
+        "Filters",
+        "Filters in force: %{count}",
+        "From",
+        "How the filters are put together",
+        "No",
+        "No results",
+        "Remove filter %{label}: %{value}",
+        "Search a field",
+        "Search a value",
+        "Search…",
+        "To",
+        "Value",
+        "Yes",
+        "contains",
+        "does not contain",
+        "is",
+        "is after",
+        "is any of",
+        "is before",
+        "is between",
+        "is empty",
+        "is less than",
+        "is more than",
+        "is none of",
+        "is not",
+        "is not empty",
+        "starts with"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "92e4a6e489463e56946094a5adb163023c5f959613bfe36ac7f8f2bbc59beb5a"
     },
     {
       "name": "filter_chip",
@@ -1690,7 +2287,126 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "d4eeb8ef7932e73f7f6c185bbe6ef94ebb7c8e21d0d01e26a9c46910d99e16d0"
+      "sha256": "bcea473bd6aff7d1ebb7f34a6a6792ceebf8c2f3ac0f9815c074313d3939fa1a"
+    },
+    {
+      "name": "gantt",
+      "class": "b",
+      "description": "A plan on a time line: tasks and their parts, progress, milestones, what waits for what, and planned against real dates.",
+      "files": [
+        "components/gantt.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "skeleton"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "project",
+        "construction",
+        "capacity",
+        "editable",
+        "compact",
+        "states",
+        "rtl"
+      ],
+      "gettext": [
+        "%{from} to %{to}",
+        "%{label} is back as it was.",
+        "%{label} is no longer in the schedule.",
+        "%{label} picked up. %{change}.",
+        "%{label} put down as it was.",
+        "%{label} saved. %{change}.",
+        "%{label} was not changed.",
+        "%{month} %{year}",
+        "%{n}% done",
+        "1 day",
+        "1 day later than planned",
+        "Apr",
+        "April",
+        "Aug",
+        "August",
+        "Change %{label}",
+        "Day",
+        "Dec",
+        "December",
+        "Feb",
+        "February",
+        "Fr",
+        "Jan",
+        "January",
+        "Jul",
+        "July",
+        "Jun",
+        "June",
+        "Loading",
+        "Mar",
+        "March",
+        "May",
+        "Mo",
+        "Month",
+        "Next",
+        "No dates yet",
+        "Nothing here.",
+        "Nov",
+        "November",
+        "Oct",
+        "October",
+        "Press Space to pick it up. The left and right arrow keys move it, with Shift its end and with Alt its start. The up and down arrow keys change the progress. Space saves and Escape puts it back.",
+        "Previous",
+        "Q%{n}",
+        "Quarter",
+        "Sa",
+        "Scale",
+        "Select view",
+        "Sep",
+        "September",
+        "Should have ended",
+        "Starts before %{label} has ended",
+        "Su",
+        "Task",
+        "Th",
+        "Time line, %{dates}",
+        "Today",
+        "Tu",
+        "We",
+        "Week",
+        "after %{labels}",
+        "milestone",
+        "not certain",
+        "planned %{dates}",
+        "{month} {day}",
+        "{month} {day}, {year}"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "16eab4ebf13b906b2ef320c4f721993abb4fd7be1b62275ed021e43a5f742aaf"
+    },
+    {
+      "name": "hold_button",
+      "class": "b",
+      "description": "A button that acts only after it has been held, for something that is hard to undo.",
+      "files": [
+        "components/hold_button.ex"
+      ],
+      "depends_on": [
+        "button"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [
+        "Press again to confirm"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "693cd6b6ca449a7ba7810bf990cc2a9a57cc2f7daec1f8ecb301455493bf97e3"
     },
     {
       "name": "hover_card",
@@ -1711,12 +2427,13 @@
         "positioning",
         "sides",
         "position",
+        "sizes",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c1be52360e651d6dfc8388d61d0ce25cc13f25d60eea5e29a409aa553a8391ef"
+      "sha256": "06e4dd0dded77428b20f40049abc467a051c9cd3127e8a223d2fc6c9ddd6ec62"
     },
     {
       "name": "icon",
@@ -1738,7 +2455,31 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "d44f536093be5dfa837e6b485be7933ba7c81ce3cc39518dbd6b96befb87ff76"
+      "sha256": "6fdf58a612fe093ee0db0b17c8e434b15acf7cb3ddaf0ed2e702aad2e723333a"
+    },
+    {
+      "name": "icon_tile",
+      "class": "a",
+      "description": "A small square that gives an icon the same size and surface in rows, cards and empty states.",
+      "files": [
+        "components/icon_tile.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "variants",
+        "tones",
+        "sizes",
+        "rows",
+        "hover",
+        "rtl"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "e11cdf2441e55671d029445c1a75a7b719d95d734f3f2e84dacd40842677b09e"
     },
     {
       "name": "inline_citation",
@@ -1788,12 +2529,13 @@
         "input_group",
         "button_group",
         "form",
+        "looks",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e3efdebccfcc77f238da03c27763b72391d038a1ecaadaa900fa88eb68419828"
+      "sha256": "aa17584a90d67010114ec48679e40262a772408f09e70a7969982eca6993b012"
     },
     {
       "name": "input_group",
@@ -1858,12 +2600,15 @@
         "invalid",
         "form",
         "server_value",
+        "states",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "Code accepted"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "02e86628866ccd9335e7d7890f36aad178c306ac62bf23f0ed87fc126d5d76ad"
+      "sha256": "e09ea9a75a25d598e98b9f644a3151548b040149ab1c8e19111344ff20fd23e1"
     },
     {
       "name": "item",
@@ -1888,12 +2633,47 @@
         "header",
         "links",
         "dropdown",
+        "hover",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "1d80caf98a0889fae69d0bd7581de963e12cd028ef8f00504ef297755c7a0a17"
+      "sha256": "cae15f034e0c46b97c84eaf1c318f8a42728cf7c628c990b958ab8663019f8f9"
+    },
+    {
+      "name": "kanban",
+      "class": "b",
+      "description": "A board of columns whose cards a person moves within a column and to another one.",
+      "files": [
+        "components/kanban.ex"
+      ],
+      "depends_on": [
+        "icon",
+        "sortable"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "limits",
+        "columns",
+        "compact",
+        "refused",
+        "live",
+        "rtl"
+      ],
+      "gettext": [
+        "1 card",
+        "1 card of at most %{limit}",
+        "Fold %{label}",
+        "Nothing here.",
+        "Open %{label}"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5ac7649079536e11b6923d7839afac5994bc77f2ade2062a17091d8a6834bc56"
     },
     {
       "name": "kbd",
@@ -1914,12 +2694,13 @@
         "button",
         "tooltip",
         "input_group",
+        "looks",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "af5535f3570357b5e426aec6506c111c4f74889c8053db79a563463e8fcc9950"
+      "sha256": "b41c5cfd6b702e9fed395499621a38d534e1f4f81663b000d5ebc98ecc6fd896"
     },
     {
       "name": "label",
@@ -1972,7 +2753,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6e64863aba2af3d86b08e57096353911e96f8a1a5e30a22c426756cc92c7bb23"
+      "sha256": "113013b5a2157bdee424173df2b87cb8ebc55eda1493380175dcbc070b7ed859"
     },
     {
       "name": "marker",
@@ -2031,7 +2812,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "56ac54d2e41f2697f475987ae95749f47fa550726616ea17188d4189f66f7ee5"
+      "sha256": "3a1a4915c6545145acd5efcea450a2861ba17b818b047a51fdbf2a90992337da"
     },
     {
       "name": "message",
@@ -2057,7 +2838,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "33d65c1e89e3605f9942d9d894bc56269414515880d1756ea7f9f3c8b49ceb42"
+      "sha256": "9aed769326fbec08dd7e132ad714497eb71120985fd063567efd35b2d74cc56a"
     },
     {
       "name": "message_scroller",
@@ -2108,7 +2889,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "cb506661a088eae4f7c0e88f3f80ca808a237f9c150882b7563bd3440a0b7c91"
+      "sha256": "f91b5e4c2d5e6ab57afd30b41dd1926e6125a42d6503b0e8034deeb7695cbe66"
     },
     {
       "name": "model_selector",
@@ -2152,12 +2933,13 @@
         "disabled",
         "invalid",
         "with_field",
+        "looks",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "f43c4707a80d160e36a5043edfb2cd7a54a07363485d8ced152536267bca39c8"
+      "sha256": "c32540520da738f7155e876044f8d6ad4d2d7ae7b2b14643cb801c45e2f476a6"
     },
     {
       "name": "navigation_menu",
@@ -2180,6 +2962,7 @@
         "viewport",
         "no_viewport",
         "server_state",
+        "hover",
         "rtl"
       ],
       "gettext": [
@@ -2187,7 +2970,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "14354b9a7e5a3dffa204b9e194a38e313d0f6df537d1f123d94922d1e32caecc"
+      "sha256": "6c92e1e37700a17ab8848d5815fa2ab4cfb9c6a288e0bc39763bcc9328a89d54"
     },
     {
       "name": "number_input",
@@ -2207,7 +2990,8 @@
         "min_max",
         "decimal",
         "form",
-        "server_value"
+        "server_value",
+        "controls"
       ],
       "gettext": [
         "Decrease",
@@ -2215,7 +2999,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "af4850a2ee39200ee1e462d2403b9530b15b0485fbad0f7ec7b4477e10a386b0"
+      "sha256": "c252bdb769c266c380805c901bafddaa8e6babffc892471c8b437996f9a7f777"
     },
     {
       "name": "pagination",
@@ -2238,6 +3022,7 @@
         "icons_only",
         "disabled",
         "patch",
+        "pages",
         "rtl"
       ],
       "gettext": [
@@ -2245,12 +3030,14 @@
         "Go to previous page",
         "More pages",
         "Next",
+        "Page %{n}",
+        "Page %{page} of %{count}",
         "Pagination",
         "Previous"
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "c2e9654012a3e9b0146929a8decacd2af4f7d3842627f52eca054151e80e21df"
+      "sha256": "2e2d649cd6bba9715cfe9a5803cdfb694c7c2073c3e5bfdf2a51d465cefd3a67"
     },
     {
       "name": "panel",
@@ -2266,12 +3053,13 @@
       "examples": [
         "basic",
         "open",
-        "frame"
+        "frame",
+        "columns"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "1ee10299b2884e037a26ed8536f8b2c89fc72e04a90452fd26648a207174eab6"
+      "sha256": "0965bcb3c28769e57ff556c70dd2436970a3e422155844e1dd3514fd8f365f2c"
     },
     {
       "name": "password_input",
@@ -2290,12 +3078,16 @@
         "basic",
         "strength",
         "form",
-        "disabled"
+        "disabled",
+        "requirements"
       ],
       "gettext": [
+        "%{count} of %{total} met",
         "Caps Lock is on",
         "Fair",
         "Good",
+        "Met:",
+        "Not met:",
         "Password strength:",
         "Show password",
         "Strong",
@@ -2303,7 +3095,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "92fecd3ecb8fdbe14d920b3444b041c834fbe244f55b160a52ab390372f397e6"
+      "sha256": "fde57b61c2979c8d1715026094e15a4ace8d867fa6dd8cc629683b0c6137effa"
     },
     {
       "name": "phone_input",
@@ -2327,7 +3119,8 @@
         "basic",
         "countries",
         "form",
-        "server_value"
+        "server_value",
+        "looks"
       ],
       "gettext": [
         "Belgium",
@@ -2369,7 +3162,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "4bed243c923adf34f6225aa8e39d9085afdf5592662f5127f7be1c8e15e0799d"
+      "sha256": "741519db4a41a6f7f717811a309f2d0d620f3f95f8ef6d8021b8bbbef1885b2c"
     },
     {
       "name": "plan",
@@ -2422,7 +3215,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "4dd2ddb9b053f529122b05fa1e389296f97f3a26601e398efe30d439eb40cd11"
+      "sha256": "324dbc1dcbd8e63f5129b4b9ede9940ad1866a42f9c62e0ad1fbd0705fcf857d"
     },
     {
       "name": "progress",
@@ -2440,12 +3233,13 @@
         "values",
         "controlled",
         "indeterminate",
+        "tones",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "60605b0ab601259e3940f664e0713a2a0101c6c6d772f27134b8faab0979b082"
+      "sha256": "faee11fb6b9fe2d33d0a79bd249b0a58d1bad1da121806fa7de029879185a529"
     },
     {
       "name": "prompt_input",
@@ -2490,6 +3284,7 @@
       "depends_on": [
         "button",
         "checkbox",
+        "progress",
         "radio_group",
         "textarea"
       ],
@@ -2505,7 +3300,8 @@
         "validation",
         "conditional",
         "resume",
-        "dialog"
+        "dialog",
+        "bar"
       ],
       "gettext": [
         "Next",
@@ -2516,7 +3312,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "853b8c5f3c8130bd3765886dcab60b0a9ef384b66049051fc9032e2a1cd74f5c"
+      "sha256": "d9da32a6b1f3c5289ac9fcfaf228f66f4bfae2665a9e7861b8d4378334a62015"
     },
     {
       "name": "queue",
@@ -2563,12 +3359,13 @@
         "disabled",
         "invalid",
         "with_field",
+        "cards",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "b2032243dce768236de1b468c0e812d7af8c142cc15650c6267bd8a2c5e4b116"
+      "sha256": "38ce81ebdc5c571d83dacb991e6e851e4b53b2f88e8e6352d08703b18e451370"
     },
     {
       "name": "rating",
@@ -2588,7 +3385,8 @@
         "readonly",
         "form",
         "submit",
-        "server_value"
+        "server_value",
+        "shapes"
       ],
       "gettext": [
         "%{count} star",
@@ -2597,7 +3395,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "dc5969c8c616e34b053c6cd3cc419cf9587dc0dd70fbdda54de1454bc4b55d68"
+      "sha256": "1e163730ba1576b75db89e7045b81ce1a949eae682b4625f80bd427370bd9739"
     },
     {
       "name": "reasoning",
@@ -2666,6 +3464,7 @@
         "tags",
         "images",
         "chat",
+        "edges",
         "rtl"
       ],
       "gettext": [
@@ -2673,7 +3472,32 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "daecfe64f469c4302ccb076c2830fdd9f80b5657d7e61adb1529347c59e6bd53"
+      "sha256": "1f8917e38ce8f8559c830ca38fe24cff1f2386e383378ee4519c1eafb5aeef42"
+    },
+    {
+      "name": "scroll_spy",
+      "class": "b",
+      "description": "A list of links to the sections of a page that marks the one in view, with a mark that slides.",
+      "files": [
+        "components/scroll_spy.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "horizontal",
+        "looks",
+        "page",
+        "rtl"
+      ],
+      "gettext": [
+        "On this page"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "6a6fb2b6e17c863632ded90e99879660a937dcf68f15aad75553cd25d331fd09"
     },
     {
       "name": "segmented",
@@ -2696,7 +3520,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9cf3832d0766ff18e9ba11e852caeb05553bf28b2bafc979cb2e281f8530b46d"
+      "sha256": "5a759621e9f04e963373555450372c5b89ffd324fc6e44315829c43745bdb6df"
     },
     {
       "name": "select",
@@ -2731,7 +3555,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9edeccd47ec0e01ba0709c9c4f6a192158e91d33769c14e7a526732e0760f066"
+      "sha256": "6f6c624e587ccb979592517bb57336b073dbbf917937ca299551088272a984ba"
     },
     {
       "name": "separator",
@@ -2750,12 +3574,14 @@
         "menu",
         "list",
         "semantic",
+        "lines",
+        "label",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "3c8bda241a7202f643878aa2ba698faa0863bb32af41c63638dde115d437b4e6"
+      "sha256": "5ce49209e3b5e812209dfe13c192e9e8ea02ef48adfc0b5cbd2e98b39696977d"
     },
     {
       "name": "sheet",
@@ -2832,7 +3658,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "d207591bf15cb0aae6a371ee7271a2cd31f37648bf51229e9d646a92bef29fd3"
+      "sha256": "62e1f769007832b20172e37f89a532ff5f4fc52b8e98def5ed641ebd517ee934"
     },
     {
       "name": "sidebar_both",
@@ -3668,6 +4494,47 @@
       "sha256": "5ad2bc8f8db09014e91b0b0e29673769c1b27feed8c69d8187db53bd88916840"
     },
     {
+      "name": "signature_pad",
+      "class": "b",
+      "description": "A field that is signed with a finger, a pen or the mouse, or by typing a name, and sent as an SVG path or a PNG.",
+      "files": [
+        "components/signature_pad.ex"
+      ],
+      "depends_on": [
+        "button",
+        "field",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "form",
+        "looks",
+        "png",
+        "saved",
+        "rtl"
+      ],
+      "gettext": [
+        "Clear",
+        "Draw instead",
+        "Last stroke removed",
+        "Not signed yet",
+        "Sign here",
+        "Signature",
+        "Signature cleared",
+        "Signed",
+        "Type your name",
+        "Type your name instead",
+        "Undo",
+        "Your name as your signature"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0e7ab70fe2d32a7ae05da9815f72a2616441db05c6c60797486d07430e0836ee"
+    },
+    {
       "name": "skeleton",
       "class": "a",
       "description": "A pulsing placeholder that holds the place of content that is still loading.",
@@ -3685,12 +4552,13 @@
         "form",
         "table",
         "list",
+        "wave",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "87182f5df48b715b939abf17b6af14edc10ebb3e185bf36ba01953733fc1ad15"
+      "sha256": "3b3e96fc2a36c08d5ba4f626d65a2fa2286c2418759577b62dcd96c5dc9ffc02"
     },
     {
       "name": "slider",
@@ -3711,6 +4579,7 @@
         "vertical",
         "range",
         "disabled",
+        "marks",
         "rtl"
       ],
       "gettext": [
@@ -3720,7 +4589,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "baff5f46af242d7be9b408279fe48a070dd1387647b7f85879cefd30d598900a"
+      "sha256": "508b7be9084994c3ec76c0f3736655c535464cccf2165198d26a5c1330e2b711"
     },
     {
       "name": "sonner",
@@ -3749,7 +4618,50 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "b4af4ff3d434abf5480d0d8b6ea54e3e34ee95fd78498d936dace1b3c04e89ca"
+      "sha256": "3503c9b6390793dda50aff2f60ef6eeee3facf0ef1341df02c9cdc191611eded"
+    },
+    {
+      "name": "sortable",
+      "class": "b",
+      "description": "Rows, tiles or nested items that a person puts in another order, by pointer, touch or keys.",
+      "files": [
+        "components/sortable.ex"
+      ],
+      "depends_on": [
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "grid",
+        "nested",
+        "looks",
+        "whole_item",
+        "refused",
+        "live",
+        "rtl"
+      ],
+      "gettext": [
+        "%{label} is back in its place.",
+        "%{label} is no longer here.",
+        "%{label} moved to %{list}, position %{position} of %{count}.",
+        "%{label} moved to position %{position} of %{count}.",
+        "%{label} picked up. %{list}, position %{position} of %{count}.",
+        "%{label} picked up. Position %{position} of %{count}.",
+        "%{label} put down in the same place.",
+        "%{label} was not moved.",
+        "%{list} is full.",
+        "%{list}, position %{position} of %{count}.",
+        "Move %{label}",
+        "Position %{position} of %{count}, level %{level}.",
+        "Position %{position} of %{count}.",
+        "Press Space to pick it up, the arrow keys to move it, Space to put it down and Escape to put it back."
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "7cf0f72664a369f26b444fceb4901041b7dba18839c9de6c34ef27e03b680991"
     },
     {
       "name": "sources",
@@ -3793,6 +4705,7 @@
         "input_group",
         "empty",
         "custom",
+        "variants",
         "rtl"
       ],
       "gettext": [
@@ -3800,7 +4713,48 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "e019409e269d0aa23b83f151cd94074e4019875a4f1bc349a07f1dc32c33249e"
+      "sha256": "90fb52de7757e23f772c1d93645aa1241d24e32b047a7145f3572ef2de62dfec"
+    },
+    {
+      "name": "spreadsheet",
+      "class": "b",
+      "description": "A grid of cells to type, copy, paste, fill and undo in, as in a spreadsheet.",
+      "files": [
+        "components/spreadsheet.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "budget",
+        "roster",
+        "readonly"
+      ],
+      "gettext": [
+        "%{column}, row %{row}: %{message}",
+        "1 row not saved",
+        "And %{count} more",
+        "Cells copied: {cells}",
+        "Cells pasted: {cells} of {all}",
+        "Cells: {cells}",
+        "Cells: {cells} · Sum: {sum} · Average: {average}",
+        "Discard",
+        "No",
+        "Not saved",
+        "Redo",
+        "Row",
+        "Save",
+        "Undo",
+        "Yes"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "c15a8b21ed2184fb8aa6a01bacaf0e2944c28558d55539192444c951b909a9b0"
     },
     {
       "name": "stack_trace",
@@ -3832,6 +4786,7 @@
         "components/stat.ex"
       ],
       "depends_on": [
+        "animated_number",
         "icon"
       ],
       "js": [],
@@ -3840,7 +4795,9 @@
       "examples": [
         "open",
         "framed",
-        "sparkline"
+        "sparkline",
+        "live",
+        "hover"
       ],
       "gettext": [
         "Down %{change}",
@@ -3850,7 +4807,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9c849d06959a24179a19f6978f14d36a05c9d59d49fca53e99865d628716ab84"
+      "sha256": "6865ef4f460be972a8da9cb25d58c2aaf94bce69065e55943a63e0ad5eaf0265"
     },
     {
       "name": "stepper",
@@ -3882,7 +4839,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9eeec3f7275930f6e03d7e9b061abd233786caaf82e06c73763cfcccaa933271"
+      "sha256": "680f31c59f79f54d8e1cabbf2145c5552aa3f043f370527f4c4799963d5363ef"
     },
     {
       "name": "subagent",
@@ -3931,13 +4888,34 @@
       "sha256": null
     },
     {
+      "name": "swap",
+      "class": "a",
+      "description": "One of several contents in one place, with a small movement when it changes.",
+      "files": [
+        "components/swap.ex"
+      ],
+      "depends_on": [],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "basic"
+      ],
+      "gettext": [],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "0243badda56769a3fd22b3ed06d8c6e975db23934171fd2bb9d232979c9ba7e4"
+    },
+    {
       "name": "switch",
       "class": "a",
       "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
       "files": [
         "components/switch.ex"
       ],
-      "depends_on": [],
+      "depends_on": [
+        "icon"
+      ],
       "js": [],
       "js_gz_kb": null,
       "sdk_strategy": null,
@@ -3950,12 +4928,13 @@
         "disabled",
         "invalid",
         "with_field",
+        "icons",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "21338123f09e9525a06d36c9d103638f05d5d2b643471bd5ead6d5cd5efa660b"
+      "sha256": "87345f41c2fd9648550e28522df985a84c2c04d77d485fa0e41ea017d28a59e9"
     },
     {
       "name": "table",
@@ -3975,12 +4954,14 @@
         "checkbox",
         "stream",
         "caption",
+        "looks",
+        "enter",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "cd5e3cd42bfe5df9c2b880b8d5e88fd2a3351f54ad54ccd187f9b3194b47e368"
+      "sha256": "0c10e7f38c0c2576fd0aaa9b75d81fbea79aa9c6c9a6175ef07137e43413ea43"
     },
     {
       "name": "tabs",
@@ -4009,7 +4990,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "387fd86620091ddff7282e88abd05f9e8ba2a92008150172bfc677d08ea86449"
+      "sha256": "05ac43a984be5a03775f4121609c9f32cdc454004fdb7c083648ec969f27a326"
     },
     {
       "name": "tags_input",
@@ -4029,7 +5010,8 @@
         "limit",
         "suggestions",
         "form",
-        "server_value"
+        "server_value",
+        "looks"
       ],
       "gettext": [
         "%{tag} added",
@@ -4042,7 +5024,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "623389bb9af8a6f40bffc2590fc98bb632e4d4d723905f62faa6cf916406777b"
+      "sha256": "3fd44956e63e476a389d376df57c7784304270e6ae6b39cc394a44d86759e819"
     },
     {
       "name": "task",
@@ -4129,12 +5111,16 @@
         "button",
         "invalid",
         "disabled",
+        "looks",
         "rtl"
       ],
-      "gettext": [],
+      "gettext": [
+        "%{count} character",
+        "%{count} of %{limit} characters"
+      ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "05cac7c4e2e941ca026f04216105f0194929499bd967e60c5e6e3e06dffe808d"
+      "sha256": "93b0494aaef17a2f42010176518007201a7aa2ac62071b99d8ca12cfab87faed"
     },
     {
       "name": "time_chart",
@@ -4150,12 +5136,14 @@
       "examples": [
         "calls_by_hour",
         "single_series",
-        "empty_days"
+        "empty_days",
+        "hover",
+        "totals"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "952608f50fe08c72a42cb0b8201726aff5f51446d73f84b793012afbcc333334"
+      "sha256": "ad7f98c01d03922ce8513af946a3bc7ced4124bebc006a6be74f07e795f02ff6"
     },
     {
       "name": "time_input",
@@ -4187,7 +5175,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "af5bc6754363067a7f4ae4112c7f66a9c9ae9c2eba38453bba101682410fcf89"
+      "sha256": "9fb0d108706859a8851a1fe1dd06014a38410de4715d8903efae0d0fe4950868"
     },
     {
       "name": "timeline",
@@ -4227,7 +5215,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "f6f742f63b79ef10ced7efdef6b20941e43888378f6bbf37cd8246e8fc42045a"
+      "sha256": "a472278749d0762189509c1f60431f851d8dc33cd8858780f65da0259885ee7d"
     },
     {
       "name": "toggle",
@@ -4252,7 +5240,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "239029c19bde7ffa191612531d37c8a9b25fe2e3a4f991a251e6ee906095d9d8"
+      "sha256": "43723644b95cad79da17c53ee578e018a0a7c7402830b3c157962be5a4e938bc"
     },
     {
       "name": "toggle_group",
@@ -4284,7 +5272,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "46e2b92845a635ec4f174dbb47e12c43183e0ff2ebaf3bb60a94f9cd24afe905"
+      "sha256": "7d688fe77013f66a8f0fcf98ed167a9c08f8b02a3ac4afd4d009f96574a226d7"
     },
     {
       "name": "tool",
@@ -4340,7 +5328,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6700d7954e55164f9fe8877cbdb347715f6a2dbf85b5fcb96a41038ec2b61ead"
+      "sha256": "b544e4c84b0a6f40727c315203ead57a54182691b98eeaf6dd18ace89144adbd"
     },
     {
       "name": "tooltip",
@@ -4363,12 +5351,13 @@
         "sides",
         "shortcut",
         "disabled_button",
+        "looks",
         "rtl"
       ],
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "39249186439512c101c95e80fcaae98a5cb9df6bdff22bed16c1bf2ccc645c5d"
+      "sha256": "7c001bb61c82fd38b2aba2dc978e56d7f094a8af2f333a0813bfd9846ad7c825"
     },
     {
       "name": "trace",
@@ -4424,7 +5413,8 @@
         "multiple",
         "lazy",
         "links",
-        "states"
+        "states",
+        "looks"
       ],
       "gettext": [
         "%{label} did not load. Try again.",
@@ -4435,7 +5425,7 @@
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "8b3b3c13f2093b3b815dcd9efe9f07caea3dbbc604dfa678f5425caa5426d5c9"
+      "sha256": "42f0b49663c93b0301431adfb65edbe9e1fa2f6c893279f1d00289dfd567e720"
     },
     {
       "name": "typography",
@@ -4457,7 +5447,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6aa7f9d17772ce2bff229db3a0e10c43c18a961e13761f5d15c16d746cc851e1"
+      "sha256": "50ae4053b834ffa117c08c9c6322fec84471c6d2638d4437236f79a250dce37e"
     }
   ]
 }

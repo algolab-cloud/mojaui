@@ -69,7 +69,7 @@ defmodule SliceAppWeb.SliceLive do
     <Layouts.app flash={@flash}>
       <div id="slice" class="flex flex-col gap-8">
         <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-semibold tracking-tight">MojaUI slice</h1>
+          <h1 class="text-2xl font-semibold tracking-tight">mojaui slice</h1>
           <p class="text-sm text-muted-foreground">
             Six components installed with mix moja_ui.add, in a fresh Phoenix app.
           </p>

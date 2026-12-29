@@ -2,10 +2,10 @@
   "name": "switch",
   "class": "a",
   "description": "A native switch (a checkbox with role switch) in shadcn's box, with the form field's id, name, state and error state.",
-  "depends_on": [],
+  "depends_on": ["icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["description", "basic", "with_label", "choice_card", "size", "disabled", "invalid", "with_field", "rtl"],
+  "examples": ["description", "basic", "with_label", "choice_card", "size", "disabled", "invalid", "with_field", "icons", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

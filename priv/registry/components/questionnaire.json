@@ -2,10 +2,10 @@
   "name": "questionnaire",
   "class": "b",
   "description": "A short series of questions, asked one step at a time, with one answer, several answers or free text.",
-  "depends_on": ["button", "checkbox", "radio_group", "textarea"],
+  "depends_on": ["button", "checkbox", "progress", "radio_group", "textarea"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "card", "multiple", "freeform", "skip", "validation", "conditional", "resume", "dialog"],
+  "examples": ["basic", "card", "multiple", "freeform", "skip", "validation", "conditional", "resume", "dialog", "bar"],
   "since": "0.1.0",
   "changed_in": []
 }

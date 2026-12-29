@@ -1,49 +1,33 @@
-// The focus on its way to a day of another month, shared by the calendar and date
-// picker entries. Not an entry: it imports nothing from UI SDK.
+// Focus across months, shared by the calendar and date picker entries. Not an
+// entry: it imports nothing from UI SDK.
 //
-// A key on a day may show the next month, and UI SDK focuses the new day once it is
-// there. The day that was left often still shows, in the week that both months have:
-// its row moves up, or it can no longer take the focus, and Chromium then takes the
-// focus from it. UI SDK hears that as the person leaving the calendar and stops
-// waiting for the new day. That one report is not theirs, so it goes no further.
+// A key that leaves the month on show makes UI SDK draw the next one. A week
+// both months hold keeps its row, but the row moves to its new place with the
+// focused day in it. Chromium takes focus from an element that is moved, UI SDK
+// takes that for the person leaving, and focus is lost to the page. So once the
+// key is dealt with, the day it asked for gets focus, unless focus is somewhere.
+// Keys can come faster than that: only the last one counts.
 
 const KEY = "__mojaCalendarFocus";
-const DAY = "ui-calendar-day";
-const MOVES = /^(Arrow(Up|Down|Left|Right)|Page(Up|Down)|Home|End)$/;
-// The new day is there within a frame or two. After that, a blur is a blur.
-const WAIT = 500;
 
 function install(win) {
   if (win[KEY]) return;
   win[KEY] = true;
-
-  // The day a key has just been pressed on, until the focus lands somewhere.
-  let left = null;
-  let timer;
-  const forget = () => {
-    left = null;
-    clearTimeout(timer);
-  };
-
-  // On the window: before UI SDK's own listeners, which are on the document.
+  const doc = win.document;
+  let last = null;
   win.addEventListener(
-    "keydown",
-    (event) => {
-      forget();
-      const day = event.target?.closest?.(DAY);
-      if (!day || !MOVES.test(event.key)) return;
-      left = day;
-      timer = setTimeout(forget, WAIT);
-    },
-    true,
-  );
-  win.addEventListener("pointerdown", forget, true);
-  win.addEventListener("focusin", forget, true);
-  win.addEventListener(
-    "focusout",
-    (event) => {
-      if (left && event.target === left && !event.relatedTarget)
-        event.stopImmediatePropagation();
+    "focusedchange",
+    (e) => {
+      const calendar = e.target;
+      if (calendar?.localName !== "ui-calendar") return;
+      if (e.detail?.reason !== "list-navigation") return;
+      const day = e.detail.value;
+      last = e;
+      win.setTimeout(() => {
+        if (e !== last || e.defaultPrevented || !calendar.isConnected) return;
+        if (doc.activeElement && doc.activeElement !== doc.body) return;
+        calendar.api?.focus(day);
+      });
     },
     true,
   );

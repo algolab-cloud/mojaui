@@ -3,7 +3,7 @@
 // handle bar, flush to the bottom), the server's open state with no echo, a
 // live form and live buttons inside, reconnect and live navigation, axe in
 // both themes.
-import { test, expect, type Page } from "../fixtures/moja";
+import { test, expect, type Page, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "basic",
@@ -200,7 +200,7 @@ test.describe("shape", () => {
     expect(e.left).toBeCloseTo(0, 0);
     expect(e.width).toBeCloseTo(viewport.width, 0);
     expect(e.height).toBeLessThanOrEqual(viewport.height * 0.8 + 1);
-    // border-t only; rounded-t-lg (10px), square at the bottom.
+    // border-t only; rounded-t-lg, square at the bottom.
     expect(e.borders).toEqual(["1px", "0px", "0px", "0px"]);
     const radius = await page
       .locator("#drawer-basic-content")
@@ -213,7 +213,7 @@ test.describe("shape", () => {
           s.borderBottomLeftRadius,
         ];
       });
-    expect(radius).toEqual(["10px", "10px", "0px", "0px"]);
+    expect(radius).toEqual([corners.lg, corners.lg, "0px", "0px"]);
     expect(e.backdrop).toMatch(
       /^(rgba\(0, 0, 0, 0\.5\)|oklab\(0 0 0 \/ 0\.5\)|color\(srgb 0 0 0 \/ 0\.5\))$/,
     );
@@ -257,11 +257,25 @@ test.describe("sides", () => {
       expect(e.borders.filter((b) => b === "1px")).toHaveLength(1);
 
       const [dx, dy] = drags[side];
-      const title = (await page.locator(`#${id}-title`).boundingBox())!;
-      const [x, y] = [title.x + 20, title.y + 5];
+      // From the edge in the page towards its own edge, and inside the window:
+      // outside it Firefox gives a wrong place.
+      const [x, y] = {
+        top: [width / 2, e.bottom - 6],
+        end: [e.left + 6, height / 2],
+        bottom: [width / 2, e.top + 6],
+        start: [e.right - 6, height / 2],
+      }[side];
+      const inside = (at: number, size: number) =>
+        Math.min(Math.max(at, 2), size - 2);
       await page.mouse.move(x, y);
       await page.mouse.down();
-      await page.mouse.move(x + dx * 260, y + dy * 260, { steps: 6 });
+      await page.mouse.move(
+        inside(x + dx * 260, width),
+        inside(y + dy * 260, height),
+        {
+          steps: 6,
+        },
+      );
       await page.mouse.up();
       await expect(page.locator(`#${id}-content`)).toBeHidden();
     });

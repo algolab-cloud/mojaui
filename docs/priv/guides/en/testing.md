@@ -1,6 +1,6 @@
 # Testing
 
-Test screens with MojaUI as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
+Test screens with mojaui as any LiveView. Two things are different: `form/3` does not see the widgets, and what happens only in the browser needs a browser. The package has helpers for the first.
 
 ```elixir
 defmodule MyAppWeb.KitLiveTest do

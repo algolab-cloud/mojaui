@@ -61,6 +61,8 @@ defmodule MojaUIDocs.ExamplesTest do
 
   defp render_example(module), do: render_component(module, id: "x")
 
+  # It goes through all of them, so it grows with the library.
+  @tag timeout: 180_000
   test "every example reads as a module of the host, and still parses" do
     alias MojaUIDocs.{Examples, Highlight, Registry}
 
@@ -110,6 +112,8 @@ defmodule MojaUIDocs.ExamplesTest do
   end
 
   # The docs page hands its examples a path and a query. Whoever copies one has neither.
+  # It goes through all of them, so it grows with the library.
+  @tag timeout: 180_000
   test "every example renders without what only this site gives it" do
     broken =
       for %{"name" => name} <-

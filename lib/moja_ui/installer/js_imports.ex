@@ -13,7 +13,7 @@ defmodule MojaUI.Installer.JsImports do
   """
 
   @file_path "assets/js/moja_ui.js"
-  @header "// UI SDK widgets used by MojaUI components. Managed by mix moja_ui.add.\n"
+  @header "// UI SDK widgets used by mojaui components. Managed by mix moja_ui.add.\n"
 
   @doc "The relative path of the imports file."
   @spec file() :: Path.t()

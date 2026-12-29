@@ -51,7 +51,9 @@ test.describe("keyboard (APG radio group)", () => {
   }) => {
     await gotoExample("radio_group", "basic");
     await page.keyboard.press(tab());
-    await expect(page.getByRole("radio", { name: "Comfortable" })).toBeFocused();
+    await expect(
+      page.getByRole("radio", { name: "Comfortable" }),
+    ).toBeFocused();
   });
 
   test("ArrowDown and ArrowRight move to the next radio and choose it", async ({
@@ -163,16 +165,21 @@ test.describe("shadcn's radio", () => {
     gotoExample,
   }) => {
     await gotoExample("radio_group", "basic");
-    const style = await page.locator("#example-density-default").evaluate((el) => {
-      const s = getComputedStyle(el);
-      return {
-        width: s.width,
-        height: s.height,
-        radius: parseFloat(s.borderTopLeftRadius) >= 8 ? "round" : s.borderTopLeftRadius,
-        border: s.borderTopWidth,
-        appearance: s.appearance,
-      };
-    });
+    const style = await page
+      .locator("#example-density-default")
+      .evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          width: s.width,
+          height: s.height,
+          radius:
+            parseFloat(s.borderTopLeftRadius) >= 8
+              ? "round"
+              : s.borderTopLeftRadius,
+          border: s.borderTopWidth,
+          appearance: s.appearance,
+        };
+      });
     expect(style).toEqual({
       width: "16px",
       height: "16px",
@@ -180,7 +187,9 @@ test.describe("shadcn's radio", () => {
       border: "1px",
       appearance: "none",
     });
-    await expect(page.locator("#example-density-comfortable ~ svg")).toBeVisible();
+    await expect(
+      page.locator("#example-density-comfortable ~ svg"),
+    ).toBeVisible();
     await expect(page.locator("#example-density-default ~ svg")).toBeHidden();
   });
 
@@ -189,8 +198,12 @@ test.describe("shadcn's radio", () => {
     gotoExample,
   }) => {
     await gotoExample("radio_group", "basic");
-    const radio = (await page.locator("#example-density-comfortable").boundingBox())!;
-    const dot = (await page.locator("#example-density-comfortable ~ svg").boundingBox())!;
+    const radio = (await page
+      .locator("#example-density-comfortable")
+      .boundingBox())!;
+    const dot = (await page
+      .locator("#example-density-comfortable ~ svg")
+      .boundingBox())!;
     expect(dot.width).toBeCloseTo(8, 0);
     expect(dot.x + dot.width / 2).toBeCloseTo(radio.x + radio.width / 2, 0);
     expect(dot.y + dot.height / 2).toBeCloseTo(radio.y + radio.height / 2, 0);
@@ -217,7 +230,9 @@ test.describe("forms", () => {
     const sent = () =>
       page.evaluate(() => {
         const form = document.createElement("form");
-        for (const input of document.querySelectorAll<HTMLInputElement>("#example input")) {
+        for (const input of document.querySelectorAll<HTMLInputElement>(
+          "#example input",
+        )) {
           const copy = input.cloneNode() as HTMLInputElement;
           copy.checked = input.checked;
           form.appendChild(copy);
@@ -238,7 +253,9 @@ test.describe("in a field", () => {
     await gotoExample("radio_group", "with_field");
     const group = page.getByRole("radiogroup", { name: "Plan" });
     await expect(group).toHaveAttribute("aria-invalid", "true");
-    await expect(group).toHaveAccessibleDescription("Choose a plan to continue.");
+    await expect(group).toHaveAccessibleDescription(
+      "Choose a plan to continue.",
+    );
     await expect(page.locator("#example-plan-free")).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -247,4 +264,45 @@ test.describe("in a field", () => {
     await expect(sized).toHaveAccessibleDescription("You can change it later.");
     await expect(sized).not.toHaveAttribute("aria-invalid", "true");
   });
+});
+
+test("radio_group/cards passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("radio_group", "cards", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("the whole card chooses, and its text names and describes the radio", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("radio_group", "cards");
+  const email = page.getByRole("radio", { name: "Email", exact: true });
+  await expect(email).toHaveAccessibleDescription("With the receipt attached.");
+  await page.getByText("With the receipt attached.").click();
+  await expect(email).toBeChecked();
+  await email.press("ArrowLeft");
+  await expect(
+    page.getByRole("radio", { name: "Phone", exact: true }),
+  ).toBeChecked();
+});
+
+test("cards side by side have the same height and top", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("radio_group", "cards");
+  const cards = page.locator('[data-slot="radio-group-card"]');
+  const [a, b] = [
+    (await cards.nth(0).boundingBox())!,
+    (await cards.nth(1).boundingBox())!,
+  ];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.height - b.height)).toBeLessThan(1);
 });

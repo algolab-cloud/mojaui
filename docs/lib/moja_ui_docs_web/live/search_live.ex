@@ -151,7 +151,10 @@ defmodule MojaUIDocsWeb.SearchLive do
           this.onInput = ({ target }) => {
             if (target.id === "docs-search-command-input") this.sort(target.value);
           };
-          this.el.addEventListener("input", this.onInput, true);
+          // Firefox ends a composition (an input method, some phone keyboards) before its `input`
+          // event, and the command reads the words then.
+          for (const type of ["input", "compositionend"])
+            this.el.addEventListener(type, this.onInput, true);
           this.onNavigate = () => this.visit();
           window.addEventListener("phx:navigate", this.onNavigate);
           this.onLeave = ({ detail }) => {
@@ -176,7 +179,8 @@ defmodule MojaUIDocsWeb.SearchLive do
           this.visit();
         },
         destroyed() {
-          this.el.removeEventListener("input", this.onInput, true);
+          for (const type of ["input", "compositionend"])
+            this.el.removeEventListener(type, this.onInput, true);
           window.removeEventListener("moja:open", this.onOpen, true);
           window.removeEventListener("phx:navigate", this.onNavigate);
           window.removeEventListener("phx:page-loading-start", this.onLeave);

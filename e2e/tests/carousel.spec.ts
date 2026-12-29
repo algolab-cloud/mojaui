@@ -3,7 +3,13 @@
 // the previous and next buttons and the arrow keys, the ends, the vertical and
 // right-to-left rows, the "1 of 5" labels in both languages, that the hook's
 // work survives the server patching the page, and axe in both themes.
-import { test, expect, type Locator, type Page } from "../fixtures/moja";
+import {
+  test,
+  expect,
+  type Locator,
+  type Page,
+  corners,
+} from "../fixtures/moja";
 
 const EXAMPLES = [
   "basic",
@@ -13,6 +19,8 @@ const EXAMPLES = [
   "loop",
   "start",
   "autoplay",
+  "dots",
+  "thumbnails",
 ] as const;
 
 const region = (page: Page, id: string) => page.locator(`#${id}`);
@@ -541,7 +549,7 @@ test.describe("focus and shape", () => {
     const radius = await card.evaluate(
       (el) => getComputedStyle(el).borderTopLeftRadius,
     );
-    expect(radius).toBe("14px");
+    expect(radius).toBe(corners.xl);
   });
 });
 
@@ -743,5 +751,60 @@ test.describe("autoplay", () => {
     await expect(play).toBeVisible();
     await page.waitForTimeout(3600);
     expect(await inView(page, id)).toBe("1");
+  });
+});
+
+test.describe("dots and small pictures", () => {
+  test("a dot goes to its slide, and the mark follows and outlives a patch", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("carousel", "dots");
+    const root = region(page, "carousel-dots");
+    const dot = (n: number) =>
+      root.getByRole("button", { name: `Go to slide ${n}` });
+    await expect(dot(1)).toHaveAttribute("aria-current", "true");
+    await dot(4).click();
+    await settledOn(page, "carousel-dots", 4);
+    await expect(root.locator("[aria-current=true]")).toHaveCount(1);
+    await expect(dot(4)).toHaveAttribute("aria-current", "true");
+
+    // the page re-renders every second
+    const ticks = page.locator("[data-tick]");
+    const tick = await ticks.getAttribute("data-tick");
+    await expect(ticks).not.toHaveAttribute("data-tick", tick!);
+    await expect(dot(4)).toHaveAttribute("aria-current", "true");
+    await expect(dot(1)).not.toHaveAttribute("aria-current", /.*/);
+
+    // the arrow keys move the mark too
+    await row(page, "carousel-dots").focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(dot(3)).toHaveAttribute("aria-current", "true");
+  });
+
+  test("the slide in view stands out from its neighbours", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("carousel", "thumbnails");
+    const root = region(page, "carousel-thumbnails");
+    const slides = root.locator("[data-slot=carousel-item]");
+    await root.getByRole("button", { name: "Go to slide 3" }).click();
+    await expect(slides.nth(2)).toHaveAttribute("data-current", "");
+    await expect(
+      root.locator("[data-slot=carousel-item][data-current]"),
+    ).toHaveCount(1);
+    await expect(slides.nth(2)).toHaveCSS("opacity", "1");
+    await expect(slides.nth(1)).toHaveCSS("opacity", "0.6");
+  });
+
+  test("the group is named in Kiswahili", async ({ page, gotoExample }) => {
+    await gotoExample("carousel", "dots", { locale: "sw" });
+    await expect(
+      page.getByRole("group", { name: "Chagua slaidi" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Nenda kwenye slaidi 2" }),
+    ).toBeVisible();
   });
 });

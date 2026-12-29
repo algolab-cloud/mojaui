@@ -1,6 +1,6 @@
 # Forms
 
-A form in MojaUI is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. MojaUI has the controls, and ties each one to its label, its help text and its error.
+A form in mojaui is a Phoenix form. Phoenix has `<.form>`, `to_form/2`, the params and the validation. mojaui has the controls, and ties each one to its label, its help text and its error.
 
 Try this one: leave a field empty, or send it as it is.
 
@@ -91,7 +91,7 @@ Ecto's messages with a number say "character(s)". For "1 character" and "8 chara
 
 ## `used_input?` and `_unused_*`
 
-A form should not start red before anyone has touched it. MojaUI controls and `<.field>` use `Phoenix.Component.used_input?/1`: a field error is rendered only after the params say that input was used. LiveView sends `_unused_<name>` markers for inputs the current change did not touch.
+A form should not start red before anyone has touched it. mojaui controls and `<.field>` use `Phoenix.Component.used_input?/1`: a field error is rendered only after the params say that input was used. LiveView sends `_unused_<name>` markers for inputs the current change did not touch.
 
 When the form is sent, the browser leaves the markers out. Sending is an act on the whole form, so every error that remains is shown. The example above removes the markers all the same, because a test may send them.
 

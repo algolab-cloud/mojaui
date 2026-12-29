@@ -222,3 +222,15 @@ for (const [text, e164, dial] of WAYS) {
     });
   }
 }
+
+test("phone_input/looks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("phone_input", "looks", { theme });
+    await axeCheck(page);
+  });
+});

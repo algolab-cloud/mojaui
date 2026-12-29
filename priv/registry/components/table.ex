@@ -29,6 +29,20 @@ defmodule MojaUI.Components.Table do
   `aria-selected`, because a table row is not selectable by itself. Name the
   selection with a checkbox in the row.
 
+  ## Looks
+
+  `size` is the height of the rows (`sm`, `default`, `lg`), `striped` shades every second
+  one, and `lines` draws them between the `cells` too, or not at all (`none`). `sticky`
+  keeps the heading in view while the rows scroll under it; give the container a
+  height, and name the surface when it is not the page's:
+
+      <.table size="sm" striped sticky container_class="max-h-96">…</.table>
+      <.table sticky class="[--table-surface:var(--card)]" container_class="max-h-96">…</.table>
+
+  `enter` on a `table_row` lets that row come in when it is added. Set it only on a row that
+  arrives while the person is looking, such as one that `stream_insert/3` puts in,
+  and not on the rows the page starts with.
+
   ## Keyboard
 
   Pattern: none
@@ -40,6 +54,26 @@ defmodule MojaUI.Components.Table do
 
   @moja_ui_name "table"
 
+  # On the `<table>`, for the parts inside: function components share no context.
+  @heights %{
+    "sm" => "[&_td]:py-1 [&_th]:h-8",
+    "default" => nil,
+    "lg" => "[&_td]:py-3.5 [&_th]:h-12"
+  }
+
+  @lines %{
+    "rows" => nil,
+    "cells" => "[&_:is(th,td):not(:last-child)]:border-e",
+    "none" => "[&_:is(thead,tbody,tfoot)_tr]:border-0"
+  }
+
+  @striped "[&_tbody>tr:nth-child(even):not(:hover,[data-state=selected])]:bg-muted/50"
+
+  # The line under the heading is a shadow: a border does not travel with a sticky cell.
+  @sticky "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 " <>
+            "[&_thead_th]:bg-[var(--table-surface,var(--background))] " <>
+            "[&_thead_th]:shadow-[inset_0_-1px_0_var(--border)]"
+
   @doc "The `<table>`, inside a scrolling container."
   attr :label, :string,
     default: nil,
@@ -47,24 +81,63 @@ defmodule MojaUI.Components.Table do
       "Names the scrolling container and makes it focusable, so the arrow keys scroll a " <>
         "table that is wider than the screen. Give it when no cell holds a link or a control."
 
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The height of the rows."
+
+  attr :striped, :boolean, default: false, doc: "Shades every second row."
+
+  attr :lines, :string,
+    default: "rows",
+    values: ~w(rows cells none),
+    doc: "The lines between rows, between rows and columns, or none."
+
+  attr :sticky, :boolean,
+    default: false,
+    doc: "The heading stays while the rows scroll. Needs a height in `container_class`."
+
+  attr :container_class, :any,
+    default: nil,
+    doc: "Merged on the scrolling container, for instance `max-h-96` to scroll down in it too."
+
   attr :class, :any, default: nil, doc: "Merged after the base classes, on the `<table>`."
   attr :rest, :global, doc: "Spread on the `<table>`."
   slot :inner_block, required: true
 
   def table(assigns) do
+    assigns =
+      assign(assigns, :look, [
+        fetch!(@heights, :size, assigns.size),
+        fetch!(@lines, :lines, assigns.lines),
+        assigns.striped && @striped,
+        assigns.sticky && @sticky
+      ])
+
     ~H"""
     <div
       data-slot="table-container"
       role={@label && "region"}
       aria-label={@label}
       tabindex={@label && "0"}
-      class="relative w-full overflow-x-auto"
+      class={cn(["relative w-full overflow-x-auto", @container_class])}
     >
-      <table data-slot="table" class={cn(["w-full caption-bottom text-sm", @class])} {@rest}>
+      <table data-slot="table" class={cn(["w-full caption-bottom text-sm", @look, @class])} {@rest}>
         {render_slot(@inner_block)}
       </table>
     </div>
     """
+  end
+
+  defp fetch!(map, name, value) do
+    case map do
+      %{^value => class} ->
+        class
+
+      _ ->
+        raise ArgumentError,
+              "<.table> has no #{name} #{inspect(value)}; use one of #{inspect(Map.keys(map))}"
+    end
   end
 
   @doc "The `<thead>`. Its rows get a bottom border."
@@ -114,6 +187,10 @@ defmodule MojaUI.Components.Table do
   A row. It darkens on hover, and `data-state="selected"` gives it the `bg-muted`
   fill.
   """
+  attr :enter, :boolean,
+    default: false,
+    doc: "The row comes in when it is added. For a row that arrives later, as from a stream."
+
   attr :class, :any, default: nil
   attr :rest, :global, doc: "Spread on the `<tr>`: `data-state`, `id`, `phx-*`."
   slot :inner_block, required: true
@@ -125,6 +202,7 @@ defmodule MojaUI.Components.Table do
       class={
         cn([
           "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+          @enter && "animate-enter",
           @class
         ])
       }

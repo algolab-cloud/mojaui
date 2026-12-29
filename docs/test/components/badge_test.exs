@@ -3,7 +3,7 @@ defmodule MojaUIDocs.Components.BadgeTest do
 
   alias MojaUI.Components.{Badge, Icon}
 
-  @variants ~w(default secondary destructive outline ghost link)
+  @variants ~w(default secondary destructive outline ghost link success warning info destructive-soft)
 
   # The class that tells each variant apart, from the shadcn/ui new-york v4 item.
   @variant_class %{
@@ -12,7 +12,11 @@ defmodule MojaUIDocs.Components.BadgeTest do
     "destructive" => "bg-destructive",
     "outline" => "text-foreground",
     "ghost" => "[a&]:hover:bg-accent",
-    "link" => "underline-offset-4"
+    "link" => "underline-offset-4",
+    "success" => "bg-success/10",
+    "warning" => "bg-warning/10",
+    "info" => "bg-info/10",
+    "destructive-soft" => "bg-destructive/10"
   }
 
   test "the default badge is a slightly rounded span with the shadcn shape classes" do
@@ -45,6 +49,21 @@ defmodule MojaUIDocs.Components.BadgeTest do
              "#{variant} lacks #{@variant_class[variant]}"
 
       assert attr_of(html, "span", "data-variant") == variant
+    end
+  end
+
+  test "a soft variant colours its icon and keeps the text in the colour of the page" do
+    for {variant, token} <- [
+          {"success", "success"},
+          {"warning", "warning"},
+          {"info", "info"},
+          {"destructive-soft", "destructive"}
+        ] do
+      classes = variant |> then(&Badge.badge_variants(variant: &1)) |> String.split()
+      assert "text-foreground" in classes
+      assert "[&>svg]:text-#{token}" in classes
+      refute "text-#{token}" in classes
+      refute "bg-#{token}" in classes
     end
   end
 
@@ -159,5 +178,21 @@ defmodule MojaUIDocs.Components.BadgeTest do
     for attr <- ~w(variant navigate patch href class rest inner_block) do
       assert MojaUIDocs.SwDoc.attr_doc(sw, :badge, attr), "badge.sw.md lacks #{attr}"
     end
+  end
+
+  test "a dot takes the colour of the status, and only a pulsing one moves" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <MojaUI.Components.Badge.badge id="p" variant="success" dot="pulse">
+        On
+      </MojaUI.Components.Badge.badge>
+      <MojaUI.Components.Badge.badge id="s" dot="still">On</MojaUI.Components.Badge.badge>
+      """)
+
+    assert "text-success" in classes(html, "#p [data-slot=badge-dot]")
+    assert "motion-reduce:hidden" in classes(html, "#p [data-slot=badge-dot] > span")
+    refute html =~ ~r/id="s".*animate-ping/s
   end
 end

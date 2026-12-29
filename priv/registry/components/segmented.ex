@@ -9,7 +9,8 @@ defmodule MojaUI.Components.Segmented do
   `segmented_tabs/1` with `:patch` on every item is a `<nav>` of links; the chosen
   one has `aria-current="page"`. Without `:patch` it is a group of buttons that send
   `on_change` with `value`, and the chosen one has `aria-pressed="true"`.
-  `label` names the nav or the group and is required.
+  `label` names the nav or the group and is required. A button that sends more than its
+  value takes its own attributes as `:rest`, such as `%{"phx-value-view": "week"}`.
 
       <.segmented_tabs label="Calls" value="all"
         items={[%{value: "all", label: "All", patch: "?v=all"},
@@ -37,7 +38,7 @@ defmodule MojaUI.Components.Segmented do
 
   @track "inline-flex h-9 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground"
 
-  @segment "inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-all hover:text-foreground"
+  @segment "inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground"
 
   @segment_on "bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30"
 
@@ -67,6 +68,7 @@ defmodule MojaUI.Components.Segmented do
       :if={@links?}
       aria-label={@label}
       data-slot="segmented-tabs"
+      data-slide="default"
       class={cn([@track, @class])}
       {@rest}
     >
@@ -85,6 +87,7 @@ defmodule MojaUI.Components.Segmented do
       role="group"
       aria-label={@label}
       data-slot="segmented-tabs"
+      data-slide="default"
       class={cn([@track, @class])}
       {@rest}
     >
@@ -97,6 +100,7 @@ defmodule MojaUI.Components.Segmented do
         value={item.value}
         phx-target={@target}
         class={cn([@segment, chosen?(item, @value) && @on])}
+        {item[:rest] || %{}}
       >
         {item.label}
       </button>
@@ -134,7 +138,7 @@ defmodule MojaUI.Components.Segmented do
         phx-target={@target}
         class={
           cn([
-            "inline-flex h-8 items-center justify-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-colors",
+            "inline-flex h-8 items-center justify-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-[color,background-color,scale] duration-(--motion-fast) ease-enter active:scale-(--press)",
             (chosen?(item, @value) && "bg-primary text-primary-foreground") ||
               "border border-input bg-background hover:bg-accent hover:text-accent-foreground"
           ])

@@ -111,8 +111,9 @@ for (const { component, name, examples } of parts) {
           // An open branch holds the text of its children, which axe misses in the
           // branch's own name (see tree.spec.ts).
           await axeCheck(page, {
-            without:
-              component === "file_tree" ? ["label-content-name-mismatch"] : [],
+            without: ["file_tree", "tree"].includes(component)
+              ? ["label-content-name-mismatch"]
+              : [],
           });
         });
       }

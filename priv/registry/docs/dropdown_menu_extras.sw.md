@@ -29,7 +29,7 @@ Kimejengwa juu ya menyu ya UI SDK (`import "moja_ui/menu_extras"`, inayopakia mo
 
 ## Seva inaona nini
 
-`on_change` huchukua jina la tukio au `%JS{}`, kama kila mahali kwenye MojaUI, na `target` ni `phx-target` yake.
+`on_change` huchukua jina la tukio au `%JS{}`, kama kila mahali kwenye mojaui, na `target` ni `phx-target` yake.
 
 - Kipengee cha kisanduku cha kuteua hutuma `%{"id" => menu_id, "item" => value, "checked" => boolean}`.
 - Kikundi cha redio hutuma `%{"id" => menu_id, "group" => name, "value" => value}`.

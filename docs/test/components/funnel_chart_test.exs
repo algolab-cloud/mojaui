@@ -130,4 +130,21 @@ defmodule MojaUIDocs.Components.FunnelChartTest do
     |> rendered_to_string()
     |> classes("[data-slot=funnel-chart-drawing]")
   end
+
+  test "it moves at first show only when asked" do
+    for on <- [true, false] do
+      assigns = %{on: on}
+
+      html =
+        rendered_to_string(~H"""
+        <MojaUI.Components.FunnelChart.funnel_chart
+          id="x"
+          stages={[%{label: "A", value: 3}, %{label: "B", value: 1}]}
+          animate={@on}
+        />
+        """)
+
+      assert html =~ "animate-reveal" == on
+    end
+  end
 end

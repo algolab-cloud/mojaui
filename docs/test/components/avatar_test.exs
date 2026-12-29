@@ -186,4 +186,70 @@ defmodule MojaUIDocs.Components.AvatarTest do
       assert MojaUIDocs.SwDoc.attr_doc(sw, fun, attr), "avatar.sw.md lacks #{fun} #{attr}"
     end
   end
+
+  test "a status is a dot with its word, in both languages or the caller's own" do
+    assigns = %{}
+
+    html = fn ->
+      rendered_to_string(~H|<Avatar.avatar id="a" status="away">AJ</Avatar.avatar>|)
+    end
+
+    with_locale("en", fn -> assert html.() =~ ~s(<span class="sr-only">Away</span>) end)
+
+    with_locale("sw", fn -> assert html.() =~ ~s(<span class="sr-only">Hayupo kwa sasa</span>) end)
+
+    assert "bg-warning" in classes(html.(), "[data-slot=avatar-status]")
+    # the dot stands on the edge, so the avatar no longer clips
+    assert "overflow-visible" in classes(html.(), "#a")
+    refute "overflow-hidden" in classes(html.(), "#a")
+    refute html.() =~ "animate-ping"
+
+    own =
+      rendered_to_string(
+        ~H|<Avatar.avatar status="busy" status_label="In a call" pulse>AJ</Avatar.avatar>|
+      )
+
+    assert own =~ ~s(<span class="sr-only">In a call</span>)
+    assert own =~ "animate-ping"
+    assert own =~ "motion-reduce:hidden"
+  end
+
+  test "shape and ring; a plain avatar has neither, and no dot" do
+    assigns = %{}
+    plain = rendered_to_string(~H|<Avatar.avatar id="a">AJ</Avatar.avatar>|)
+    assert "overflow-hidden" in classes(plain, "#a")
+    refute plain =~ "ring-"
+    refute plain =~ "avatar-status"
+
+    html =
+      rendered_to_string(
+        ~H|<Avatar.avatar id="a" shape="square" ring="primary">T</Avatar.avatar>|
+      )
+
+    assert "rounded-md" in classes(html, "#a")
+    refute "rounded-full" in classes(html, "#a")
+    assert "ring-primary" in classes(html, "#a")
+  end
+
+  test "the spacing of a group replaces the overlap" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<Avatar.avatar_group id="g" spacing="tight">x</Avatar.avatar_group>|)
+
+    assert "-space-x-3" in classes(html, "#g")
+    refute "-space-x-2" in classes(html, "#g")
+  end
+
+  test "unknown values raise" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/status "gone"/, fn ->
+      rendered_to_string(~H|<Avatar.avatar status="gone">x</Avatar.avatar>|)
+    end
+
+    assert_raise ArgumentError, ~r/spacing "wide"/, fn ->
+      rendered_to_string(~H|<Avatar.avatar_group spacing="wide">x</Avatar.avatar_group>|)
+    end
+  end
 end

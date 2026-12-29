@@ -1,9 +1,9 @@
 // Kbd (class A): the shadcn key shape in the browser, the colours it takes inside a
 // tooltip surface, a hidden label for an icon-only key, and axe on every example in
 // both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
-const EXAMPLES = ["keys", "combination", "hint"] as const;
+const EXAMPLES = ["keys", "combination", "hint", "looks"] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -23,7 +23,7 @@ test.describe("axe", () => {
 });
 
 test.describe("shape", () => {
-  test("a key is 20px tall, at least 20px wide, with a 6px radius and a muted fill", async ({
+  test("a key is 20px tall, at least 20px wide, with rounded-xs corners and a muted fill", async ({
     page,
     gotoExample,
   }) => {
@@ -43,7 +43,7 @@ test.describe("shape", () => {
           size: s.fontSize,
         };
       });
-      expect(style.radius).toBe("6px");
+      expect(style.radius).toBe(corners.xs);
       expect(style.size).toBe("12px");
       expect(style.fill).not.toBe("rgba(0, 0, 0, 0)");
     }
@@ -106,4 +106,17 @@ test.describe("languages", () => {
     await expect(page.getByText("Bonyeza")).toBeVisible();
     await expect(page.getByText("ili kufungua utafutaji.")).toBeVisible();
   });
+});
+
+test("a raised key sinks while K is held, and comes back", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("kbd", "looks");
+  const key = page.locator("[data-slot=kbd]", { hasText: "K" }).last();
+  await expect(key).not.toHaveAttribute("data-pressed", /.*/);
+  await page.keyboard.down("k");
+  await expect(key).toHaveAttribute("data-pressed", "");
+  await page.keyboard.up("k");
+  await expect(key).not.toHaveAttribute("data-pressed", /.*/);
 });

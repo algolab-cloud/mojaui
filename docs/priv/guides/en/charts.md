@@ -145,6 +145,70 @@ end
 - **Numbers.** `axisLabel: %{formatterKind: "compact"}` writes 12K for 12000, and `"percent"` writes a percentage. In a tooltip it is `valueKind`.
 - **Missing values.** `nil` leaves a gap in a line.
 
+## Choose a look
+
+The look of a chart is a set of names, so there is no option map to learn and a user's choice can be stored. A name on the chart holds for every series; the same name inside one series holds for that one.
+
+```heex
+<.chart
+  id="calls"
+  label="Calls by month"
+  class="h-72"
+  fill="gradient"
+  reveal="start"
+  legend="bottom"
+  tooltip="glass"
+  highlight
+  options={
+    %{
+      tooltip: %{trigger: "axis"},
+      xAxis: %{type: "category", data: @months},
+      yAxis: %{type: "value"},
+      series: [
+        %{name: "Answered", type: "bar", data: @answered, pending: 1},
+        %{name: "Missed", type: "bar", data: @missed, fill: "hatched"}
+      ]
+    }
+  }
+/>
+```
+
+| You want | Write |
+|---|---|
+| Bars, areas or slices that are not one flat colour | `fill`: `gradient`, `fade`, `duotone`, `outline`, `blocks` |
+| Series that stay apart without colour, on paper too | `fill`: `dots`, `lines`, `hatched`, `checks` |
+| Another line | `stroke`: `dashed`, `flowing`; `dots`: `dot`, `ring`, `square`, `diamond`, `halo`; `glow` |
+| To say that the last values can still change | `pending: 1` in the series |
+| The chart to come into view with a movement | `reveal`: `start`, `end`, `center`, `edges`, `up`, `sweep` |
+| The reader to see one series, or the time until now | `highlight`, `trace` |
+| The reader to zoom in | `brush` |
+| Two charts to show the same day together | the same `group` on both |
+| A waiting picture until the numbers are there | `loading={@loading}` |
+
+`reveal` uncovers the finished drawing, so no moment of it shows a wrong value. It runs once, when the chart is first seen, and not at all for a reader who asked for less movement.
+
+`brush` needs one more part of ECharts: add `DataZoomComponent` to both lists in `echarts.js`. For a heatmap add `HeatmapChart`, `VisualMapComponent` and, by day, `CalendarComponent`; for a flow, `SankeyChart`.
+
+A line can also run through several colours: `lineStyle: %{color: %{type: "linear", x: 0, y: 0, x2: 1, y2: 0, colorStops: [%{offset: 0, color: "var(--chart-1)"}, %{offset: 1, color: "var(--chart-3)"}]}}`.
+
+<!-- example: chart/playground -->
+
+### When a mark is pressed
+
+```heex
+<.chart … on_select="month" />
+```
+
+```elixir
+def handle_event("month", %{"index" => index}, socket) do
+  {:noreply, assign(socket, month: index)}
+end
+```
+
+The event brings `series`, `name`, `value` and `index`. In a LiveComponent add `target={@myself}`. A chart has no keys, so offer the same choice in a table or a select.
+
+<!-- example: chart/select -->
+
 ## Live data
 
 Change the assign, and the chart moves to the new values. There is no hook to write.

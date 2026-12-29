@@ -1,6 +1,6 @@
 # Fomu
 
-Fomu ndani ya MojaUI ni fomu ya Phoenix. Phoenix ina `<.form>`, `to_form/2`, params na ukaguzi. MojaUI ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.
+Fomu ndani ya mojaui ni fomu ya Phoenix. Phoenix ina `<.form>`, `to_form/2`, params na ukaguzi. mojaui ina vidhibiti, na inaunganisha kila kimoja na lebo yake, maelezo yake na kosa lake.
 
 Jaribu hii: acha uga mmoja tupu, au itume kama ilivyo.
 
@@ -91,7 +91,7 @@ Ujumbe wa Ecto wenye namba unasema "character(s)". Ili usome "1 character" na "8
 
 ## `used_input?` na `_unused_*`
 
-Fomu isianze ikiwa nyekundu kabla mtu hajaigusa. Vidhibiti vya MojaUI na `<.field>` vinatumia `Phoenix.Component.used_input?/1`: kosa la uga linaonyeshwa baada tu ya params kusema kuwa uga huo umetumika. LiveView inatuma alama za `_unused_<name>` kwa input ambazo badiliko la sasa halikuzigusa.
+Fomu isianze ikiwa nyekundu kabla mtu hajaigusa. Vidhibiti vya mojaui na `<.field>` vinatumia `Phoenix.Component.used_input?/1`: kosa la uga linaonyeshwa baada tu ya params kusema kuwa uga huo umetumika. LiveView inatuma alama za `_unused_<name>` kwa input ambazo badiliko la sasa halikuzigusa.
 
 Fomu inapotumwa, kivinjari kinaziacha alama hizo. Kutuma ni kitendo juu ya fomu nzima, kwa hiyo kila kosa linalobaki linaonyeshwa. Mfano wa juu unaziondoa alama hata hivyo, kwa sababu test inaweza kuzituma.
 

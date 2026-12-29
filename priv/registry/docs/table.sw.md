@@ -22,11 +22,25 @@ Maandishi ya HTML tu, hakuna JavaScript. `table/1` inaweka `<table>` ndani ya ko
 
 Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `text-end` ili zikae mwisho wa safu wima). Mstari uliochaguliwa una `data-state="selected"`, unaoupa rangi ya `bg-muted`; mstari hauna `aria-selected`, kwa sababu mstari wa jedwali hauchaguliwi wenyewe. Taja uteuzi kwa kisanduku cha kuteua ndani ya mstari.
 
+`size` ni kimo cha mistari (`sm`, `default`, `lg`), `striped` hutia kivuli kila mstari wa pili, na `lines` huchora mistari kati ya seli pia (`cells`), au haichori kabisa (`none`). `sticky` hubakiza kichwa kikionekana mistari ikisogea chini yake; lipe kontena kimo, na taja uso ikiwa si wa ukurasa:
+
+```heex
+<.table size="sm" striped sticky container_class="max-h-96">…</.table>
+<.table sticky class="[--table-surface:var(--card)]" container_class="max-h-96">…</.table>
+```
+
+`enter` kwenye `table_row` hufanya mstari huo uingie unapoongezwa. Iweke tu kwenye mstari unaofika mtu akiwa anatazama, kama ule unaowekwa na `stream_insert/3`, si kwenye mistari ambayo ukurasa unaanza nayo.
+
 ## Sifa
 
 ### table
 
 - `label`: hutaja kontena linalosogea na kulifanya lifikiwe kwa Tab, ili vitufe vya mishale visogeze jedwali lililo pana kuliko skrini. Iweke kama hakuna seli yenye kiungo au kidhibiti.
+- `size`: kimo cha mistari: `sm`, `default` au `lg`.
+- `striped`: hutia kivuli kila mstari wa pili.
+- `lines`: mistari kati ya safu (`rows`), na kati ya seli pia (`cells`), au hakuna (`none`).
+- `sticky`: kichwa hubaki mistari ikisogea. Inahitaji kimo kwenye `container_class`.
+- `container_class`: madarasa ya kisanduku kinachosogea, kwa mfano `max-h-96` ili jedwali lisogee chini ndani yake pia.
 - `class`: madarasa ya ziada, kwenye `<table>`. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<table>`.
 - `inner_block`: sehemu za jedwali.
@@ -51,6 +65,7 @@ Namba zinapangika sawa ukiweka darasa la `tabular-nums` kwenye seli zake (na `te
 
 ### table_row
 
+- `enter`: mstari huingia unapoongezwa. Kwa mstari unaofika baadaye, kama kutoka kwenye mkondo.
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine zinazopelekwa kwenye `<tr>`: `data-state`, `id`, `phx-*`.
 - `inner_block`: seli au vichwa.

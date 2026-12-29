@@ -20,7 +20,7 @@ cd my_app
 
 ### 2. Add the package
 
-MojaUI is not on Hex yet. Until it is, take it from [GitHub](https://github.com/algolab-cloud/mojaui):
+mojaui is not on Hex yet. Until it is, take it from [GitHub](https://github.com/algolab-cloud/mojaui):
 
 ```elixir
 # mix.exs
@@ -38,7 +38,7 @@ mix deps.get
 
 `mix.lock` keeps the exact version you got; `mix deps.update moja_ui` fetches a newer one.
 
-To work on MojaUI itself, use `{:moja_ui, path: "../moja_ui"}` and link it once with `ln -s ../../moja_ui deps/moja_ui`. esbuild looks for packages in `deps/`, and a path dependency is not there. Without the link the build stops with `Could not resolve "moja_ui/dialog"`.
+To work on mojaui itself, use `{:moja_ui, path: "../moja_ui"}` and link it once with `ln -s ../../moja_ui deps/moja_ui`. esbuild looks for packages in `deps/`, and a path dependency is not there. Without the link the build stops with `Could not resolve "moja_ui/dialog"`.
 
 ### 3. Set it up
 
@@ -57,7 +57,7 @@ import MyAppWeb.CoreComponents, except: [button: 1, icon: 1, input: 1, table: 1]
 use MyAppWeb.Components.UI
 ```
 
-Phoenix's `CoreComponents` has a `button`, `icon`, `input` and `table` of its own. The `except:` leaves those names to MojaUI, and the rest of `CoreComponents` works as before.
+Phoenix's `CoreComponents` has a `button`, `icon`, `input` and `table` of its own. The `except:` leaves those names to mojaui, and the rest of `CoreComponents` works as before.
 
 ### 5. Add components
 
@@ -84,7 +84,7 @@ defmodule MyAppWeb.HelloLive do
       <.card class="mx-auto max-w-sm">
         <.card_header>
           <.card_title>Hello</.card_title>
-          <.card_description>Your first MojaUI screen.</.card_description>
+          <.card_description>Your first mojaui screen.</.card_description>
         </.card_header>
         <.card_content>
           <form id="greet" phx-submit="greet" class="grid gap-4">
@@ -142,7 +142,7 @@ The components go to `apps/my_app_web/lib/my_app_web/components/ui/`. With a pat
 | File | Change |
 |---|---|
 | `assets/css/moja_ui.css` | New. The theme: colours, radius and dark mode. |
-| `assets/css/app.css` | One `@import` after Tailwind's. Phoenix's own dark variant becomes a comment, because MojaUI's takes its place and knows `data-theme="dark"` too. |
+| `assets/css/app.css` | One `@import` after Tailwind's. Phoenix's own dark variant becomes a comment, because mojaui's takes its place and knows `data-theme="dark"` too. |
 | `assets/js/moja_ui.js` | New. One import for each widget you install. |
 | `assets/js/app.js` | One line: `import "./moja_ui"`. |
 | `lib/my_app/application.ex` | `TwMerge.Cache` as the first child. It keeps merged classes in memory. |

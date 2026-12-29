@@ -22,6 +22,8 @@ Kifuniko kina `phx-update="ignore"`, kwa hiyo sasisho halifuti kamwe kile UI SDK
 
 Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma skrini huenda kisiifungue kamwe, kwa hiyo kila kilicho ndani yake kiwe pia kwenye ukurasa ambao kiungo kinaelekea. Tumia kidirisha (popover) kwa maudhui ambayo mtu lazima ayafikie.
 
+`size` kwenye maudhui ni upana na nafasi yake: `sm` kwa mstari mmoja au miwili, `default`, au `lg` kwa wasifu wenye picha.
+
 ## Sifa
 
 - `class`: madarasa ya ziada.
@@ -49,6 +51,7 @@ Kadi ya kuelea huongeza muhtasari tu. Skrini za kugusa hazina kuelea, na kisoma 
 
 - `side`: ukingo wa kiungo ambapo hufunguka. Hugeukia upande mwingine pasipo nafasi.
 - `align`: jinsi inavyojipanga na kiungo kwenye ukingo huo. `start` na `end` hufuata `dir`.
+- `size`: upana na nafasi ya ndani: `sm` (13rem), `default` (16rem) au `lg` (20rem).
 - `side_offset`: pikseli kati ya kiungo na kadi.
 - `align_offset`: huisogeza kando ya ukingo huo, kwa px.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kadi, na yako yanashinda (`w-80`).

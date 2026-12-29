@@ -13,7 +13,7 @@ Card M1-04, plan 5.6 and D7, plan inconsistency 7. Written on 19 Dec 2026.
 - `--radius: 0.625rem` and the radius scale in `@theme inline`
   (`-xs` −6px, `-sm` −4px, `-md` −2px, `-lg` the radius, `-xl` +4px,
   `-2xl` +8px, which gives 4, 6, 8, 10, 14 and 18 px).
-- MojaUI's own tokens: `--success`, `--warning`, `--info` (each with a
+- mojaui's own tokens: `--success`, `--warning`, `--info` (each with a
   `-foreground`) and `--link` (`var(--primary)`).
 - `@custom-variant dark` for `.dark` and `[data-theme=dark]`, and a small
   `@layer base`.

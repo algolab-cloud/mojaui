@@ -78,8 +78,8 @@ msgid "Disabled link"
 msgstr "Kiungo kilichozimwa"
 
 # The registry description (button.json), shown on the docs site.
-msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state."
-msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane na hali ya kupakia."
+msgid "A button, or a link that looks like one, in six variants and eight sizes, with a loading state and labels that report back."
+msgstr "Kitufe, au kiungo kinachofanana na kitufe, chenye aina sita, ukubwa nane, hali ya kupakia na maneno yanayotoa taarifa."
 
 msgid "Buttons"
 msgstr "Vitufe"
@@ -182,3 +182,30 @@ msgstr "loading inaonyesha kizunguko na kuzuia bonyezo la pili."
 
 msgid "With navigate, patch or href the button is a real link."
 msgstr "Kwa navigate, patch au href kitufe ni kiungo halisi."
+
+msgid "A button that reports back"
+msgstr "Kitufe kinachotoa taarifa"
+
+msgid "state changes the label in place, and the button keeps its width."
+msgstr "state hubadilisha maneno papo hapo, na upana wa kitufe haubadiliki."
+
+msgid "Save changes"
+msgstr "Hifadhi mabadiliko"
+
+msgid "Sending"
+msgstr "Inatuma"
+
+msgid "Not sent"
+msgstr "Haijatumwa"
+
+msgid "Send receipt"
+msgstr "Tuma risiti"
+
+msgid "Movement under the pointer"
+msgstr "Mwendo chini ya kielekezi"
+
+msgid "An arrow that leads on, and one that leads back. Rest the pointer on them, or use Tab."
+msgstr "Mshale wa kwenda mbele, na wa kurudi nyuma. Weka kielekezi juu yake, au tumia Tab."
+
+msgid "Back"
+msgstr "Rudi nyuma"

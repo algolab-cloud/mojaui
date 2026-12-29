@@ -197,9 +197,10 @@ test("a pasted time fills the parts", async ({ page, gotoExample }) => {
   await page.evaluate(() => {
     const data = new DataTransfer();
     data.setData("text", "18:05");
-    document.activeElement!.dispatchEvent(
-      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
-    );
+    const event = new ClipboardEvent("paste", { bubbles: true });
+    // Firefox ignores clipboardData in the ClipboardEvent init dict.
+    Object.defineProperty(event, "clipboardData", { value: data });
+    document.activeElement!.dispatchEvent(event);
   });
   await expect(value(page, "example-end")).toHaveValue("18:05");
 });

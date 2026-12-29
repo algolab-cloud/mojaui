@@ -46,7 +46,7 @@ defmodule MojaUIDocs.Components.NumberInputTest do
 
     test "an unknown size raises with the allowed values" do
       assert_raise ArgumentError,
-                   ~r/invalid value "huge" for attribute size.*"default", "sm"/,
+                   ~r/invalid value "huge" for attribute size.*"default", "lg", "sm"/,
                    fn ->
                      render_number(size: "huge")
                    end
@@ -371,6 +371,62 @@ defmodule MojaUIDocs.Components.NumberInputTest do
 
       assert html =~ "Weka 7"
       assert attr_of(html, "#example-quantity-root", "data-moja-value") == ""
+    end
+  end
+
+  describe "looks" do
+    test "outline is the default and adds nothing" do
+      assert render_number([]) == render_number(variant: "outline")
+    end
+
+    test "filled is a grey ground, underline one line in a colour that shows" do
+      filled = classes(render_number(variant: "filled"), "#qty-root")
+      assert "bg-muted" in filled
+      assert "border-transparent" in filled
+      refute "bg-transparent" in filled
+      refute "border-input" in filled
+
+      underline = classes(render_number(variant: "underline"), "#qty-root")
+      assert "border-x-0" in underline
+      assert "border-t-0" in underline
+      assert "border-muted-foreground" in underline
+      refute "shadow-xs" in underline
+    end
+
+    test "size lg is larger, and an unknown variant raises" do
+      large = classes(render_number(size: "lg"), "#qty-root")
+      assert "h-10" in large
+      refute "h-9" in large
+
+      assert_raise ArgumentError, ~r/invalid value "loud" for attribute variant/, fn ->
+        render_number(variant: "loud")
+      end
+    end
+  end
+
+  describe "controls and movement" do
+    test "end puts both buttons after the number, none hides them" do
+      html = render_number(controls: "end")
+      assert "order-1" in classes(html, ~s([data-number-step="-1"]))
+      assert "order-2" in classes(html, ~s([data-number-step="1"]))
+      assert "text-start" in classes(html, "input")
+
+      html = render_number(controls: "none")
+
+      for step <- ~w(-1 1) do
+        classes = classes(html, ~s([data-number-step="#{step}"]))
+        assert "hidden" in classes
+        refute "inline-flex" in classes
+      end
+    end
+
+    test "the number moves only when asked, for a length from the theme" do
+      assert attr_of(render_number([]), "#qty-root", "data-animate") == nil
+      refute "duration-(--motion-fast)" in classes(render_number([]), "input")
+
+      html = render_number(animate: true)
+      assert attr_of(html, "#qty-root", "data-animate") == ""
+      assert "duration-(--motion-fast)" in classes(html, "input")
     end
   end
 end

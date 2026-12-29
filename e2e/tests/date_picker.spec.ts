@@ -243,6 +243,19 @@ test.describe("server state", () => {
     await expect(heading).toContainText("October");
   });
 
+  test("a key into the month before keeps the popup open and focus in it", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("date_picker", "server_value");
+    const { trigger, content, day } = dp(page, "date-picker-server");
+    await trigger.click();
+    await day("2026-10-01").focus();
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(() => focusedDay(page)).toBe("2026-09-24");
+    await expect(content).toBeVisible();
+  });
+
   test("open across two server ticks, with focus kept", async ({
     page,
     gotoExample,

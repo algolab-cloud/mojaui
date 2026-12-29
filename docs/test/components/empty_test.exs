@@ -121,4 +121,40 @@ defmodule MojaUIDocs.Components.EmptyTest do
       assert MojaUIDocs.SwDoc.attr_doc(sw, fun, attr), "empty.sw.md lacks #{fun} #{attr}"
     end
   end
+
+  test "frame, size and movement are off until they are asked for" do
+    assigns = %{}
+    plain = rendered_to_string(~H|<Empty.empty id="e">x</Empty.empty>|)
+    refute plain =~ "animate-enter"
+    refute "border" in classes(plain, "#e")
+    assert "p-6" in classes(plain, "#e")
+
+    html =
+      rendered_to_string(
+        ~H|<Empty.empty id="e" variant="outline" size="sm" animate>x</Empty.empty>|
+      )
+
+    assert "border" in classes(html, "#e")
+    assert "p-4" in classes(html, "#e") and "p-6" not in classes(html, "#e")
+    # a wait that did not follow the switch would hold the text back with the movement off
+    assert html =~ "animate-enter"
+
+    for [wait] <- Regex.scan(~r/animation-delay:[^\]]+/, html),
+        do: assert(wait =~ "var(--motion)")
+  end
+
+  test "the stack draws two tiles behind the icon, hidden from a screen reader" do
+    assigns = %{}
+    html = rendered_to_string(~H|<Empty.empty_media id="m" variant="stack">x</Empty.empty_media>|)
+    tiles = html |> LazyHTML.from_fragment() |> LazyHTML.query("#m > [aria-hidden=true]")
+    assert Enum.count(tiles) == 2
+  end
+
+  test "an unknown variant raises" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/variant "loud"/, fn ->
+      rendered_to_string(~H|<Empty.empty variant="loud">x</Empty.empty>|)
+    end
+  end
 end

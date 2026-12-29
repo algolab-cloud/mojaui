@@ -1,13 +1,13 @@
 defmodule MojaUI.JS do
   @moduledoc """
-  Commands that open, close, toggle or set the value of a MojaUI widget from a
+  Commands that open, close, toggle or set the value of a mojaui widget from a
   template, without a round trip to the server.
 
       <.button phx-click={MojaUI.JS.open("#confirm")}>Delete</.button>
 
   Each function returns a `%Phoenix.LiveView.JS{}` that dispatches a window
   event (`moja:open`, `moja:close`, `moja:toggle`, `moja:set-value`) on the
-  element the selector names. The MojaUI runtime finds the widget's root (that
+  element the selector names. The mojaui runtime finds the widget's root (that
   element, or its closest `[data-moja-root]`) and acts on it.
 
   The two- and three-argument forms take a `%JS{}` first, so they pipe:

@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.MojaUi.List do
-  @shortdoc "Lists the MojaUI components and what this app has installed"
+  @shortdoc "Lists the mojaui components and what this app has installed"
 
   @moduledoc """
-  Lists every component in the MojaUI registry.
+  Lists every component in the mojaui registry.
 
       mix moja_ui.list
 

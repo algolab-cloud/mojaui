@@ -11,7 +11,7 @@ defmodule MojaUIDocs.Components.KbdTest do
     assert attr_of(html, "kbd", "data-slot") == "kbd"
     assert html =~ "Esc"
 
-    for class <- ~w(inline-flex h-5 min-w-5 w-fit items-center justify-center gap-1 rounded-sm
+    for class <- ~w(inline-flex h-5 min-w-5 w-fit items-center justify-center gap-1 rounded-xs
                     bg-muted px-1 font-sans text-xs font-medium text-muted-foreground
                     select-none pointer-events-none) do
       assert class in classes, "kbd lacks #{class}"
@@ -85,6 +85,32 @@ defmodule MojaUIDocs.Components.KbdTest do
         ],
         attr <- attrs do
       assert MojaUIDocs.SwDoc.attr_doc(sw, fun, attr), "kbd.sw.md lacks #{fun} #{attr}"
+    end
+  end
+
+  test "size and variant replace the base classes; pressed marks the key" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<Kbd.kbd id="k" variant="raised" size="lg" pressed>K</Kbd.kbd>|)
+
+    classes = classes(html, "#k")
+    assert "h-7" in classes and "h-5" not in classes
+    assert "translate-y-px" in classes
+    assert "border-b" in classes and "border-b-2" not in classes
+    assert attr_of(html, "#k", "data-pressed") == ""
+
+    plain = rendered_to_string(~H|<Kbd.kbd id="k">K</Kbd.kbd>|)
+    assert "h-5" in classes(plain, "#k")
+    refute attr_of(plain, "#k", "data-pressed")
+    refute plain =~ "border"
+  end
+
+  test "an unknown size raises" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/size "xl"/, fn ->
+      rendered_to_string(~H|<Kbd.kbd size="xl">K</Kbd.kbd>|)
     end
   end
 end

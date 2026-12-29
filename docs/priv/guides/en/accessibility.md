@@ -66,4 +66,4 @@ A new `--primary` needs a `--primary-foreground` that can be read on it. [Themin
 3. Zoom to 200 percent. Nothing may be cut off.
 4. Run axe or Lighthouse. They find missing names and weak contrast, but only a part of all problems. Steps 1 and 2 find the rest.
 
-If a component does something wrong, that is a fault in MojaUI, not in your screen.
+If a component does something wrong, that is a fault in mojaui, not in your screen.

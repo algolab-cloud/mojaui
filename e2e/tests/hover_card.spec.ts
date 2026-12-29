@@ -3,9 +3,9 @@
 // and keeps focus on the link, the server's open state with no echo, open
 // across server ticks and a reconnect, placement, axe in both themes.
 import type { Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
-const EXAMPLES = ["basic", "delays"] as const;
+const EXAMPLES = ["basic", "delays", "sizes"] as const;
 
 // Safari does not Tab to links unless "Press Tab to highlight each item" is
 // on, so on WebKit (macOS) the same move is Option+Tab. Elsewhere it is Tab.
@@ -274,7 +274,7 @@ test.describe("placement", () => {
         padding: s.paddingTop,
       };
     });
-    expect(style).toEqual({ width: 256, radius: "8px", padding: "16px" });
+    expect(style).toEqual({ width: 256, radius: corners.md, padding: "16px" });
   });
 });
 
@@ -299,8 +299,11 @@ test.describe("accessibility", () => {
       }) => {
         test.slow();
         await gotoExample("hover_card", example, { theme });
-        const id =
-          example === "basic" ? "hover-card-basic" : "hover-card-instant";
+        const id = {
+          basic: "hover-card-basic",
+          delays: "hover-card-instant",
+          sizes: "hover-card-size-sm",
+        }[example];
         await ready(page, id);
         await axeCheck(page);
         await link(page, id).hover();
@@ -309,5 +312,23 @@ test.describe("accessibility", () => {
         await axeCheck(page);
       });
     }
+  }
+});
+
+test("the sizes are 13, 16 and 20rem wide", async ({ page, gotoExample }) => {
+  await gotoExample("hover_card", "sizes");
+  for (const [name, width] of [
+    ["Small", 208],
+    ["Medium", 256],
+    ["Large", 320],
+  ] as const) {
+    await page.getByRole("link", { name }).hover();
+    const card = page.locator("ui-hover-card-content:visible");
+    await expect(card).toHaveCount(1);
+    await expect
+      .poll(async () => Math.round((await card.boundingBox())!.width))
+      .toBe(width);
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
   }
 });

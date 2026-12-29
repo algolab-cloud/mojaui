@@ -1,8 +1,8 @@
 # Introduction
 
-MojaUI is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
+mojaui is a set of components for Phoenix LiveView, in the look of shadcn/ui. You copy the components you want into your own app, and from then on they are your code. A small package stays behind them for the parts that must be easy to upgrade.
 
-MojaUI is pre-alpha: you can install it from GitHub, but names may still change. The [Changelog](/docs/changelog) says what is done.
+mojaui is pre-alpha: you can install it from GitHub, but names may still change. The [Changelog](/docs/changelog) says what is done.
 
 ## Why copy
 
@@ -39,7 +39,7 @@ The server owns the state. A dialog has `open`, a select has `value`, a table ha
 
 ## How it compares
 
-| Question | MojaUI | A component package in deps | shadcn/ui |
+| Question | mojaui | A component package in deps | shadcn/ui |
 |---|---|---|---|
 | For | Phoenix LiveView | Phoenix LiveView | React |
 | The source is in your app | Yes | No | Yes |
@@ -47,7 +47,7 @@ The server owns the state. A dialog has `open`, a select has `value`, a table ha
 | Updates | One command, your edits are kept | One command | By hand or with its tool |
 | Node needed | No, only for the optional chart library | Depends on the package | Yes |
 
-A package in `deps/` is the better choice if you never want to own markup. MojaUI is for teams who will change it.
+A package in `deps/` is the better choice if you never want to own markup. mojaui is for teams who will change it.
 
 ## Next
 

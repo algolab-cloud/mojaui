@@ -12,7 +12,7 @@ test("the page loads, and every widget's code is there to load", async ({
   await page.goto("/all");
   await waitConnected(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: "MojaUI all components" }),
+    page.getByRole("heading", { level: 1, name: "mojaui all components" }),
   ).toBeVisible();
   // A widget's code is loaded only for a page that holds one, so the ones this
   // page does not hold are asked for.

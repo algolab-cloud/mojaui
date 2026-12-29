@@ -7,7 +7,9 @@ import type { Page } from "@playwright/test";
 const look = (largest: boolean) => {
   const found: string[] = [];
   for (const el of document.querySelectorAll<HTMLElement>("body *")) {
-    const label = el.matches('[data-slot="badge"], [data-slot="bubble-reactions"]');
+    const label = el.matches(
+      '[data-slot="badge"], [data-slot="bubble-reactions"]',
+    );
     const text = [...el.childNodes]
       .filter((n) => n.nodeType === Node.TEXT_NODE)
       .map((n) => n.textContent!.trim())
@@ -16,8 +18,17 @@ const look = (largest: boolean) => {
     if (
       largest &&
       !label &&
-      (el.closest("button, label, [role=tab], [role=tooltip], [data-slot=tooltip-content]") ||
+      (el.closest(
+        "button, label, [role=tab], [role=tooltip], [data-slot=tooltip-content]",
+      ) ||
         el.matches("a, input"))
+    )
+      continue;
+    // The days of `calendar day_shape="round"` are circles by choice.
+    // So is the number of today in an event calendar.
+    if (
+      /^\d{1,2}$/.test(text) &&
+      el.closest('[data-slot="calendar"], [data-slot="event-calendar"]')
     )
       continue;
     const { width, height } = el.getBoundingClientRect();
@@ -28,7 +39,9 @@ const look = (largest: boolean) => {
     if (!label && s.backgroundColor === clear && !line) continue;
     const radius = parseFloat(s.borderTopLeftRadius);
     if (radius / height > 0.42)
-      found.push(`${el.dataset.slot ?? el.tagName} "${el.textContent!.trim().slice(0, 20)}" ${radius}px of ${height}px`);
+      found.push(
+        `${el.dataset.slot ?? el.tagName} "${el.textContent!.trim().slice(0, 20)}" ${radius}px of ${height}px`,
+      );
   }
   return found;
 };
@@ -36,8 +49,12 @@ const look = (largest: boolean) => {
 /** The text labels with round ends, at the page's corners and at the largest of the theme builder. */
 export async function pills(page: Page): Promise<string[]> {
   const usual = await page.evaluate(look, false);
-  await page.evaluate(() => document.documentElement.style.setProperty("--radius", "1.375rem"));
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--radius", "1.375rem"),
+  );
   const largest = await page.evaluate(look, true);
-  await page.evaluate(() => document.documentElement.style.removeProperty("--radius"));
+  await page.evaluate(() =>
+    document.documentElement.style.removeProperty("--radius"),
+  );
   return [...usual, ...largest.map((x) => `largest corners: ${x}`)];
 }

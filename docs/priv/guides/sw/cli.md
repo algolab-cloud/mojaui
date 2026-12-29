@@ -1,10 +1,10 @@
 # Amri
 
-MojaUI ina kazi saba za Mix. Ziendeshe kutoka mzizi wa programu yako, au kutoka programu ya web ya umbrella. `mix help moja_ui.add` inachapisha maelezo kamili ya moja.
+mojaui ina kazi saba za Mix. Ziendeshe kutoka mzizi wa programu yako, au kutoka programu ya web ya umbrella. `mix help moja_ui.add` inachapisha maelezo kamili ya moja.
 
 | Kazi | Inachofanya |
 |---|---|
-| `mix moja_ui.init` | Inaandaa MojaUI, mara moja |
+| `mix moja_ui.init` | Inaandaa mojaui, mara moja |
 | `mix moja_ui.add` | Inanakili vijenzi na sehemu tayari kwenye programu yako |
 | `mix moja_ui.list` | Inaonyesha vilivyopo na ulivyonavyo |
 | `mix moja_ui.diff` | Inalinganisha nakala zako na rejista |

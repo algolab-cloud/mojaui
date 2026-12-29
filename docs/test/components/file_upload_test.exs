@@ -166,4 +166,23 @@ defmodule MojaUIDocs.Components.FileUploadTest do
     assert html =~ "Attach the receipt"
     assert attr_of(html, ~s(input[type="file"]), "aria-invalid") == "true"
   end
+
+  test "animate moves the rows and the icon, icon changes it, and neither is there by default" do
+    files = [{"a.pdf", 100, "application/pdf"}]
+    refute render_upload_list(upload([], files)) =~ "animate-enter"
+
+    assigns = %{upload: upload([], files)}
+
+    html =
+      rendered_to_string(~H"""
+      <FileUpload.file_upload id="u" upload={@upload} on_cancel="cancel" animate icon="image" />
+      """)
+
+    assert "animate-enter" in classes(html, "[data-slot=file-upload-item]")
+
+    assert "in-[.phx-drop-target-active]:-translate-y-1" in classes(
+             html,
+             ~s([data-slot="file-upload-area"] svg)
+           )
+  end
 end

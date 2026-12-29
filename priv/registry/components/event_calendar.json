@@ -1,0 +1,11 @@
+{
+  "name": "event_calendar",
+  "class": "b",
+  "description": "Events in a month, a week, a day, a list or lanes, which a person can choose, move, stretch and draw.",
+  "depends_on": ["button", "calendar", "icon", "native_select", "skeleton", "switch"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "team", "projects", "rooms", "appointments", "add", "week", "choose", "move", "refused", "agenda", "dots", "work_hours", "repeating", "lanes", "lanes_week", "time_zone", "loading", "live", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

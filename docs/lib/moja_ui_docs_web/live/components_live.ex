@@ -4,15 +4,14 @@ defmodule MojaUIDocsWeb.ComponentsLive do
   use Gettext, backend: MojaUIDocs.Gettext
 
   import MojaUIDocsWeb.DocComponents
+  import MojaUIDocsWeb.PageComponents, only: [picture_card: 1]
 
   alias MojaUIDocs.{Markdown, Nav}
-
-  @new_paths ~w(/components/code_block /components/trace)
 
   @impl true
   def mount(_params, _session, socket) do
     components = Nav.components()
-    new = Enum.filter(components, &(&1.path in @new_paths))
+    new = Nav.new_components()
 
     groups = [
       {"new-components", dgettext("docs", "New components"), new},
@@ -25,7 +24,7 @@ defmodule MojaUIDocsWeb.ComponentsLive do
      socket
      |> assign(:page_title, dgettext("docs", "Components"))
      |> assign(:page_description, Markdown.index_description())
-     |> assign(:new_paths, MapSet.new(@new_paths))
+     |> assign(:new_paths, MapSet.new(new, & &1.path))
      |> assign(:groups, Enum.reject(groups, fn {_, _, pages} -> pages == [] end))}
   end
 
@@ -52,7 +51,13 @@ defmodule MojaUIDocsWeb.ComponentsLive do
                 {dgettext("docs", "How they work together")}
               </.link>
             </p>
-            <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+            <ul :if={id == "new-components"} class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <li :for={page <- pages}><.picture_card page={page} /></li>
+            </ul>
+            <ul
+              :if={id != "new-components"}
+              class="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3"
+            >
               <li :for={page <- pages}>
                 <.link
                   navigate={page.path}
@@ -61,9 +66,10 @@ defmodule MojaUIDocsWeb.ComponentsLive do
                   <span>{page.title}</span>
                   <span
                     :if={id == "all-components" and MapSet.member?(@new_paths, page.path)}
-                    aria-hidden="true"
                     class="size-1.5 rounded-full bg-primary"
-                  />
+                  >
+                    <span class="sr-only">{dgettext("docs", "New")}</span>
+                  </span>
                 </.link>
               </li>
             </ul>

@@ -23,9 +23,29 @@ Radix, na shadcn baada yake, hufuatilia hali ya kupakia kwa JavaScript. Kijenzi 
 
 `alt` inahitajika kwenye `avatar_image`: ndilo jina la avatar kwa teknolojia saidizi. Herufi za mbadala zinasomwa baada yake, kwa hiyo ziwe fupi.
 
+## Umbo, pete na hali
+
+`shape="square"` ina pembe za kidhibiti, kwa timu au taasisi. `ring` huchora pete ya rangi yenye nafasi kuizunguka, kwa mtu ambaye ni zamu yake. `status` huweka nukta kwenye kona, pamoja na neno lake kwa kisoma-skrini ("Mtandaoni", au `status_label` yako), na `pulse` hufanya mwanga utoke kwenye nukta, kwa kitu cha moja kwa moja:
+
+```heex
+<.avatar status="online" pulse ring="primary">…</.avatar>
+```
+
+Rangi peke yake husema kidogo: hali ikiwa muhimu, andika neno kando ya avatar pia. Pete hufika 4 px nje ya avatar: iachie nafasi hiyo ndani ya kipengele kinachokata. Kwenye kikundi, `spacing` huamua avatar zinapishana kiasi gani. `tight` ni ya picha: hufunika sehemu ya herufi, ambazo husomeka vizuri kwa `loose` au `none`.
+
+## Mwendo chini ya kielekezi
+
+`hover="grow"` huacha avatar ikue kidogo. `<.avatar_group hover="spread">` hutenganisha avatar, kila moja ionekane nzima. Avatar au kundi lililo ndani ya kiungo au kitufe hufuata hicho, pia kwa kibodi. Hakuna kingine kinachosogea, kwa hiyo kundi linalotanuka hupita juu ya kilicho baada yake: kiachie nafasi, kwa mfano `class="me-8"`.
+
 ## Sifa
 
 - `size`: ukubwa: `default` (`size-8`), `sm` (`size-6`) au `lg` (`size-10`).
+- `shape`: `circle` (kawaida), au `square` yenye pembe za kidhibiti, kwa timu au taasisi.
+- `ring`: pete ya rangi kuzunguka avatar: `none`, `neutral`, `primary`, `success` au `destructive`.
+- `status`: nukta kwenye kona: `online`, `away`, `busy` au `offline`, pamoja na neno lake kwa kisoma-skrini.
+- `status_label`: neno lililofichwa la `status`. Kawaida ni "Mtandaoni", "Hayupo kwa sasa" na kadhalika.
+- `pulse`: nukta ya `status` hutoa mwanga, kwa kitu cha moja kwa moja.
+- `hover`: `none` au `grow`: avatar inakua kidogo chini ya kielekezi.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye kipengele cha nje.
 - `inner_block`: `avatar_image` na `avatar_fallback`.
@@ -45,6 +65,8 @@ Radix, na shadcn baada yake, hufuatilia hali ya kupakia kwa JavaScript. Kijenzi 
 
 ### avatar_group
 
+- `spacing`: avatar zinapishana kiasi gani: `tight`, `default`, `loose`, au `none` kwa zilizo kando kwa kando.
+- `hover`: `none` au `spread`: avatar zinatengana chini ya kielekezi. Acha nafasi baada ya kundi.
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine.
 - `inner_block`: `avatar` zinazopishana, kisha idadi ukipenda.

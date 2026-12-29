@@ -36,6 +36,9 @@ defmodule MojaUI.CN do
       iex> MojaUI.CN.cn(nil)
       ""
 
+      iex> MojaUI.CN.cn(["w-72", "w-(--anchor-width)"])
+      "w-(--anchor-width)"
+
   In a component, the caller's `class` goes last so it wins:
 
       class={cn(["inline-flex h-9", @class])}
@@ -44,9 +47,39 @@ defmodule MojaUI.CN do
   def cn(inputs) do
     case flatten(List.wrap(inputs)) do
       [] -> ""
-      classes -> TwMerge.merge(Enum.join(classes, " "))
+      classes -> merge(Enum.join(classes, " "))
     end
   end
+
+  # `TwMerge.merge/1` puts its whole configuration together before it looks in its cache,
+  # which costs far more than the answer. So the cache is read here first.
+  defp merge(classes) do
+    key = "merge:" <> classes
+
+    case TwMerge.Cache.retrieve(key) do
+      nil ->
+        merged = classes |> mark() |> TwMerge.merge() |> unmark()
+        TwMerge.Cache.insert(key, merged)
+        merged
+
+      merged ->
+        merged
+    end
+  end
+
+  # TwMerge does not know Tailwind 4's `w-(--name)`: it kept `w-72` beside it, and the
+  # stylesheet's order chose between them. While it merges, such a value is written in the
+  # brackets that it does know. The names left out take a colour as well as a length, and
+  # there `(--name)` is the colour, which TwMerge gets right.
+  @variable ~r/(?<![^\s:!-])((?!(?:text|bg|border|ring|shadow|fill|stroke|outline|decoration|divide|accent|caret|from|via|to)-\()[a-z][a-z-]*-)\((--[\w-]+)\)(?=!?(?:\s|$))/
+
+  defp mark(classes) do
+    if String.contains?(classes, "(--"),
+      do: Regex.replace(@variable, classes, "\\1[number:moja\\2]"),
+      else: classes
+  end
+
+  defp unmark(classes), do: Regex.replace(~r/\[number:moja(--[\w-]+)\]/, classes, "(\\1)")
 
   defp flatten(list), do: Enum.flat_map(list, &normalize/1)
 

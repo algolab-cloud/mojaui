@@ -10,6 +10,8 @@ HTML na hook yetu (`.FileUpload`), bila UI SDK. Inaonyesha `allow_upload` ya Liv
 
 Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `accept`, `max_file_size`). Faili kubwa mno, ya aina isiyoruhusiwa au iliyozidi idadi huorodheshwa pamoja na sababu. Faili iliyoshindikana kupakiwa ina kitufe cha kujaribu tena. Kama kivinjari hakina tena faili hiyo, kichagua faili hufunguka. `compact` huonyesha kitufe na orodha tu. Baada ya kuunganishwa upya orodha huwa tupu; kama faili zilikuwa zimeorodheshwa, ujumbe unasema muunganisho ulipotea na zichaguliwe tena.
 
+Ukiweka `animate` faili iliyochaguliwa inapanda kwenye orodha, na aikoni ya eneo inainuka faili ikishikiliwa juu yake. `icon` ni aikoni nyingine ya eneo hilo.
+
 ## Sifa
 
 - `id`: kitambulisho; ni lazima.
@@ -20,6 +22,8 @@ Idadi ya faili na zinazokubaliwa zinatoka kwa `allow_upload` (`max_entries`, `ac
 - `description`: mstari unaoeleza kinachoruhusiwa.
 - `compact`: kitufe na orodha, bila eneo la kuangushia.
 - `preview`: picha ndogo ya faili ya picha; ikiwa kivinjari hakiwezi kuionyesha, aikoni huonekana badala yake.
+- `icon`: aikoni ya eneo la kudondoshea.
+- `animate`: faili iliyochaguliwa inapanda kwenye orodha, na eneo linajibu faili ikishikiliwa juu yake.
 - `disabled`: imezimwa.
 - `errors`: ujumbe wako mwenyewe wa hitilafu.
 - `error_text`: kitendakazi kinachogeuza hitilafu ya upakiaji kuwa maandishi.

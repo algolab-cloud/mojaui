@@ -2,11 +2,25 @@
 // in its table, and passes axe; the choices on the interactive ones; the code.
 import { test, expect } from "../fixtures/moja";
 
-const TYPES = { area: 10, bar: 10, line: 10, pie: 11, radar: 12, radial: 6, tooltip: 9 } as const;
+const TYPES = {
+  area: 17,
+  bar: 20,
+  line: 17,
+  composed: 3,
+  pie: 15,
+  radar: 14,
+  radial: 9,
+  heatmap: 4,
+  sankey: 3,
+  looks: 7,
+  tooltip: 11,
+} as const;
 
 test.describe("charts @docs", () => {
   for (const [type, least] of Object.entries(TYPES))
     test(`/charts/${type} draws every chart, with its numbers in a table`, async ({ page, gotoPage, axeCheck, forEachTheme }) => {
+      // Up to twenty charts, drawn and checked twice: more than the usual time on a busy machine.
+      test.slow();
       const errors: string[] = [];
       page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
       await forEachTheme(async (theme) => {
@@ -16,14 +30,18 @@ test.describe("charts @docs", () => {
         const cards = page.locator("#charts section");
         const count = await cards.count();
         expect(count).toBeGreaterThanOrEqual(least);
-        await expect(cards.locator("[data-slot=chart] [data-state=ready] svg")).toHaveCount(count);
+        // The card about a shared pointer has two charts.
+        const charts = await cards.locator("[data-slot=chart]").count();
+        expect(charts).toBe(type === "looks" ? count + 1 : count);
+        await expect(cards.locator("[data-slot=chart] [data-state=ready] svg")).toHaveCount(charts);
 
         const wrong = await cards.evaluateAll((all) => {
           const values = (node: any): number[] =>
             typeof node === "number" ? [node] : Array.isArray(node) ? node.flatMap(values) : node ? values(node.value) : [];
           return all.flatMap((card) => {
-            const options = JSON.parse(card.querySelector<HTMLElement>("[data-options]")!.dataset.options!);
-            const drawn = options.series.flatMap((s: any) => values(s.data));
+            const series = [...card.querySelectorAll<HTMLElement>("[data-options]")].flatMap((el) => JSON.parse(el.dataset.options!).series);
+            // a flow has its numbers on the links, not on the names
+            const drawn = series.flatMap((s: any) => values(s.links ?? s.data));
             const written = [...card.querySelectorAll("[data-slot=chart-table] td")].map((td) => parseFloat(td.textContent!));
             const shapes = card.querySelectorAll("[data-state=ready] svg :is(path, polyline, polygon, circle, text)").length;
             return drawn.length && shapes > 3 && drawn.every((n: number) => written.includes(n)) ? [] : [card.id];
@@ -61,7 +79,7 @@ test.describe("charts @docs", () => {
     await gotoPage("/charts/pie", { locale: "en" });
     const pie = page.locator("#card-pie_interactive");
     await expect(pie.locator("[data-state=ready] svg")).toContainText("312");
-    await pie.getByLabel("Channel", { exact: true }).selectOption({ label: "WhatsApp" });
+    await pie.getByLabel("Channel", { exact: true }).selectOption({ label: "Chat" });
     await expect(pie.locator("[data-state=ready] svg")).toContainText("268");
   });
 

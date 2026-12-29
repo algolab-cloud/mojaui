@@ -228,7 +228,7 @@ defmodule MojaUI.Components.Toolbar do
         phx-click={clear_search(@on_clear)}
         phx-target={@target}
         phx-remove={JS.focus_first(to: @focused_clear)}
-        class="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+        class="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <.icon name="x" class="size-3.5" />
       </button>

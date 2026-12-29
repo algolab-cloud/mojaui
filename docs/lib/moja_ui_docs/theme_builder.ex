@@ -19,7 +19,8 @@ defmodule MojaUIDocs.ThemeBuilder do
       [:style, :radius],
       [:base, :accent, :charts],
       [:heading, :font],
-      [:menu, :menu_accent]
+      [:menu, :menu_accent],
+      [:motion]
     ]
 
   @doc "A field's name."
@@ -32,6 +33,7 @@ defmodule MojaUIDocs.ThemeBuilder do
   def field(:radius), do: dgettext("docs", "Corners")
   def field(:menu), do: dgettext("docs", "Menus")
   def field(:menu_accent), do: dgettext("docs", "Menu highlight")
+  def field(:motion), do: dgettext("docs", "Movement")
 
   @doc "What a field is, in one sentence, over its choices."
   def about(:style), do: dgettext("docs", "Space, borders and shadows together.")
@@ -47,6 +49,13 @@ defmodule MojaUIDocs.ThemeBuilder do
   def about(:menu), do: dgettext("docs", "Menus and select lists.")
   def about(:menu_accent), do: dgettext("docs", "The item under the pointer or the keyboard.")
 
+  def about(:motion),
+    do:
+      dgettext(
+        "docs",
+        "How long things take to move. Always none for a person who asks for less."
+      )
+
   @doc "The name of a choice."
   def choice(:style, "standard"), do: dgettext("docs", "Standard")
   def choice(:style, "compact"), do: dgettext("docs", "Compact")
@@ -56,6 +65,7 @@ defmodule MojaUIDocs.ThemeBuilder do
   def choice(:style, "outlined"), do: dgettext("docs", "Outlined")
   def choice(:style, "sharp"), do: dgettext("docs", "Sharp")
   def choice(:style, "round"), do: dgettext("docs", "Round")
+  def choice(:style, "calm"), do: dgettext("docs", "Calm")
   def choice(:radius, "style"), do: dgettext("docs", "As the style")
   def choice(:radius, "none"), do: dgettext("docs", "None")
   def choice(:radius, "small"), do: dgettext("docs", "Small")
@@ -81,6 +91,10 @@ defmodule MojaUIDocs.ThemeBuilder do
   def choice(:menu, "inverted-translucent"), do: dgettext("docs", "Inverted, translucent")
   def choice(:menu_accent, "subtle"), do: dgettext("docs", "Quiet")
   def choice(:menu_accent, "bold"), do: dgettext("docs", "Theme colour")
+  def choice(:motion, "standard"), do: dgettext("docs", "Standard")
+  def choice(:motion, "none"), do: dgettext("docs", "None")
+  def choice(:motion, "quick"), do: dgettext("docs", "Quick")
+  def choice(:motion, "slow"), do: dgettext("docs", "Slow")
 
   defp hue("red"), do: dgettext("docs", "Red")
   defp hue("orange"), do: dgettext("docs", "Orange")
@@ -130,13 +144,14 @@ defmodule MojaUIDocs.ThemeBuilder do
   @spec new_app(String.t()) :: String.t()
   def new_app(code), do: "mix moja_ui.init --preset #{code}"
 
-  @doc "What to run in an app that has MojaUI."
+  @doc "What to run in an app that has mojaui."
   @spec existing_app(String.t()) :: String.t()
   def existing_app(code), do: "mix moja_ui.theme #{code}"
 
   @doc """
   The choices of a field in the order they are shown: `[{kind, heading, values}]`. Only fonts
-  have kinds; the choices that name no font come first, without a heading.
+  have kinds; the choices that name no font come first, without a heading. In the other
+  fields the shipped choice comes first: the order in the catalogue belongs to the codes.
   """
   @spec option_groups(atom()) :: [{String.t() | nil, String.t() | nil, [String.t()]}]
   def option_groups(field) when field in [:heading, :font] do
@@ -151,7 +166,10 @@ defmodule MojaUIDocs.ThemeBuilder do
     ]
   end
 
-  def option_groups(field), do: [{nil, nil, Theme.options(field)}]
+  def option_groups(field) do
+    shipped = Map.fetch!(%Theme{}, field)
+    [{nil, nil, [shipped | List.delete(Theme.options(field), shipped)]}]
+  end
 
   @doc "The commands that fetch a theme's font files."
   @spec font_commands(Theme.t()) :: String.t()
@@ -185,7 +203,7 @@ defmodule MojaUIDocs.ThemeBuilder do
       end
 
     """
-    Apply a MojaUI theme to this Phoenix app. The preset code is #{code}.
+    Apply a mojaui theme to this Phoenix app. The preset code is #{code}.
 
     1. Look for assets/css/moja_ui.css.
        - It is not there: run `mix moja_ui.init --preset #{code}` and do the steps it prints.

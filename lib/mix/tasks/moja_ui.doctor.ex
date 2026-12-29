@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.MojaUi.Doctor do
-  @shortdoc "Checks the installed MojaUI components, imports, tokens and translations"
+  @shortdoc "Checks the installed mojaui components, imports, tokens and translations"
 
   @moduledoc """
   Checks that what `mix moja_ui.add` installed still fits together.

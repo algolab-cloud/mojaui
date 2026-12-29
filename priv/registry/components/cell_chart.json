@@ -1,0 +1,11 @@
+{
+  "name": "cell_chart",
+  "class": "a",
+  "description": "Very small charts for the cells of a table: a line, a bar with a target, a ring, a change, a score and a heat.",
+  "depends_on": ["icon", "stat"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["basic", "bars", "heat", "table"],
+  "since": "0.1.0",
+  "changed_in": []
+}

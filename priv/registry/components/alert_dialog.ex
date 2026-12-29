@@ -76,17 +76,17 @@ defmodule MojaUI.Components.AlertDialog do
   # - D7 focus: no `outline-none` on the content.
   # - Logical direction: `left-[50%]` is `start-1/2` with the `rtl:` translate
   #   that undoes it; `sm:…:text-left` is `sm:…:text-start`.
-  # - Radix's `data-[state=…]:animate-*` need tw-animate-css, which MojaUI does
+  # - Radix's `data-[state=…]:animate-*` need tw-animate-css, which mojaui does
   #   not ship: the same fade and zoom are transitions on UI SDK's
   #   `data-starting-style` and `data-ending-style`, off under reduced motion.
   # - `alert-dialog-media` (an icon above the title) is not a part here.
-  @overlay "fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 " <>
+  @overlay "fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter " <>
              "data-starting-style:opacity-0 data-ending-style:opacity-0 " <>
              "motion-reduce:transition-none"
 
   @content "group/alert-dialog-content fixed top-1/2 start-1/2 z-50 grid w-full " <>
              "max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 " <>
-             "gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 " <>
+             "gap-4 rounded-lg border bg-background p-6 shadow-lg duration-(--motion-base) ease-enter " <>
              "data-[size=sm]:max-w-xs " <>
              "transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 " <>
              "data-ending-style:scale-95 data-ending-style:opacity-0 " <>

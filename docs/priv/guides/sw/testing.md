@@ -1,6 +1,6 @@
 # Majaribio
 
-Pima skrini zenye MojaUI kama LiveView yoyote. Mambo mawili ni tofauti: `form/3` haizioni wijeti, na kinachotokea ndani ya kivinjari tu kinahitaji kivinjari. Kifurushi kina visaidizi kwa la kwanza.
+Pima skrini zenye mojaui kama LiveView yoyote. Mambo mawili ni tofauti: `form/3` haizioni wijeti, na kinachotokea ndani ya kivinjari tu kinahitaji kivinjari. Kifurushi kina visaidizi kwa la kwanza.
 
 ```elixir
 defmodule MyAppWeb.KitLiveTest do

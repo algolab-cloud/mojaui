@@ -136,7 +136,21 @@ function install(win) {
       const root = rootOf(e.target);
       if (!root || e.target !== elementOf(root)) return;
       // Each opening starts with an empty search, as shadcn's command does.
-      if (e.detail?.value === true && !typed(root)) e.target.query = "";
+      if (e.detail?.value !== true || typed(root)) return;
+      e.target.query = "";
+      // Pressed again while it was still closing, the popup opens without the browser
+      // seeing a new one: nothing gives the focus to the field, which is inert until then.
+      const field = fieldOf(root);
+      const focus = (frames) => {
+        if (!frames || !e.target.open || !field?.isConnected) return;
+        if (!field.closest("[inert]")) {
+          if (!field.closest("ui-combobox-content").contains(doc.activeElement))
+            field.focus({ preventScroll: true });
+          return;
+        }
+        win.requestAnimationFrame(() => focus(frames - 1));
+      };
+      win.requestAnimationFrame(() => focus(60));
     },
     true,
   );

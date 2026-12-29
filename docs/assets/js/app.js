@@ -1,4 +1,4 @@
-// The docs site's JavaScript: the LiveView socket and the MojaUI widgets.
+// The docs site's JavaScript: the LiveView socket and the mojaui widgets.
 //
 // The docs app imports the widget entries (widgets.js) from js/src directly (not the built
 // tree in priv/static/moja_ui), so component cards working in parallel never
@@ -30,7 +30,7 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 liveSocket.connect()
 
-// The MojaUI runtime reads window.liveSocket to push widget events.
+// The mojaui runtime reads window.liveSocket to push widget events.
 window.liveSocket = liveSocket
 
 if (process.env.NODE_ENV === "development") {

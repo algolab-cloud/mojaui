@@ -37,6 +37,20 @@ const focusedOption = (page: Page) =>
   });
 
 test.describe("keyboard (APG select-only combobox)", () => {
+  test("the button has its name before the script arrives", async ({
+    page,
+  }) => {
+    await page.route(/\.js(\?|$)/, (route) => route.abort());
+    for (const [example, id, name] of [
+      ["select/basic", "basic-fruit", "Fruit"],
+      ["field/select", "field-select", "Choose one"],
+    ]) {
+      await page.goto(`/examples/${example}?locale=en`);
+      await expect(page.locator("ui-select:not(:defined)")).toHaveCount(1);
+      await expect(page.locator(`#${id}-trigger`)).toHaveAccessibleName(name);
+    }
+  });
+
   test("roles and names", async ({ page, gotoExample }) => {
     await gotoExample("select", "basic");
     const { trigger, list } = parts(page, "basic-fruit");

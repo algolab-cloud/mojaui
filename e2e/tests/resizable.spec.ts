@@ -3,7 +3,7 @@
 // arrow keys, Home and End, a pointer drag, vertical and nested groups,
 // right-to-left, the grip, that the sizes survive the server patching the page,
 // and axe in both themes.
-import { test, expect, type Locator, type Page } from "../fixtures/moja";
+import { test, expect, type Locator, type Page, corners } from "../fixtures/moja";
 
 const EXAMPLES = [
   "horizontal",
@@ -477,7 +477,7 @@ test.describe("the grip", () => {
     const radius = await grip.evaluate(
       (el) => getComputedStyle(el).borderTopLeftRadius
     );
-    expect(radius).toBe("4px");
+    expect(radius).toBe(corners.xs);
     const icon = (await grip.locator("svg").boundingBox())!;
     expect(icon.width).toBeCloseTo(10, 0);
   });
@@ -647,7 +647,7 @@ test.describe("focus and shape", () => {
     const radius = await page
       .locator("#resizable-horizontal")
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(radius).toBe("10px");
+    expect(radius).toBe(corners.lg);
     const overflow = await panel(page, "resizable-horizontal-one").evaluate(
       (el) => getComputedStyle(el).overflow
     );

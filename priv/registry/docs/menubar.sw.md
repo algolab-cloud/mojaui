@@ -28,7 +28,7 @@ Upau ni kituo kimoja cha Tab. `menubar_menu/1` ni `<ui-menu>` ndani ya `<ui-menu
 
 Kipengee huendesha `on_select` (jina la tukio au `%JS{}`) kupitia `phx-click`, na `value` hutumwa kama `phx-value-value`. Vipengee vya kisanduku cha kuteua, vikundi vya redio na menyu ndogo hutuma kile `MojaUI.Components.DropdownMenuExtras` inachoeleza, pamoja na `id` ya upau. Hali ya kuteuliwa ambayo seva inabadilisha baadaye husafiri kwenye kifuniko: weka `menubar_state/1` kwenye `menubar/1`.
 
-Vifyatuo vina mstari wa kitovu wa kila kidhibiti cha MojaUI; kifyatuo cha menyu iliyo wazi huonyesha rangi ya usuli ya accent ya shadcn.
+Vifyatuo vina mstari wa kitovu wa kila kidhibiti cha mojaui; kifyatuo cha menyu iliyo wazi huonyesha rangi ya usuli ya accent ya shadcn.
 
 ## Sifa
 

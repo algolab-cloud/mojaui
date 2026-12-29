@@ -2,10 +2,10 @@
   "name": "stat",
   "class": "a",
   "description": "A figure with a label, a change, a note and a small inline graph, open by default and framed on request.",
-  "depends_on": ["icon"],
+  "depends_on": ["animated_number", "icon"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["open", "framed", "sparkline"],
+  "examples": ["open", "framed", "sparkline", "live", "hover"],
   "since": "0.1.0",
   "changed_in": []
 }

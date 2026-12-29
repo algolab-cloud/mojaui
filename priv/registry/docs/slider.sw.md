@@ -34,6 +34,12 @@ Hook ndogo iliyowekwa pamoja (`phx-hook=".Slider"`) husogeza vishikio na sehemu 
 
 `orientation="vertical"` husimamisha kitelezi, thamani ndogo zaidi ikiwa chini. Hujaza urefu wa kisanduku chake na huwa na angalau 11rem; `class` huweka urefu mwingine (`h-60 min-h-0`).
 
+## Ukubwa, rangi, alama na thamani
+
+`size` ni `sm`, `default` au `lg`, na `tone` ni rangi ya sehemu iliyojazwa. `marks` inachora mstari mdogo kwenye kila namba unayotoa, na maandishi chini yake ukitoa `{namba, maandishi}`; alama hazishiki kishikio, `step` ndiyo inayofanya hivyo. `bubble` inaonyesha namba kwenye kishikio: `active` kishikio kikiwa na kitovu, `always` wakati wote, na `suffix` baada yake (`"%"`), ambayo kisoma-skrini pia kinaisoma.
+
+Ukiweka mojawapo ya hizi kitelezi kinachorwa kama chenye vishikio kadhaa, na hook, kwa hiyo kinahitaji `id`.
+
 ## Sehemu iliyojazwa
 
 Hii inahusu kitelezi cha mlalo chenye kishikio kimoja; vingine hurekebisha sehemu iliyojazwa vyenyewe.
@@ -54,6 +60,11 @@ Kitelezi kinahitaji jina: `<.label for={id}>`, `<.field>`, au `aria-label` kweny
 - `orientation`: `horizontal` (kawaida) au `vertical`.
 - `min_distance`: umbali mdogo zaidi kati ya vishikio viwili jirani (kawaida 0). Tumia kizidishio cha `step`.
 - `labels`: majina ya vishikio, kidogo kwanza.
+- `size`: kishikio cha px 12 (`sm`), px 16 (`default`) au px 24 (`lg`), na njia inayolingana.
+- `tone`: rangi ya sehemu iliyojazwa: `primary`, `neutral`, `success` au `destructive`.
+- `marks`: namba za kuwekewa alama kwenye njia, au `{namba, maandishi}`.
+- `bubble`: inaonyesha namba kwenye kishikio: `none`, `active` (kikiwa na kitovu) au `always`.
+- `suffix`: inaandikwa baada ya namba, kama `%`.
 - `disabled`: inazima kitelezi.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwa hiyo yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye `input`: `aria-label`, `aria-valuetext`, `aria-*` nyingine, `phx-*`.

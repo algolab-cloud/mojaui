@@ -67,6 +67,11 @@ defmodule MojaUI.Components.FunnelChart do
   attr :layers, :integer, default: 3, doc: "How many nested shapes make one stage."
   attr :gap, :integer, default: 4, doc: "Pixels between stages."
   attr :label, :string, default: nil, doc: "The chart's name. Defaults to \"Funnel chart\"."
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The funnel is drawn from its first stage when it first shows."
+
   attr :class, :any, default: nil, doc: "Classes for the drawing, such as its height."
   attr :rest, :global
 
@@ -101,7 +106,11 @@ defmodule MojaUI.Components.FunnelChart do
         <div
           role="img"
           aria-label={@label || dgettext("moja_ui", "Funnel chart")}
-          class="absolute inset-0 flex overflow-visible"
+          class={[
+            "absolute inset-0 flex overflow-visible",
+            @animate &&
+              "animate-reveal rtl:[--reveal-end:-5%] rtl:[--reveal-start:100%]"
+          ]}
           style={"gap: #{@gap}px"}
         >
           <div

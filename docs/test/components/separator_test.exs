@@ -86,4 +86,59 @@ defmodule MojaUIDocs.Components.SeparatorTest do
       assert MojaUIDocs.SwDoc.attr_doc(sw, :separator, attr), "separator.sw.md lacks #{attr}"
     end
   end
+
+  test "the variants change the line and keep its size" do
+    for {variant, orientation, class} <- [
+          {"dashed", "horizontal", "border-dashed"},
+          {"dotted", "vertical", "border-s"},
+          {"fade", "horizontal", "bg-linear-to-r"},
+          {"fade", "vertical", "bg-linear-to-b"}
+        ] do
+      assigns = %{variant: variant, orientation: orientation}
+
+      html =
+        rendered_to_string(
+          ~H|<Separator.separator id="s" variant={@variant} orientation={@orientation} />|
+        )
+
+      assert class in classes(html, "#s")
+      # the fill of the plain line would show through the gaps
+      refute "bg-border" in classes(html, "#s")
+    end
+  end
+
+  test "words in the line are read, and the lines beside them are not" do
+    lines = fn html ->
+      html
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#s > [aria-hidden=true]")
+      |> Enum.count()
+    end
+
+    for {align, count} <- [{"center", 2}, {"start", 1}, {"end", 1}] do
+      assigns = %{align: align}
+
+      html =
+        rendered_to_string(
+          ~H|<Separator.separator id="s" align={@align}>or</Separator.separator>|
+        )
+
+      assert lines.(html) == count
+      # a separator hides what is in it, and these words are content
+      refute attr_of(html, "#s", "role")
+      assert html =~ ~r/data-slot="separator-label"[^>]*>or</
+    end
+  end
+
+  test "words in a vertical line, and an unknown variant, raise" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/horizontal/, fn ->
+      rendered_to_string(~H|<Separator.separator orientation="vertical">or</Separator.separator>|)
+    end
+
+    assert_raise ArgumentError, ~r/"wavy"/, fn ->
+      rendered_to_string(~H|<Separator.separator variant="wavy" />|)
+    end
+  end
 end

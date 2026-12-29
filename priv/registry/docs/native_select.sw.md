@@ -10,6 +10,8 @@ Toa chaguo kama `options`, kwa namna ambazo `Phoenix.HTML.Form.options_for_selec
 <.native_select id="fruit" name="fruit" value="banana" options={["Tufaha", "Ndizi"]} />
 ```
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 Ukiweka `field={@form[:fruit]}`, id, jina na thamani iliyochaguliwa vinatoka kwenye uga wa fomu. Uga ukiwa umetumika na una makosa, orodha inapata `aria-invalid="true"` na mpaka wa rangi ya hatari. Ndani ya `<.field>` lebo, maelezo na maandishi ya kosa vinaunganishwa kwa ajili yako:
 
 ```heex
@@ -30,7 +32,8 @@ Ukiweka `field={@form[:fruit]}`, id, jina na thamani iliyochaguliwa vinatoka kwe
 - `field`: uga wa fomu, kama `@form[:fruit]`. Unatoa id, jina, thamani na `aria-invalid`.
 - `options`: kama `Phoenix.HTML.Form.options_for_select/2`: maandishi, `{lebo, thamani}`, orodha ya keyword, au `{kundi, chaguo}`.
 - `prompt`: inaongeza chaguo tupu la kwanza lenye maandishi haya, kama "Chagua tunda".
-- `size`: `default` ni `h-9` (px 36), `sm` ni `h-8`.
+- `variant`: mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi.
+- `size`: `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`.
 - `multiple`: inaruhusu kuchagua zaidi ya moja.
 - `disabled`: inazima orodha.
 - `class`: madarasa ya ziada. Yanaunganishwa baada ya madarasa ya msingi, kwenye `select`.

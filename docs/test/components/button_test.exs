@@ -214,6 +214,61 @@ defmodule MojaUIDocs.Components.ButtonTest do
     assert "size-4" in classes(html, "svg")
   end
 
+  test "state shows one label of four, and only loading stops a press" do
+    with_locale("en", fn ->
+      for {state, text} <- [
+            {"idle", "Save"},
+            {"loading", "Loading"},
+            {"success", "Done"},
+            {"error", "Failed"}
+          ] do
+        assigns = %{state: state}
+        html = rendered_to_string(~H|<Button.button state={@state}>Save</Button.button>|)
+
+        shown =
+          LazyHTML.query(LazyHTML.from_fragment(html), "[data-slot=button-state][data-shown]")
+
+        assert Enum.count(shown) == 1
+        assert shown |> LazyHTML.text() |> String.trim() == text
+        assert attr_of(html, "button", "data-state") == state
+        assert attr_of(html, "button", "disabled") == if(state == "loading", do: "")
+        assert attr_of(html, "button", "aria-busy") == if(state == "loading", do: "true")
+      end
+    end)
+  end
+
+  test "the labels of a state are the caller's, or Kiswahili" do
+    with_locale("sw", fn ->
+      assigns = %{}
+
+      html =
+        rendered_to_string(
+          ~H|<Button.button state="idle" loading_label="Saving">x</Button.button>|
+        )
+
+      assert html =~ "Saving"
+      refute html =~ "Inapakia"
+      assert html =~ "Imekamilika"
+      assert html =~ "Imeshindwa"
+    end)
+  end
+
+  test "state raises for an unknown value, a link and an icon size" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/"busy"> must be one of idle/, fn ->
+      rendered_to_string(~H|<Button.button state="busy">x</Button.button>|)
+    end
+
+    assert_raise ArgumentError, ~r/a link leaves the page/, fn ->
+      rendered_to_string(~H|<Button.button state="idle" href="/">x</Button.button>|)
+    end
+
+    assert_raise ArgumentError, ~r/cannot have an icon size/, fn ->
+      rendered_to_string(~H|<Button.button state="idle" size="icon" label="n">x</Button.button>|)
+    end
+  end
+
   test "label becomes the aria-label" do
     assigns = %{}
     html = rendered_to_string(~H|<Button.button label="Close">x</Button.button>|)
@@ -282,7 +337,8 @@ defmodule MojaUIDocs.Components.ButtonTest do
     sw = MojaUIDocs.SwDoc.load("button")
     assert sw
 
-    for attr <- ~w(type variant size navigate patch href loading disabled label class rest) do
+    for attr <- ~w(type variant size navigate patch href loading state loading_label success_label
+                  error_label disabled label class rest) do
       assert MojaUIDocs.SwDoc.attr_doc(sw, :button, attr), "button.sw.md lacks #{attr}"
     end
   end

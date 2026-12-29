@@ -5,7 +5,7 @@
 // reconnect and a live navigation, axe in both themes, and shadcn's geometry
 // (the popup is as wide as the button, lined up with its start edge, 4 px
 // below it; the button and an input in one column are the same box).
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 import type { Locator, Page } from "@playwright/test";
 
 const EXAMPLES = [
@@ -303,7 +303,7 @@ test.describe("geometry (shadcn)", () => {
         outline: s.outlineStyle,
       };
     });
-    expect(style.radius).toBe("6px");
+    expect(style.radius).toBe(corners.sm);
     expect(style.padding).toEqual(["6px", "8px"]);
     expect(style.background).toBe(style.accent);
     expect(style.outline).toBe("none");
@@ -642,6 +642,25 @@ test.describe("forms", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.locator("#order-saved")).toHaveText("banana");
   });
+
+  for (const pause of [0, 60, 120])
+    test(`pressed again ${pause} ms after a choice, the field has the focus`, async ({
+      page,
+      gotoExample,
+    }) => {
+      await gotoExample("combobox", "form");
+      const { button, search, popup, option } = parts(page, "order_fruit");
+      await button.click();
+      await option("Banana").evaluate(async (el, pause) => {
+        (el as HTMLElement).click();
+        await new Promise((go) => setTimeout(go, pause));
+        document.getElementById("order_fruit-trigger")!.click();
+      }, pause);
+      await expect(popup).toBeVisible();
+      await expect(search).toBeFocused();
+      await page.keyboard.type("man");
+      await expect(search).toHaveValue("man");
+    });
 
   test("the value is kept after a reconnect and sent to the new process", async ({
     page,

@@ -61,11 +61,17 @@ test("the server sets the value with no echo; open branches and the choice stay"
 
   await serverTickWhileOpen(page, { ticks: 2 });
   await expect(item(page, "tree-basic", "invoices")).toBeVisible();
-  await expect(item(page, "tree-basic", "invoices")).toHaveAttribute("aria-selected", "true");
+  await expect(item(page, "tree-basic", "invoices")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 
   const before = await pushCount(page);
   await page.locator("#tree-basic-reset").click();
-  await expect(item(page, "tree-basic", "letters")).toHaveAttribute("aria-selected", "true");
+  await expect(item(page, "tree-basic", "letters")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await page.waitForTimeout(300);
   expect((await pushCount(page)) - before).toBe(1);
 
@@ -90,7 +96,10 @@ test("the server keeps the open branches, and opens them itself", async ({
   await expect(item(page, "tree-basic", "leave")).toBeVisible();
   await expect(item(page, "tree-basic", "visits")).toBeVisible();
   await serverTickWhileOpen(page, { ticks: 1 });
-  await expect(item(page, "tree-basic", "staff")).toHaveAttribute("aria-expanded", "true");
+  await expect(item(page, "tree-basic", "staff")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 
   // Open branches: everything but axe's experimental name rule, which reads a
   // branch's whole subtree as its visible label (APG names it by its own row).
@@ -99,7 +108,9 @@ test("the server keeps the open branches, and opens them itself", async ({
     .disableRules(["label-content-name-mismatch"])
     .analyze();
   expect(
-    results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
+    results.violations.filter(
+      (v) => v.impact === "serious" || v.impact === "critical",
+    ),
   ).toEqual([]);
 });
 
@@ -112,7 +123,8 @@ const chevron = (page: Page, tree: string, value: string) =>
     .evaluate((el) => {
       const s = getComputedStyle(el);
       const flip = s.scale === "none" ? 1 : parseFloat(s.scale);
-      const turn = s.rotate === "none" ? 0 : (parseFloat(s.rotate) * Math.PI) / 180;
+      const turn =
+        s.rotate === "none" ? 0 : (parseFloat(s.rotate) * Math.PI) / 180;
       const x = Math.round(flip * Math.cos(turn));
       const y = Math.round(flip * Math.sin(turn));
       return y === 1 ? "down" : y === -1 ? "up" : x === 1 ? "right" : "left";
@@ -174,30 +186,50 @@ test("checkboxes: parent state, the form's values and the server's", async ({
 
   await page.keyboard.press("Space");
   await expect.poll(inputs).toEqual([""]);
-  await expect(page.getByText("Choose at least one", { exact: false })).toBeVisible();
-  await expect(page.locator("#tree-areas-tree")).toHaveAttribute("aria-invalid", "true");
+  await expect(
+    page.getByText("Choose at least one", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator("#tree-areas-tree")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
 
   await page.keyboard.press("Space");
   await page.keyboard.press("End");
   await page.keyboard.press("Space");
   await expect.poll(inputs).toEqual(["read", "write", "money"]);
-  await expect(page.locator("#tree-areas-tree")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#tree-areas-tree")).not.toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#tree-saved")).toHaveText("Read, Change, Payments");
+  await expect(page.locator("#tree-saved")).toHaveText(
+    "Read, Change, Payments",
+  );
 
   await reconnect(page);
   await expect(at("money")).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("#tree-saved")).toHaveText("Read, Change, Payments");
+  await expect(page.locator("#tree-saved")).toHaveText(
+    "Read, Change, Payments",
+  );
 });
 
 test("the server checks everything", async ({ page, gotoExample }) => {
   await gotoExample("tree", "multiple");
   await ready(page, "tree-areas");
   await page.locator("#tree-all").click();
-  await expect(item(page, "tree-areas", "money")).toHaveAttribute("aria-checked", "true");
-  await expect(item(page, "tree-areas", "records")).toHaveAttribute("aria-checked", "true");
-  await expect(page.locator('#tree-form input[type="hidden"][name="role[areas][]"]')).toHaveCount(3);
+  await expect(item(page, "tree-areas", "money")).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(item(page, "tree-areas", "records")).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(
+    page.locator('#tree-form input[type="hidden"][name="role[areas][]"]'),
+  ).toHaveCount(3);
 });
 
 test("children come from the server, and a failure can be tried again", async ({
@@ -238,7 +270,9 @@ test("links: the current page is marked and Enter follows", async ({
   await gotoExample("tree", "links");
   await ready(page, "tree-links");
   const at = (value: string) => item(page, "tree-links", value);
-  await expect(page.locator("#tree-links-tree [aria-current=page]")).toContainText("Settings");
+  await expect(
+    page.locator("#tree-links-tree [aria-current=page]"),
+  ).toContainText("Settings");
   await at("people").focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
@@ -246,16 +280,29 @@ test("links: the current page is marked and Enter follows", async ({
   await page.keyboard.press("ArrowDown");
   await expect(at("guests")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.locator("#tree-links-page")).toHaveText("Open page: Guests");
-  await expect(page.locator("#tree-links-tree [aria-current=page]")).toContainText("Guests");
+  await expect(page.locator("#tree-links-page")).toHaveText(
+    "Open page: Guests",
+  );
+  await expect(
+    page.locator("#tree-links-tree [aria-current=page]"),
+  ).toContainText("Guests");
 });
 
 test("disabled, invalid and empty", async ({ page, gotoExample }) => {
   await gotoExample("tree", "states");
   await ready(page, "tree-disabled");
-  await expect(item(page, "tree-states", "yearly")).toHaveAttribute("aria-disabled", "true");
-  await expect(item(page, "tree-disabled", "monthly")).toHaveAttribute("aria-disabled", "true");
-  await expect(page.locator("#tree-invalid-tree")).toHaveAttribute("aria-invalid", "true");
+  await expect(item(page, "tree-states", "yearly")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(item(page, "tree-disabled", "monthly")).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(page.locator("#tree-invalid-tree")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
   await expect(page.locator("#tree-invalid-tree")).toHaveAttribute(
     "aria-describedby",
     "tree-invalid-error",
@@ -269,14 +316,19 @@ test("right-to-left swaps the side arrows", async ({ page, gotoExample }) => {
   await page.evaluate(() => (document.documentElement.dir = "rtl"));
   await item(page, "tree-basic", "office").focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(item(page, "tree-basic", "office")).toHaveAttribute("aria-expanded", "true");
+  await expect(item(page, "tree-basic", "office")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 });
 
 test("rows are 40 px on a phone", async ({ page, gotoExample }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoExample("tree", "basic");
   await ready(page, "tree-basic");
-  expect((await row(page, "tree-basic", "office").boundingBox())!.height).toBe(40);
+  expect((await row(page, "tree-basic", "office").boundingBox())!.height).toBe(
+    40,
+  );
 });
 
 test("Kiswahili", async ({ page, gotoExample }) => {
@@ -284,12 +336,53 @@ test("Kiswahili", async ({ page, gotoExample }) => {
   await expect(page.getByRole("tree", { name: "Folda" })).toBeVisible();
 });
 
-for (const example of ["basic", "multiple", "lazy", "links", "states"]) {
+for (const example of [
+  "basic",
+  "multiple",
+  "lazy",
+  "links",
+  "states",
+  "looks",
+]) {
   for (const theme of ["light", "dark"] as const) {
-    test(`axe: ${example}, ${theme}`, async ({ page, gotoExample, axeCheck }) => {
+    test(`axe: ${example}, ${theme}`, async ({
+      page,
+      gotoExample,
+      axeCheck,
+    }) => {
       await gotoExample("tree", example, { theme });
-      await ready(page, example === "multiple" ? "tree-areas" : `tree-${example}`);
-      await axeCheck(page);
+      await ready(
+        page,
+        example === "multiple" ? "tree-areas" : `tree-${example}`,
+      );
+      if (example !== "looks") return void (await axeCheck(page));
+      // An open branch from the start: axe reads its whole subtree as its visible label,
+      // as above. Its name is its own row, which is what that rule is there for.
+      const office = item(page, "tree-looks", "office");
+      await expect(office).toHaveAttribute("aria-expanded", "true");
+      await expect(office).toHaveAccessibleName("Office");
+      await axeCheck(page, { without: ["label-content-name-mismatch"] });
     });
   }
 }
+
+test("a guide stands under the middle of the arrow of its branch", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("tree", "looks");
+  await ready(page, "tree-looks");
+  const office = item(page, "tree-looks", "office");
+  await expect(item(page, "tree-looks", "letters")).toBeVisible();
+  const arrow = (await office
+    .locator("ui-tree-item-indicator")
+    .first()
+    .boundingBox())!;
+  const group = (await office.locator(":scope > ui-tree-group").boundingBox())!;
+  expect(Math.abs(group.x + 0.5 - (arrow.x + arrow.width / 2))).toBeLessThan(
+    1.5,
+  );
+  expect(
+    (await row(page, "tree-looks", "letters").boundingBox())!.height,
+  ).toBeCloseTo(28, 0);
+});

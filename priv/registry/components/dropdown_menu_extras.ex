@@ -33,7 +33,7 @@ defmodule MojaUI.Components.DropdownMenuExtras do
 
   ## What the server sees
 
-  `on_change` takes an event name or a `%JS{}`, as everywhere in MojaUI, and
+  `on_change` takes an event name or a `%JS{}`, as everywhere in mojaui, and
   `target` is its `phx-target`.
 
     * A checkbox item sends `%{"id" => menu_id, "item" => value, "checked" => boolean}`.
@@ -78,7 +78,7 @@ defmodule MojaUI.Components.DropdownMenuExtras do
   # sub-content shadow (`shadow-lg`).
   @sub_content_classes "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " <>
                          "overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " <>
-                         "text-popover-foreground shadow-lg transition-[opacity,scale] duration-100 " <>
+                         "text-popover-foreground shadow-lg transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
                          "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
                          "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
                          "motion-reduce:transition-none"

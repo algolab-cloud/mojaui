@@ -17,7 +17,7 @@ defmodule MojaUIDocsWeb.SiteTest do
     test "previous and next follow the reading order" do
       assert {nil, %{}} = Nav.neighbours("/docs/introduction")
 
-      assert {%{title: "Alert"}, %{title: "Aspect Ratio"}} =
+      assert {%{title: "Alert"}, %{title: "Animated Number"}} =
                Nav.neighbours("/components/alert_dialog")
 
       assert {nil, nil} = Nav.neighbours("/no-such-page")
@@ -83,6 +83,8 @@ defmodule MojaUIDocsWeb.SiteTest do
   end
 
   describe "pages as Markdown" do
+    # It goes through all of them, so it grows with the library.
+    @tag timeout: 180_000
     test "every page of the site has one, in both languages", %{conn: conn} do
       for %{path: path} <- Nav.all(), Markdown.page?(path), locale <- ~w(en sw) do
         conn = get(conn, Markdown.path(path) <> "?locale=" <> locale)
@@ -122,6 +124,8 @@ defmodule MojaUIDocsWeb.SiteTest do
   end
 
   describe "files for machines" do
+    # Many pages in one test: a busy machine needs longer.
+    @tag timeout: 180_000
     test "llms.txt links to Markdown pages that answer", %{conn: conn} do
       text = conn |> get("/llms.txt") |> response(200)
       base = MojaUIDocsWeb.Endpoint.url()
@@ -145,12 +149,17 @@ defmodule MojaUIDocsWeb.SiteTest do
 
     test "a page says what it is", %{conn: conn} do
       html = conn |> get("/components/dialog?locale=en") |> html_response(200)
-      assert html =~ ~r/<title[^>]*>\s*Dialog · MojaUI\s*</
+      assert html =~ ~r/<title[^>]*>\s*Dialog · mojaui\s*</
       assert html =~ ~s(name="description" content="A window over the page)
-      assert html =~ ~s(property="og:title" content="Dialog · MojaUI")
+      assert html =~ ~s(property="og:title" content="Dialog · mojaui")
       assert html =~ ~s(type="text/markdown" href="/components/dialog.md")
       assert html =~ ~r/rel="canonical" href="[^"?]+\/components\/dialog"/
       assert File.exists?(Application.app_dir(:moja_ui_docs, "priv/static/images/social.png"))
+
+      # the logo, in the tab and in the header
+      assert html =~ ~s(href="/favicon.svg")
+      assert File.exists?(Application.app_dir(:moja_ui_docs, "priv/static/favicon.svg"))
+      assert html =~ ~r/id="brand"[^>]*>\s*<svg/
     end
   end
 

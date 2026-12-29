@@ -24,7 +24,7 @@ defmodule MojaUIDocs.Components.ProgressTest do
     indicator = classes(html, "[data-slot=progress-indicator]")
     assert "bg-primary" in indicator
     assert "h-full" in indicator
-    assert "transition-all" in indicator
+    assert "duration-(--motion-slow)" in indicator
     assert attr_of(html, "[data-slot=progress-indicator]", "style") == "width: 40%"
   end
 
@@ -68,7 +68,7 @@ defmodule MojaUIDocs.Components.ProgressTest do
     assert attr_of(html, "#p", "data-state") == "indeterminate"
 
     indicator = classes(html, "[data-slot=progress-indicator]")
-    assert "animate-pulse" in indicator
+    assert "animate-travel" in indicator
     assert "motion-reduce:animate-none" in indicator
     refute attr_of(html, "[data-slot=progress-indicator]", "style")
   end

@@ -31,6 +31,12 @@ defmodule MojaUI.Components.Tree do
   send it; with several, the name ends in `[]`, and nothing checked sends one
   empty string (which `Ecto.Changeset.cast/4` drops).
 
+  ## Looks
+
+  `guides` draws a line down each open branch, which helps the eye in a deep tree.
+  `size="sm"` makes the rows lower, for a side panel. With `animate` the items of a branch
+  come in when it opens.
+
   ## Open branches and loading
 
   `open` lists the open branches. Leave it out to keep that in the browser; give
@@ -113,6 +119,14 @@ defmodule MojaUI.Components.Tree do
     doc: ~s(Event name or `%JS{}`; receives `%{"id" => id, "value" => branch}`.)
 
   attr :target, :any, default: nil, doc: "`phx-target` for the events."
+  attr :guides, :boolean, default: false, doc: "Draws a line down each open branch."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(default sm),
+    doc: "`sm`: rows of 28 px, for a side panel. On a phone they keep their height."
+
+  attr :animate, :boolean, default: false, doc: "The items of a branch come in when it opens."
   attr :class, :any, default: nil, doc: "Merged onto the tree element."
   attr :rest, :global, doc: "Spread on the wrapper. `aria-describedby` goes to the tree."
 
@@ -162,6 +176,7 @@ defmodule MojaUI.Components.Tree do
       |> assign(:push_open, to_js(assigns.on_open_change, assigns.target))
       |> assign(:push_load, to_js(assigns.on_load, assigns.target))
       |> assign(:text, JSON.encode!(announcements()))
+      |> assign(:look, look(assigns))
 
     ~H"""
     <.sdk_root
@@ -194,6 +209,7 @@ defmodule MojaUI.Components.Tree do
           multiple={@multiple}
           choice={@choice}
           opened={@opened}
+          look={@look}
         />
       </ui-tree>
       <p :if={@nodes == []} class="px-2 text-sm text-muted-foreground">
@@ -392,6 +408,7 @@ defmodule MojaUI.Components.Tree do
   attr :multiple, :boolean, required: true
   attr :choice, :string, required: true
   attr :opened, :any, required: true
+  attr :look, :map, required: true, doc: "The classes of a row and of a group."
 
   defp tree_node(assigns) do
     assigns =
@@ -401,7 +418,7 @@ defmodule MojaUI.Components.Tree do
         "#{assigns.root}-item-#{Base.url_encode64(assigns.node.value, padding: false)}"
       )
       |> assign(:link, if(assigns.choice == "none", do: assigns.node.link, else: []))
-      |> assign(:row, @row)
+      |> assign(:row, assigns.look.row)
 
     ~H"""
     <ui-tree-item
@@ -436,7 +453,7 @@ defmodule MojaUI.Components.Tree do
         :if={@node.children}
         id={"#{@part}-group"}
         hidden={!MapSet.member?(@opened, @node.value)}
-        class="block ps-5"
+        class={@look.group}
         {MojaUI.SDK.part_attrs()}
       >
         <.tree_node
@@ -446,6 +463,7 @@ defmodule MojaUI.Components.Tree do
           multiple={@multiple}
           choice={@choice}
           opened={@opened}
+          look={@look}
         />
       </ui-tree-group>
     </ui-tree-item>
@@ -483,6 +501,27 @@ defmodule MojaUI.Components.Tree do
     <.icon :if={@node.icon} name={@node.icon} class="text-muted-foreground" />
     <span class="min-w-0 truncate">{@node.label}</span>
     """
+  end
+
+  defp look(assigns) do
+    row =
+      case assigns.size do
+        "default" -> @row
+        "sm" -> cn([@row, "h-7 text-xs"])
+        other -> raise ArgumentError, "tree: unknown size #{inspect(other)}; use default or sm"
+      end
+
+    group =
+      cn([
+        "block ps-5",
+        # The line stands under the middle of the arrow, and the items where they were.
+        assigns.guides && "ms-4 border-s border-foreground/15 ps-1 max-sm:ms-5",
+        assigns.animate &&
+          "transition-[opacity,translate] duration-(--motion-base) ease-enter " <>
+            "starting:-translate-y-1 starting:opacity-0"
+      ])
+
+    %{row: row, group: group}
   end
 
   defp validate!(assigns) do

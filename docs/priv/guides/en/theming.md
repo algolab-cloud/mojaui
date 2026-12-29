@@ -2,6 +2,8 @@
 
 Colours, corners, space, shadows and fonts are CSS variables in one file, `assets/css/moja_ui.css`. Change a value there and every component follows. The names are those of shadcn/ui, so a palette made for it fits here.
 
+The look we ship is the style "Calm": faint lines, hardly any shadow, soft corners. For the lines, shadows and corners of shadcn/ui, choose "Standard" in the [theme builder](/themes), or run `mix moja_ui.theme a1HvWXNBcL`.
+
 ## How it works
 
 A component never names a colour. It says `bg-primary` or `text-muted-foreground`, and the theme says what that is, once for light and once for dark:
@@ -82,6 +84,16 @@ Edit the lines where they stand in `moja_ui.css`. Any CSS colour works: `oklch()
 | `--border-width` | How thick lines and frames are |
 | `--elevation-1` to `--elevation-4` | Shadows: controls, cards, menus, dialogs. For none, write `0 0 0 0 transparent` |
 
+### Movement
+
+| Variable | Used for |
+|---|---|
+| `--motion` | How long things take to move. `1` as designed, `0.5` twice as fast, `0` for none. It is `0` by itself for a person who asked their system for less motion |
+
+Buttons, tabs, menus, dialogs, bars and toasts follow it. A sheet and a drawer move with the finger and have a spring of their own: they stand still for a person who asked for less motion, but do not follow the number. Set it on `:root`, or choose Movement in the [theme builder](/themes).
+
+To move something of your own into place when it arrives, give it the class `animate-enter`. It runs each time the element is put in the page, so also on the first load.
+
 ### Fonts
 
 | Variable | Used for |
@@ -111,17 +123,17 @@ Edit the lines where they stand in `moja_ui.css`. Any CSS colour works: `oklch()
 
 ## Corners
 
-One number sets them all. With the default of `0.625rem`:
+One number sets them all. With the default of `0.875rem`:
 
 | Class | Size | Used for |
 |---|---|---|
-| `rounded-xs` | 4 px | Checkboxes, the smallest counts |
-| `rounded-sm` | 6 px | Badges, filter chips, tags, rows in menus and lists |
-| `rounded-md` | 8 px | Buttons, fields, tooltips |
-| `rounded-lg` | 10 px | Dialogs, alerts |
-| `rounded-xl` | 14 px | Cards |
+| `rounded-xs` | 5 px | Checkboxes, the smallest counts |
+| `rounded-sm` | 8 px | Badges, filter chips, tags, rows in menus and lists |
+| `rounded-md` | 11 px | Buttons, fields, tooltips |
+| `rounded-lg` | 14 px | Dialogs, alerts |
+| `rounded-xl` | 20 px | Cards |
 
-Set `--radius: 0.5rem` for a stricter look, or `0.875rem` for a softer one. At `0`, every corner is square. The two smallest stop at 5 px and 8 px, so a checkbox is never a circle and a badge never a pill.
+Set `--radius: 0.625rem` for the corners of shadcn/ui, or `0.375rem` for a stricter look. At `0`, every corner is square. The two smallest stop at 5 px and 8 px, so a checkbox is never a circle and a badge never a pill.
 
 Only things that are round by nature are always round: avatars, radio buttons, switches, dots, slider handles, progress tracks and spinners.
 

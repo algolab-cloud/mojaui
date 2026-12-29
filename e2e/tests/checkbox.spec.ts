@@ -3,7 +3,7 @@
 // shadcn's size and radius, the tick and dash show, a form sends false for an
 // unchecked box, the server-owned indeterminate state follows the server, and
 // every example passes axe in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to checkboxes, radios,
 // buttons and the like with Option+Tab, because "Press Tab to highlight each
@@ -95,7 +95,7 @@ test.describe("keyboard and pointer", () => {
 });
 
 test.describe("shadcn's box", () => {
-  test("is 16 px square, 4 px round, 1 px bordered, with a visible tick", async ({
+  test("is 16 px square, rounded-xs, 1 px bordered, with a visible tick", async ({
     page,
     gotoExample,
   }) => {
@@ -113,15 +113,40 @@ test.describe("shadcn's box", () => {
     expect(style).toEqual({
       width: "16px",
       height: "16px",
-      radius: "4px",
+      radius: corners.xs,
       border: "1px",
       appearance: "none",
     });
     // The checked box shows the tick; the unchecked one hides it.
-    const tick = (id: string) =>
-      page.locator(`#${id} ~ svg`);
+    const tick = (id: string) => page.locator(`#${id} ~ svg`);
     await expect(tick("example-news")).toBeVisible();
     await expect(tick("example-terms")).toBeHidden();
+    // Once checked it is drawn to its end.
+    await page.locator("#example-terms").check();
+    await expect(tick("example-terms")).toBeVisible();
+    await expect(tick("example-terms")).toHaveCSS("stroke-dashoffset", "0px");
+  });
+
+  test("a check draws the tick, and under reduced motion it is simply there", async ({
+    page,
+    gotoExample,
+  }) => {
+    const drawn = () =>
+      page.locator("#example-terms").evaluate((el) => {
+        const tick = el.parentElement!.querySelector("svg")!;
+        getComputedStyle(tick).strokeDashoffset;
+        (el as HTMLElement).click();
+        getComputedStyle(tick).strokeDashoffset;
+        return tick
+          .getAnimations()
+          .map((a) => (a as CSSTransition).transitionProperty)
+          .includes("stroke-dashoffset");
+      });
+    await gotoExample("checkbox", "basic");
+    expect(await drawn()).toBe(true);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoExample("checkbox", "basic");
+    expect(await drawn()).toBe(false);
   });
 
   test("a checked box is filled with the primary colour", async ({
@@ -151,11 +176,15 @@ test.describe("forms", () => {
       page.evaluate(() => {
         const form = document.createElement("form");
         const root = document.querySelector("#example") as HTMLElement;
-        root.querySelectorAll("input").forEach((i) => form.appendChild(i.cloneNode()));
+        root
+          .querySelectorAll("input")
+          .forEach((i) => form.appendChild(i.cloneNode()));
         // Clone loses `checked` state set by the user: copy it.
         const originals = root.querySelectorAll("input");
         form.querySelectorAll("input").forEach((c, i) => {
-          (c as HTMLInputElement).checked = (originals[i] as HTMLInputElement).checked;
+          (c as HTMLInputElement).checked = (
+            originals[i] as HTMLInputElement
+          ).checked;
         });
         return [...new FormData(form).entries()];
       });
@@ -187,9 +216,8 @@ test.describe("in a field", () => {
     );
     // The box comes first in a horizontal field, as in shadcn.
     const boxX = (await box.boundingBox())!.x;
-    const labelX = (await page
-      .locator("#example-terms-label")
-      .boundingBox())!.x;
+    const labelX = (await page.locator("#example-terms-label").boundingBox())!
+      .x;
     expect(boxX).toBeLessThan(labelX);
   });
 
@@ -249,4 +277,38 @@ test.describe("indeterminate (server-owned)", () => {
     await page.locator("#example-mon").check();
     await expect(all).toHaveAttribute("data-indeterminate", "true");
   });
+});
+
+test("checkbox/sizes passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("checkbox", "sizes", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("sizes and tones: the box and its colour", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("checkbox", "sizes");
+  for (const [id, size] of [
+    ["example-small", 14],
+    ["example-done", 16],
+    ["example-delete", 20],
+  ] as const) {
+    const box = (await page.locator(`#${id}`).boundingBox())!;
+    expect(box.width).toBe(size);
+    expect(box.height).toBe(size);
+  }
+  const ground = (id: string) =>
+    page
+      .locator(`#${id}`)
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await ground("example-done")).not.toBe(await ground("example-small"));
+  expect(await ground("example-delete")).not.toBe(await ground("example-done"));
 });

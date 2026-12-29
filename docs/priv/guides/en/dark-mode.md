@@ -12,7 +12,7 @@ Put `class="dark"` or `data-theme="dark"` on `<html>`. Either works, and nothing
 
 ## In a new Phoenix app
 
-`mix phx.new` already has a switch with three choices: the system's, light and dark. It sets `data-theme`, which MojaUI understands. There is nothing to do.
+`mix phx.new` already has a switch with three choices: the system's, light and dark. It sets `data-theme`, which mojaui understands. There is nothing to do.
 
 ## A switch of your own
 
@@ -63,6 +63,6 @@ Use the colour names of the theme and you rarely need `dark:` at all. `bg-card` 
 
 ## Good to know
 
-- `init` turns the dark variant of a new Phoenix app into a comment, because it only knew `data-theme`. MojaUI's own knows both.
+- `init` turns the dark variant of a new Phoenix app into a comment, because it only knew `data-theme`. mojaui's own knows both.
 - Charts change their colours by themselves when the theme changes.
 - Dark is not light turned round. Look at your own colours in both. [Theming](/docs/theming) shows where each pair is set.

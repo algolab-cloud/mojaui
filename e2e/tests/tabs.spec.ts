@@ -3,11 +3,15 @@
 // person's choice reaching the server; panels the server keeps patching (a
 // live form keeps focus and caret); ARIA across ticks, a reconnect and live
 // navigation; nav_tabs as links with aria-current; axe in both themes.
-import { test, expect, type Page } from "../fixtures/moja";
+import { test, expect, type Page, corners } from "../fixtures/moja";
+import type { Locator } from "@playwright/test";
 
 type Settle = {
   page: Page;
-  serverTickWhileOpen: (page: Page, options: { ticks: number }) => Promise<unknown>;
+  serverTickWhileOpen: (
+    page: Page,
+    options: { ticks: number },
+  ) => Promise<unknown>;
   reconnect: (page: Page) => Promise<unknown>;
 };
 
@@ -73,6 +77,31 @@ const panel = (page: Page, id: string, value: string) =>
 async function expectSelected(page: Page, id: string, value: string) {
   await expect(tab(page, id, value)).toHaveAttribute("aria-selected", "true");
   await expect(panel(page, id, value)).toBeVisible();
+}
+
+// The raised box is the list's `::before`, which slides to the selected tab. A
+// browser without CSS anchors raises the tab itself.
+async function expectMarked(selected: Locator) {
+  await expect
+    .poll(() =>
+      selected.evaluate((el) => {
+        const raised = (style: CSSStyleDeclaration) =>
+          style.boxShadow !== "none" &&
+          style.backgroundColor !== "rgba(0, 0, 0, 0)";
+        if (!CSS.supports("anchor-scope: --x"))
+          return raised(getComputedStyle(el));
+        const list = el.closest("[data-slide]") as HTMLElement;
+        const mark = getComputedStyle(list, "::before");
+        const box = el.getBoundingClientRect();
+        const left = box.left - list.getBoundingClientRect().left;
+        return (
+          raised(mark) &&
+          Math.abs(parseFloat(mark.left) - left) < 1 &&
+          Math.abs(parseFloat(mark.width) - box.width) < 1
+        );
+      }),
+    )
+    .toBe(true);
 }
 
 test.describe("keyboard (APG Tabs)", () => {
@@ -445,14 +474,7 @@ test.describe("nav_tabs", () => {
     await team.click();
     await expect(page).toHaveURL(/section=team/);
     await expect(team).toHaveAttribute("aria-current", "page");
-    // The current link has the selected look.
-    const bg = await team.evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
-    );
-    const other = await profile.evaluate(
-      (el) => getComputedStyle(el).backgroundColor,
-    );
-    expect(bg).not.toBe(other);
+    await expectMarked(team);
   });
 });
 
@@ -470,17 +492,14 @@ test.describe("shape", () => {
       return { padding: s.paddingTop, radius: s.borderTopLeftRadius };
     });
     expect(style.padding).toBe("3px");
-    expect(style.radius).toBe("10px");
-    const selected = await tab(page, "tabs-basic", "account").evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { shadow: s.boxShadow, radius: s.borderTopLeftRadius };
-    });
-    expect(selected.shadow).not.toBe("none");
-    expect(selected.radius).toBe("8px");
-    const other = await tab(page, "tabs-basic", "password").evaluate(
-      (el) => getComputedStyle(el).boxShadow,
-    );
-    expect(other).toBe("none");
+    expect(style.radius).toBe(corners.lg);
+    const account = tab(page, "tabs-basic", "account");
+    await expectMarked(account);
+    expect(
+      await account.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+    ).toBe(corners.md);
+    await tab(page, "tabs-basic", "password").click();
+    await expectMarked(tab(page, "tabs-basic", "password"));
   });
 });
 

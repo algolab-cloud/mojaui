@@ -85,4 +85,37 @@ defmodule MojaUIDocs.Components.SpinnerTest do
       assert MojaUIDocs.SwDoc.attr_doc(sw, :spinner, attr), "spinner.sw.md lacks #{attr}"
     end
   end
+
+  test "the other signs are one named status, whose parts take turns and can stand still" do
+    for {variant, parts} <- [{"dots", 3}, {"bars", 3}, {"grid", 9}] do
+      with_locale("sw", fn ->
+        assigns = %{variant: variant}
+        html = rendered_to_string(~H|<Spinner.spinner id="p1" size="lg" variant={@variant} />|)
+
+        assert attr_of(html, "#p1", "role") == "status"
+        assert attr_of(html, "#p1", "aria-label") == "Inapakia"
+        assert "size-6" in classes(html, "#p1")
+        refute "animate-spin" in classes(html, "#p1")
+
+        drawn = html |> LazyHTML.from_fragment() |> LazyHTML.query("#p1 rect")
+        assert Enum.count(drawn) == parts
+
+        delays =
+          for class <- LazyHTML.attribute(drawn, "class") do
+            assert class =~ "motion-reduce:animate-none"
+            Regex.run(~r/animation-delay:([^\]]+)/, class) |> List.last()
+          end
+
+        assert length(Enum.uniq(delays)) >= 3
+      end)
+    end
+  end
+
+  test "an unknown variant raises with the allowed values" do
+    assigns = %{}
+
+    assert_raise ArgumentError, ~r/"wheel".*variant/s, fn ->
+      rendered_to_string(~H|<Spinner.spinner variant="wheel" />|)
+    end
+  end
 end

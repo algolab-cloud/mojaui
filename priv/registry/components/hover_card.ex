@@ -26,6 +26,9 @@ defmodule MojaUI.Components.HoverCard do
   The card sits under the link (`side="bottom"`), its start edge lined up with
   the link's (`align="start"`), 4 px away (`side_offset`).
 
+  `size` on the content is its width and its space: `sm` for a line or two, `default`,
+  or `lg` for a profile with a picture.
+
   The wrapper is `phx-update="ignore"`, so a patch never strips what UI SDK
   wrote. When the server changes what is inside, the wrapper's id carries a
   short hash of it, so LiveView mounts the widget again. The element keeps
@@ -57,10 +60,16 @@ defmodule MojaUI.Components.HoverCard do
   # `data-ending-style` in place of tw-animate-css; `m-0` against the top
   # layer's `margin: auto`.
   @content "z-50 m-0 w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 " <>
-             "text-popover-foreground shadow-md transition-[opacity,scale] duration-150 ease-out " <>
+             "text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
              "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
              "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
              "motion-reduce:transition-none"
+
+  @sizes %{
+    "sm" => "w-52 p-3 text-sm",
+    "default" => nil,
+    "lg" => "w-80 max-w-[calc(100vw-1rem)] p-5"
+  }
 
   attr :id, :string,
     required: true,
@@ -136,12 +145,23 @@ defmodule MojaUI.Components.HoverCard do
   attr :side_offset, :integer, default: 4, doc: "Pixels between the link and the card."
 
   attr :align_offset, :integer, default: 0, doc: "Moves it along that edge, in px."
+
+  attr :size, :string,
+    default: "default",
+    values: ~w(sm default lg),
+    doc: "The width and the space inside: 13, 16 or 20rem wide."
+
   attr :class, :any, default: nil, doc: "Merged with the card's classes; yours win (`w-80`)."
   attr :rest, :global
   slot :inner_block, required: true
 
   def hover_card_content(assigns) do
-    assigns = assign(assigns, :content, @content)
+    unless is_map_key(@sizes, assigns.size) do
+      raise ArgumentError,
+            "<.hover_card_content> has no size #{inspect(assigns.size)}; use sm, default or lg"
+    end
+
+    assigns = assign(assigns, :content, [@content, @sizes[assigns.size]])
 
     ~H"""
     <ui-hover-card-content

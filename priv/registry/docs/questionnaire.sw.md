@@ -56,6 +56,8 @@ kisome namba, kichwa na maelezo yake.
 - `on_step`: Jina la tukio la kuendelea, kurudi na kuruka, na la kurejesha fomu baada ya kuunganishwa tena. Hupokea `step`, hatua iliyoombwa.
 - `on_submit`: `phx-submit` ya hatua ya mwisho.
 - `target`: `phx-target` ya matukio hayo matatu.
+- `progress`: umbali uliofikiwa: `text` (kwa maneno) au `bar` (kwa maneno na upau).
+- `animate`: kila swali linapanda mahali pake.
 - `submit_label`: Kitufe cha hatua ya mwisho. Kawaida ni neno lililotafsiriwa la "Submit".
 - `class`: Huunganishwa baada ya madarasa ya msingi.
 - `rest`: Huwekwa kwenye `<form>`.

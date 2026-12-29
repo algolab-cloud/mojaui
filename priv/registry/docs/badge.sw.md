@@ -10,16 +10,20 @@ HTML tu, hakuna JavaScript. Inatoa `<span>`, au kiungo ukiweka `navigate`, `patc
 <.badge navigate="/payments?filter=late">Zilizochelewa</.badge>
 ```
 
-Beji haina rangi zake kwa hali za bidhaa. Neno kama "imelipwa" au "inasubiri" ni `variant` ya kawaida lenye maandishi yako, ili maktaba ibaki bila msamiati wa bidhaa yoyote. Beji iliyo kiungo inapata kitovu cha kibodi na muhtasari wa kitovu wa mandhari; aikoni ndani yake ni `size-3`.
+`success`, `warning`, `info` na `destructive-soft` ni rangi hafifu yenye ikoni ya rangi, na maandishi yana rangi ya ukurasa, kwa hiyo yanasomeka kwenye mwanga na giza. Zinataja hali ya kitu, si kitu chenyewe: wewe ndiye unayesema hali yako ipi ni `success`. Beji iliyo kiungo inapata kitovu cha kibodi na muhtasari wa kitovu wa mandhari; aikoni ndani yake ni `size-3`.
 
 Maandishi yako kwenye mstari wenye urefu sawa na herufi (`text-xs`, px 16), bila sanduku la kukata lililo bana kuliko hilo, kwa hiyo mikia ya herufi kama g, j, p, q na y haikatwi kamwe.
 
+`hover="grow"` huacha beji ambayo ni kiungo ikue kidogo chini ya kielekezi na kwa kitovu cha kibodi. Beji ambayo ni lebo tu haibonyezwi, kwa hiyo huko inatoa kosa.
+
 ## Sifa
 
-- `variant`: mwonekano: `default`, `secondary`, `destructive`, `outline`, `ghost` au `link`.
+- `variant`: mwonekano: `default`, `secondary`, `destructive`, `outline`, `ghost`, `link`, au rangi hafifu za hali: `success`, `warning`, `info` na `destructive-soft`.
+- `dot`: nukta kabla ya maandishi: `none`, `still` au `pulse` (inayopiga).
 - `navigate`: unatoa kiungo kinachohamia LiveView mpya.
 - `patch`: unatoa kiungo kinachosasisha LiveView ya sasa.
 - `href`: unatoa kiungo cha kawaida.
+- `hover`: `none` au `grow`: beji ambayo ni kiungo inakua kidogo.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye `span` au kiungo: `id`, `title`, `aria-*`, `phx-*`.
 - `inner_block`: maandishi ya beji.

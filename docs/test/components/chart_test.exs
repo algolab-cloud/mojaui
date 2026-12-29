@@ -109,4 +109,121 @@ defmodule MojaUIDocs.Components.ChartTest do
     assert html =~ "<td>—</td>"
     assert html =~ "<td>0</td>"
   end
+
+  describe "looks" do
+    defp look(html), do: Jason.decode!(attr_of(html, "#c-canvas", "data-look"))
+
+    test "without any, the names are the ones that change nothing" do
+      assigns = %{options: @options}
+      html = rendered_to_string(~H|<Chart.chart id="c" label="Calls" options={@options} />|)
+
+      assert look(html) == %{
+               "fill" => nil,
+               "stroke" => nil,
+               "glow" => false,
+               "dots" => nil,
+               "reveal" => "none",
+               "highlight" => false,
+               "trace" => false,
+               "legend" => "auto",
+               "legendShape" => "dot",
+               "tooltip" => "card",
+               "brush" => false,
+               "group" => nil,
+               "loading" => false
+             }
+
+      refute html =~ "chart-background"
+      refute html =~ "chart-loading"
+      assert attr_of(html, "#c-canvas", "data-select") == nil
+      assert attr_of(html, "#c-canvas", "phx-target") == nil
+    end
+
+    test "each name reaches the hook" do
+      assigns = %{options: @options}
+
+      html =
+        rendered_to_string(~H"""
+        <Chart.chart
+          id="c"
+          label="Calls"
+          options={@options}
+          fill="hatched"
+          stroke="flowing"
+          glow
+          dots="halo"
+          reveal="edges"
+          highlight
+          trace
+          legend="end"
+          legend_shape="bar"
+          tooltip="glass"
+          brush
+          group="calls"
+          on_select="pick"
+          target="#there"
+        />
+        """)
+
+      assert %{
+               "fill" => "hatched",
+               "stroke" => "flowing",
+               "glow" => true,
+               "dots" => "halo",
+               "reveal" => "edges",
+               "highlight" => true,
+               "trace" => true,
+               "legend" => "end",
+               "legendShape" => "bar",
+               "tooltip" => "glass",
+               "brush" => true,
+               "group" => "calls"
+             } = look(html)
+
+      assert attr_of(html, "#c-canvas", "data-select") == "pick"
+      assert attr_of(html, "#c-canvas", "phx-target") == "#there"
+    end
+
+    test "a background is drawn for the eye only" do
+      for background <- ~w(dots grid lines checks) do
+        assigns = %{options: @options, background: background}
+
+        html =
+          rendered_to_string(
+            ~H|<Chart.chart id="c" label="x" options={@options} background={@background} />|
+          )
+
+        assert attr_of(html, "[data-slot=chart-background]", "aria-hidden") == "true"
+      end
+    end
+
+    test "while it loads the picture is busy and says so" do
+      assigns = %{options: @options}
+      html = rendered_to_string(~H|<Chart.chart id="c" label="x" options={@options} loading />|)
+      assert attr_of(html, "#c > [role=img]", "aria-busy") == "true"
+      assert "opacity-0" in classes(html, "#c > [role=img]")
+      assert html =~ ~s(data-slot="chart-loading")
+      assert look(html)["loading"]
+    end
+
+    test "a typo raises and names the choices" do
+      for name <- ~w(fill stroke dots reveal legend legend_shape tooltip background)a do
+        assigns = %{looks: %{name => "nope"}, options: @options}
+
+        assert_raise ArgumentError, ~r/#{name}="nope"> must be one of/, fn ->
+          rendered_to_string(~H|<Chart.chart id="c" label="x" options={@options} {@looks} />|)
+        end
+      end
+    end
+
+    test "a typo in one series raises, with atom and with string keys" do
+      for series <- [%{type: "bar", fill: "nope"}, %{"type" => "line", "dots" => "nope"}] do
+        assigns = %{options: %{series: [series]}}
+
+        assert_raise ArgumentError, ~r/series (fill|dots)="nope"/, fn ->
+          rendered_to_string(~H|<Chart.chart id="c" label="x" options={@options} />|)
+        end
+      end
+    end
+  end
 end

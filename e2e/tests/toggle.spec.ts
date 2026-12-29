@@ -1,7 +1,7 @@
 // Toggle (class A): aria-pressed flips and reaches the server, the browser's own
 // toggles hold across server patches, the shadcn sizes, disabled, the keyboard,
 // and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const tabKey = (browserName: string) =>
   browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
@@ -212,7 +212,7 @@ test.describe("shape", () => {
       const s = getComputedStyle(el);
       return { radius: s.borderTopLeftRadius, border: s.borderTopWidth };
     });
-    expect(style).toEqual({ radius: "8px", border: "1px" });
+    expect(style).toEqual({ radius: corners.md, border: "1px" });
 
     await gotoExample("toggle", "icon");
     const plain = await page

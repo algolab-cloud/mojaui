@@ -16,9 +16,11 @@ HTML tu, hakuna JavaScript. Sehemu tatu, kama shadcn/ui new-york v4: `alert/1`, 
 </.alert>
 ```
 
+`success`, `warning` na `info` ni rangi hafifu yenye ikoni ya rangi; maandishi hubaki na rangi ya ukurasa.
+
 Slot ya `icon` ni ya hiari. Ikiwepo, aikoni ina safu yake (`size-4`, rangi ileile ya maandishi); isipokuwepo, maandishi yanatumia upana wote.
 
-Jukumu linaonyesha ujumbe una sauti gani. Alert ya `default` ni `role="status"`: eneo la tangazo la upole, linasomwa linapotokea bila kukatiza. Alert ya `destructive` ni `role="alert"`: linasomwa mara moja. Weka `role` kuchagua jingine. Alert iliyopo ukurasa unapopakiwa haitangazwi kwa vyovyote; eneo la tangazo hutangaza kinachoongezwa, kwa hiyo onyesha matokeo kwa `:if={@saved}`.
+Jukumu linaonyesha ujumbe una sauti gani. Kila alert isipokuwa `destructive` ni `role="status"`: eneo la tangazo la upole, linasomwa linapotokea bila kukatiza. Alert ya `destructive` ni `role="alert"`: linasomwa mara moja. Weka `role` kuchagua jingine. Alert iliyopo ukurasa unapopakiwa haitangazwi kwa vyovyote; eneo la tangazo hutangaza kinachoongezwa, kwa hiyo onyesha matokeo kwa `:if={@saved}`.
 
 Kijenzi hiki kimoja pia ni taarifa fupi ya ndani chini ya kichwa cha ukurasa (imehifadhiwa, imeshindikana, tahadhari): kichwa peke yake au maelezo peke yake yanatosha.
 
@@ -26,8 +28,11 @@ Kijenzi hiki kimoja pia ni taarifa fupi ya ndani chini ya kichwa cha ukurasa (im
 
 ### alert
 
-- `variant`: mwonekano: `default` au `destructive`.
-- `role`: `status` kwa `default`, `alert` kwa `destructive`, isipokuwa uweke jingine.
+- `variant`: mwonekano: `default`, `destructive`, `success`, `warning` au `info`.
+- `role`: `alert` kwa `destructive`, `status` kwa nyingine, isipokuwa uweke jingine.
+- `dismissible`: kitufe cha kufunga. Kinahitaji `id`.
+- `on_dismiss`, `target`: tukio linalotumwa linapofungwa.
+- `animate`: linafifia na kupanda mahali pake linapoonekana mara ya kwanza.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye kipengele cha nje.
 - `icon`: aikoni ya hiari, kwa kawaida `<.icon name="info" />`. Ni pambo tu.

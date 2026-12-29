@@ -1,5 +1,5 @@
 // Panel: boxed and open, the frame, axe in both themes, the narrow screen.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 for (const example of ["basic", "open", "frame"] as const) {
   test(`the ${example} example has no serious or critical finding`, async ({
@@ -16,13 +16,13 @@ for (const example of ["basic", "open", "frame"] as const) {
   });
 }
 
-test("a boxed panel has a 14px radius and a border; an open one has neither", async ({
+test("a boxed panel has rounded-xl corners and a border; an open one has neither", async ({
   page,
   gotoExample,
 }) => {
   await gotoExample("panel", "basic");
   const boxed = page.locator("#panel-boxed");
-  expect(await boxed.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("14px");
+  expect(await boxed.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe(corners.xl);
   expect(await boxed.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
 
   await gotoExample("panel", "open");

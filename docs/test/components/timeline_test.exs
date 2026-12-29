@@ -64,4 +64,19 @@ defmodule MojaUIDocs.Components.TimelineTest do
   test "a time that is none of the three raises" do
     assert_raise ArgumentError, ~r/at to be/, fn -> render_at("today") end
   end
+
+  test "it moves at first show only when asked" do
+    for on <- [true, false] do
+      assigns = %{on: on}
+
+      html =
+        rendered_to_string(~H"""
+        <MojaUI.Components.Timeline.timeline_item id="x" at={~N[2026-12-22 10:15:00]} animate={@on}>
+          A
+        </MojaUI.Components.Timeline.timeline_item>
+        """)
+
+      assert html =~ "animate-enter" == on
+    end
+  end
 end

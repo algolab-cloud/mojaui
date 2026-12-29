@@ -4,8 +4,8 @@ defmodule MojaUI.Theme.Catalog do
 
   **Every list is append-only.** A preset code holds the position of a choice in
   its list, so a choice that moved, or a value that changed, would change themes
-  people have already saved. The first choice of each list is the look of
-  `moja_ui.css` as it ships.
+  people have already saved. `moja_ui.css` ships with `%MojaUI.Theme{}`: the first
+  choice of each list, and the style "calm". "standard" is shadcn/ui's new-york v4.
 
   The accents and chart sets were found by `scripts/theme-palettes.mjs`.
   `test/moja_ui/theme_catalog_test.exs` proves that every combination passes the
@@ -33,6 +33,12 @@ defmodule MojaUI.Theme.Catalog do
     "0 14px 32px -8px rgb(0 0 0 / 0.26), 0 4px 10px -3px rgb(0 0 0 / 0.14)",
     "0 28px 60px -14px rgb(0 0 0 / 0.36), 0 8px 18px -6px rgb(0 0 0 / 0.18)"
   ]
+  @faint [
+    "0 0 0 0 transparent",
+    "0 1px 2px 0 rgb(0 0 0 / 0.03)",
+    "0 6px 20px -8px rgb(0 0 0 / 0.1)",
+    "0 16px 40px -16px rgb(0 0 0 / 0.16)"
+  ]
   @hard [
     "1px 1px 0 0 rgb(0 0 0 / 0.14)",
     "2px 2px 0 0 rgb(0 0 0 / 0.12)",
@@ -48,7 +54,18 @@ defmodule MojaUI.Theme.Catalog do
     {"raised", %{radius: "0.75rem", density: "0.25rem", border: "1px", elevations: @deep}},
     {"outlined", %{radius: "0.375rem", density: "0.25rem", border: "2px", elevations: @flat}},
     {"sharp", %{radius: "0rem", density: "0.2375rem", border: "1px", elevations: @hard}},
-    {"round", %{radius: "1.375rem", density: "0.2625rem", border: "1px", elevations: @soft}}
+    {"round", %{radius: "1.375rem", density: "0.2625rem", border: "1px", elevations: @soft}},
+    {"calm",
+     %{
+       radius: "0.875rem",
+       density: "0.25rem",
+       border: "1px",
+       elevations: @faint,
+       lines: %{
+         light: {"oklch(0.145 0 0 / 8%)", "oklch(0.145 0 0 / 14%)"},
+         dark: {"oklch(1 0 0 / 7%)", "oklch(1 0 0 / 13%)"}
+       }
+     }}
   ]
 
   ## Radius. "style" is the style's own.
@@ -404,6 +421,9 @@ defmodule MojaUI.Theme.Catalog do
   @menus ~w(solid translucent inverted inverted-translucent)
   @menu_accents ~w(subtle bold)
 
+  # `--motion`: how long everything that moves takes.
+  @motions [{"standard", "1"}, {"none", "0"}, {"quick", "0.6"}, {"slow", "1.6"}]
+
   @options %{
     style: Enum.map(@styles, &elem(&1, 0)),
     base: Enum.map(@bases, &elem(&1, 0)),
@@ -414,20 +434,25 @@ defmodule MojaUI.Theme.Catalog do
     font: Enum.map(@fonts, &elem(&1, 0)),
     radius: Enum.map(@radii, &elem(&1, 0)),
     menu: @menus,
-    menu_accent: @menu_accents
+    menu_accent: @menu_accents,
+    motion: Enum.map(@motions, &elem(&1, 0))
   }
 
   @doc "The ids of a field's choices, in their fixed order."
   @spec options(atom()) :: [String.t()]
   def options(field), do: Map.fetch!(@options, field)
 
-  @doc "A style's radius, density, border width and four elevations."
+  @doc "A style's radius, density, border width, four elevations and, for some, lines."
   @spec style(String.t()) :: map()
   def style(id), do: @styles |> List.keyfind!(id, 0) |> elem(1)
 
   @doc "A radius in rem, or `nil` for the style's own."
   @spec radius(String.t()) :: String.t() | nil
   def radius(id), do: @radii |> List.keyfind!(id, 0) |> elem(1)
+
+  @doc "The value of `--motion` for a choice of movement."
+  @spec motion(String.t()) :: String.t()
+  def motion(id), do: @motions |> List.keyfind!(id, 0) |> elem(1)
 
   @doc "An accent's `{light, dark, dark_text}`, or `nil` for the base's own."
   @spec accent(String.t()) :: {String.t(), String.t(), String.t()} | nil

@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.MojaUi.Lint do
-  @shortdoc "Checks component source against the MojaUI rules"
+  @shortdoc "Checks component source against the mojaui rules"
 
   @moduledoc """
   Checks component source files against the rules in `CONVENTIONS.md`.

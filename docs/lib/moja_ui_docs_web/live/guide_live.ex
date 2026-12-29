@@ -215,7 +215,7 @@ defmodule MojaUIDocsWeb.GuideLive do
             {dgettext("docs", "Use the CLI")}
           </span>
           <span class="text-xs leading-5 text-muted-foreground">
-            {dgettext("docs", "Create a new Phoenix 1.8 app and install MojaUI from the terminal.")}
+            {dgettext("docs", "Create a new Phoenix 1.8 app and install mojaui from the terminal.")}
           </span>
         </a>
         <a
@@ -227,7 +227,7 @@ defmodule MojaUIDocsWeb.GuideLive do
             {dgettext("docs", "Existing project")}
           </span>
           <span class="text-xs leading-5 text-muted-foreground">
-            {dgettext("docs", "Add MojaUI to a Phoenix LiveView app you already created.")}
+            {dgettext("docs", "Add mojaui to a Phoenix LiveView app you already created.")}
           </span>
         </a>
       </div>

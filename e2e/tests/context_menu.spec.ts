@@ -6,7 +6,7 @@
 // open across server patches; ARIA that survives two ticks, a reconnect and a
 // live navigation; geometry against shadcn/ui; and axe in both themes.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["basic", "with_options", "with_shortcuts"] as const;
 
@@ -487,9 +487,9 @@ test.describe("keys (APG Menu)", () => {
       };
     });
     expect(look).toEqual({
-      radius: "8px",
+      radius: corners.md,
       padding: "4px",
-      itemRadius: "6px",
+      itemRadius: corners.sm,
       itemPaddingStart: "32px", // the examples' items are inset
     });
   });

@@ -1,5 +1,5 @@
 /**
- * MojaUI's Playwright fixtures: the harness every browser test uses.
+ * mojaui's Playwright fixtures: the harness every browser test uses.
  *
  *     import { test, expect } from "../fixtures/moja";
  *
@@ -81,6 +81,18 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+/**
+ * The corners of `rounded-xs` to `rounded-xl` with the theme as it ships
+ * (`--radius: 0.875rem`), as a browser computes them. Only this place knows the numbers.
+ */
+export const corners = {
+  xs: "5px",
+  sm: "8px",
+  md: "11.2px",
+  lg: "14px",
+  xl: "19.6px",
+};
 
 export type Theme = "light" | "dark";
 export type Locale = "en" | "sw";
@@ -220,11 +232,15 @@ export async function gotoExample(
 async function settled(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const until = performance.now() + 3000;
-    for (let still = 0; still < 3 && performance.now() < until; ) {
+    for (let still = 0; still < 3 && performance.now() < until;) {
       await new Promise((done) => requestAnimationFrame(done));
-      const moving = document.getAnimations().some(
-        (a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime),
-      );
+      const moving = document
+        .getAnimations()
+        .some(
+          (a) =>
+            a.playState === "running" &&
+            Number.isFinite(a.effect?.getComputedTiming().endTime),
+        );
       still = moving ? 0 : still + 1;
     }
   });
@@ -232,7 +248,10 @@ async function settled(page: Page): Promise<void> {
 
 export async function axeCheck(page: Page, { without = [] as string[] } = {}) {
   await settled(page);
-  const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).disableRules(without).analyze();
+  const results = await new AxeBuilder({ page })
+    .withTags(AXE_TAGS)
+    .disableRules(without)
+    .analyze();
   const blocking = results.violations.filter((v) =>
     BLOCKING.has(v.impact ?? ""),
   );
@@ -552,3 +571,15 @@ export const test = base.extend<MojaFixtures>({
 });
 
 export { expect };
+
+/** Waits until an element stands still: something that was let go glides to its place. */
+export const still = (el: Locator) =>
+  el.evaluate(async (el) => {
+    let last = "";
+    for (let same = 0, i = 0; same < 3 && i < 120; i++) {
+      const { x, y } = el.getBoundingClientRect();
+      same = `${x} ${y}` === last ? same + 1 : 0;
+      last = `${x} ${y}`;
+      await new Promise(requestAnimationFrame);
+    }
+  });

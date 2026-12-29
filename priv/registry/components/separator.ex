@@ -20,6 +20,15 @@ defmodule MojaUI.Components.Separator do
   A horizontal separator is `h-px w-full`; a vertical one is `w-px` and
   `h-full`, so it needs a parent with a height (a flex row with `h-5`, say).
 
+  `variant` changes the line: `dashed`, `dotted`, or `fade`, which is clear at both
+  ends. With content it is a line with words in it, at the `align` you choose:
+
+      <.separator>or</.separator>
+      <.separator align="start" variant="dashed">Earlier</.separator>
+
+  The words are ordinary text and are read out; only the lines beside them are
+  decoration. A labelled separator is horizontal, and needs no `decorative`.
+
   ## Keyboard
 
   Pattern: none
@@ -29,6 +38,18 @@ defmodule MojaUI.Components.Separator do
   use MojaUI.Component
 
   @moja_ui_name "separator"
+
+  # The line of the other variants: a border or a gradient in place of the fill.
+  @lines %{
+    {"solid", "horizontal"} => nil,
+    {"solid", "vertical"} => nil,
+    {"dashed", "horizontal"} => "border-t border-dashed bg-transparent",
+    {"dashed", "vertical"} => "border-s border-dashed bg-transparent",
+    {"dotted", "horizontal"} => "border-t border-dotted bg-transparent",
+    {"dotted", "vertical"} => "border-s border-dotted bg-transparent",
+    {"fade", "horizontal"} => "bg-linear-to-r from-transparent via-border to-transparent",
+    {"fade", "vertical"} => "bg-linear-to-b from-transparent via-border to-transparent"
+  }
 
   # The class strings of the shadcn/ui new-york v4 `separator` registry item. The
   # two `data-[orientation=…]` halves are split by orientation, so an unknown
@@ -46,6 +67,16 @@ defmodule MojaUI.Components.Separator do
 
   attr :orientation, :string, default: "horizontal", values: ~w(horizontal vertical)
 
+  attr :variant, :string,
+    default: "solid",
+    values: ~w(solid dashed dotted fade),
+    doc: "The line. `fade` is clear at both ends."
+
+  attr :align, :string,
+    default: "center",
+    values: ~w(start center end),
+    doc: "Where the words of a labelled separator stand."
+
   attr :decorative, :boolean,
     default: true,
     doc:
@@ -54,9 +85,48 @@ defmodule MojaUI.Components.Separator do
 
   attr :class, :any, default: nil
   attr :rest, :global
+  slot :inner_block, doc: "Words in the line, such as \"or\". Horizontal only."
+
+  def separator(%{inner_block: [_ | _]} = assigns) do
+    if assigns.orientation != "horizontal" do
+      raise ArgumentError, "<.separator> with words in it must be horizontal."
+    end
+
+    assigns =
+      assigns
+      |> assign(:line, cn(["h-px min-w-4 flex-1 bg-border", line(assigns.variant, "horizontal")]))
+      # A line on one side only fades away from the words.
+      |> assign(:lead, assigns.variant == "fade" && "from-transparent to-border rtl:-scale-x-100")
+      |> assign(
+        :trail,
+        assigns.variant == "fade" && "from-border to-transparent rtl:-scale-x-100"
+      )
+
+    ~H"""
+    <div
+      data-slot="separator"
+      data-orientation="horizontal"
+      class={cn(["flex w-full items-center gap-3 text-xs text-muted-foreground", @class])}
+      {@rest}
+    >
+      <span :if={@align != "start"} aria-hidden="true" class={cn([@line, @lead])}></span>
+      <span data-slot="separator-label" class="min-w-0">{render_slot(@inner_block)}</span>
+      <span :if={@align != "end"} aria-hidden="true" class={cn([@line, @trail])}></span>
+    </div>
+    """
+  end
 
   def separator(assigns) do
-    assigns = assign(assigns, :classes, cn([variants(@styles, assigns), assigns.class]))
+    assigns =
+      assign(
+        assigns,
+        :classes,
+        cn([
+          variants(@styles, assigns),
+          line(assigns.variant, assigns.orientation),
+          assigns.class
+        ])
+      )
 
     ~H"""
     <div
@@ -68,5 +138,16 @@ defmodule MojaUI.Components.Separator do
       {@rest}
     />
     """
+  end
+
+  defp line(variant, orientation) do
+    case @lines do
+      %{{^variant, ^orientation} => class} ->
+        class
+
+      _ ->
+        raise ArgumentError,
+              "<.separator> has no variant #{inspect(variant)}; use solid, dashed, dotted or fade"
+    end
   end
 end

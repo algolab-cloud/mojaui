@@ -132,4 +132,32 @@ defmodule MojaUIDocs.Components.TagsInputTest do
       assert render_component(Suggestions, id: "example") =~ "Ongeza Mahindi"
     end)
   end
+
+  test "the looks and heights of an input" do
+    box = ~s([data-slot="tags-input-box"])
+
+    assert "bg-muted" in classes(tags(variant: "filled"), box)
+    assert "border-x-0" in classes(tags(variant: "underline"), box)
+    assert "min-h-10" in classes(tags(size: "lg"), box)
+    assert tags([]) == tags(variant: "outline", size: "default")
+    assert "py-1" in classes(tags([]), box)
+    refute "content-start" in classes(tags([]), box)
+
+    # Where tags move, a second row must not push the first.
+    for extra <- [[size: "sm"], [size: "lg"], [animate: true]] do
+      assert "content-start" in classes(tags(extra), box)
+    end
+
+    assert "py-1.25" in classes(tags(animate: true), box)
+    refute "py-1" in classes(tags(animate: true), box)
+  end
+
+  test "movement only when asked, with its length on the tags the browser draws" do
+    assert attr_of(tags([]), ~s([data-slot="tags-input"]), "data-animate") == nil
+    refute tags([]) =~ "duration-(--motion-base)"
+
+    html = tags(animate: true)
+    assert attr_of(html, ~s([data-slot="tags-input"]), "data-animate") == ""
+    assert html =~ ~r/<template.*duration-\(--motion-base\).*<\/template>/s
+  end
 end

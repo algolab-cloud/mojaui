@@ -32,6 +32,8 @@ Kivinjari kisicho na `<details name>` (Firefox kabla ya 130) hufungua vipengee k
 - `id`: Hutangulia vitambulisho vya vipengee na, pamoja na tokeni, hutaja kikundi (`name` ya kila `<details>`).
 - `type`: `single` huacha kipengee kimoja wazi kwa wakati mmoja; `multiple` huruhusu vingi.
 - `value`: Kipengee ambacho seva inakifungua (maandishi au atomi), au orodha yake kwa `multiple`. Mabadiliko hubadilisha vipengee ambavyo hali yake ilibadilika.
+- `variant`: `line` (mstari kati ya vipengele) au `separate` (kila kimoja kisanduku chake).
+- `icon` kwenye `accordion_trigger`: `chevron`, `plus` au `none`.
 - `class`: Madarasa ya ziada, yanaunganishwa mwisho.
 - `rest`: Sifa nyingine, huwekwa kwenye kipengele cha mzizi.
 - `inner_block`: Vipengee. `:let` hutoa `%{name:, group:, open_values:}`: viweke kwa `{a}` kwenye kila kipengee.

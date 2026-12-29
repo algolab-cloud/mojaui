@@ -22,6 +22,9 @@ defmodule MojaUI.Components.BarList do
   all values above zero. A `nil` value is missing: it shows a dash, not a zero.
   A value below zero keeps its number but has no bar and no share. With no items, `empty` is shown in place of the list.
 
+  `hover="dim"` lets the other bars step back while the pointer is on a row. The words stay
+  as they are.
+
   `title` is the heading and also the list's accessible name. The bars are
   decorative: the value and the share are in the text beside them.
 
@@ -35,6 +38,7 @@ defmodule MojaUI.Components.BarList do
   use Gettext, backend: MojaUI.Host.Gettext
 
   @moja_ui_name "bar_list"
+  @hovers ~w(none dim)
 
   attr :id, :string, default: nil
   attr :title, :string, required: true, doc: "The heading, also the list's accessible name."
@@ -52,6 +56,16 @@ defmodule MojaUI.Components.BarList do
     doc: "Shown when there are no items. Defaults to \"No data\"."
 
   attr :class, :any, default: nil
+
+  attr :animate, :boolean,
+    default: false,
+    doc: "The bars fill from nothing when the list first shows. A later change always moves."
+
+  attr :hover, :string,
+    default: "none",
+    values: @hovers,
+    doc: "`dim`: the other bars step back while the pointer is on a row."
+
   attr :rest, :global
 
   def bar_list(assigns) do
@@ -79,6 +93,7 @@ defmodule MojaUI.Components.BarList do
     <div
       id={@id}
       data-slot="bar-list"
+      data-hover={hover(@hover)}
       class={
         cn(["min-w-0", @framed && "overflow-hidden rounded-xl border border-border p-4", @class])
       }
@@ -114,7 +129,12 @@ defmodule MojaUI.Components.BarList do
           >
             <i
               data-slot="bar-list-fill"
-              class={["absolute inset-y-0 start-0 rounded-full", fill(row.tone)]}
+              class={[
+                "absolute inset-y-0 start-0 rounded-full duration-(--motion-slow) ease-enter",
+                if(@hover == "dim", do: "transition-[width,opacity]", else: "transition-[width]"),
+                @animate && "animate-fill",
+                fill(row.tone)
+              ]}
               style={"width: #{row.width}%"}
             ></i>
           </span>
@@ -130,6 +150,14 @@ defmodule MojaUI.Components.BarList do
       </ul>
     </div>
     """
+  end
+
+  defp hover("none"), do: nil
+  defp hover(hover) when hover in @hovers, do: hover
+
+  defp hover(hover) do
+    raise ArgumentError,
+          "<.bar_list> has no hover #{inspect(hover)}; use one of #{inspect(@hovers)}"
   end
 
   # The list holds the columns and each row takes them over (subgrid), so every

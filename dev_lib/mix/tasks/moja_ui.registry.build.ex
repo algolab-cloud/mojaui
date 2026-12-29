@@ -4,7 +4,7 @@ defmodule Mix.Tasks.MojaUi.Registry.Build do
   @moduledoc """
   Builds the generated registry files from the per-component parts.
 
-  This is a development task of the MojaUI repository. It is never shipped to
+  This is a development task of the mojaui repository. It is never shipped to
   hosts (it lives in `dev_lib/`).
 
       mix moja_ui.registry.build

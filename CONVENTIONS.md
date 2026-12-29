@@ -1,6 +1,6 @@
-# MojaUI conventions
+# mojaui conventions
 
-This is the rulebook for every component in MojaUI. A component that breaks a
+This is the rulebook for every component in mojaui. A component that breaks a
 rule here is not done, even if its tests pass. The rules are checked by
 `mix moja_ui.lint`, by the render and browser tests, and by a reviewer reading
 the diff.
@@ -168,7 +168,21 @@ Further rules:
 - **Right-to-left.** Logical utilities, and `dir` is honoured (see "Direction").
 - **Names.** Anything announced (`aria-label`, `sr-only` text, `title`) goes
   through `dgettext`. An icon that carries no meaning has `aria-hidden="true"`.
-- **Motion.** Transitions use `motion-reduce:` variants or stay under 200 ms.
+- **Motion.** New movement takes its length from `--motion`: `duration-(--motion-fast)`
+  (150 ms), `-base` (240 ms) or `-slow` (400 ms), with `ease-enter`; a press is
+  `scale-(--press)`. The theme sets them to 0 under reduced motion. A script that moves
+  something checks the same. Any other transition uses `motion-reduce:` variants or stays
+  under 200 ms. Nothing bounces. Movement at first show is an option, off by default
+  (`animate`), because it runs on every page load.
+- **Movement on hover** is also an option, off by default: `hover`, with `none` first and
+  then only the looks that suit the component: `lift`, `grow`, `tilt`, `nudge`,
+  `nudge-back`, `spread`, `light`, `dim`. The option writes `data-hover`, and the rules for
+  it are in one place in `moja_ui.css`; a component writes no `hover:translate-*`,
+  `hover:scale-*` or `hover:rotate-*`. It changes `translate`, `scale`, `rotate`, a shadow
+  or `opacity`, so nothing beside it moves (a group may spread its own children). It follows
+  `--motion`, works only under `(hover: hover)`, and the keyboard focus gives the same. The
+  place that answers the pointer stays still, so nothing flickers at an edge. It is never
+  the only sign that something can be pressed.
 - **Browser floor:** Chrome 114, Safari 17, Firefox 125 (Popover API,
   `ElementInternals`). The docs state it, and `mix moja_ui.doctor` prints it.
 
@@ -235,7 +249,7 @@ shadcn's names, unchanged: `--background`, `--foreground`, `--card`,
 `--destructive`, `--border`, `--input`, `--ring`, `--chart-1` to `--chart-5`,
 `--sidebar-*`, `--radius`, each with its `-foreground` where shadcn has one.
 
-MojaUI adds four: `--success`, `--warning`, `--info` (each with a foreground) and
+mojaui adds four: `--success`, `--warning`, `--info` (each with a foreground) and
 `--link` (defaults to `--primary`).
 
 Tokens for the look as a whole: `--density` (one step of space), `--border-width`,
@@ -245,8 +259,10 @@ using `h-9`, `border`, `shadow-md` and `bg-popover`; the theme file maps them. S
 length or a shadow by hand, and give the title of a part a `data-slot` that ends in `-title`. See
 `docs/decisions/M4-09-theme-presets.md`.
 
-- Defaults are shadcn's neutral new-york values, light and dark (`.dark` and
-  `[data-theme="dark"]`), with `--radius: 0.625rem`.
+- Defaults are the style "Calm" on shadcn's neutral colours, light and dark (`.dark` and
+  `[data-theme="dark"]`): faint translucent lines, hardly any shadow, `--radius: 0.875rem`.
+  shadcn's own lines, shadows and corners are the style "Standard"
+  (`docs/decisions/M5-02-motion-and-calm.md`).
 - **Components use semantic utilities only:** `bg-primary`,
   `text-muted-foreground`, `border-input`, `bg-popover`. No hex value, no
   Tailwind palette colour (`bg-zinc-900`), no `rounded-[…]`, no bare `rounded`.
@@ -282,16 +298,16 @@ shadcn/ui new-york v4, default control height 36 px (`h-9`). Copy the class
 strings from the registry item, in order, and change only what these rules
 require.
 
-Radius tokens follow `--radius: 0.625rem`:
+Radius tokens follow `--radius: 0.875rem`; the second number is shadcn's, at `0.625rem`:
 
 | Utility | px | Used for |
 |---|---|---|
-| `rounded-xs` | 4 | checkbox, inline code, a count on a 16 px line |
-| `rounded-sm` | 6 | text labels: badges, filter chips, tags, reactions, counts, keys; items inside floating lists (menu items, select options) |
-| `rounded-md` | 8 | controls: buttons, inputs, select triggers, toggles, menu and select lists, tooltips |
-| `rounded-lg` | 10 | dialogs, alerts |
-| `rounded-xl` | 14 | cards |
-| `rounded-2xl` | 18 | large surfaces, where the registry item has it |
+| `rounded-xs` | 5 (4) | checkbox, inline code, a key, a count on a 16 px line |
+| `rounded-sm` | 8 (6) | text labels: badges, filter chips, tags, reactions, counts; controls 24 px high (`xs` buttons); items inside floating lists (menu items, select options) |
+| `rounded-md` | 11.2 (8) | controls: buttons, inputs, select triggers, toggles, menu and select lists, tooltips |
+| `rounded-lg` | 14 (10) | dialogs, alerts |
+| `rounded-xl` | 19.6 (14) | cards |
+| `rounded-2xl` | 25.2 (18) | large surfaces, where the registry item has it |
 | `rounded-full` | – | round things only: avatar, switch, radio, dots, slider handle, progress, spinner, step and timeline markers, carousel arrows |
 
 - Side sheets have no radius.
@@ -579,7 +595,8 @@ missing item, and the template (`.github/pull_request_template.md`) repeats the 
 - [ ] **Class C:** the contract part `js/src/contract/<widget>.json` and the
       widget entry `js/src/<widget>.js`.
 - [ ] **Shape check:** side by side with the shadcn/ui new-york v4 docs page, in
-      both themes, at 1440, 900 and 390 px. Only the focus ring may differ.
+      both themes, at 1440, 900 and 390 px, with the style "Standard". Only the focus
+      ring may differ. Then look at it in "Calm", the default.
 - [ ] **Generated files** rebuilt (`mix moja_ui.registry.build`,
       `cd js && pnpm build`) and not hand-edited.
 - [ ] **Gates clean:** `mix check`, `cd docs && mix precommit`,

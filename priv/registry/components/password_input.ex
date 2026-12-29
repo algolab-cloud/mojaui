@@ -10,6 +10,11 @@ defmodule MojaUI.Components.PasswordInput do
         <.password_input {c} autocomplete="new-password" strength={@strength} />
       </.field>
 
+  `variant` is the look of the box: `outline` (a border, the default), `filled` (a
+  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+  The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+  `password_input` and `phone_input`, so the fields of one form can match.
+
   `autocomplete` is `current-password` unless you give another one.
 
   ## Showing the password
@@ -24,7 +29,20 @@ defmodule MojaUI.Components.PasswordInput do
   The server judges the password and passes `strength`: `0` (nothing to say),
   `1` weak, `2` fair, `3` good or `4` strong. `nil`, the default, draws no line.
   The level is written in words beside the line, is read out when it changes and
-  is part of the input's description.
+  is part of the input's description. `meter` draws it as four `bars` or as one `line`
+  that grows from step to step.
+
+  ## Requirements
+
+  `requirements` lists what the password must have, each with whether it is met, as
+  the server found it. A met one gets a tick, which is drawn as it is met:
+
+      requirements={[
+        %{text: gettext("At least 8 characters"), met: String.length(@password) >= 8},
+        %{text: gettext("A number"), met: @password =~ ~r/\\d/}
+      ]}
+
+  Each is read as "Met" or "Not met", and how many are met is read out when it changes.
 
   ## Caps Lock
 
@@ -67,9 +85,15 @@ defmodule MojaUI.Components.PasswordInput do
         "dark:has-[input[aria-invalid=true]]:ring-destructive/40 " <>
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50",
     variants: [
-      size: %{"default" => "h-9", "sm" => "h-8"}
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent"
+      },
+      size: %{"default" => "h-9", "sm" => "h-8", "lg" => "h-10"}
     ],
-    defaults: [size: @default_size]
+    defaults: [variant: "outline", size: @default_size]
   ]
 
   @field_class "h-full min-w-0 flex-1 bg-transparent ps-3 pe-1 py-1 text-base outline-none " <>
@@ -80,6 +104,13 @@ defmodule MojaUI.Components.PasswordInput do
                   "text-muted-foreground transition-colors hover:text-foreground " <>
                   "motion-reduce:transition-none focus-visible:-outline-offset-2 " <>
                   "disabled:pointer-events-none"
+
+  # The tick is drawn from its short end, as on `checkbox`.
+  @tick "absolute inset-0 m-auto size-3 text-success-foreground opacity-0 " <>
+          "[stroke-dasharray:24] [stroke-dashoffset:-24] " <>
+          "transition-[stroke-dashoffset,opacity] duration-(--motion-base) ease-enter " <>
+          "group-data-[met=true]/requirement:opacity-100 " <>
+          "group-data-[met=true]/requirement:[stroke-dashoffset:0]"
 
   attr :id, :string,
     default: nil,
@@ -99,10 +130,26 @@ defmodule MojaUI.Components.PasswordInput do
     values: [nil, 0, 1, 2, 3, 4],
     doc: "The level the server gives, `0` to `4`. `nil` draws no strength line."
 
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
+  attr :meter, :string,
+    default: "bars",
+    values: ~w(bars line),
+    doc: "How `strength` is drawn: four bars, or one line that grows."
+
+  attr :requirements, :list,
+    default: [],
+    doc: "What the password must have: `%{text: \"…\", met: true}` for each."
+
   attr :size, :string,
     default: @default_size,
-    values: ~w(default sm),
-    doc: "`default` is `h-9` (36 px), `sm` is `h-8`."
+    values: ~w(default sm lg),
+    doc: "`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`."
 
   attr :disabled, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged into the classes of the box, so the caller wins."
@@ -134,7 +181,11 @@ defmodule MojaUI.Components.PasswordInput do
     rest = Map.put_new(assigns.rest, :autocomplete, "current-password")
 
     describedby =
-      [rest[:"aria-describedby"], strength? && "#{assigns.id}-strength"]
+      [
+        rest[:"aria-describedby"],
+        strength? && "#{assigns.id}-strength",
+        assigns.requirements != [] && "#{assigns.id}-requirements"
+      ]
       |> Enum.filter(& &1)
       |> Enum.join(" ")
 
@@ -148,7 +199,16 @@ defmodule MojaUI.Components.PasswordInput do
       |> assign(:rest, rest)
       |> assign(:strength?, strength?)
       |> assign(:classes, cn([variants(@styles, assigns), assigns.class]))
-      |> assign(:field_class, @field_class)
+      |> assign(:met, Enum.count(assigns.requirements, & &1.met))
+      |> assign(:tick, @tick)
+      |> assign(
+        :field_class,
+        cn([
+          @field_class,
+          assigns.size == "lg" && "md:text-base",
+          assigns.variant == "underline" && "ps-1"
+        ])
+      )
       |> assign(:button_class, @button_class)
 
     ~H"""
@@ -195,9 +255,23 @@ defmodule MojaUI.Components.PasswordInput do
         :if={@strength?}
         data-slot="password-strength"
         data-level={@strength}
-        class="mt-2 flex items-center gap-3"
+        class={["mt-2 flex", if(@meter == "line", do: "flex-col gap-1.5", else: "items-center gap-3")]}
       >
-        <span aria-hidden="true" class="flex h-1 flex-1 gap-1">
+        <span
+          :if={@meter == "line"}
+          aria-hidden="true"
+          class="flex h-1 w-full overflow-hidden rounded-full bg-muted"
+        >
+          <span
+            data-slot="password-strength-line"
+            style={"width: #{@strength * 25}%"}
+            class={[
+              "h-full rounded-full transition-[width,background-color] duration-(--motion-slow) ease-enter",
+              fill(1, @strength)
+            ]}
+          />
+        </span>
+        <span :if={@meter == "bars"} aria-hidden="true" class="flex h-1 flex-1 gap-1">
           <span
             :for={step <- 1..4}
             class={["h-full flex-1 rounded-full", fill(step, @strength)]}
@@ -206,13 +280,38 @@ defmodule MojaUI.Components.PasswordInput do
         <span
           id={"#{@id}-strength"}
           aria-live="polite"
-          class="min-w-14 text-end text-xs text-muted-foreground"
+          class={["min-w-14 text-end text-xs text-muted-foreground", @meter == "line" && "min-h-4"]}
         >
           <%= if @strength > 0 do %>
             <span class="sr-only">{dgettext("moja_ui", "Password strength:")}</span>
             {word(@strength)}
           <% end %>
         </span>
+      </div>
+      <div :if={@requirements != []} data-slot="password-requirements" class="mt-2">
+        <ul id={"#{@id}-requirements"} role="list" class="grid gap-1.5">
+          <li
+            :for={requirement <- @requirements}
+            data-met={to_string(requirement.met)}
+            class="group/requirement flex items-center gap-2 text-xs text-muted-foreground transition-colors data-[met=true]:text-foreground"
+          >
+            <span
+              aria-hidden="true"
+              class="relative size-4 shrink-0 rounded-full border border-muted-foreground transition-colors group-data-[met=true]/requirement:border-success group-data-[met=true]/requirement:bg-success"
+            >
+              <.icon name="check" class={@tick} />
+            </span>
+            <span class="sr-only">
+              {if requirement.met,
+                do: dgettext("moja_ui", "Met:"),
+                else: dgettext("moja_ui", "Not met:")}
+            </span>
+            <span>{requirement.text}</span>
+          </li>
+        </ul>
+        <p role="status" class="sr-only">
+          {dgettext("moja_ui", "%{count} of %{total} met", count: @met, total: length(@requirements))}
+        </p>
       </div>
     </div>
     <script :type={Phoenix.LiveView.ColocatedHook} name=".PasswordInput">

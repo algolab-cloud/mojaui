@@ -411,7 +411,7 @@ defmodule MojaUI.Components.TimeInput do
             const parts = this.parts();
             (parts.find((p) => p.value === "") || parts[0])?.focus();
           });
-          // The calendar beside a date: it speaks MojaUI's events, not UI SDK's.
+          // The calendar beside a date: it speaks mojaui's events, not UI SDK's.
           this.el.addEventListener("moja:change", (e) => this.onPicked(e));
           this.el.addEventListener("moja:open-change", (e) => this.onOpen(e));
           this.watchPresses();

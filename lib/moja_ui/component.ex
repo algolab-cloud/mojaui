@@ -1,6 +1,6 @@
 defmodule MojaUI.Component do
   @moduledoc """
-  The first line of every MojaUI component module.
+  The first line of every mojaui component module.
 
       use MojaUI.Component
       use MojaUI.Component, sdk: "0.1.0-beta.26"

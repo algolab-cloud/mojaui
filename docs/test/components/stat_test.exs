@@ -140,4 +140,22 @@ defmodule MojaUIDocs.Components.StatTest do
     assigns = %{}
     assert rendered_to_string(~H|<Stat.stat label="A" value={-1_234_567} />|) =~ "-1,234,567"
   end
+
+  test "animate rolls the digits, keeps the text whole, and needs an id" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <MojaUI.Components.Stat.stat id="s" animate label="Calls" value={1280} spark={[1, 2, 3]} />
+      """)
+
+    assert html =~ ~s(<span class="sr-only">1,280</span>)
+    assert "animate-reveal" in classes(html, "[data-slot=sparkline]")
+
+    assert_raise ArgumentError, ~r/needs an `id`/, fn ->
+      rendered_to_string(~H"""
+      <MojaUI.Components.Stat.stat animate label="Calls" value={1} />
+      """)
+    end
+  end
 end

@@ -1,7 +1,7 @@
 // Typography (class A): the sizes and weights of shadcn's typography page as the
 // browser computes them, the logical (right-to-left) edges of the quote and the
 // list, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["article", "text_styles"] as const;
 
@@ -101,7 +101,7 @@ test.describe("the article", () => {
     ).toBe("24px");
   });
 
-  test("inline code is monospace, semibold, on a muted fill with a 4px radius", async ({
+  test("inline code is monospace, semibold, on a muted fill with rounded-xs corners", async ({
     page,
     gotoExample,
   }) => {
@@ -118,7 +118,7 @@ test.describe("the article", () => {
     });
     expect(style.family).toMatch(/mono|Menlo|Consolas|Courier/i);
     expect(style.weight).toBe("600");
-    expect(style.radius).toBe("4px");
+    expect(style.radius).toBe(corners.xs);
     expect(style.fill).not.toBe("rgba(0, 0, 0, 0)");
   });
 

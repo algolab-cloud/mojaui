@@ -1,8 +1,8 @@
 # Utangulizi
 
-MojaUI ni seti ya vijenzi vya Phoenix LiveView, vyenye mwonekano wa shadcn/ui. Unanakili vijenzi unavyotaka kwenye programu yako, na kuanzia hapo ni msimbo wako. Kifurushi kidogo kinabaki nyuma yao kwa sehemu ambazo lazima ziwe rahisi kusasisha.
+mojaui ni seti ya vijenzi vya Phoenix LiveView, vyenye mwonekano wa shadcn/ui. Unanakili vijenzi unavyotaka kwenye programu yako, na kuanzia hapo ni msimbo wako. Kifurushi kidogo kinabaki nyuma yao kwa sehemu ambazo lazima ziwe rahisi kusasisha.
 
-MojaUI iko katika hatua za mwanzo (pre-alpha): unaweza kuisakinisha kutoka GitHub, lakini majina yanaweza kubadilika. [Mabadiliko](/docs/changelog) yanaeleza kilichokamilika.
+mojaui iko katika hatua za mwanzo (pre-alpha): unaweza kuisakinisha kutoka GitHub, lakini majina yanaweza kubadilika. [Mabadiliko](/docs/changelog) yanaeleza kilichokamilika.
 
 ## Kwa nini kunakili
 
@@ -39,7 +39,7 @@ Seva inamiliki hali. Dialog ina `open`, select ina `value`, jedwali lina query, 
 
 ## Ulinganisho
 
-| Swali | MojaUI | Kifurushi cha vijenzi ndani ya deps | shadcn/ui |
+| Swali | mojaui | Kifurushi cha vijenzi ndani ya deps | shadcn/ui |
 |---|---|---|---|
 | Kwa | Phoenix LiveView | Phoenix LiveView | React |
 | Msimbo uko kwenye programu yako | Ndiyo | Hapana | Ndiyo |
@@ -47,7 +47,7 @@ Seva inamiliki hali. Dialog ina `open`, select ina `value`, jedwali lina query, 
 | Masasisho | Amri moja, mabadiliko yako yanabaki | Amri moja | Kwa mkono au kwa zana yake |
 | Inahitaji Node | Hapana, ila kwa maktaba ya chati ya hiari | Inategemea kifurushi | Ndiyo |
 
-Kifurushi ndani ya `deps/` ni chaguo bora kama hutaki kamwe kumiliki HTML. MojaUI ni ya timu zitakazoibadilisha.
+Kifurushi ndani ya `deps/` ni chaguo bora kama hutaki kamwe kumiliki HTML. mojaui ni ya timu zitakazoibadilisha.
 
 ## Kinachofuata
 

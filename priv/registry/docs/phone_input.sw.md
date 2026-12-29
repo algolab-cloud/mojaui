@@ -14,6 +14,8 @@ Seva hupokea E.164 (`"+255712345678"`) kupitia `<input hidden>`. Namba inaweza k
 
 `value` hufika kupitia `data-moja-value` bila tukio, na alichoandika mtu hubaki seva inaposasisha ukurasa.
 
+`variant` ni mwonekano wa umbo: `outline` (mpaka, wa kawaida), `filled` (usuli wa kijivu) au `underline` (mstari mmoja chini). `size` ni `sm`, `default` au `lg`. Majina ni yale yale kwenye `input`, `textarea`, `native_select`, `number_input`, `password_input` na `phone_input`, kwa hiyo sehemu za fomu moja zinaweza kufanana.
+
 ## Sifa
 
 ### phone_input
@@ -24,7 +26,8 @@ Seva hupokea E.164 (`"+255712345678"`) kupitia `<input hidden>`. Namba inaweza k
 - `value`: namba kwa mfumo wa E.164, au `nil`.
 - `default_country`: msimbo wa herufi mbili unaochaguliwa uga ukiwa mtupu.
 - `countries`: misimbo ya nchi za kuorodhesha, kwa mpangilio.
-- `size`: `default` au `sm`.
+- `variant`: mwonekano wa umbo: `outline` ina mpaka, `filled` ina usuli wa kijivu na `underline` ina mstari mmoja chini. Majina ni yale yale kwenye kila sehemu ya maandishi.
+- `size`: `default` ni `h-9` (px 36), `sm` ni `h-8` na `lg` ni `h-10`.
 - `disabled`: huzima sehemu na kitufe.
 - `required`: namba lazima ijazwe.
 - `class`: huunganishwa na madarasa ya kisanduku.

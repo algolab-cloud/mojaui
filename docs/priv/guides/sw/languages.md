@@ -1,6 +1,6 @@
 # Lugha
 
-Kila neno ambalo kijenzi kinasema chenyewe linapitia Gettext: "Close", "Loading", "Page 2 of 5", na linalosikika kwa msomaji wa skrini tu. MojaUI inakuja na Kiingereza na Kiswahili. Lugha nyingine ni zako kuongeza.
+Kila neno ambalo kijenzi kinasema chenyewe linapitia Gettext: "Close", "Loading", "Page 2 of 5", na linalosikika kwa msomaji wa skrini tu. mojaui inakuja na Kiingereza na Kiswahili. Lugha nyingine ni zako kuongeza.
 
 ## Maandishi yalipo
 

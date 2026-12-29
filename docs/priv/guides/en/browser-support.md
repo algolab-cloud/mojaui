@@ -10,7 +10,7 @@
 
 ## Why these
 
-Menus, lists and tooltips lie above everything else on the page. MojaUI leaves that to the browser's Popover API, in place of a script that counts layers. Fields such as select and date picker take part in a form through `ElementInternals`. Firefox was the last to have the Popover API, in version 125.
+Menus, lists and tooltips lie above everything else on the page. mojaui leaves that to the browser's Popover API, in place of a script that counts layers. Fields such as select and date picker take part in a form through `ElementInternals`. Firefox was the last to have the Popover API, in version 125.
 
 ## In an older browser
 

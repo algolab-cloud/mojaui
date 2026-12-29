@@ -2,7 +2,7 @@
 
 Mazungumzo na msaidizi ni LiveView ya kawaida. Seva hupokea maneno ya jibu na kuyatuma; ukurasa hauhitaji skripti yako wala maktaba ya upande wa kivinjari. Mwongozo huu unaonyesha jinsi ya kuyaunganisha ili yabaki mepesi, yaweze kusimamishwa na yavumilie muunganisho unaopotea.
 
-MojaUI haizungumzi na modeli. Unaleta mteja unaoupenda, na kuupa ukurasa maneno yake.
+mojaui haizungumzi na modeli. Unaleta mteja unaoupenda, na kuupa ukurasa maneno yake.
 
 <!-- example: chat/demo -->
 

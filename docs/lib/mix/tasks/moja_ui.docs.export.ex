@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.MojaUi.Docs.Export do
   @shortdoc "Writes the whole site as files, for a server without Elixir"
   @moduledoc """
-  Writes MojaUI's whole site as files, for GitHub Pages or any other server of files.
+  Writes mojaui's whole site as files, for GitHub Pages or any other server of files.
 
       mix moja_ui.docs.export --out DIR --base /mojaui --url https://example.com/mojaui
 

@@ -6,7 +6,7 @@ defmodule MojaUI.Examples.Chart.PieInteractive do
   import MojaUI.Components.Chart
   import MojaUI.Components.NativeSelect
 
-  @keys ~w(phone whatsapp web sms other)
+  @keys ~w(phone chat web sms other)
 
   def title, do: dgettext("examples", "Donut with a choice of channel")
   def description, do: dgettext("examples", "900 calls in June, by channel")
@@ -22,7 +22,7 @@ defmodule MojaUI.Examples.Chart.PieInteractive do
   def render(assigns) do
     channels = [
       {"phone", dgettext("examples", "Phone"), 312},
-      {"whatsapp", dgettext("examples", "WhatsApp"), 268},
+      {"chat", dgettext("examples", "Chat"), 268},
       {"web", dgettext("examples", "Web chat"), 174},
       {"sms", dgettext("examples", "SMS"), 96},
       {"other", dgettext("examples", "Other"), 50}

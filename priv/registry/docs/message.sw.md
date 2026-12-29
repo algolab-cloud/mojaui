@@ -25,7 +25,7 @@ na kifutio hujionyesha mwishoni katika ujumbe wa `align="end"`.
 ## Sifa
 
 - `message_group`: chombo cha ujumbe mfululizo (`id`, `class`, `rest`, `inner_block`).
-- `message`: `align` (`start` kawaida, `end`), `id`, `class`, `rest`, `inner_block`.
+- `message`: `align` (`start` kawaida, `end`), `animate` (ujumbe mpya unapanda mahali pake), `id`, `class`, `rest`, `inner_block`.
 - `message_avatar`: `class`, `rest`, `inner_block` (avata).
 - `message_content`: `class`, `rest`, `inner_block`.
 - `message_header`: `class`, `rest`, `inner_block`.

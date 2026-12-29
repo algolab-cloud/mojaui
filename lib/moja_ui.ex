@@ -25,7 +25,7 @@ end
 
 defmodule MojaUI do
   @moduledoc """
-  MojaUI: shadcn/ui-style components for Phoenix LiveView.
+  mojaui: shadcn/ui-style components for Phoenix LiveView.
 
   This module carries the facts the copied components check against at compile
   time: the package version, the UI SDK build shipped in

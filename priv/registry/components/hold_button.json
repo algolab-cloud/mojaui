@@ -1,0 +1,15 @@
+{
+  "name": "hold_button",
+  "class": "b",
+  "description": "A button that acts only after it has been held, for something that is hard to undo.",
+  "depends_on": [
+    "button"
+  ],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": [
+    "basic"
+  ],
+  "since": "0.1.0",
+  "changed_in": []
+}

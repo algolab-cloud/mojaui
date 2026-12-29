@@ -13,7 +13,7 @@
 # in the fresh app, in English and Kiswahili. INSTALL_SUITE_ENGINES names the engines
 # for that run (default: chromium; "none" leaves it out, which is not a full pass).
 #
-# In a temporary directory it makes a new Phoenix app, installs MojaUI from
+# In a temporary directory it makes a new Phoenix app, installs mojaui from
 # this checkout the way a host would, and proves the six slice components work
 # there:
 #

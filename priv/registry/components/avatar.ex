@@ -16,6 +16,30 @@ defmodule MojaUI.Components.Avatar do
         <.avatar_group_count>+3</.avatar_group_count>
       </.avatar_group>
 
+  ## Shape, ring and status
+
+  `shape="square"` has the corners of a control, for a team or an organisation.
+  `ring` draws a coloured ring with a gap around it, for the person whose turn it
+  is. `status` puts a dot on the corner, with its word for a screen reader ("Online",
+  or your own `status_label`), and `pulse` lets a light leave the dot, for
+  something live:
+
+      <.avatar status="online" pulse ring="primary">…</.avatar>
+
+  A colour alone says little: where the status matters, write the word beside the
+  avatar too. The ring reaches 4 px outside the avatar: leave it that room in a parent
+  that clips. In a group, `spacing` sets how far the avatars overlap. `tight` is for
+  pictures: it covers part of the initials, which read best with `loose` or `none`.
+
+  ## Movement under the pointer
+
+  `hover="grow"` lets an avatar grow a little. `<.avatar_group hover="spread">` moves the
+  avatars apart, so each is seen whole. An avatar or a group inside a link or a button
+  follows that one, also with the keyboard. Nothing around it moves, so a group that spreads
+  goes over what stands after it: leave it that room, for example with `class="me-8"`.
+
+      <.avatar_group hover="spread">…</.avatar_group>
+
   ## The fallback
 
   The fallback sits under the image, and the image is drawn over it. With no
@@ -42,6 +66,7 @@ defmodule MojaUI.Components.Avatar do
   No keys of its own. It is not focusable.
   """
   use MojaUI.Component
+  use Gettext, backend: MojaUI.Host.Gettext
 
   @moja_ui_name "avatar"
   @default_size MojaUI.default(:size, "default")
@@ -53,8 +78,12 @@ defmodule MojaUI.Components.Avatar do
   # are the registry's.
   @styles [
     base: @avatar_class,
-    variants: [size: %{"default" => "", "sm" => "", "lg" => ""}],
-    defaults: [size: @default_size]
+    variants: [
+      size: %{"default" => "", "sm" => "", "lg" => ""},
+      # The movement itself is `data-hover` in `moja_ui.css`.
+      hover: %{"none" => "", "grow" => "transition-[scale] duration-(--motion-base) ease-enter"}
+    ],
+    defaults: [size: @default_size, hover: "none"]
   ]
 
   # The image sits in the same box as the fallback and over it.
@@ -65,6 +94,43 @@ defmodule MojaUI.Components.Avatar do
 
   @group_class "group/avatar-group flex -space-x-2 " <>
                  "*:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background"
+
+  @spacings %{
+    "tight" => "-space-x-3",
+    "default" => nil,
+    "loose" => "-space-x-1",
+    "none" => "gap-1.5 space-x-0"
+  }
+
+  # How far each step of `hover="spread"` goes: as far as they overlap.
+  @spreads %{
+    "tight" => "[--spread:0.75rem]",
+    "default" => "[--spread:0.5rem]",
+    "loose" => "[--spread:0.25rem]",
+    "none" => "[--spread:0.125rem]"
+  }
+
+  @rings %{
+    "none" => nil,
+    "neutral" => "ring-2 ring-muted-foreground ring-offset-2 ring-offset-background",
+    "primary" => "ring-2 ring-primary ring-offset-2 ring-offset-background",
+    "success" => "ring-2 ring-success ring-offset-2 ring-offset-background",
+    "destructive" => "ring-2 ring-destructive ring-offset-2 ring-offset-background"
+  }
+
+  # The picture and the initials are clipped by the avatar, except when a dot has
+  # to stand on its edge: then they take the shape themselves.
+  @shapes %{
+    "circle" => nil,
+    "square" => "rounded-md *:data-[slot=avatar-fallback]:rounded-md"
+  }
+
+  @dots %{
+    "online" => "bg-success",
+    "away" => "bg-warning",
+    "busy" => "bg-destructive",
+    "offline" => "bg-muted-foreground"
+  }
 
   @count_class "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted " <>
                  "text-sm text-muted-foreground ring-2 ring-background " <>
@@ -78,18 +144,96 @@ defmodule MojaUI.Components.Avatar do
     values: ~w(default sm lg),
     doc: "`sm` is `size-6`, `default` is `size-8` and `lg` is `size-10`."
 
+  attr :shape, :string,
+    default: "circle",
+    values: ~w(circle square),
+    doc: "`square` has the corners of a control, for a team or an organisation."
+
+  attr :ring, :string,
+    default: "none",
+    values: ~w(none neutral primary success destructive),
+    doc: "A coloured ring around the avatar, with a gap."
+
+  attr :status, :string,
+    default: nil,
+    values: [nil | ~w(online away busy offline)],
+    doc: "A dot on the corner, with its word for a screen reader."
+
+  attr :status_label, :string,
+    default: nil,
+    doc: "The hidden word of `status`. Defaults to the translated \"Online\", \"Away\" and so on."
+
+  attr :pulse, :boolean,
+    default: false,
+    doc: "The dot of `status` sends out a light, for something live."
+
+  attr :hover, :string,
+    default: "none",
+    values: ~w(none grow),
+    doc: "`grow`: the avatar grows a little under the pointer."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true, doc: "An `avatar_image` and an `avatar_fallback`."
 
   def avatar(assigns) do
-    assigns = assign(assigns, :classes, cn([variants(@styles, assigns), assigns.class]))
+    assigns =
+      assigns
+      |> assign(
+        :classes,
+        cn([
+          variants(@styles, assigns),
+          fetch!(@shapes, :shape, assigns.shape),
+          fetch!(@rings, :ring, assigns.ring),
+          assigns.status &&
+            ["overflow-visible *:data-[slot=avatar-image]:rounded-full"] ++
+              [assigns.shape == "square" && "*:data-[slot=avatar-image]:rounded-md"],
+          assigns.class
+        ])
+      )
+      |> assign(:dot, assigns.status && fetch!(@dots, :status, assigns.status))
 
     ~H"""
-    <span data-slot="avatar" data-size={@size} class={@classes} {@rest}>
-      {render_slot(@inner_block)}
+    <span
+      data-slot="avatar"
+      data-size={@size}
+      data-hover={@hover != "none" && @hover}
+      class={@classes}
+      {@rest}
+    >
+      {render_slot(@inner_block)}<span
+        :if={@status}
+        data-slot="avatar-status"
+        data-status={@status}
+        class={[
+          "absolute end-0 bottom-0 size-2.5 rounded-full ring-2 ring-background",
+          "group-data-[size=lg]/avatar:size-3 group-data-[size=sm]/avatar:size-2",
+          @shape == "square" && "translate-1/4 rtl:-translate-x-1/4",
+          @dot
+        ]}
+      ><span
+        :if={@pulse}
+        aria-hidden="true"
+        class={["absolute inset-0 animate-ping rounded-full motion-reduce:hidden", @dot]}
+      ></span><span class="sr-only">{@status_label || status_word(@status)}</span></span>
     </span>
     """
+  end
+
+  defp status_word("online"), do: dgettext("moja_ui", "Online")
+  defp status_word("away"), do: dgettext("moja_ui", "Away")
+  defp status_word("busy"), do: dgettext("moja_ui", "Busy")
+  defp status_word("offline"), do: dgettext("moja_ui", "Offline")
+
+  defp fetch!(map, name, value) do
+    case map do
+      %{^value => class} ->
+        class
+
+      _ ->
+        raise ArgumentError,
+              "<.avatar> has no #{name} #{inspect(value)}; use one of #{inspect(Map.keys(map))}"
+    end
   end
 
   attr :src, :string,
@@ -144,15 +288,33 @@ defmodule MojaUI.Components.Avatar do
     """
   end
 
+  attr :spacing, :string,
+    default: "default",
+    values: ~w(tight default loose none),
+    doc:
+      "How far the avatars overlap. `tight` is for pictures, and `none` sets them side by side."
+
+  attr :hover, :string,
+    default: "none",
+    values: ~w(none spread),
+    doc: "`spread`: the avatars move apart under the pointer. Leave room after the group."
+
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true, doc: "Overlapping `avatar`s, then an optional count."
 
   def avatar_group(assigns) do
-    assigns = assign(assigns, :classes, cn([@group_class, assigns.class]))
+    spacing = fetch!(@spacings, :spacing, assigns.spacing)
+    hover = fetch!(%{"none" => nil, "spread" => @spreads[assigns.spacing]}, :hover, assigns.hover)
+    assigns = assign(assigns, :classes, cn([@group_class, spacing, hover, assigns.class]))
 
     ~H"""
-    <div data-slot="avatar-group" class={@classes} {@rest}>
+    <div
+      data-slot="avatar-group"
+      data-hover={@hover != "none" && @hover}
+      class={@classes}
+      {@rest}
+    >
       {render_slot(@inner_block)}
     </div>
     """

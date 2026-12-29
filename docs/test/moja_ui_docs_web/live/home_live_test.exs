@@ -22,8 +22,8 @@ defmodule MojaUIDocsWeb.HomeLiveTest do
       |> Enum.reject(& &1["docs_only"])
       |> Enum.split_with(& &1["block"])
 
-    assert has_element?(view, ~s(#own a[href="/components"]), "#{length(components)} components")
-    assert has_element?(view, ~s(#own a[href="/blocks"]), "#{length(blocks)} blocks")
+    assert has_element?(view, ~s(#home a[href="/components"]), "#{length(components)} components")
+    assert has_element?(view, ~s(#home a[href="/blocks"]), "#{length(blocks)} blocks")
   end
 
   test "the changelogs say the registry's numbers" do
@@ -44,16 +44,16 @@ defmodule MojaUIDocsWeb.HomeLiveTest do
 
   test "the payment form checks the number, then says it is done", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/?locale=en")
-    form = "#wall-pay"
+    form = "#tiles-pay"
 
     view |> element(form) |> render_submit(%{"method" => "mobile", "phone" => "07"})
-    assert has_element?(view, "#wall-pay-help.text-destructive", "at least 9 digits")
+    assert has_element?(view, "#tiles-pay-help.text-destructive", "at least 9 digits")
 
     view |> element(form) |> render_change(%{"method" => "bank"})
-    refute has_element?(view, "#wall-pay-phone")
+    refute has_element?(view, "#tiles-pay-phone")
 
     view |> element(form) |> render_submit(%{"method" => "bank"})
-    assert has_element?(view, "#wall-paid", "no money moved")
+    assert has_element?(view, "#tiles-paid", "no money moved")
   end
 
   test "a message gets an answer, as text, and the list stays short", %{conn: conn} do
@@ -63,20 +63,55 @@ defmodule MojaUIDocsWeb.HomeLiveTest do
       view |> element("form[phx-submit=send]") |> render_submit(%{"text" => "<b>no #{n}</b>"})
     end
 
-    assert has_element?(view, "#wall-chat-list", "<b>no 15</b>")
-    refute has_element?(view, "#wall-chat-list b")
-    assert has_element?(view, "#wall-chat-list", "over LiveView")
+    assert has_element?(view, "#tiles-chat-list", "<b>no 15</b>")
+    refute has_element?(view, "#tiles-chat-list b")
+    assert has_element?(view, "#tiles-chat-list", "over LiveView")
 
     count = view |> render() |> LazyHTML.from_document()
-    items = LazyHTML.query(count, ~s(#wall-chat-list > *))
+    items = LazyHTML.query(count, ~s(#tiles-chat-list > *))
     assert Enum.count(items) == 20
   end
 
-  test "the filter of the calls leaves the missed ones", %{conn: conn} do
+  test "a filter hides the other tiles and keeps what was done in them", %{conn: conn} do
     {:ok, view, _html} = live(conn, "/?locale=en")
-    assert has_element?(view, "#wall-calls", "Juma Kessy")
-    view |> element(~s(button[phx-click=calls][value=missed])) |> render_click()
-    refute has_element?(view, "#wall-calls", "Juma Kessy")
-    assert has_element?(view, "#wall-calls", "Zawadi Mrema")
+    view |> element("#tiles-pay") |> render_change(%{"method" => "bank"})
+    view |> element(~s(#play button[data-value=drag])) |> render_click()
+
+    assert has_element?(view, "#tiles-tile-sortable.flex")
+    assert has_element?(view, "#tiles-tile-card.hidden:not(.flex)")
+
+    view |> element(~s(#play button[data-value=all])) |> render_click()
+    assert has_element?(view, "#tiles-tile-card.flex")
+    refute has_element?(view, "#tiles-pay-phone")
+  end
+
+  test "each tile's component is in the registry, and each filter has tiles", %{conn: conn} do
+    for name <- MojaUIDocsWeb.HomeTiles.names(), do: assert(MojaUIDocs.Registry.get(name))
+
+    {:ok, view, _html} = live(conn, "/")
+
+    for kind <- ~w(new press drag type choose) do
+      view |> element(~s(#play button[data-value=#{kind}])) |> render_click()
+      assert has_element?(view, "[data-tile].flex"), "no tile under #{kind}"
+    end
+  end
+
+  test "a colour changes the sample and the way to the builder", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/?locale=en")
+    before = view |> element("#theme-css") |> render()
+    view |> element(~s(#theme button[value=violet])) |> render_click()
+    assert has_element?(view, ~s(#theme button[value=violet][aria-pressed=true]))
+    assert view |> element("#theme-css") |> render() != before
+
+    {:ok, theme} = MojaUI.Theme.put(%MojaUI.Theme{}, :accent, "violet")
+    {:ok, theme} = MojaUI.Theme.put(theme, :charts, "violet")
+    {:ok, theme} = MojaUI.Theme.put(theme, :radius, "medium")
+    assert has_element?(view, ~s(#theme a[href="/themes/#{MojaUI.Theme.encode(theme)}"]))
+  end
+
+  test "the sponsor is named, and the foot has the site's pages", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/?locale=en")
+    assert has_element?(view, ~s(#sponsor svg[aria-label="Algolab"]))
+    assert has_element?(view, ~s(footer a[href="/docs/installation"]))
   end
 end

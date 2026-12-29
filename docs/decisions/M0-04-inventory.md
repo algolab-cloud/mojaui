@@ -93,10 +93,10 @@ combobox 85, dialog 60 KB gzipped).
 Notes on entries:
 
 - The bare entry `@ui-sdk/web` registers nothing: it re-exports controllers
-  and helpers (114.6 KB gzipped as `export *`). MojaUI never imports it.
+  and helpers (114.6 KB gzipped as `export *`). mojaui never imports it.
 - The entry `./overlays` registers only `ui-overlay-host`, but its bundle also
   carries the alert-dialog and toast elements (it renders what `toast()` and
-  `confirm()` open). MojaUI does not use it.
+  `confirm()` open). mojaui does not use it.
 - The calendar parts are also defined by the `./date-picker` entry (UI SDK's
   docs, `date-picker.md`). A date picker therefore needs no second import.
 - `./menubar` registers `ui-menubar` only. Its menus are `ui-menu` elements, so
@@ -251,7 +251,7 @@ default (`popover` or `dialog`) for `auto`. Not accepted: `ui-alert-dialog`,
 inside a menubar stay popovers.
 
 Proposal for plan 5: shadcn's popups are not sheets on touch screens, so
-MojaUI's default is `popover` and a component exposes `presentation` only as an
+mojaui's default is `popover` and a component exposes `presentation` only as an
 opt-in attribute.
 
 ### 3e. Event names for value change and open change

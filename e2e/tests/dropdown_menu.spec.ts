@@ -3,7 +3,7 @@
 // across server patches, links, remounting with new items, geometry against
 // shadcn/ui, and axe in both themes.
 import type { Locator, Page } from "@playwright/test";
-import { test, expect, at } from "../fixtures/moja";
+import { test, expect, corners, at } from "../fixtures/moja";
 
 const EXAMPLES = [
   "basic",
@@ -359,7 +359,7 @@ test.describe("shape", () => {
       });
       const box = await m.content.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(128);
-      // shadcn's popup box: 8 px radius, 4 px padding, an item 6 px radius.
+      // shadcn's popup box: rounded-md, 4 px padding, an item rounded-sm.
       const style = await m.content.evaluate((el) => {
         const s = getComputedStyle(el);
         const item = el.querySelector("[role=menuitem]")!;
@@ -370,9 +370,9 @@ test.describe("shape", () => {
         };
       });
       expect(style).toEqual({
-        radius: "8px",
+        radius: corners.md,
         padding: "4px",
-        itemRadius: "6px",
+        itemRadius: corners.sm,
       });
     }
   });

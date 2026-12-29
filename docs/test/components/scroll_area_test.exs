@@ -104,4 +104,41 @@ defmodule MojaUIDocs.Components.ScrollAreaTest do
       assert MojaUIDocs.SwDoc.attr_doc(sw, :scroll_area, attr), "scroll_area.sw.md lacks #{attr}"
     end
   end
+
+  test "the shade follows the axis and is off until it is asked for" do
+    assigns = %{}
+    refute rendered_to_string(~H|<.scroll_area>x</.scroll_area>|) =~ "gradient"
+
+    for {orientation, layers} <- [{"vertical", 4}, {"horizontal", 4}, {"both", 8}] do
+      assigns = %{orientation: orientation}
+
+      html =
+        rendered_to_string(
+          ~H|<.scroll_area id="r" edges="shadow" orientation={@orientation}>x</.scroll_area>|
+        )
+
+      count = fn property ->
+        class =
+          Enum.find(classes(html, "#r"), &String.starts_with?(&1, "[background-#{property}:"))
+
+        if property == "image",
+          do: length(String.split(class, "linear-gradient(")) - 1,
+          else: length(String.split(class, ","))
+      end
+
+      # every layer has its place, size and attachment
+      for property <- ~w(image position size attachment), do: assert(count.(property) == layers)
+    end
+  end
+
+  test "the bar can be hidden, and the region stays a stop for the keyboard" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H|<.scroll_area id="r" scrollbar="none">x</.scroll_area>|)
+
+    assert "[scrollbar-width:none]" in classes(html, "#r")
+    refute "[scrollbar-width:thin]" in classes(html, "#r")
+    assert attr_of(html, "#r", "tabindex") == "0"
+  end
 end

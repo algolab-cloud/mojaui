@@ -19,6 +19,12 @@ Kiambatanishi kina `phx-update="ignore"`, kwa hiyo sasisho la ukurasa halifuti a
 
 Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugusa (kugusa kunabonyeza kichochezi tu). Usiweke nakala pekee ya taarifa anayoihitaji mtumiaji wa kugusa ndani ya kidokezo: kinapokea maandishi matupu tu, bila viungo wala vitufe. Tumia popover kwa chochote kinachohitaji mwingiliano.
 
+`variant="popover"` ni kiputo tulivu chenye rangi za menyu na mstari kukizunguka, kwa kidokezo kirefu zaidi. `size` ni `sm`, `default` au `lg`, inayokunja mistari kwenye 20rem. Ukiweka `arrow={false}` kiputo hakina mshale na hukaa karibu zaidi:
+
+```heex
+<.tooltip_content variant="popover" size="lg" arrow={false}>…</.tooltip_content>
+```
+
 ## Sifa
 
 ### tooltip
@@ -39,6 +45,9 @@ Kidokezo hakiwezi kupokea kitovu, na hakionyeshi chochote kwenye skrini ya kugus
 ### tooltip_content
 
 - `side`: Mahali kiputo kinapofunguka. Kinahamia upande wa pili pasipo nafasi, na mshale unafuata.
+- `variant`: `default`, au `popover`: rangi za menyu, na mstari kukizunguka.
+- `size`: Nafasi na maandishi: `sm`, `default` au `lg`, ambayo ni ya sentensi.
+- `arrow`: Mshale unaoelekeza kwenye kichochezi. Kawaida upo.
 - `side_offset`: Pikseli kati ya ncha ya mshale na kichochezi, kama `sideOffset` ya shadcn.
 - `align`: jinsi inavyojipanga kwenye ukingo huo: `start`, `center` (kawaida) au `end`.
 - `align_offset`: huisogeza kando ya ukingo huo, kwa px.

@@ -10,6 +10,11 @@ defmodule MojaUI.Components.PhoneInput do
         <.phone_input {c} />
       </.field>
 
+  `variant` is the look of the box: `outline` (a border, the default), `filled` (a
+  grey ground) or `underline` (one line below). `size` is `sm`, `default` or `lg`.
+  The names are the same on `input`, `textarea`, `native_select`, `number_input`,
+  `password_input` and `phone_input`, so the fields of one form can match.
+
   ## The country
 
   `default_country` (a two letter code, `"TZ"`, so `+255`) is chosen while the
@@ -79,8 +84,16 @@ defmodule MojaUI.Components.PhoneInput do
         "dark:has-[input[aria-invalid=true]]:ring-destructive/40 " <>
         "data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 " <>
         "[&_ui-popover]:contents [&_ui-popover-trigger]:contents",
-    variants: [size: %{"default" => "h-9", "sm" => "h-8"}],
-    defaults: [size: @default_size]
+    variants: [
+      variant: %{
+        "outline" => "",
+        "filled" => "border-transparent bg-muted shadow-none dark:bg-input/50",
+        "underline" =>
+          "rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent"
+      },
+      size: %{"default" => "h-9", "sm" => "h-8", "lg" => "h-10"}
+    ],
+    defaults: [variant: "outline", size: @default_size]
   ]
 
   @field_class "h-full w-full min-w-0 bg-transparent px-3 py-1 text-base tabular-nums " <>
@@ -108,7 +121,18 @@ defmodule MojaUI.Components.PhoneInput do
     default: nil,
     doc: "The two letter codes to list, in order. All of the component's when left out."
 
-  attr :size, :string, default: @default_size, values: ~w(default sm)
+  attr :variant, :string,
+    default: "outline",
+    values: ~w(outline filled underline),
+    doc:
+      "The look of the box: `outline` has a border, `filled` a grey ground and `underline` " <>
+        "one line below. The same names on every text field."
+
+  attr :size, :string,
+    default: @default_size,
+    values: ~w(default sm lg),
+    doc: "`default` is `h-9` (36 px), `sm` is `h-8` and `lg` is `h-10`."
+
   attr :disabled, :boolean, default: false
   attr :required, :boolean, default: false
   attr :class, :any, default: nil, doc: "Merged into the classes of the box."
@@ -245,7 +269,7 @@ defmodule MojaUI.Components.PhoneInput do
             aria-invalid={@invalid && "true"}
             aria-describedby={@describedby}
             data-phone-number
-            class={[@field_class, "rtl:text-end"]}
+            class={[@field_class, @size == "lg" && "md:text-base", "rtl:text-end"]}
             {@rest}
           />
           <input

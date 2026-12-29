@@ -137,7 +137,7 @@ defmodule MojaUI.Components.Combobox do
 
   # shadcn's PopoverContent with `p-0` around a Command, as wide as the button
   # (`--anchor-width`), and as tall as the room below it.
-  @content_class "z-50 m-0 flex max-h-(--available-height) w-(--anchor-width) flex-col overflow-hidden rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-hidden"
+  @content_class "z-50 m-0 flex max-h-(--available-height) w-(--anchor-width) flex-col origin-(--transform-origin) transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 overflow-hidden rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-hidden"
 
   # CommandInput: the row and the field. The row is the field's visible box,
   # so it carries the focus line of a text field (CONVENTIONS, "Focus").

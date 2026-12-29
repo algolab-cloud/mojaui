@@ -23,6 +23,7 @@ Hazina mpaka wake: orodha, kadi au jedwali linalozizunguka ndilo lenye mpaka. Ki
 - `icon`: jina la `icon/1` kwenye kigae.
 - `title`: kichwa. Kawaida ni "Hakuna kitu hapa bado" iliyotafsiriwa.
 - `description`: mstari chini ya kichwa.
+- `size`: `sm` huchukua nafasi ndogo, kwa orodha iliyo ndani ya kadi au safu wima.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye kipengee cha nje.
 - `action`: kitufe chini ya maandishi, kama "Futa vichujio" au "Ongeza cha kwanza".

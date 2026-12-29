@@ -77,7 +77,7 @@ defmodule MojaUIDocs.Components.NativeSelectTest do
 
     test "an unknown size raises with the allowed values" do
       assert_raise ArgumentError,
-                   ~r/invalid value "huge" for attribute size.*"default", "sm"/,
+                   ~r/invalid value "huge" for attribute size.*"default", "lg", "sm"/,
                    fn ->
                      render_select(id: "x", size: "huge")
                    end
@@ -348,6 +348,36 @@ defmodule MojaUIDocs.Components.NativeSelectTest do
         en = with_locale("en", fn -> render_component(module, id: "example") end)
         sw = with_locale("sw", fn -> render_component(module, id: "example") end)
         assert en != sw, "#{inspect(module)} did not change with the locale"
+      end
+    end
+  end
+
+  describe "looks" do
+    test "outline is the default and adds nothing" do
+      assert render_select(id: "x") == render_select(id: "x", variant: "outline")
+    end
+
+    test "filled is a grey ground, underline one line in a colour that shows" do
+      filled = classes(render_select(id: "x", variant: "filled"), "select")
+      assert "bg-muted" in filled
+      assert "border-transparent" in filled
+      refute "bg-transparent" in filled
+      refute "border-input" in filled
+
+      underline = classes(render_select(id: "x", variant: "underline"), "select")
+      assert "border-x-0" in underline
+      assert "border-t-0" in underline
+      assert "border-muted-foreground" in underline
+      refute "shadow-xs" in underline
+    end
+
+    test "size lg is larger, and an unknown variant raises" do
+      large = classes(render_select(id: "x", size: "lg"), "select")
+      assert "h-10" in large
+      refute "h-9" in large
+
+      assert_raise ArgumentError, ~r/invalid value "loud" for attribute variant/, fn ->
+        render_select(id: "x", variant: "loud")
       end
     end
   end

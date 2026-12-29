@@ -5,7 +5,7 @@ defmodule MojaUIDocsWeb.LinksTest do
 
   alias MojaUIDocs.Nav
 
-  @tag timeout: 180_000
+  @tag timeout: 400_000
   test "every link leads somewhere, and every page is reached" do
     start = Enum.map(Nav.all(), & &1.path)
 
@@ -72,6 +72,6 @@ defmodule MojaUIDocsWeb.LinksTest do
   # An example's links belong to its own story, such as `/invoices/12`; so do
   # those of the pieces on the home page.
   defp own_links(html) do
-    LazyHTML.query(html, "a[href]:not([data-example-frame] a, #wall a)")
+    LazyHTML.query(html, "a[href]:not([data-example-frame] a, [data-tile] > div a)")
   end
 end

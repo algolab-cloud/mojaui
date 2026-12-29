@@ -2,6 +2,8 @@
 
 Rangi, pembe, nafasi, vivuli na fonti ni vigeu vya CSS katika faili moja, `assets/css/moja_ui.css`. Badilisha thamani hapo na kila kijenzi kinafuata. Majina ni yale ya shadcn/ui, kwa hiyo seti ya rangi iliyotengenezwa kwa ajili yake inafaa hapa.
 
+Mwonekano tunaotoa ni mtindo "Tulivu": mistari hafifu, karibu hakuna kivuli, pembe laini. Kwa mistari, vivuli na pembe za shadcn/ui, chagua "Kawaida" kwenye [kitengeneza mandhari](/themes), au endesha `mix moja_ui.theme a1HvWXNBcL`.
+
 ## Inavyofanya kazi
 
 Kijenzi hakitaji rangi moja kwa moja. Kinasema `bg-primary` au `text-muted-foreground`, na mandhari inasema hiyo ni nini, mara moja kwa mwanga na mara moja kwa giza:
@@ -82,6 +84,16 @@ Hariri mistari pale ilipo ndani ya `moja_ui.css`. Rangi yoyote ya CSS inafaa: `o
 | `--border-width` | Unene wa mistari na fremu |
 | `--elevation-1` hadi `--elevation-4` | Vivuli: vidhibiti, kadi, menyu, dialog. Kuviondoa, andika `0 0 0 0 transparent` |
 
+### Mwendo
+
+| Kigeu | Matumizi |
+|---|---|
+| `--motion` | Muda ambao vitu huchukua kusogea. `1` kama ilivyobuniwa, `0.5` mara mbili haraka zaidi, `0` hakuna mwendo. Huwa `0` yenyewe kwa mtu aliyeomba mfumo wake upunguze mwendo |
+
+Vitufe, tabs, menyu, dialog, pau na toast huifuata. Sheet na drawer husogea na kidole na zina mwendo wake: hutulia kwa mtu aliyeomba mwendo mdogo, lakini hazifuati nambari hii. Iweke kwenye `:root`, au chagua Mwendo kwenye [kitengeneza mandhari](/themes).
+
+Kusogeza kitu chako mwenyewe mahali pake kinapofika, kipe class `animate-enter`. Hufanya kazi kila kitu hicho kinapowekwa kwenye ukurasa, kwa hiyo hata mara ya kwanza ukurasa unapofunguka.
+
 ### Fonti
 
 | Kigeu | Matumizi |
@@ -111,17 +123,17 @@ Hariri mistari pale ilipo ndani ya `moja_ui.css`. Rangi yoyote ya CSS inafaa: `o
 
 ## Pembe
 
-Namba moja inaziweka zote. Kwa thamani ya kawaida ya `0.625rem`:
+Namba moja inaziweka zote. Kwa thamani ya kawaida ya `0.875rem`:
 
 | Darasa | Ukubwa | Matumizi |
 |---|---|---|
-| `rounded-xs` | 4 px | Visanduku vya kuchagua, idadi ndogo kabisa |
-| `rounded-sm` | 6 px | Beji, vichujio, lebo, safu za menyu na orodha |
-| `rounded-md` | 8 px | Vitufe, uga, tooltip |
-| `rounded-lg` | 10 px | Dialog, alert |
-| `rounded-xl` | 14 px | Kadi |
+| `rounded-xs` | 5 px | Visanduku vya kuchagua, idadi ndogo kabisa |
+| `rounded-sm` | 8 px | Beji, vichujio, lebo, safu za menyu na orodha |
+| `rounded-md` | 11 px | Vitufe, uga, tooltip |
+| `rounded-lg` | 14 px | Dialog, alert |
+| `rounded-xl` | 20 px | Kadi |
 
-Weka `--radius: 0.5rem` kwa mwonekano mkali zaidi, au `0.875rem` kwa ulio laini. Kwa `0`, kila pembe inakuwa mraba. Mbili ndogo zaidi zinaishia 5 px na 8 px, kwa hiyo kisanduku hakiwi duara kamwe, wala beji haiwi na ncha za duara.
+Weka `--radius: 0.625rem` kwa pembe za shadcn/ui, au `0.375rem` kwa mwonekano mkali zaidi. Kwa `0`, kila pembe inakuwa mraba. Mbili ndogo zaidi zinaishia 5 px na 8 px, kwa hiyo kisanduku hakiwi duara kamwe, wala beji haiwi na ncha za duara.
 
 Vitu vilivyo duara kwa asili tu ndivyo vinabaki duara daima: avatar, vitufe vya radio, switch, nukta, vishikio vya slider, njia za maendeleo na spinner.
 

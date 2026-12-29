@@ -1,11 +1,11 @@
 {
   "name": "card",
-  "class": "a",
+  "class": "b",
   "description": "A bordered surface with a header, title, description, action, content and footer.",
   "depends_on": [],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "action", "image", "size", "spacing", "plain", "rtl"],
+  "examples": ["basic", "variants", "frame", "usage", "feature", "deck", "action", "image", "size", "spacing", "plain", "link", "tones", "hover", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

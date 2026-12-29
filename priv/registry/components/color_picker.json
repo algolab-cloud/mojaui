@@ -1,0 +1,11 @@
+{
+  "name": "color_picker",
+  "class": "c",
+  "description": "A field for a colour: an area and sliders to drag, a text field in four formats, swatches and the browser's eyedropper.",
+  "depends_on": ["button", "field", "icon", "input", "native_select", "popover"],
+  "js": ["popover"],
+  "sdk_strategy": "attrs",
+  "examples": ["basic", "inline", "form", "swatches", "formats", "server_value", "rtl"],
+  "since": "0.1.0",
+  "changed_in": []
+}

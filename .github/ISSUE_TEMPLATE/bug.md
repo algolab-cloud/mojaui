@@ -24,7 +24,7 @@ assignees: ""
 
 ## Environment
 
-- MojaUI version (or commit):
+- mojaui version (or commit):
 - Component(s):
 - Phoenix / LiveView / Tailwind versions:
 - Browser and version (Chrome 114, Safari 17 and Firefox 125 are the floor):

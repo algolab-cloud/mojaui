@@ -5,7 +5,7 @@
   "depends_on": ["command", "popover", "icon"],
   "js": ["popover", "command"],
   "sdk_strategy": "attrs",
-  "examples": ["basic", "countries", "form", "server_value"],
+  "examples": ["basic", "countries", "form", "server_value", "looks"],
   "since": "0.1.0",
   "changed_in": []
 }

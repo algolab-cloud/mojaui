@@ -121,7 +121,7 @@ defmodule MojaUIDocs.Components.SonnerTest do
       end
 
       assert "size-6" in classes(toast, "[data-slot=toast-close]")
-      assert "rounded-md" in classes(toast, "[data-slot=toast-close]")
+      assert "rounded-sm" in classes(toast, "[data-slot=toast-close]")
       # The action button borrows the button's xs size.
       assert "h-6" in classes(toast, "[data-slot=toast-action]")
     end

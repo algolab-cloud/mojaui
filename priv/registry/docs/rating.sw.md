@@ -36,6 +36,7 @@ Kikundi cha kutoa alama kinahitaji jina: `label`, au `aria-labelledby`.
 - `disabled`: huzima nyota zote.
 - `size`: ukubwa wa nyota: `default` ni px 20, `sm` ni px 16.
 - `label`: jina linalosomwa. Wakati wa kutoa alama linaweza kuwa `aria-labelledby`.
+- `icon`: umbo: `star`, au aikoni nyingine kama `heart`.
 - `class`: huunganishwa na madarasa ya msingi.
 - `rest`: sifa zinazopelekwa kwenye mzizi: `aria-*`, `phx-*`.
 

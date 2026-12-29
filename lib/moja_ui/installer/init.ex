@@ -2,7 +2,7 @@ defmodule MojaUI.Installer.Init do
   @moduledoc """
   The pure parts of `mix moja_ui.init`: patching the host's `app.css`, `app.js`
   and application module, and reading its `CoreComponents` for names that
-  collide with MojaUI's.
+  collide with mojaui's.
 
   Every patch function takes the file's current content and returns
   `{:ok, new_content}` (the same content when the line is already there), or
@@ -16,7 +16,7 @@ defmodule MojaUI.Installer.Init do
 
   @browser_floor "Chrome 114, Safari 17, Firefox 125 (Popover API, ElementInternals)"
 
-  # Function names MojaUI defines or will define (plan 4.1 and 4.2, in snake
+  # Function names mojaui defines or will define (plan 4.1 and 4.2, in snake
   # case). The registry's own names are added to these at run time, so the
   # collision list also covers components the installed version does not ship
   # yet: a host that adds them later needs no second `except:` edit.
@@ -44,7 +44,7 @@ defmodule MojaUI.Installer.Init do
   @spec child() :: String.t()
   def child, do: @child
 
-  @doc "The browser floor that MojaUI's widgets need (plan 5.4)."
+  @doc "The browser floor that mojaui's widgets need (plan 5.4)."
   @spec browser_floor() :: String.t()
   def browser_floor, do: @browser_floor
 
@@ -56,8 +56,8 @@ defmodule MojaUI.Installer.Init do
   It also turns the app's own one-line `@custom-variant dark …;` into a
   comment. Tailwind keeps the last definition of a variant, and `mix phx.new`
   declares `dark` after the imports for `[data-theme=dark]` only, so
-  without this a `.dark` class would switch MojaUI's tokens but not its
-  `dark:` utilities. MojaUI's variant (in `moja_ui.css`) matches both `.dark`
+  without this a `.dark` class would switch mojaui's tokens but not its
+  `dark:` utilities. mojaui's variant (in `moja_ui.css`) matches both `.dark`
   and `[data-theme=dark]`, so the app's own theme switch keeps working.
   """
   @spec patch_css(String.t()) :: {:ok, String.t()} | {:manual, String.t()}
@@ -82,7 +82,7 @@ defmodule MojaUI.Installer.Init do
     Regex.replace(
       ~r/^([ \t]*)(@custom-variant[ \t]+dark\b[^\n]*;)[ \t]*$/m,
       content,
-      "\\1/* \\2 (replaced by MojaUI's dark variant in moja_ui.css, which also matches .dark) */"
+      "\\1/* \\2 (replaced by mojaui's dark variant in moja_ui.css, which also matches .dark) */"
     )
   end
 
@@ -126,7 +126,7 @@ defmodule MojaUI.Installer.Init do
 
         {:ok,
          binary_part(content, 0, cut) <>
-           "#{indent}# Class merging for MojaUI components (MojaUI.CN.cn/1)\n" <>
+           "#{indent}# Class merging for mojaui components (MojaUI.CN.cn/1)\n" <>
            "#{indent}#{@child},\n" <>
            binary_part(content, cut, byte_size(content) - cut)}
 
@@ -136,7 +136,7 @@ defmodule MojaUI.Installer.Init do
   end
 
   @doc """
-  The function names the host's `CoreComponents` source defines that MojaUI
+  The function names the host's `CoreComponents` source defines that mojaui
   also defines, sorted. `extra` adds names (the registry's components).
   """
   @spec collisions(String.t(), [String.t()]) :: [String.t()]
@@ -153,7 +153,7 @@ defmodule MojaUI.Installer.Init do
 
   @doc """
   The `import` line for `html_helpers` that keeps the host's `CoreComponents`
-  but leaves the colliding names to MojaUI.
+  but leaves the colliding names to mojaui.
   """
   @spec except_line(String.t(), [String.t()]) :: String.t()
   def except_line(core_module, names) do

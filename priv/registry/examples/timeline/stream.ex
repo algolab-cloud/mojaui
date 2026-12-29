@@ -54,6 +54,7 @@ defmodule MojaUI.Examples.Timeline.Stream do
           at={event.at}
           today={@today}
           icon="check"
+          animate={event.id > 2}
           title={dgettext("examples", "Meter reading %{n}", n: event.id)}
         >
           <button

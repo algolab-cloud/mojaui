@@ -21,15 +21,27 @@ Maandishi ya HTML tu, hakuna JavaScript. Sehemu za `empty` za shadcn/ui new-york
 
 `empty_title` ni `div`, kama shadcn, si kichwa cha HTML: ukurasa unaamua kiwango cha kichwa. Kifunike, au weka `role="heading" aria-level="2"` pale kichwa kinapohitajika.
 
+`variant` huipa sehemu fremu: `outline` (vistari, mahali pa kuweka au kuongeza kitu) au `muted` (rangi tulivu). `size="sm"` huchukua nafasi ndogo, kwa kadi au safu wima. Ukiwa na `animate` sehemu zake huingia moja baada ya nyingine inapoonekana mara ya kwanza:
+
+```heex
+<.empty variant="outline" size="sm" animate>…</.empty>
+```
+
+`empty_media variant="stack"` ni mchoro mdogo: aikoni yako kwenye kigae, na vigae viwili zaidi nyuma yake.
+
 ## Sifa
 
+- `variant`: fremu ya `empty`: hakuna (`default`), vistari (`outline`), au rangi tulivu (`muted`).
+- `size`: `sm` huchukua nafasi ndogo, kwa kadi au safu wima.
+- `animate`: sehemu huingia moja baada ya nyingine inapoonekana mara ya kwanza.
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye kipengele.
 - `inner_block`: maudhui ya sehemu.
 
 ### empty_media
 
-- `variant`: `default` (bila usuli) au `icon` (kigae chenye `bg-muted`).
+- `variant`: `default` (bila usuli), `icon` (kigae chenye `bg-muted`) au `stack` (vigae vitatu, aikoni ikiwa mbele).
+- `hover`: `none` au `spread`: vigae vya `stack` vinatanuka kielekezi kikiwa kwenye hali tupu.
 - `class`: madarasa ya ziada.
 - `rest`: sifa nyingine.
 - `inner_block`: aikoni, picha au kikundi cha avatar.

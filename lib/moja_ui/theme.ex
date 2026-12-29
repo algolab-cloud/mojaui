@@ -12,7 +12,8 @@ defmodule MojaUI.Theme do
 
   ## The code
 
-  The first character is the version, `a`. The rest is one number in base 62: the
+  The first character is the version: `a`, or `b` for a theme whose movement is not
+  the standard one, which older versions cannot read. The rest is one number in base 62: the
   position of each choice (`MojaUI.Theme.Catalog`), then own colours, each a
   token, a mode and an RGB value, then twelve bits of checksum. A mistyped code
   is refused, not read as another theme.
@@ -22,7 +23,7 @@ defmodule MojaUI.Theme do
 
   alias MojaUI.Theme.{Catalog, Color}
 
-  @fields ~w(style base accent charts heading font radius menu menu_accent)a
+  @fields ~w(style base accent charts heading font radius menu menu_accent motion)a
 
   # Bits per choice, wider than today's lists: a list may grow without a new version.
   @widths [
@@ -37,6 +38,9 @@ defmodule MojaUI.Theme do
     menu_accent: 2
   ]
 
+  # Version `b` has the movement after them.
+  @motion_width [motion: 2]
+
   # The tokens a person may give a colour of their own. Append-only, as the catalogue.
   @colour_tokens ~w(
     background foreground card card-foreground popover popover-foreground
@@ -48,11 +52,11 @@ defmodule MojaUI.Theme do
     success success-foreground warning warning-foreground info info-foreground link
   )
 
-  @version "a"
+  @versions ~w(a b)
   @alphabet ~c"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
   @max_length 480
 
-  defstruct style: "standard",
+  defstruct style: "calm",
             base: "neutral",
             accent: "base",
             charts: "standard",
@@ -61,6 +65,7 @@ defmodule MojaUI.Theme do
             radius: "style",
             menu: "solid",
             menu_accent: "subtle",
+            motion: "standard",
             # {mode, token} => "#rrggbb"
             own: %{}
 
@@ -71,7 +76,7 @@ defmodule MojaUI.Theme do
   @spec fields() :: [atom()]
   def fields, do: @fields
 
-  @doc "The choices of a field; the first is the look as shipped."
+  @doc "The choices of a field, in the order codes count them. The look as shipped is `%MojaUI.Theme{}`."
   @spec options(atom()) :: [String.t()]
   defdelegate options(field), to: Catalog
 
@@ -116,8 +121,10 @@ defmodule MojaUI.Theme do
   @doc "The preset code of a theme. The same theme always has the same code."
   @spec encode(t()) :: String.t()
   def encode(%__MODULE__{} = theme) do
+    version = if theme.motion == "standard", do: "a", else: "b"
+
     choices =
-      for {field, width} <- @widths, into: <<>> do
+      for {field, width} <- widths(version), into: <<>> do
         index = Enum.find_index(Catalog.options(field), &(&1 == Map.fetch!(theme, field)))
         <<index::size(width)>>
       end
@@ -130,17 +137,18 @@ defmodule MojaUI.Theme do
 
     body = <<choices::bitstring, own::bitstring>>
     # The 1 in front keeps leading zeros.
-    @version <> base62(integer(<<1::1, body::bitstring, checksum(body)::12>>))
+    version <> base62(integer(<<1::1, body::bitstring, checksum(body)::12>>))
   end
 
   @doc "The theme of a preset code, or why there is none."
   @spec decode(term()) :: {:ok, t()} | {:error, :invalid | :version}
-  def decode(@version <> code) when byte_size(code) in 1..@max_length do
+  def decode(<<version::binary-size(1), code::binary>>)
+      when version in @versions and byte_size(code) in 1..@max_length do
     with {:ok, number} <- from_base62(code),
-         {:ok, body} <- open(number),
-         {:ok, theme} <- read(body),
+         {:ok, body} <- open(number, widths(version)),
+         {:ok, theme} <- read(body, widths(version)),
          # One theme, one code: a second spelling is not a code.
-         true <- encode(theme) == @version <> code do
+         true <- encode(theme) == version <> code do
       {:ok, theme}
     else
       _ -> {:error, :invalid}
@@ -149,7 +157,7 @@ defmodule MojaUI.Theme do
 
   # The next versions start with another letter. A plain word is no code at all.
   def decode(<<first, rest::binary>>)
-      when first in ?b..?z and byte_size(rest) in 6..@max_length do
+      when first in ?c..?z and byte_size(rest) in 6..@max_length do
     if rest =~ ~r/\A[0-9A-Za-z]*[0-9A-Z][0-9A-Za-z]*\z/,
       do: {:error, :version},
       else: {:error, :invalid}
@@ -157,9 +165,12 @@ defmodule MojaUI.Theme do
 
   def decode(_), do: {:error, :invalid}
 
-  defp open(number) do
+  defp widths("a"), do: @widths
+  defp widths("b"), do: @widths ++ @motion_width
+
+  defp open(number, widths) do
     size = number |> Integer.digits(2) |> length()
-    choices = @widths |> Keyword.values() |> Enum.sum()
+    choices = widths |> Keyword.values() |> Enum.sum()
     body = size - 1 - 12
 
     if body >= choices and rem(body - choices, 31) == 0 do
@@ -170,9 +181,9 @@ defmodule MojaUI.Theme do
     end
   end
 
-  defp read(body) do
+  defp read(body, widths) do
     {rest, theme} =
-      Enum.reduce(@widths, {body, %__MODULE__{}}, fn {field, width}, {bits, theme} ->
+      Enum.reduce(widths, {body, %__MODULE__{}}, fn {field, width}, {bits, theme} ->
         <<index::size(^width), rest::bitstring>> = bits
         {rest, theme && take(theme, field, Enum.at(Catalog.options(field), index))}
       end)
@@ -237,6 +248,7 @@ defmodule MojaUI.Theme do
       "radius" => Catalog.radius(theme.radius) || style.radius,
       "density" => style.density,
       "border-width" => style.border,
+      "motion" => Catalog.motion(theme.motion),
       "font-body" => Catalog.font_stack(theme.font),
       "font-heading" =>
         if(theme.heading == "same",
@@ -262,10 +274,22 @@ defmodule MojaUI.Theme do
     theme.base
     |> Catalog.greys(mode)
     |> Map.merge(status(mode))
+    |> Map.merge(lines(theme, mode))
     |> Map.merge(accent(theme, mode))
     |> Map.merge(charts(theme, mode))
     |> Map.merge(for {{^mode, token}, hex} <- theme.own, into: %{}, do: {token, hex})
     |> Map.merge(menu(theme, mode))
+  end
+
+  # A style may draw its lines fainter than the base does.
+  defp lines(theme, mode) do
+    case Catalog.style(theme.style) do
+      %{lines: %{^mode => {border, input}}} ->
+        %{"border" => border, "input" => input, "sidebar-border" => border}
+
+      _ ->
+        %{}
+    end
   end
 
   defp status(:light) do

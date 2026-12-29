@@ -44,6 +44,7 @@ Kwa kisanduku kinachofungua kalenda, tumia `date_picker`.
 - `allow_unavailable`: Huruhusu kipindi kupita juu ya siku zisizopatikana. Bado haziwezi kuwa mwanzo au mwisho.
 - `disabled`: Hakuna kinachopata kitovu wala kuchaguliwa.
 - `show_outside_days`: Huonyesha siku za miezi ya kabla na baada pembeni, kama shadcn/ui.
+- `day_shape`: Umbo la siku: `square` (pembe za kitufe) au `round` (duara; kwenye kipindi ukanda pia una ncha za duara).
 - `fixed_weeks`: Safu sita za wiki kila mara, ili urefu usibadilike.
 - `show_week_numbers`: Huandika namba ya wiki ya ISO 8601 kabla ya kila wiki.
 - `caption`: `dropdown` humwezesha mtu kuchagua mwezi na mwaka kutoka orodha mbili.

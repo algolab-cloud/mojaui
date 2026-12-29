@@ -105,49 +105,50 @@ defmodule MojaUI.ThemeTest do
     end
   end
 
-  test "the radius scale gives 4, 6, 8, 10, 14 and 18 px at 0.625rem", %{root: root, theme: theme} do
-    assert value(declarations(root), "--radius") == "0.625rem"
-    radius_px = 0.625 * 16
+  test "the radius scale: 5, 8, 11.2, 14, 19.6 and 25.2 px as shipped, shadcn's at 0.625rem", %{
+    root: root,
+    theme: theme
+  } do
+    assert value(declarations(root), "--radius") == "0.875rem"
     decls = declarations(theme)
 
     resolve = fn
-      "var(--radius)" ->
+      "var(--radius)", radius_px ->
         radius_px
 
-      "min(" <> rest ->
+      "min(" <> rest, radius_px ->
         [_, factor, cap] = Regex.run(~r/^calc\(var\(--radius\) \* ([\d.]+)\), (\d+)px\)$/, rest)
         min(radius_px * String.to_float(factor), String.to_integer(cap))
 
-      expr ->
+      expr, radius_px ->
         [_, factor] = Regex.run(~r/^calc\(var\(--radius\) \* ([\d.]+)\)$/, expr)
         radius_px * String.to_float(factor)
     end
 
-    got =
-      for name <- ~w(xs sm md lg xl 2xl), do: resolve.(value(decls, "--radius-" <> name))
+    scale = fn rem ->
+      for name <- ~w(xs sm md lg xl 2xl),
+          do: Float.round(resolve.(value(decls, "--radius-" <> name), rem * 16) / 1, 2)
+    end
 
-    assert got == [4.0, 6.0, 8.0, 10.0, 14.0, 18.0]
+    assert scale.(0.875) == [5.0, 8.0, 11.2, 14.0, 19.6, 25.2]
+    assert scale.(0.625) == [4.0, 6.0, 8.0, 10.0, 14.0, 18.0]
 
     # A badge is 22 px high: with the largest corners it must not become a pill.
     assert value(decls, "--radius-sm") == "min(calc(var(--radius) * 0.6), 8px)"
   end
 
-  # The tokens of space, borders and shadows stand in for Tailwind's own values, so an app
-  # that never touches them looks as before. The values are those of Tailwind 4.3's theme.css.
-  test "space, borders and shadows are Tailwind's own by default", %{root: root, theme: theme} do
+  # Space and borders keep Tailwind's own values; the shadows are Calm's.
+  test "space, borders and shadows come from the tokens", %{root: root, theme: theme} do
     root = declarations(root)
     theme = declarations(theme)
 
     for {utility, token, value} <- [
           {"--spacing", "--density", "0.25rem"},
           {"--default-border-width", "--border-width", "1px"},
-          {"--shadow-xs", "--elevation-1", "0 1px 2px 0 rgb(0 0 0 / 0.05)"},
-          {"--shadow-sm", "--elevation-2",
-           "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)"},
-          {"--shadow-md", "--elevation-3",
-           "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)"},
-          {"--shadow-lg", "--elevation-4",
-           "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)"}
+          {"--shadow-xs", "--elevation-1", "0 0 0 0 transparent"},
+          {"--shadow-sm", "--elevation-2", "0 1px 2px 0 rgb(0 0 0 / 0.03)"},
+          {"--shadow-md", "--elevation-3", "0 6px 20px -8px rgb(0 0 0 / 0.1)"},
+          {"--shadow-lg", "--elevation-4", "0 16px 40px -16px rgb(0 0 0 / 0.16)"}
         ] do
       assert value(theme, utility) == "var(#{token})"
       assert value(root, token) == value
@@ -156,6 +157,23 @@ defmodule MojaUI.ThemeTest do
     assert value(root, "--font-body") == "initial"
     assert value(root, "--font-heading") == "initial"
     assert value(root, "--menu-backdrop") == "none"
+  end
+
+  test "every length of movement comes from --motion, which is 0 under reduced motion", %{
+    root: root,
+    stripped: stripped
+  } do
+    assert value(declarations(root), "--motion") == "1"
+
+    for name <- ~w(fast base slow) do
+      assert stripped =~ ~r/--motion-#{name}: calc\(\d+ms \* var\(--motion\)\);/
+    end
+
+    assert stripped =~ "--press: calc(1 - 0.03 * min(var(--motion), 1));"
+
+    # `html:root` outranks a theme's own `:root`.
+    assert stripped =~
+             ~r/prefers-reduced-motion: reduce\)\s*\{\s*html:root\s*\{\s*--motion: 0;/
   end
 
   test "a menu is the popover by default, in both themes", %{root: root, dark: dark} do

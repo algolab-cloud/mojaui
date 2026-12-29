@@ -1,7 +1,7 @@
 // Button (class A): no keyboard widget of its own, so this proves what the
 // browser decides: the D7 focus outline, the shadcn heights, the link and
 // loading behaviour, the Kiswahili text, and axe on every example in both themes.
-import { test, expect, staticPath } from "../fixtures/moja";
+import { test, expect, corners, staticPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
 // with Option+Tab, because "Press Tab to highlight each item" is off by default.
@@ -138,7 +138,7 @@ test.describe("shapes", () => {
     }
   });
 
-  test("the radius is 8px (rounded-md) and the variants differ", async ({
+  test("the radius is rounded-md and the variants differ", async ({
     page,
     gotoExample,
   }) => {
@@ -147,7 +147,7 @@ test.describe("shapes", () => {
       .locator("button")
       .first()
       .evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(radius).toBe("8px");
+    expect(radius).toBe(corners.md);
 
     const fills = await page
       .locator('button[data-variant]:not([disabled])')
@@ -228,6 +228,108 @@ test.describe("loading", () => {
       page.locator("button[aria-busy=true] .sr-only").first(),
     ).toHaveText("Inapakia");
     await expect(page.getByRole("button", { name: /Inahifadhi/ }).first()).toBeVisible();
+  });
+});
+
+test.describe("motion", () => {
+  const scale = (el: Element) => getComputedStyle(el).scale;
+
+  test("a held button is a little smaller, and comes back", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("button", "default");
+    const button = page.locator("[data-slot=button]").first();
+    await button.hover();
+    await page.mouse.down();
+    await expect.poll(() => button.evaluate(scale)).toBe("0.97");
+    await page.mouse.up();
+    await expect.poll(() => button.evaluate(scale)).toBe("none");
+  });
+
+  test("a button with a popup beside it, or joined to others, keeps its size", async ({
+    page,
+    gotoExample,
+  }) => {
+    // Asked for by name: some engines end `:active` as soon as the menu opens.
+    for (const name of ["dropdown_menu", "popover", "tooltip", "hover_card", "button_group"]) {
+      await gotoExample(name, "basic");
+      const press = await page
+        .locator(":is(ui-menu-trigger, ui-popover-trigger, ui-tooltip-trigger, ui-hover-card-trigger, [data-slot=button-group]) :is(button, a)")
+        .first()
+        .evaluate((el) => getComputedStyle(el).getPropertyValue("--press").trim());
+      expect(press, name).toBe("1");
+    }
+  });
+
+  test("nothing shrinks under reduced motion", async ({ page, gotoExample }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoExample("button", "default");
+    const button = page.locator("[data-slot=button]").first();
+    await button.hover();
+    await page.mouse.down();
+    // Longer than the press takes: at its first instant any button still has its size.
+    await page.waitForTimeout(300);
+    expect(await button.evaluate(scale)).toBe("1");
+    await page.mouse.up();
+  });
+});
+
+test.describe("states", () => {
+  test("the label follows the server in place, and the width never changes", async ({
+    page,
+    gotoExample,
+    axeCheck,
+  }) => {
+    await gotoExample("button", "states", { locale: "en" });
+    const save = page.locator("#button-state-save");
+    const width = () => save.evaluate((el) => (el as HTMLElement).offsetWidth);
+    const before = await width();
+
+    await expect(save).toHaveAccessibleName("Save changes");
+    await axeCheck(page);
+    await save.press("Enter");
+    await expect(save).toHaveAccessibleName("Saving");
+    await expect(save).toBeDisabled();
+    expect(await width()).toBe(before);
+    await expect(save).toHaveAccessibleName("Done");
+    await expect(save).toBeEnabled();
+    await axeCheck(page);
+    expect(await width()).toBe(before);
+    await expect(save).toHaveAccessibleName("Save changes");
+    await expect(save.locator("[data-slot=button-state]:visible")).toHaveCount(1);
+  });
+
+  test("an error says so, in Kiswahili too", async ({ page, gotoExample }) => {
+    await gotoExample("button", "states", { locale: "sw" });
+    const send = page.locator("#button-state-send");
+    await send.click();
+    await expect(send).toHaveAccessibleName("Inatuma");
+    await expect(send).toHaveAccessibleName("Haijatumwa");
+  });
+
+  test("a new label moves in, and is simply there under reduced motion", async ({
+    page,
+    gotoExample,
+  }) => {
+    const moving = () =>
+      page.locator("#button-state-save").evaluate(async (el) => {
+        let most = 0;
+        const end = performance.now() + 700;
+        (el as HTMLElement).click();
+        while (performance.now() < end) {
+          const labels = el.querySelectorAll("[data-slot=button-state]");
+          const running = [...labels].flatMap((label) => label.getAnimations());
+          most = Math.max(most, running.length);
+          await new Promise(requestAnimationFrame);
+        }
+        return most;
+      });
+    await gotoExample("button", "states");
+    expect(await moving()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoExample("button", "states");
+    expect(await moving()).toBe(0);
   });
 });
 

@@ -1,6 +1,8 @@
 defmodule MojaUIDocs.Components.ListStateTest do
   use MojaUIDocs.ComponentCase, async: true
 
+  alias MojaUI.Components.ListState
+
   import MojaUI.Components.ListState
 
   defp text(html), do: html |> LazyHTML.from_fragment() |> LazyHTML.text()
@@ -72,5 +74,13 @@ defmodule MojaUIDocs.Components.ListStateTest do
     assert sw =~ "Imeshindwa kupakia. Angalia mtandao kisha ujaribu tena."
     assert sw =~ "Jaribu tena"
     assert sw =~ "Inapakia"
+  end
+
+  test "a small empty list takes less room" do
+    assigns = %{}
+    small = classes(rendered_to_string(~H|<ListState.list_empty id="e" size="sm" />|), "#e")
+    assert "p-4" in small
+    refute "md:p-10" in small
+    assert "md:p-10" in classes(rendered_to_string(~H|<ListState.list_empty id="e" />|), "#e")
   end
 end

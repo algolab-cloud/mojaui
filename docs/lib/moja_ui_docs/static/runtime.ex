@@ -58,7 +58,7 @@ defmodule MojaUIDocs.Static.Runtime do
     [
       # Files, processes of the system, sockets
       [File, IO.Stream, File.Stream, Plug.Upload, :file, :io, :gen_tcp, :global],
-      [Task, Task.Supervisor, Phoenix.LiveView.Async, :gen, :gen_server, :proc_lib, :sys],
+      [Task, Task.Supervisor, :gen, :gen_server, :proc_lib, :sys],
       for(
         {f, a} <- [expand: 1, expand: 2, absname: 1, wildcard: 1, wildcard: 2, relative_to_cwd: 1],
         do: {Path, f, a}

@@ -97,6 +97,19 @@ defmodule MojaUIDocs.Components.AlertTest do
     assert attr_of(html, "#a1", "data-test") == "x"
   end
 
+  test "success, warning and info are a polite tint with text in the colour of the page" do
+    for variant <- ~w(success warning info) do
+      html = render_alert(variant)
+      classes = classes(html, "#a1")
+      assert attr_of(html, "#a1", "role") == "status"
+      assert "bg-#{variant}/5" in classes
+      assert "[&>svg]:text-#{variant}" in classes
+      assert "text-foreground" in classes
+      assert "*:data-[slot=alert-description]:text-foreground" in classes
+      refute "bg-card" in classes
+    end
+  end
+
   test "an unknown variant raises with the allowed values" do
     assigns = %{}
 
@@ -131,7 +144,7 @@ defmodule MojaUIDocs.Components.AlertTest do
   end
 
   test "no class uses the half-opacity ring, a physical direction or a bare radius" do
-    for variant <- ~w(default destructive) do
+    for variant <- ~w(default destructive success warning info) do
       class = attr_of(render_alert(variant), "#a1", "class")
       refute class =~ "ring-ring/50"
       refute class =~ "outline-none"
@@ -151,6 +164,28 @@ defmodule MojaUIDocs.Components.AlertTest do
         ],
         attr <- attrs do
       assert MojaUIDocs.SwDoc.attr_doc(sw, fun, attr), "alert.sw.md lacks #{fun} #{attr}"
+    end
+  end
+
+  test "dismissible draws a named button and tells the server; it needs an id" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <MojaUI.Components.Alert.alert id="a" dismissible on_dismiss="gone">
+        Text
+      </MojaUI.Components.Alert.alert>
+      """)
+
+    assert attr_of(html, "[data-slot=alert-close]", "aria-label") == "Close"
+    click = attr_of(html, "[data-slot=alert-close]", "phx-click")
+    assert click =~ "hide"
+    assert click =~ "gone"
+
+    assert_raise ArgumentError, ~r/needs an `id`/, fn ->
+      rendered_to_string(~H"""
+      <MojaUI.Components.Alert.alert dismissible>Text</MojaUI.Components.Alert.alert>
+      """)
     end
   end
 end

@@ -72,4 +72,17 @@ defmodule MojaUIDocs.Components.MessageTest do
       assert class in classes(html, "#f"), "message_footer lacks #{class}"
     end
   end
+
+  test "it moves at first show only when asked" do
+    for on <- [true, false] do
+      assigns = %{on: on}
+
+      html =
+        rendered_to_string(~H"""
+        <MojaUI.Components.Message.message id="x" animate={@on}>A</MojaUI.Components.Message.message>
+        """)
+
+      assert html =~ "animate-enter" == on
+    end
+  end
 end

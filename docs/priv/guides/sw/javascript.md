@@ -10,7 +10,7 @@ Vijenzi vingi havitumi JavaScript kabisa. Ukurasa huu unahusu vilivyobaki: scrip
 `mix moja_ui.add` inatunza orodha ya wijeti ndani ya `assets/js/moja_ui.js`:
 
 ```js
-// UI SDK widgets used by MojaUI components. Managed by mix moja_ui.add.
+// UI SDK widgets used by mojaui components. Managed by mix moja_ui.add.
 import "moja_ui/dialog"
 import "moja_ui/select"
 ```

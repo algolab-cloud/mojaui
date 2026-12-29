@@ -16,6 +16,10 @@ HTML pamoja na hook yetu (`.InputOtp`) iliyo ndani ya faili ya kijenzi, bila UI 
 
 `on_complete` ni jina la tukio au `%JS{}`, hutumwa pale kuandika, kubandika au kujaza kiotomatiki kwa mtu kunapojaza kisanduku cha mwisho. Hupokea `%{"id" => id, "value" => msimbo}`. Thamani ambayo seva imeweka haitumi tukio hili.
 
+`variant` ni `joined` (safu moja ya visanduku vinavyoshiriki mistari) au `separate` (kisanduku cha peke yake kwa kila herufi). `size` ni `sm`, `default` au `lg`. `mask` inachora nukta kwenye visanduku, kwa PIN inayoandikwa mahali ambapo wengine wanaona skrini; sehemu yenyewe inabaki ya maandishi, kwa hiyo kisoma-skrini bado kinasoma kinachoandikwa.
+
+`success` inasema kwamba msimbo ulikuwa sahihi: visanduku vinapata rangi ya mafanikio, tiki inafuata na "Msimbo umekubaliwa" inasomwa. Weka `false` hadi hapo, ili mahali pa ujumbe pawepo. Ukiweka `animate` kila herufi inapanda kwenye kisanduku chake, na safu inatikisika mara moja seva inapoukataa msimbo.
+
 ## Seva ndiyo inayomiliki thamani
 
 `value` (au thamani ya uga wa fomu) hufika kwenye ukurasa kupitia `data-moja-value` na huandikwa kwenye sehemu ya kuandika bila tukio, kwa hiyo hakuna mrudisho. Baada ya kiraka msimbo ambao mtu ameandika hubaki; hubadilishwa tu pale thamani ya seva inapobadilika tangu kiraka cha mwisho. Ndani ya fomu, `phx-change` hupokea msimbo ulioandikwa kama kwa sehemu yoyote ya maandishi.
@@ -35,6 +39,11 @@ Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi
 - `length`: idadi ya visanduku.
 - `groups`: visanduku kwa kila kundi, kama `[3, 3]`. Kitenganishi huchorwa kati ya makundi. Jumla ni `length`.
 - `pattern`: `digits` (kibodi ya namba) au `alphanumeric` (herufi na tarakimu).
+- `variant`: `joined` (visanduku vinavyoshiriki mistari) au `separate` (kisanduku kwa kila herufi).
+- `size`: visanduku vya px 36 (`default`), px 32 (`sm`) au px 40 (`lg`).
+- `mask`: inachora nukta badala ya kila herufi.
+- `success`: msimbo umekubaliwa: rangi ya mafanikio, tiki na ujumbe. `false` hadi hapo.
+- `animate`: herufi zinapanda kwenye visanduku vyake, na safu inatikisika msimbo unapokataliwa.
 - `label`: jina linalosomwa na visoma skrini, halionyeshwi. Liache ikiwa `<.label for>` au `<.field>` tayari inaipa jina.
 - `disabled`: huzima sehemu ya kuandika.
 - `on_complete`: jina la tukio au `%JS{}`; hupokea `%{"id" => id, "value" => msimbo}`.
@@ -52,6 +61,8 @@ Kishale bandia hupepesa kupitia Web Animations API, si kwa CSS, kwa hiyo kijenzi
 
 - `index`: mahali pake katika msimbo, kuanzia 0.
 - `char`: herufi ambayo seva huchora ndani yake.
+- `variant`: `joined` au `separate`.
+- `size`: `default`, `sm` au `lg`.
 - `class`: madarasa ya ziada, yanaunganishwa mwisho.
 - `rest`: sifa nyingine, huwekwa kwenye kipengele.
 

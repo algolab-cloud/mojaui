@@ -1,7 +1,7 @@
 // Accordion (class A, native <details name>): the open state survives server
 // patches, one item at a time in single mode, the keyboard, the server-set
 // value, the shadcn geometry, and axe on every example in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to buttons and links
 // with Option+Tab, because "Press Tab to highlight each item" is off by default.
@@ -62,7 +62,8 @@ test.describe("single and multiple", () => {
   }) => {
     await gotoExample("accordion", "multiple");
     const items = page.locator("details[data-slot=accordion-item]");
-    for (let i = 0; i < 3; i++) await expect(items.nth(i)).not.toHaveAttribute("name", /.*/);
+    for (let i = 0; i < 3; i++)
+      await expect(items.nth(i)).not.toHaveAttribute("name", /.*/);
     await expect(page.locator("details[open]")).toHaveCount(2);
 
     await items.nth(2).locator("summary").click();
@@ -131,7 +132,9 @@ test.describe("the server sets the open item", () => {
     await page.locator("#accordion-open-returns").click();
     await expect(items.nth(1)).toHaveAttribute("open", "");
     await expect(items.nth(0)).not.toHaveAttribute("open", "");
-    await expect(page.locator("#accordion-server-state")).toContainText("returns");
+    await expect(page.locator("#accordion-server-state")).toContainText(
+      "returns",
+    );
 
     await page.locator("#accordion-open-support").click();
     await expect(items.nth(2)).toHaveAttribute("open", "");
@@ -139,7 +142,9 @@ test.describe("the server sets the open item", () => {
 
     await page.locator("#accordion-close-all").click();
     await expect(page.locator("details[open]")).toHaveCount(0);
-    await expect(page.locator("#accordion-server-state")).toContainText("nothing");
+    await expect(page.locator("#accordion-server-state")).toContainText(
+      "nothing",
+    );
 
     // Opening an item by hand sent nothing to the server.
     const before = await pushCount(page);
@@ -250,7 +255,7 @@ test.describe("shape", () => {
       fontSize: "14px",
       fontWeight: "500",
       display: "flex",
-      radius: "8px",
+      radius: corners.md,
     });
 
     // The content has pb-4 (16px) and text-sm.
@@ -288,11 +293,11 @@ test.describe("shape", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoExample("accordion", "basic");
-    const property = await page
+    const duration = await page
       .locator("summary > svg")
       .first()
-      .evaluate((el) => getComputedStyle(el).transitionProperty);
-    expect(property).toBe("none");
+      .evaluate((el) => getComputedStyle(el).transitionDuration);
+    expect(duration).toBe("0s");
   });
 });
 
@@ -305,7 +310,9 @@ test.describe("languages", () => {
     await expect(page.getByText("How long does delivery take?")).toBeVisible();
 
     await gotoExample("accordion", "basic", { locale: "sw" });
-    await expect(page.getByText("Uwasilishaji huchukua muda gani?")).toBeVisible();
+    await expect(
+      page.getByText("Uwasilishaji huchukua muda gani?"),
+    ).toBeVisible();
     await expect(page.getByText("How long does delivery take?")).toHaveCount(0);
   });
 });

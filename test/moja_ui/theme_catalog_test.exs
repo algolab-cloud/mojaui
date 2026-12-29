@@ -26,6 +26,23 @@ defmodule MojaUI.ThemeCatalogTest do
     assert failures(sets) == []
   end
 
+  test "Calm draws fainter lines, and still passes on every base, accent and menu" do
+    calm =
+      for b <- Theme.options(:base), a <- Theme.options(:accent), m <- Theme.options(:menu) do
+        %Theme{style: "calm", base: b, accent: a, menu: m}
+      end
+
+    assert failures(calm) == []
+
+    values = Theme.values(hd(calm))
+    assert values.light["border"] == "oklch(0.145 0 0 / 8%)"
+    assert values.dark["sidebar-border"] == "oklch(1 0 0 / 7%)"
+
+    # Codes hold positions: a new style goes to the end.
+    assert Theme.options(:style) ==
+             ~w(standard compact roomy flat raised outlined sharp round calm)
+  end
+
   defp failures(themes) do
     themes
     |> Task.async_stream(

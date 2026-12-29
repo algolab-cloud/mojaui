@@ -14,7 +14,7 @@ defmodule MojaUIDocs.Components.ItemTest do
     refute attr_of(html, "#i", "role")
 
     for class <- ~w(group/item flex flex-wrap items-center rounded-md border border-transparent
-                    text-sm transition-colors duration-100 bg-transparent gap-4 p-4) do
+                    text-sm transition-colors bg-transparent gap-4 p-4) do
       assert class in classes, "item lacks #{class}"
     end
   end

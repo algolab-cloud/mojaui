@@ -3,7 +3,7 @@ defmodule MojaUI.Installer.UiModule do
   Builds `<path>/ui.ex`, the module that imports every installed component.
 
       defmodule MyAppWeb.Components.UI do
-        @moduledoc "Imports every MojaUI component installed in this app."
+        @moduledoc "Imports every mojaui component installed in this app."
 
         defmacro __using__(_) do
           quote do
@@ -38,7 +38,7 @@ defmodule MojaUI.Installer.UiModule do
     {:ok,
      """
      defmodule #{namespace} do
-       @moduledoc "Imports every MojaUI component installed in this app. Managed by mix moja_ui.add."
+       @moduledoc "Imports every mojaui component installed in this app. Managed by mix moja_ui.add."
 
        defmacro __using__(_) do
          quote do

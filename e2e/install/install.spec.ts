@@ -19,7 +19,7 @@ async function open(page: Page, query = "") {
 test("the page loads and the LiveView connects", async ({ page }) => {
   await open(page);
   await expect(
-    page.getByRole("heading", { level: 1, name: "MojaUI slice" }),
+    page.getByRole("heading", { level: 1, name: "mojaui slice" }),
   ).toBeVisible();
   // One copy of each widget's custom elements is defined by the host bundle.
   for (const tag of ["ui-select", "ui-menu", "ui-dialog", "ui-tooltip"]) {
@@ -139,7 +139,7 @@ test("dark mode: the theme tokens and the dark: utilities both switch", async ({
   await expect(input).toBeVisible();
 
   // The host's own switch (phx.new's theme toggle sets data-theme on <html>)
-  // and MojaUI's documented `.dark` class must each give the dark look.
+  // and mojaui's documented `.dark` class must each give the dark look.
   await page.evaluate(() => {
     document.documentElement.setAttribute("data-theme", "dark");
   });
@@ -165,7 +165,7 @@ test("dark mode: the theme tokens and the dark: utilities both switch", async ({
 
 // The same rules as the fixtures' axeCheck. phx.new's own navbar (a logo with
 // no alt text, theme buttons with no names) is the generator's markup, not
-// MojaUI's, so it is left out; the rest of the page is checked.
+// mojaui's, so it is left out; the rest of the page is checked.
 async function axeOutsideNavbar(page: Page) {
   // Wait for running transitions (the dialog's 200 ms fade, the buttons'
   // colours after a theme switch): axe would measure colours half-way.

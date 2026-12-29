@@ -21,6 +21,8 @@ Maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehe
 
 `navigate`, `patch` au `href` vinaifanya item nzima kuwa kiungo, kama kwenye `Phoenix.Component.link/1`: madarasa yale yale kwenye `<a>`, inayofifia kielekezi kikipita (`hover:bg-accent/50`). Item ya kiungo isiwe na kiungo kingine au kitufe ndani yake. shadcn hufanya hivi kwa `asChild`.
 
+`hover="lift"` huinua mstari kidogo, na `hover="nudge"` husogeza mshale ulio mwisho wake.
+
 ## Orodha
 
 `item_group` ni chombo cha kawaida. shadcn inaipa `role="list"`, lakini orodha inaweza kuwa na `listitem` tu, na item ni `div` au kiungo, ambacho axe huripoti kama orodha iliyovunjika. Ili kutangaza orodha, weka `role="list"` kwenye kikundi na ufunike kila item kwa kipengele chenye `role="listitem"` (usiweke jukumu hilo kwenye item ya kiungo: lingebadilisha kiungo).
@@ -32,6 +34,7 @@ Maandishi ya HTML tu, hakuna JavaScript. `item` ya shadcn/ui new-york v4 na sehe
 - `navigate`: inafanya item kuwa kiungo kinachohamia LiveView mpya.
 - `patch`: inafanya item kuwa kiungo kinachosasisha LiveView ya sasa.
 - `href`: inafanya item kuwa kiungo cha kawaida.
+- `hover`: mwendo chini ya kielekezi: `none`, `lift` (mstari unapanda kidogo) au `nudge` (mshale wa mwisho unasogea).
 - `class`: madarasa ya ziada. Yanaunganishwa na ya kijenzi, na yako yanashinda.
 - `rest`: sifa nyingine zinazopelekwa kwenye item au kiungo: `id`, `phx-click`, `aria-*`, `target`.
 - `inner_block`: maudhui ya item.

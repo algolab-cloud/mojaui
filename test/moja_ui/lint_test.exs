@@ -231,6 +231,8 @@ defmodule MojaUI.LintTest do
       end
     end
 
+    # It reads every file, so it grows with the library.
+    @tag timeout: 180_000
     test "--registry lints the registry of this repository and finds nothing" do
       Mix.Tasks.MojaUi.Lint.run(["--registry"])
       assert [summary] = messages()

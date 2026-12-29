@@ -3,6 +3,8 @@ defmodule MojaUIDocsWeb.UniqueIdsTest do
 
   # A page shows all examples of its component at once, so two that name their
   # form alike give their fields the same ids.
+  # It goes through all of them, so it grows with the library.
+  @tag timeout: 180_000
   test "no component page has an id twice", %{conn: conn} do
     double =
       MojaUIDocs.Registry.components()

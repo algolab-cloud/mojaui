@@ -53,7 +53,7 @@ defmodule MojaUI.Components.DropdownMenu do
 
   @content_classes "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " <>
                      "overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " <>
-                     "text-popover-foreground shadow-md transition-[opacity,scale] duration-100 " <>
+                     "text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " <>
                      "data-starting-style:scale-95 data-starting-style:opacity-0 " <>
                      "data-ending-style:scale-95 data-ending-style:opacity-0 " <>
                      "motion-reduce:transition-none"

@@ -66,7 +66,8 @@ defmodule MojaUIDocs.Markdown do
 
     choices =
       for field <- List.flatten(ThemeBuilder.groups()) do
-        names = Enum.map_join(Theme.options(field), ", ", &ThemeBuilder.choice(field, &1))
+        values = Enum.flat_map(ThemeBuilder.option_groups(field), &elem(&1, 2))
+        names = Enum.map_join(values, ", ", &ThemeBuilder.choice(field, &1))
         "- **#{ThemeBuilder.field(field)}**: #{names}"
       end
 
@@ -115,7 +116,7 @@ defmodule MojaUIDocs.Markdown do
   @spec site_index(String.t()) :: String.t()
   def site_index(base) do
     join([
-      "# MojaUI",
+      "# mojaui",
       "> " <>
         dgettext(
           "docs",

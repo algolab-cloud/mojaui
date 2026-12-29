@@ -18,7 +18,7 @@ Hapana. esbuild na Tailwind za Phoenix zinatosha. Maktaba ya chati ya hiari peke
 
 ## Naweza kuitumia pamoja na daisyUI au CoreComponents?
 
-Ndiyo. Zote zinaweza kukaa kwenye ukurasa mmoja na MojaUI, jambo linalosaidia unapohamisha programu skrini moja baada ya nyingine. [Usakinishaji](/docs/installation) unaonyesha jinsi ya kugawana majina.
+Ndiyo. Zote zinaweza kukaa kwenye ukurasa mmoja na mojaui, jambo linalosaidia unapohamisha programu skrini moja baada ya nyingine. [Usakinishaji](/docs/installation) unaonyesha jinsi ya kugawana majina.
 
 ## Naweza kuitumia bila LiveView?
 

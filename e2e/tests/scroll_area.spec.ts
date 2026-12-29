@@ -1,6 +1,6 @@
 // Scroll area (class A, CSS only): a focusable, named region that the keyboard
 // scrolls, on each axis, with the thin themed scrollbar; axe in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus with Option+Tab when
 // "Press Tab to highlight each item" is off.
@@ -13,7 +13,7 @@ const tabKey = (browserName: string) =>
 // the other engines and the rest of the keys in all of them.
 const arrowsScroll = (browserName: string) => browserName !== "webkit";
 
-const EXAMPLES = ["tags", "images"] as const;
+const EXAMPLES = ["tags", "images", "edges"] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -25,7 +25,9 @@ test.describe("axe", () => {
     }) => {
       await forEachTheme(async (theme) => {
         await gotoExample("scroll_area", example, { theme });
-        await expect(page.locator("[data-slot=scroll-area]")).toBeVisible();
+        await expect(
+          page.locator("[data-slot=scroll-area]").first(),
+        ).toBeVisible();
         await axeCheck(page);
       });
     });
@@ -57,7 +59,7 @@ test.describe("the vertical region", () => {
     expect(style).toEqual({
       overflowY: "auto",
       overflowX: "hidden",
-      radius: "8px",
+      radius: corners.md,
       border: "1px",
       scrollable: true,
       horizontal: false,
@@ -74,7 +76,7 @@ test.describe("the vertical region", () => {
     await expect(region).toHaveAttribute("role", "region");
     await expect(region).toHaveAttribute("tabindex", "0");
     await expect(
-      page.getByRole("region", { name: "Release tags" })
+      page.getByRole("region", { name: "Release tags" }),
     ).toBeVisible();
 
     await page.keyboard.press(tabKey(browserName));
@@ -98,12 +100,12 @@ test.describe("the vertical region", () => {
     await expect
       .poll(() =>
         region.evaluate(
-          (el) => el.scrollHeight - el.clientHeight - el.scrollTop
-        )
+          (el) => el.scrollHeight - el.clientHeight - el.scrollTop,
+        ),
       )
       .toBeLessThan(2);
     await expect(
-      page.getByText("v1.2.0-beta.1", { exact: true })
+      page.getByText("v1.2.0-beta.1", { exact: true }),
     ).toBeInViewport();
 
     await page.keyboard.press("Home");
@@ -146,16 +148,16 @@ test.describe("the vertical region", () => {
       return value;
     });
     const width = await region.evaluate(
-      (el) => getComputedStyle(el).scrollbarWidth
+      (el) => getComputedStyle(el).scrollbarWidth,
     );
     // An engine that does not report the property leaves nothing to compare.
     if (probe === "thin") expect(width).toBe("thin");
     const color = await page.evaluate(() =>
-      CSS.supports("scrollbar-color", "red blue")
+      CSS.supports("scrollbar-color", "red blue"),
     );
     if (color) {
       const value = await region.evaluate(
-        (el) => getComputedStyle(el).scrollbarColor
+        (el) => getComputedStyle(el).scrollbarColor,
       );
       expect(value).not.toBe("auto");
     }
@@ -167,10 +169,10 @@ test.describe("the vertical region", () => {
   }) => {
     await gotoExample("scroll_area", "tags", { locale: "sw" });
     await expect(
-      page.getByRole("region", { name: "Lebo za toleo" })
+      page.getByRole("region", { name: "Lebo za toleo" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Release tags" })
+      page.getByRole("region", { name: "Release tags" }),
     ).toHaveCount(0);
   });
 });
@@ -233,7 +235,9 @@ test.describe("the horizontal region", () => {
     await page.mouse.wheel(4000, 0);
     await expect
       .poll(() =>
-        region.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)
+        region.evaluate(
+          (el) => el.scrollWidth - el.clientWidth - el.scrollLeft,
+        ),
       )
       .toBeLessThan(2);
     await page.mouse.wheel(-4000, 0);
@@ -251,4 +255,40 @@ test.describe("the horizontal region", () => {
     await expect(page.getByRole("img", { name: "Bandari" })).toBeAttached();
     await expect(page.getByRole("region", { name: "Picha" })).toBeVisible();
   });
+});
+
+test("a hidden bar takes no room, and the arrow keys still scroll", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("scroll_area", "edges");
+  const row = page.getByRole("region", { name: "Villages" });
+  expect(
+    await row.evaluate((el: HTMLElement) => el.offsetHeight - el.clientHeight),
+  ).toBe(0);
+  await row.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => row.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+});
+
+test("the shade shows at the start and is covered at the end", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("scroll_area", "edges");
+  const area = page.getByRole("region", { name: "Orders" });
+  // The last rows of pixels inside the lower edge, in the gutter beside the text.
+  const edge = async () => {
+    const box = (await area.boundingBox())!;
+    return (
+      await page.screenshot({
+        clip: { x: box.x + 4, y: box.y + box.height - 3, width: 8, height: 1 },
+      })
+    ).toString("base64");
+  };
+  const more = await edge();
+  await area.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect.poll(edge).not.toBe(more);
 });

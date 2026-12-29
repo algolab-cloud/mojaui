@@ -3,14 +3,14 @@
 // that cannot be reached, the patch-driven page that changes with no reload,
 // the shadcn shapes, the Kiswahili names, and axe on every example in both
 // themes.
-import { test, expect, appPath } from "../fixtures/moja";
+import { test, expect, corners, appPath } from "../fixtures/moja";
 
 // Safari (and Playwright's WebKit on a Mac) moves focus to links with
 // Option+Tab. Elsewhere it is plain Tab.
 const tabKey = (browserName: string) =>
   browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
 
-const EXAMPLES = ["basic", "ellipsis", "disabled", "patch"] as const;
+const EXAMPLES = ["basic", "ellipsis", "disabled", "patch", "pages"] as const;
 
 test.describe("axe", () => {
   for (const example of EXAMPLES) {
@@ -22,7 +22,9 @@ test.describe("axe", () => {
     }) => {
       await forEachTheme(async (theme) => {
         await gotoExample("pagination", example, { theme });
-        await expect(page.locator("nav[data-slot=pagination]").first()).toBeVisible();
+        await expect(
+          page.locator("nav[data-slot=pagination]").first(),
+        ).toBeVisible();
         await axeCheck(page);
       });
     });
@@ -68,7 +70,9 @@ test.describe("keyboard", () => {
       "pagination-next",
     ]);
     await page.keyboard.press(tab);
-    await expect(page.locator("nav[data-slot=pagination] :focus")).toHaveCount(0);
+    await expect(page.locator("nav[data-slot=pagination] :focus")).toHaveCount(
+      0,
+    );
   });
 
   test("a disabled previous (or next) is skipped by Tab", async ({
@@ -100,7 +104,9 @@ test.describe("keyboard", () => {
   }) => {
     await gotoExample("pagination", "disabled");
     for (const slot of ["previous", "next"]) {
-      const nav = page.locator(slot === "previous" ? "#first-page" : "#last-page");
+      const nav = page.locator(
+        slot === "previous" ? "#first-page" : "#last-page",
+      );
       const link = nav.locator(`a[data-slot=pagination-${slot}]`);
       await expect(link).toHaveAttribute("aria-disabled", "true");
       await expect(link).toHaveAttribute("role", "link");
@@ -158,7 +164,9 @@ test.describe("patch-driven example", () => {
     await expect(status).toHaveText("Page 10 of 10");
     await expect(page).toHaveURL(/[?&]page=10\b/);
 
-    expect(await page.evaluate(() => (window as any).__noReload)).toBe("still here");
+    expect(await page.evaluate(() => (window as any).__noReload)).toBe(
+      "still here",
+    );
     // the theme and the language stay in the URL the links build
     expect(new URL(page.url()).searchParams.get("theme")).toBe("light");
   });
@@ -173,7 +181,9 @@ test.describe("patch-driven example", () => {
     await next.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#patch-status")).toHaveText("Page 2 of 10");
-    expect(await page.evaluate(() => (window as any).__noReload)).toBe("still here");
+    expect(await page.evaluate(() => (window as any).__noReload)).toBe(
+      "still here",
+    );
   });
 
   test("previous and next disable at the ends, and the window shows gaps", async ({
@@ -189,7 +199,9 @@ test.describe("patch-driven example", () => {
 
     await page.goto("/examples/pagination/patch?page=5");
     await expect(page.locator("#patch-status")).toHaveText("Page 5 of 10");
-    await expect(page.locator("[data-slot=pagination-ellipsis]")).toHaveCount(2);
+    await expect(page.locator("[data-slot=pagination-ellipsis]")).toHaveCount(
+      2,
+    );
     await expect(page.locator("a[aria-current=page]")).toHaveText("5");
 
     await page.goto("/examples/pagination/patch?page=10");
@@ -226,13 +238,15 @@ test.describe("patch-driven example", () => {
 });
 
 test.describe("shapes", () => {
-  test("page links are 36px squares, previous and next are 36px tall, radius 8px", async ({
+  test("page links are 36px squares, previous and next are 36px tall, radius rounded-md", async ({
     page,
     gotoExample,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoExample("pagination", "basic");
-    for (const link of await page.locator("a[data-slot=pagination-link]").all()) {
+    for (const link of await page
+      .locator("a[data-slot=pagination-link]")
+      .all()) {
       const box = await link.boundingBox();
       expect(box?.width).toBeCloseTo(36, 0);
       expect(box?.height).toBeCloseTo(36, 0);
@@ -242,7 +256,9 @@ test.describe("shapes", () => {
       const box = await link.boundingBox();
       expect(box?.height).toBeCloseTo(36, 0);
       expect(box?.width).toBeGreaterThan(36);
-      expect(await link.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("8px");
+      expect(
+        await link.evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+      ).toBe(corners.md);
     }
     await gotoExample("pagination", "ellipsis");
     const ellipsis = await page
@@ -259,11 +275,21 @@ test.describe("shapes", () => {
   }) => {
     await gotoExample("pagination", "basic");
     const current = page.locator("a[aria-current=page]");
-    const other = page.locator("a[data-slot=pagination-link]:not([aria-current])").first();
-    expect(await current.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
-    expect(await other.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
-    const bg = await current.evaluate((el) => getComputedStyle(el).backgroundColor);
-    const bgOther = await other.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const other = page
+      .locator("a[data-slot=pagination-link]:not([aria-current])")
+      .first();
+    expect(
+      await current.evaluate((el) => getComputedStyle(el).borderTopWidth),
+    ).toBe("1px");
+    expect(
+      await other.evaluate((el) => getComputedStyle(el).borderTopWidth),
+    ).toBe("0px");
+    const bg = await current.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    const bgOther = await other.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
     expect(bgOther).toBe("rgba(0, 0, 0, 0)");
     expect(bg).not.toBe(bgOther);
   });
@@ -274,15 +300,25 @@ test.describe("shapes", () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoExample("pagination", "basic");
-    await expect(page.locator("a[data-slot=pagination-previous] span")).toBeHidden();
-    await expect(page.getByRole("link", { name: "Go to previous page" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Go to next page" })).toBeVisible();
+    await expect(
+      page.locator("a[data-slot=pagination-previous] span"),
+    ).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: "Go to previous page" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Go to next page" }),
+    ).toBeVisible();
     // the icon-only link is a 36px-high target
-    const box = await page.locator("a[data-slot=pagination-previous]").boundingBox();
+    const box = await page
+      .locator("a[data-slot=pagination-previous]")
+      .boundingBox();
     expect(box?.height).toBeCloseTo(36, 0);
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await expect(page.locator("a[data-slot=pagination-previous] span")).toBeVisible();
+    await expect(
+      page.locator("a[data-slot=pagination-previous] span"),
+    ).toBeVisible();
   });
 });
 
@@ -293,25 +329,42 @@ test.describe("languages", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoExample("pagination", "ellipsis", { locale: "en" });
-    await expect(page.getByRole("navigation", { name: "Pagination" })).toBeVisible();
-    await expect(page.locator("a[data-slot=pagination-previous]")).toContainText("Previous");
-    await expect(page.locator("a[data-slot=pagination-next]")).toContainText("Next");
-    await expect(page.locator("[data-slot=pagination-ellipsis] .sr-only").first()).toHaveText(
-      "More pages",
+    await expect(
+      page.getByRole("navigation", { name: "Pagination" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("a[data-slot=pagination-previous]"),
+    ).toContainText("Previous");
+    await expect(page.locator("a[data-slot=pagination-next]")).toContainText(
+      "Next",
     );
-    await expect(page.locator("a[aria-current=page]")).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.locator("[data-slot=pagination-ellipsis] .sr-only").first(),
+    ).toHaveText("More pages");
+    await expect(page.locator("a[aria-current=page]")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
 
     await gotoExample("pagination", "ellipsis", { locale: "sw" });
-    await expect(page.getByRole("navigation", { name: "Kurasa" })).toBeVisible();
-    await expect(page.locator("a[data-slot=pagination-previous]")).toContainText("Iliyotangulia");
-    await expect(page.locator("a[data-slot=pagination-next]")).toContainText("Inayofuata");
-    await expect(page.locator("[data-slot=pagination-ellipsis] .sr-only").first()).toHaveText(
-      "Kurasa zaidi",
+    await expect(
+      page.getByRole("navigation", { name: "Kurasa" }),
+    ).toBeVisible();
+    await expect(
+      page.locator("a[data-slot=pagination-previous]"),
+    ).toContainText("Iliyotangulia");
+    await expect(page.locator("a[data-slot=pagination-next]")).toContainText(
+      "Inayofuata",
     );
+    await expect(
+      page.locator("[data-slot=pagination-ellipsis] .sr-only").first(),
+    ).toHaveText("Kurasa zaidi");
     await expect(
       page.getByRole("link", { name: "Nenda kwenye ukurasa unaofuata" }),
     ).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Pagination" })).toHaveCount(0);
+    await expect(
+      page.getByRole("navigation", { name: "Pagination" }),
+    ).toHaveCount(0);
   });
 
   test("the patch example counts in Kiswahili and keeps the language across pages", async ({
@@ -323,5 +376,41 @@ test.describe("languages", () => {
     await page.getByRole("link", { name: "Nenda kwenye ukurasa unaofuata" }).click();
     await expect(page.locator("#patch-status")).toHaveText("Ukurasa wa 2 kati ya 10");
     expect(appPath(page.url())).toContain("locale=sw");
+  });
+});
+
+test.describe("from a number of pages", () => {
+  test("previous and next stay where they are while the pages change", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("pagination", "pages");
+    const nav = page.getByRole("navigation", { name: "Pages, numbers" });
+    const next = nav.getByRole("button", { name: "Go to next page" });
+    const current = nav.locator('[aria-current="page"]');
+    await expect(current).toHaveText("4");
+    const at = (await next.boundingBox())!.x;
+    for (const n of ["5", "6", "7", "8", "9", "10"]) {
+      await next.click();
+      await expect(current).toHaveText(n);
+      expect((await next.boundingBox())!.x).toBeCloseTo(at, 0);
+    }
+  });
+
+  test("the last page has no next, and a dot is as big as a finger needs", async ({
+    page,
+    gotoExample,
+  }) => {
+    await gotoExample("pagination", "pages");
+    const nav = page.getByRole("navigation", { name: "Pages, dots" });
+    const last = nav.getByRole("button", { name: "Page 5" });
+    const box = (await last.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(24);
+    expect(box.height).toBeGreaterThanOrEqual(24);
+    await last.click();
+    await expect(last).toHaveAttribute("aria-current", "page");
+    await expect(
+      nav.getByRole("button", { name: "Go to next page" }),
+    ).toBeDisabled();
   });
 });

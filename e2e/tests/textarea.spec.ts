@@ -1,6 +1,6 @@
 // Textarea (M2-01), in the browser: typing, the counter the server keeps, the
 // inset text-field focus ring, shadcn's box, and axe in both themes.
-import { test, expect } from "../fixtures/moja";
+import { test, expect, corners } from "../fixtures/moja";
 
 const EXAMPLES = ["basic", "disabled", "with_field", "counter"] as const;
 
@@ -104,7 +104,7 @@ test.describe("shadcn's textarea", () => {
       };
     });
     expect(style).toMatchObject({
-      radius: "8px",
+      radius: corners.md,
       border: "1px",
       paddingX: "12px",
       paddingY: "8px",
@@ -170,4 +170,31 @@ test.describe("in a field", () => {
       await page.locator("#example-reason-error").innerText(),
     );
   });
+});
+
+test("textarea/looks passes axe in both themes", async ({
+  page,
+  gotoExample,
+  axeCheck,
+  forEachTheme,
+}) => {
+  await forEachTheme(async (theme) => {
+    await gotoExample("textarea", "looks", { theme });
+    await axeCheck(page);
+  });
+});
+
+test("the counter follows the typing, and the box stops at maxlength", async ({
+  page,
+  gotoExample,
+}) => {
+  await gotoExample("textarea", "looks");
+  const box = page.locator("#example-filled");
+  const count = page.locator('[data-slot="textarea-count"]');
+  await box.pressSequentially("Hello");
+  await expect(count).toContainText("5 / 80");
+  await expect(box).toHaveAccessibleDescription("5 of 80 characters");
+  await expect(box).toBeFocused();
+  await box.fill("a".repeat(72));
+  await expect(count).toHaveAttribute("data-near", "true");
 });

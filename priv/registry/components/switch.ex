@@ -35,6 +35,7 @@ defmodule MojaUI.Components.Switch do
   | `Space` | Turns the switch on or off |
   """
   use MojaUI.Component
+  import MojaUI.Components.Icon, only: [icon: 1]
 
   @moja_ui_name "switch"
 
@@ -58,21 +59,32 @@ defmodule MojaUI.Components.Switch do
     variants: [
       size: %{
         "default" => "h-[1.15rem] w-8",
-        "sm" => "h-3.5 w-6"
+        "sm" => "h-3.5 w-6",
+        "lg" => "h-6 w-11"
       }
     ],
     defaults: [size: "default"]
   ]
 
-  @thumb_base "pointer-events-none absolute start-px top-1/2 block -translate-y-1/2 rounded-full " <>
-                "bg-background ring-0 transition-transform " <>
+  # While pressed the thumb stretches towards the other end (`peer-active:`); each
+  # travel below leaves the same gap at the end for both widths.
+  @thumb_base "pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full " <>
+                "bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter " <>
                 "dark:bg-foreground dark:peer-checked:bg-primary-foreground"
 
   @thumb_sizes %{
     "default" =>
-      "size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]",
+      "start-px size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] " <>
+        "peer-enabled:peer-active:w-5 peer-enabled:peer-checked:peer-active:translate-x-[calc(60%-2px)] " <>
+        "rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(60%-2px)]",
     "sm" =>
-      "size-3 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)]"
+      "start-px size-3 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] " <>
+        "peer-enabled:peer-active:w-4 peer-enabled:peer-checked:peer-active:translate-x-[calc(50%-2px)] " <>
+        "rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(50%-2px)]",
+    "lg" =>
+      "start-0.5 size-5 peer-checked:translate-x-full rtl:peer-checked:-translate-x-full " <>
+        "peer-enabled:peer-active:w-6 peer-enabled:peer-checked:peer-active:translate-x-2/3 " <>
+        "rtl:peer-enabled:peer-checked:peer-active:-translate-x-2/3"
   }
 
   attr :id, :string, default: nil
@@ -91,7 +103,13 @@ defmodule MojaUI.Components.Switch do
     default: nil,
     doc: "The state. When `nil`, it is read from `value`."
 
-  attr :size, :string, default: "default", values: ~w(default sm)
+  attr :size, :string, default: "default", values: ~w(default sm lg)
+
+  attr :on_icon, :string,
+    default: nil,
+    doc: "An icon on the thumb when on, such as `check`. For `default` and `lg`."
+
+  attr :off_icon, :string, default: nil, doc: "An icon on the thumb when off, such as `x`."
 
   attr :hidden_input, :boolean,
     default: true,
@@ -151,7 +169,18 @@ defmodule MojaUI.Components.Switch do
         class={@classes}
         {@rest}
       />
-      <span data-slot="switch-thumb" class={@thumb}></span>
+      <span data-slot="switch-thumb" class={@thumb}>
+        <.icon
+          :if={@on_icon}
+          name={@on_icon}
+          class="absolute size-3 scale-50 text-foreground opacity-0 transition-[opacity,scale] duration-(--motion-base) ease-enter in-[input:checked+*]:scale-100 in-[input:checked+*]:opacity-100 dark:text-background dark:in-[input:checked+*]:text-primary"
+        />
+        <.icon
+          :if={@off_icon}
+          name={@off_icon}
+          class="absolute size-3 text-muted-foreground transition-[opacity,scale] duration-(--motion-base) ease-enter in-[input:checked+*]:scale-50 in-[input:checked+*]:opacity-0 dark:text-background"
+        />
+      </span>
     </span>
     """
   end

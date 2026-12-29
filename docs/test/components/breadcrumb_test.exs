@@ -143,4 +143,59 @@ defmodule MojaUIDocs.Components.BreadcrumbTest do
     refute "size-9" in classes
     assert html =~ ~s(<span class="sr-only">Hidden</span>)
   end
+
+  defp trail(attrs) do
+    items = for n <- 1..6, do: %{label: "L#{n}", patch: "/l#{n}"}
+    assigns = %{attrs: Map.merge(%{id: "t", items: items}, Map.new(attrs))}
+    rendered_to_string(~H|<.breadcrumb_trail {@attrs} />|)
+  end
+
+  defp folded(html) do
+    html
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("[data-slot=breadcrumb-item][data-folded]")
+    |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+  end
+
+  test "a long trail folds its middle, and keeps the first level and the last ones" do
+    assert folded(trail(max: 3)) == ["L2", "L3", "L4"]
+    assert folded(trail(max: 5)) == ["L2"]
+    assert folded(trail(max: 6)) == []
+    refute trail(max: 6) =~ "t-expand"
+
+    html = trail(max: 3)
+    assert attr_of(html, "li[data-folded]", "hidden")
+    # the last item is where you are, even with a path of its own
+    assert html =~ ~r/aria-current="page"[^>]*>\s*L6/
+    refute html =~ "/l6"
+    # one mark between any two levels: five, and one for the dots
+    marks = html |> LazyHTML.from_fragment() |> LazyHTML.query("[data-slot=breadcrumb-separator]")
+    assert Enum.count(marks) == 6
+  end
+
+  test "the dots open the path in place and hand the focus on" do
+    html = trail(max: 3)
+    click = attr_of(html, "#t-expand", "phx-click")
+    # in this order, or the focus is lost with the button
+    assert ["remove_attr", "focus", "set_attr"] = click |> Jason.decode!() |> Enum.map(&hd/1)
+    assert click =~ ~s("to":"#t-1")
+    assert attr_of(html, "#t-1", "href") == "/l2"
+
+    with_locale("en", fn -> assert trail(max: 3) =~ "Show the full path" end)
+    with_locale("sw", fn -> assert trail(max: 3) =~ "Onyesha njia nzima" end)
+  end
+
+  test "another mark; an unknown one and a max below two raise" do
+    assigns = %{}
+    slash = rendered_to_string(~H|<.breadcrumb_separator variant="slash" />|)
+    chevron = rendered_to_string(~H|<.breadcrumb_separator />|)
+    assert slash =~ "<svg"
+    refute slash == chevron
+
+    assert_raise ArgumentError, ~r/"tilde"/, fn ->
+      rendered_to_string(~H|<.breadcrumb_separator variant="tilde" />|)
+    end
+
+    assert_raise ArgumentError, ~r/at least 2/, fn -> trail(max: 1) end
+  end
 end
