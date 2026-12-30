@@ -354,6 +354,7 @@ defmodule MojaUIDocsWeb.Layouts do
   attr :title, :string, default: nil
   attr :description, :string, default: nil
   attr :path, :string, required: true
+  attr :locale, :string, default: "en"
 
   def social(assigns) do
     base = MojaUIDocsWeb.Endpoint.url()
@@ -365,7 +366,9 @@ defmodule MojaUIDocsWeb.Layouts do
         description:
           assigns.description || MojaUIDocs.Nav.about(assigns.path) || site_description(),
         url: base <> canonical(assigns.path),
-        image: base <> "/images/social.png",
+        image:
+          base <>
+            if(assigns.locale == "sw", do: "/images/social-sw.png", else: "/images/social.png"),
         markdown:
           MojaUIDocs.Markdown.page?(assigns.path) && MojaUIDocs.Markdown.path(assigns.path)
       )
@@ -386,9 +389,15 @@ defmodule MojaUIDocsWeb.Layouts do
     <meta property="og:description" content={@description} />
     <meta property="og:url" content={@url} />
     <meta property="og:image" content={@image} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site_description()} />
+    <meta property="og:locale" content={if @locale == "sw", do: "sw_TZ", else: "en_GB"} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={@title} />
+    <meta name="twitter:description" content={@description} />
+    <meta name="twitter:image" content={@image} />
     """
   end
 

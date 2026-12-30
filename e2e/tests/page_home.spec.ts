@@ -16,7 +16,7 @@ test.describe("home @docs", () => {
       await forEachTheme(async (theme) => {
         await gotoPage("/", { theme, locale: theme === "dark" ? "sw" : "en" });
         await expect(page).toHaveTitle(
-          theme === "dark" ? "Mwanzo · mojaui" : "Home · mojaui",
+          theme === "dark" ? "Vijenzi vya Phoenix LiveView · mojaui" : "Components for Phoenix LiveView · mojaui",
         );
         // The theme's colour transitions have ended.
         await page.waitForTimeout(300);

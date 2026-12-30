@@ -10,7 +10,7 @@ defmodule MojaUIDocs.Static.Address do
   @locales ~w(en sw)
   @default "en"
   # Files that are the same in every language.
-  @files ~w(assets fonts images r theme favicon.ico registry.json robots.txt sitemap.xml static)
+  @files ~w(assets fonts images r theme favicon.ico favicon.svg registry.json robots.txt sitemap.xml static)
   # The parameters that choose other HTML, not only another state: each is a file of its own.
   @frame "frame"
 

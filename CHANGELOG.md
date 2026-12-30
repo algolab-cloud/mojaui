@@ -29,6 +29,7 @@
   dropped on a full list stays where it was, and the focus stays with a card that somebody else moves.
 - The website has a new home page: live tiles to play with, the large components, a theme to try, and questions.
   The list of components shows a picture of each new one.
+- A link to the website shows a new picture, in English or Kiswahili, and the home page says in its title what it is.
 - `MojaUI.CN`: a class list that was merged before is only looked up, which makes every component faster to render.
   `w-(--name)` and the like now replace an earlier value, and are replaced by a later one.
 - `cell_chart`, new: a small line, bar, ring, change, score or shade inside a table cell.

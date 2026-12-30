@@ -154,7 +154,21 @@ defmodule MojaUIDocsWeb.SiteTest do
       assert html =~ ~s(property="og:title" content="Dialog · mojaui")
       assert html =~ ~s(type="text/markdown" href="/components/dialog.md")
       assert html =~ ~r/rel="canonical" href="[^"?]+\/components\/dialog"/
-      assert File.exists?(Application.app_dir(:moja_ui_docs, "priv/static/images/social.png"))
+
+      # a picture of 1200 by 630 for a chat, in the language of the page
+      sw = conn |> get("/components/dialog?locale=sw") |> html_response(200)
+
+      for {html, name} <- [{html, "social"}, {sw, "social-sw"}],
+          tag <- ~w(og:image twitter:image) do
+        assert html =~ ~r{="#{tag}" content="https?://[^"]+/images/#{name}\.png"}
+        file = Application.app_dir(:moja_ui_docs, "priv/static/images/#{name}.png")
+        assert <<_::binary-size(16), 1200::32, 630::32, rest::binary>> = File.read!(file)
+        # WhatsApp leaves out a picture that is much larger
+        assert byte_size(rest) < 300_000
+      end
+
+      home = conn |> get("/?locale=en") |> html_response(200)
+      assert home =~ ~s(property="og:title" content="Components for Phoenix LiveView · mojaui")
 
       # the logo, in the tab and in the header
       assert html =~ ~s(href="/favicon.svg")

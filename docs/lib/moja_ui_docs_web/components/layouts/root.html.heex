@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
     <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
+    <link rel="apple-touch-icon" href={~p"/images/touch-icon.png"} />
     <.live_title default="mojaui" suffix=" · mojaui" phx-no-format>{assigns[:page_title]}</.live_title>
     <.social
       title={assigns[:page_title]}
       description={assigns[:page_description]}
       path={@conn.request_path}
+      locale={assigns[:locale] || "en"}
     />
     <.theme_script />
     <link

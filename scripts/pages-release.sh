@@ -22,3 +22,6 @@ bash scripts/pages-check.sh "$dir"
 
 printf '\n%s files, %s. Ready in %s, for the branch that GitHub Pages serves.\n' \
   "$(find "$dir" -type f | wc -l | tr -d ' ')" "$(du -sh "$dir" | cut -f1)" "$dir"
+if [ -n "$PAGES_BASE" ]; then
+  echo "Copy its 404.html to the root of that branch as well: GitHub Pages shows only that one."
+fi

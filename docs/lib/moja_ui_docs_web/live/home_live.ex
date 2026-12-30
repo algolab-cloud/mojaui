@@ -23,7 +23,7 @@ defmodule MojaUIDocsWeb.HomeLive do
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, dgettext("docs", "Home"))
+     |> assign(:page_title, dgettext("pages", "Components for Phoenix LiveView"))
      |> assign(:command, @command)
      |> assign(:copied, copied("kanban"))
      |> assign(:counts, Registry.counts())}
