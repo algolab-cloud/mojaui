@@ -23,6 +23,12 @@ msgid_plural "%{count} files uploaded"
 msgstr[0] "Faili %{count} imepakiwa"
 msgstr[1] "Faili %{count} zimepakiwa"
 
+msgid "%{count} h"
+msgstr "Saa %{count}"
+
+msgid "%{count} min"
+msgstr "Dk %{count}"
+
 msgid "%{count} minutes"
 msgstr "Dakika %{count}"
 
@@ -57,6 +63,9 @@ msgstr "%{done} kati ya %{count} zimekamilika"
 
 msgid "%{from} to %{to}"
 msgstr "%{from} hadi %{to}"
+
+msgid "%{hours} h %{minutes} min"
+msgstr "Saa %{hours} dk %{minutes}"
 
 msgid "%{index} of %{total}"
 msgstr "%{index} kati ya %{total}"
@@ -228,6 +237,9 @@ msgstr[1] "Thamani %{count} za kurekebisha"
 msgid "12 hours"
 msgstr "Saa 12"
 
+msgid "2 weeks"
+msgstr "Wiki 2"
+
 msgid "24 hours"
 msgstr "Saa 24"
 
@@ -342,6 +354,9 @@ msgstr "Rudi nyuma"
 msgid "Back to sign in"
 msgstr "Rudi kuingia"
 
+msgid "Back to the list"
+msgstr "Rudi kwenye orodha"
+
 msgid "Behaviour"
 msgstr "Utendaji"
 
@@ -356,6 +371,12 @@ msgstr "Kisanduku cha msimbo"
 
 msgid "Bold"
 msgstr "Nzito"
+
+msgid "Booked"
+msgstr "Imewekwa"
+
+msgid "Bookings of %{name}"
+msgstr "Nafasi zilizowekwa za %{name}"
 
 msgid "Breadcrumb"
 msgstr "Njia ya ukurasa"
@@ -389,6 +410,9 @@ msgstr "Sitisha %{name}"
 
 msgid "Caps Lock is on"
 msgstr "Caps Lock imewashwa"
+
+msgid "Categories"
+msgstr "Makundi"
 
 msgid "Cells"
 msgstr "Seli"
@@ -588,6 +612,9 @@ msgstr "Nitafanya baadaye"
 msgid "Document"
 msgstr "Hati"
 
+msgid "Does not fit here"
+msgstr "Haitoshi hapa"
+
 msgid "Done"
 msgstr "Imekamilika"
 
@@ -644,6 +671,9 @@ msgstr "Hitilafu:"
 
 msgid "Ethiopia"
 msgstr "Ethiopia"
+
+msgid "Everything is planned."
+msgstr "Zote zimepangwa."
 
 msgid "Everything is ready"
 msgstr "Kila kitu kiko tayari"
@@ -728,6 +758,9 @@ msgstr "Iju"
 
 msgid "France"
 msgstr "Ufaransa"
+
+msgid "Free times of %{name}"
+msgstr "Nafasi za %{name}"
 
 msgid "Fri"
 msgstr "Ijm"
@@ -1051,6 +1084,9 @@ msgstr "Hakuna rekodi bado"
 
 msgid "No results"
 msgstr "Hakuna matokeo"
+
+msgid "No row has room for it."
+msgstr "Hakuna safu yenye nafasi yake."
 
 msgid "None"
 msgstr "Hakuna"
@@ -1430,6 +1466,9 @@ msgstr "Mipangilio"
 msgid "Share of the first stage"
 msgstr "Sehemu ya hatua ya kwanza"
 
+msgid "Shift and the arrow keys move it. Alt, Shift and the arrow keys change its end."
+msgstr "Shift na vitufe vya mishale huisogeza. Alt, Shift na vitufe vya mishale hubadilisha mwisho wake."
+
 msgid "Should have ended"
 msgstr "Ilipaswa kuwa imeisha"
 
@@ -1642,6 +1681,9 @@ msgstr "Matukio kwa mfuatano"
 
 msgid "To"
 msgstr "Hadi"
+
+msgid "To plan"
+msgstr "Za kupangwa"
 
 msgid "Today"
 msgstr "Leo"
@@ -1927,11 +1969,23 @@ msgstr "{day}/{month}/{year}"
 msgid "{from} – {to}"
 msgstr "{from} – {to}"
 
+msgid "{label} moved: {when}"
+msgstr "{label} imehamishwa: {when}"
+
+msgid "{label} was not moved."
+msgstr "{label} haikuhamishwa."
+
 msgid "{month} {day}"
 msgstr "{day} {month}"
 
 msgid "{month} {day}, {year}"
 msgstr "{day} {month} {year}"
 
+msgid "{name} cannot be booked at that time."
+msgstr "{name} haiwezi kuwekewa wakati huo."
+
 msgid "{name} is saved. Rows: {rows}."
 msgstr "{name} imehifadhiwa. Safu: {rows}."
+
+msgid "{name} is taken at that time."
+msgstr "{name} ina kazi wakati huo."

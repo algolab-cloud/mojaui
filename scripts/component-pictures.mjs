@@ -19,6 +19,7 @@ mkdirSync(out, { recursive: true });
 
 // name: [example, width of the window, what to press first]
 const pictures = {
+  scheduler: ["crew", 1200],
   rich_text: ["basic", 640],
   event_calendar: ["week", 960],
   gantt: ["project", 960],

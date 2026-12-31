@@ -81,7 +81,7 @@ defmodule MojaUIDocs.Nav do
   defp guide({slug, title}), do: page("/docs/" <> slug, title)
 
   # The newest first. A component is taken off when it is no news any more.
-  @new ~w(rich_text event_calendar gantt kanban spreadsheet sortable color_picker filter_builder cascader
+  @new ~w(scheduler rich_text event_calendar gantt kanban spreadsheet sortable color_picker filter_builder cascader
           cell_chart signature_pad animated_number file_type scroll_spy icon_tile hold_button
           swap copy_button)
 

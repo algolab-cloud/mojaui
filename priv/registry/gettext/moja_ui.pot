@@ -22,6 +22,12 @@ msgid_plural "%{count} files uploaded"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{count} h"
+msgstr ""
+
+msgid "%{count} min"
+msgstr ""
+
 msgid "%{count} minutes"
 msgstr ""
 
@@ -55,6 +61,9 @@ msgid "%{done} of %{count} done"
 msgstr ""
 
 msgid "%{from} to %{to}"
+msgstr ""
+
+msgid "%{hours} h %{minutes} min"
 msgstr ""
 
 msgid "%{index} of %{total}"
@@ -227,6 +236,9 @@ msgstr[1] ""
 msgid "12 hours"
 msgstr ""
 
+msgid "2 weeks"
+msgstr ""
+
 msgid "24 hours"
 msgstr ""
 
@@ -341,6 +353,9 @@ msgstr ""
 msgid "Back to sign in"
 msgstr ""
 
+msgid "Back to the list"
+msgstr ""
+
 msgid "Behaviour"
 msgstr ""
 
@@ -354,6 +369,12 @@ msgid "Block of code"
 msgstr ""
 
 msgid "Bold"
+msgstr ""
+
+msgid "Booked"
+msgstr ""
+
+msgid "Bookings of %{name}"
 msgstr ""
 
 msgid "Breadcrumb"
@@ -387,6 +408,9 @@ msgid "Cancel %{name}"
 msgstr ""
 
 msgid "Caps Lock is on"
+msgstr ""
+
+msgid "Categories"
 msgstr ""
 
 msgid "Cells"
@@ -587,6 +611,9 @@ msgstr ""
 msgid "Document"
 msgstr ""
 
+msgid "Does not fit here"
+msgstr ""
+
 msgid "Done"
 msgstr ""
 
@@ -642,6 +669,9 @@ msgid "Error:"
 msgstr ""
 
 msgid "Ethiopia"
+msgstr ""
+
+msgid "Everything is planned."
 msgstr ""
 
 msgid "Everything is ready"
@@ -726,6 +756,9 @@ msgid "Fr"
 msgstr ""
 
 msgid "France"
+msgstr ""
+
+msgid "Free times of %{name}"
 msgstr ""
 
 msgid "Fri"
@@ -1049,6 +1082,9 @@ msgid "No records yet"
 msgstr ""
 
 msgid "No results"
+msgstr ""
+
+msgid "No row has room for it."
 msgstr ""
 
 msgid "None"
@@ -1429,6 +1465,9 @@ msgstr ""
 msgid "Share of the first stage"
 msgstr ""
 
+msgid "Shift and the arrow keys move it. Alt, Shift and the arrow keys change its end."
+msgstr ""
+
 msgid "Should have ended"
 msgstr ""
 
@@ -1640,6 +1679,9 @@ msgid "Timeline"
 msgstr ""
 
 msgid "To"
+msgstr ""
+
+msgid "To plan"
 msgstr ""
 
 msgid "Today"
@@ -1926,11 +1968,23 @@ msgstr ""
 msgid "{from} – {to}"
 msgstr ""
 
+msgid "{label} moved: {when}"
+msgstr ""
+
+msgid "{label} was not moved."
+msgstr ""
+
 msgid "{month} {day}"
 msgstr ""
 
 msgid "{month} {day}, {year}"
 msgstr ""
 
+msgid "{name} cannot be booked at that time."
+msgstr ""
+
 msgid "{name} is saved. Rows: {rows}."
+msgstr ""
+
+msgid "{name} is taken at that time."
 msgstr ""

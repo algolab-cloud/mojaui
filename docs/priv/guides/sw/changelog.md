@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
+### Ubao wa kupangia
+
+- [scheduler](/components/scheduler) ni mpya: watu, vyumba au magari kwenye safu na muda kwa upana. Buruta kazi kutoka kwenye orodha hadi kwenye safu, ihamishe, irefushe, au chora mpya, kwa kipanya, kidole au vitufe. Inajua saa za kazi, likizo na safu imejaa kiasi gani, na seva ina neno la mwisho
+
 ### Kihariri cha maandishi
 
 - [rich_text](/components/rich_text) ni mpya: vichwa, orodha, kazi, viungo, picha na jedwali, kwa upau wa zana unaouchagua au unaoelea juu ya ulichochagua. Andika `/` kupata sehemu na `@` kupata watu. Thamani ni hati ambayo seva inaikagua, si HTML, na `rich_text_content` inaionyesha bila JavaScript.

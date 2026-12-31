@@ -1,0 +1,11 @@
+{
+  "name": "scheduler",
+  "class": "b",
+  "description": "A planning board: people, rooms or vehicles in rows and time across, with bookings to move, stretch and draw, and jobs that wait to be planned.",
+  "depends_on": ["button", "icon"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["crew", "rooms", "month", "refused", "looks", "readonly"],
+  "since": "0.1.0",
+  "changed_in": []
+}

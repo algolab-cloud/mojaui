@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-162 registry entries (110 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1083 examples.
+163 registry entries (111 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1089 examples.
+
+### A planning board
+
+- `scheduler`, new: people, rooms or vehicles in rows and time across, for a day, a week, two weeks or a month.
+  Bookings move to another time or row, get longer, and are drawn on free time, by pointer, touch or keys. What is
+  not planned waits in a list and goes into a row and back. Rows have groups that fold, working hours, leave, room
+  for several at a time, and show how much of them is booked. `move/2`, `free?/3` and `period/3` help the server.
 
 ### A text editor
 
