@@ -1458,6 +1458,7 @@
         "campaigns",
         "log",
         "parcels",
+        "export",
         "order",
         "order_tree",
         "rtl"
@@ -1478,6 +1479,7 @@
         "Actions",
         "Actions on the selected rows",
         "All",
+        "All rows",
         "Cells",
         "Changes that are not saved",
         "Clear selection",
@@ -1487,6 +1489,7 @@
         "Default",
         "Details",
         "Discard",
+        "Export",
         "Filter %{column}",
         "Filter…",
         "Level %{level}",
@@ -1518,16 +1521,18 @@
         "Select all rows",
         "Select group",
         "Select row",
+        "Selected rows",
         "Showing %{first}–%{last} of %{total}",
         "Stripes",
         "Table view",
         "The next rows did not load.",
         "Try again",
-        "Width of %{column}"
+        "Width of %{column}",
+        "{name} is saved. Rows: {rows}."
       ],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "445288943aa67044a137f5a4e61f5da0a8499e47842b5bd7d75a088e741d5dd5"
+      "sha256": "c517c2dddc1f99ddfd7c677e12c62b16058cc30b2f35f93cfb9f8d1f7d3541f9"
     },
     {
       "name": "date_input",
@@ -2455,7 +2460,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "6fdf58a612fe093ee0db0b17c8e434b15acf7cb3ddaf0ed2e702aad2e723333a"
+      "sha256": "9bae72e928f6cf6bae3c7855308819d07d353469e791c53447ca03583b85f824"
     },
     {
       "name": "icon_tile",

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-161 registry entries (109 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 1075 examples.
+161 registry entries (109 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 1076 examples.
 
 ### Things to move, bigger tables, and charts with a look
 
@@ -21,6 +21,10 @@
 - `data_table`: long lists with `on_window`, which keeps only the rows near the view in the page; rows in another
   order with `on_order`, and columns with `columns_movable`, by pointer, touch or keys. `MojaUI.TableQuery`:
   `window/2`, `select/3`, `reorder/3` and `unsort`.
+- `data_table`: an "Export" button with `on_export`, for an Excel or a CSV file of all the rows or the chosen ones.
+  `MojaUI.TableExport`, new, makes the file without another package. `icon`: `file-spreadsheet`.
+- `data_table`: a row that did not change is not sent again, when a box is ticked or a long list scrolls. A long list
+  brings ten rows at a time, and leaves out rows that only fly past.
 - Stripes, checks and grid lines (`chart`, `time_chart`, `gantt`, `color_picker`) are drawn in the right place in
   Firefox.
 - `event_calendar` and `gantt`: in Safari the focus goes back to the button after its menu. `data_table`: Tab held

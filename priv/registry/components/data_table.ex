@@ -250,6 +250,24 @@ defmodule MojaUI.Components.DataTable do
   with `MojaUI.TableQuery.select/3`. Groups, `children` and `:detail` do not go with a
   window, and a browser draws no more than about 400,000 rows this way.
 
+  ## A file of the rows
+
+  `on_export` adds an "Export" button to the toolbar: Excel or CSV, of all the rows or, while
+  some are chosen, of those. `MojaUI.TableExport` makes the file and the browser saves it:
+
+      <.data_table id="orders" … query={@query} on_export="export">
+
+      def handle_event("export", params, socket) do
+        %{orders: orders, query: query} = socket.assigns
+        columns = [%{key: "number", label: "Order"}, %{key: "total", label: "Total"}]
+        rows = MojaUI.TableExport.rows(orders, query, params, columns)
+        {:noreply, MojaUI.TableExport.push(socket, params, rows, columns, name: "orders")}
+      end
+
+  You name the columns once more, because a cell on the page is a drawing, a badge or
+  "12,500 TZS", and the file holds the value: a number that can be added up. The file has the
+  rows of every page. With `export_formats` the button offers one kind only.
+
   ## Another order
 
   `on_order` adds a grip to every row. A person drags it, or presses `Space` and uses the
@@ -308,7 +326,7 @@ defmodule MojaUI.Components.DataTable do
   | `Enter`, `Space` | On the button of a group or of a row with rows under it, opens or closes them |
   | `Enter`, `F2` | On a cell that can be changed, opens it for typing |
   | `Enter` | While typing in a cell, keeps the value and closes it |
-  | `Escape` | While typing in a cell, gives the change up; in "Table view", closes it |
+  | `Escape` | While typing in a cell, gives the change up; in "Table view" and "Export", closes it |
   | `ArrowLeft`, `ArrowRight` | On the edge of a heading, make the column narrower or wider; with `Shift` in larger steps |
   | `Home` | On the edge of a heading, makes the column as narrow as it goes |
   | `Space`, `Enter` | On a grip, picks the row or the column up; again, puts it down |
@@ -439,6 +457,16 @@ defmodule MojaUI.Components.DataTable do
     doc:
       "Event name or `%JS{}`. Adds a \"Table view\" button: which columns show, their order, the " <>
         "height of the rows, stripes and lines. Answer it with `MojaUI.TableQuery.view/2`."
+
+  attr :on_export, :any,
+    default: nil,
+    doc:
+      "Event name or `%JS{}`. Adds an \"Export\" button. Sends `table`, `format` (`\"xlsx\"` or " <>
+        "`\"csv\"`) and `rows` (`\"all\"` or `\"selected\"`). Answer it with `MojaUI.TableExport`."
+
+  attr :export_formats, :list,
+    default: ["xlsx", "csv"],
+    doc: "The kinds of file that \"Export\" offers, in their order."
 
   attr :on_filter, :any,
     default: nil,
@@ -575,6 +603,7 @@ defmodule MojaUI.Components.DataTable do
   def data_table(assigns) do
     stream? = match?(%Phoenix.LiveView.LiveStream{}, assigns.rows)
     check!(assigns, stream?)
+    same_rows = same_rows?(assigns)
 
     %{query: query, rows: rows} = assigns
     row_key = assigns.row_key || (&default_key/1)
@@ -699,8 +728,11 @@ defmodule MojaUI.Components.DataTable do
           if(assigns.action != [], do: 1, else: 0)
       )
       |> then(&assign(&1, :ctx, context(&1)))
+      |> put_row_ctx(same_rows)
 
-    entries = Enum.flat_map(entries, &flatten(&1, query, assigns.on_branch))
+    entries =
+      for entry <- entries, one <- flatten(entry, query, assigns.on_branch), do: mark(one, query)
+
     {pinned, entries} = number(windowed, pinned, entries, info, assigns.on_filter)
 
     # `nil` is the plain table: one body for every row.
@@ -735,6 +767,15 @@ defmodule MojaUI.Components.DataTable do
         {if @selected != [], do: selected_text(@selected)}
       </p>
       <p :if={@hook != []} id={"#{@id}-live"} role="status" phx-update="ignore" class="sr-only"></p>
+      <p
+        :if={@on_export}
+        id={"#{@id}-export-status"}
+        role="status"
+        phx-update="ignore"
+        data-text={dgettext("moja_ui", "{name} is saved. Rows: {rows}.")}
+        class="sr-only"
+      >
+      </p>
       <p :if={@more} id={"#{@id}-more-status"} role="status" class="sr-only">
         {more_text(@more)}
       </p>
@@ -749,11 +790,22 @@ defmodule MojaUI.Components.DataTable do
       >
       </form>
       <div
-        :if={@toolbar != [] or @on_view}
+        :if={(@toolbar != [] or @on_view) || @on_export}
         data-slot="data-table-toolbar"
-        class={["flex flex-wrap items-center gap-2", bar(@variant)]}
+        class={["flex flex-wrap items-center gap-2 max-sm:relative", bar(@variant)]}
       >
         {render_slot(@toolbar)}
+        <.export_menu
+          :if={@on_export}
+          id={"#{@id}-export"}
+          table={@id}
+          formats={@export_formats}
+          total={@info && !@stream && @info.total + @pinned_count}
+          selected={length(@selected)}
+          on_export={@on_export}
+          target={@target}
+          class="ms-auto"
+        />
         <.view_menu
           :if={@on_view}
           id={"#{@id}-view"}
@@ -763,6 +815,7 @@ defmodule MojaUI.Components.DataTable do
           lines={@lines}
           on_view={@on_view}
           target={@target}
+          class={!@on_export && "ms-auto"}
         />
       </div>
       <div :if={@filters != []} data-slot="data-table-filters" class={bar(@variant)}>
@@ -1048,7 +1101,7 @@ defmodule MojaUI.Components.DataTable do
                 <.empty_state empty={@empty} />
               </.table_cell>
             </.table_row>
-            <.data_row :for={entry <- @entries} :key={entry.id} ctx={@ctx} entry={entry} />
+            <.data_row :for={entry <- @entries} :key={entry.id} ctx={@row_ctx} entry={entry} />
             <.data_row
               :for={{id, row} <- @stream_rows}
               ctx={@ctx}
@@ -1321,11 +1374,12 @@ defmodule MojaUI.Components.DataTable do
           on("click", (e) => {
             // Safari gives a pressed button no focus. The view needs it: Escape closes the
             // view only from inside, and a column that moved is said from its button.
-            const view = this.view();
-            if (view?.contains(e.target) && !view.contains(document.activeElement)) {
+            const view = this.menus().find((menu) => menu.contains(e.target));
+            if (view && !view.contains(document.activeElement)) {
               const pressed = e.target.closest("button, input, summary");
               (pressed || view.querySelector("summary")).focus({ preventScroll: true });
             }
+            if (view && e.target.closest("[data-export]")) this.shut(view);
             const button = e.target.closest("[data-edit-open]");
             if (button && this.mine(button)) this.open(button.closest("[data-edit-cell]"));
           });
@@ -1351,8 +1405,7 @@ defmodule MojaUI.Components.DataTable do
           on("pointerup", (e) => this.endDrag(e, true));
           on("pointercancel", (e) => this.endDrag(e, false));
           on("pointerdown", (e) => {
-            const view = this.view();
-            if (view?.open && !view.contains(e.target)) view.open = false;
+            for (const menu of this.menus()) if (!menu.contains(e.target)) menu.open = false;
           }, document);
 
           on("pointerdown", (e) => this.press(e));
@@ -1383,6 +1436,7 @@ defmodule MojaUI.Components.DataTable do
           this.watch();
           this.paint();
           this.openWindow();
+          this.handleEvent("moja:table-export", (file) => this.save(file));
         },
 
         beforeUpdate() {
@@ -1460,6 +1514,7 @@ defmodule MojaUI.Components.DataTable do
           this.acks.forEach((ack) => ack.disconnect());
           cancelAnimationFrame(this.raf);
           cancelAnimationFrame(this.looking);
+          clearTimeout(this.slower);
         },
 
         // A table may stand in the detail of a row of another one.
@@ -1498,16 +1553,36 @@ defmodule MojaUI.Components.DataTable do
           ack.observe(el, { attributeFilter: [mark] });
         },
 
-        view() {
-          return document.getElementById(`${this.el.id}-view`);
+        // The "Export" and "Table view" buttons, each with what it opens.
+        menus() {
+          return ["export", "view"]
+            .map((name) => document.getElementById(`${this.el.id}-${name}`))
+            .filter(Boolean);
+        },
+
+        shut(menu) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        },
+
+        // The file comes as text and is given to the browser, which saves it.
+        save({ table, name, type, rows, data }) {
+          if (table !== this.el.id) return;
+          const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([bytes], { type }));
+          link.download = name;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+          const status = document.getElementById(`${this.el.id}-export-status`);
+          if (status) status.textContent = status.dataset.text.replace("{name}", name).replace("{rows}", rows);
         },
 
         onKeydown(e) {
-          const view = this.view();
-          if (e.key === "Escape" && view?.open && view.contains(e.target)) {
+          const view = this.menus().find((menu) => menu.open && menu.contains(e.target));
+          if (e.key === "Escape" && view) {
             e.preventDefault();
-            view.open = false;
-            view.querySelector("summary").focus();
+            this.shut(view);
             return;
           }
           if (this.moveKey(e) || this.tab(e)) return;
@@ -1931,11 +2006,17 @@ defmodule MojaUI.Components.DataTable do
           if (this.asking || this.away) return;
           const shown = last - first;
           const spare = Math.max(5, shown);
-          if (from <= Math.max(0, first - spare) && to >= Math.min(total, last + spare)) return;
-          // Most of the rows lie ahead, where the person is going.
-          const back = first < this.last ? 3 : 1.5;
+          const up = first < this.last;
+          const passing = this.passing(first, shown, from, to);
           this.last = first;
-          const count = Math.min(MOST, Math.ceil((shown * 5.5) / 10) * 10);
+          // Many screens ahead and few behind. It asks early, so that ten rows come at a time:
+          // a long answer would hold up the page while a person scrolls.
+          const above = (up ? 2.5 : 0.5) * spare;
+          if (from <= Math.max(0, first - above) && to >= Math.min(total, last + 3 * spare - above)) return;
+          if (passing) return;
+          // Most of the rows lie ahead, where the person is going.
+          const back = up ? 2.8 : 1;
+          const count = Math.min(MOST, Math.ceil((shown * 5) / 10) * 10);
           const want = Math.max(0, Math.floor((first - back * shown) / 10) * 10);
           // A server that gives fewer rows than it said is not asked for ever.
           const asked = `${want} ${count} ${total}`;
@@ -1950,6 +2031,20 @@ defmodule MojaUI.Components.DataTable do
             this.look();
             if (!this.asking) this.tabs = 0;
           }, text);
+        },
+
+        // Rows that fly past are not worth a request: each would be gone when it came. The grey
+        // bars pass, and the rows are asked for as soon as the scrolling is slower.
+        passing(first, shown, from, to) {
+          clearTimeout(this.slower);
+          const now = performance.now();
+          const speed = Math.abs(first - (this.last ?? first)) / Math.max(1, now - (this.lookedAt ?? 0));
+          const fast = speed * 100 > 2 * shown;
+          const passing = fast && this.fast && (first >= to || first + shown <= from);
+          this.lookedAt = now;
+          this.fast = fast;
+          if (passing) this.slower = setTimeout(() => this.look(), 80);
+          return passing;
         },
 
         // Text in a row that goes away is given to the server first.
@@ -3521,6 +3616,7 @@ defmodule MojaUI.Components.DataTable do
   attr :lines, :string, required: true
   attr :on_view, :any, required: true
   attr :target, :any, required: true
+  attr :class, :any, required: true
 
   # A `<details>`, so it opens without the server. The hook closes it on Escape and on
   # a press outside.
@@ -3539,7 +3635,7 @@ defmodule MojaUI.Components.DataTable do
       id={@id}
       data-slot="data-table-view"
       phx-mounted={JS.ignore_attributes("open")}
-      class="group/view relative ms-auto"
+      class={["group/view sm:relative", @class]}
     >
       <summary
         id={"#{@id}-button"}
@@ -3642,6 +3738,89 @@ defmodule MojaUI.Components.DataTable do
         >
           {dgettext("moja_ui", "Reset")}
         </.button>
+      </div>
+    </details>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :table, :string, required: true
+  attr :formats, :list, required: true
+  attr :total, :any, required: true
+  attr :selected, :integer, required: true
+  attr :on_export, :any, required: true
+  attr :target, :any, required: true
+  attr :class, :any, required: true
+
+  # The same `<details>` as the view; on a phone both open under the whole toolbar, or they
+  # would go past the edge of the screen. The hook closes it when a file is chosen; the button
+  # turns until the server has answered.
+  defp export_menu(assigns) do
+    ~H"""
+    <details
+      id={@id}
+      data-slot="data-table-export"
+      phx-mounted={JS.ignore_attributes("open")}
+      class={["group/export sm:relative", @class]}
+    >
+      <summary
+        id={"#{@id}-button"}
+        class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors select-none hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 [&::-webkit-details-marker]:hidden"
+      >
+        <span class="grid *:[grid-area:1/1]">
+          <.icon
+            name="download"
+            class="transition-[opacity,translate] group-has-[.phx-click-loading]/export:translate-y-1 group-has-[.phx-click-loading]/export:opacity-0 motion-reduce:transition-none"
+          />
+          <.icon
+            name="loader-circle"
+            class="opacity-0 transition-opacity group-has-[.phx-click-loading]/export:animate-spin group-has-[.phx-click-loading]/export:opacity-100 motion-reduce:animate-none"
+          />
+        </span>
+        {dgettext("moja_ui", "Export")}
+      </summary>
+      <div
+        role="group"
+        aria-labelledby={"#{@id}-button"}
+        class="absolute end-0 top-full z-30 mt-1 grid w-60 max-w-[calc(100vw-2rem)] gap-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md group-open/export:animate-enter"
+      >
+        <div
+          :for={rows <- if(@selected > 0, do: ~w(selected all), else: ~w(all))}
+          role="group"
+          aria-labelledby={"#{@id}-#{rows}"}
+          class="grid gap-1.5 not-first:border-t not-first:pt-2"
+        >
+          <p
+            id={"#{@id}-#{rows}"}
+            class="flex justify-between gap-2 text-xs font-medium text-muted-foreground"
+          >
+            {if rows == "all",
+              do: dgettext("moja_ui", "All rows"),
+              else: dgettext("moja_ui", "Selected rows")}
+            <span :if={rows == "selected" or @total} class="tabular-nums">
+              {if rows == "all", do: @total, else: @selected}
+            </span>
+          </p>
+          <div class="flex gap-2">
+            <.button
+              :for={format <- @formats}
+              id={"#{@id}-#{rows}-#{format}"}
+              variant="outline"
+              size="sm"
+              class="flex-1"
+              data-export
+              aria-describedby={"#{@id}-#{rows}"}
+              phx-click={@on_export}
+              phx-target={@target}
+              phx-value-table={@table}
+              phx-value-format={format}
+              phx-value-rows={rows}
+            >
+              <.icon name={if format == "csv", do: "file-text", else: "file-spreadsheet"} />
+              {if format == "csv", do: "CSV", else: "Excel"}
+            </.button>
+          </div>
+        </div>
       </div>
     </details>
     """
@@ -3885,8 +4064,59 @@ defmodule MojaUI.Components.DataTable do
       leaves: if(kids == [], do: [key], else: Enum.flat_map(kids, & &1.leaves)),
       enter: false,
       pinned: nil,
-      number: nil
+      number: nil,
+      mark: nil
     }
+  end
+
+  # What the query says about one row. It stands in the entry for `same_rows?/1`: a row is
+  # drawn again when its entry is another one.
+  defp mark(entry, nil), do: entry
+
+  defp mark(entry, query) do
+    refused = for {{key, column}, value} <- query.refused, key == entry.key, do: {column, value}
+
+    %{
+      entry
+      | mark:
+          {Enum.count(entry.leaves, &TableQuery.selected?(query, &1)),
+           TableQuery.expanded?(query, entry.key), query.drafts[entry.key], refused}
+    }
+  end
+
+  # Whether a row whose entry is the same looks the same too. LiveView compares the entries
+  # and leaves out such a row, on the server, on the wire and in the browser; but it only
+  # does so when nothing else that a row reads has changed, and `ctx` is made anew each time.
+  # A row reads the columns, the attributes, and of the query what is left here.
+  @entry_reads [:selected, :expanded, :drafts, :refused]
+  @not_in_a_row [:window, :window_moves, :page, :page_size, :sort_dir, :filters, :widths] ++
+                  [:done, :undone]
+
+  defp same_rows?(%{__changed__: %{} = changed} = assigns) do
+    others = Map.drop(changed, [:rows, :query, :total, :more, :loading, :error])
+
+    others == %{} and
+      case changed do
+        %{query: %TableQuery{} = before} -> for_rows(before) == for_rows(assigns.query)
+        %{query: _} -> false
+        %{} -> true
+      end
+  end
+
+  defp same_rows?(_assigns), do: false
+
+  defp for_rows(nil), do: nil
+
+  defp for_rows(query) do
+    query |> Map.drop(@entry_reads ++ @not_in_a_row) |> Map.update!(:sort_by, &(&1 != nil))
+  end
+
+  defp put_row_ctx(assigns, same_rows) do
+    assigns = assign(assigns, :row_ctx, assigns.ctx)
+
+    if same_rows,
+      do: %{assigns | __changed__: Map.delete(assigns.__changed__, :row_ctx)},
+      else: assigns
   end
 
   defp stream_entry(id, row),
@@ -3900,7 +4130,8 @@ defmodule MojaUI.Components.DataTable do
       leaves: [],
       enter: false,
       pinned: nil,
-      number: nil
+      number: nil,
+      mark: nil
     }
 
   # The keys of the rows the table was given. Of a long list only when they are needed.
@@ -4194,6 +4425,7 @@ defmodule MojaUI.Components.DataTable do
   defp hook(%{
          resizable: false,
          on_view: nil,
+         on_export: nil,
          on_edit: nil,
          on_more: nil,
          on_window: nil,

@@ -1142,4 +1142,45 @@ defmodule MojaUIDocs.Components.DataTableTest do
           do: refute(html =~ part, part)
     end
   end
+
+  describe "on_export" do
+    defp exported(opts \\ []) do
+      extra =
+        Map.merge(%{on_export: "export", on_select: "select", target: "#host"}, Map.new(opts))
+
+      table(
+        query: TableQuery.new(page_size: 2, selected: opts[:chosen] || []),
+        extra: Map.delete(extra, :chosen)
+      )
+    end
+
+    test "offers both files for every row, and says how many there are" do
+      html = exported()
+      assert text(html, "#t-export-all") =~ ~r/All rows\s+3/
+      assert attr_of(html, "#t-export-all-xlsx", "phx-click") == "export"
+      assert attr_of(html, "#t-export-all-xlsx", "phx-target") == "#host"
+      assert attr_of(html, "#t-export-all-xlsx", "phx-value-table") == "t"
+      assert attr_of(html, "#t-export-all-csv", "phx-value-format") == "csv"
+      assert attr_of(html, "#t-export-all-csv", "phx-value-rows") == "all"
+      refute html =~ "t-export-selected"
+    end
+
+    test "offers the chosen rows while there are some" do
+      html = exported(chosen: [1, 3])
+      assert text(html, "#t-export-selected") =~ ~r/Selected rows\s+2/
+      assert attr_of(html, "#t-export-selected-csv", "phx-value-rows") == "selected"
+    end
+
+    test "offers only the kinds that are named, and nothing without the event" do
+      html = exported(export_formats: ["csv"])
+      assert html =~ "t-export-all-csv"
+      refute html =~ "t-export-all-xlsx"
+      refute table([]) =~ "t-export"
+    end
+
+    test "speaks Kiswahili" do
+      html = Gettext.with_locale(MojaUI.Host.Gettext, "sw", fn -> exported() end)
+      assert text(html, "#t-export-button") =~ "Hamisha nje"
+    end
+  end
 end

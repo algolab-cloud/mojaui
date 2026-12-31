@@ -5,7 +5,7 @@
   "depends_on": ["button", "checkbox", "icon", "input", "list_state", "native_select", "pagination", "switch", "table"],
   "js": [],
   "sdk_strategy": null,
-  "examples": ["basic", "frame", "detail", "totals", "looks", "scroll", "formatting", "row_actions", "filtering", "visibility", "open", "patch", "states", "stream", "workspace", "groups", "plan", "late", "queue", "edit", "rights", "campaigns", "log", "parcels", "order", "order_tree", "rtl"],
+  "examples": ["basic", "frame", "detail", "totals", "looks", "scroll", "formatting", "row_actions", "filtering", "visibility", "open", "patch", "states", "stream", "workspace", "groups", "plan", "late", "queue", "edit", "rights", "campaigns", "log", "parcels", "export", "order", "order_tree", "rtl"],
   "since": "0.1.0",
   "changed_in": []
 }

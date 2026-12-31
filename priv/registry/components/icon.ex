@@ -45,7 +45,7 @@ defmodule MojaUI.Components.Icon do
     layout-dashboard phone list-checks contact route users bot
     calculator credit-card scroll-text settings log-out
     smile user star
-    file-text image file-audio play pause download rotate-ccw upload
+    file-text file-spreadsheet image file-audio play pause download rotate-ccw upload
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
     shopping-cart terminal file-code square circle-dashed
@@ -669,6 +669,19 @@ defmodule MojaUI.Components.Icon do
       <path d="M10 9H8" />
       <path d="M16 13H8" />
       <path d="M16 17H8" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "file-spreadsheet"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M8 13h2" />
+      <path d="M14 13h2" />
+      <path d="M8 17h2" />
+      <path d="M14 17h2" />
     </.lucide>
     """
   end

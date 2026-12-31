@@ -379,6 +379,42 @@ The rows of a stream are not kept on the server, so such a table cannot select t
 
 <!-- example: data_table/stream -->
 
+## 7. A file for Excel
+
+`on_export` adds an "Export" button: Excel or CSV, of all the rows or of the chosen ones. The event says which, you read the rows, and `MojaUI.TableExport` makes the file:
+
+```heex
+<.data_table id="orders" … on_export="export">
+```
+
+```elixir
+alias MojaUI.TableExport
+
+def handle_event("export", params, socket) do
+  %{query: query} = socket.assigns
+
+  columns = [
+    %{key: "number", label: "Order"},
+    %{key: "customer", label: "Customer"},
+    %{key: "placed_on", label: "Placed"},
+    %{key: "amount", label: "Amount"}
+  ]
+
+  orders =
+    if params["rows"] == "selected",
+      do: Sales.get_orders(TableQuery.selected(query)),
+      else: Sales.all_orders(query, socket.assigns.filters)
+
+  {:noreply, TableExport.push(socket, params, orders, columns, name: "orders")}
+end
+```
+
+`get_orders/1` and `all_orders/2` are yours: the second is the query of step 3 without its page. An export reads the whole list, so check there what this person may see.
+
+Give the value and not its text: a number can then be added up in Excel, and a date sorted. When every row is in `rows` already, `TableExport.rows/4` picks them for you, as in this example. For a hundred thousand rows use a controller and `TableExport.csv_stream/3`, which sends them as they come from the database.
+
+<!-- example: data_table/export -->
+
 ## Test it
 
 ```elixir

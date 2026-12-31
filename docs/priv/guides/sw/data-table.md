@@ -379,6 +379,42 @@ Safu za stream hazihifadhiwi kwenye seva, kwa hiyo jedwali kama hilo haliwezi ku
 
 <!-- example: data_table/stream -->
 
+## 7. Faili la Excel
+
+`on_export` huongeza kitufe cha "Hamisha nje": Excel au CSV, kwa safu zote au zilizochaguliwa. Tukio husema ni zipi, wewe unasoma safu, na `MojaUI.TableExport` hutengeneza faili:
+
+```heex
+<.data_table id="orders" … on_export="export">
+```
+
+```elixir
+alias MojaUI.TableExport
+
+def handle_event("export", params, socket) do
+  %{query: query} = socket.assigns
+
+  columns = [
+    %{key: "number", label: "Order"},
+    %{key: "customer", label: "Customer"},
+    %{key: "placed_on", label: "Placed"},
+    %{key: "amount", label: "Amount"}
+  ]
+
+  orders =
+    if params["rows"] == "selected",
+      do: Sales.get_orders(TableQuery.selected(query)),
+      else: Sales.all_orders(query, socket.assigns.filters)
+
+  {:noreply, TableExport.push(socket, params, orders, columns, name: "orders")}
+end
+```
+
+`get_orders/1` na `all_orders/2` ni zako: ya pili ni hoja ya hatua ya 3 bila ukurasa wake. Faili husoma orodha nzima, kwa hiyo hakikisha hapo mtu huyu anaruhusiwa kuona nini.
+
+Toa thamani na si maandishi yake: hapo namba inaweza kujumlishwa kwenye Excel, na tarehe kupangwa. Kama safu zote tayari ziko kwenye `rows`, `TableExport.rows/4` hukuchagulia, kama kwenye mfano huu. Kwa safu laki moja tumia controller na `TableExport.csv_stream/3`, ambayo huzituma kadiri zinavyotoka kwenye hifadhidata.
+
+<!-- example: data_table/export -->
+
 ## Ipime
 
 ```elixir

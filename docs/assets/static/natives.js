@@ -688,6 +688,23 @@ const reOption = (o) => (Array.isArray(o) ? [] : atomName(o) === "unicode" ? [A(
 
 // --- the machine ---------------------------------------------------------------------------
 
+// A zip file in memory, `:zip.create(name, [{name, binary}], [:memory])`. The files stand in it
+// as they are: to press them the browser has only a function that answers later.
+const le = (n, size) => { let out = ""; for (let i = 0; i < size; i++) out += String.fromCharCode((n >>> (8 * i)) & 255); return out }
+const zipped = (files) => {
+  let body = "", index = ""
+  for (const [name, content] of files) {
+    // version 2, no flags, not pressed, 00:00 on 1 January 1980
+    const about = le(20, 2) + le(0, 2) + le(0, 2) + le(0, 2) + le(33, 2) + le(Number(crc(0, content)), 4)
+      + le(content.length, 4) + le(content.length, 4) + le(name.length, 2) + le(0, 2)
+    index += "PK\x01\x02" + le(20, 2) + about + le(0, 2) + le(0, 2) + le(0, 2) + le(0, 4) + le(body.length, 4) + name
+    body += "PK\x03\x04" + about + name + content
+  }
+  return body + index + "PK\x05\x06" + le(0, 4) + le(files.length, 2) + le(files.length, 2) + le(index.length, 4) + le(body.length, 4) + le(0, 2)
+}
+native("zip", {
+  "create/3": (name, files) => [OK, [name, zipped(arr(files).map(([file, content]) => [utf8.from(text(file)), S(content)]))]],
+})
 native("math", {
   "pi/0": () => new Flt(Math.PI),
   "sqrt/1": (x) => flt(Math.sqrt(num(x))),
