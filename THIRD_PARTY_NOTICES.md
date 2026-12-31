@@ -13,6 +13,16 @@ The prebuilt JavaScript in `priv/static/moja_ui/` bundles UI SDK. Its `LICENSE`
 (and `NOTICE`, if the release ships one) are copied unchanged into
 `priv/static/moja_ui/` next to the build.
 
+## Tiptap and ProseMirror
+
+- Licence: MIT, <https://github.com/ueberdosis/tiptap/blob/main/LICENSE.md> and
+  <https://github.com/ProseMirror/prosemirror-model/blob/master/LICENSE>
+- Copyright (c) 2025, Tiptap GmbH; Copyright (C) 2015-2017 by Marijn Haverbeke and others
+- Source: <https://github.com/ueberdosis/tiptap>, version 3.35.3
+
+The editor of `rich_text`. Only the free core and its MIT extensions are used, nothing from
+Tiptap's paid platform. The prebuilt JavaScript bundles them, and its `NOTICE` has the licence.
+
 ## shadcn/ui
 
 - Licence: MIT, <https://github.com/shadcn-ui/ui/blob/main/LICENSE.md>

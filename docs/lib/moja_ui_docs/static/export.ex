@@ -594,7 +594,7 @@ defmodule MojaUIDocs.Static.Export do
     dir = Path.join(site.work, "js")
 
     esbuild(
-      ~w(static/static.js js/echarts.js --bundle --target=es2022 --entry-names=[name]) ++
+      ~w(static/static.js js/echarts.js js/rich_text.js --bundle --target=es2022 --entry-names=[name]) ++
         small() ++
         ~w(--define:process.env.NODE_ENV="production" --alias:@=. --outdir=#{dir}),
       env:
@@ -604,7 +604,7 @@ defmodule MojaUIDocs.Static.Export do
         )
     )
 
-    for name <- ~w(static echarts), into: %{} do
+    for name <- ~w(static echarts rich_text), into: %{} do
       text = File.read!(Path.join(dir, name <> ".js"))
       {String.to_atom(name), digested(site, "assets/js/#{name}.js", text)}
     end
@@ -793,7 +793,7 @@ defmodule MojaUIDocs.Static.Export do
     src = fn name -> ~s(<script defer src="#{site.base}/#{name}"></script>) end
 
     first =
-      ~s(<script defer src="#{site.base}/#{assets.static}" data-echarts="#{site.base}/#{assets.echarts}"></script>)
+      ~s(<script defer src="#{site.base}/#{assets.static}" data-echarts="#{site.base}/#{assets.echarts}" data-rich-text="#{site.base}/#{assets.rich_text}"></script>)
 
     code = if code?, do: Enum.map(scripts.tags.(sets, page.locale), src), else: []
     data = ~s(<script type="application/json" id="moja-static">#{json(data)}</script>)

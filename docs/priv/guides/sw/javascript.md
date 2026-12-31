@@ -95,7 +95,7 @@ Wijeti inauambia ukurasa kinachotokea kwa matukio mawili yanayopanda juu, `moja:
 
 ## Kiasi kinachotumwa
 
-`mix moja_ui.list` inaonyesha ukubwa wa kila wijeti. Zinashiriki kiini kimoja, kwa hiyo kadhaa pamoja zina uzito mdogo kuliko jumla yao. Wijeti zote 19 katika faili moja ni takriban kB 171 baada ya gzip.
+`mix moja_ui.list` inaonyesha ukubwa wa kila wijeti. Zinashiriki kiini kimoja, kwa hiyo kadhaa pamoja zina uzito mdogo kuliko jumla yao. Wijeti zote 19 katika faili moja ni takriban kB 173 baada ya gzip. Kihariri cha maandishi, [rich_text](/components/rich_text), kinaongeza kB 160 zake, kwa hiyo gawa faili ukikitumia.
 
 Kama kurasa chache tu zinahitaji wijeti, iache esbuild igawe faili. Ndani ya `config/config.exs`, ongeza alama mbili kwenye hoja za programu yako:
 

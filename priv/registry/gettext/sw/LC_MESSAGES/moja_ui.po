@@ -252,6 +252,12 @@ msgstr "Vitendo kwa safu zilizochaguliwa"
 msgid "Add %{tag}"
 msgstr "Ongeza %{tag}"
 
+msgid "Add a column"
+msgstr "Ongeza safu wima"
+
+msgid "Add a row"
+msgstr "Ongeza safu"
+
 msgid "Add an event on %{day}"
 msgstr "Ongeza tukio %{day}"
 
@@ -261,8 +267,20 @@ msgstr "Ongeza kichujio"
 msgid "Added"
 msgstr "Imeongezwa"
 
+msgid "Address"
+msgstr "Anwani"
+
 msgid "Agenda"
 msgstr "Ajenda"
+
+msgid "Align to the centre"
+msgstr "Panga katikati"
+
+msgid "Align to the end"
+msgstr "Panga mwishoni"
+
+msgid "Align to the start"
+msgstr "Panga mwanzoni"
 
 msgid "All"
 msgstr "Zote"
@@ -333,11 +351,20 @@ msgstr "Ubelgiji"
 msgid "Below the target of %{target}"
 msgstr "Chini ya lengo la %{target}"
 
+msgid "Block of code"
+msgstr "Kisanduku cha msimbo"
+
+msgid "Bold"
+msgstr "Nzito"
+
 msgid "Breadcrumb"
 msgstr "Njia ya ukurasa"
 
 msgid "Brightness"
 msgstr "Mwangaza"
+
+msgid "Bulleted list"
+msgstr "Orodha ya nukta"
 
 msgid "Burundi"
 msgstr "Burundi"
@@ -353,6 +380,9 @@ msgstr "Faili la kalenda"
 
 msgid "Canada"
 msgstr "Kanada"
+
+msgid "Cancel"
+msgstr "Ghairi"
 
 msgid "Cancel %{name}"
 msgstr "Sitisha %{name}"
@@ -531,6 +561,15 @@ msgstr "Punguza"
 msgid "Default"
 msgstr "Kawaida"
 
+msgid "Delete the column"
+msgstr "Futa safu wima"
+
+msgid "Delete the row"
+msgstr "Futa safu"
+
+msgid "Delete the table"
+msgstr "Futa jedwali"
+
 msgid "Deleted"
 msgstr "Imefutwa"
 
@@ -678,6 +717,12 @@ msgstr "Umesahau nenosiri lako?"
 msgid "Format"
 msgstr "Muundo"
 
+msgid "Formatting"
+msgstr "Muundo wa maandishi"
+
+msgid "Found: {count}"
+msgstr "Zilizopatikana: {count}"
+
 msgid "Fr"
 msgstr "Iju"
 
@@ -726,8 +771,20 @@ msgstr "Nzuri"
 msgid "Hard to read"
 msgstr "Ngumu kusoma"
 
+msgid "Heading 1"
+msgstr "Kichwa 1"
+
+msgid "Heading 2"
+msgstr "Kichwa 2"
+
+msgid "Heading 3"
+msgstr "Kichwa 3"
+
 msgid "Highest value"
 msgstr "Thamani kubwa zaidi"
+
+msgid "Highlighter"
+msgstr "Kiangazio"
 
 msgid "Hold Shift and press the arrow keys to move it."
 msgstr "Shikilia Shift na ubonyeze vitufe vya mishale kuihamisha."
@@ -755,6 +812,9 @@ msgstr "India"
 
 msgid "It may take a minute. Look in the spam folder too."
 msgstr "Inaweza kuchukua dakika moja. Angalia pia folda ya barua taka."
+
+msgid "Italic"
+msgstr "Mlazo"
 
 msgid "Jan"
 msgstr "Jan"
@@ -810,11 +870,17 @@ msgstr "Urefu wa muda ulio wazi"
 msgid "Level %{level}"
 msgstr "Ngazi ya %{level}"
 
+msgid "Line across"
+msgstr "Mstari wa kutenganisha"
+
 msgid "Line of the present time"
 msgstr "Mstari wa saa ya sasa"
 
 msgid "Lines"
 msgstr "Mistari"
+
+msgid "Link"
+msgstr "Kiungo"
 
 msgid "Live"
 msgstr "Moja kwa moja"
@@ -1028,6 +1094,9 @@ msgstr "Nov"
 msgid "November"
 msgstr "Novemba"
 
+msgid "Numbered list"
+msgstr "Orodha ya namba"
+
 msgid "Numbers in %{country} have %{count} digits."
 msgstr "Namba za %{country} zina tarakimu %{count}."
 
@@ -1091,6 +1160,9 @@ msgstr "Pakistani"
 msgid "Partly selected"
 msgstr "Imechaguliwa kwa sehemu"
 
+msgid "Parts"
+msgstr "Sehemu"
+
 msgid "Password"
 msgstr "Nenosiri"
 
@@ -1103,6 +1175,9 @@ msgstr "Nguvu ya nenosiri:"
 msgid "Pause %{name}"
 msgstr "Sitisha %{name}"
 
+msgid "People"
+msgstr "Watu"
+
 msgid "Period"
 msgstr "Kipindi"
 
@@ -1111,6 +1186,9 @@ msgstr "Chagua tarehe"
 
 msgid "Pick dates"
 msgstr "Chagua tarehe"
+
+msgid "Picture"
+msgstr "Picha"
 
 msgid "Pinned"
 msgstr "Imebandikwa"
@@ -1175,6 +1253,9 @@ msgstr "Robo mwaka"
 msgid "Question %{step} of %{total}"
 msgstr "Swali la %{step} kati ya %{total}"
 
+msgid "Quotation"
+msgstr "Nukuu"
+
 msgid "Read the terms"
 msgstr "Soma masharti"
 
@@ -1189,6 +1270,9 @@ msgstr "Tenda tena"
 
 msgid "Region"
 msgstr "Eneo"
+
+msgid "Remove"
+msgstr "Ondoa"
 
 msgid "Remove %{name}"
 msgstr "Ondoa %{name}"
@@ -1427,6 +1511,9 @@ msgstr "Simamisha"
 msgid "Stop the slides"
 msgstr "Simamisha slaidi"
 
+msgid "Strikethrough"
+msgstr "Mstari wa kukata"
+
 msgid "Stripes"
 msgstr "Milia"
 
@@ -1454,6 +1541,9 @@ msgstr "Rangi zilizopo"
 msgid "Sweden"
 msgstr "Uswidi"
 
+msgid "Table"
+msgstr "Jedwali"
+
 msgid "Table view"
 msgstr "Mwonekano wa jedwali"
 
@@ -1466,14 +1556,23 @@ msgstr "Tanzania"
 msgid "Task"
 msgstr "Kazi"
 
+msgid "Task list"
+msgstr "Orodha ya kazi"
+
 msgid "Team:"
 msgstr "Timu:"
 
 msgid "Teams"
 msgstr "Timu"
 
+msgid "Text"
+msgstr "Maandishi"
+
 msgid "Text file"
 msgstr "Faili la maandishi"
+
+msgid "Text style"
+msgstr "Mtindo wa maandishi"
 
 msgid "Th"
 msgstr "Alh"
@@ -1498,6 +1597,9 @@ msgstr "Lengo la %{target} limefikiwa"
 
 msgid "The upload failed"
 msgstr "Upakiaji umeshindikana"
+
+msgid "This is not an address."
+msgstr "Hii si anwani."
 
 msgid "This kind of file is not allowed"
 msgstr "Aina hii ya faili hairuhusiwi"
@@ -1590,6 +1692,9 @@ msgstr "Andika jina badala yake"
 
 msgid "Uganda"
 msgstr "Uganda"
+
+msgid "Underline"
+msgstr "Mstari chini"
 
 msgid "Undo"
 msgstr "Tendua"
@@ -1689,6 +1794,9 @@ msgstr "Wiki ya {number}"
 
 msgid "Weekends"
 msgstr "Wikendi"
+
+msgid "What the picture shows"
+msgstr "Picha inaonyesha nini"
 
 msgid "Which messages"
 msgstr "Ujumbe upi"

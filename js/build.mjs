@@ -74,7 +74,9 @@ const directRenderer = {
               .filter(Boolean)
               .map((name) => {
                 const from = sources.get(name.split(/\s+as\s+/)[0]);
-                const target = from ? join(CORE, from) : "@ui-sdk/core/renderer";
+                const target = from
+                  ? join(CORE, from)
+                  : "@ui-sdk/core/renderer";
                 return `import { ${name} } from ${JSON.stringify(target)};`;
               })
               .join(" "),
@@ -165,6 +167,7 @@ export async function buildInto(outDir) {
 
 // UI SDK ships no NOTICE file of its own (checked for each pin); this one
 // records what the folder holds and where its licence is.
+// Tiptap and ProseMirror (MIT), which `rich_text` brings, are named in it as well.
 function notice(sdkVersion) {
   const license = readFileSync(join(SDK, "LICENSE"), "utf8");
   const copyright = license.match(/^\s*(Copyright \d{4}.*)$/m)?.[1].trim();
@@ -175,10 +178,45 @@ function notice(sdkVersion) {
     "It was bundled and minified with esbuild by js/build.mjs; the UI SDK code is",
     "otherwise unchanged. The UI SDK packages ship no NOTICE file of their own.",
     "",
+    ...tiptapNotice(),
   ]
     .filter((l) => l !== null)
     .join("\n");
 }
+
+// The editor of `rich_text`: the licence text must go with every copy.
+function tiptapNotice() {
+  const dir = join(JS_DIR, "node_modules/@tiptap/core");
+  const { version } = JSON.parse(
+    readFileSync(join(dir, "package.json"), "utf8"),
+  );
+  return [
+    `rich_text.js and its chunk hold Tiptap ${version} (Copyright (c) 2025, Tiptap GmbH) and`,
+    "ProseMirror (Copyright (C) 2015-2017 by Marijn Haverbeke and others), bundled and",
+    "minified, under the MIT License:",
+    "",
+    MIT,
+    "",
+  ];
+}
+
+const MIT = `Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
 
 function listFiles(dir, base = dir) {
   if (!existsSync(dir)) return [];

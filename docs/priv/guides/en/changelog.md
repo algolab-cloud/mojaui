@@ -8,6 +8,10 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 {{components}} components, {{blocks}} blocks and {{widgets}} widgets.
 
+### A text editor
+
+- [rich_text](/components/rich_text) is new: headings, lists, tasks, links, pictures and tables, with a toolbar of your choice or one that floats over the selection. Type `/` for the parts and `@` for people. The value is a document that the server checks, not HTML, and `rich_text_content` shows it without JavaScript.
+
 ### Guides
 
 - These guides are new. Each step was tried in a fresh Phoenix app.

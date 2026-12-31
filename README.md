@@ -104,7 +104,7 @@ end
 
 ## Components
 
-109 components, 32 blocks and 19 patterns.
+110 components, 32 blocks and 19 patterns.
 
 | | |
 |---|---|

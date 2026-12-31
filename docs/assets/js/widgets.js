@@ -23,6 +23,8 @@ import "../../../js/src/tree.js"
 
 // Optional: the chart component draws with ECharts, fetched by the first chart.
 import "./load_echarts.js"
+// The editor of `rich_text`, fetched by the first one.
+import "./load_rich_text.js"
 
 // A block in the gallery's frame may focus its own field or dialog as it loads.
 // In the frame that would scroll the whole page to it and take the reader along,

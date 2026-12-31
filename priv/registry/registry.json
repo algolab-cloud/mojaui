@@ -2460,7 +2460,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "9bae72e928f6cf6bae3c7855308819d07d353469e791c53447ca03583b85f824"
+      "sha256": "672cbcc35419f69aa32a121b172cc6e7b96fd3d3cb3d86d84872709ee5a726bf"
     },
     {
       "name": "icon_tile",
@@ -3453,6 +3453,79 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "8e52feeeab556bb7cf2df74737c844120344db2dd072a093d9f8c68f967596ee"
+    },
+    {
+      "name": "rich_text",
+      "class": "b",
+      "description": "A text editor with headings, lists, links, pictures, tables, a / menu and mentions, and the part that shows what was written.",
+      "files": [
+        "components/rich_text.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon"
+      ],
+      "js": [
+        "rich_text"
+      ],
+      "js_gz_kb": 160.4,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "mentions",
+        "floating",
+        "pictures",
+        "comment",
+        "looks",
+        "show"
+      ],
+      "gettext": [
+        "Add a column",
+        "Add a row",
+        "Address",
+        "Align to the centre",
+        "Align to the end",
+        "Align to the start",
+        "Apply",
+        "Block of code",
+        "Bold",
+        "Bulleted list",
+        "Cancel",
+        "Choose a file",
+        "Code",
+        "Delete the column",
+        "Delete the row",
+        "Delete the table",
+        "Done",
+        "Formatting",
+        "Found: {count}",
+        "Heading 1",
+        "Heading 2",
+        "Heading 3",
+        "Highlighter",
+        "Italic",
+        "Line across",
+        "Link",
+        "Numbered list",
+        "Parts",
+        "People",
+        "Picture",
+        "Quotation",
+        "Redo",
+        "Remove",
+        "Strikethrough",
+        "Table",
+        "Task list",
+        "Text",
+        "Text style",
+        "This is not an address.",
+        "Underline",
+        "Undo",
+        "What the picture shows"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "5e994ceaae7d276a05ba8fd562eb33145e48244f57c8a1138db1f5080b7108b5"
     },
     {
       "name": "scroll_area",

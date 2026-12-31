@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-161 registry entries (109 components, 32 blocks, 19 patterns, 1 page), 19 widgets, 1076 examples.
+162 registry entries (110 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1083 examples.
+
+### A text editor
+
+- `rich_text` and `rich_text_content`, new: headings, lists, tasks, links, pictures (with a LiveView upload) and tables;
+  a toolbar of your choice, on top or floating; `/` for the parts and `@` for people from a list or the server; a limit.
+  `MojaUI.RichText` reads the document on the server, keeps only what is allowed, and writes text or safe HTML.
+  Its editor is Tiptap (MIT), fetched by the first editor on a page. `icon`: 20 icons for its tools.
 
 ### Things to move, bigger tables, and charts with a look
 

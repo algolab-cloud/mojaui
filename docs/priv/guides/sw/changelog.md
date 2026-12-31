@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
+### Kihariri cha maandishi
+
+- [rich_text](/components/rich_text) ni mpya: vichwa, orodha, kazi, viungo, picha na jedwali, kwa upau wa zana unaouchagua au unaoelea juu ya ulichochagua. Andika `/` kupata sehemu na `@` kupata watu. Thamani ni hati ambayo seva inaikagua, si HTML, na `rich_text_content` inaionyesha bila JavaScript.
+
 ### Miongozo
 
 - Miongozo hii ni mipya. Kila hatua ilijaribiwa ndani ya programu mpya ya Phoenix.

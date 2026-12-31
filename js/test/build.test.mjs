@@ -83,6 +83,9 @@ test("UI SDK's LICENSE and a NOTICE travel with the build", () => {
   const notice = readFileSync(join(dir, "NOTICE"), "utf8");
   assert.match(notice, /Apache License, Version 2\.0/);
   assert.ok(notice.includes(pin));
+  // The editor of `rich_text`, under another licence.
+  assert.match(notice, /Tiptap GmbH/);
+  assert.match(notice, /Permission is hereby granted, free of charge/);
 });
 
 test("an entry defines nothing on import: it hands UI SDK to the runtime", () => {
@@ -128,10 +131,24 @@ test("a widget brings none of another widget's parts", () => {
 
 // The size budget: every widget in one host bundle, measured as gz_kb is
 // (minified, gzip level 9, 1 kB = 1000 bytes). Do not raise it.
+//
+// The editor of `rich_text` is not in it: it is Tiptap, no part of UI SDK, and is fetched by
+// the first editor on a page. It has a budget of its own below.
+test("the editor itself is a chunk that only an editor fetches, at most 170 kB", () => {
+  const code = readFileSync(join(dir, "rich_text.js"), "utf8");
+  assert.ok(code.length < 1000, `rich_text.js is ${code.length} bytes`);
+  const [, chunk] = code.match(/import\("\.\/(chunk-[\w-]+\.js)"\)/);
+  const size = gzipSync(readFileSync(join(dir, chunk)), { level: 9 }).length;
+  assert.ok(size > 100_000 && size <= 170_000, `${size} bytes`);
+  for (const f of entries().filter((f) => f !== "rich_text.js"))
+    assert.ok(!readFileSync(join(dir, f), "utf8").includes(chunk), f);
+});
+
 test("every widget together is at most 180 kB gzipped", async (t) => {
   const result = await build({
     stdin: {
       contents: entries()
+        .filter((f) => f !== "rich_text.js")
         .map((f) => `import "./${f}";`)
         .join("\n"),
       resolveDir: dir,

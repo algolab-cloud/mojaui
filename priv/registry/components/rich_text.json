@@ -1,0 +1,11 @@
+{
+  "name": "rich_text",
+  "class": "b",
+  "description": "A text editor with headings, lists, links, pictures, tables, a / menu and mentions, and the part that shows what was written.",
+  "depends_on": ["button", "icon"],
+  "js": ["rich_text"],
+  "sdk_strategy": null,
+  "examples": ["basic", "mentions", "floating", "pictures", "comment", "looks", "show"],
+  "since": "0.1.0",
+  "changed_in": []
+}

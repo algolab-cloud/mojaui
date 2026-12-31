@@ -34,7 +34,7 @@ config :esbuild,
   version: "0.25.4",
   moja_ui_docs: [
     args:
-      ~w(js/app.js js/echarts.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
+      ~w(js/app.js js/echarts.js js/rich_text.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../assets", __DIR__),
     # deps (Hex packages), the repository's js/node_modules (UI SDK, pinned in
     # js/package.json) and the build path (colocated hooks).

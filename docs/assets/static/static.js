@@ -134,7 +134,9 @@ const addresses = (data, where) => {
   const html = (x) => {
     if (typeof x === "string") return other.test(x) ? utf8.to(address["html/2"](text(x), where)) : x
     if (Array.isArray(x)) return x.map(html)
-    if (x && typeof x === "object") for (const key in x) x[key] = html(x[key])
+    if (x && typeof x === "object")
+      // a picture that an event brings (`put_image` of the text editor) is a file of this site
+      for (const key in x) x[key] = key === "src" && /^\/[^/]/.test(x[key]) ? to(x[key]) : html(x[key])
     return x
   }
   const moved = (go) => ({ ...go, to: to(go.to) })

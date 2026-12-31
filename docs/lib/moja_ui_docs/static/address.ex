@@ -101,10 +101,10 @@ defmodule MojaUIDocs.Static.Address do
   def html(html, where) do
     html
     |> replace(
-      ~r/( (?:href|src|action|poster|data-markdown|data-echarts)=")(\/[^"]*)/,
+      ~r/( (?:href|src|action|poster|data-markdown|data-echarts|data-rich-text)=")(\/[^"]*)/,
       fn _, before, address -> before <> escaped(address, where) end
     )
-    |> replace(~r/(&quot;href&quot;:&quot;)(\/.*?)(?=&quot;)/, fn _, before, address ->
+    |> replace(~r/(&quot;(?:href|src)&quot;:&quot;)(\/.*?)(?=&quot;)/, fn _, before, address ->
       before <> escaped(address, where)
     end)
     |> css(where)
