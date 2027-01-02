@@ -1,0 +1,83 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["table"] = func(name string) templ.Component {
+		if name == "full options" {
+			return tableFullOptions()
+		}
+		parts := strings.Fields(name)
+		if len(parts) == 2 {
+			return tableLookCase(parts[0], parts[1])
+		}
+		return nil
+	}
+}
+
+templ tableLookCase(size, lines string) {
+	@ui.Table(ui.TableProps{Size: size, Lines: lines}) {
+		@ui.TableHeader(ui.PartProps{}) {
+			@ui.TableRow(ui.TableRowProps{}) {
+				@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"scope": "col"}}) {
+					Name
+				}
+				@ui.TableHead(ui.PartProps{Class: "text-end", Attrs: templ.Attributes{"scope": "col"}}) {
+					Value
+				}
+			}
+		}
+		@ui.TableBody(ui.PartProps{}) {
+			@ui.TableRow(ui.TableRowProps{}) {
+				@ui.TableCell(ui.PartProps{}) {
+					One
+				}
+				@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+					1
+				}
+			}
+		}
+	}
+}
+
+templ tableFullOptions() {
+	@ui.Table(ui.TableProps{
+		Label:          "Orders",
+		Striped:        true,
+		Sticky:         true,
+		ContainerClass: "max-h-40",
+		Class:          "text-xs",
+		Attrs:          templ.Attributes{"data-t": "1"},
+	}) {
+		@ui.TableCaption(ui.PartProps{Class: "mt-2"}) {
+			Totals
+		}
+		@ui.TableHeader(ui.PartProps{Class: "bg-muted"}) {
+			@ui.TableRow(ui.TableRowProps{}) {
+				@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{"colspan": "2"}}) {
+					All
+				}
+			}
+		}
+		@ui.TableBody(ui.PartProps{}) {
+			@ui.TableRow(ui.TableRowProps{Enter: true, Attrs: templ.Attributes{"data-state": "selected"}}) {
+				@ui.TableCell(ui.PartProps{Attrs: templ.Attributes{"colspan": "2"}}) {
+					Row
+				}
+			}
+		}
+		@ui.TableFooter(ui.PartProps{Class: "text-xs"}) {
+			@ui.TableRow(ui.TableRowProps{}) {
+				@ui.TableCell(ui.PartProps{}) {
+					Sum
+				}
+				@ui.TableCell(ui.PartProps{}) {
+					10
+				}
+			}
+		}
+	}
+}

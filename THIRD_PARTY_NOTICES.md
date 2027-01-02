@@ -130,3 +130,10 @@ package. A preset with one of these fonts names it; the app gets the file itself
 | JetBrains Mono | Copyright 2020 The JetBrains Mono Project Authors | <https://github.com/JetBrains/JetBrainsMono> |
 | Source Sans 3 | Copyright 2023 Adobe, with Reserved Font Name "Source" | <https://github.com/adobe-fonts/source-sans> |
 | Source Serif 4 | Copyright 2014 - 2021 Adobe Systems Incorporated, with Reserved Font Name "Source" | <https://github.com/adobe-fonts/source-serif> |
+
+## htmx
+
+- Licence: Zero-Clause BSD, <https://github.com/bigskysoftware/htmx/blob/master/LICENSE>
+- Source: <https://github.com/bigskysoftware/htmx>
+
+`go/moja/js/vendor/htmx.min.js` is htmx 2.0.11, unchanged, a part of the Go edition. The Hex package does not hold it.

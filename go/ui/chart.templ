@@ -1,0 +1,333 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ChartProps configures an interactive chart drawn by Apache ECharts.
+type ChartProps struct {
+	// ID is required; the chart hook uses it.
+	ID string
+	// Options is an ECharts option map encoded as JSON.
+	Options map[string]any
+	// Label is the chart's accessible name. Required.
+	Label string
+	// Headers and Rows populate the visually hidden accessible table when both are non-nil.
+	Headers []string
+	Rows    [][]any
+	// Renderer: svg (default) or canvas.
+	Renderer string
+	// Fill: solid, gradient, fade, duotone, outline, dots, lines, hatched, checks, blocks or none.
+	Fill string
+	// Stroke: solid, dashed or flowing.
+	Stroke string
+	// Glow adds a soft light around the marks.
+	Glow bool
+	// Dots: none, dot, ring, square, diamond or halo.
+	Dots string
+	// Reveal: none (default), start, end, center, edges, up or sweep.
+	Reveal string
+	// Highlight keeps the hovered series active while dimming the rest.
+	Highlight bool
+	// Trace dims values after the pointer on axis charts.
+	Trace bool
+	// Legend: auto (default), none, top, bottom, start or end.
+	Legend string
+	// LegendShape: dot (default), square, bar or ring.
+	LegendShape string
+	// Tooltip: card (default), glass, inverse or none.
+	Tooltip string
+	// Background: none (default), dots, grid, lines or checks.
+	Background string
+	// Brush adds a data-zoom strip below the chart.
+	Brush bool
+	// Group connects tooltips across charts with the same group name.
+	Group string
+	// Loading shows a pulsing placeholder in place of the chart.
+	Loading bool
+	// OnSelect is the event name sent when a mark is pressed.
+	OnSelect string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+type chartLook struct {
+	Fill        *string `json:"fill"`
+	Stroke      *string `json:"stroke"`
+	Glow        bool    `json:"glow"`
+	Dots        *string `json:"dots"`
+	Reveal      string  `json:"reveal"`
+	Highlight   bool    `json:"highlight"`
+	Trace       bool    `json:"trace"`
+	Legend      string  `json:"legend"`
+	LegendShape string  `json:"legendShape"`
+	Tooltip     string  `json:"tooltip"`
+	Brush       bool    `json:"brush"`
+	Group       *string `json:"group"`
+	Loading     bool    `json:"loading"`
+}
+
+var (
+	chartFills        = []string{"solid", "gradient", "fade", "duotone", "outline", "dots", "lines", "hatched", "checks", "blocks", "none"}
+	chartStrokes      = []string{"solid", "dashed", "flowing"}
+	chartDots         = []string{"none", "dot", "ring", "square", "diamond", "halo"}
+	chartReveals      = []string{"none", "start", "end", "center", "edges", "up", "sweep"}
+	chartLegends      = []string{"auto", "none", "top", "bottom", "start", "end"}
+	chartLegendShapes = []string{"dot", "square", "bar", "ring"}
+	chartTooltips     = []string{"card", "glass", "inverse", "none"}
+	chartBackgrounds  = []string{"none", "dots", "grid", "lines", "checks"}
+	chartLoadingBars  = []int{38, 56, 44, 70, 60, 84, 52, 66, 46}
+)
+
+// Chart renders a container for an ECharts visualization themed with the chart tokens.
+func Chart(p ChartProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Chart: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("Chart %q: needs a Label (its accessible name)", p.ID))
+	}
+	p.Renderer = or(p.Renderer, "svg")
+	if p.Renderer != "svg" && p.Renderer != "canvas" {
+		return failed(fmt.Errorf("Chart %q: Renderer %q must be svg or canvas", p.ID, p.Renderer))
+	}
+	p.Reveal = or(p.Reveal, "none")
+	p.Legend = or(p.Legend, "auto")
+	p.LegendShape = or(p.LegendShape, "dot")
+	p.Tooltip = or(p.Tooltip, "card")
+	p.Background = or(p.Background, "none")
+
+	for _, check := range []struct {
+		name     string
+		value    string
+		optional bool
+		allowed  []string
+	}{
+		{"Fill", p.Fill, true, chartFills},
+		{"Stroke", p.Stroke, true, chartStrokes},
+		{"Dots", p.Dots, true, chartDots},
+		{"Reveal", p.Reveal, false, chartReveals},
+		{"Legend", p.Legend, false, chartLegends},
+		{"LegendShape", p.LegendShape, false, chartLegendShapes},
+		{"Tooltip", p.Tooltip, false, chartTooltips},
+		{"Background", p.Background, false, chartBackgrounds},
+	} {
+		if check.optional && check.value == "" {
+			continue
+		}
+		if !slices.Contains(check.allowed, check.value) {
+			return failed(fmt.Errorf("Chart %q: %s %q must be one of %s", p.ID, check.name, check.value, strings.Join(check.allowed, ", ")))
+		}
+	}
+
+	opts := p.Options
+	if opts == nil {
+		opts = map[string]any{}
+	}
+	if err := chartValidateSeries(p.ID, opts["series"]); err != nil {
+		return failed(err)
+	}
+
+	optionsJSON, err := json.Marshal(opts)
+	if err != nil {
+		return failed(fmt.Errorf("Chart %q: encode options: %w", p.ID, err))
+	}
+	lookJSON, err := json.Marshal(chartLook{
+		Fill:        chartOptString(p.Fill),
+		Stroke:      chartOptString(p.Stroke),
+		Glow:        p.Glow,
+		Dots:        chartOptString(p.Dots),
+		Reveal:      p.Reveal,
+		Highlight:   p.Highlight,
+		Trace:       p.Trace,
+		Legend:      p.Legend,
+		LegendShape: p.LegendShape,
+		Tooltip:     p.Tooltip,
+		Brush:       p.Brush,
+		Group:       chartOptString(p.Group),
+		Loading:     p.Loading,
+	})
+	if err != nil {
+		return failed(fmt.Errorf("Chart %q: encode look: %w", p.ID, err))
+	}
+	return chart(p, string(optionsJSON), string(lookJSON))
+}
+
+func chartOptString(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+func chartValidateSeries(id string, raw any) error {
+	if raw == nil {
+		return nil
+	}
+	var items []map[string]any
+	switch s := raw.(type) {
+	case map[string]any:
+		items = []map[string]any{s}
+	case []map[string]any:
+		items = s
+	case []any:
+		for _, item := range s {
+			if m, ok := item.(map[string]any); ok {
+				items = append(items, m)
+			}
+		}
+	}
+	for _, m := range items {
+		for _, check := range []struct {
+			key     string
+			allowed []string
+		}{
+			{"fill", chartFills},
+			{"stroke", chartStrokes},
+			{"dots", chartDots},
+		} {
+			val, ok := m[check.key]
+			if !ok || val == nil {
+				continue
+			}
+			str, ok := val.(string)
+			if !ok || !slices.Contains(check.allowed, str) {
+				return fmt.Errorf("Chart %q: series %s %v must be one of %s", id, check.key, val, strings.Join(check.allowed, ", "))
+			}
+		}
+	}
+	return nil
+}
+
+func chartBackgroundClass(bg string) string {
+	switch bg {
+	case "dots":
+		return "[background-image:radial-gradient(currentColor_1px,transparent_1.5px)] [background-size:16px_16px]"
+	case "grid":
+		return "[background-image:linear-gradient(currentColor_1px,transparent_1px),linear-gradient(90deg,currentColor_1px,transparent_1px)] [background-size:24px_24px]"
+	case "lines":
+		return "[background-image:repeating-linear-gradient(135deg_in_srgb,currentColor_0_1px,transparent_1px_9px)]"
+	case "checks":
+		return "[background-image:repeating-conic-gradient(in_srgb,currentColor_0_25%,transparent_0_50%)] [background-size:16px_16px] opacity-40"
+	default:
+		return ""
+	}
+}
+
+func chartFirst(row []any) string {
+	if len(row) == 0 || row[0] == nil {
+		return ""
+	}
+	return chartValue(row[0])
+}
+
+func chartRest(row []any) []any {
+	if len(row) <= 1 {
+		return nil
+	}
+	return row[1:]
+}
+
+func chartCell(v any) string {
+	if v == nil {
+		return "—"
+	}
+	return chartValue(v)
+}
+
+func chartValue(v any) string {
+	switch x := v.(type) {
+	case string:
+		return x
+	case int:
+		return strconv.Itoa(x)
+	case float64:
+		return decimal(x)
+	default:
+		return fmt.Sprint(v)
+	}
+}
+
+templ chart(p ChartProps, optionsJSON, lookJSON string) {
+	<div id={ p.ID } data-slot="chart" class={ moja.CN("relative h-72 w-full", p.Class) } { p.Attrs... }>
+		if p.Background != "none" {
+			<div
+				aria-hidden="true"
+				data-slot="chart-background"
+				class={ moja.CN(
+					"pointer-events-none absolute inset-0 text-foreground/12",
+					"[mask-image:radial-gradient(closest-side,black_55%,transparent)]",
+					chartBackgroundClass(p.Background),
+				) }
+			></div>
+		}
+		if p.Loading {
+			<div
+				data-slot="chart-loading"
+				class="absolute inset-0 flex items-end gap-[3%] px-2 pb-2"
+			>
+				<p class="sr-only">{ moja.T(ctx, "Loading") }</p>
+				for i, h := range chartLoadingBars {
+					<span
+						aria-hidden="true"
+						class="flex-1 animate-pulse rounded-t-sm bg-muted motion-reduce:animate-none"
+						style={ templ.SafeCSS("height: " + strconv.Itoa(h) + "%; animation-delay: " + strconv.Itoa(i*120) + "ms") }
+					></span>
+				}
+			</div>
+		}
+		<div
+			role="img"
+			aria-label={ p.Label }
+			if p.Loading {
+				aria-busy="true"
+			}
+			class={ moja.CN("relative h-full w-full transition-opacity duration-(--motion-base)", when(p.Loading, "pointer-events-none opacity-0")) }
+		>
+			<div
+				id={ p.ID + "-canvas" }
+				phx-hook=".Chart"
+				phx-update="ignore"
+				data-options={ optionsJSON }
+				data-look={ lookJSON }
+				if p.OnSelect != "" {
+					data-select={ p.OnSelect }
+				}
+				data-renderer={ p.Renderer }
+				data-missing={ moja.T(ctx, "The chart could not be drawn because the chart library is not loaded.") }
+				class="h-full w-full"
+			></div>
+		</div>
+		if p.Headers != nil && p.Rows != nil {
+			<div class="sr-only" data-slot="chart-table">
+				<table>
+					<caption>{ p.Label }</caption>
+					<thead>
+						<tr>
+							for _, h := range p.Headers {
+								<th scope="col">{ h }</th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						for _, row := range p.Rows {
+							<tr>
+								<th scope="row">{ chartFirst(row) }</th>
+								for _, cell := range chartRest(row) {
+									<td>{ chartCell(cell) }</td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div>
+}

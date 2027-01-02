@@ -1,0 +1,140 @@
+package parity
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+type dashboardSimpleCaseRow struct {
+	id    int
+	name  string
+	total string
+}
+
+func init() {
+	items := []ui.SidebarNavItem{
+		{ID: "home", Label: "Home", Icon: "layout-dashboard", Href: "/home"},
+		{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "2"},
+	}
+	rows := []dashboardSimpleCaseRow{
+		{id: 1, name: "A-1", total: "100"},
+		{id: 2, name: "A-2", total: "200"},
+	}
+	chart := &ui.DashboardSimpleChart{
+		Title:  "Sales",
+		XLabel: "Day",
+		Note:   "TZS",
+		Every:  2,
+		Series: []ui.TimeChartSeries{{Name: "Online", Color: "chart-1"}},
+		Data: []ui.TimeChartColumn{
+			{Label: "Mon", Values: []*float64{new(10.0)}},
+			{Label: "Tue", Values: []*float64{new(20.0)}},
+		},
+	}
+	recent := []ui.DashboardSimpleRecent{
+		{Title: "A-1", Value: "100", Sub: "Today", Href: "/orders/1"},
+		{Title: "A-2", Patch: "?order=2"},
+	}
+
+	drawn["dashboard_simple"] = func(name string) templ.Component {
+		switch name {
+		case "minimal without optional parts":
+			return dashboardSimpleCaseMinimal(items)
+		case "custom titles, filters slot, search with clear, recent links, and inner block":
+			return dashboardSimpleCaseCustom(items, rows, chart, recent)
+		case "table error state with retry and no recent":
+			return dashboardSimpleCaseError(items)
+		case "loading without stats or chart":
+			return dashboardSimpleCaseLoading(items)
+		}
+		return nil
+	}
+}
+
+templ dashboardSimpleCaseText(s string) {
+	{ s }
+}
+
+templ dashboardSimpleCaseFilters() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+		Today
+	}
+}
+
+templ dashboardSimpleCaseTableActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		New
+	}
+}
+
+templ dashboardSimpleCaseMinimal(items []ui.SidebarNavItem) {
+	@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleCaseRow]{
+		ID:      "ds1",
+		Items:   items,
+		Current: "home",
+	}) {
+		<p>Extra</p>
+	}
+}
+
+templ dashboardSimpleCaseCustom(
+	items []ui.SidebarNavItem,
+	rows []dashboardSimpleCaseRow,
+	chart *ui.DashboardSimpleChart,
+	recent []ui.DashboardSimpleRecent,
+) {
+	@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleCaseRow]{
+		ID:            "ds2",
+		Items:         items,
+		Current:       "home",
+		Title:         "Shop overview",
+		TableTitle:    "Latest orders",
+		RecentTitle:   "Activity",
+		SearchLabel:   "Find order",
+		Chart:         chart,
+		Rows:          rows,
+		RowKey:        func(r dashboardSimpleCaseRow) string { return strconv.Itoa(r.id) },
+		Filter:        &ui.DashboardFilter{Name: "f[q]", Value: "A-1"},
+		OnFilter:      moja.Post("filter"),
+		OnClearSearch: moja.Post("clear"),
+		Recent:        recent,
+		NoCookie:      true,
+		NoShortcut:    true,
+		Filters:       dashboardSimpleCaseFilters(),
+		TableActions:  dashboardSimpleCaseTableActions(),
+		Columns: []ui.DataTableCol[dashboardSimpleCaseRow]{
+			{Label: "Order", Class: "font-medium", Cell: func(r dashboardSimpleCaseRow) templ.Component { return dashboardSimpleCaseText(r.name) }},
+			{Label: "Total", Align: "end", Cell: func(r dashboardSimpleCaseRow) templ.Component { return dashboardSimpleCaseText(r.total) }},
+		},
+	}) {
+		<p>Footer note</p>
+	}
+}
+
+templ dashboardSimpleCaseError(items []ui.SidebarNavItem) {
+	@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleCaseRow]{
+		ID:      "ds3",
+		Items:   items,
+		Current: "home",
+		Error:   "Could not load",
+		OnRetry: moja.Post("retry"),
+		Columns: []ui.DataTableCol[dashboardSimpleCaseRow]{
+			{Label: "Order", Cell: func(r dashboardSimpleCaseRow) templ.Component { return dashboardSimpleCaseText(r.name) }},
+		},
+	})
+}
+
+templ dashboardSimpleCaseLoading(items []ui.SidebarNavItem) {
+	@ui.DashboardSimple(ui.DashboardSimpleProps[dashboardSimpleCaseRow]{
+		ID:      "ds4",
+		Items:   items,
+		Current: "home",
+		Loading: true,
+		Recent:  []ui.DashboardSimpleRecent{},
+		Columns: []ui.DataTableCol[dashboardSimpleCaseRow]{
+			{Label: "Order", Cell: func(r dashboardSimpleCaseRow) templ.Component { return dashboardSimpleCaseText(r.name) }},
+		},
+	})
+}

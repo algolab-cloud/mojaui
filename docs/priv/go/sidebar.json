@@ -1,0 +1,664 @@
+{
+ "examples": {
+  "app": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarApp() Example { return &sidebarApp{open: true, page: \"overview\"} }\n\ntype sidebarApp struct {\n\topen    bool\n\tchanges int\n\tpage    string\n}\n\nfunc (s *sidebarApp) params(query url.Values) {\n\tif p := query.Get(\"page\"); slices.Contains(sidebarAppPages, p) {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarApp) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open_change\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\t\ts.changes++\n\tcase \"server_toggle\":\n\t\ts.open = !s.open\n\t}\n}\n\ntempl (s *sidebarApp) body(sb ui.SidebarContext) {\n\t{{\n\t\tgroups := sidebarAppGroups(ctx)\n\t\tuserEmail := \"alex@example.com\"\n\t}}\n\t@ui.SidebarHeader(ui.PartProps{Class: \"gap-1 p-3 pb-1 group-data-[collapsible=icon]:p-2\"}) {\n\t\t<div class=\"flex items-center gap-2.5 px-2.5 pt-1.5 pb-2 group-data-[collapsible=icon]:hidden\">\n\t\t\t<span class=\"text-lg font-semibold tracking-tight\">Acme</span>\n\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\", Class: \"text-[10px] tracking-wider uppercase\"}) {\n\t\t\t\tAdmin\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex items-center gap-2.5 rounded-md border px-2.5 py-2 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:p-0\">\n\t\t\t<span class=\"grid size-7 shrink-0 place-items-center rounded-md bg-muted text-[11px] font-bold\">\n\t\t\t\tAC\n\t\t\t</span>\n\t\t\t<div class=\"min-w-0 group-data-[collapsible=icon]:hidden\">\n\t\t\t\t<p class=\"truncate text-[13px] leading-tight font-semibold\">\n\t\t\t\t\tAcme Inc\n\t\t\t\t</p>\n\t\t\t\t<p class=\"truncate text-xs text-muted-foreground\">\n\t\t\t\t\tBusiness · 0700 000 100\n\t\t\t\t</p>\n\t\t\t</div>\n\t\t</div>\n\t}\n\t@ui.SidebarContent(ui.PartProps{Class: \"gap-0 px-1 group-data-[collapsible=icon]:px-0\"}) {\n\t\t<nav aria-label=\"Main menu\" class=\"contents\">\n\t\t\tfor i, group := range groups {\n\t\t\t\tif i > 0 {\n\t\t\t\t\t@ui.SidebarSeparator(ui.PartProps{Class: \"mx-3 my-2\"})\n\t\t\t\t}\n\t\t\t\t@ui.SidebarGroup(ui.PartProps{Class: \"py-1\"}) {\n\t\t\t\t\t@ui.SidebarGroupLabel(ui.PartProps{Class: \"text-[13px]\"}) {\n\t\t\t\t\t\t{ group.label }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t\t\t\tfor _, item := range group.items {\n\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\t\t\t\tID:      \"nav-\" + item.id + sb.Suffix,\n\t\t\t\t\t\t\t\t\tPatch:   \"?page=\" + item.id,\n\t\t\t\t\t\t\t\t\tCurrent: s.page == item.id,\n\t\t\t\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t\t\t\t\tClass:   \"h-9 gap-2.5 px-2.5 text-muted-foreground hover:bg-transparent hover:text-foreground data-[active=true]:text-foreground data-[active=true]:hover:bg-sidebar-accent\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\tif item.count > 0 {\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuBadge(ui.PartProps{Class: \"top-2 end-2 font-mono text-[11px] font-normal text-muted-foreground\"}) {\n\t\t\t\t\t\t\t\t\t\t{ strconv.Itoa(item.count) }\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</nav>\n\t}\n\t@ui.SidebarFooter(ui.PartProps{Class: \"mx-3 border-t border-sidebar-border px-0 pt-2 group-data-[collapsible=icon]:mx-2\"}) {\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"user-menu\" + sb.Suffix, Class: \"block w-full\"}) {\n\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Class: \"flex w-full\"}) {\n\t\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\t\tID:    \"user-button\" + sb.Suffix,\n\t\t\t\t\t\t\tSize:  \"lg\",\n\t\t\t\t\t\t\tClass: \"gap-2.5 px-2\",\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t<span class=\"grid size-7 shrink-0 place-items-center rounded-full bg-muted text-[11px] font-semibold\">\n\t\t\t\t\t\t\t\tAM\n\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t<span class=\"grid min-w-0 flex-1 text-start leading-tight\">\n\t\t\t\t\t\t\t\t<span class=\"truncate text-[13px] font-medium\">\n\t\t\t\t\t\t\t\t\tAlex Morgan\n\t\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t\t<span class=\"truncate text-xs text-muted-foreground\">{ userEmail }</span>\n\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\", Class: \"ms-auto size-3.5\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Side: \"top\", Class: \"w-56\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{Class: \"text-xs font-normal text-muted-foreground\"}) {\n\t\t\t\t\t\t\t{ userEmail }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\t\t\t\t\t\tSettings\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\t\t\t\t\t\tLog out\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t@ui.SidebarRail(ui.SidebarRailProps{})\n}\n\ntempl (s *sidebarApp) view() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"relative h-[max(40rem,calc(100svh-3rem))] w-full transform-gpu overflow-hidden rounded-xl border\"\n\t>\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{\n\t\t\tClass: \"h-full min-h-0\",\n\t\t\tStyle: templ.SafeCSS(\"--sidebar-width: 16.25rem; --sidebar: var(--background); --sidebar-accent: var(--accent);\"),\n\t\t}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:           \"app-sidebar\",\n\t\t\t\tCollapsible:  \"icon\",\n\t\t\t\tCollapsed:    !s.open,\n\t\t\t\tOnOpenChange: moja.Post(\"open_change\"),\n\t\t\t\tLabel:        \"Main menu\",\n\t\t\t\tClass:        \"absolute h-full\",\n\t\t\t\tContent:      s.body,\n\t\t\t})\n\t\t\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\", Class: \"min-w-0\"}) {\n\t\t\t\t<header class=\"flex h-14 shrink-0 items-center gap-2 border-b px-4\">\n\t\t\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"app-sidebar\", Class: \"-ms-1\"})\n\t\t\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Class: \"me-2 max-h-4\"})\n\t\t\t\t\t<h2 id=\"app-page-title\" class=\"text-sm font-medium\">{ sidebarAppPageLabel(ctx, s.page) }</h2>\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tID:      \"app-server-toggle\",\n\t\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\t\tSize:    \"sm\",\n\t\t\t\t\t\tClass:   \"ms-auto\",\n\t\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server_toggle\")),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tif s.open {\n\t\t\t\t\t\t\tCollapse from the server\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tExpand from the server\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</header>\n\t\t\t\t<div class=\"flex flex-1 flex-col gap-4 p-4\">\n\t\t\t\t\t<p id=\"app-state\" class=\"text-sm text-muted-foreground\" data-changes={ strconv.Itoa(s.changes) }>\n\t\t\t\t\t\tif s.open {\n\t\t\t\t\t\t\tThe server has it expanded.\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tThe server has it collapsed.\n\t\t\t\t\t\t}\n\t\t\t\t\t</p>\n\t\t\t\t\t<div class=\"grid gap-4 sm:grid-cols-3\">\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/50\"></div>\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/50\"></div>\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/50\"></div>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"min-h-40 flex-1 rounded-xl bg-muted/50\"></div>\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntype sidebarAppItem struct {\n\tid, icon, label string\n\tcount           int\n}\n\ntype sidebarAppGroup struct {\n\tlabel string\n\titems []sidebarAppItem\n}\n\nvar sidebarAppPages = []string{\n\t\"overview\", \"calls\", \"tasks\", \"contacts\",\n\t\"routes\", \"team\", \"assistant\",\n\t\"billing\", \"audit\", \"settings\",\n}\n\nfunc sidebarAppGroups(ctx context.Context) []sidebarAppGroup {\n\treturn []sidebarAppGroup{\n\t\t{\n\t\t\tlabel: \"Operations\",\n\t\t\titems: []sidebarAppItem{\n\t\t\t\t{id: \"overview\", icon: \"layout-dashboard\", label: \"Overview\"},\n\t\t\t\t{id: \"calls\", icon: \"phone\", label: \"Calls\"},\n\t\t\t\t{id: \"tasks\", icon: \"list-checks\", label: \"Tasks\", count: 3},\n\t\t\t\t{id: \"contacts\", icon: \"contact\", label: \"Contacts\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tlabel: \"Setup\",\n\t\t\titems: []sidebarAppItem{\n\t\t\t\t{id: \"routes\", icon: \"route\", label: \"Numbers and routes\"},\n\t\t\t\t{id: \"team\", icon: \"users\", label: \"Team\"},\n\t\t\t\t{id: \"assistant\", icon: \"bot\", label: \"AI assistant\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tlabel: \"Account\",\n\t\t\titems: []sidebarAppItem{\n\t\t\t\t{id: \"billing\", icon: \"credit-card\", label: \"Usage and billing\"},\n\t\t\t\t{id: \"audit\", icon: \"scroll-text\", label: \"Audit log\"},\n\t\t\t\t{id: \"settings\", icon: \"settings\", label: \"Settings\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\nfunc sidebarAppPageLabel(ctx context.Context, page string) string {\n\tfor _, g := range sidebarAppGroups(ctx) {\n\t\tfor _, item := range g.items {\n\t\t\tif item.id == page {\n\t\t\t\treturn item.label\n\t\t\t}\n\t\t}\n\t}\n\treturn \"\"\n}\n",
+  "badges_actions": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarBadgesActions() {\n\t{{\n\t\trows := []struct{ icon, label, count string }{\n\t\t\t{\"inbox\", \"Messages\", \"12\"},\n\t\t\t{\"phone\", \"Missed calls\", \"3\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t}) {\n\t\t\t\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\t\t\t\t\tInbox\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t\t\t\t\tfor _, row := range rows {\n\t\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: \"#menu\"}) {\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: row.icon})\n\t\t\t\t\t\t\t\t\t\t<span>{ row.label }</span>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuBadge(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t{ row.count }\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: \"#menu\"}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"list-checks\"})\n\t\t\t\t\t\t\t\t\t<span>Tasks</span>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.SidebarMenuAction(ui.SidebarMenuActionProps{Label: \"Add a task\"}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n",
+  "floating": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarFloating() {\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tVariant:     \"floating\",\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t\tContent:     sidebarFloatingBody,\n\t\t\t})\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntype sidebarSimpleItem struct {\n\ticon, label string\n\tcurrent     bool\n}\n\ntempl sidebarSimpleGroups(sb ui.SidebarContext) {\n\t{{\n\t\twork := []sidebarSimpleItem{\n\t\t\t{icon: \"layout-dashboard\", label: \"Overview\", current: true},\n\t\t\t{icon: \"phone\", label: \"Calls\"},\n\t\t\t{icon: \"list-checks\", label: \"Tasks\"},\n\t\t\t{icon: \"contact\", label: \"Contacts\"},\n\t\t}\n\t\tsetup := []sidebarSimpleItem{\n\t\t\t{icon: \"users\", label: \"Team\"},\n\t\t\t{icon: \"settings\", label: \"Settings\"},\n\t\t}\n\t}}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tWork\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range work {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tSetup\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range setup {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n\ntempl sidebarFloatingBody(sb ui.SidebarContext) {\n\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t@sidebarSimpleGroups(sb)\n\t}\n}\n",
+  "header_footer": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarHeaderFooter() {\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t\tContent:     sidebarHeaderFooterBody,\n\t\t\t})\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntype sidebarSimpleItem struct {\n\ticon, label string\n\tcurrent     bool\n}\n\ntempl sidebarSimpleGroups(sb ui.SidebarContext) {\n\t{{\n\t\twork := []sidebarSimpleItem{\n\t\t\t{icon: \"layout-dashboard\", label: \"Overview\", current: true},\n\t\t\t{icon: \"phone\", label: \"Calls\"},\n\t\t\t{icon: \"list-checks\", label: \"Tasks\"},\n\t\t\t{icon: \"contact\", label: \"Contacts\"},\n\t\t}\n\t\tsetup := []sidebarSimpleItem{\n\t\t\t{icon: \"users\", label: \"Team\"},\n\t\t\t{icon: \"settings\", label: \"Settings\"},\n\t\t}\n\t}}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tWork\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range work {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tSetup\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range setup {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n\ntempl sidebarHeaderFooterBody(sb ui.SidebarContext) {\n\t@ui.SidebarHeader(ui.PartProps{}) {\n\t\t<p class=\"px-2 py-1 text-sm font-semibold group-data-[collapsible=icon]:hidden\">\n\t\t\tCorner Supplies\n\t\t</p>\n\t\t@ui.SidebarInput(ui.InputProps{\n\t\t\tClass: \"group-data-[collapsible=icon]:hidden\",\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"aria-label\":  \"Search the menu\",\n\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t},\n\t\t})\n\t}\n\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t@sidebarSimpleGroups(sb)\n\t}\n\t@ui.SidebarFooter(ui.PartProps{}) {\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\tID:      \"example-help\" + sb.Suffix,\n\t\t\t\t\tHref:    \"#help\",\n\t\t\t\t\tTooltip: \"Help\",\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-question-mark\"})\n\t\t\t\t\t<span>Help</span>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n",
+  "inset": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarInset() {\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tVariant:     \"inset\",\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t\tContent:     sidebarFloatingBody,\n\t\t\t})\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntype sidebarSimpleItem struct {\n\ticon, label string\n\tcurrent     bool\n}\n\ntempl sidebarSimpleGroups(sb ui.SidebarContext) {\n\t{{\n\t\twork := []sidebarSimpleItem{\n\t\t\t{icon: \"layout-dashboard\", label: \"Overview\", current: true},\n\t\t\t{icon: \"phone\", label: \"Calls\"},\n\t\t\t{icon: \"list-checks\", label: \"Tasks\"},\n\t\t\t{icon: \"contact\", label: \"Contacts\"},\n\t\t}\n\t\tsetup := []sidebarSimpleItem{\n\t\t\t{icon: \"users\", label: \"Team\"},\n\t\t\t{icon: \"settings\", label: \"Settings\"},\n\t\t}\n\t}}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tWork\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range work {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tSetup\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range setup {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n\ntempl sidebarFloatingBody(sb ui.SidebarContext) {\n\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t@sidebarSimpleGroups(sb)\n\t}\n}\n",
+  "offcanvas": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarOffcanvas() {\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"offcanvas\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t\tContent:     sidebarOffcanvasBody,\n\t\t\t})\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntype sidebarSimpleItem struct {\n\ticon, label string\n\tcurrent     bool\n}\n\ntempl sidebarSimpleGroups(sb ui.SidebarContext) {\n\t{{\n\t\twork := []sidebarSimpleItem{\n\t\t\t{icon: \"layout-dashboard\", label: \"Overview\", current: true},\n\t\t\t{icon: \"phone\", label: \"Calls\"},\n\t\t\t{icon: \"list-checks\", label: \"Tasks\"},\n\t\t\t{icon: \"contact\", label: \"Contacts\"},\n\t\t}\n\t\tsetup := []sidebarSimpleItem{\n\t\t\t{icon: \"users\", label: \"Team\"},\n\t\t\t{icon: \"settings\", label: \"Settings\"},\n\t\t}\n\t}}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tWork\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range work {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tSetup\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, item := range setup {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tID:      \"example-\" + item.icon + sb.Suffix,\n\t\t\t\t\t\tHref:    \"#menu\",\n\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\tTooltip: item.label,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: item.icon})\n\t\t\t\t\t\t<span>{ item.label }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n\ntempl sidebarOffcanvasBody(sb ui.SidebarContext) {\n\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t@sidebarSimpleGroups(sb)\n\t}\n\t@ui.SidebarRail(ui.SidebarRailProps{Label: \"Show or hide the menu\"})\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarRTL() {\n\t{{\n\t\trows := []struct{ icon, label string }{\n\t\t\t{\"layout-dashboard\", \"الملخص\"},\n\t\t\t{\"phone\", \"المكالمات\"},\n\t\t\t{\"users\", \"الفريق\"},\n\t\t}\n\t}}\n\t<div\n\t\tid=\"example\"\n\t\tdir=\"rtl\"\n\t\tlang=\"ar\"\n\t\tclass=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\"\n\t>\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t}) {\n\t\t\t\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\t\t\t\t\tالعمل\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t\t\t\t\tfor _, row := range rows {\n\t\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: \"#menu\"}) {\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: row.icon})\n\t\t\t\t\t\t\t\t\t\t<span>{ row.label }</span>\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n",
+  "skeleton": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarSkeleton() {\n\t{{ widths := []string{\"70%\", \"55%\", \"80%\", \"60%\", \"75%\"} }}\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"icon\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t}) {\n\t\t\t\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\t\t\t\t\tLoading\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t\t\t\t\tfor _, w := range widths {\n\t\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuSkeleton(ui.SidebarMenuSkeletonProps{ShowIcon: true, Width: w})\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n",
+  "submenu": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarSubmenu() {\n\t{{\n\t\tsubs := []struct {\n\t\t\tlabel   string\n\t\t\tcurrent bool\n\t\t}{\n\t\t\t{\"Kitchen\", true},\n\t\t\t{\"Cleaning\", false},\n\t\t\t{\"Stationery\", false},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-[28rem] w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarProvider(ui.SidebarProviderProps{Class: \"h-full min-h-0\"}) {\n\t\t\t@ui.Sidebar(ui.SidebarProps{\n\t\t\t\tID:          \"example-bar\",\n\t\t\t\tNoCookie:    true,\n\t\t\t\tNoShortcut:  true,\n\t\t\t\tCollapsible: \"offcanvas\",\n\t\t\t\tLabel:       \"Menu\",\n\t\t\t\tClass:       \"absolute h-full\",\n\t\t\t}) {\n\t\t\t\t@ui.SidebarContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\t\t\t\t\tCatalogue\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t<details open class=\"group/menu\">\n\t\t\t\t\t\t\t\t\t<summary class=\"flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent [&::-webkit-details-marker]:hidden\">\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t\t\t\t\t\t\t<span>Products</span>\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{\n\t\t\t\t\t\t\t\t\t\t\tName:  \"chevron-right\",\n\t\t\t\t\t\t\t\t\t\t\tClass: \"ms-auto group-open/menu:rotate-90 rtl:-scale-x-100\",\n\t\t\t\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t\t\t</summary>\n\t\t\t\t\t\t\t\t\t@ui.SidebarMenuSub(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\tfor _, sub := range subs {\n\t\t\t\t\t\t\t\t\t\t\t@ui.SidebarMenuSubItem(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t@ui.SidebarMenuSubButton(ui.SidebarMenuSubButtonProps{Href: \"#menu\", Current: sub.current}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t{ sub.label }\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t</details>\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@sidebarSimpleInset()\n\t\t}\n\t</div>\n}\n\ntempl sidebarSimpleInset() {\n\t@ui.SidebarInset(ui.SidebarInsetProps{Tag: \"div\"}) {\n\t\t<header class=\"flex h-12 items-center gap-2 border-b px-3\">\n\t\t\t@ui.SidebarTrigger(ui.SidebarTriggerProps{For: \"example-bar\"})\n\t\t\t<span class=\"text-sm font-medium\">Overview</span>\n\t\t</header>\n\t\t<div class=\"grid flex-1 content-start gap-3 p-4\">\n\t\t\t<div class=\"h-24 rounded-xl bg-muted/50\"></div>\n\t\t\t<div class=\"h-40 rounded-xl bg-muted/50\"></div>\n\t\t</div>\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarProvider",
+   "call": "SidebarProvider(p SidebarProviderProps)",
+   "doc": "SidebarProvider is the page frame holding a Sidebar and SidebarInset.",
+   "props": "SidebarProviderProps",
+   "fields": [
+    {
+     "name": "Style",
+     "type": "templ.SafeCSS",
+     "doc": "Style is appended after the --sidebar-width and --sidebar-width-icon variables."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Sidebar",
+   "call": "Sidebar(p SidebarProps)",
+   "doc": "Sidebar renders a collapsible desktop sidebar and its mobile sheet counterpart.",
+   "props": "SidebarProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; SidebarTrigger uses it as For, and the phone sheet is ID+\"-mobile\"."
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "\"start\" (default) or \"end\"."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "\"sidebar\" (default), \"floating\", or \"inset\"."
+    },
+    {
+     "name": "Collapsible",
+     "type": "string",
+     "doc": "\"offcanvas\" (default), \"icon\", or \"none\"."
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": "Collapsed starts the sidebar collapsed (false = expanded, the default)."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange runs when the user collapses or expands the sidebar."
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": "Cookie is the cookie name for persisting state (default \"sidebar_state\")."
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": "NoCookie disables cookie persistence."
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": "Shortcut is the key toggled with Ctrl/Cmd (default \"b\")."
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": "NoShortcut disables the keyboard shortcut."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the phone sheet's accessible title (defaults to \"Sidebar\")."
+    },
+    {
+     "name": "Content",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": "Content renders the sidebar body with desktop/mobile context. When nil, children are rendered."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarTrigger",
+   "call": "SidebarTrigger(p SidebarTriggerProps)",
+   "doc": "SidebarTrigger is a ghost icon button that toggles the sidebar or phone sheet.",
+   "props": "SidebarTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": "For is the ID of the Sidebar it toggles."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarRail",
+   "call": "SidebarRail(p SidebarRailProps)",
+   "doc": "SidebarRail is a thin strip on the sidebar's inner edge that toggles it when clicked.",
+   "props": "SidebarRailProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarInset",
+   "call": "SidebarInset(p SidebarInsetProps)",
+   "doc": "SidebarInset is the page content beside the sidebar.",
+   "props": "SidebarInsetProps",
+   "fields": [
+    {
+     "name": "Tag",
+     "type": "string",
+     "doc": "\"main\" (default) or \"div\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarInput",
+   "call": "SidebarInput(p InputProps)",
+   "doc": "SidebarInput is a compact input styled for the sidebar.",
+   "props": "InputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type is one of the text-like types of an input. text is the default."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the input: placeholder, autocomplete, required, hx-*."
+    }
+   ]
+  },
+  {
+   "name": "SidebarHeader",
+   "call": "SidebarHeader(p PartProps)",
+   "doc": "SidebarHeader sits at the top of the sidebar.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarFooter",
+   "call": "SidebarFooter(p PartProps)",
+   "doc": "SidebarFooter sits at the bottom of the sidebar.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarSeparator",
+   "call": "SidebarSeparator(p PartProps)",
+   "doc": "SidebarSeparator is a horizontal divider inside the sidebar.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarContent",
+   "call": "SidebarContent(p PartProps)",
+   "doc": "SidebarContent is the scrolling middle section of the sidebar.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarGroup",
+   "call": "SidebarGroup(p PartProps)",
+   "doc": "SidebarGroup groups related menu items inside SidebarContent.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarGroupLabel",
+   "call": "SidebarGroupLabel(p PartProps)",
+   "doc": "SidebarGroupLabel is the heading of a SidebarGroup; it fades out on the icon rail.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarGroupAction",
+   "call": "SidebarGroupAction(p SidebarGroupActionProps)",
+   "doc": "SidebarGroupAction is an icon button at the end of a SidebarGroup label row.",
+   "props": "SidebarGroupActionProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is required for assistive technology."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarGroupContent",
+   "call": "SidebarGroupContent(p PartProps)",
+   "doc": "SidebarGroupContent wraps the items inside a SidebarGroup.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenu",
+   "call": "SidebarMenu(p PartProps)",
+   "doc": "SidebarMenu is a list of navigation items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuItem",
+   "call": "SidebarMenuItem(p PartProps)",
+   "doc": "SidebarMenuItem is one item in a SidebarMenu.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuButton",
+   "call": "SidebarMenuButton(p SidebarMenuButtonProps)",
+   "doc": "SidebarMenuButton is a row of a SidebarMenu, rendered as a link or button.",
+   "props": "SidebarMenuButtonProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required when Tooltip is set. Append SidebarContext.Suffix to keep desktop and mobile unique."
+    },
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "\"default\" or \"outline\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "\"default\" (32px), \"sm\" (28px), or \"lg\" (48px)."
+    },
+    {
+     "name": "Tooltip",
+     "type": "string",
+     "doc": "Tooltip text shown on the icon rail only. Requires ID."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders a link; Patch renders an htmx link; neither renders a button."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuAction",
+   "call": "SidebarMenuAction(p SidebarMenuActionProps)",
+   "doc": "SidebarMenuAction is a small icon button at the end of a menu row.",
+   "props": "SidebarMenuActionProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is required for assistive technology."
+    },
+    {
+     "name": "ShowOnHover",
+     "type": "bool",
+     "doc": "ShowOnHover hides the button until the row is hovered or focused on md+."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuBadge",
+   "call": "SidebarMenuBadge(p PartProps)",
+   "doc": "SidebarMenuBadge shows a count at the end of a menu row; hidden on the icon rail.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuSkeleton",
+   "call": "SidebarMenuSkeleton(p SidebarMenuSkeletonProps)",
+   "doc": "SidebarMenuSkeleton renders a placeholder row while the menu loads.",
+   "props": "SidebarMenuSkeletonProps",
+   "fields": [
+    {
+     "name": "ShowIcon",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Width",
+     "type": "string",
+     "doc": "Width of the text bar (default \"70%\")."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuSub",
+   "call": "SidebarMenuSub(p PartProps)",
+   "doc": "SidebarMenuSub is a nested list under a menu item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuSubItem",
+   "call": "SidebarMenuSubItem(p PartProps)",
+   "doc": "SidebarMenuSubItem is one item in a SidebarMenuSub.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarMenuSubButton",
+   "call": "SidebarMenuSubButton(p SidebarMenuSubButtonProps)",
+   "doc": "SidebarMenuSubButton is a link inside a SidebarMenuSub.",
+   "props": "SidebarMenuSubButtonProps",
+   "fields": [
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "\"md\" (default) or \"sm\"."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarContext",
+   "doc": "SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (\"\" on desktop, \"-mobile\" in the sheet).",
+   "fields": [
+    {
+     "name": "Mobile",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "SidebarOpen",
+   "call": "SidebarOpen(cookies map[string]string, name string, defaultOpen bool) bool",
+   "doc": "SidebarOpen reads the saved sidebar state from cookies: true (expanded) unless the cookie holds \"false\"."
+  }
+ ]
+}

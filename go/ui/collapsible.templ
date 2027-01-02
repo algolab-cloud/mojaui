@@ -1,0 +1,88 @@
+package ui
+
+import (
+	"errors"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strconv"
+)
+
+// CollapsibleProps: a native details element. Without OnOpenChange the browser
+// owns Open; with OnOpenChange the server owns it, and CollapsibleTrigger takes
+// the same For, Open and OnOpenChange.
+type CollapsibleProps struct {
+	ID           string
+	Open         bool
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// Collapsible is a section that one trigger shows and hides.
+func Collapsible(p CollapsibleProps) templ.Component {
+	if !p.OnOpenChange.IsZero() && p.ID == "" {
+		return failed(errors.New("Collapsible: OnOpenChange needs an ID"))
+	}
+	return collapsible(p)
+}
+
+templ collapsible(p CollapsibleProps) {
+	<details
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		open?={ p.Open }
+		if p.OnOpenChange.IsZero() {
+			{ moja.On("mounted", moja.IgnoreAttributes("open"))... }
+		}
+		data-slot="collapsible"
+		if cls := moja.CN(p.Class); cls != "" {
+			class={ cls }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</details>
+}
+
+// CollapsibleTriggerProps is the summary that opens and closes a Collapsible.
+type CollapsibleTriggerProps struct {
+	// Label is the accessible name (aria-label), required when showing only an icon.
+	Label        string
+	For          string
+	Open         bool
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// CollapsibleTrigger is the summary element of a Collapsible.
+templ CollapsibleTrigger(p CollapsibleTriggerProps) {
+	<summary
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		if !p.OnOpenChange.IsZero() {
+			{ moja.OnClick(p.OnOpenChange)... }
+			phx-value-id={ p.For }
+			phx-value-open={ strconv.FormatBool(!p.Open) }
+		}
+		data-slot="collapsible-trigger"
+		class={ moja.CN("cursor-pointer list-none [&::-webkit-details-marker]:hidden", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</summary>
+}
+
+// CollapsibleContent is the body shown when the Collapsible is open.
+templ CollapsibleContent(p PartProps) {
+	<div
+		data-slot="collapsible-content"
+		if cls := moja.CN(p.Class); cls != "" {
+			class={ cls }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}

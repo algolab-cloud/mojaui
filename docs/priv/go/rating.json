@@ -1,0 +1,92 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl ratingBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t<div class=\"grid gap-1\">\n\t\t\t<span class=\"text-sm font-medium\">The room</span>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl: ui.Control{ID: \"example-room\", Name: \"room\"},\n\t\t\t\tLabel:   \"The room\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-1\">\n\t\t\t<span class=\"text-sm font-medium\">The food</span>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl:   ui.Control{ID: \"example-food\", Name: \"food\", Value: \"3\"},\n\t\t\t\tClearable: true,\n\t\t\t\tLabel:     \"The food\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-1\">\n\t\t\t<span class=\"text-sm font-medium\">Ease, 1 to 10</span>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl: ui.Control{ID: \"example-ease\", Name: \"ease\", Value: \"7\"},\n\t\t\t\tMax:     10,\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tLabel:   \"Ease, 1 to 10\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-1\">\n\t\t\t<span class=\"text-sm font-medium\">Disabled</span>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl: ui.Control{ID: \"example-off\", Name: \"off\", Value: \"2\", Disabled: true},\n\t\t\t\tLabel:   \"Disabled\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRatingForm() Example { return &ratingForm{} }\n\ntype ratingForm struct {\n\tscore string\n\tsent  string\n\tused  bool\n}\n\nfunc (r *ratingForm) handle(e *Event) {\n\tr.score = e.get(\"visit[score]\")\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tr.sent = \"\"\n\t\tr.used = moja.Used(e.Form, \"visit[score]\")\n\tcase \"save\":\n\t\tr.used = true\n\t\tif r.score != \"\" {\n\t\t\tr.sent = r.score\n\t\t} else {\n\t\t\tr.sent = \"\"\n\t\t}\n\t}\n}\n\ntempl (r *ratingForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:    \"visit_score\",\n\t\t\tName:  \"visit[score]\",\n\t\t\tValue: r.score,\n\t\t\tLabel: \"Your visit\",\n\t\t}\n\t}}\n\tif r.used && r.score == \"\" {\n\t\t{{ field.Errors = []string{\"can't be blank\"} }}\n\t}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-4\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\t\tControl:   field.Control(),\n\t\t\t\t\tClearable: true,\n\t\t\t\t\tAttrs:     templ.Attributes{\"aria-labelledby\": field.ID + \"-label\"},\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSend\n\t\t\t}\n\t\t\tif r.sent != \"\" {\n\t\t\t\t<p id=\"example-sent\" role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tSent: { r.sent }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "readonly": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl ratingReadonly() {\n\t<dl\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-sm grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-sm\"\n\t>\n\t\t<dt>The room</dt>\n\t\t<dd class=\"flex items-center gap-2\">\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl:  ui.Control{Value: \"4.5\"},\n\t\t\t\tReadonly: true,\n\t\t\t\tLabel:    \"The room\",\n\t\t\t})\n\t\t\t<span class=\"w-6 tabular-nums text-muted-foreground\">4.5</span>\n\t\t</dd>\n\t\t<dt>The food</dt>\n\t\t<dd class=\"flex items-center gap-2\">\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl:  ui.Control{Value: \"3.3\"},\n\t\t\t\tReadonly: true,\n\t\t\t\tLabel:    \"The food\",\n\t\t\t})\n\t\t\t<span class=\"w-6 tabular-nums text-muted-foreground\">3.3</span>\n\t\t</dd>\n\t\t<dt>Parking</dt>\n\t\t<dd class=\"flex items-center gap-2\">\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tReadonly: true,\n\t\t\t\tLabel:    \"Parking\",\n\t\t\t})\n\t\t\t<span class=\"w-6 text-muted-foreground\">–</span>\n\t\t</dd>\n\t</dl>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRatingServerValue() Example { return &ratingServerValue{} }\n\ntype ratingServerValue struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (r *ratingServerValue) tick(n int) { r.count = n }\n\nfunc (r *ratingServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\tr.value = e.get(\"score\")\n\tcase \"changed\":\n\t\tr.value = e.get(\"score\")\n\t\tr.changes++\n\t}\n}\n\ntempl (r *ratingServerValue) view() {\n\t<div id=\"example\" class=\"flex flex-col gap-4\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"changed\"))... }>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl:   ui.Control{ID: \"example-score\", Name: \"score\", Value: r.value},\n\t\t\t\tClearable: true,\n\t\t\t\tLabel:     \"Your visit\",\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-score\": \"4\"}),\n\t\t\t}) {\n\t\t\t\tSet to 4\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-score\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"example-value\" class=\"font-medium text-foreground\">{ r.value }</span>\n\t\t\t<span id=\"example-changes\" class=\"sr-only\">{ strconv.Itoa(r.changes) }</span>\n\t\t\t<span id=\"example-tick\" class=\"sr-only\">{ strconv.Itoa(r.count) }</span>\n\t\t</p>\n\t</div>\n}\n",
+  "shapes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl ratingShapes() {\n\t<div id=\"example\" class=\"grid gap-1\">\n\t\t<span class=\"text-sm font-medium\">How much did you like it?</span>\n\t\t@ui.Rating(ui.RatingProps{\n\t\t\tControl:   ui.Control{ID: \"example-heart\", Name: \"heart\", Value: \"3\"},\n\t\t\tIcon:      \"heart\",\n\t\t\tClearable: true,\n\t\t\tLabel:     \"How much did you like it?\",\n\t\t})\n\t</div>\n}\n",
+  "submit": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRatingSubmit() Example { return &ratingSubmit{} }\n\ntype ratingSubmit struct {\n\tsent    string\n\thasSent bool\n\tcount   int\n}\n\nfunc (r *ratingSubmit) tick(n int) { r.count = n }\n\nfunc (r *ratingSubmit) handle(e *Event) {\n\tif e.Name == \"send\" {\n\t\tr.sent = e.get(\"score\")\n\t\tr.hasSent = true\n\t}\n}\n\ntempl (r *ratingSubmit) view() {\n\t<div id=\"example\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"submit\", moja.Post(\"send\"))... }\n\t\t\tclass=\"flex flex-col items-start gap-4\"\n\t\t>\n\t\t\t@ui.Rating(ui.RatingProps{\n\t\t\t\tControl:   ui.Control{ID: \"example-score\", Name: \"score\"},\n\t\t\t\tClearable: true,\n\t\t\t\tLabel:     \"Your rating\",\n\t\t\t})\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Size: \"sm\", Class: \"max-sm:h-10\"}) {\n\t\t\t\tSend\n\t\t\t}\n\t\t\tif r.hasSent {\n\t\t\t\t<p id=\"example-sent\" role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tSent: { r.sent }\n\t\t\t\t</p>\n\t\t\t}\n\t\t\t<span class=\"sr-only\" id=\"example-tick\">{ strconv.Itoa(r.count) }</span>\n\t\t</form>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Rating",
+   "call": "Rating(p RatingProps)",
+   "doc": "Rating is a row of stars for giving or showing a rating.",
+   "props": "RatingProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is required when giving a rating. Star ids derive from it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "int",
+     "doc": "Max is the number of stars, 5 when 0."
+    },
+    {
+     "name": "Readonly",
+     "type": "bool",
+     "doc": "Readonly shows the rating as a picture with half stars."
+    },
+    {
+     "name": "Clearable",
+     "type": "bool",
+     "doc": "Clearable adds a button to clear the rating once one is chosen."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default (20 px) or sm (16 px)."
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is the shape, \"star\" by default."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name. When giving a rating, aria-labelledby in Attrs may be used instead."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

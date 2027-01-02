@@ -1,0 +1,367 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("context_menu/basic", func() Example { return &contextMenuBasic{} })
+	static("context_menu/destructive", contextMenuDestructive)
+	static("context_menu/groups", contextMenuGroups)
+	static("context_menu/icons", contextMenuIcons)
+	static("context_menu/rtl", contextMenuRTL)
+	static("context_menu/submenu", contextMenuSubmenu)
+	live("context_menu/with_options", func() Example { return &contextMenuWithOptions{bookmarks: true, person: "amina"} })
+	static("context_menu/with_shortcuts", contextMenuWithShortcuts)
+}
+
+type contextMenuBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (c *contextMenuBasic) tick(n int) { c.ticks = n }
+
+func (c *contextMenuBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		c.chosen = e.get("value")
+		c.count++
+	}
+}
+
+templ (c *contextMenuBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(c.ticks) }>
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "page-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "page-menu-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "back", Inset: true}) {
+					{ tr(ctx, "Back") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Disabled: true, Inset: true}) {
+					{ tr(ctx, "Forward") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "reload", Inset: true}) {
+					{ tr(ctx, "Reload") }
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+					{ tr(ctx, "Print") }
+				}
+			}
+		}
+		<p id="page-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(c.count) }>
+			if c.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", c.chosen) }
+			} else {
+				{ tr(ctx, "Nothing chosen yet") }
+			}
+		</p>
+	</div>
+}
+
+type contextMenuWithOptions struct {
+	bookmarks bool
+	urls      bool
+	person    string
+	chosen    string
+}
+
+func (c *contextMenuWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			c.bookmarks = checked
+		case "urls":
+			c.urls = checked
+		}
+	case "person":
+		c.person = e.get("value")
+	case "choose":
+		c.chosen = e.get("value")
+	case "reset":
+		c.bookmarks, c.urls, c.person = false, true, "juma"
+	}
+}
+
+templ (c *contextMenuWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ContextMenu(ui.ContextMenuProps{
+			ID: "options-menu",
+			Attrs: ui.ContextMenuState(
+				map[string]bool{"bookmarks": c.bookmarks, "urls": c.urls},
+				map[string]string{"person": c.person},
+			),
+		}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "options-menu-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-64"}) {
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{Inset: true}) {
+						{ tr(ctx, "More Tools") }
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-48"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							{ tr(ctx, "Save Page...") }
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							{ tr(ctx, "Create Shortcut...") }
+						}
+						@ui.ContextMenuSeparator(ui.PartProps{})
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive", OnSelect: moja.Post("choose"), Value: "delete"}) {
+							{ tr(ctx, "Delete") }
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "bookmarks", Checked: c.bookmarks, OnChange: moja.Post("toggle")}) {
+					{ tr(ctx, "Show Bookmarks") }
+				}
+				@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: "urls", Checked: c.urls, OnChange: moja.Post("toggle")}) {
+					{ tr(ctx, "Show Full URLs") }
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuLabel(ui.ContextMenuLabelProps{Inset: true}) {
+					{ tr(ctx, "People") }
+				}
+				@ui.ContextMenuRadioGroup(ui.ContextMenuRadioGroupProps{Name: "person", Value: c.person, OnChange: moja.Post("person")}) {
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "amina"}) {
+						Amina Hassan
+					}
+					@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "juma"}) {
+						Juma Mwita
+					}
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "options-reset",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("reset")),
+		}) {
+			{ tr(ctx, "Reset the options") }
+		}
+		<p id="options-menu-state" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Bookmarks: %{bookmarks}, full URLs: %{urls}, person: %{person}",
+				"bookmarks", strconv.FormatBool(c.bookmarks),
+				"urls", strconv.FormatBool(c.urls),
+				"person", c.person,
+			) }
+		</p>
+		<p id="options-menu-chosen" class="text-sm text-muted-foreground">
+			if c.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", c.chosen) }
+			}
+		</p>
+	</div>
+}
+
+templ contextMenuWithShortcuts() {
+	<div id="example">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "shortcuts-menu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "shortcuts-menu-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-56"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						{ tr(ctx, "Edit") }
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Cut") }
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘X
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Copy") }
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘C
+						}
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Paste") }
+						@ui.ContextMenuShortcut(ui.PartProps{}) {
+							⌘V
+						}
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive"}) {
+					{ tr(ctx, "Delete") }
+					@ui.ContextMenuShortcut(ui.PartProps{}) {
+						⌫
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ contextMenuDestructive() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-destructive"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-destructive-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Archive") }
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: "destructive"}) {
+					@ui.Icon(ui.IconProps{Name: "circle-x"})
+					{ tr(ctx, "Delete") }
+				}
+			}
+		}
+	</div>
+}
+
+templ contextMenuGroups() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-groups"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-groups-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						{ tr(ctx, "File") }
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "New") }
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Open") }
+					}
+				}
+				@ui.ContextMenuSeparator(ui.PartProps{})
+				@ui.ContextMenuGroup(ui.PartProps{}) {
+					@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {
+						{ tr(ctx, "Edit") }
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Copy") }
+					}
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						{ tr(ctx, "Paste") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ contextMenuIcons() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-icons"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-icons-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+					{ tr(ctx, "Copy") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+					{ tr(ctx, "Download") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "upload"})
+					{ tr(ctx, "Upload") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "external-link"})
+					{ tr(ctx, "Open in a new tab") }
+				}
+			}
+		}
+	</div>
+}
+
+templ contextMenuRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-rtl"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-rtl-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Back") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Reload") }
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Print") }
+				}
+			}
+		}
+	</div>
+}
+
+templ contextMenuSubmenu() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.ContextMenu(ui.ContextMenuProps{ID: "context-submenu"}) {
+			@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{
+				Class: "flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm",
+				Attrs: templ.Attributes{"id": "context-submenu-area"},
+			}) {
+				{ tr(ctx, "Right click here") }
+			}
+			@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: "w-52"}) {
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Open") }
+				}
+				@ui.ContextMenuSub(ui.PartProps{}) {
+					@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{}) {
+						{ tr(ctx, "Move to") }
+					}
+					@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: "w-44"}) {
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							{ tr(ctx, "Inbox") }
+						}
+						@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+							{ tr(ctx, "Archive") }
+						}
+					}
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+					{ tr(ctx, "Rename") }
+				}
+			}
+		}
+	</div>
+}

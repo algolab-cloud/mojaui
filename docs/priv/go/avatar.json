@@ -1,0 +1,172 @@
+{
+ "examples": {
+  "badge": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarBadge() {\n\t<div id=\"example\" class=\"flex items-center gap-6 p-6\">\n\t\tfor _, item := range []struct{ size, dot string }{\n\t\t\t{\"sm\", \"size-2\"},\n\t\t\t{\"default\", \"size-2.5\"},\n\t\t\t{\"lg\", \"size-3\"},\n\t\t} {\n\t\t\t<div class=\"relative inline-flex\">\n\t\t\t\t@ui.Avatar(ui.AvatarProps{Size: item.size}) {\n\t\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma, available\"})\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tAJ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<span\n\t\t\t\t\tclass={ \"absolute end-0 bottom-0 rounded-full bg-success ring-2 ring-background \" + item.dot }\n\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t></span>\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "badge_icon": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarBadgeIcon() {\n\t<div id=\"example\" class=\"flex items-center gap-6 p-6\">\n\t\t<div class=\"relative inline-flex\">\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: \"Baraka Mushi, verified\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t<span class=\"absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background\">\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"check\", Class: \"size-3\"})\n\t\t\t</span>\n\t\t</div>\n\t\t<div class=\"relative inline-flex\">\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: \"Neema Kileo, add a photo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t<span class=\"absolute end-0 bottom-0 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background\">\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\", Class: \"size-3\"})\n\t\t\t</span>\n\t\t</div>\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "basic": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarBasic() {\n\t<div id=\"example\" class=\"flex items-center gap-4 p-6\">\n\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma\"})\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tAJ\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tBM\n\t\t\t}\n\t\t}\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t<div class=\"text-sm leading-tight\">\n\t\t\t\t<p class=\"font-medium\">Neema Kileo</p>\n\t\t\t\t<p class=\"text-muted-foreground\">Support lead</p>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "dropdown": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarDropdown() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"avatar-menu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\tVariant: \"ghost\",\n\t\t\t\t\tSize:    \"icon\",\n\t\t\t\t\tClass:   \"rounded-full\",\n\t\t\t\t\tLabel:   \"AJ · \" + \"Open account menu\",\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma\"})\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tAJ\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-48\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tAmina Juma\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tProfile\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tSettings\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tSign out\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "fallback": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl avatarFallback() {\n\t<div id=\"example\" class=\"flex flex-col gap-6 p-6\">\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t@ui.Avatar(ui.AvatarProps{ID: \"example-no-src\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: \"\", Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tNo picture: the initials show.\n\t\t\t</p>\n\t\t</div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t@ui.Avatar(ui.AvatarProps{ID: \"example-broken\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: \"/images/missing-avatar.png\", Alt: \"Juma Ally\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tJA\n\t\t\t\t}\n\t\t\t}\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tThe picture did not load: the initials stay.\n\t\t\t</p>\n\t\t</div>\n\t</div>\n}\n",
+  "group": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarGroup() {\n\t{{\n\t\tpicA := avatarPicture(215)\n\t\tpicB := avatarPicture(160)\n\t\tpicC := avatarPicture(25)\n\t}}\n\t<div id=\"example\" class=\"flex flex-col gap-6 p-6\">\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picC, Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+3\n\t\t\t}\n\t\t}\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+9\n\t\t\t}\n\t\t}\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picA, Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picB, Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\"}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: picC, Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+5\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "group_count": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarGroupCount() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+8\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "group_icon": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarGroupIcon() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t<span class=\"sr-only\">Add a teammate</span>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl avatarHover() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-6 p-6\">\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{Hover: \"spread\", Class: \"me-8\"}) {\n\t\t\tfor _, initials := range []string{\"AJ\", \"BM\", \"CK\", \"DS\"} {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t{ initials }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+3\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Hover: \"grow\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tAJ\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "image": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarImage() {\n\t{{ pic := avatarPicture(215) }}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: pic, Alt: \"Amina Juma\"})\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tAJ\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Class: \"rounded-lg\"}) {\n\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: pic, Alt: \"Baraka Mushi\", Class: \"rounded-lg\"})\n\t\t\t@ui.AvatarFallback(ui.PartProps{Class: \"rounded-lg\"}) {\n\t\t\t\tBM\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "looks": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarLooks() {\n\t{{\n\t\tpeople := []struct {\n\t\t\tname string\n\t\t\thue  int\n\t\t}{\n\t\t\t{\"Amina Juma\", 215},\n\t\t\t{\"Baraka Mushi\", 160},\n\t\t\t{\"Neema Kileo\", 25},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid justify-items-center gap-6 p-2\">\n\t\t<div class=\"flex items-center gap-6\">\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Shape: \"square\"}) {\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tT1\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Shape: \"square\", Status: \"online\"}) {\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tT2\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Ring: \"primary\"}) {\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Ring: \"success\"}) {\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-wrap items-center justify-center gap-6\">\n\t\t\tfor _, spacing := range []string{\"tight\", \"default\", \"loose\", \"none\"} {\n\t\t\t\t@ui.AvatarGroup(ui.AvatarGroupProps{Spacing: spacing}) {\n\t\t\t\t\tfor _, person := range people {\n\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(person.hue), Alt: person.name})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "rtl": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl avatarRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex p-6\">\n\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(215), Alt: \"Amina Juma\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tAJ\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(160), Alt: \"Baraka Mushi\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tBM\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t@ui.AvatarImage(ui.AvatarImageProps{Src: avatarPicture(25), Alt: \"Neema Kileo\"})\n\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\tNK\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AvatarGroupCount(ui.PartProps{}) {\n\t\t\t\t+3\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc avatarPicture(hue int) string {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">`+\n\t\t\t`<rect width=\"64\" height=\"64\" fill=\"hsl(%d 25%% 60%%)\"/>`+\n\t\t\t`<circle cx=\"32\" cy=\"25\" r=\"11\" fill=\"hsl(%d 30%% 90%%)\"/>`+\n\t\t\t`<path d=\"M10 64c2-14 12-22 22-22s20 8 22 22z\" fill=\"hsl(%d 30%% 90%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn drawing(svg)\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl avatarSizes() {\n\t<div id=\"example\" class=\"flex items-center gap-4 p-6\">\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tSM\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tMD\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tLG\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "status": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl avatarStatus() {\n\t<div id=\"example\" class=\"flex items-center gap-6 p-2\">\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Status: \"online\", Pulse: true}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tAJ\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\", Status: \"away\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tBM\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Status: \"busy\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tNK\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\", Status: \"offline\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\tP\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Avatar",
+   "call": "Avatar(p AvatarProps)",
+   "doc": "Avatar renders a round (or square) picture with initials behind it.",
+   "props": "AvatarProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default (size-8), sm (size-6) or lg (size-10)."
+    },
+    {
+     "name": "Shape",
+     "type": "string",
+     "doc": "circle (default) or square."
+    },
+    {
+     "name": "Ring",
+     "type": "string",
+     "doc": "none (default), neutral, primary, success or destructive."
+    },
+    {
+     "name": "Status",
+     "type": "string",
+     "doc": "Status draws a corner dot with a screen-reader word: online, away, busy or offline."
+    },
+    {
+     "name": "StatusLabel",
+     "type": "string",
+     "doc": "StatusLabel overrides the screen-reader word for Status."
+    },
+    {
+     "name": "Pulse",
+     "type": "bool",
+     "doc": "Pulse animates a ping ring on the status dot."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or grow."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AvatarImage",
+   "call": "AvatarImage(p AvatarImageProps)",
+   "doc": "AvatarImage draws the avatar picture over the fallback.",
+   "props": "AvatarImageProps",
+   "fields": [
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": "Src is the picture URL. Empty renders nothing so the fallback shows."
+    },
+    {
+     "name": "Alt",
+     "type": "string",
+     "doc": "Alt is the accessible name. Leave empty only when a name sits next to the avatar."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AvatarFallback",
+   "call": "AvatarFallback(p PartProps)",
+   "doc": "AvatarFallback renders the initials or icon behind the picture.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AvatarGroup",
+   "call": "AvatarGroup(p AvatarGroupProps)",
+   "doc": "AvatarGroup overlaps a row of avatars.",
+   "props": "AvatarGroupProps",
+   "fields": [
+    {
+     "name": "Spacing",
+     "type": "string",
+     "doc": "tight, default, loose or none."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or spread."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AvatarGroupCount",
+   "call": "AvatarGroupCount(p PartProps)",
+   "doc": "AvatarGroupCount renders the trailing count (such as \"+3\") in an AvatarGroup.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

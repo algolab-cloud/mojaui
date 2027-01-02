@@ -1,0 +1,84 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-message\"}) {\n\t\t\t\tYour message\n\t\t\t}\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-message\", Name: \"message\"},\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Type your message here.\"},\n\t\t\t})\n\t\t</div>\n\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\tControl: ui.Control{ID: \"example-bare\", Name: \"bare\"},\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"rows\":        \"3\",\n\t\t\t\t\"aria-label\":  \"Notes\",\n\t\t\t\t\"placeholder\": \"Notes\",\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaButton() {\n\t<form id=\"example\" class=\"grid w-full max-w-sm gap-2\" onsubmit=\"return false\">\n\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\tControl: ui.Control{Name: \"message\"},\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"aria-label\":  \"Message\",\n\t\t\t\t\"placeholder\": \"Write your message…\",\n\t\t\t},\n\t\t})\n\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\tSend message\n\t\t}\n\t</form>\n}\n",
+  "counter": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTextareaCounter() Example { return &textareaCounter{} }\n\ntype textareaCounter struct{ note string }\n\nfunc (t *textareaCounter) handle(e *Event) {\n\tt.note = e.get(\"post[note]\")\n}\n\ntempl (t *textareaCounter) view() {\n\t{{\n\t\tnote := ui.FieldProps{\n\t\t\tID: \"post_note\", Name: \"post[note]\", Value: t.note,\n\t\t\tLabel: \"Note\", Description: \"A short note for your team.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"grid gap-2\">\n\t\t\t@ui.Field(note) {\n\t\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\t\tControl: note.Control(),\n\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\"maxlength\":   \"120\",\n\t\t\t\t\t\t\"placeholder\": \"Write a note.\",\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t}\n\t\t\t<p id=\"example-count\" class=\"text-end text-sm text-muted-foreground tabular-nums\">\n\t\t\t\t{ fmt.Sprintf(\"%v of %v characters\", utf8.RuneCountInString(t.note), 120) }\n\t\t\t</p>\n\t\t</form>\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaDisabled() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\tControl: ui.Control{ID: \"example-bare\", Disabled: true},\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"aria-label\":  \"Message\",\n\t\t\t\t\"placeholder\": \"Type your message here.\",\n\t\t\t},\n\t\t})\n\t\t<div class=\"group grid gap-2\" data-disabled=\"true\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-labelled\"}) {\n\t\t\t\tMessage, dimmed with its textarea\n\t\t\t}\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-labelled\", Value: \"This note is locked.\", Disabled: true},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaInvalid() {\n\t{{\n\t\treport := ui.FieldProps{\n\t\t\tID: \"example-report\", Name: \"report\", Label: \"What happened?\",\n\t\t\tErrors: []string{\"Tell us what happened.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(report) {\n\t\t\t@ui.Textarea(ui.TextareaProps{Control: report.Control()})\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTextareaLooks() Example { return &textareaLooks{} }\n\ntype textareaLooks struct{ note string }\n\nfunc (t *textareaLooks) handle(e *Event) {\n\tif e.has(\"note\") {\n\t\tt.note = e.get(\"note\")\n\t}\n}\n\ntempl (t *textareaLooks) view() {\n\t<form\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\t{ moja.On(\"change\", moja.Post(\"type\"))... }\n\t\t{ moja.On(\"submit\", moja.Post(\"type\"))... }\n\t>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-filled\"}) {\n\t\t\t\tFilled\n\t\t\t}\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-filled\", Name: \"note\", Value: t.note},\n\t\t\t\tVariant: \"filled\",\n\t\t\t\tResize:  \"none\",\n\t\t\t\tCounter: true,\n\t\t\t\tClass:   \"max-h-40\",\n\t\t\t\tAttrs:   templ.Attributes{\"maxlength\": \"80\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-underline\"}) {\n\t\t\t\tUnderline\n\t\t\t}\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-underline\", Name: \"more\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tVariant: \"underline\",\n\t\t\t\tResize:  \"vertical\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Write a note.\"},\n\t\t\t})\n\t\t</div>\n\t</form>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-sm gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-note\"}) {\n\t\t\tملاحظة\n\t\t}\n\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\tControl: ui.Control{ID: \"example-note\", Name: \"note_ar\"},\n\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"اكتب ملاحظتك\"},\n\t\t})\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl textareaWithField() {\n\t{{\n\t\tbio := ui.FieldProps{\n\t\t\tID: \"example-bio\", Name: \"bio\",\n\t\t\tLabel: \"Bio\", Description: \"A few words about you.\",\n\t\t}\n\t}}\n\t{{\n\t\treason := ui.FieldProps{\n\t\t\tID: \"example-reason\", Name: \"reason\", Value: \"Hi\",\n\t\t\tLabel: \"Reason\", Errors: []string{\"Write at least a sentence.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(bio) {\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: bio.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Tell us about yourself.\"},\n\t\t\t})\n\t\t}\n\t\t@ui.Field(reason) {\n\t\t\t@ui.Textarea(ui.TextareaProps{Control: reason.Control()})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Textarea",
+   "call": "Textarea(p TextareaProps)",
+   "doc": "Textarea is a multi-line text field.",
+   "props": "TextareaProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Resize",
+     "type": "string",
+     "doc": "auto, vertical or none."
+    },
+    {
+     "name": "Counter",
+     "type": "bool",
+     "doc": "Counter shows the character count under the box, and the maxlength when set in Attrs."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

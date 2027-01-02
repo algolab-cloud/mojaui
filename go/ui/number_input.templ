@@ -1,0 +1,196 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// NumberInputProps: the number is sent with a form as any text field is, with a
+// point as its decimal mark. An answer that holds the input gives it its Value
+// when that has changed; else what the person has typed stays.
+type NumberInputProps struct {
+	// Control.ID is the id of the input: a Label's For names it.
+	Control
+	// Min and Max bound the value: new(0.0). Without them there is no bound.
+	Min *float64
+	Max *float64
+	// Step is the size of one step, 1 when it is 0. PageUp and PageDown take ten.
+	Step float64
+	// Variant: outline, filled or underline.
+	Variant string
+	// Size: sm, default or lg.
+	Size string
+	// Controls: split puts a button at each end, end both at the end, none leaves
+	// them out.
+	Controls string
+	// Animate moves the number a little up or down when it is stepped.
+	Animate bool
+	// DecreaseLabel and IncreaseLabel name the buttons.
+	DecreaseLabel string
+	IncreaseLabel string
+	// Class goes to the box, Attrs to the input.
+	Class string
+	Attrs templ.Attributes
+}
+
+// The box of Input, with the focus ring on the wrapper: the input inside it has
+// none of its own, so the ring goes round the box.
+var numberStyles = moja.Variants{
+	Base: "group/number flex w-full min-w-0 items-center overflow-hidden rounded-md border " +
+		"border-input bg-transparent shadow-xs transition-[color,box-shadow] " +
+		"motion-reduce:transition-none dark:bg-input/30 " +
+		"has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset " +
+		"has-[input:focus-visible]:ring-ring " +
+		"has-[input[aria-invalid=true]]:border-destructive " +
+		"has-[input[aria-invalid=true]]:ring-destructive/20 " +
+		"has-[input[aria-invalid=true]:focus-visible]:ring-destructive " +
+		"dark:has-[input[aria-invalid=true]]:ring-destructive/40 " +
+		"data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "outline", Values: map[string]string{
+			"outline":   "",
+			"filled":    "border-transparent bg-muted shadow-none dark:bg-input/50",
+			"underline": "rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{"default": "h-9", "sm": "h-8", "lg": "h-10"}},
+	},
+}
+
+const (
+	numberStep = "inline-flex h-full shrink-0 items-center justify-center border-input " +
+		"text-muted-foreground transition-colors select-none " +
+		"hover:bg-accent hover:text-accent-foreground motion-reduce:transition-none " +
+		"disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4"
+
+	numberField = "h-full min-w-0 flex-1 bg-transparent px-3 py-1 text-center text-base " +
+		"tabular-nums outline-none selection:bg-primary " +
+		"selection:text-primary-foreground placeholder:text-muted-foreground " +
+		"disabled:pointer-events-none disabled:cursor-not-allowed md:text-sm"
+)
+
+var (
+	numberWidths = map[string]string{"default": "w-9", "sm": "w-8", "lg": "w-10"}
+	// The place of the lower and of the raise button.
+	numberEnds = map[string][2]string{
+		"split": {"border-e", "border-s"},
+		"end":   {"order-1 border-s", "order-2 border-s"},
+		"none":  {"hidden", "hidden"},
+	}
+)
+
+// NumberInput is a number field with a button to take one step down and one to
+// take one step up.
+func NumberInput(p NumberInputProps) templ.Component {
+	p.Controls, p.Size = or(p.Controls, "split"), or(p.Size, "default")
+	classes, err := numberStyles.Classes(p.Variant, p.Size)
+	ends, known := numberEnds[p.Controls]
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("NumberInput: %w", err))
+	case p.ID == "":
+		return failed(errors.New("NumberInput: needs an ID"))
+	case !known:
+		return failed(fmt.Errorf("NumberInput %q: Controls %q must be split, end or none", p.ID, p.Controls))
+	}
+	if p.Step == 0 {
+		p.Step = 1
+	}
+	return numberInput(p, moja.CN(classes, p.Class), ends)
+}
+
+// number is what the value reads as, or nil.
+func (p NumberInputProps) number() *float64 {
+	n, err := strconv.ParseFloat(strings.TrimSpace(p.Value), 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return nil
+	}
+	return &n
+}
+
+func (p NumberInputProps) fieldClass() string {
+	split := p.Controls == "split"
+	return moja.CN(numberField,
+		when(!split, "text-start"),
+		when(!split && p.Variant == "underline", "ps-1"),
+		when(p.Size == "lg", "md:text-base"),
+		when(p.Animate, "duration-(--motion-fast) ease-enter"))
+}
+
+templ numberInput(p NumberInputProps, classes string, ends [2]string) {
+	{{ now := p.number() }}
+	<div
+		id={ p.ID + "-root" }
+		phx-hook=".NumberInput"
+		data-slot="number-input"
+		if p.Min != nil {
+			data-min={ decimal(*p.Min) }
+		}
+		if p.Max != nil {
+			data-max={ decimal(*p.Max) }
+		}
+		data-step={ decimal(p.Step) }
+		data-moja-value={ p.Value }
+		if p.Disabled {
+			data-disabled="true"
+		}
+		data-animate?={ p.Animate }
+		class={ classes }
+	>
+		<button
+			type="button"
+			tabindex="-1"
+			aria-controls={ p.ID }
+			aria-label={ or(p.DecreaseLabel, moja.T(ctx, "Decrease")) }
+			disabled?={ p.Disabled || now != nil && p.Min != nil && *now <= *p.Min }
+			data-number-step="-1"
+			class={ moja.CN(numberStep, numberWidths[p.Size], ends[0]) }
+		>
+			@Icon(IconProps{Name: "minus"})
+		</button>
+		<input
+			type="text"
+			id={ p.ID }
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value={ p.Value }
+			disabled?={ p.Disabled }
+			inputmode="decimal"
+			autocomplete="off"
+			role="spinbutton"
+			if p.Min != nil {
+				aria-valuemin={ decimal(*p.Min) }
+			}
+			if p.Max != nil {
+				aria-valuemax={ decimal(*p.Max) }
+			}
+			if now != nil {
+				aria-valuenow={ decimal(*now) }
+			}
+			data-number-input
+			class={ p.fieldClass() }
+			if p.DescribedBy != "" {
+				aria-describedby={ p.DescribedBy }
+			}
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			{ p.Attrs... }
+		/>
+		<button
+			type="button"
+			tabindex="-1"
+			aria-controls={ p.ID }
+			aria-label={ or(p.IncreaseLabel, moja.T(ctx, "Increase")) }
+			disabled?={ p.Disabled || now != nil && p.Max != nil && *now >= *p.Max }
+			data-number-step="1"
+			class={ moja.CN(numberStep, numberWidths[p.Size], ends[1]) }
+		>
+			@Icon(IconProps{Name: "plus"})
+		</button>
+	</div>
+}

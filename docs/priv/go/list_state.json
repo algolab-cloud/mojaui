@@ -1,0 +1,115 @@
+{
+ "examples": {
+  "empty": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl listStateEmpty() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.ListEmpty(ui.ListEmptyProps{\n\t\t\tClass:       \"border\",\n\t\t\tIcon:        \"phone\",\n\t\t\tTitle:       \"No calls yet\",\n\t\t\tDescription: \"Calls to your number will show up here.\",\n\t\t\tAction:      listStateEmptyAction(),\n\t\t})\n\t</div>\n}\n\ntempl listStateEmptyAction() {\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\tMake a test call\n\t}\n}\n",
+  "error": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openListStateError() Example { return &listStateError{} }\n\ntype listStateError struct {\n\tloading bool\n}\n\nfunc (l *listStateError) handle(e *Event) {\n\tif e.Name == \"reload\" {\n\t\tl.loading = true\n\t}\n}\n\ntempl (l *listStateError) view() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t<div class=\"rounded-md border\">\n\t\t\tif l.loading {\n\t\t\t\t@ui.ListSkeleton(ui.ListSkeletonProps{Rows: 3})\n\t\t\t} else {\n\t\t\t\t@ui.ListError(ui.ListErrorProps{OnRetry: moja.Post(\"reload\")})\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "loading": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl listStateLoading() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.ListSkeleton(ui.ListSkeletonProps{Class: \"rounded-md border\"})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ListEmpty",
+   "call": "ListEmpty(p ListEmptyProps)",
+   "doc": "ListEmpty renders an icon tile, a title, an optional description and an action.",
+   "props": "ListEmptyProps",
+   "fields": [
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is the name of the Icon in the tile. Defaults to \"inbox\"."
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Action",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ListError",
+   "call": "ListError(p ListErrorProps)",
+   "doc": "ListError renders an alert message with an optional \"Try again\" button.",
+   "props": "ListErrorProps",
+   "fields": [
+    {
+     "name": "Message",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnRetry",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ListSkeleton",
+   "call": "ListSkeleton(p ListSkeletonProps)",
+   "doc": "ListSkeleton renders placeholder rows with a screen-reader status label.",
+   "props": "ListSkeletonProps",
+   "fields": [
+    {
+     "name": "Rows",
+     "type": "int",
+     "doc": "Rows defaults to 5."
+    },
+    {
+     "name": "Cols",
+     "type": "int",
+     "doc": "Cols defaults to 4. Narrow screens show two."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

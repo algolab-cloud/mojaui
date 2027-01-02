@@ -1,0 +1,580 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ComboboxOption is one choice, or with Options a group of them named by Label.
+// An option with an empty Value ("All") is a choice like the others.
+type ComboboxOption struct {
+	Label    string
+	Value    string
+	Disabled bool
+	Keywords []string
+	// Data holds extra values for the Item renderer.
+	Data    any
+	Options []ComboboxOption
+}
+
+// ComboboxItem is one option returned by a server search.
+type ComboboxItem struct {
+	Value    string `json:"value"`
+	Label    string `json:"label"`
+	Disabled bool   `json:"disabled,omitempty"`
+}
+
+// ComboboxResults is a server search reply, with an optional sequence number so
+// stale replies are dropped.
+type ComboboxResults struct {
+	Items []ComboboxItem `json:"items"`
+	Seq   *int           `json:"seq,omitempty"`
+}
+
+// ComboboxProps configures a Combobox.
+type ComboboxProps struct {
+	// Control.ID is the id of the combobox element: a Label's For names it.
+	Control
+	// Values holds the chosen values when Multiple is true.
+	Values []string
+	// ValueLabel is the label of Value when its item is not in Options or Items.
+	ValueLabel string
+	// Options are filtered in the browser.
+	Options []ComboboxOption
+	// Items are results from a server search.
+	Items *ComboboxResults
+	// OnSearch runs while the person types, with id, q and seq. With it, the
+	// server filters instead of the browser.
+	OnSearch moja.JS
+	// Debounce is milliseconds without typing before OnSearch runs (250 when 0).
+	Debounce int
+	// Placeholder shows while nothing is chosen.
+	Placeholder string
+	// SearchPlaceholder shows in the empty search field.
+	SearchPlaceholder string
+	// EmptyText shows when nothing matches.
+	EmptyText string
+	// Label is the accessible name when no visible Label or Field gives one.
+	Label string
+	// Variant: button (the default) or input.
+	Variant string
+	// Size: default or sm.
+	Size string
+	// Side: bottom (the default), top, right or left.
+	Side string
+	// Align: start (the default), center or end.
+	Align string
+	// Clearable adds a button that clears the choice.
+	Clearable bool
+	// NoAutoHighlight turns off highlighting the first match while typing.
+	NoAutoHighlight bool
+	// Separators draws a line between groups.
+	Separators bool
+	// Multiple allows several values.
+	Multiple bool
+	Required bool
+	// OnChange runs when the choice changes, with id and value.
+	OnChange moja.JS
+	// Item draws each static option instead of its plain Label.
+	Item func(ComboboxOption) templ.Component
+	// Leading renders before the text of Variant "input", such as an icon.
+	Leading templ.Component
+	// Class goes to the button or field box, ContentClass to the popup, Attrs to the wrapper.
+	Class        string
+	ContentClass string
+	Attrs        templ.Attributes
+}
+
+var comboboxTrigger = moja.Variants{
+	Base: "flex w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 " +
+		"text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground " +
+		"dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{"default": "h-9", "sm": "h-8"}},
+	},
+}
+
+var comboboxBox = moja.Variants{
+	Base: "flex w-full items-center gap-1 rounded-md border border-input bg-transparent ps-3 pe-1 text-sm shadow-xs " +
+		"transition-[color,box-shadow] has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-ring " +
+		"has-[input:focus-visible]:ring-inset has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50 " +
+		"has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20 " +
+		"dark:bg-input/30 dark:has-[input[aria-invalid=true]]:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{"default": "min-h-9", "sm": "min-h-8"}},
+	},
+}
+
+const (
+	comboboxFieldClass      = "h-7 min-w-32 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+	comboboxChipsClass      = "flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1"
+	comboboxChipClass       = "flex h-6 w-fit max-w-full items-center gap-1 rounded-sm bg-muted ps-1.5 text-xs font-medium whitespace-nowrap text-foreground"
+	comboboxChipRemoveClass = "flex size-6 items-center justify-center rounded-sm opacity-50 hover:opacity-100"
+	comboboxIconButtonClass = "flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+
+	comboboxContentClass = "z-50 m-0 flex max-h-(--available-height) w-(--anchor-width) flex-col origin-(--transform-origin) " +
+		"transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 overflow-hidden rounded-md border bg-popover p-0 " +
+		"text-popover-foreground shadow-md outline-hidden"
+
+	comboboxSearchRowClass = "flex h-9 shrink-0 items-center gap-2 border-b px-3 has-[input:focus-visible]:border-ring"
+	comboboxSearchClass    = "flex h-9 w-full min-w-0 rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+	comboboxListClass      = "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto p-1 transition-opacity empty:hidden aria-busy:opacity-50"
+	comboboxEmptyClass     = "hidden py-6 text-center text-sm data-empty:not-data-loading:block"
+	comboboxStatusClass    = "hidden px-2 pt-2 pb-1 text-center text-sm text-muted-foreground data-loading:block"
+
+	comboboxItemClass = "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " +
+		"data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+	comboboxIndicatorClass  = "ms-auto flex size-4 items-center justify-center"
+	comboboxSeparatorClass  = "-mx-1 my-1 block h-px bg-border"
+	comboboxGroupLabelClass = "px-2 py-1.5 text-xs font-medium text-muted-foreground"
+)
+
+// Combobox is a searchable list of options, opened from a button or typed into directly.
+func Combobox(p ComboboxProps) templ.Component {
+	p.Variant = or(p.Variant, "button")
+	p.Size = or(p.Size, "default")
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+	if p.Debounce == 0 {
+		p.Debounce = 250
+	}
+	triggerClasses, err := comboboxTrigger.Classes(p.Size)
+	boxClasses, boxErr := comboboxBox.Classes(p.Size)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("Combobox: %w", err))
+	case boxErr != nil:
+		return failed(fmt.Errorf("Combobox: %w", boxErr))
+	case p.ID == "":
+		return failed(errors.New("Combobox: needs an ID"))
+	case !slices.Contains([]string{"button", "input"}, p.Variant):
+		return failed(fmt.Errorf("Combobox %q: invalid Variant %q (allowed: button, input)", p.ID, p.Variant))
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("Combobox %q: invalid Side %q (allowed: top, right, bottom, left)", p.ID, p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("Combobox %q: invalid Align %q (allowed: start, center, end)", p.ID, p.Align))
+	}
+	triggerClass := moja.CN(triggerClasses, when(!p.Clearable, p.Class))
+	boxClass := moja.CN(boxClasses, p.Class)
+	return comboboxRoot(p, triggerClass, boxClass)
+}
+
+func comboboxHasEmptyOption(options []ComboboxOption) bool {
+	for _, opt := range options {
+		if opt.Options != nil {
+			if comboboxHasEmptyOption(opt.Options) {
+				return true
+			}
+		} else if opt.Value == "" {
+			return true
+		}
+	}
+	return false
+}
+
+func comboboxKnownLabels(options []ComboboxOption, items *ComboboxResults) map[string]string {
+	known := map[string]string{}
+	var walk func([]ComboboxOption)
+	walk = func(opts []ComboboxOption) {
+		for _, opt := range opts {
+			if opt.Options != nil {
+				walk(opt.Options)
+			} else {
+				known[opt.Value] = opt.Label
+			}
+		}
+	}
+	walk(options)
+	if items != nil {
+		for _, item := range items.Items {
+			known[item.Value] = item.Label
+		}
+	}
+	return known
+}
+
+func comboboxEncodeItems(results *ComboboxResults) string {
+	if results == nil {
+		return ""
+	}
+	items := results.Items
+	if items == nil {
+		items = []ComboboxItem{}
+	}
+	payload := ComboboxResults{Items: items, Seq: results.Seq}
+	b, _ := json.Marshal(payload)
+	return string(b)
+}
+
+func comboboxEncodeTexts(loading, noResults, oneResult, results string) string {
+	b, _ := json.Marshal(struct {
+		Loading   string `json:"loading"`
+		NoResults string `json:"no_results"`
+		OneResult string `json:"one_result"`
+		Results   string `json:"results"`
+	}{
+		Loading:   loading,
+		NoResults: noResults,
+		OneResult: oneResult,
+		Results:   results,
+	})
+	return string(b)
+}
+
+func comboboxRootAttrs(
+	p ComboboxProps,
+	inputMode bool,
+	searchMode bool,
+	encodedTexts string,
+	removeText string,
+	serverLabel string,
+) templ.Attributes {
+	attrs := templ.Attributes{
+		"data-moja-combobox":    p.Variant,
+		"data-moja-text":        encodedTexts,
+		"data-moja-invalid":     fmt.Sprint(p.Invalid),
+		"data-moja-describedby": p.DescribedBy,
+	}
+	if inputMode && p.Multiple {
+		attrs["data-moja-remove-text"] = removeText
+	}
+	if serverLabel != "" {
+		attrs["data-moja-value-label"] = serverLabel
+	}
+	if !p.OnSearch.IsZero() {
+		attrs["data-moja-on-search"] = p.OnSearch.String()
+	}
+	if searchMode {
+		attrs["data-moja-debounce"] = strconv.Itoa(p.Debounce)
+	}
+	for k, v := range p.Attrs {
+		attrs[k] = v
+	}
+	return attrs
+}
+
+templ comboboxRoot(p ComboboxProps, triggerClass, boxClass string) {
+	{{
+		inputMode := p.Variant == "input"
+		searchMode := !p.OnSearch.IsZero()
+
+		name := p.Name
+		if p.Multiple && name != "" {
+			name = name + "[]"
+		}
+
+		placeholder := or(p.Placeholder, moja.T(ctx, "Select an option"))
+		searchPlaceholder := or(p.SearchPlaceholder, moja.T(ctx, "Search…"))
+		searchLabel := or(p.Label, or(p.SearchPlaceholder, moja.T(ctx, "Search…")))
+		noResults := or(p.EmptyText, moja.T(ctx, "No results"))
+		loading := moja.T(ctx, "Loading")
+		removeText := moja.T(ctx, "Remove %{name}", "name", "{label}")
+		oneResult := moja.T(ctx, "1 result")
+		resultsText := moja.T(ctx, "%{count} results", "count", "{count}")
+		encodedTexts := comboboxEncodeTexts(loading, noResults, oneResult, resultsText)
+
+		known := comboboxKnownLabels(p.Options, p.Items)
+
+		var rootValue, defaultVal, shown, serverLabel string
+		var hasDefault, hasShown bool
+
+		if p.Multiple {
+			vals := p.Values
+			if len(vals) == 0 && p.Value != "" {
+				vals = []string{p.Value}
+			}
+			if vals == nil {
+				vals = []string{}
+			}
+			b, _ := json.Marshal(vals)
+			rootValue = string(b)
+			defaultVal = strings.Join(vals, ", ")
+			hasDefault = true
+			if len(vals) > 0 {
+				parts := make([]string, len(vals))
+				for i, v := range vals {
+					if lbl, ok := known[v]; ok {
+						parts[i] = lbl
+					} else {
+						parts[i] = v
+					}
+				}
+				shown = strings.Join(parts, ", ")
+				hasShown = true
+			}
+		} else {
+			hasVal := p.Value != "" || comboboxHasEmptyOption(p.Options)
+			if hasVal {
+				rootValue = p.Value
+				defaultVal = p.Value
+				hasDefault = true
+				if lbl, ok := known[p.Value]; ok {
+					shown = lbl
+				} else if p.ValueLabel != "" {
+					shown = p.ValueLabel
+				} else {
+					shown = p.Value
+				}
+				hasShown = true
+				serverLabel = shown
+			}
+		}
+
+		triggerBoxClass := "contents"
+		if p.Clearable {
+			triggerBoxClass = moja.CN("relative", p.Class)
+		}
+
+		filterMode := "contains"
+		if searchMode {
+			filterMode = "false"
+		}
+
+		anchorSuffix := "trigger"
+		if inputMode {
+			anchorSuffix = "box"
+		}
+
+		fieldPlaceholder := or(or(p.Placeholder, p.SearchPlaceholder), moja.T(ctx, "Search…"))
+	}}
+	@moja.Root(moja.RootProps{
+		ID: p.ID,
+		Remount: []any{
+			p.Options, placeholder, searchPlaceholder, searchLabel, noResults, loading, removeText, oneResult, resultsText,
+			p.Label, name, p.Size, p.Multiple, p.Disabled, p.Required, searchMode, p.Class, p.ContentClass,
+			p.Variant, p.Clearable, !p.NoAutoHighlight, p.Separators, p.Item != nil,
+		},
+		Strategy: "ignore",
+		Value:    rootValue,
+		Items:    comboboxEncodeItems(p.Items),
+		OnChange: p.OnChange,
+		Attrs:    comboboxRootAttrs(p, inputMode, searchMode, encodedTexts, removeText, serverLabel),
+	}) {
+		<ui-combobox
+			data-moja-el
+			id={ p.ID }
+			if name != "" {
+				name={ name }
+			}
+			if hasDefault {
+				default-value={ defaultVal }
+			}
+			filter={ filterMode }
+			auto-highlight?={ !p.NoAutoHighlight }
+			multiple?={ p.Multiple }
+			disabled?={ p.Disabled }
+			required?={ p.Required }
+		>
+			if p.Label != "" {
+				<ui-combobox-label id={ p.ID + "-label" } class="sr-only">
+					{ p.Label }
+				</ui-combobox-label>
+			}
+			if inputMode {
+				<div id={ p.ID + "-box" } data-size={ p.Size } class={ boxClass }>
+					if p.Leading != nil {
+						@p.Leading
+					}
+					if p.Multiple {
+						<ui-combobox-chips class={ comboboxChipsClass }>
+							@comboboxField(p, fieldPlaceholder)
+						</ui-combobox-chips>
+					} else {
+						@comboboxField(p, fieldPlaceholder)
+					}
+					if p.Clearable {
+						@comboboxClear(p.ID, comboboxIconButtonClass)
+					}
+					<ui-combobox-trigger>
+						<button
+							type="button"
+							id={ p.ID + "-trigger" }
+							tabindex="-1"
+							aria-label={ moja.T(ctx, "Show options") }
+							disabled?={ p.Disabled }
+							class={ comboboxIconButtonClass }
+						>
+							@Icon(IconProps{Name: "chevron-down"})
+						</button>
+					</ui-combobox-trigger>
+				</div>
+			} else {
+				<div class={ triggerBoxClass }>
+					<ui-combobox-trigger>
+						<button
+							type="button"
+							id={ p.ID + "-trigger" }
+							data-size={ p.Size }
+							data-placeholder?={ !hasShown }
+							data-moja-placeholder={ placeholder }
+							aria-labelledby={ p.ID + "-label " + p.ID + "-trigger" }
+							if p.Invalid {
+								aria-invalid="true"
+							}
+							if p.DescribedBy != "" {
+								aria-describedby={ p.DescribedBy }
+							}
+							disabled?={ p.Disabled }
+							class={ triggerClass }
+						>
+							<span data-moja-combobox-value class="truncate">
+								if hasShown {
+									{ shown }
+								} else {
+									{ placeholder }
+								}
+							</span>
+							@Icon(IconProps{Name: "chevrons-up-down", Class: moja.CN("size-4 opacity-50", when(p.Clearable, "ms-7"))})
+						</button>
+					</ui-combobox-trigger>
+					if p.Clearable {
+						@comboboxClear(p.ID, moja.CN(comboboxIconButtonClass, "absolute end-8 top-1/2 -translate-y-1/2"))
+					}
+				</div>
+			}
+			<ui-combobox-content
+				id={ p.ID + "-content" }
+				anchor={ "#" + p.ID + "-" + anchorSuffix }
+				side={ p.Side }
+				align={ p.Align }
+				side-offset="4"
+				hidden
+				class={ moja.CN(comboboxContentClass, p.ContentClass) }
+			>
+				if !inputMode {
+					<div data-slot="command-input-wrapper" class={ comboboxSearchRowClass }>
+						@Icon(IconProps{Name: "search", Class: "size-4 opacity-50"})
+						<ui-combobox-input class="contents">
+							<input
+								id={ p.ID + "-search" }
+								data-slot="command-input"
+								type="text"
+								autocomplete="off"
+								autofocus
+								aria-labelledby={ p.ID + "-label" }
+								aria-label={ searchLabel }
+								placeholder={ searchPlaceholder }
+								class={ comboboxSearchClass }
+							/>
+						</ui-combobox-input>
+					</div>
+				}
+				if searchMode {
+					<ui-combobox-status id={ p.ID + "-status" } class={ comboboxStatusClass }>
+						{ loading }
+					</ui-combobox-status>
+				}
+				<ui-combobox-empty id={ p.ID + "-empty" } class={ comboboxEmptyClass }>
+					{ noResults }
+				</ui-combobox-empty>
+				<ui-combobox-list id={ p.ID + "-list" } class={ comboboxListClass }>
+					for i, opt := range p.Options {
+						if p.Separators && i > 0 && opt.Options != nil {
+							<ui-combobox-separator class={ comboboxSeparatorClass }></ui-combobox-separator>
+						}
+						if opt.Options != nil {
+							<ui-combobox-group>
+								<ui-combobox-group-label class={ comboboxGroupLabelClass }>
+									{ opt.Label }
+								</ui-combobox-group-label>
+								for _, inner := range opt.Options {
+									@comboboxItem(inner, p.Item)
+								}
+							</ui-combobox-group>
+						} else {
+							@comboboxItem(opt, p.Item)
+						}
+					}
+				</ui-combobox-list>
+			</ui-combobox-content>
+			if inputMode && p.Multiple {
+				<template>
+					<ui-combobox-chip class={ comboboxChipClass }>
+						<ui-combobox-chip-remove>
+							<button type="button" class={ comboboxChipRemoveClass }>
+								@Icon(IconProps{Name: "x", Class: "size-3"})
+							</button>
+						</ui-combobox-chip-remove>
+					</ui-combobox-chip>
+				</template>
+			}
+			if searchMode {
+				<template>
+					<ui-combobox-item class={ comboboxItemClass }>
+						<ui-combobox-item-indicator class={ comboboxIndicatorClass }>
+							@Icon(IconProps{Name: "check", Class: "size-4"})
+						</ui-combobox-item-indicator>
+					</ui-combobox-item>
+				</template>
+			}
+		</ui-combobox>
+	}
+}
+
+templ comboboxField(p ComboboxProps, placeholder string) {
+	<ui-combobox-input class="contents">
+		<input
+			id={ p.ID + "-search" }
+			data-slot="combobox-input"
+			type="text"
+			autocomplete="off"
+			aria-labelledby={ p.ID + "-label" }
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			if p.DescribedBy != "" {
+				aria-describedby={ p.DescribedBy }
+			}
+			placeholder={ placeholder }
+			disabled?={ p.Disabled }
+			class={ comboboxFieldClass }
+		/>
+	</ui-combobox-input>
+}
+
+templ comboboxClear(id, class string) {
+	<ui-combobox-clear>
+		<button
+			type="button"
+			id={ id + "-clear" }
+			aria-label={ moja.T(ctx, "Clear selection") }
+			class={ class }
+		>
+			@Icon(IconProps{Name: "x"})
+		</button>
+	</ui-combobox-clear>
+}
+
+templ comboboxItem(opt ComboboxOption, render func(ComboboxOption) templ.Component) {
+	{{ kw := strings.Join(opt.Keywords, ",") }}
+	<ui-combobox-item
+		value={ opt.Value }
+		label={ opt.Label }
+		if kw != "" {
+			keywords={ kw }
+		}
+		disabled?={ opt.Disabled }
+		class={ comboboxItemClass }
+	>
+		if render != nil {
+			@render(opt)
+		} else {
+			{ opt.Label }
+		}
+		<ui-combobox-item-indicator class={ comboboxIndicatorClass }>
+			@Icon(IconProps{Name: "check", Class: "size-4"})
+		</ui-combobox-item-indicator>
+	</ui-combobox-item>
+}

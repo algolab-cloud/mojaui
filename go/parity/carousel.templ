@@ -1,0 +1,76 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["carousel"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return carouselCaseDefault()
+		case "per_view and dim":
+			return carouselCasePerViewDim()
+		case "dots line and own labels":
+			return carouselCaseDotsLine()
+		case "thumbnails plain":
+			return carouselCaseThumbnailsPlain()
+		}
+		return nil
+	}
+}
+
+templ carouselCaseDefault() {
+	@ui.Carousel(ui.CarouselProps{ID: "c", Label: "Slides"}) {
+		@ui.CarouselContent(ui.PartProps{}) {
+			@ui.CarouselItem(ui.CarouselItemProps{}) {
+				1
+			}
+			@ui.CarouselItem(ui.CarouselItemProps{Label: "Custom"}) {
+				2
+			}
+		}
+		@ui.CarouselPrevious(ui.CarouselNavProps{})
+		@ui.CarouselNext(ui.CarouselNavProps{})
+	}
+}
+
+templ carouselCasePerViewDim() {
+	@ui.Carousel(ui.CarouselProps{ID: "c", PerView: 3, Align: "center", Effect: "dim", Value: new(0)}) {
+		@ui.CarouselContent(ui.PartProps{}) {
+			@ui.CarouselItem(ui.CarouselItemProps{}) {
+				1
+			}
+		}
+	}
+}
+
+templ carouselCaseDotsLine() {
+	@ui.Carousel(ui.CarouselProps{ID: "c", Autoplay: new(2000), Loop: true}) {
+		@ui.CarouselContent(ui.PartProps{}) {
+			@ui.CarouselItem(ui.CarouselItemProps{}) {
+				1
+			}
+			@ui.CarouselItem(ui.CarouselItemProps{}) {
+				2
+			}
+		}
+		@ui.CarouselDots(ui.CarouselDotsProps{Count: 2, Variant: "line", Label: "Pages", Class: "mt-4"})
+		@ui.CarouselPlay(ui.CarouselPlayProps{StopLabel: "Halt", PlayLabel: "Go"})
+		@ui.CarouselPrevious(ui.CarouselNavProps{Label: "Back"})
+		@ui.CarouselNext(ui.CarouselNavProps{Label: "Forward"})
+	}
+}
+
+templ carouselCaseThumbnailsPlain() {
+	@ui.Carousel(ui.CarouselProps{ID: "c"}) {
+		@ui.CarouselContent(ui.PartProps{}) {
+			@ui.CarouselItem(ui.CarouselItemProps{}) {
+				1
+			}
+		}
+		@ui.CarouselThumbnails(ui.CarouselThumbnailsProps{Label: "Thumbs"}) {
+			@ui.CarouselThumbnail(ui.CarouselThumbnailProps{Index: 0, Label: "First"}) {
+				1
+			}
+		}
+	}
+}

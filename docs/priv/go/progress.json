@@ -1,0 +1,62 @@
+{
+ "examples": {
+  "controlled": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openProgressControlled() Example { return &progressControlled{value: 40} }\n\ntype progressControlled struct {\n\tvalue int\n}\n\nfunc (p *progressControlled) handle(e *Event) {\n\tif e.Name == \"step\" {\n\t\tv := p.value + e.int(\"by\")\n\t\tif v < 0 {\n\t\t\tv = 0\n\t\t}\n\t\tif v > 100 {\n\t\t\tv = 100\n\t\t}\n\t\tp.value = v\n\t}\n}\n\ntempl (p *progressControlled) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue: new(float64(p.value)),\n\t\t\tLabel: \"Packing the order\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"example-bar\"},\n\t\t})\n\t\t<div class=\"flex items-center justify-between gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   templ.Attributes{\"phx-click\": \"step\", \"phx-value-by\": \"-20\"},\n\t\t\t}) {\n\t\t\t\tBack\n\t\t\t}\n\t\t\t<span class=\"text-sm tabular-nums text-muted-foreground\" role=\"status\">{ strconv.Itoa(p.value) }%</span>\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tSize:  \"sm\",\n\t\t\t\tAttrs: templ.Attributes{\"phx-click\": \"step\", \"phx-value-by\": \"20\"},\n\t\t\t}) {\n\t\t\t\tNext\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "indeterminate": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl progressIndeterminate() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tLabel: \"Preparing your report\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"example-bar\"},\n\t\t})\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl progressRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-sm gap-2\">\n\t\t<p class=\"text-sm\">جارٍ الرفع</p>\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue: new(66.0),\n\t\t\tLabel: \"جارٍ الرفع\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"example-bar\"},\n\t\t})\n\t</div>\n}\n",
+  "tones": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl progressTones() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-5\">\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue:   new(82.0),\n\t\t\tSize:    \"sm\",\n\t\t\tAnimate: true,\n\t\t\tLabel:   \"Storage used\",\n\t\t\tTone:    \"neutral\",\n\t\t})\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue:   new(64.0),\n\t\t\tAnimate: true,\n\t\t\tLabel:   \"Uploading photos\",\n\t\t})\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue:   new(100.0),\n\t\t\tAnimate: true,\n\t\t\tTone:    \"success\",\n\t\t\tLabel:   \"Finished\",\n\t\t})\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue:   new(38.0),\n\t\t\tSize:    \"lg\",\n\t\t\tAnimate: true,\n\t\t\tTone:    \"destructive\",\n\t\t\tLabel:   \"Upload stopped\",\n\t\t})\n\t</div>\n}\n",
+  "values": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl progressValues() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-6 p-6\">\n\t\t@ui.Progress(ui.ProgressProps{Value: new(0.0), Label: \"Not started\", Attrs: templ.Attributes{\"id\": \"example-empty\"}})\n\t\t@ui.Progress(ui.ProgressProps{Value: new(33.0), Label: \"A third done\", Attrs: templ.Attributes{\"id\": \"example-third\"}})\n\t\t@ui.Progress(ui.ProgressProps{Value: new(72.0), Label: \"Nearly there\", Attrs: templ.Attributes{\"id\": \"example-most\"}})\n\t\t@ui.Progress(ui.ProgressProps{Value: new(100.0), Label: \"Finished\", Attrs: templ.Attributes{\"id\": \"example-full\"}})\n\t\t@ui.Progress(ui.ProgressProps{Value: new(3.0), Max: 12, Label: \"Three of twelve steps\", Attrs: templ.Attributes{\"id\": \"example-max\"}})\n\t</div>\n}\n",
+  "with_label": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl progressWithLabel() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-2 p-6\">\n\t\t<div class=\"flex items-center justify-between text-sm\">\n\t\t\t<span class=\"font-medium\" aria-hidden=\"true\">Uploading photos</span>\n\t\t\t<span class=\"text-muted-foreground\" aria-hidden=\"true\">64%</span>\n\t\t</div>\n\t\t@ui.Progress(ui.ProgressProps{\n\t\t\tValue: new(64.0),\n\t\t\tLabel: \"Uploading photos\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"example-bar\"},\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Progress",
+   "call": "Progress(p ProgressProps)",
+   "doc": "Progress renders a progress bar (role=\"progressbar\").",
+   "props": "ProgressProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "*float64",
+     "doc": "Value is between 0 and Max, or nil for an indeterminate bar."
+    },
+    {
+     "name": "Max",
+     "type": "float64",
+     "doc": "Max is the full value. Defaults to 100 when 0; must not be negative."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name (aria-label). Required."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm (4px), default (8px) or lg (12px)."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "primary (default), neutral, success or destructive."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate fills the bar from nothing when it first shows."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

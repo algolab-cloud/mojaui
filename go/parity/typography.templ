@@ -1,0 +1,108 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["typography"] = func(name string) templ.Component {
+		switch name {
+		case "h1":
+			return typographyH1Case()
+		case "h2":
+			return typographyH2Case()
+		case "h3":
+			return typographyH3Case()
+		case "h4":
+			return typographyH4Case()
+		case "p":
+			return typographyPCase()
+		case "blockquote":
+			return typographyBlockquoteCase()
+		case "list":
+			return typographyListCase()
+		case "code":
+			return typographyCodeCase()
+		case "lead":
+			return typographyLeadCase()
+		case "large":
+			return typographyLargeCase()
+		case "small":
+			return typographySmallCase()
+		case "muted":
+			return typographyMutedCase()
+		}
+		return nil
+	}
+}
+
+templ typographyH1Case() {
+	@ui.TypographyH1(ui.PartProps{Class: "text-start", Attrs: templ.Attributes{"id": "h1"}}) {
+		Heading 1
+	}
+}
+
+templ typographyH2Case() {
+	@ui.TypographyH2(ui.PartProps{Class: "mt-4"}) {
+		Heading 2
+	}
+}
+
+templ typographyH3Case() {
+	@ui.TypographyH3(ui.PartProps{}) {
+		Heading 3
+	}
+}
+
+templ typographyH4Case() {
+	@ui.TypographyH4(ui.PartProps{}) {
+		Heading 4
+	}
+}
+
+templ typographyPCase() {
+	@ui.TypographyP(ui.PartProps{Class: "text-sm"}) {
+		Paragraph
+	}
+}
+
+templ typographyBlockquoteCase() {
+	@ui.TypographyBlockquote(ui.PartProps{}) {
+		Quote
+	}
+}
+
+templ typographyListCase() {
+	@ui.TypographyList(ui.PartProps{}) {
+		<li>One</li>
+		<li>Two</li>
+	}
+}
+
+templ typographyCodeCase() {
+	@ui.TypographyCode(ui.PartProps{}) {
+		code
+	}
+}
+
+templ typographyLeadCase() {
+	@ui.TypographyLead(ui.PartProps{}) {
+		Lead
+	}
+}
+
+templ typographyLargeCase() {
+	@ui.TypographyLarge(ui.PartProps{}) {
+		Large
+	}
+}
+
+templ typographySmallCase() {
+	@ui.TypographySmall(ui.PartProps{}) {
+		Small
+	}
+}
+
+templ typographyMutedCase() {
+	@ui.TypographyMuted(ui.PartProps{Attrs: templ.Attributes{"data-m": "1"}}) {
+		Muted
+	}
+}

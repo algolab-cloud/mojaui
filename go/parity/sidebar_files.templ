@@ -1,0 +1,55 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["sidebar_files"] = func(name string) templ.Component {
+		files := []ui.TreeItem{
+			{
+				Value: "src",
+				Label: "src",
+				Children: []ui.TreeItem{
+					{Value: "src/app.ex", Label: "app.ex", Patch: "?file=src/app.ex"},
+					{Value: "src/util.ex", Label: "util.ex", Href: "/src/util.ex"},
+				},
+			},
+			{Value: "README.md", Label: "README.md", Href: "/README.md"},
+		}
+		changes := []ui.SidebarFileChange{
+			{Value: "src/app.ex", Label: "app.ex", State: "modified", Patch: "?file=src/app.ex"},
+			{Value: "src/new.ex", Label: "new.ex", State: "added", Href: "/new"},
+			{Value: "src/old.ex", Label: "old.ex", State: "deleted", Href: "/old"},
+		}
+		switch name {
+		case "files and changes with auto-expanded path":
+			return sidebarFilesCaseDefault(files, changes)
+		case "loading state":
+			return sidebarFilesCaseLoading()
+		}
+		return nil
+	}
+}
+
+templ sidebarFilesCaseDefault(files []ui.TreeItem, changes []ui.SidebarFileChange) {
+	@ui.SidebarFiles(ui.SidebarFilesProps{
+		ID:           "sfi",
+		Files:        files,
+		Current:      "src/app.ex",
+		Changes:      changes,
+		FilesTitle:   "Code",
+		ChangesTitle: "Git",
+	}) {
+		<p>Editor</p>
+	}
+}
+
+templ sidebarFilesCaseLoading() {
+	@ui.SidebarFiles(ui.SidebarFilesProps{
+		ID:         "sfi2",
+		Loading:    true,
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Wait</p>
+	}
+}

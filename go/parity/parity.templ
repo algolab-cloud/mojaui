@@ -1,0 +1,18 @@
+// Package parity compares the Go edition with the LiveView edition: the same
+// examples and the same cases, drawn by both, must give the same elements,
+// attributes and texts.
+//
+// A component has <component>.templ here, which gives its cases by name, and
+// cases/<component>.exs with the same ones for the LiveView edition.
+// export.exs writes what that draws to golden/<component>.json.
+package parity
+
+// drawn gives the cases of a component by their name in cases/<component>.exs,
+// or nil for a name that it does not have.
+var drawn = map[string]func(name string) templ.Component{}
+
+templ text(words string, c templ.Component) {
+	@c {
+		{ words }
+	}
+}

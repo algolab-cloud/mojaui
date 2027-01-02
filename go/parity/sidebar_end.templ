@@ -1,0 +1,66 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_end"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		}
+		user := &ui.SidebarUser{Name: "Asha K.", Email: "asha@example.com"}
+		switch name {
+		case "open details with custom title and actions":
+			return sidebarEndCaseOpen(items, user)
+		case "closed details with default title":
+			return sidebarEndCaseClosed(items)
+		}
+		return nil
+	}
+}
+
+templ sidebarEndCaseEdit() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Edit
+	}
+}
+
+templ sidebarEndCaseInfo(sb ui.SidebarContext) {
+	<p id={ "d" + sb.Suffix }>Info</p>
+}
+
+templ sidebarEndCaseHidden(_ ui.SidebarContext) {
+	<p>Hidden</p>
+}
+
+templ sidebarEndCaseOpen(items []ui.SidebarNavItem, user *ui.SidebarUser) {
+	@ui.SidebarEnd(ui.SidebarEndProps{
+		ID:           "se",
+		Brand:        "Shop",
+		User:         user,
+		Items:        items,
+		Current:      "orders",
+		DetailsTitle: "Order 1",
+		Actions:      sidebarEndCaseEdit(),
+		Details:      sidebarEndCaseInfo,
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarEndCaseClosed(items []ui.SidebarNavItem) {
+	@ui.SidebarEnd(ui.SidebarEndProps{
+		ID:                  "se2",
+		Items:               items,
+		DetailsCollapsed:    true,
+		OnDetailsOpenChange: moja.Post("det"),
+		NoDetailsCookie:     true,
+		NoCookie:            true,
+		NoShortcut:          true,
+		Details:             sidebarEndCaseHidden,
+	}) {
+		<p>Body</p>
+	}
+}

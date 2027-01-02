@@ -1,0 +1,103 @@
+package examples
+
+import (
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("context/demo", contextDemo)
+	live("context/nearly_full", func() Example { return &contextNearlyFull{percent: 94} })
+}
+
+func contextFormatNumber(n int) string {
+	s := strconv.Itoa(n)
+	for at := len(s) - 3; at > 0; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+templ contextDemo() {
+	{{
+		const limit = 200_000
+		parts := []struct {
+			name   string
+			tokens int
+		}{
+			{tr(ctx, "Messages"), 31_400},
+			{tr(ctx, "Files"), 12_250},
+			{tr(ctx, "Instructions"), 4_350},
+		}
+		used := 0
+		for _, p := range parts {
+			used += p.tokens
+		}
+		percent := int(math.Round(float64(used) * 100 / float64(limit)))
+	}}
+	<div id="example">
+		@ui.Popover(ui.PopoverProps{ID: "example-context"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "example-context", Size: "sm"}) {
+				{ tr(ctx, "%{percent}% of the context", "percent", percent) }
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "example-context", Class: "grid w-64 gap-3"}) {
+				@ui.PopoverHeader(ui.PartProps{}) {
+					@ui.PopoverTitle(ui.PopoverPartProps{For: "example-context"}) {
+						{ tr(ctx, "Context") }
+					}
+					@ui.PopoverDescription(ui.PopoverPartProps{For: "example-context"}) {
+						{ tr(ctx, "%{used} of %{limit} tokens", "used", contextFormatNumber(used), "limit", contextFormatNumber(limit)) }
+					}
+				}
+				@ui.Progress(ui.ProgressProps{Value: new(float64(percent)), Label: tr(ctx, "Context used")})
+				<dl class="grid gap-1.5 text-sm">
+					for _, part := range parts {
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{ part.name }</dt>
+							<dd class="tabular-nums">{ contextFormatNumber(part.tokens) }</dd>
+						</div>
+					}
+				</dl>
+			}
+		}
+	</div>
+}
+
+type contextNearlyFull struct {
+	percent int
+}
+
+func (c *contextNearlyFull) handle(e *Event) {
+	if e.Name == "shorten" {
+		c.percent = 21
+	}
+}
+
+templ (c *contextNearlyFull) view() {
+	<div id="example" class="grid w-full max-w-md gap-3 text-sm">
+		<div class="flex items-center justify-between gap-4">
+			<p role="status">
+				if c.percent > 90 {
+					{ tr(ctx, "The conversation is nearly full: %{percent}%", "percent", c.percent) }
+				} else {
+					{ tr(ctx, "There is room again: %{percent}% is used", "percent", c.percent) }
+				}
+			</p>
+			@ui.Button(ui.ButtonProps{
+				Variant:  "outline",
+				Size:     "sm",
+				Disabled: c.percent <= 90,
+				Attrs:    moja.OnClick(moja.Post("shorten")),
+			}) {
+				{ tr(ctx, "Shorten it") }
+			}
+		</div>
+		@ui.Progress(ui.ProgressProps{Value: new(float64(c.percent)), Label: tr(ctx, "Context used")})
+		<p class="text-muted-foreground">
+			{ tr(ctx, "The assistant sums up the older messages. You can still read them all.") }
+		</p>
+	</div>
+}

@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
+### Go na htmx
+
+- Vijenzi vyote vipo kwa seva ya Go pia, kwa templ na htmx badala ya LiveView. Vinaonekana na kufanya kazi vivyo hivyo. Chagua Go kwenye ukurasa wa kijenzi kuona msimbo na sehemu zake. Angalia [Go na htmx](/docs/go)
+
 ### Kichaguzi cha emoji
 
 - [emoji_picker](/components/emoji_picker) ni mpya: tafuta emoji zote kwa Kiingereza au Kiswahili, pitia makundi, chagua rangi ya ngozi, au ongeza picha zako. Iweke kwenye ujumbe, itunze kwenye fomu, au onyesha mitikio yenye idadi zake

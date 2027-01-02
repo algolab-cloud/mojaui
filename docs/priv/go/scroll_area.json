@@ -1,0 +1,56 @@
+{
+ "examples": {
+  "chat": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl scrollAreaChat() {\n\t<div id=\"example\" class=\"w-full max-w-sm rounded-xl border\">\n\t\t<p class=\"border-b px-4 py-3 text-sm font-medium\">Call notes</p>\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{ID: \"example-notes\", Label: \"Call notes\", Class: \"h-64\"}) {\n\t\t\t<ul class=\"grid gap-3 p-4 text-sm\">\n\t\t\t\tfor n := 1; n <= 14; n++ {\n\t\t\t\t\t<li class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t<span>Asked about the delivery day</span>\n\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t}\n\t</div>\n}\n",
+  "edges": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl scrollAreaEdges() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-6\">\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{\n\t\t\tID: \"example-rows\", Edges: \"shadow\", Class: \"h-48 rounded-md border\", Label: \"Orders\",\n\t\t}) {\n\t\t\t<ul class=\"divide-y px-4 text-sm\">\n\t\t\t\tfor n := 1040; n <= 1056; n++ {\n\t\t\t\t\t<li class=\"py-2\">{ fmt.Sprintf(\"Order %v\", n) }</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t}\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{\n\t\t\tID: \"example-row\", Orientation: \"horizontal\", Edges: \"shadow\", Scrollbar: \"none\", Label: \"Villages\",\n\t\t}) {\n\t\t\t<ul class=\"flex w-max gap-6 px-2 py-3 text-sm\">\n\t\t\t\tfor n := 1; n <= 16; n++ {\n\t\t\t\t\t<li>{ fmt.Sprintf(\"Village %v\", n) }</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t}\n\t</div>\n}\n",
+  "images": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl scrollAreaImages() {\n\t{{\n\t\ttiles := []struct{ name, color string }{\n\t\t\t{\"Sunrise\", \"bg-chart-1/40\"},\n\t\t\t{\"Market\", \"bg-chart-2/40\"},\n\t\t\t{\"Harbour\", \"bg-chart-3/40\"},\n\t\t\t{\"Savanna\", \"bg-chart-4/40\"},\n\t\t\t{\"Mountain\", \"bg-chart-5/40\"},\n\t\t\t{\"Coast\", \"bg-accent\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{\n\t\t\tID:          \"scroll-images\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tLabel:       \"Pictures\",\n\t\t\tClass:       \"w-96 max-w-full rounded-md border whitespace-nowrap\",\n\t\t}) {\n\t\t\t<div class=\"flex w-max gap-4 p-4\">\n\t\t\t\tfor _, tile := range tiles {\n\t\t\t\t\t<figure class=\"shrink-0\">\n\t\t\t\t\t\t<div role=\"img\" aria-label={ tile.name } class={ \"h-40 w-32 rounded-md \" + tile.color }></div>\n\t\t\t\t\t\t<figcaption class=\"pt-2 text-xs text-muted-foreground\">{ tile.name }</figcaption>\n\t\t\t\t\t</figure>\n\t\t\t\t}\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl scrollAreaRtl() {\n\t{{ cities := []string{\"دار السلام\", \"دودوما\", \"أروشا\", \"مبيا\", \"موانزا\", \"تانغا\", \"موروغورو\", \"كيغوما\", \"طابورا\", \"سينغيدا\"} }}\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\">\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{ID: \"example-list\", Label: \"المدن\", Class: \"h-56 w-48 rounded-md border\"}) {\n\t\t\t<ul class=\"p-4 text-sm\">\n\t\t\t\tfor _, city := range cities {\n\t\t\t\t\t<li class=\"border-b py-2\">{ city }</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t}\n\t</div>\n}\n",
+  "tags": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl scrollAreaTags() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ScrollArea(ui.ScrollAreaProps{\n\t\t\tID: \"scroll-tags\", Label: \"Release tags\", Class: \"h-72 w-48 rounded-md border\",\n\t\t}) {\n\t\t\t<div class=\"p-4\">\n\t\t\t\t<h2 class=\"mb-4 text-sm leading-none font-medium\">Tags</h2>\n\t\t\t\t<ul>\n\t\t\t\t\tfor n := 50; n >= 1; n-- {\n\t\t\t\t\t\t<li class=\"border-b py-2 text-sm last:border-b-0\">{ \"v1.2.0-beta.\" + strconv.Itoa(n) }</li>\n\t\t\t\t\t}\n\t\t\t\t</ul>\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ScrollArea",
+   "call": "ScrollArea(p ScrollAreaProps)",
+   "doc": "ScrollArea renders a focusable, named region that scrolls its content.",
+   "props": "ScrollAreaProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "vertical (default), horizontal or both."
+    },
+    {
+     "name": "Edges",
+     "type": "string",
+     "doc": "none (default) or shadow."
+    },
+    {
+     "name": "Scrollbar",
+     "type": "string",
+     "doc": "thin (default), none or auto."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is aria-label; defaults to translated \"Scrollable region\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,361 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// FunnelChartStage is one stage of a FunnelChart.
+type FunnelChartStage struct {
+	Label string
+	// Value is the stage figure. Nil shows a dash and draws zero height.
+	Value *float64
+	// DisplayValue overrides the formatted Value text.
+	DisplayValue string
+	// Color: chart-1 (default), chart-2, chart-3, chart-4 or chart-5.
+	Color string
+}
+
+// FunnelChartProps configures a FunnelChart.
+type FunnelChartProps struct {
+	ID     string
+	Stages []FunnelChartStage
+	// Layers is the number of nested shapes per stage (default 3).
+	Layers int
+	// Gap is pixels between stages (default 4 when nil).
+	Gap *int
+	// Label is the chart's accessible name. Defaults to the translated "Funnel chart".
+	Label string
+	// Animate reveals the funnel from its first stage when first shown.
+	Animate bool
+	// Class is applied to the drawing container (for example its height).
+	Class string
+	Attrs templ.Attributes
+}
+
+type funnelRing struct {
+	d       string
+	opacity string
+}
+
+type funnelSegment struct {
+	index        int
+	label        string
+	color        string
+	displayValue string
+	share        string
+	rings        []funnelRing
+}
+
+const (
+	funnelView       = 100
+	funnelCentre     = 50.0
+	funnelHalfHeight = 44.0
+	funnelCurve      = 55.0
+)
+
+// FunnelChart renders a server-drawn SVG funnel with a hidden accessible table.
+func FunnelChart(p FunnelChartProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("FunnelChart: needs an ID"))
+	}
+	layers := p.Layers
+	if layers <= 0 {
+		layers = 3
+	}
+	gap := 4
+	if p.Gap != nil {
+		gap = *p.Gap
+	}
+
+	segments := funnelSegments(p.Stages, layers)
+	if len(segments) == 0 {
+		return templ.NopComponent
+	}
+	drawingFit, listFit := funnelFits(funnelNeededWidth(segments, gap))
+	colored := false
+	for _, s := range segments {
+		if s.color != "" {
+			colored = true
+			break
+		}
+	}
+	return funnelChart(p, gap, segments, drawingFit, listFit, colored)
+}
+
+func funnelSegments(stages []FunnelChartStage, layers int) []funnelSegment {
+	if len(stages) == 0 || stages[0].Value == nil || *stages[0].Value <= 0 {
+		return nil
+	}
+	maxVal := *stages[0].Value
+	norms := make([]float64, len(stages))
+	for i, s := range stages {
+		if s.Value != nil {
+			n := *s.Value / maxVal
+			if n < 0 {
+				n = 0
+			}
+			if n > 1 {
+				n = 1
+			}
+			norms[i] = n
+		}
+	}
+	last := len(stages) - 1
+	out := make([]funnelSegment, len(stages))
+	for i, s := range stages {
+		next := i + 1
+		if next > last {
+			next = last
+		}
+		display := s.DisplayValue
+		if display == "" {
+			display = funnelFormat(s.Value)
+		}
+		out[i] = funnelSegment{
+			index:        i,
+			label:        s.Label,
+			color:        s.Color,
+			displayValue: display,
+			share:        funnelShare(s.Value, maxVal),
+			rings:        funnelRings(norms[i], norms[next], layers),
+		}
+	}
+	return out
+}
+
+func funnelRings(normStart, normEnd float64, layers int) []funnelRing {
+	rings := make([]funnelRing, layers)
+	denom := float64(max(layers-1, 1))
+	for r := 0; r < layers; r++ {
+		scale := 1.0 - float64(r)/float64(layers)*0.35
+		op := roundTo(0.18+float64(r)/denom*0.65, 3)
+		rings[r] = funnelRing{
+			d:       funnelSegmentPath(normStart, normEnd, scale),
+			opacity: precise(op),
+		}
+	}
+	return rings
+}
+
+func funnelSegmentPath(normStart, normEnd, scale float64) string {
+	startHeight := normStart * funnelHalfHeight * scale
+	endHeight := normEnd * funnelHalfHeight * scale
+	topStart := funnelRound2(funnelCentre - startHeight)
+	topEnd := funnelRound2(funnelCentre - endHeight)
+	bottomStart := funnelRound2(funnelCentre + startHeight)
+	bottomEnd := funnelRound2(funnelCentre + endHeight)
+	far := funnelRound2(funnelView - funnelCurve)
+	curve := precise(funnelCurve)
+
+	return fmt.Sprintf(
+		"M 0 %s C %s %s, %s %s, %d %s L %d %s C %s %s, %s %s, 0 %s Z",
+		topStart, curve, topStart, far, topEnd, funnelView, topEnd,
+		funnelView, bottomEnd, far, bottomEnd, curve, bottomStart, bottomStart,
+	)
+}
+
+func funnelRound2(v float64) string {
+	return precise(roundTo(v, 2))
+}
+
+func funnelShare(v *float64, maxVal float64) string {
+	if v == nil {
+		return "—"
+	}
+	share := (*v / maxVal) * 100
+	if share > 0 && share < 1 {
+		return "<1%"
+	}
+	return strconv.Itoa(int(math.Round(share))) + "%"
+}
+
+func funnelFormat(v *float64) string {
+	if v == nil {
+		return "—"
+	}
+	return grouped(rounded(*v, 1))
+}
+
+func funnelNeededWidth(segments []funnelSegment, gap int) float64 {
+	var widest float64
+	for _, s := range segments {
+		longestWord := 0
+		for _, w := range strings.Fields(s.label) {
+			if n := utf8.RuneCountInString(w); n > longestWord {
+				longestWord = n
+			}
+		}
+		valW := float64(utf8.RuneCountInString(s.displayValue))*8.5 + 26
+		labelW := math.Max(float64(longestWord), float64(utf8.RuneCountInString(s.label))*0.6)*6.8 + 8
+		if valW > widest {
+			widest = valW
+		}
+		if labelW > widest {
+			widest = labelW
+		}
+	}
+	return float64(len(segments)) * (widest + float64(gap))
+}
+
+func funnelFits(width float64) (string, string) {
+	switch {
+	case width <= 256:
+		return "@3xs/funnel:[--foot:2rem] @3xs/funnel:[--inside:flex]", "@3xs/funnel:hidden"
+	case width <= 288:
+		return "@2xs/funnel:[--foot:2rem] @2xs/funnel:[--inside:flex]", "@2xs/funnel:hidden"
+	case width <= 320:
+		return "@xs/funnel:[--foot:2rem] @xs/funnel:[--inside:flex]", "@xs/funnel:hidden"
+	case width <= 384:
+		return "@sm/funnel:[--foot:2rem] @sm/funnel:[--inside:flex]", "@sm/funnel:hidden"
+	case width <= 448:
+		return "@md/funnel:[--foot:2rem] @md/funnel:[--inside:flex]", "@md/funnel:hidden"
+	case width <= 512:
+		return "@lg/funnel:[--foot:2rem] @lg/funnel:[--inside:flex]", "@lg/funnel:hidden"
+	case width <= 576:
+		return "@xl/funnel:[--foot:2rem] @xl/funnel:[--inside:flex]", "@xl/funnel:hidden"
+	case width <= 672:
+		return "@2xl/funnel:[--foot:2rem] @2xl/funnel:[--inside:flex]", "@2xl/funnel:hidden"
+	case width <= 768:
+		return "@3xl/funnel:[--foot:2rem] @3xl/funnel:[--inside:flex]", "@3xl/funnel:hidden"
+	case width <= 896:
+		return "@4xl/funnel:[--foot:2rem] @4xl/funnel:[--inside:flex]", "@4xl/funnel:hidden"
+	case width <= 1024:
+		return "@5xl/funnel:[--foot:2rem] @5xl/funnel:[--inside:flex]", "@5xl/funnel:hidden"
+	case width <= 1152:
+		return "@6xl/funnel:[--foot:2rem] @6xl/funnel:[--inside:flex]", "@6xl/funnel:hidden"
+	case width <= 1280:
+		return "@7xl/funnel:[--foot:2rem] @7xl/funnel:[--inside:flex]", "@7xl/funnel:hidden"
+	default:
+		return "", ""
+	}
+}
+
+func funnelColor(c string) string {
+	switch c {
+	case "chart-2":
+		return "text-chart-2"
+	case "chart-3":
+		return "text-chart-3"
+	case "chart-4":
+		return "text-chart-4"
+	case "chart-5":
+		return "text-chart-5"
+	default:
+		return "text-chart-1"
+	}
+}
+
+templ funnelChart(p FunnelChartProps, gap int, segments []funnelSegment, drawingFit, listFit string, colored bool) {
+	{{
+		chartLabel := or(p.Label, moja.T(ctx, "Funnel chart"))
+		dividerEnd := precise(float64(gap)/2.0 + 0.5)
+	}}
+	<div id={ p.ID } data-slot="funnel-chart" class="@container/funnel w-full" { p.Attrs... }>
+		<div
+			data-slot="funnel-chart-drawing"
+			class={ moja.CN(
+				"relative w-full select-none overflow-visible h-48 sm:h-60",
+				"[--foot:0px] [--inside:none]",
+				drawingFit,
+				p.Class,
+			) }
+		>
+			<div
+				role="img"
+				aria-label={ chartLabel }
+				class={ moja.CN(
+					"absolute inset-0 flex overflow-visible",
+					when(p.Animate, "animate-reveal rtl:[--reveal-end:-5%] rtl:[--reveal-start:100%]"),
+				) }
+				style={ templ.SafeCSS("gap: " + strconv.Itoa(gap) + "px") }
+			>
+				for _, seg := range segments {
+					<div
+						data-funnel-stage={ strconv.Itoa(seg.index) }
+						class={ moja.CN("relative min-w-0 flex-1 overflow-visible", when(seg.index%2 == 0, "bg-muted/40")) }
+					>
+						<svg
+							class={ moja.CN("absolute inset-x-0 top-0 h-[calc(100%-var(--foot))] w-full overflow-visible", funnelColor(seg.color)) }
+							viewBox="0 0 100 100"
+							preserveAspectRatio="none"
+							aria-hidden="true"
+						>
+							for _, ring := range seg.rings {
+								<path d={ ring.d } fill="currentColor" fill-opacity={ ring.opacity }></path>
+							}
+						</svg>
+						if seg.index < len(segments)-1 {
+							<span
+								class="absolute inset-y-0 w-px bg-border"
+								style={ templ.SafeCSS("inset-inline-end: -" + dividerEnd + "px") }
+								aria-hidden="true"
+							></span>
+						}
+						<div
+							data-slot="funnel-chart-value"
+							class="absolute inset-x-0 top-0 bottom-(--foot) [display:var(--inside)] items-center justify-center px-1 text-center"
+							aria-hidden="true"
+						>
+							<span class="flex flex-col rounded-md border border-border bg-background px-2 py-1 tabular-nums text-foreground shadow-xs">
+								<span class="whitespace-nowrap text-sm font-semibold">{ seg.displayValue }</span>
+								<span class="text-[11px] font-medium text-muted-foreground">{ seg.share }</span>
+							</span>
+						</div>
+						<div
+							class="absolute inset-x-0 bottom-0 h-8 [display:var(--inside)] justify-center px-1 text-center text-xs font-medium text-muted-foreground"
+							aria-hidden="true"
+						>
+							<span class="line-clamp-2 min-w-0 wrap-anywhere">{ seg.label }</span>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+		<ul
+			data-slot="funnel-chart-list"
+			class={ moja.CN("mt-3 flex flex-col divide-y divide-border text-sm", listFit) }
+			aria-hidden="true"
+		>
+			for _, seg := range segments {
+				<li class="flex items-baseline gap-2 py-1.5">
+					if colored {
+						<span class={ moja.CN("size-2 shrink-0 rounded-xs bg-current", funnelColor(seg.color)) }></span>
+					}
+					<span class="min-w-0 flex-1 wrap-anywhere text-muted-foreground">{ seg.label }</span>
+					<span class="font-semibold tabular-nums whitespace-nowrap">{ seg.displayValue }</span>
+					<span class="w-11 shrink-0 text-end text-xs tabular-nums whitespace-nowrap text-muted-foreground">
+						{ seg.share }
+					</span>
+				</li>
+			}
+		</ul>
+		<div class="sr-only" data-slot="funnel-chart-table">
+			<table>
+				<caption>{ chartLabel }</caption>
+				<thead>
+					<tr>
+						<th scope="col">{ moja.T(ctx, "Stage") }</th>
+						<th scope="col">{ moja.T(ctx, "Value") }</th>
+						<th scope="col">{ moja.T(ctx, "Share of the first stage") }</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, seg := range segments {
+						<tr>
+							<th scope="row">{ seg.label }</th>
+							<td>{ seg.displayValue }</td>
+							<td>{ seg.share }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	</div>
+}

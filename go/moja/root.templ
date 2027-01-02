@@ -1,0 +1,100 @@
+package moja
+
+import (
+	"encoding/json"
+	"fmt"
+	"hash/fnv"
+	"strconv"
+	"strings"
+)
+
+// RootProps is what the wrapper of a UI SDK element carries.
+type RootProps struct {
+	// ID is the component's own id, sent with every change.
+	ID string
+	// Remount is what the markup inside is made of, when Strategy is ignore: an
+	// answer that changes it makes the widget anew, by another id of the wrapper.
+	Remount []any
+	// Strategy: attrs, or ignore when what is inside is the browser's.
+	Strategy string
+	// Value is one value, or a list of them (List).
+	Value string
+	// Items are for the items property of the element, as JSON.
+	Items        string
+	Open         bool
+	Class        string
+	OnChange     JS
+	OnOpenChange JS
+	Attrs        templ.Attributes
+}
+
+func (p RootProps) domID() string {
+	if p.Remount == nil {
+		return p.ID
+	}
+	return p.ID + "-" + Hash(p.Remount...)
+}
+
+// Hash is a short name for these values, for an id that has to change when they
+// do. They are what JSON can hold.
+func Hash(values ...any) string {
+	made, err := json.Marshal(values)
+	if err != nil {
+		panic(fmt.Sprintf("moja: Hash: %v", err))
+	}
+	sum := fnv.New32a()
+	sum.Write(made)
+	return strings.ToUpper(strconv.FormatUint(uint64(sum.Sum32()), 36))
+}
+
+func (p RootProps) open() string {
+	if p.Open {
+		return "true"
+	}
+	return "false"
+}
+
+// Root is the plain element around a UI SDK element. It carries the server's
+// state, which runtime.js writes to the element, and what a change does. The
+// element inside is marked with data-moja-el.
+templ Root(p RootProps) {
+	<div
+		id={ p.domID() }
+		data-moja-id={ p.ID }
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		data-moja-root={ p.Strategy }
+		if p.Strategy == "ignore" {
+			phx-update="ignore"
+		}
+		data-moja-value={ p.Value }
+		data-moja-open={ p.open() }
+		data-moja-items={ p.Items }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		if !p.OnOpenChange.IsZero() {
+			data-moja-on-open-change={ p.OnOpenChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// PartAttrs belong on every part of a widget with the strategy attrs: they
+// keep an answer from changing what UI SDK wrote on the part.
+func PartAttrs() templ.Attributes { return partAttrs }
+
+// WrapperAttrs are PartAttrs for a part around a button or a link of the
+// caller, on which UI SDK writes too.
+func WrapperAttrs() templ.Attributes { return wrapperAttrs }
+
+var (
+	ignored   = []string{"role", "aria-*", "data-*", "tabindex", "popover", "open", "inert", "hidden", "style"}
+	partAttrs = On("mounted", IgnoreAttributes(ignored...))
+
+	wrapperAttrs = On("mounted", IgnoreAttributes(ignored...).
+			Then(ignoreAttributes("find :scope > button, :scope > a", ignored)))
+)

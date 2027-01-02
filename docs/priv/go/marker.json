@@ -1,0 +1,100 @@
+{
+ "examples": {
+  "border": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl markerBorder() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3\">\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"border\"}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"calendar\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tMonday\n\t\t\t}\n\t\t}\n\t\t<p class=\"text-sm\">Order placed and paid.</p>\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"border\"}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"calendar\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tTuesday\n\t\t\t}\n\t\t}\n\t\t<p class=\"text-sm\">Parcel handed to the driver.</p>\n\t</div>\n}\n",
+  "links_buttons": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMarkerLinksButtons() Example { return &markerLinksButtons{} }\n\ntype markerLinksButtons struct {\n\tshown bool\n}\n\nfunc (m *markerLinksButtons) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tm.shown = !m.shown\n\t}\n}\n\ntempl (m *markerLinksButtons) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3\">\n\t\t@ui.Marker(ui.MarkerProps{Href: \"#history\"}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"external-link\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tOpen the full history\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{\n\t\t\tType:  \"button\",\n\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"toggle\")), templ.Attributes{\"aria-expanded\": strconv.FormatBool(m.shown)}),\n\t\t}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tWhat changed?\n\t\t\t}\n\t\t}\n\t\tif m.shown {\n\t\t\t<p class=\"text-sm\">The delivery day moved to Friday.</p>\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl markerRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex w-full max-w-md flex-col gap-3\">\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tاليوم\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tتم تسليم الطلب\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "separator": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl markerSeparator() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-6 p-6\">\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tToday\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tUnread\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"border\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tSession ended\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "shimmer": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMarkerShimmer() Example { return &markerShimmer{working: true} }\n\ntype markerShimmer struct {\n\tworking bool\n}\n\nfunc (m *markerShimmer) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tm.working = !m.working\n\t}\n}\n\ntempl (m *markerShimmer) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col items-start gap-4 p-6\">\n\t\t@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{\"role\": \"status\"}}) {\n\t\t\tif !m.working {\n\t\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{Shimmer: m.working}) {\n\t\t\t\tif m.working {\n\t\t\t\t\tReading 12 invoices…\n\t\t\t\t} else {\n\t\t\t\t\t12 invoices read\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:      \"example-toggle\",\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"toggle\")),\n\t\t}) {\n\t\t\tif m.working {\n\t\t\t\tFinish\n\t\t\t} else {\n\t\t\t\tStart again\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "status": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl markerStatus() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-4 p-6\">\n\t\t@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{\"role\": \"status\"}}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"loader-circle\", Class: \"animate-spin motion-reduce:animate-none\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tSearching the notes…\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\t{ fmt.Sprintf(\"Notes found · %v matches\", 3) }\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Href: \"#results\"}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tShow all results\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl markerVariants() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-4\">\n\t\t@ui.Marker(ui.MarkerProps{}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tA quiet note\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tA separator\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"border\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tA row with a line under it\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl markerWithIcon() {\n\t{{\n\t\trows := []struct{ name, text string }{\n\t\t\t{\"user\", \"The chat was given to the front desk\"},\n\t\t\t{\"file-text\", \"A receipt was attached\"},\n\t\t\t{\"circle-check\", \"The request was closed\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3\">\n\t\tfor _, r := range rows {\n\t\t\t@ui.Marker(ui.MarkerProps{}) {\n\t\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: r.name})\n\t\t\t\t}\n\t\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\t\t{ r.text }\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Marker",
+   "call": "Marker(p MarkerProps)",
+   "doc": "Marker renders a separator or status line inside a conversation or timeline.",
+   "props": "MarkerProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, separator (content centred between two hairlines) or border (a bottom hairline under the row)."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders the marker as a link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch renders the marker as an htmx patch link."
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type renders the marker as a button: button, submit or reset."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MarkerIcon",
+   "call": "MarkerIcon(p PartProps)",
+   "doc": "MarkerIcon renders a decorative icon at the start of a Marker.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MarkerContent",
+   "call": "MarkerContent(p MarkerContentProps)",
+   "doc": "MarkerContent renders the text of a Marker.",
+   "props": "MarkerContentProps",
+   "fields": [
+    {
+     "name": "Shimmer",
+     "type": "bool",
+     "doc": "Shimmer passes a calm shine over the text while work is in progress."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "title": "an app that sets window.echarts itself",
+    "why": "it puts the library in the docs site's own app.js, which the Go demo does not have"
+  },
+  {
+    "title": "charts in one group show their tooltips together",
+    "why": "it opens a page of the docs site; go/chart.spec.ts checks the same on an example"
+  }
+]

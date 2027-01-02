@@ -1,0 +1,241 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dialogBasic() {\n\t<div id=\"example\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-basic\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-basic\", Variant: \"outline\"}) {\n\t\t\t\tEdit profile\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-basic\", Class: \"sm:max-w-[425px]\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-basic\"}) {\n\t\t\t\t\t\tEdit profile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-basic\"}) {\n\t\t\t\t\t\tMake changes to your profile here. Click save when you're done.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div class=\"grid gap-4\">\n\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"dialog-basic-name\"}) {\n\t\t\t\t\t\t\tName\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\tControl: ui.Control{ID: \"dialog-basic-name\", Name: \"name\"},\n\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"dialog-basic-username\"}) {\n\t\t\t\t\t\t\tUsername\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\tControl: ui.Control{ID: \"dialog-basic-username\", Name: \"username\"},\n\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your username\"},\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-basic\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\t\t\tSave changes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "custom_close": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dialogCustomClose() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-custom-close\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-custom-close\", Variant: \"outline\"}) {\n\t\t\t\tShare link\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-custom-close\", HideClose: true, Class: \"sm:max-w-md\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-custom-close\"}) {\n\t\t\t\t\t\tShare link\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-custom-close\"}) {\n\t\t\t\t\t\tAnyone with the link can view.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\tControl: ui.Control{Value: \"https://example.com/r/7Q2K\"},\n\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\"readonly\":   true,\n\t\t\t\t\t\t\"aria-label\": \"Link\",\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t\t@ui.DialogFooter(ui.PartProps{Class: \"sm:justify-start\"}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-custom-close\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\t\t\t\t\tClose\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDialogForm() Example { return &dialogForm{} }\n\ntype dialogForm struct {\n\topen        bool\n\tname, email string\n\tsaved       string\n\tform        url.Values // of the last check or save\n\tcount       int\n}\n\nfunc (d *dialogForm) tick(n int) { d.count = n }\n\nfunc (d *dialogForm) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\td.open = e.get(\"open\") == \"true\"\n\t\treturn\n\tcase \"save\":\n\t\td.name, d.email, d.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\t\tif len(d.errors(e.ctx)) == 0 {\n\t\t\td.open, d.saved, d.form = false, d.name, nil\n\t\t}\n\tcase \"validate\":\n\t\td.name, d.email, d.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\t}\n}\n\nfunc (d *dialogForm) errors(ctx context.Context) map[string][]string {\n\terrs := map[string][]string{}\n\tname, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)\n\tif moja.Used(d.form, \"profile[name]\") && utf8.RuneCountInString(name) < 2 {\n\t\terrs[\"name\"] = []string{\"Name must be at least 2 characters.\"}\n\t}\n\tif moja.Used(d.form, \"profile[email]\") && email != \"\" && !strings.Contains(email, \"@\") {\n\t\terrs[\"email\"] = []string{\"Enter a valid email address.\"}\n\t}\n\treturn errs\n}\n\ntempl (d *dialogForm) view() {\n\t{{ errs := d.errors(ctx) }}\n\t{{ name := ui.FieldProps{ID: \"dialog-form-name\", Name: \"profile[name]\", Value: d.name, Label: \"Name\", Errors: errs[\"name\"]} }}\n\t{{ email := ui.FieldProps{ID: \"dialog-form-email\", Name: \"profile[email]\", Value: d.email, Label: \"Email\", Errors: errs[\"email\"]} }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-form\", Open: d.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-form\", Variant: \"outline\"}) {\n\t\t\t\tInvite a member\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-form\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-form\"}) {\n\t\t\t\t\t\tInvite a member\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-form\"}) {\n\t\t\t\t\t\tThe form is checked as you type.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<form\n\t\t\t\t\tid=\"dialog-form-form\"\n\t\t\t\t\tclass=\"grid gap-4\"\n\t\t\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\t\t>\n\t\t\t\t\t@ui.Field(name) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Field(email) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t\t<p id=\"dialog-form-tick\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", d.count) }\n\t\t\t\t\t</p>\n\t\t\t\t</form>\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-form\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Attrs: templ.Attributes{\"form\": \"dialog-form-form\"}}) {\n\t\t\t\t\t\tSend invite\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"dialog-form-state\" class=\"text-sm text-muted-foreground\">\n\t\t\t@seen(d.open)\n\t\t</p>\n\t\tif d.saved != \"\" {\n\t\t\t<p id=\"dialog-form-saved\" class=\"text-sm\">\n\t\t\t\t{ fmt.Sprintf(\"Invited %v.\", d.saved) }\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl seen(open bool) {\n\tif open {\n\t\tThe server sees the dialog open.\n\t} else {\n\t\tThe server sees the dialog closed.\n\t}\n}\n",
+  "no_close": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dialogNoClose() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-no-close\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-no-close\", Variant: \"outline\"}) {\n\t\t\t\tWhat changed\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-no-close\", HideClose: true}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-no-close\"}) {\n\t\t\t\t\t\tWhat changed\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-no-close\"}) {\n\t\t\t\t\t\tCalls can now be moved to a colleague with one press.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dialogRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"p-6\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-rtl\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-rtl\", Variant: \"outline\"}) {\n\t\t\t\tRename\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-rtl\", Attrs: templ.Attributes{\"dir\": \"rtl\"}}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-rtl\"}) {\n\t\t\t\t\t\tRename the file\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-rtl\"}) {\n\t\t\t\t\t\tThe link stays the same.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\tControl: ui.Control{Name: \"name\", Value: \"report.pdf\"},\n\t\t\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"File name\"},\n\t\t\t\t})\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-rtl\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-rtl\", ID: \"dialog-rtl-close-2\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tSave\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "scroll": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl dialogScroll() {\n\t<div id=\"example\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-scroll\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-scroll\", Variant: \"outline\"}) {\n\t\t\t\tRead the terms\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-scroll\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-scroll\"}) {\n\t\t\t\t\t\tTerms of use\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-scroll\"}) {\n\t\t\t\t\t\tThe text scrolls; the title and the buttons stay.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div id=\"dialog-scroll-body\" tabindex=\"0\" class=\"-mx-6 max-h-[50vh] overflow-y-auto px-6\">\n\t\t\t\t\tfor n := range 12 {\n\t\t\t\t\t\t<section class=\"mb-4\">\n\t\t\t\t\t\t\t<h3 class=\"mb-1 text-sm font-medium\">{ fmt.Sprintf(\"Section %v\", n+1) }</h3>\n\t\t\t\t\t\t\t<p class=\"text-sm leading-relaxed text-muted-foreground\">\n\t\t\t\t\t\t\t\tKeep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.\n\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t</section>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-scroll\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tDecline\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-scroll\", ID: \"dialog-scroll-accept\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tAccept\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_open": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDialogServerOpen() Example { return &dialogServer{} }\n\ntype dialogServer struct {\n\topen          bool\n\tcloses, count int\n}\n\nfunc (d *dialogServer) tick(n int) { d.count = n }\n\nfunc (d *dialogServer) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"server-open\":\n\t\td.open = true\n\tcase \"server-close\":\n\t\td.open = false\n\tcase \"open-change\":\n\t\td.open = e.get(\"open\") == \"true\"\n\t\tif !d.open {\n\t\t\td.closes++\n\t\t}\n\t}\n}\n\ntempl (d *dialogServer) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{ID: \"dialog-server-open\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"server-open\"))}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{ID: \"dialog-server-open-client\", Variant: \"ghost\", Attrs: moja.OnClick(moja.Open(\"dialog-server\"))}) {\n\t\t\t\tOpen in the browser\n\t\t\t}\n\t\t</div>\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-server\", Open: d.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-server\", Variant: \"outline\"}) {\n\t\t\t\tOpen\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-server\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-server\"}) {\n\t\t\t\t\t\tOpened by the server\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-server\"}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", d.count) }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{ID: \"dialog-server-close\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"server-close\"))}) {\n\t\t\t\t\t\tClose from the server\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{ID: \"dialog-server-close-client\", Attrs: moja.OnClick(moja.Close(\"dialog-server\"))}) {\n\t\t\t\t\t\tClose in the browser\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"dialog-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\t@seen(d.open)\n\t\t</p>\n\t\t<p id=\"dialog-server-closes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Closed by the person: %v\", d.closes) }\n\t\t</p>\n\t</div>\n}\n\ntempl seen(open bool) {\n\tif open {\n\t\tThe server sees the dialog open.\n\t} else {\n\t\tThe server sees the dialog closed.\n\t}\n}\n",
+  "sticky_footer": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl dialogStickyFooter() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-sticky-footer\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-sticky-footer\", Variant: \"outline\"}) {\n\t\t\t\tTerms of service\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-sticky-footer\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-sticky-footer\"}) {\n\t\t\t\t\t\tTerms of service\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-sticky-footer\"}) {\n\t\t\t\t\t\tRead them before you continue.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div\n\t\t\t\t\tclass=\"max-h-60 overflow-y-auto text-sm\"\n\t\t\t\t\ttabindex=\"0\"\n\t\t\t\t\trole=\"region\"\n\t\t\t\t\taria-label=\"Terms\"\n\t\t\t\t>\n\t\t\t\t\tfor n := 1; n <= 8; n++ {\n\t\t\t\t\t\t<p class=\"mb-3\">\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Clause %v. Your data stays yours, and you may export or delete it at any time.\", n) }\n\t\t\t\t\t\t</p>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-sticky-footer\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tDecline\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogClose(ui.DialogPartProps{For: \"dialog-sticky-footer\", ID: \"dialog-sticky-footer-close-2\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tAccept\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "stream": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDialogStream() Example { return &dialogStream{} }\n\n// A new row comes with each tick. The answer names only that one: the others\n// stay on the page (phx-update=\"stream\").\ntype dialogStream struct{ count int }\n\nfunc (d *dialogStream) tick(n int) { d.count = n }\n\ntempl (d *dialogStream) view() {\n\t<div id=\"example\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"dialog-stream\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"dialog-stream\", Variant: \"outline\"}) {\n\t\t\t\tShow activity\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"dialog-stream\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"dialog-stream\"}) {\n\t\t\t\t\t\tActivity\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"dialog-stream\"}) {\n\t\t\t\t\t\tNew rows arrive from the server while the dialog is open.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<ul\n\t\t\t\t\tid=\"dialog-stream-rows\"\n\t\t\t\t\ttabindex=\"0\"\n\t\t\t\t\taria-labelledby=\"dialog-stream-title\"\n\t\t\t\t\t{ moja.Stream(moja.StreamOptions{Limit: 20})... }\n\t\t\t\t\tclass=\"grid max-h-60 gap-1 overflow-y-auto text-sm\"\n\t\t\t\t>\n\t\t\t\t\tif d.count > 0 {\n\t\t\t\t\t\t<li\n\t\t\t\t\t\t\tid={ \"rows-\" + strconv.Itoa(d.count) }\n\t\t\t\t\t\t\t{ moja.StreamAt(0)... }\n\t\t\t\t\t\t\tclass=\"rounded-md border px-3 py-2\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Update %v\", d.count) }\n\t\t\t\t\t\t</li>\n\t\t\t\t\t}\n\t\t\t\t</ul>\n\t\t\t\t<p id=\"dialog-stream-count\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", d.count) }\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Dialog",
+   "call": "Dialog(p DialogProps)",
+   "doc": "Dialog is a window over the page for a focused task, such as a short form.",
+   "props": "DialogProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": "Open is whether the dialog is open when the page shows it."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange is sent when the person opens or closes it, with the parameters id and open (\"true\" or \"false\")."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogTrigger",
+   "call": "DialogTrigger(p DialogTriggerProps)",
+   "doc": "DialogTrigger is the button that opens the dialog.",
+   "props": "DialogTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name. An icon size needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogClose",
+   "call": "DialogClose(p DialogPartProps)",
+   "doc": "DialogClose wraps one button, which closes the dialog.",
+   "props": "DialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second DialogClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogContent",
+   "call": "DialogContent(p DialogContentProps)",
+   "doc": "DialogContent is the window. It needs a DialogTitle inside, which names it.",
+   "props": "DialogContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideClose",
+     "type": "bool",
+     "doc": "HideClose leaves out the close button in the corner."
+    },
+    {
+     "name": "CloseLabel",
+     "type": "string",
+     "doc": "CloseLabel is its name for assistive technology, \"Close\" by default."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogHeader",
+   "call": "DialogHeader(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogFooter",
+   "call": "DialogFooter(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogTitle",
+   "call": "DialogTitle(p DialogPartProps)",
+   "doc": "DialogTitle names the dialog.",
+   "props": "DialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second DialogClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DialogDescription",
+   "call": "DialogDescription(p DialogPartProps)",
+   "doc": "",
+   "props": "DialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second DialogClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

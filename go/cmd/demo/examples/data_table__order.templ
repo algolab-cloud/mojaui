@@ -1,0 +1,621 @@
+package examples
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("data_table/order", func() Example {
+		return &dataTableOrderEx{
+			table: moja.NewTableQuery(moja.TableQueryOptions{SortKeys: []string{"customer", "items"}, Unsort: true}),
+			orders: []dataTablePackOrder{
+				{id: 1, customer: "Amina Juma", town: "Arusha", items: 4, packed: true},
+				{id: 2, customer: "Baraka Mushi", town: "Moshi", items: 12, packed: false},
+				{id: 3, customer: "Neema Komba", town: "Dodoma", items: 1, packed: false},
+				{id: 4, customer: "Juma Said", town: "Tanga", items: 7, packed: false},
+				{id: 5, customer: "Rehema Ali", town: "Mbeya", items: 3, packed: false},
+			},
+		}
+	})
+	live("data_table/order_tree", func() Example {
+		return &dataTableOrderTree{
+			table: moja.NewTableQuery(moja.TableQueryOptions{OpenBranches: []string{"build"}}),
+		}
+	})
+	live("data_table/parcels", func() Example {
+		ids := make([]int, 10_000)
+		for i := range ids {
+			ids[i] = i + 1
+		}
+		return &dataTableParcels{
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				Window:   40,
+				SortKeys: []string{"number", "weight"},
+				Unsort:   true,
+			}),
+			ids: ids,
+		}
+	})
+	live("data_table/workspace", func() Example {
+		return &dataTableWorkspace{
+			calls: dataTableWorkspaceCalls(),
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				PageSize: 5,
+				SortBy:   "date",
+				SortDir:  "desc",
+				SortKeys: []string{"caller", "date", "minutes"},
+			}),
+			preset: "this_month",
+			from:   time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC),
+			to:     time.Date(2026, 10, 31, 0, 0, 0, 0, time.UTC),
+		}
+	})
+}
+
+// --- order ---
+
+type dataTablePackOrder struct {
+	id       int
+	customer string
+	town     string
+	items    int
+	packed   bool
+}
+
+type dataTableOrderEx struct {
+	table   moja.TableQuery
+	orders  []dataTablePackOrder
+	refused bool
+}
+
+func (o *dataTableOrderEx) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		o.table = o.table.Sort(e.Form)
+	case "view":
+		o.table = o.table.View(e.Form)
+	case "order":
+		next := moja.TableReorder(o.orders, e.Form, moja.ReorderOptions[dataTablePackOrder]{
+			Key: func(p dataTablePackOrder) string { return strconv.Itoa(p.id) },
+		})
+		if len(next) > 0 && next[0].packed {
+			o.orders = next
+			o.refused = false
+		} else {
+			o.refused = true
+		}
+	}
+}
+
+templ dataTablePackBadge(packed bool) {
+	if packed {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Packed") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Waiting") }
+		}
+	}
+}
+
+templ (o *dataTableOrderEx) view() {
+	{{ q := o.table }}
+	<div id="example" class="flex w-full flex-col gap-3 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePackOrder]{
+			ID:             "orders",
+			Label:          tr(ctx, "Orders to pack"),
+			Rows:           o.orders,
+			Query:          &q,
+			RowKey:         func(p dataTablePackOrder) string { return strconv.Itoa(p.id) },
+			ColumnsMovable: true,
+			Resizable:      true,
+			OnOrder:        moja.Post("order"),
+			OnView:         moja.Post("view"),
+			OnSort:         moja.Post("sort"),
+			Columns: []ui.DataTableCol[dataTablePackOrder]{
+				{Label: tr(ctx, "Customer"), SortKey: "customer", Field: func(p dataTablePackOrder) any { return p.customer }, Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(p.customer) }},
+				{Label: tr(ctx, "Town"), Key: "town", Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(p.town) }},
+				{Label: tr(ctx, "Status"), Key: "status", Cell: func(p dataTablePackOrder) templ.Component { return dataTablePackBadge(p.packed) }},
+				{Label: tr(ctx, "Items"), SortKey: "items", Field: func(p dataTablePackOrder) any { return p.items }, Align: "end", Cell: func(p dataTablePackOrder) templ.Component { return dataTableText(strconv.Itoa(p.items)) }},
+			},
+		})
+		<p id="orders-refused" role="status" class="min-h-5 text-sm text-destructive">
+			if o.refused {
+				{ tr(ctx, "The packed order stays first.") }
+			}
+		</p>
+	</div>
+}
+
+// --- order_tree ---
+
+type dataTableTreeTask struct {
+	id    string
+	name  string
+	who   string
+	tasks []dataTableTreeTask
+}
+
+type dataTableOrderTree struct {
+	table moja.TableQuery
+	tasks []dataTableTreeTask
+}
+
+func (t *dataTableOrderTree) list(ctx context.Context) []dataTableTreeTask {
+	if t.tasks != nil {
+		return t.tasks
+	}
+	return []dataTableTreeTask{
+		{
+			id: "prepare", name: tr(ctx, "Prepare"), who: "Amina",
+			tasks: []dataTableTreeTask{
+				{id: "measure", name: tr(ctx, "Measure the plot"), who: "Amina"},
+				{id: "permit", name: tr(ctx, "Get the permit"), who: "Baraka"},
+			},
+		},
+		{
+			id: "build", name: tr(ctx, "Build"), who: "Baraka",
+			tasks: []dataTableTreeTask{
+				{id: "base", name: tr(ctx, "Lay the base"), who: "Juma"},
+				{id: "walls", name: tr(ctx, "Walls"), who: "Juma"},
+				{id: "roof", name: tr(ctx, "Roof"), who: "Baraka"},
+			},
+		},
+		{id: "open", name: tr(ctx, "Open the shop"), who: "Neema"},
+	}
+}
+
+func (t *dataTableOrderTree) handle(e *Event) {
+	if t.tasks == nil {
+		t.tasks = t.list(e.ctx)
+	}
+	switch e.Name {
+	case "branch":
+		t.table = t.table.ToggleBranch(e.Form)
+	case "order":
+		t.tasks = moja.TableReorder(t.tasks, e.Form, moja.ReorderOptions[dataTableTreeTask]{
+			Key:         func(x dataTableTreeTask) string { return x.id },
+			Children:    func(x dataTableTreeTask) []dataTableTreeTask { return x.tasks },
+			SetChildren: func(x dataTableTreeTask, kids []dataTableTreeTask) dataTableTreeTask { x.tasks = kids; return x },
+		})
+	}
+}
+
+templ (t *dataTableOrderTree) view() {
+	{{
+		rows := t.list(ctx)
+		q := t.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableTreeTask]{
+			ID:       "tasks",
+			Label:    tr(ctx, "Plan"),
+			Rows:     rows,
+			Query:    &q,
+			RowKey:   func(x dataTableTreeTask) string { return x.id },
+			Children: func(x dataTableTreeTask) []dataTableTreeTask { return x.tasks },
+			OnBranch: moja.Post("branch"),
+			OnOrder:  moja.Post("order"),
+			Columns: []ui.DataTableCol[dataTableTreeTask]{
+				{Label: tr(ctx, "Task"), Cell: func(x dataTableTreeTask) templ.Component { return dataTableText(x.name) }},
+				{Label: tr(ctx, "Who"), Cell: func(x dataTableTreeTask) templ.Component { return dataTableText(x.who) }},
+			},
+		})
+	</div>
+}
+
+// --- parcels ---
+
+type dataTableParcel struct {
+	id     int
+	number string
+	town   string
+	weight float64
+	sent   bool
+}
+
+func dataTableParcelWeight(id int) float64 {
+	return float64((id*7919)%295)/10.0 + 0.5
+}
+
+func dataTableMakeParcel(id int) dataTableParcel {
+	towns := []string{"Arusha", "Dodoma", "Iringa", "Mbeya", "Morogoro", "Moshi", "Mwanza", "Tanga"}
+	return dataTableParcel{
+		id:     id,
+		number: fmt.Sprintf("P-%05d", id),
+		town:   towns[(id*5)%8],
+		weight: dataTableParcelWeight(id),
+		sent:   (id*7)%5 > 1,
+	}
+}
+
+type dataTableParcels struct {
+	table moja.TableQuery
+	ids   []int
+}
+
+func (p *dataTableParcels) handle(e *Event) {
+	switch e.Name {
+	case "window":
+		p.table = p.table.Window(e.Form)
+	case "sort":
+		p.table = p.table.Sort(e.Form)
+	case "select":
+		p.table = p.table.SelectWithKeys(e.Form, func() []string {
+			out := make([]string, len(p.ids))
+			for i, id := range p.ids {
+				out[i] = strconv.Itoa(id)
+			}
+			return out
+		})
+	case "order":
+		p.ids = moja.TableReorder(p.ids, e.Form, moja.ReorderOptions[int]{
+			Key: strconv.Itoa,
+		})
+	case "go":
+		p.table = p.table.ScrollTo(4999)
+	}
+}
+
+func (p *dataTableParcels) pageRows() []dataTableParcel {
+	info := p.table.PageInfo(len(p.ids))
+	val := func(id int) any { return id }
+	if p.table.SortBy == "weight" {
+		val = func(id int) any { return dataTableParcelWeight(id) }
+	}
+	ordered := moja.TableOrder(p.table, p.ids, val)
+	if info.Offset >= len(ordered) {
+		return nil
+	}
+	end := min(info.Offset+info.PageSize, len(ordered))
+	slice := ordered[info.Offset:end]
+	out := make([]dataTableParcel, len(slice))
+	for i, id := range slice {
+		out[i] = dataTableMakeParcel(id)
+	}
+	return out
+}
+
+templ dataTableParcelsToolbar() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "parcels-go",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("go")),
+	}) {
+		{ tr(ctx, "Go to row 5000") }
+	}
+}
+
+templ dataTableParcelNum(num string) {
+	<span class="tabular-nums">{ num }</span>
+}
+
+templ dataTableParcelStatus(sent bool) {
+	if sent {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "On its way") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Waiting") }
+		}
+	}
+}
+
+templ (p *dataTableParcels) view() {
+	{{
+		rows := p.pageRows()
+		q := p.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableParcel]{
+			ID:          "parcels",
+			Label:       tr(ctx, "Parcels"),
+			Rows:        rows,
+			Total:       new(len(p.ids)),
+			Query:       &q,
+			RowKey:      func(r dataTableParcel) string { return strconv.Itoa(r.id) },
+			ScrollClass: "h-96",
+			OnWindow:    moja.Post("window"),
+			OnOrder:     moja.Post("order"),
+			OnSort:      moja.Post("sort"),
+			OnSelect:    moja.Post("select"),
+			Toolbar:     dataTableParcelsToolbar(),
+			Columns: []ui.DataTableCol[dataTableParcel]{
+				{Label: tr(ctx, "Parcel"), SortKey: "number", Cell: func(r dataTableParcel) templ.Component { return dataTableParcelNum(r.number) }},
+				{Label: tr(ctx, "Town"), Width: 160, Cell: func(r dataTableParcel) templ.Component { return dataTableText(r.town) }},
+				{Label: tr(ctx, "Status"), Width: 140, Cell: func(r dataTableParcel) templ.Component { return dataTableParcelStatus(r.sent) }},
+				{Label: tr(ctx, "Weight"), SortKey: "weight", Align: "end", Cell: func(r dataTableParcel) templ.Component { return dataTableText(fmt.Sprintf("%.1f kg", r.weight)) }},
+			},
+		})
+	</div>
+}
+
+// --- workspace ---
+
+type dataTableWorkspaceCall struct {
+	id      int
+	caller  string
+	phone   string
+	agent   string
+	missed  bool
+	minutes int
+	date    time.Time
+}
+
+func dataTableWorkspaceCalls() []dataTableWorkspaceCall {
+	callers := []string{"Amina", "Baraka", "Chausiku", "Daudi", "Eshe", "Faraji", "Goma", "Hadija"}
+	agents := []string{"Neema", "Joel", "Rehema"}
+	base := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableWorkspaceCall, 48)
+	for n := 1; n <= 48; n++ {
+		missed := n%4 == 0
+		mins := (n*5)%17 + 1
+		if missed {
+			mins = 0
+		}
+		out[n-1] = dataTableWorkspaceCall{
+			id:      n,
+			caller:  callers[(n*3)%8],
+			phone:   fmt.Sprintf("0712 000 %03d", n),
+			agent:   agents[n%3],
+			missed:  missed,
+			minutes: mins,
+			date:    base.AddDate(0, 0, (n*7)%60),
+		}
+	}
+	return out
+}
+
+type dataTableWorkspace struct {
+	calls    []dataTableWorkspaceCall
+	table    moja.TableQuery
+	q        string
+	status   string
+	agent    string
+	preset   string
+	from     time.Time
+	to       time.Time
+	archived int
+}
+
+func (w *dataTableWorkspace) filtered() []dataTableWorkspaceCall {
+	q := strings.ToLower(w.q)
+	agent := strings.ToLower(w.agent)
+	var out []dataTableWorkspaceCall
+	for _, c := range w.calls {
+		if c.date.Before(w.from) || c.date.After(w.to) {
+			continue
+		}
+		if q != "" && !strings.Contains(strings.ToLower(c.caller+" "+c.phone), q) {
+			continue
+		}
+		if agent != "" && !strings.Contains(strings.ToLower(c.agent), agent) {
+			continue
+		}
+		if w.status != "" && (w.status == "missed") != c.missed {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func (w *dataTableWorkspace) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		if e.has("filters[q]") || e.has("filters[status]") || e.has("filters[agent]") {
+			w.q = e.get("filters[q]")
+			w.status = e.get("filters[status]")
+			w.agent = e.get("filters[agent]")
+			w.table = w.table.GoToPage(1)
+		}
+	case "clear":
+		w.q, w.status, w.agent = "", "", ""
+		w.table = w.table.GoToPage(1)
+	case "date_range":
+		if v := e.get("date_range[range]"); v != "" {
+			w.preset = v
+		}
+		switch w.preset {
+		case "this_month":
+			w.from = time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+			w.to = time.Date(2026, 10, 31, 0, 0, 0, 0, time.UTC)
+		case "last_month":
+			w.from = time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC)
+			w.to = time.Date(2026, 9, 30, 0, 0, 0, 0, time.UTC)
+		default:
+			if t, err := time.Parse("2006-01-02", e.get("date_range[from]")); err == nil {
+				w.from = t
+			}
+			if t, err := time.Parse("2006-01-02", e.get("date_range[to]")); err == nil {
+				w.to = t
+			}
+		}
+		w.table = w.table.GoToPage(1)
+	case "sort":
+		w.table = w.table.Sort(e.Form)
+	case "page":
+		w.table = w.table.Paginate(e.Form)
+	case "select":
+		w.table = w.table.Select(e.Form)
+	case "archive":
+		shown := w.filtered()
+		shownKeys := make([]string, len(shown))
+		for i, c := range shown {
+			shownKeys[i] = strconv.Itoa(c.id)
+		}
+		keys := w.table.Keep(shownKeys).Selected()
+		w.calls = slices.DeleteFunc(w.calls, func(c dataTableWorkspaceCall) bool {
+			return slices.Contains(keys, strconv.Itoa(c.id))
+		})
+		// Remove archived keys from selection.
+		remaining := make([]string, 0, len(w.calls))
+		for _, c := range w.calls {
+			remaining = append(remaining, strconv.Itoa(c.id))
+		}
+		w.table = w.table.Keep(remaining)
+		w.archived += len(keys)
+	}
+}
+
+templ dataTableWorkspaceMore(agent string) {
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "workspace-agent"}) {
+			{ tr(ctx, "Agent") }
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "workspace-agent", Name: "filters[agent]", Value: agent}})
+	</div>
+}
+
+templ dataTableWorkspaceBulk() {
+	@ui.Button(ui.ButtonProps{
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("archive").Then(moja.Focus("#calls-select-all"))),
+	}) {
+		{ tr(ctx, "Archive") }
+	}
+}
+
+templ (w *dataTableWorkspace) view() {
+	{{
+		rows := w.filtered()
+		missed := 0
+		for _, c := range rows {
+			if c.missed {
+				missed++
+			}
+		}
+		total := len(rows)
+		rate := "0"
+		if total > 0 {
+			rate = strconv.Itoa(int(math.Round(float64(total-missed) * 100.0 / float64(total))))
+		}
+		dayNames := []string{
+			tr(ctx, "Mon"), tr(ctx, "Tue"), tr(ctx, "Wed"),
+			tr(ctx, "Thu"), tr(ctx, "Fri"), tr(ctx, "Sat"), tr(ctx, "Sun"),
+		}
+		weekdays := make([]ui.TimeChartColumn, 7)
+		for i, label := range dayNames {
+			dayCount, dayMissed := 0, 0
+			for _, c := range rows {
+				wd := int(c.date.Weekday())
+				if wd == 0 {
+					wd = 7
+				}
+				if wd == i+1 {
+					dayCount++
+					if c.missed {
+						dayMissed++
+					}
+				}
+			}
+			ans := float64(dayCount - dayMissed)
+			mis := float64(dayMissed)
+			weekdays[i] = ui.TimeChartColumn{Label: label, Values: []*float64{&ans, &mis}}
+		}
+		moreCount := 0
+		if w.agent != "" {
+			moreCount = 1
+		}
+		statuses := []ui.SelectOption{
+			{Label: tr(ctx, "Answered"), Value: "answered"},
+			{Label: tr(ctx, "Missed"), Value: "missed"},
+		}
+		presets := []ui.SelectOption{
+			{Label: tr(ctx, "This month"), Value: "this_month"},
+			{Label: tr(ctx, "Last month"), Value: "last_month"},
+			{Label: tr(ctx, "Custom"), Value: "custom"},
+		}
+		q := w.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-8 p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "workspace-stats", Cols: 3}) {
+			@ui.Stat(ui.StatProps{ID: "workspace-total", Label: tr(ctx, "Calls"), Value: total})
+			@ui.Stat(ui.StatProps{ID: "workspace-missed", Label: tr(ctx, "Missed"), Value: missed})
+			@ui.Stat(ui.StatProps{ID: "workspace-rate", Label: tr(ctx, "Answer rate"), Value: rate, Unit: "%", Tone: "accent"})
+		}
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "workspace-chart",
+			Title:  tr(ctx, "Calls by weekday"),
+			XLabel: tr(ctx, "Day"),
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Answered"), Color: "chart-1"},
+				{Name: tr(ctx, "Missed"), Color: "destructive", Hatch: true},
+			},
+			Data: weekdays,
+		})
+		<div class="flex flex-col gap-4">
+			@ui.DateRangeFilter(ui.DateRangeFilterProps{
+				ID:       "workspace-range",
+				Preset:   w.preset,
+				From:     w.from.Format("2006-01-02"),
+				To:       w.to.Format("2006-01-02"),
+				Options:  presets,
+				Summary:  dataTableInWords(ctx, w.from) + " - " + dataTableInWords(ctx, w.to),
+				OnChange: moja.Post("date_range"),
+			})
+			@ui.Toolbar(ui.ToolbarProps{
+				ID:        "workspace-toolbar",
+				OnChange:  moja.Post("filter"),
+				MoreCount: moreCount,
+				Active:    w.q != "" || w.status != "" || w.agent != "",
+				OnClear:   moja.Post("clear"),
+				More:      dataTableWorkspaceMore(w.agent),
+			}) {
+				@ui.ToolbarSearch(ui.ToolbarSearchProps{
+					ID:          "workspace-q",
+					Name:        "filters[q]",
+					Value:       w.q,
+					Label:       tr(ctx, "Search calls"),
+					Placeholder: tr(ctx, "Search calls"),
+					OnClear:     moja.Post("clear"),
+					Attrs:       templ.Attributes{"phx-debounce": "100"},
+				})
+				<div class="w-44">
+					@ui.Select(ui.SelectProps{
+						Control:     ui.Control{ID: "workspace-status", Name: "filters[status]", Value: w.status},
+						Label:       tr(ctx, "Status"),
+						Placeholder: tr(ctx, "All statuses"),
+						Options:     statuses,
+					})
+				</div>
+			}
+			@ui.DataTable(ui.DataTableProps[dataTableWorkspaceCall]{
+				ID:       "calls",
+				Label:    tr(ctx, "Calls"),
+				Rows:     rows,
+				Query:    &q,
+				RowKey:   func(c dataTableWorkspaceCall) string { return strconv.Itoa(c.id) },
+				OnSort:   moja.Post("sort"),
+				OnPage:   moja.Post("page"),
+				OnSelect: moja.Post("select"),
+				Columns: []ui.DataTableCol[dataTableWorkspaceCall]{
+					{Label: tr(ctx, "Caller"), SortKey: "caller", Field: func(c dataTableWorkspaceCall) any { return c.caller }, Class: "font-medium", Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableText(c.caller) }},
+					{Label: tr(ctx, "Phone number"), Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableText(c.phone) }},
+					{Label: tr(ctx, "Agent"), Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableText(c.agent) }},
+					{Label: tr(ctx, "Status"), Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableCallStatusBadge(c.missed) }},
+					{Label: tr(ctx, "Date"), SortKey: "date", Field: func(c dataTableWorkspaceCall) any { return c.date }, Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableText(dataTableInWords(ctx, c.date)) }},
+					{Label: tr(ctx, "Minutes"), SortKey: "minutes", Field: func(c dataTableWorkspaceCall) any { return c.minutes }, Align: "end", Cell: func(c dataTableWorkspaceCall) templ.Component { return dataTableText(strconv.Itoa(c.minutes)) }},
+				},
+				Bulk:  func([]string) templ.Component { return dataTableWorkspaceBulk() },
+				Empty: &ui.DataTableEmpty{Title: tr(ctx, "No calls match these filters")},
+			})
+			<p id="workspace-archived" role="status" class="text-sm text-muted-foreground">
+				{ tr(ctx, "Archived: %{count}", "count", w.archived) }
+			</p>
+		</div>
+	</div>
+}

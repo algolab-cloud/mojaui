@@ -1,0 +1,63 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_dialog"] = func(name string) templ.Component {
+		sections := []ui.SidebarDialogSection{
+			{ID: "general", Label: "General", Icon: "settings"},
+			{ID: "sound", Label: "Sound", Icon: "play"},
+		}
+		switch name {
+		case "open with trigger, description, and footer":
+			return sidebarDialogCaseOpen(sections)
+		case "loading without trigger or footer":
+			return sidebarDialogCaseLoading(sections)
+		}
+		return nil
+	}
+}
+
+templ sidebarDialogCaseTrigger() {
+	Open
+}
+
+templ sidebarDialogCaseFooter() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Save
+	}
+}
+
+templ sidebarDialogCaseOpen(sections []ui.SidebarDialogSection) {
+	@ui.SidebarDialog(ui.SidebarDialogProps{
+		ID:             "sd",
+		Title:          "Prefs",
+		Description:    "Change prefs",
+		Sections:       sections,
+		Section:        "general",
+		OnSection:      moja.Post("sec"),
+		Open:           true,
+		OnOpenChange:   moja.Post("chg"),
+		Trigger:        sidebarDialogCaseTrigger(),
+		TriggerVariant: "default",
+		Footer:         sidebarDialogCaseFooter(),
+	}) {
+		<p>Fields</p>
+	}
+}
+
+templ sidebarDialogCaseLoading(sections []ui.SidebarDialogSection) {
+	@ui.SidebarDialog(ui.SidebarDialogProps{
+		ID:       "sd2",
+		Title:    "Prefs",
+		Sections: sections,
+		Section:  "sound",
+		Loading:  true,
+		Class:    "sm:max-w-3xl",
+	}) {
+		<p>Hidden</p>
+	}
+}

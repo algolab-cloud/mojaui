@@ -1,0 +1,113 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarRaisedProps configures an inset page raised over the sidebar's ground.
+type SidebarRaisedProps struct {
+	ID           string
+	Groups       []SidebarNavGroup
+	Current      string
+	Secondary    []SidebarNavItem
+	Loading      bool
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarRaised renders a page raised as an inset card beside a grouped sidebar.
+func SidebarRaised(p SidebarRaisedProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarRaised: needs an ID"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		var all []SidebarNavItem
+		for _, g := range p.Groups {
+			all = append(all, g.Items...)
+		}
+		all = append(all, p.Secondary...)
+		crumbs = sidebarSubmenusTrail(all, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Variant:      "inset",
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarRaisedNav(p, sb)
+		},
+	})
+}
+
+templ sidebarRaisedNav(p SidebarRaisedProps, sb SidebarContext) {
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{})
+	} else {
+		for _, group := range p.Groups {
+			@SidebarGroup(PartProps{}) {
+				if group.Label != "" {
+					@SidebarGroupLabel(PartProps{}) {
+						{ group.Label }
+					}
+				}
+				@SidebarSubNav(SidebarSubNavProps{ID: p.ID, Items: group.Items, Current: p.Current, SB: sb})
+			}
+		}
+	}
+	if len(p.Secondary) > 0 {
+		@SidebarGroup(PartProps{Class: "mt-auto"}) {
+			@SidebarMenu(PartProps{}) {
+				for _, item := range p.Secondary {
+					@SidebarMenuItem(PartProps{}) {
+						@SidebarMenuButton(SidebarMenuButtonProps{
+							ID:      p.ID + "-nav-" + item.ID + sb.Suffix,
+							Size:    "sm",
+							Href:    item.Href,
+							Patch:   item.Patch,
+							Current: item.ID == p.Current,
+							Class:   "max-md:h-10",
+						}) {
+							if item.Icon != "" {
+								@Icon(IconProps{Name: item.Icon})
+							}
+							<span>{ item.Label }</span>
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["switch"] = func(name string) templ.Component {
+		switch name {
+		case "icons lg":
+			return ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "sw", Name: "sw"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x", Checked: true,
+			})
+		case "no hidden input":
+			return ui.Switch(ui.SwitchProps{
+				Control:       ui.Control{ID: "sw", Name: "sw"},
+				NoHiddenInput: true,
+			})
+		case "value true turns on":
+			return ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "sw", Name: "sw", Value: "true"}})
+		case "disabled with hidden":
+			return ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "sw", Name: "sw", Disabled: true}})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 2 {
+				return nil
+			}
+			return ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "sw", Name: "sw"},
+				Size:    look[0],
+				Checked: look[1] == "on",
+			})
+		}
+	}
+}

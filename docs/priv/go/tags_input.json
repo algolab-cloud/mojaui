@@ -1,0 +1,97 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tagsInputBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-topics\"}) {\n\t\t\t\tTopics\n\t\t\t}\n\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-topics\", Name: \"topics\"},\n\t\t\t\tValues:  []string{\"Water\", \"Roads\"},\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Add a topic\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-off\"}) {\n\t\t\t\tDisabled\n\t\t\t}\n\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-off\", Name: \"off\", Disabled: true},\n\t\t\t\tValues:  []string{\"Schools\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTagsInputForm() Example { return &tagsInputForm{} }\n\ntype tagsInputForm struct {\n\ttags  []string\n\tsaved []string\n\tused  bool\n}\n\nfunc (t *tagsInputForm) handle(e *Event) {\n\tt.tags = tagsInputNonEmpty(e.all(\"post[tags][]\"))\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tt.saved = nil\n\t\tt.used = moja.Used(e.Form, \"post[tags][]\")\n\tcase \"save\":\n\t\tt.used = true\n\t\tif len(t.tags) > 0 {\n\t\t\tt.saved = append([]string(nil), t.tags...)\n\t\t} else {\n\t\t\tt.saved = nil\n\t\t}\n\t}\n}\n\ntempl (t *tagsInputForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"post_tags\",\n\t\t\tName:        \"post[tags]\",\n\t\t\tLabel:       \"Topics\",\n\t\t\tDescription: \"Enter or a comma adds one.\",\n\t\t}\n\t\tif t.used && len(t.tags) == 0 {\n\t\t\tfield.Errors = []string{\"can't be blank\"}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-4\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\t\tControl: field.Control(),\n\t\t\t\t\tValues:  t.tags,\n\t\t\t\t\tMax:     new(5),\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\tif len(t.saved) > 0 {\n\t\t\t\t<p id=\"example-saved\" role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tSaved: { strings.Join(t.saved, \", \") }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n\nfunc tagsInputNonEmpty(list []string) []string {\n\tvar out []string\n\tfor _, s := range list {\n\t\tif s != \"\" {\n\t\t\tout = append(out, s)\n\t\t}\n\t}\n\treturn out\n}\n",
+  "limit": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tagsInputLimit() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-days\"}) {\n\t\t\tMarket days\n\t\t}\n\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\tControl: ui.Control{ID: \"example-days\", Name: \"days\"},\n\t\t\tMax:     new(3),\n\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Such as Monday\"},\n\t\t})\n\t\t<p class=\"text-sm text-muted-foreground\">Up to three.</p>\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tagsInputLooks() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-filled\"}) {\n\t\t\t\tFilled\n\t\t\t}\n\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-filled\", Name: \"filled\"},\n\t\t\t\tVariant: \"filled\",\n\t\t\t\tAnimate: true,\n\t\t\t\tValues:  []string{\"Water\", \"Roads\", \"Schools\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-underline\"}) {\n\t\t\t\tUnderline\n\t\t\t}\n\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-underline\", Name: \"underline\"},\n\t\t\t\tVariant: \"underline\",\n\t\t\t\tAnimate: true,\n\t\t\t\tValues:  []string{\"Water\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTagsInputServerValue() Example { return &tagsInputServerValue{} }\n\ntype tagsInputServerValue struct {\n\tvalue          []string\n\tchanges, count int\n}\n\nfunc (t *tagsInputServerValue) tick(n int) { t.count = n }\n\nfunc (t *tagsInputServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\traw := e.get(\"tags\")\n\t\tt.value = nil\n\t\tfor _, part := range strings.Split(raw, \",\") {\n\t\t\tif part != \"\" {\n\t\t\t\tt.value = append(t.value, part)\n\t\t\t}\n\t\t}\n\tcase \"changed\":\n\t\tif e.has(\"topics[]\") {\n\t\t\tt.value = tagsInputNonEmpty(e.all(\"topics[]\"))\n\t\t\tt.changes++\n\t\t}\n\t}\n}\n\ntempl (t *tagsInputServerValue) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-4\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"changed\"))... } class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-topics\"}) {\n\t\t\t\tTopics\n\t\t\t}\n\t\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-topics\", Name: \"topics\"},\n\t\t\t\tValues:  t.value,\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-tags\": \"A,B\"}),\n\t\t\t}) {\n\t\t\t\tSet to A and B\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-tags\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"example-value\" class=\"font-medium text-foreground\">{ strings.Join(t.value, \", \") }</span>\n\t\t\t<span id=\"example-changes\" class=\"sr-only\">{ strconv.Itoa(t.changes) }</span>\n\t\t\t<span id=\"example-tick\" class=\"sr-only\">{ strconv.Itoa(t.count) }</span>\n\t\t</p>\n\t</div>\n}\n\nfunc tagsInputNonEmpty(list []string) []string {\n\tvar out []string\n\tfor _, s := range list {\n\t\tif s != \"\" {\n\t\t\tout = append(out, s)\n\t\t}\n\t}\n\treturn out\n}\n",
+  "suggestions": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTagsInputSuggestions() Example { return &tagsInputSuggestions{} }\n\ntype tagsInputSuggestions struct {\n\ttyped string\n}\n\nfunc (t *tagsInputSuggestions) handle(e *Event) {\n\tif e.Name == \"search\" {\n\t\tt.typed = e.get(\"q\")\n\t}\n}\n\ntempl (t *tagsInputSuggestions) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-crops\"}) {\n\t\t\tCrops\n\t\t}\n\t\t@ui.TagsInput(ui.TagsInputProps{\n\t\t\tControl:     ui.Control{ID: \"example-crops\", Name: \"crops\"},\n\t\t\tSuggestions: tagsInputFilterCrops(ctx, t.typed),\n\t\t\tOnSearch:    moja.Post(\"search\"),\n\t\t})\n\t</div>\n}\n\nfunc tagsInputFilterCrops(ctx context.Context, query string) []string {\n\tall := []string{\n\t\t\"Maize\",\n\t\t\"Rice\",\n\t\t\"Beans\",\n\t\t\"Cassava\",\n\t\t\"Bananas\",\n\t}\n\tq := strings.ToLower(query)\n\tvar out []string\n\tfor _, crop := range all {\n\t\tif strings.Contains(strings.ToLower(crop), q) {\n\t\t\tout = append(out, crop)\n\t\t}\n\t}\n\treturn out\n}\n"
+ },
+ "parts": [
+  {
+   "name": "TagsInput",
+   "call": "TagsInput(p TagsInputProps)",
+   "doc": "TagsInput is a field for a list of short words drawn as removable tags.",
+   "props": "TagsInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the text field's id: a Label's For names it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values is the list of tags. If empty and Control.Value is set, that single tag is used."
+    },
+    {
+     "name": "Max",
+     "type": "*int",
+     "doc": "Max is the most tags allowed, or nil for no limit."
+    },
+    {
+     "name": "Suggestions",
+     "type": "[]string",
+     "doc": "Suggestions are words offered as buttons under the field."
+    },
+    {
+     "name": "OnSearch",
+     "type": "moja.JS",
+     "doc": "OnSearch runs while the person types, receiving id and q."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate lets a new tag rise into place and slides remaining tags on remove."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the box, Attrs to the text field."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

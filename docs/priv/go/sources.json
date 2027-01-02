@@ -1,0 +1,8 @@
+{
+ "examples": {
+  "demo": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sourcesDemo() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4\">\n\t\t<p class=\"text-sm leading-relaxed\">\n\t\t\tSow in the second week of March, when the rain has come for three days in a row. Put the seed 5 cm deep.\n\t\t</p>\n\t\t@ui.Trace(ui.TraceProps{}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:      \"example-sources\",\n\t\t\t\tIcon:    \"globe\",\n\t\t\t\tTitle:   \"Used 3 sources\",\n\t\t\t\tOpen:    true,\n\t\t\t\tContent: sourcesDemoList(),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl sourcesDemoList() {\n\t{{\n\t\tsources := [][2]string{\n\t\t\t{\"Planting calendar for the highlands\", \"planting\"},\n\t\t\t{\"Rain in March, ten years\", \"rain\"},\n\t\t\t{\"Maize seed and how deep to sow it\", \"seeds\"},\n\t\t}\n\t}}\n\t<ul class=\"grid gap-2\">\n\t\tfor _, s := range sources {\n\t\t\t<li>\n\t\t\t\t<a\n\t\t\t\t\thref={ templ.URL(\"https://example.com/?page=\" + s[1]) }\n\t\t\t\t\ttarget=\"_blank\"\n\t\t\t\t\trel=\"noreferrer\"\n\t\t\t\t\tclass=\"inline-flex max-w-full items-center gap-1.5 rounded-sm hover:text-foreground hover:underline hover:underline-offset-4\"\n\t\t\t\t>\n\t\t\t\t\t<span class=\"truncate\">{ s[0] }</span>\n\t\t\t\t\t<span class=\"shrink-0 max-sm:sr-only\">example.com</span>\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"external-link\", Class: \"size-3.5\"})\n\t\t\t\t</a>\n\t\t\t</li>\n\t\t}\n\t</ul>\n}\n"
+ },
+ "parts": [],
+ "types": [],
+ "funcs": []
+}

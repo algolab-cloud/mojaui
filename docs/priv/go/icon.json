@@ -1,0 +1,35 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconBasic() {\n\t<div id=\"example\" class=\"flex flex-col gap-6 p-6\">\n\t\t@iconRow(\"Default size\") {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t}\n\t\t@iconRow(\"Larger\") {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\", Class: \"size-6\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\", Class: \"size-6\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\", Class: \"size-6\"})\n\t\t}\n\t\t@iconRow(\"Colour\") {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\", Class: \"text-success\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\", Class: \"text-warning\"})\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-alert\", Class: \"text-destructive\"})\n\t\t}\n\t\t@iconRow(\"Spinning\") {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"loader-circle\", Class: \"motion-safe:animate-spin\"})\n\t\t}\n\t</div>\n}\n\ntempl iconRow(name string) {\n\t<div class=\"flex items-center gap-4\">\n\t\t<span class=\"w-24 text-sm text-muted-foreground\">{ name }</span>\n\t\t{ children... }\n\t</div>\n}\n",
+  "buttons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconButtons() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-2\">\n\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"upload\"})\n\t\t\tUpload\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\tDownload\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Settings\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\t}\n\t</div>\n}\n",
+  "colours": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconColours() {\n\t<div id=\"example\" class=\"grid gap-2 text-sm\">\n\t\t<p class=\"flex items-center gap-2 text-success\">\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tDelivered\n\t\t</p>\n\t\t<p class=\"flex items-center gap-2 text-destructive\">\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-x\"})\n\t\t\tFailed\n\t\t</p>\n\t\t<p class=\"flex items-center gap-2 text-muted-foreground\">\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\tWaiting\n\t\t</p>\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconSizes() {\n\t<div id=\"example\" class=\"flex items-center gap-6\">\n\t\t@ui.Icon(ui.IconProps{Name: \"bell\", Class: \"size-3\"})\n\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t@ui.Icon(ui.IconProps{Name: \"bell\", Class: \"size-6\"})\n\t\t@ui.Icon(ui.IconProps{Name: \"bell\", Class: \"size-8\"})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Icon",
+   "call": "Icon(p IconProps)",
+   "doc": "Icon draws a Lucide icon. It is hidden from assistive technology.",
+   "props": "IconProps",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

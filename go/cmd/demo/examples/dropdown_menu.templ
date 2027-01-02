@@ -1,0 +1,567 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("dropdown_menu/avatar", dropdownMenuAvatar)
+	live("dropdown_menu/basic", func() Example { return &dropdownMenuBasic{} })
+	live("dropdown_menu/checkbox_icons", func() Example { return &dropdownMenuCheckboxes{icons: true, shown: map[string]bool{"status": true}} })
+	live("dropdown_menu/checkboxes", func() Example { return &dropdownMenuCheckboxes{shown: map[string]bool{"status": true}} })
+	static("dropdown_menu/complex", dropdownMenuComplex)
+	live("dropdown_menu/destructive", func() Example { return &dropdownMenuDestructive{} })
+	static("dropdown_menu/icons", dropdownMenuIcons)
+	static("dropdown_menu/links", dropdownMenuLinks)
+	live("dropdown_menu/radio_group", func() Example { return &dropdownMenuRadio{sort: "newest"} })
+	live("dropdown_menu/radio_icons", func() Example { return &dropdownMenuRadio{icons: true, sort: "newest"} })
+	live("dropdown_menu/remount", func() Example { return &dropdownMenuRemount{count: 2} })
+	static("dropdown_menu/rtl", dropdownMenuRTL)
+	static("dropdown_menu/submenu", dropdownMenuSubmenu)
+	static("dropdown_menu/with_shortcuts", dropdownMenuWithShortcuts)
+}
+
+type dropdownMenuBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (d *dropdownMenuBasic) tick(n int) { d.ticks = n }
+
+func (d *dropdownMenuBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		d.chosen = e.get("value")
+		d.count++
+	}
+}
+
+templ (d *dropdownMenuBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "basic-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "basic-menu-button"}) {
+					{ tr(ctx, "Open") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "My Account") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "profile"}) {
+					{ tr(ctx, "Profile") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "billing"}) {
+					{ tr(ctx, "Billing") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "team"}) {
+					{ tr(ctx, "Team") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "subscription"}) {
+					{ tr(ctx, "Subscription") }
+				}
+			}
+		}
+		<p id="basic-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.count) }>
+			if d.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", d.chosen) }
+			} else {
+				{ tr(ctx, "Nothing chosen yet") }
+			}
+		</p>
+	</div>
+}
+
+type dropdownMenuDestructive struct {
+	chosen string
+}
+
+func (d *dropdownMenuDestructive) handle(e *Event) {
+	if e.Name == "row_action" {
+		d.chosen = e.get("value")
+	}
+}
+
+templ (d *dropdownMenuDestructive) view() {
+	<div id="example" class="flex items-center gap-4">
+		<span class="text-sm">{ tr(ctx, "Invoice 0042") }</span>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "row-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: tr(ctx, "More actions")})
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("row_action"), Value: "duplicate"}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+					{ tr(ctx, "Duplicate") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("row_action"), Value: "share"}) {
+					@ui.Icon(ui.IconProps{Name: "external-link"})
+					{ tr(ctx, "Share") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive", OnSelect: moja.Post("row_action"), Value: "delete"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+					{ tr(ctx, "Delete") }
+				}
+			}
+		}
+		<span id="row-menu-chosen" class="text-sm text-muted-foreground">
+			if d.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", d.chosen) }
+			}
+		</span>
+	</div>
+}
+
+templ dropdownMenuLinks() {
+	<div id="example">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "links-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "links-menu-button"}) {
+					{ tr(ctx, "Go to") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/"}) {
+					{ tr(ctx, "Home") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/components/icon"}) {
+					{ tr(ctx, "Icon docs") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/r/registry.json"}) {
+					{ tr(ctx, "Registry file") }
+				}
+			}
+		}
+	</div>
+}
+
+type dropdownMenuRemount struct {
+	count int
+}
+
+func (d *dropdownMenuRemount) handle(e *Event) {
+	if e.Name == "add" {
+		d.count++
+	}
+}
+
+templ (d *dropdownMenuRemount) view() {
+	{{
+		projects := make([]string, d.count)
+		remount := make([]any, d.count)
+		for i := range d.count {
+			projects[i] = tr(ctx, "Project %{n}", "n", i+1)
+			remount[i] = projects[i]
+		}
+	}}
+	<div id="example" class="flex items-center gap-4">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "projects-menu", RemountOn: remount}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Projects") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+				for _, project := range projects {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Value: project}) {
+						{ project }
+					}
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{Variant: "ghost", ID: "projects-add", Attrs: moja.OnClick(moja.Post("add"))}) {
+			@ui.Icon(ui.IconProps{Name: "plus"})
+			{ tr(ctx, "Add a project") }
+		}
+	</div>
+}
+
+templ dropdownMenuWithShortcuts() {
+	<div id="example">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "shortcuts-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "shortcuts-menu-button"}) {
+					{ tr(ctx, "Open") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+						{ tr(ctx, "My Account") }
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Profile") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⇧⌘P
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Billing") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘B
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Settings") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘S
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Keyboard shortcuts") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘K
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Team") }
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "New Team") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							⌘T
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					{ tr(ctx, "Support") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {
+					{ tr(ctx, "API") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					{ tr(ctx, "Log out") }
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⇧⌘Q
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dropdownMenuAvatar() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-avatar"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{
+					Variant: "ghost",
+					Size:    "icon",
+					Class:   "rounded-full",
+					Label:   "AJ · " + tr(ctx, "Open account menu"),
+				}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							{ "AJ" }
+						}
+					}
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ "Amina Juma" }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "user"})
+					{ tr(ctx, "Profile") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "bell"})
+					{ tr(ctx, "Notifications") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "log-out"})
+					{ tr(ctx, "Sign out") }
+				}
+			}
+		}
+	</div>
+}
+
+type dropdownMenuCheckboxes struct {
+	icons bool
+	shown map[string]bool
+}
+
+func (d *dropdownMenuCheckboxes) handle(e *Event) {
+	if e.Name == "show" {
+		val := e.get("value")
+		if e.get("checked") == "true" {
+			d.shown[val] = true
+		} else {
+			delete(d.shown, val)
+		}
+	}
+}
+
+templ (d *dropdownMenuCheckboxes) view() {
+	{{
+		id := "menu-checkboxes"
+		trigger := tr(ctx, "View")
+		if d.icons {
+			id = "menu-checkbox-icons"
+			trigger = tr(ctx, "Panels")
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ trigger }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "Show") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "status",
+					Checked:  d.shown["status"],
+					OnChange: moja.Post("show"),
+				}) {
+					if d.icons {
+						@ui.Icon(ui.IconProps{Name: "info"})
+					}
+					{ tr(ctx, "Status bar") }
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "activity",
+					Checked:  d.shown["activity"],
+					OnChange: moja.Post("show"),
+				}) {
+					if d.icons {
+						@ui.Icon(ui.IconProps{Name: "phone"})
+					}
+					{ tr(ctx, "Activity") }
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "panel",
+					Checked:  d.shown["panel"],
+					OnChange: moja.Post("show"),
+				}) {
+					if d.icons {
+						@ui.Icon(ui.IconProps{Name: "panel-left"})
+					}
+					{ tr(ctx, "Side panel") }
+				}
+			}
+		}
+	</div>
+}
+
+templ dropdownMenuComplex() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-complex"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Conversation") }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-56"}) {
+				@ui.DropdownMenuGroup(ui.PartProps{}) {
+					@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+						{ tr(ctx, "This conversation") }
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "user"})
+						{ tr(ctx, "Assign to me") }
+						@ui.DropdownMenuShortcut(ui.PartProps{}) {
+							{ "⌘A" }
+						}
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "mail"})
+						{ tr(ctx, "Mark as unread") }
+					}
+					@ui.DropdownMenuSub(ui.PartProps{}) {
+						@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+							@ui.Icon(ui.IconProps{Name: "users"})
+							{ tr(ctx, "Hand to a team") }
+						}
+						@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-40"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+								{ tr(ctx, "Sales") }
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+								{ tr(ctx, "Support") }
+							}
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+					{ tr(ctx, "Export") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+					@ui.Icon(ui.IconProps{Name: "circle-x"})
+					{ tr(ctx, "Delete") }
+				}
+			}
+		}
+	</div>
+}
+
+templ dropdownMenuIcons() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-icons"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Account") }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "user"})
+					{ tr(ctx, "Profile") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "credit-card"})
+					{ tr(ctx, "Billing") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "settings"})
+					{ tr(ctx, "Settings") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "log-out"})
+					{ tr(ctx, "Sign out") }
+				}
+			}
+		}
+	</div>
+}
+
+type dropdownMenuRadio struct {
+	icons bool
+	sort  string
+}
+
+func (d *dropdownMenuRadio) handle(e *Event) {
+	if e.Name == "sort" {
+		d.sort = e.get("value")
+	}
+}
+
+templ (d *dropdownMenuRadio) view() {
+	{{
+		id := "menu-radio-group"
+		trigger := tr(ctx, "Sort")
+		if d.icons {
+			id = "menu-radio-icons"
+			trigger = tr(ctx, "Order")
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ trigger }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "Sort by") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "sort",
+					Value:    d.sort,
+					OnChange: moja.Post("sort"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "newest"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-down"})
+						}
+						{ tr(ctx, "Newest first") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "oldest"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-up"})
+						}
+						{ tr(ctx, "Oldest first") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "name"}) {
+						if d.icons {
+							@ui.Icon(ui.IconProps{Name: "arrow-up-down"})
+						}
+						{ tr(ctx, "Name") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dropdownMenuRTL() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-rtl"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Actions") }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "user"})
+					{ tr(ctx, "Profile") }
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					@ui.Icon(ui.IconProps{Name: "settings"})
+					{ tr(ctx, "Settings") }
+				}
+			}
+		}
+	</div>
+}
+
+templ dropdownMenuSubmenu() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "menu-submenu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Actions") }
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start", Class: "w-52"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					{ tr(ctx, "Assign to me") }
+				}
+				@ui.DropdownMenuSub(ui.PartProps{}) {
+					@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+						{ tr(ctx, "Move to") }
+					}
+					@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-44"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Sales") }
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Support") }
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+					{ tr(ctx, "Archive") }
+				}
+			}
+		}
+	</div>
+}

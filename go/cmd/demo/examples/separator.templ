@@ -1,0 +1,132 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("separator/horizontal", separatorHorizontal)
+	static("separator/label", separatorLabel)
+	static("separator/lines", separatorLines)
+	static("separator/list", separatorList)
+	static("separator/menu", separatorMenu)
+	static("separator/rtl", separatorRTL)
+	static("separator/semantic", separatorSemantic)
+	static("separator/vertical", separatorVertical)
+}
+
+templ separatorHorizontal() {
+	<div id="example" class="w-full max-w-sm p-6">
+		<div class="space-y-1">
+			<h4 class="text-sm leading-none font-medium">{ tr(ctx, "Component library") }</h4>
+			<p class="text-sm text-muted-foreground">
+				{ tr(ctx, "An open-source set of LiveView components.") }
+			</p>
+		</div>
+		@ui.Separator(ui.SeparatorProps{Class: "my-4"})
+		<div class="text-sm">
+			{ tr(ctx, "Read the docs, copy a component, make it yours.") }
+		</div>
+	</div>
+}
+
+templ separatorLabel() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords(tr(ctx, "or"))})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords(tr(ctx, "Today")), Align: "start"})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords(tr(ctx, "Total")), Align: "end", Variant: "dashed"})
+		@ui.Separator(ui.SeparatorProps{Label: separatorWords(tr(ctx, "Next step")), Variant: "fade"})
+	</div>
+}
+
+templ separatorLines() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Separator(ui.SeparatorProps{})
+		@ui.Separator(ui.SeparatorProps{Variant: "dashed"})
+		@ui.Separator(ui.SeparatorProps{Variant: "dotted"})
+		@ui.Separator(ui.SeparatorProps{Variant: "fade"})
+		<div class="flex h-6 items-center justify-center gap-6 text-sm">
+			<span>{ tr(ctx, "Home") }</span>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Variant: "dashed"})
+			<span>{ tr(ctx, "Reports") }</span>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Variant: "fade"})
+			<span>{ tr(ctx, "Sales") }</span>
+		</div>
+	</div>
+}
+
+templ separatorSemantic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-4 p-6 text-sm">
+		<p>{ tr(ctx, "Settings") }</p>
+		@ui.Separator(ui.SeparatorProps{Semantic: true})
+		<p>{ tr(ctx, "Account") }</p>
+		<div class="flex h-5 items-center gap-4">
+			<span>{ tr(ctx, "Profile") }</span>
+			@ui.Separator(ui.SeparatorProps{Semantic: true, Orientation: "vertical"})
+			<span>{ tr(ctx, "Security") }</span>
+		</div>
+	</div>
+}
+
+templ separatorVertical() {
+	<div id="example" class="p-6">
+		<div class="flex h-5 items-center gap-4 text-sm">
+			<div>{ tr(ctx, "Blog") }</div>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical"})
+			<div>{ tr(ctx, "Docs") }</div>
+			@ui.Separator(ui.SeparatorProps{Orientation: "vertical"})
+			<div>{ tr(ctx, "Source") }</div>
+		</div>
+	</div>
+}
+
+templ separatorWords(text string) {
+	{ text }
+}
+
+templ separatorList() {
+	<div id="example" class="w-full max-w-sm text-sm">
+		<div>
+			<div class="flex justify-between py-2">
+				<span>{ tr(ctx, "Goods") }</span>
+				<span class="tabular-nums">{ "TZS 24,000" }</span>
+			</div>
+			@ui.Separator(ui.SeparatorProps{})
+			<div class="flex justify-between py-2">
+				<span>{ tr(ctx, "Delivery") }</span>
+				<span class="tabular-nums">{ "TZS 3,000" }</span>
+			</div>
+			@ui.Separator(ui.SeparatorProps{})
+			<div class="flex justify-between py-2 font-medium">
+				<span>{ tr(ctx, "Total") }</span>
+				<span class="tabular-nums">{ "TZS 27,000" }</span>
+			</div>
+		</div>
+	</div>
+}
+
+templ separatorMenu() {
+	<div id="example" class="flex items-stretch gap-4 text-sm">
+		<div>
+			<p class="font-medium">{ tr(ctx, "Orders") }</p>
+			<p class="text-muted-foreground">{ tr(ctx, "Today's work") }</p>
+		</div>
+		@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Class: "h-auto"})
+		<div>
+			<p class="font-medium">{ tr(ctx, "Stock") }</p>
+			<p class="text-muted-foreground">{ tr(ctx, "What is left") }</p>
+		</div>
+		@ui.Separator(ui.SeparatorProps{Orientation: "vertical", Class: "hidden h-auto sm:block"})
+		<div class="hidden sm:block">
+			<p class="font-medium">{ tr(ctx, "Reports") }</p>
+			<p class="text-muted-foreground">{ tr(ctx, "Each week") }</p>
+		</div>
+	</div>
+}
+
+templ separatorRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm text-sm">
+		<p class="font-medium">{ "مركز المساعدة" }</p>
+		<p class="text-muted-foreground">{ "إجابات قصيرة." }</p>
+		@ui.Separator(ui.SeparatorProps{Class: "my-4"})
+		<p>{ "اتصل بنا في أي وقت." }</p>
+	</div>
+}

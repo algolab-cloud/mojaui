@@ -1,0 +1,266 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+var (
+	attachmentStates = []string{"idle", "uploading", "processing", "error", "done"}
+
+	attachmentStyles = moja.Variants{
+		Base: "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-xl border " +
+			"bg-card text-card-foreground transition-colors has-[>a,>button]:hover:bg-muted/50 " +
+			"data-[state=error]:border-destructive/30 data-[state=idle]:border-dashed",
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"default": "gap-2 text-sm has-data-[slot=attachment-content]:px-2.5 has-data-[slot=attachment-content]:py-2 " +
+					"has-data-[slot=attachment-media]:p-2",
+				"sm": "gap-2.5 text-xs has-data-[slot=attachment-content]:px-2 has-data-[slot=attachment-content]:py-1.5 " +
+					"has-data-[slot=attachment-media]:p-1.5",
+				"xs": "gap-1.5 rounded-lg text-xs has-data-[slot=attachment-content]:px-1.5 " +
+					"has-data-[slot=attachment-content]:py-1 has-data-[slot=attachment-media]:p-1",
+			}},
+			{Name: "orientation", Default: "horizontal", Values: map[string]string{
+				"horizontal": "min-w-40 items-center",
+				"vertical":   "w-24 flex-col has-data-[slot=attachment-content]:w-30",
+			}},
+		},
+	}
+
+	attachmentMediaStyles = moja.Variants{
+		Base: "relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg " +
+			"bg-muted text-foreground group-data-[orientation=vertical]/attachment:w-full " +
+			"group-data-[size=sm]/attachment:w-8 group-data-[size=xs]/attachment:w-7 " +
+			"group-data-[size=xs]/attachment:rounded-md group-data-[state=error]/attachment:bg-destructive/10 " +
+			"group-data-[state=error]/attachment:text-destructive " +
+			"group-data-[state=processing]/attachment:animate-pulse " +
+			"group-data-[state=uploading]/attachment:animate-pulse motion-reduce:animate-none " +
+			"[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 " +
+			"group-data-[orientation=vertical]/attachment:[&_svg:not([class*='size-'])]:size-6 " +
+			"group-data-[size=xs]/attachment:[&_svg:not([class*='size-'])]:size-3.5",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "icon", Values: map[string]string{
+				"icon": "",
+				"image": "opacity-60 group-data-[state=done]/attachment:opacity-100 " +
+					"group-data-[state=idle]/attachment:opacity-100 *:[img]:aspect-square " +
+					"*:[img]:w-full *:[img]:object-cover",
+			}},
+		},
+	}
+)
+
+// AttachmentProps configures a file, image or link attachment frame.
+type AttachmentProps struct {
+	ID string
+	// State: idle, uploading, processing, error or done (default).
+	State string
+	// Size: default, sm or xs.
+	Size string
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// Attachment renders the outer frame carrying state, size and orientation for its parts.
+func Attachment(p AttachmentProps) templ.Component {
+	state := or(p.State, "done")
+	if !slices.Contains(attachmentStates, state) {
+		return failed(fmt.Errorf("Attachment: invalid State %q (allowed: idle, uploading, processing, error, done)", p.State))
+	}
+	classes, err := attachmentStyles.Classes(p.Size, p.Orientation)
+	if err != nil {
+		return failed(fmt.Errorf("Attachment: %w", err))
+	}
+	return attachmentView(p, state, or(p.Size, "default"), or(p.Orientation, "horizontal"), moja.CN(classes, p.Class))
+}
+
+templ attachmentView(p AttachmentProps, state, size, orientation, classes string) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="attachment"
+		data-state={ state }
+		data-size={ size }
+		data-orientation={ orientation }
+		if state == "uploading" || state == "processing" {
+			aria-busy="true"
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AttachmentMediaProps configures the media square of an Attachment.
+type AttachmentMediaProps struct {
+	// Variant: icon (default) or image.
+	Variant string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// AttachmentMedia holds an icon, spinner or thumbnail.
+func AttachmentMedia(p AttachmentMediaProps) templ.Component {
+	variant := or(p.Variant, "icon")
+	classes, err := attachmentMediaStyles.Classes(variant)
+	if err != nil {
+		return failed(fmt.Errorf("AttachmentMedia: %w", err))
+	}
+	return attachmentMediaView(p, variant, moja.CN(classes, p.Class))
+}
+
+templ attachmentMediaView(p AttachmentMediaProps, variant, classes string) {
+	<div data-slot="attachment-media" data-variant={ variant } class={ classes } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// AttachmentContent holds AttachmentTitle and AttachmentDescription.
+templ AttachmentContent(p PartProps) {
+	<div
+		data-slot="attachment-content"
+		class={ moja.CN("max-w-full min-w-0 flex-1 leading-tight group-data-[orientation=vertical]/attachment:px-1", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AttachmentTitle renders the file name, truncated when it does not fit.
+templ AttachmentTitle(p PartProps) {
+	<span
+		data-slot="attachment-title"
+		class={ moja.CN("block max-w-full min-w-0 truncate font-medium", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// AttachmentDescription renders the secondary line under AttachmentTitle.
+templ AttachmentDescription(p PartProps) {
+	<span
+		data-slot="attachment-description"
+		class={ moja.CN(
+			"mt-0.5 block min-w-0 max-w-full truncate text-xs text-muted-foreground "+
+				"group-data-[state=error]/attachment:text-destructive",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// AttachmentActions holds AttachmentAction buttons above any AttachmentTrigger.
+templ AttachmentActions(p PartProps) {
+	<div
+		data-slot="attachment-actions"
+		class={ moja.CN(
+			"relative z-20 flex shrink-0 items-center "+
+				"group-data-[orientation=vertical]/attachment:absolute "+
+				"group-data-[orientation=vertical]/attachment:top-3 "+
+				"group-data-[orientation=vertical]/attachment:end-3 "+
+				"group-data-[orientation=vertical]/attachment:gap-1",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AttachmentActionProps configures an action button inside AttachmentActions.
+type AttachmentActionProps struct {
+	// Variant of the underlying Button. Defaults to "ghost".
+	Variant string
+	// Size of the underlying Button. Defaults to "icon-xs".
+	Size     string
+	Label    string
+	Href     string
+	Patch    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// AttachmentAction renders a small ghost Button for removing, retrying or downloading.
+templ AttachmentAction(p AttachmentActionProps) {
+	{{
+		attrs := p.Attrs
+		if p.Patch != "" {
+			attrs = moja.Attrs(moja.PatchLink(p.Patch), attrs)
+		}
+	}}
+	@Button(ButtonProps{
+		Variant:  or(p.Variant, "ghost"),
+		Size:     or(p.Size, "icon-xs"),
+		Label:    p.Label,
+		Href:     p.Href,
+		Disabled: p.Disabled,
+		Class:    p.Class,
+		Attrs:    attrs,
+	}) {
+		{ children... }
+	}
+}
+
+// AttachmentTriggerProps configures a button or link overlay covering the Attachment.
+type AttachmentTriggerProps struct {
+	// Label is the required accessible name.
+	Label string
+	Href  string
+	Patch string
+	// Type: button (default), submit or reset.
+	Type  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// AttachmentTrigger lays a button or link over the whole Attachment.
+func AttachmentTrigger(p AttachmentTriggerProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("AttachmentTrigger: needs a Label"))
+	}
+	typ := or(p.Type, "button")
+	if !slices.Contains([]string{"button", "submit", "reset"}, typ) {
+		return failed(fmt.Errorf("AttachmentTrigger: invalid Type %q (allowed: button, submit, reset)", p.Type))
+	}
+	classes := moja.CN("absolute inset-0 z-10 rounded-xl group-data-[size=xs]/attachment:rounded-lg", p.Class)
+	return attachmentTriggerView(p, typ, classes)
+}
+
+templ attachmentTriggerView(p AttachmentTriggerProps, typ, classes string) {
+	if p.Patch != "" {
+		<a { moja.PatchLink(p.Patch)... } data-slot="attachment-trigger" aria-label={ p.Label } class={ classes } { p.Attrs... }></a>
+	} else if p.Href != "" {
+		<a href={ p.Href } data-slot="attachment-trigger" aria-label={ p.Label } class={ classes } { p.Attrs... }></a>
+	} else {
+		<button type={ typ } data-slot="attachment-trigger" aria-label={ p.Label } class={ classes } { p.Attrs... }></button>
+	}
+}
+
+// AttachmentGroup renders a horizontally scrollable row of Attachments.
+templ AttachmentGroup(p PartProps) {
+	<div
+		data-slot="attachment-group"
+		role="group"
+		tabindex="0"
+		class={ moja.CN(
+			"flex min-w-0 snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain "+
+				"py-1 [scrollbar-width:none] *:data-[slot=attachment]:flex-none "+
+				"*:data-[slot=attachment]:snap-start",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}

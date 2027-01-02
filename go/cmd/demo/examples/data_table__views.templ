@@ -1,0 +1,423 @@
+package examples
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("data_table/detail", func() Example {
+		return &dataTableDetail{
+			table: moja.NewTableQuery(moja.TableQueryOptions{Expanded: []string{"1"}}),
+		}
+	})
+	live("data_table/frame", func() Example {
+		return &dataTableFrame{
+			table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 3, SortKeys: []string{"number", "customer", "amount"}}),
+		}
+	})
+	static("data_table/looks", dataTableLooks)
+	static("data_table/row_actions", dataTableRowActions)
+	static("data_table/rtl", dataTableRTL)
+	live("data_table/scroll", func() Example {
+		return &dataTableScroll{
+			table: moja.NewTableQuery(moja.TableQueryOptions{SortKeys: []string{"name"}}),
+		}
+	})
+	static("data_table/totals", dataTableTotals)
+	live("data_table/visibility", func() Example {
+		return &dataTableVisibility{columns: []string{"role", "paid"}}
+	})
+}
+
+// --- detail ---
+
+type dataTableDetail struct {
+	table moja.TableQuery
+}
+
+func (d *dataTableDetail) handle(e *Event) {
+	if e.Name == "expand" {
+		d.table = d.table.Expand(e.Form)
+	}
+}
+
+templ dataTableDetailPanel(o dataTableOrder) {
+	{{
+		delivery := 5_000
+		lines := []struct {
+			text   string
+			amount int
+		}{
+			{tr(ctx, "Goods"), o.amount - delivery},
+			{tr(ctx, "Delivery"), delivery},
+		}
+	}}
+	<dl class="grid gap-2 text-sm">
+		for _, line := range lines {
+			<div class="flex justify-between gap-4">
+				<dt class="text-muted-foreground">{ line.text }</dt>
+				<dd class="tabular-nums">{ dataTableMoney(line.amount) }</dd>
+			</div>
+		}
+	</dl>
+}
+
+templ (d *dataTableDetail) view() {
+	{{ q := d.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:       "orders-detail",
+			Label:    tr(ctx, "Orders"),
+			Rows:     dataTableOrders(),
+			Query:    &q,
+			RowKey:   func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			OnExpand: moja.Post("expand"),
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: tr(ctx, "Order number"), Class: "font-medium", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: tr(ctx, "Customer"), Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: tr(ctx, "Status"), Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: tr(ctx, "Amount"), Align: "end", Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+			Detail: func(o dataTableOrder) templ.Component { return dataTableDetailPanel(o) },
+		})
+	</div>
+}
+
+// --- frame ---
+
+type dataTableFrame struct {
+	table moja.TableQuery
+	term  string
+}
+
+func (f *dataTableFrame) handle(e *Event) {
+	switch e.Name {
+	case "search":
+		f.term = e.get("term")
+		f.table = f.table.GoToPage(1)
+	case "sort":
+		f.table = f.table.Sort(e.Form)
+	case "page":
+		f.table = f.table.Paginate(e.Form)
+	}
+}
+
+templ dataTableFrameToolbar(term string) {
+	<p class="me-auto text-sm font-medium">{ tr(ctx, "Orders") }</p>
+	<form
+		id="orders-frame-search"
+		{ moja.On("change", moja.Post("search"))... }
+		{ moja.On("submit", moja.Post("search"))... }
+	>
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{Name: "term", Value: term},
+			Size:    "sm",
+			Class:   "w-44",
+			Attrs: templ.Attributes{
+				"aria-label":   tr(ctx, "Search orders"),
+				"placeholder":  tr(ctx, "Search orders…"),
+				"autocomplete": "off",
+				"phx-debounce": "200",
+			},
+		})
+	</form>
+	@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ tr(ctx, "New order") }
+	}
+}
+
+templ (f *dataTableFrame) view() {
+	{{
+		term := strings.ToLower(strings.TrimSpace(f.term))
+		var rows []dataTableOrder
+		for _, o := range dataTableOrders() {
+			if term == "" || strings.Contains(strings.ToLower(o.customer+o.number), term) {
+				rows = append(rows, o)
+			}
+		}
+		q := f.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:      "orders-frame",
+			Variant: "frame",
+			Label:   tr(ctx, "Orders"),
+			Rows:    rows,
+			Query:   &q,
+			RowKey:  func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			OnSort:  moja.Post("sort"),
+			OnPage:  moja.Post("page"),
+			Toolbar: dataTableFrameToolbar(f.term),
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: tr(ctx, "Order number"), SortKey: "number", Field: func(o dataTableOrder) any { return o.number }, Class: "font-medium", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: tr(ctx, "Customer"), SortKey: "customer", Field: func(o dataTableOrder) any { return o.customer }, Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: tr(ctx, "Status"), Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: tr(ctx, "Amount"), SortKey: "amount", Field: func(o dataTableOrder) any { return o.amount }, Align: "end", Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+			Empty: &ui.DataTableEmpty{Title: tr(ctx, "No order matches")},
+		})
+	</div>
+}
+
+// --- looks ---
+templ dataTableLooks() {
+	{{
+		cols := []ui.DataTableCol[dataTableOrder]{
+			{Label: tr(ctx, "Order number"), Class: "font-medium", Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+			{Label: tr(ctx, "Customer"), Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+			{Label: tr(ctx, "Status"), Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+			{Label: tr(ctx, "Amount"), Align: "end", Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+		}
+	}}
+	<div id="example" class="grid w-full gap-8 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:      "orders-striped",
+			Size:    "sm",
+			Striped: true,
+			Lines:   "none",
+			Label:   tr(ctx, "Striped orders"),
+			Rows:    dataTableOrders(),
+			RowKey:  func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			Columns: cols,
+		})
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:      "orders-cells",
+			Lines:   "cells",
+			Label:   tr(ctx, "Orders with cell lines"),
+			Rows:    dataTableOrders(),
+			RowKey:  func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			Columns: cols,
+		})
+	</div>
+}
+
+// --- row_actions ---
+templ dataTableRowActionMenu(m dataTableMember) {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: fmt.Sprintf("data-table-actions-%d", m.id)}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+			@ui.Button(ui.ButtonProps{
+				Variant: "ghost",
+				Size:    "icon-sm",
+				Label:   tr(ctx, "Actions for %{name}", "name", m.name),
+			}) {
+				@ui.Icon(ui.IconProps{Name: "ellipsis"})
+			}
+		}
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+				{ tr(ctx, "View") }
+			}
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+				{ tr(ctx, "Remove") }
+			}
+		}
+	}
+}
+
+templ dataTableRowActions() {
+	<div id="example" class="grid w-full gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:     "data-table-row-actions",
+			Label:  tr(ctx, "Team"),
+			Rows:   dataTableMembers(),
+			RowKey: func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: []ui.DataTableCol[dataTableMember]{
+				{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+				{Label: tr(ctx, "Role"), Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableRoleLabel(ctx, m.role)) }},
+				{Label: tr(ctx, "Paid"), Align: "end", Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableMoney(m.paid)) }},
+			},
+			Action: func(m dataTableMember) templ.Component { return dataTableRowActionMenu(m) },
+		})
+	</div>
+}
+
+// --- rtl ---
+templ dataTableRTL() {
+	<div id="example" dir="rtl" class="grid w-full gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:     "data-table-rtl",
+			Label:  tr(ctx, "Team"),
+			Rows:   dataTableMembers(),
+			RowKey: func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: []ui.DataTableCol[dataTableMember]{
+				{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+				{Label: tr(ctx, "Role"), Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableRoleLabel(ctx, m.role)) }},
+				{Label: tr(ctx, "Paid"), Align: "end", Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableMoney(m.paid)) }},
+			},
+		})
+	</div>
+}
+
+// --- scroll ---
+
+type dataTableBranch struct {
+	id     int
+	name   string
+	income [6]int
+}
+
+func dataTableBranches() []dataTableBranch {
+	names := []string{"Arusha", "Dodoma", "Iringa", "Kigoma", "Mbeya", "Morogoro", "Moshi", "Mtwara", "Mwanza", "Songea", "Tabora", "Tanga"}
+	out := make([]dataTableBranch, len(names))
+	for i, name := range names {
+		n := i + 1
+		var inc [6]int
+		for m := 0; m < 6; m++ {
+			inc[m] = 100_000*n + 35_000*(m+1)
+		}
+		out[i] = dataTableBranch{id: n, name: name, income: inc}
+	}
+	return out
+}
+
+type dataTableScroll struct {
+	table moja.TableQuery
+}
+
+func (s *dataTableScroll) handle(e *Event) {
+	if e.Name == "sort" {
+		s.table = s.table.Sort(e.Form)
+	}
+}
+
+templ (s *dataTableScroll) view() {
+	{{
+		months := []string{
+			tr(ctx, "January"), tr(ctx, "February"), tr(ctx, "March"),
+			tr(ctx, "April"), tr(ctx, "May"), tr(ctx, "June"),
+		}
+		cols := make([]ui.DataTableCol[dataTableBranch], 0, 7)
+		cols = append(cols, ui.DataTableCol[dataTableBranch]{
+			Label:   tr(ctx, "Branch"),
+			SortKey: "name",
+			Field:   func(b dataTableBranch) any { return b.name },
+			Class:   "font-medium",
+			Pinned:  true,
+			Cell:    func(b dataTableBranch) templ.Component { return dataTableText(b.name) },
+		})
+		for idx, month := range months {
+			mIdx := idx
+			cols = append(cols, ui.DataTableCol[dataTableBranch]{
+				Label: month,
+				Align: "end",
+				Cell:  func(b dataTableBranch) templ.Component { return dataTableText(dataTableMoney(b.income[mIdx])) },
+			})
+		}
+		q := s.table
+	}}
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableBranch]{
+			ID:          "branches",
+			ScrollClass: "max-h-72",
+			Label:       tr(ctx, "Income by branch"),
+			Rows:        dataTableBranches(),
+			Query:       &q,
+			RowKey:      func(b dataTableBranch) string { return strconv.Itoa(b.id) },
+			OnSort:      moja.Post("sort"),
+			Columns:     cols,
+		})
+	</div>
+}
+
+// --- totals ---
+templ dataTableTotals() {
+	{{
+		orders := dataTableOrders()
+		sum := 0
+		for _, o := range orders {
+			sum += o.amount
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableOrder]{
+			ID:     "orders-totals",
+			Label:  tr(ctx, "Orders"),
+			Rows:   orders,
+			RowKey: func(o dataTableOrder) string { return strconv.Itoa(o.id) },
+			Columns: []ui.DataTableCol[dataTableOrder]{
+				{Label: tr(ctx, "Order number"), Class: "font-medium", Foot: tr(ctx, "Total"), Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.number) }},
+				{Label: tr(ctx, "Customer"), Cell: func(o dataTableOrder) templ.Component { return dataTableText(o.customer) }},
+				{Label: tr(ctx, "Status"), Cell: func(o dataTableOrder) templ.Component { return dataTableOrderStatus(o.status) }},
+				{Label: tr(ctx, "Amount"), Align: "end", Foot: dataTableMoney(sum), Cell: func(o dataTableOrder) templ.Component { return dataTableText(dataTableMoney(o.amount)) }},
+			},
+		})
+	</div>
+}
+
+// --- visibility ---
+
+type dataTableVisibility struct {
+	columns []string
+}
+
+func (v *dataTableVisibility) handle(e *Event) {
+	if e.Name == "column" {
+		col := e.get("value")
+		checked := e.get("checked") == "true"
+		v.columns = slices.DeleteFunc(v.columns, func(s string) bool { return s == col })
+		if checked {
+			v.columns = append([]string{col}, v.columns...)
+		}
+	}
+}
+
+templ (v *dataTableVisibility) view() {
+	{{
+		cols := []ui.DataTableCol[dataTableMember]{
+			{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+		}
+		if slices.Contains(v.columns, "role") {
+			cols = append(cols, ui.DataTableCol[dataTableMember]{
+				Label: tr(ctx, "Role"),
+				Cell:  func(m dataTableMember) templ.Component { return dataTableText(dataTableRoleLabel(ctx, m.role)) },
+			})
+		}
+		if slices.Contains(v.columns, "paid") {
+			cols = append(cols, ui.DataTableCol[dataTableMember]{
+				Label: tr(ctx, "Paid"),
+				Align: "end",
+				Cell:  func(m dataTableMember) templ.Component { return dataTableText(dataTableMoney(m.paid)) },
+			})
+		}
+	}}
+	<div id="example" class="grid w-full gap-4 p-6">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "data-table-columns"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Class: "justify-self-end"}) {
+					{ tr(ctx, "Columns") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "role",
+					Checked:  slices.Contains(v.columns, "role"),
+					OnChange: moja.Post("column"),
+				}) {
+					{ tr(ctx, "Role") }
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "paid",
+					Checked:  slices.Contains(v.columns, "paid"),
+					OnChange: moja.Post("column"),
+				}) {
+					{ tr(ctx, "Paid") }
+				}
+			}
+		}
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:      "data-table-visibility",
+			Label:   tr(ctx, "Team"),
+			Rows:    dataTableMembers(),
+			RowKey:  func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: cols,
+		})
+	</div>
+}

@@ -1,0 +1,160 @@
+package examples
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sonner/action", func() Example { return &sonnerAction{} })
+	live("sonner/flash", func() Example { return sonnerFlash{} })
+	live("sonner/promise_like", func() Example { return &sonnerPromiseLike{} })
+	live("sonner/push_event", func() Example { return sonnerPushEvent{} })
+	live("sonner/variants", func() Example { return sonnerVariants{} })
+}
+
+type sonnerAction struct{ archived, undone int }
+
+func (s *sonnerAction) handle(e *Event) {
+	switch e.Name {
+	case "archive":
+		s.archived++
+		e.then(moja.Toast{
+			Title: tr(e.ctx, "Message archived"), Action: tr(e.ctx, "Undo"), ActionPost: "undo", ActionTarget: "#example",
+		}.Show())
+	case "undo":
+		s.archived = max(s.archived-1, 0)
+		s.undone++
+	}
+}
+
+templ (s *sonnerAction) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Button(ui.ButtonProps{ID: "sonner-archive", Variant: "outline", Attrs: moja.OnClick(moja.Post("archive"))}) {
+			{ tr(ctx, "Archive message") }
+		}
+		<p id="sonner-archived" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Archived: %{count}", "count", s.archived) }
+		</p>
+		<p id="sonner-undone" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Undone: %{count}", "count", s.undone) }
+		</p>
+	</div>
+}
+
+// Messages for the page that comes next. On the same page, a toast with the
+// answer is enough.
+type sonnerFlash struct{}
+
+func (sonnerFlash) handle(e *Event) {
+	to := place(e.ctx).Next
+	switch e.Name {
+	case "flash":
+		to = place(e.ctx).This
+		switch e.get("kind") {
+		case "info":
+			e.Flash.Set("info", tr(e.ctx, "Your profile was updated."))
+		case "success":
+			e.Flash.Set("success", tr(e.ctx, "The invoice was sent."))
+		case "error":
+			e.Flash.Set("error", tr(e.ctx, "The payment failed."))
+		}
+	case "save-and-continue":
+		e.Flash.Set("success", tr(e.ctx, "Saved. This is the next page."))
+	}
+	e.then(moja.Visit(to))
+}
+
+templ (sonnerFlash) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, kind := range [][2]string{{"info", tr(ctx, "Info")}, {"success", tr(ctx, "Success")}, {"error", tr(ctx, "Error")}} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-flash-" + kind[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "flash", "phx-value-kind": kind[0]},
+			}) {
+				{ kind[1] }
+			}
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-save", Attrs: moja.OnClick(moja.Post("save-and-continue"))}) {
+			{ tr(ctx, "Save and continue") }
+		}
+		@ui.Button(ui.ButtonProps{ID: "sonner-flash-continue", Variant: "ghost", Attrs: moja.OnClick(moja.Post("continue"))}) {
+			{ tr(ctx, "Continue without saving") }
+		}
+	</div>
+}
+
+// While the work goes on, the page asks for its end. The work here is a timer.
+type sonnerPromiseLike struct{ saving bool }
+
+func (s *sonnerPromiseLike) handle(e *Event) {
+	switch e.Name {
+	case "save":
+		s.saving = true
+		e.then(moja.Toast{Title: tr(e.ctx, "Saving settings…"), ID: "settings-save", Variant: "loading"}.Show())
+		e.after(1500*time.Millisecond, "saved", nil)
+	case "saved":
+		s.saving = false
+		e.then(moja.Toast{
+			Title: tr(e.ctx, "Settings saved"), Description: tr(e.ctx, "Your changes are live."), ID: "settings-save", Variant: "success",
+		}.Show())
+	}
+}
+
+templ (s *sonnerPromiseLike) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-save", Loading: s.saving, Attrs: moja.OnClick(moja.Post("save"))}) {
+			{ tr(ctx, "Save settings") }
+		}
+	</div>
+}
+
+type sonnerPushEvent struct{}
+
+func (sonnerPushEvent) handle(e *Event) {
+	e.then(moja.Toast{
+		Title: tr(e.ctx, "Event has been created"), Description: tr(e.ctx, "Sunday, December 03, 2023 at 9:00 AM"),
+		Duration: 2 * time.Second,
+	}.Show())
+}
+
+templ (sonnerPushEvent) view() {
+	<div id="example">
+		@ui.Button(ui.ButtonProps{ID: "sonner-push", Variant: "outline", Attrs: moja.OnClick(moja.Post("show"))}) {
+			{ tr(ctx, "Show toast") }
+		}
+	</div>
+}
+
+type sonnerVariants struct{}
+
+func (sonnerVariants) handle(e *Event) {
+	text := map[string]string{
+		"default": tr(e.ctx, "Event has been created"),
+		"success": tr(e.ctx, "Event has been created"),
+		"info":    tr(e.ctx, "Be at the area 10 minutes before the event time"),
+		"warning": tr(e.ctx, "Event start time cannot be earlier than 8am"),
+		"error":   tr(e.ctx, "Event has not been created"),
+	}[e.get("variant")]
+	if text != "" {
+		e.then(moja.Toast{Title: text, Variant: e.get("variant")}.Show())
+	}
+}
+
+templ (sonnerVariants) view() {
+	<div id="example" class="flex flex-wrap items-center gap-2">
+		for _, variant := range [][2]string{
+			{"default", tr(ctx, "Default")}, {"success", tr(ctx, "Success")}, {"info", tr(ctx, "Info")},
+			{"warning", tr(ctx, "Warning")}, {"error", tr(ctx, "Error")},
+		} {
+			@ui.Button(ui.ButtonProps{
+				ID: "sonner-variant-" + variant[0], Variant: "outline",
+				Attrs: templ.Attributes{"phx-click": "show", "phx-value-variant": variant[0]},
+			}) {
+				{ variant[1] }
+			}
+		}
+	</div>
+}

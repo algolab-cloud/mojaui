@@ -1,0 +1,191 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl nativeSelectBasic() {\n\t{{ fruits := nativeSelectFruits(ctx) }}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-fruit\"}) {\n\t\t\t\tFruit\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-fruit\", Name: \"fruit\"},\n\t\t\t\tOptions: fruits,\n\t\t\t\tPrompt:  \"Choose a fruit\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-small\"}) {\n\t\t\t\tSmall\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-small\", Name: \"small\", Value: \"banana\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tOptions: fruits,\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n\nfunc nativeSelectFruits(ctx context.Context) []ui.SelectOption {\n\treturn []ui.SelectOption{\n\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t{Label: \"Mango\", Value: \"mango\"},\n\t\t{Label: \"Orange\", Value: \"orange\"},\n\t}\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectDisabled() {\n\t{{\n\t\tfruits := []ui.SelectOption{\n\t\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\tControl: ui.Control{ID: \"example-bare\", Disabled: true},\n\t\t\tOptions: fruits,\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Fruit\"},\n\t\t})\n\t\t<div class=\"group grid gap-2\" data-disabled=\"true\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-labelled\"}) {\n\t\t\t\tFruit, dimmed with its select\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-labelled\", Value: \"banana\", Disabled: true},\n\t\t\t\tOptions: fruits,\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "groups": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectGroups() {\n\t{{\n\t\tfood := []ui.SelectOption{\n\t\t\t{Label: \"Fruit\", Options: []ui.SelectOption{\n\t\t\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t\t\t{Label: \"Mango\", Value: \"mango\"},\n\t\t\t}},\n\t\t\t{Label: \"Vegetables\", Options: []ui.SelectOption{\n\t\t\t\t{Label: \"Carrot\", Value: \"carrot\"},\n\t\t\t\t{Label: \"Spinach\", Value: \"spinach\"},\n\t\t\t}},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-options\"}) {\n\t\t\t\tFood, from options\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-options\", Name: \"food\"},\n\t\t\t\tOptions: food,\n\t\t\t\tPrompt:  \"Choose a food\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-parts\"}) {\n\t\t\t\tFood, from parts\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-parts\", Name: \"food_parts\"},\n\t\t\t}) {\n\t\t\t\t@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: \"Fruit\"}) {\n\t\t\t\t\t@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: \"apple\"}) {\n\t\t\t\t\t\tApple\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: \"banana\", Disabled: true}) {\n\t\t\t\t\t\tBanana, sold out\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: \"Vegetables\"}) {\n\t\t\t\t\t@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: \"carrot\"}) {\n\t\t\t\t\t\tCarrot\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectInvalid() {\n\t{{\n\t\ttown := ui.FieldProps{\n\t\t\tID: \"example-town\", Name: \"town\", Label: \"Town\",\n\t\t\tErrors: []string{\"Choose a town.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.Field(town) {\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: town.Control(),\n\t\t\t\tPrompt:  \"Choose a town\",\n\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t{Label: \"Arusha\", Value: \"Arusha\"},\n\t\t\t\t\t{Label: \"Dodoma\", Value: \"Dodoma\"},\n\t\t\t\t\t{Label: \"Mbeya\", Value: \"Mbeya\"},\n\t\t\t\t\t{Label: \"Mwanza\", Value: \"Mwanza\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectLooks() {\n\t{{\n\t\tmethods := []ui.SelectOption{\n\t\t\t{Label: \"Cash\", Value: \"cash\"},\n\t\t\t{Label: \"Card\", Value: \"card\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-outline\"}) {\n\t\t\t\tOutline\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-outline\", Name: \"outline\"},\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tOptions: methods,\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-filled\"}) {\n\t\t\t\tFilled\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-filled\", Name: \"filled\"},\n\t\t\t\tVariant: \"filled\",\n\t\t\t\tOptions: methods,\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-underline\"}) {\n\t\t\t\tUnderline\n\t\t\t}\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-underline\", Name: \"underline\"},\n\t\t\t\tVariant: \"underline\",\n\t\t\t\tOptions: methods,\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-xs\">\n\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\tControl: ui.Control{ID: \"example-city\", Name: \"city_ar\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"المدينة\"},\n\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t{Label: \"دار السلام\", Value: \"dar\"},\n\t\t\t\t{Label: \"أروشا\", Value: \"arusha\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl nativeSelectWithField() {\n\t{{\n\t\tcountries := []ui.SelectOption{\n\t\t\t{Label: \"Kenya\", Value: \"ke\"},\n\t\t\t{Label: \"Tanzania\", Value: \"tz\"},\n\t\t\t{Label: \"Uganda\", Value: \"ug\"},\n\t\t}\n\t}}\n\t{{ name := ui.FieldProps{ID: \"example-name\", Name: \"name\", Label: \"Name\"} }}\n\t{{\n\t\thome := ui.FieldProps{\n\t\t\tID: \"example-home\", Name: \"home\", Value: \"tz\",\n\t\t\tLabel: \"Home country\", Description: \"Where you live now.\",\n\t\t}\n\t}}\n\t{{\n\t\twork := ui.FieldProps{\n\t\t\tID: \"example-work\", Name: \"work\",\n\t\t\tLabel: \"Work country\", Errors: []string{\"Choose a country.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(name) {\n\t\t\t@ui.Input(ui.InputProps{Control: name.Control()})\n\t\t}\n\t\t@ui.Field(home) {\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{Control: home.Control(), Options: countries})\n\t\t}\n\t\t@ui.Field(work) {\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: work.Control(),\n\t\t\t\tOptions: countries,\n\t\t\t\tPrompt:  \"Choose a country\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "NativeSelect",
+   "call": "NativeSelect(p NativeSelectProps)",
+   "doc": "NativeSelect is a native <select> with a Lucide chevron.",
+   "props": "NativeSelectProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values holds the chosen values when Multiple is true."
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": "Options are rendered before children. Use SelectOption.Options for optgroups."
+    },
+    {
+     "name": "Prompt",
+     "type": "string",
+     "doc": "Prompt adds an empty first option with this text."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Multiple",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the <select>, WrapperClass to the outer div, Attrs to <select>."
+    },
+    {
+     "name": "WrapperClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NativeSelectOption",
+   "call": "NativeSelectOption(p NativeSelectOptionProps)",
+   "doc": "NativeSelectOption is an option part for NativeSelect.",
+   "props": "NativeSelectOptionProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Selected",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NativeSelectOptgroup",
+   "call": "NativeSelectOptgroup(p NativeSelectOptgroupProps)",
+   "doc": "NativeSelectOptgroup is a group of options for NativeSelect.",
+   "props": "NativeSelectOptgroupProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SelectOption",
+   "doc": "SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value (\"All\") is a choice like the others.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

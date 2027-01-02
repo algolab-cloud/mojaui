@@ -1,0 +1,174 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("time_input/basic", timeInputBasic)
+	static("time_input/bounds", timeInputBounds)
+	live("time_input/form", func() Example { return &timeInputForm{} })
+	live("time_input/server_value", func() Example { return &timeInputServerValue{} })
+	static("time_input/twelve_hour", timeInputTwelveHour)
+}
+
+templ timeInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-start-label", For: "example-start"}) {
+				{ tr(ctx, "Start time") }
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-start", Name: "start", Value: "09:30"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-end-label", For: "example-end"}) {
+				{ tr(ctx, "End time") }
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end"},
+			})
+		</div>
+	</div>
+}
+
+templ timeInputBounds() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-visit-label", For: "example-visit"}) {
+			{ tr(ctx, "Visit time") }
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:    ui.Control{ID: "example-visit", Name: "visit"},
+			Min:        "08:00",
+			Max:        "17:00",
+			MinuteStep: 15,
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "From 08:00 to 17:00, every 15 minutes.") }
+		</p>
+	</div>
+}
+
+type timeInputForm struct {
+	at    string
+	saved string
+	used  bool
+}
+
+func (t *timeInputForm) handle(e *Event) {
+	t.at = e.get("booking[at]")
+	switch e.Name {
+	case "validate":
+		t.used = moja.Used(e.Form, "booking[at]")
+	case "save":
+		t.used = true
+		if t.at != "" {
+			t.saved = t.at
+		} else {
+			t.saved = ""
+		}
+	}
+}
+
+templ (t *timeInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_at",
+			Name:        "booking[at]",
+			Value:       t.at,
+			Label:       tr(ctx, "Pick-up time"),
+			Description: tr(ctx, "When we should collect the parcel."),
+		}
+		if t.used && t.at == "" {
+			field.Errors = []string{tr(ctx, "can't be blank")}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.TimeInput(ui.TimeInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Save") }
+			}
+			if t.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Saved:") } <span dir="ltr">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+
+type timeInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (t *timeInputServerValue) tick(n int) { t.count = n }
+
+func (t *timeInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("to")
+	case "changed":
+		t.value = e.get("time")
+		t.changes++
+	}
+}
+
+templ (t *timeInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-time-label", For: "example-time"}) {
+				{ tr(ctx, "Meeting time") }
+			}
+			@ui.TimeInput(ui.TimeInputProps{
+				Control: ui.Control{ID: "example-time", Name: "time", Value: t.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "14:30"}),
+			}) {
+				{ tr(ctx, "Set to 14:30") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ t.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+
+templ timeInputTwelveHour() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-call-label", For: "example-call"}) {
+			{ tr(ctx, "Call me at") }
+		}
+		@ui.TimeInput(ui.TimeInputProps{
+			Control:   ui.Control{ID: "example-call", Name: "call_at", Value: "16:45"},
+			HourCycle: "12",
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Type the digits, then A or P.") }
+		</p>
+	</div>
+}

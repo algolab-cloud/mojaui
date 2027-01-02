@@ -1,0 +1,428 @@
+{
+ "examples": {
+  "crew": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSchedulerCrew() Example { return newSchedulerCrew() }\n\nfunc newSchedulerCrew() *schedulerCrew {\n\tjob := func(value, label, category, person string, start time.Time, hours int) ui.SchedulerEvent {\n\t\treturn ui.SchedulerEvent{\n\t\t\tValue:    value,\n\t\t\tLabel:    label,\n\t\t\tCategory: category,\n\t\t\tResource: person,\n\t\t\tStart:    start,\n\t\t\tEnd:      start.Add(time.Duration(hours) * time.Hour),\n\t\t}\n\t}\n\treturn &schedulerCrew{\n\t\tdate: schedDate(2026, 12, 29),\n\t\tmode: \"week\",\n\t\tjobs: []ui.SchedulerEvent{\n\t\t\tjob(\"a\", \"Wire the shop\", \"install\", \"amina\", schedAt(2026, 12, 28, 8, 0), 7),\n\t\t\tjob(\"b\", \"Meter check\", \"visit\", \"amina\", schedAt(2026, 12, 29, 9, 0), 5),\n\t\t\tjob(\"c\", \"New fuse box\", \"install\", \"baraka\", schedAt(2026, 12, 28, 9, 0), 8),\n\t\t\tjob(\"d\", \"Lights at the school\", \"repair\", \"baraka\", schedAt(2026, 12, 30, 8, 0), 9),\n\t\t\tjob(\"e\", \"Street lamps\", \"repair\", \"eshe\", schedAt(2026, 12, 29, 10, 0), 7),\n\t\t\tjob(\"f\", \"Safety visit\", \"visit\", \"eshe\", schedAt(2026, 12, 29, 13, 0), 4),\n\t\t\tjob(\"g\", \"Water tank\", \"install\", \"daudi\", schedAt(2026, 12, 28, 8, 0), 9),\n\t\t\tjob(\"h\", \"Leaking pipe\", \"repair\", \"daudi\", schedAt(2026, 12, 30, 8, 0), 6),\n\t\t\tjob(\"i\", \"Two taps\", \"repair\", \"hadija\", schedAt(2026, 12, 29, 8, 0), 6),\n\t\t\tjob(\"j\", \"Pump service\", \"visit\", \"hadija\", schedAt(2026, 12, 31, 9, 0), 8),\n\t\t\t{Value: \"k\", Label: \"Broken socket\", Category: \"repair\", Minutes: 240},\n\t\t\t{Value: \"l\", Label: \"New kitchen\", Category: \"install\", Minutes: 540},\n\t\t\t{Value: \"m\", Label: \"Meter reading\", Category: \"visit\", Minutes: 180, Badge: \"Urgent\"},\n\t\t},\n\t}\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n\nfunc schedParseDate(s string, fallback time.Time) time.Time {\n\tif t, err := time.Parse(\"2006-01-02\", s); err == nil {\n\t\treturn t\n\t}\n\treturn fallback\n}\n\ntype schedulerCrew struct {\n\tdate time.Time\n\tmode string\n\tjobs []ui.SchedulerEvent\n}\n\nfunc (c *schedulerCrew) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"show\":\n\t\tc.date = schedParseDate(e.get(\"date\"), c.date)\n\t\tif v := e.get(\"view\"); v != \"\" {\n\t\t\tc.mode = v\n\t\t}\n\tcase \"move\":\n\t\tc.jobs = ui.SchedulerMove(c.jobs, e.Form)\n\t}\n}\n\nfunc schedulerCrewPeople(ctx context.Context) []ui.SchedulerResource {\n\telectric := \"Electricity\"\n\twater := \"Water\"\n\tdays := []int{1, 2, 3, 4, 5, 6}\n\thours := [2]int{8, 17}\n\treturn []ui.SchedulerResource{\n\t\t{Value: \"amina\", Label: \"Amina Said\", Note: \"Leads the team\", Group: electric, Avatar: true, Hours: hours, Days: days},\n\t\t{\n\t\t\tValue: \"baraka\", Label: \"Baraka John\", Note: \"Electrician\", Group: electric, Avatar: true, Hours: hours, Days: days,\n\t\t\tOff: []ui.SchedulerOff{{Start: schedDate(2026, 12, 31), End: schedDate(2027, 1, 1), AllDay: true, Label: \"Leave\"}},\n\t\t},\n\t\t{Value: \"eshe\", Label: \"Eshe Omari\", Note: \"Electrician\", Group: electric, Avatar: true, Hours: hours, Days: days},\n\t\t{Value: \"daudi\", Label: \"Daudi Peter\", Note: \"Plumber\", Group: water, Avatar: true, Hours: hours, Days: days},\n\t\t{Value: \"hadija\", Label: \"Hadija Rajabu\", Note: \"Plumber\", Group: water, Avatar: true, Hours: hours, Days: days},\n\t}\n}\n\ntempl (c *schedulerCrew) view() {\n\t{{\n\t\tjobs := make([]ui.SchedulerEvent, len(c.jobs))\n\t\tfor i, j := range c.jobs {\n\t\t\tj.Label = j.Label\n\t\t\tif j.Badge != \"\" {\n\t\t\t\tj.Badge = j.Badge\n\t\t\t}\n\t\t\tjobs[i] = j\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full p-4\">\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:        \"example-board\",\n\t\t\tLabel:     \"Jobs of the crew\",\n\t\t\tNameLabel: \"Crew\",\n\t\t\tResources: schedulerCrewPeople(ctx),\n\t\t\tEvents:    jobs,\n\t\t\tCategories: []ui.SchedulerCategory{\n\t\t\t\t{Value: \"install\", Label: \"Installation\", Tone: \"chart-1\"},\n\t\t\t\t{Value: \"repair\", Label: \"Repair\", Tone: \"chart-2\"},\n\t\t\t\t{Value: \"visit\", Label: \"Visit\", Tone: \"chart-4\"},\n\t\t\t},\n\t\t\tDate:         c.date,\n\t\t\tView:         c.mode,\n\t\t\tNow:          schedAt(2026, 12, 29, 10, 40),\n\t\t\tWeekStartsOn: new(1),\n\t\t\tWaiting:      \"always\",\n\t\t\tLoad:         true,\n\t\t\tOnNavigate:   moja.Post(\"show\"),\n\t\t\tOnMove:       moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "looks": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl schedulerLooks() {\n\t{{\n\t\trows := []ui.SchedulerResource{\n\t\t\t{Value: \"1\", Label: \"Desk 1\"},\n\t\t\t{Value: \"2\", Label: \"Desk 2\"},\n\t\t}\n\t\tev := func(value, label, tone, row string, from, to int) ui.SchedulerEvent {\n\t\t\treturn ui.SchedulerEvent{\n\t\t\t\tValue:    value,\n\t\t\t\tLabel:    label,\n\t\t\t\tNote:     \"Asha K.\",\n\t\t\t\tTone:     tone,\n\t\t\t\tResource: row,\n\t\t\t\tStart:    schedAt(2026, 12, 29, from, 0),\n\t\t\t\tEnd:      schedAt(2026, 12, 29, to, 0),\n\t\t\t}\n\t\t}\n\t\tevents := []ui.SchedulerEvent{\n\t\t\tev(\"a\", \"Loan\", \"chart-1\", \"1\", 9, 11),\n\t\t\tev(\"b\", \"New account\", \"chart-2\", \"1\", 13, 15),\n\t\t\tev(\"c\", \"Card\", \"chart-4\", \"2\", 10, 12),\n\t\t\tev(\"d\", \"Savings\", \"chart-3\", \"2\", 14, 17),\n\t\t}\n\t\tpairs := [][2]string{{\"soft\", \"sm\"}, {\"outline\", \"default\"}, {\"edge\", \"lg\"}}\n\t}}\n\t<div id=\"example\" class=\"grid w-full gap-6 p-4\">\n\t\tfor _, pair := range pairs {\n\t\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\t\tID:          \"example-\" + pair[0],\n\t\t\t\tLabel:       pair[0],\n\t\t\t\tResources:   rows,\n\t\t\t\tEvents:      events,\n\t\t\t\tDate:        schedDate(2026, 12, 29),\n\t\t\t\tView:        \"day\",\n\t\t\t\tHideNowLine: true,\n\t\t\t\tFirstHour:   new(8),\n\t\t\t\tLastHour:    18,\n\t\t\t\tNameWidth:   \"8rem\",\n\t\t\t\tVariant:     pair[0],\n\t\t\t\tSize:        pair[1],\n\t\t\t})\n\t\t}\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:          \"example-own\",\n\t\t\tLabel:       \"Your own content\",\n\t\t\tResources:   rows,\n\t\t\tEvents:      events,\n\t\t\tDate:        schedDate(2026, 12, 29),\n\t\t\tView:        \"day\",\n\t\t\tHideNowLine: true,\n\t\t\tFirstHour:   new(8),\n\t\t\tLastHour:    18,\n\t\t\tNameWidth:   \"8rem\",\n\t\t\tTimeFormat:  \"12\",\n\t\t\tEventSlot:   schedulerLooksCustomEvent,\n\t\t})\n\t</div>\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n\n// --- looks -------------------------------------------------------------------\ntempl schedulerLooksCustomEvent(ev ui.SchedulerEvent) {\n\t<span class=\"block truncate\">{ ev.Note }</span>\n\t<span class=\"block truncate font-semibold\">{ ev.Label }</span>\n}\n",
+  "month": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSchedulerMonth() Example { return newSchedulerMonth() }\n\nfunc newSchedulerMonth() *schedulerMonth {\n\thire := func(value, label, category, car string, from, to int) ui.SchedulerEvent {\n\t\treturn ui.SchedulerEvent{\n\t\t\tValue:    value,\n\t\t\tLabel:    label,\n\t\t\tCategory: category,\n\t\t\tResource: car,\n\t\t\tStart:    schedDate(2026, 12, from),\n\t\t\tEnd:      schedDate(2026, 12, to),\n\t\t\tAllDay:   true,\n\t\t}\n\t}\n\treturn &schedulerMonth{\n\t\tdate: schedDate(2026, 12, 29),\n\t\tmode: \"month\",\n\t\thires: []ui.SchedulerEvent{\n\t\t\thire(\"a\", \"Asha K.\", \"out\", \"s1\", 1, 5),\n\t\t\thire(\"b\", \"Neema J.\", \"out\", \"s1\", 8, 15),\n\t\t\thire(\"c\", \"Juma R.\", \"booked\", \"s1\", 21, 30),\n\t\t\thire(\"d\", \"Rehema S.\", \"out\", \"s2\", 3, 12),\n\t\t\thire(\"e\", \"Baraka M.\", \"booked\", \"s2\", 18, 24),\n\t\t\thire(\"f\", \"Amina S.\", \"out\", \"s3\", 2, 8),\n\t\t\thire(\"g\", \"Daudi P.\", \"booked\", \"s3\", 19, 28),\n\t\t\thire(\"h\", \"Eshe O.\", \"out\", \"v1\", 5, 19),\n\t\t\thire(\"i\", \"Goma H.\", \"booked\", \"v1\", 22, 27),\n\t\t\thire(\"j\", \"Hadija R.\", \"out\", \"v2\", 9, 11),\n\t\t\thire(\"k\", \"Faraji M.\", \"booked\", \"v2\", 15, 29),\n\t\t},\n\t}\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n\nfunc schedParseDate(s string, fallback time.Time) time.Time {\n\tif t, err := time.Parse(\"2006-01-02\", s); err == nil {\n\t\treturn t\n\t}\n\treturn fallback\n}\n\ntype schedulerMonth struct {\n\tdate  time.Time\n\tmode  string\n\thires []ui.SchedulerEvent\n}\n\nfunc schedulerMonthCars(ctx context.Context) []ui.SchedulerResource {\n\tsmall := \"Small cars\"\n\tvans := \"Vans\"\n\treturn []ui.SchedulerResource{\n\t\t{Value: \"s1\", Label: fmt.Sprintf(\"Small %v\", 1), Group: small},\n\t\t{Value: \"s2\", Label: fmt.Sprintf(\"Small %v\", 2), Group: small},\n\t\t{\n\t\t\tValue: \"s3\", Label: fmt.Sprintf(\"Small %v\", 3), Group: small,\n\t\t\tOff: []ui.SchedulerOff{{Start: schedDate(2026, 12, 10), End: schedDate(2026, 12, 16), AllDay: true, Label: \"Repair\"}},\n\t\t},\n\t\t{Value: \"v1\", Label: fmt.Sprintf(\"Van %v\", 1), Group: vans},\n\t\t{Value: \"v2\", Label: fmt.Sprintf(\"Van %v\", 2), Group: vans},\n\t}\n}\n\nfunc (m *schedulerMonth) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"show\":\n\t\tm.date = schedParseDate(e.get(\"date\"), m.date)\n\t\tif v := e.get(\"view\"); v != \"\" {\n\t\t\tm.mode = v\n\t\t}\n\tcase \"move\":\n\t\tif ui.SchedulerFree(m.hires, schedulerMonthCars(e.ctx), e.Form) {\n\t\t\tm.hires = ui.SchedulerMove(m.hires, e.Form)\n\t\t}\n\t}\n}\n\ntempl (m *schedulerMonth) view() {\n\t<div id=\"example\" class=\"w-full p-4\">\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:        \"example-board\",\n\t\t\tLabel:     \"Hired cars\",\n\t\t\tNameLabel: \"Car\",\n\t\t\tResources: schedulerMonthCars(ctx),\n\t\t\tEvents:    m.hires,\n\t\t\tCategories: []ui.SchedulerCategory{\n\t\t\t\t{Value: \"out\", Label: \"Hired out\", Tone: \"chart-2\"},\n\t\t\t\t{Value: \"booked\", Label: \"Booked\", Tone: \"chart-1\"},\n\t\t\t},\n\t\t\tDate:       m.date,\n\t\t\tView:       m.mode,\n\t\t\tViews:      []string{\"weeks\", \"month\"},\n\t\t\tNow:        schedAt(2026, 12, 17, 9, 0),\n\t\t\tSize:       \"sm\",\n\t\t\tNameWidth:  \"9rem\",\n\t\t\tRefuse:     []string{\"overlap\", \"off\"},\n\t\t\tOnNavigate: moja.Post(\"show\"),\n\t\t\tOnMove:     moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "readonly": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\n// --- readonly ----------------------------------------------------------------\ntempl schedulerReadonly() {\n\t<div id=\"example\" class=\"w-full p-4\">\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:           \"example-board\",\n\t\t\tLabel:        \"Shifts\",\n\t\t\tDate:         schedDate(2026, 12, 29),\n\t\t\tView:         \"week\",\n\t\t\tWeekStartsOn: new(1),\n\t\t\tHideWeekends: true,\n\t\t\tNow:          schedAt(2026, 12, 29, 10, 40),\n\t\t\tTimeFormat:   \"12\",\n\t\t\tResources: []ui.SchedulerResource{\n\t\t\t\t{Value: \"asha\", Label: \"Asha K.\", Avatar: true},\n\t\t\t\t{Value: \"juma\", Label: \"Juma R.\", Avatar: true},\n\t\t\t},\n\t\t\tEvents: []ui.SchedulerEvent{\n\t\t\t\t{Value: \"a\", Label: \"Shop\", Resource: \"asha\", Tone: \"chart-1\", Start: schedAt(2026, 12, 28, 8, 0), End: schedAt(2026, 12, 28, 16, 0)},\n\t\t\t\t{Value: \"b\", Label: \"Office\", Resource: \"asha\", Tone: \"chart-2\", Start: schedAt(2026, 12, 29, 8, 0), End: schedAt(2026, 12, 29, 15, 0)},\n\t\t\t\t{Value: \"c\", Label: \"Shop\", Resource: \"asha\", Tone: \"chart-1\", Start: schedAt(2026, 12, 29, 12, 0), End: schedAt(2026, 12, 29, 18, 0)},\n\t\t\t\t{Value: \"d\", Label: \"Leave\", Resource: \"juma\", Tone: \"muted\", Start: schedDate(2026, 12, 29), End: schedDate(2026, 12, 31), AllDay: true},\n\t\t\t},\n\t\t})\n\t</div>\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n",
+  "refused": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSchedulerRefused() Example { return newSchedulerRefused() }\n\nfunc newSchedulerRefused() *schedulerRefused {\n\treturn &schedulerRefused{\n\t\tparties: []ui.SchedulerEvent{\n\t\t\t{Value: \"a\", Label: \"Asha, 4\", Resource: \"1\", Start: schedAt(2026, 12, 29, 18, 0), End: schedAt(2026, 12, 29, 20, 0)},\n\t\t\t{Value: \"b\", Label: \"Juma, 2\", Resource: \"2\", Start: schedAt(2026, 12, 29, 18, 30), End: schedAt(2026, 12, 29, 20, 0)},\n\t\t\t{Value: \"c\", Label: \"Neema, 6\", Resource: \"2\", Start: schedAt(2026, 12, 29, 20, 30), End: schedAt(2026, 12, 29, 22, 30)},\n\t\t\t{Value: \"d\", Label: \"Fixed\", Resource: \"3\", Start: schedAt(2026, 12, 29, 19, 0), End: schedAt(2026, 12, 29, 21, 0), Disabled: true, Tone: \"muted\"},\n\t\t},\n\t}\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n\ntype schedulerRefused struct {\n\tparties []ui.SchedulerEvent\n}\n\nfunc schedulerRefusedTables(ctx context.Context) []ui.SchedulerResource {\n\treturn []ui.SchedulerResource{\n\t\t{Value: \"1\", Label: fmt.Sprintf(\"Table %v\", 1)},\n\t\t{Value: \"2\", Label: fmt.Sprintf(\"Table %v\", 2)},\n\t\t{Value: \"3\", Label: fmt.Sprintf(\"Table %v\", 3)},\n\t}\n}\n\nfunc (r *schedulerRefused) handle(e *Event) {\n\tif e.Name == \"move\" && ui.SchedulerFree(r.parties, schedulerRefusedTables(e.ctx), e.Form) {\n\t\tr.parties = ui.SchedulerMove(r.parties, e.Form)\n\t}\n}\n\ntempl (r *schedulerRefused) view() {\n\t{{\n\t\tparties := make([]ui.SchedulerEvent, len(r.parties))\n\t\tfor i, p := range r.parties {\n\t\t\tif p.Value == \"d\" {\n\t\t\t\tp.Label = p.Label\n\t\t\t}\n\t\t\tparties[i] = p\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full p-4\">\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:          \"example-board\",\n\t\t\tLabel:       \"Tables tonight\",\n\t\t\tResources:   schedulerRefusedTables(ctx),\n\t\t\tEvents:      parties,\n\t\t\tDate:        schedDate(2026, 12, 29),\n\t\t\tView:        \"day\",\n\t\t\tHideNowLine: true,\n\t\t\tFirstHour:   new(17),\n\t\t\tLastHour:    24,\n\t\t\tStep:        30,\n\t\t\tNameWidth:   \"7rem\",\n\t\t\tVariant:     \"edge\",\n\t\t\tOnMove:      moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "rooms": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSchedulerRooms() Example { return newSchedulerRooms() }\n\nfunc newSchedulerRooms() *schedulerRooms {\n\tbooking := func(value, label, tone, room string, h1, m1, h2, m2 int) ui.SchedulerEvent {\n\t\treturn ui.SchedulerEvent{\n\t\t\tValue:    value,\n\t\t\tLabel:    label,\n\t\t\tTone:     tone,\n\t\t\tResource: room,\n\t\t\tStart:    schedAt(2026, 12, 29, h1, m1),\n\t\t\tEnd:      schedAt(2026, 12, 29, h2, m2),\n\t\t}\n\t}\n\treturn &schedulerRooms{\n\t\tdate: schedDate(2026, 12, 29),\n\t\tmode: \"day\",\n\t\tbookings: []ui.SchedulerEvent{\n\t\t\tbooking(\"a\", \"Choir\", \"chart-1\", \"hall\", 9, 0, 11, 30),\n\t\t\tbooking(\"b\", \"Dance class\", \"chart-3\", \"hall\", 10, 0, 12, 0),\n\t\t\tbooking(\"c\", \"Team meeting\", \"chart-2\", \"blue\", 8, 30, 10, 0),\n\t\t\tbooking(\"d\", \"Interview\", \"chart-4\", \"blue\", 13, 0, 14, 30),\n\t\t\tbooking(\"e\", \"Sewing group\", \"chart-3\", \"green\", 9, 0, 11, 0),\n\t\t\tbooking(\"f\", \"Recording\", \"chart-5\", \"studio\", 11, 0, 15, 0),\n\t\t},\n\t}\n}\n\nfunc schedDate(y, m, d int) time.Time {\n\treturn time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc schedAt(y, m, d, hh, mm int) time.Time {\n\treturn time.Date(y, time.Month(m), d, hh, mm, 0, 0, time.UTC)\n}\n\nfunc schedParseDate(s string, fallback time.Time) time.Time {\n\tif t, err := time.Parse(\"2006-01-02\", s); err == nil {\n\t\treturn t\n\t}\n\treturn fallback\n}\n\ntype schedulerRooms struct {\n\tdate     time.Time\n\tmode     string\n\tbookings []ui.SchedulerEvent\n\tcount    int\n}\n\nfunc schedulerRoomsList(ctx context.Context) []ui.SchedulerResource {\n\treturn []ui.SchedulerResource{\n\t\t{Value: \"hall\", Label: \"Hall\", Note: \"Two groups\", Capacity: 2},\n\t\t{Value: \"blue\", Label: \"Blue room\", Note: \"12 seats\"},\n\t\t{\n\t\t\tValue: \"green\", Label: \"Green room\", Note: \"8 seats\",\n\t\t\tOff: []ui.SchedulerOff{{Start: schedAt(2026, 12, 29, 12, 0), End: schedAt(2026, 12, 29, 14, 0), Label: \"Cleaning\"}},\n\t\t},\n\t\t{Value: \"studio\", Label: \"Studio\", Note: \"4 seats\", Hours: [2]int{9, 16}},\n\t}\n}\n\nfunc (r *schedulerRooms) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"show\":\n\t\tr.date = schedParseDate(e.get(\"date\"), r.date)\n\t\tif v := e.get(\"view\"); v != \"\" {\n\t\t\tr.mode = v\n\t\t}\n\tcase \"move\":\n\t\tif ui.SchedulerFree(r.bookings, schedulerRoomsList(e.ctx), e.Form) {\n\t\t\tr.bookings = ui.SchedulerMove(r.bookings, e.Form)\n\t\t}\n\tcase \"book\":\n\t\tif ui.SchedulerFree(r.bookings, schedulerRoomsList(e.ctx), e.Form) {\n\t\t\tstart, err1 := time.Parse(\"2006-01-02T15:04:05\", e.get(\"start\"))\n\t\t\tend, err2 := time.Parse(\"2006-01-02T15:04:05\", e.get(\"end\"))\n\t\t\tif err1 == nil && err2 == nil {\n\t\t\t\tr.count++\n\t\t\t\tr.bookings = append(r.bookings, ui.SchedulerEvent{\n\t\t\t\t\tValue:    \"new-\" + strconv.Itoa(r.count),\n\t\t\t\t\tLabel:    \"New booking\",\n\t\t\t\t\tTone:     \"primary\",\n\t\t\t\t\tResource: e.get(\"resource\"),\n\t\t\t\t\tStart:    start,\n\t\t\t\t\tEnd:      end,\n\t\t\t\t})\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl (r *schedulerRooms) view() {\n\t{{\n\t\tbookings := make([]ui.SchedulerEvent, len(r.bookings))\n\t\tfor i, b := range r.bookings {\n\t\t\tb.Label = b.Label\n\t\t\tbookings[i] = b\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full p-4\">\n\t\t@ui.Scheduler(ui.SchedulerProps{\n\t\t\tID:           \"example-board\",\n\t\t\tLabel:        \"Bookings of the rooms\",\n\t\t\tNameLabel:    \"Room\",\n\t\t\tResources:    schedulerRoomsList(ctx),\n\t\t\tEvents:       bookings,\n\t\t\tDate:         r.date,\n\t\t\tView:         r.mode,\n\t\t\tViews:        []string{\"day\", \"week\"},\n\t\t\tNow:          schedAt(2026, 12, 29, 10, 40),\n\t\t\tFirstHour:    new(8),\n\t\t\tLastHour:     18,\n\t\t\tRefuse:       []string{\"overlap\", \"off\"},\n\t\t\tOnNavigate:   moja.Post(\"show\"),\n\t\t\tOnMove:       moja.Post(\"move\"),\n\t\t\tOnSlotSelect: moja.Post(\"book\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Scheduler",
+   "call": "Scheduler(p SchedulerProps)",
+   "doc": "Scheduler renders a resource planning board across hours, days, weeks or a month.",
+   "props": "SchedulerProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Resources",
+     "type": "[]SchedulerResource",
+     "doc": ""
+    },
+    {
+     "name": "Events",
+     "type": "[]SchedulerEvent",
+     "doc": ""
+    },
+    {
+     "name": "Date",
+     "type": "time.Time",
+     "doc": "Date is any day in the shown period. Zero defaults to today."
+    },
+    {
+     "name": "View",
+     "type": "string",
+     "doc": "day, week (default), weeks or month."
+    },
+    {
+     "name": "Views",
+     "type": "[]string",
+     "doc": "Views lists the view choices shown in the bar. Nil defaults to all four."
+    },
+    {
+     "name": "Now",
+     "type": "time.Time",
+     "doc": "Now is the present wall-clock time. Zero defaults to moja.Now(ctx)."
+    },
+    {
+     "name": "HideNowLine",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Categories",
+     "type": "[]SchedulerCategory",
+     "doc": ""
+    },
+    {
+     "name": "HideLegend",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "FirstHour",
+     "type": "*int",
+     "doc": "FirstHour defaults to 7 when nil."
+    },
+    {
+     "name": "LastHour",
+     "type": "int",
+     "doc": "LastHour defaults to 19 when 0 (24 is midnight)."
+    },
+    {
+     "name": "Step",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "SlotMinutes",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "HideWeekends",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "WeekStartsOn",
+     "type": "*int",
+     "doc": "0=Sunday .. 6=Saturday. Nil defaults to Sunday in English, Monday otherwise."
+    },
+    {
+     "name": "TimeFormat",
+     "type": "string",
+     "doc": "\"24\" (default) or \"12\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "soft (default), outline or edge."
+    },
+    {
+     "name": "NameWidth",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NameLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ColumnWidth",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Load",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "HideConflicts",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Waiting",
+     "type": "string",
+     "doc": "auto (default), always or none."
+    },
+    {
+     "name": "WaitingLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoMove",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "NoResize",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Refuse",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "OnNavigate",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnSlotSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnResourceSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnMove",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    },
+    {
+     "name": "ResourceSlot",
+     "type": "func(SchedulerResource) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "EventSlot",
+     "type": "func(SchedulerEvent) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Empty",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SchedulerResource",
+   "doc": "SchedulerResource is one row of a Scheduler board.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Group",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Avatar",
+     "type": "bool",
+     "doc": "Avatar shows initials when true and AvatarSrc is empty."
+    },
+    {
+     "name": "AvatarSrc",
+     "type": "string",
+     "doc": "AvatarSrc shows an image avatar when set."
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Hours",
+     "type": "[2]int",
+     "doc": "Hours is the bookable [open, close] hours of the day, e.g. [2]int{8, 17}. Zero means all day."
+    },
+    {
+     "name": "Days",
+     "type": "[]int",
+     "doc": "Days are the bookable ISO weekdays (1=Monday .. 7=Sunday). Empty means all days."
+    },
+    {
+     "name": "Off",
+     "type": "[]SchedulerOff",
+     "doc": ""
+    },
+    {
+     "name": "Capacity",
+     "type": "int",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SchedulerOff",
+   "doc": "SchedulerOff is a period during which a resource cannot be booked.",
+   "fields": [
+    {
+     "name": "Start",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "End",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "AllDay",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SchedulerEvent",
+   "doc": "SchedulerEvent is one booking or unplanned item on a Scheduler board.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Resource",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Start",
+     "type": "time.Time",
+     "doc": "Start is zero for an unplanned item in the waiting list."
+    },
+    {
+     "name": "End",
+     "type": "time.Time",
+     "doc": "End is zero to default to one hour after Start (or same day when AllDay)."
+    },
+    {
+     "name": "AllDay",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Minutes",
+     "type": "int",
+     "doc": "Minutes is the duration of an unplanned item (default 60)."
+    },
+    {
+     "name": "Category",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Badge",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SchedulerCategory",
+   "doc": "SchedulerCategory defines a colour and accessible name for events.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "SchedulerPeriod",
+   "call": "SchedulerPeriod(view string, date time.Time, weekStartsOn int) (time.Time, time.Time)",
+   "doc": "SchedulerPeriod returns the first and last day shown for view and date. weekStartsOn is 0 for Sunday through 6 for Saturday."
+  },
+  {
+   "name": "SchedulerMove",
+   "call": "SchedulerMove(events []SchedulerEvent, params url.Values) []SchedulerEvent",
+   "doc": "SchedulerMove returns an updated copy of events after an on_move event."
+  },
+  {
+   "name": "SchedulerFree",
+   "call": "SchedulerFree(events []SchedulerEvent, resources []SchedulerResource, params url.Values) bool",
+   "doc": "SchedulerFree reports whether an on_move or on_slot_select event fits in its resource without exceeding capacity or overlapping off periods."
+  }
+ ]
+}

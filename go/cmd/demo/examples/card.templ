@@ -1,0 +1,450 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("card/action", cardAction)
+	static("card/basic", cardBasic)
+	static("card/deck", cardDeck)
+	static("card/feature", cardFeature)
+	static("card/frame", cardFrame)
+	static("card/hover", cardHover)
+	static("card/image", cardImage)
+	static("card/link", cardLink)
+	static("card/plain", cardPlain)
+	static("card/rtl", cardRTL)
+	static("card/size", cardSize)
+	static("card/spacing", cardSpacing)
+	static("card/tones", cardTones)
+	static("card/usage", cardUsage)
+	static("card/variants", cardVariants)
+}
+
+func cardImageScene() templ.SafeURL {
+	svg := `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90">` +
+		`<rect width="160" height="90" fill="hsl(205 40% 82%)"/>` +
+		`<circle cx="122" cy="24" r="12" fill="hsl(45 80% 85%)"/>` +
+		`<path d="M0 90 48 36l34 36 24-22 54 40z" fill="hsl(150 25% 38%)"/></svg>`
+	return templ.SafeURL(drawing(svg))
+}
+
+templ cardAction() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{Class: "border-b"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Team members") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Three people can edit this account.") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						{ tr(ctx, "Invite") }
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-2 text-sm"}) {
+				<p>Amina Juma</p>
+				<p>Baraka Mushi</p>
+				<p>Neema Kileo</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "border-t"}) {
+				<p class="text-sm text-muted-foreground">
+					{ tr(ctx, "Updated today") }
+				</p>
+			}
+		}
+	</div>
+}
+
+templ cardBasic() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Balance") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Outstanding on the main account") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+			}
+			@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+				@ui.Button(ui.ButtonProps{}) {
+					{ tr(ctx, "Pay now") }
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Statement") }
+				}
+			}
+		}
+	</div>
+}
+
+templ cardDeck() {
+	<div id="example" class="flex w-full justify-center p-6 pb-10">
+		<div class="relative w-full max-w-sm">
+			<div aria-hidden="true" class="absolute inset-x-6 -bottom-4 h-12 rounded-xl border bg-card"></div>
+			<div aria-hidden="true" class="absolute inset-x-3 -bottom-2 h-12 rounded-xl border bg-card"></div>
+			@ui.Card(ui.CardProps{Class: "relative"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ tr(ctx, "Approve a payment") }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ tr(ctx, "1 of 3 waiting for you") }
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 350,000</p>
+				}
+				@ui.CardFooter(ui.PartProps{Class: "gap-2"}) {
+					@ui.Button(ui.ButtonProps{}) {
+						{ tr(ctx, "Approve") }
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ tr(ctx, "Later") }
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+templ cardFeature() {
+	{{
+		features := []struct{ icon, title, text string }{
+			{"send", tr(ctx, "Reminders"), tr(ctx, "A message goes out before an invoice is due.")},
+			{"chart-column", tr(ctx, "Reports"), tr(ctx, "See what came in, by week and by month.")},
+			{"users", tr(ctx, "Team"), tr(ctx, "Each person sees only what they need.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 p-6 sm:grid-cols-3">
+		for _, f := range features {
+			@ui.Card(ui.CardProps{Variant: "outline", Size: "sm"}) {
+				@ui.CardContent(ui.PartProps{Class: "flex h-full flex-col items-start gap-3 text-sm"}) {
+					@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+						@ui.Icon(ui.IconProps{Name: f.icon})
+					}
+					<p class="font-medium">{ f.title }</p>
+					<p class="text-muted-foreground">{ f.text }</p>
+					<a
+						href="#"
+						aria-label={ tr(ctx, "Read more: %{title}", "title", f.title) }
+						class="mt-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+					>
+						{ tr(ctx, "Read more") }
+						@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "size-3.5 rtl:-scale-x-100"})
+					</a>
+				}
+			}
+		}
+	</div>
+}
+
+templ cardFrame() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Ways to pay") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						@ui.Icon(ui.IconProps{Name: "plus"})
+						{ tr(ctx, "Add") }
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "phone"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">{ tr(ctx, "Mobile money") }</p>
+					<p class="text-muted-foreground">•••• 4821</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+					{ tr(ctx, "Default") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{}) {
+					@ui.Icon(ui.IconProps{Name: "credit-card"})
+				}
+				<div class="min-w-0 flex-1">
+					<p class="font-medium">{ tr(ctx, "Bank card") }</p>
+					<p class="text-muted-foreground">•••• 0934</p>
+				</div>
+				@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+					{ tr(ctx, "Expires soon") }
+				}
+			}
+			@ui.CardFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				{ tr(ctx, "Payments are taken on the first of the month.") }
+			}
+		}
+	</div>
+}
+
+templ cardHover() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 p-4 sm:grid-cols-2">
+		for _, hover := range []string{"lift", "light"} {
+			@ui.Card(ui.CardProps{ID: "card-" + hover, Hover: hover, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#card-" + hover}) {
+						{ tr(ctx, "Order placed and paid.") }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ tr(ctx, "Added to the main account") }
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft"}) {
+							@ui.Icon(ui.IconProps{Name: "package"})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ cardImage() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm overflow-hidden pt-0"}) {
+			<img src={ cardImageScene() } alt="" class="aspect-video w-full object-cover"/>
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Field visit") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Saturday, 9:00, at the north site.") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+						{ tr(ctx, "New") }
+					}
+				}
+			}
+			@ui.CardFooter(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+					{ tr(ctx, "Join the visit") }
+				}
+			}
+		}
+	</div>
+}
+
+templ cardLink() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		for _, n := range []int{1042, 1043} {
+			@ui.Card(ui.CardProps{Interactive: true, Size: "sm"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Href: "#order-" + cardItoa(n)}) {
+						{ tr(ctx, "Order %{number}", "number", n) }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ tr(ctx, "Order placed and paid.") }
+					}
+					@ui.CardAction(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							{ tr(ctx, "Track") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func cardItoa(n int) string {
+	switch n {
+	case 1042:
+		return "1042"
+	case 1043:
+		return "1043"
+	default:
+		return ""
+	}
+}
+
+templ cardPlain() {
+	<div id="example" class="flex flex-wrap gap-4 p-6">
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">{ tr(ctx, "Sales today") }</p>
+				<p class="text-2xl font-semibold tabular-nums">128</p>
+			}
+		}
+		@ui.Card(ui.CardProps{Class: "w-56"}) {
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-sm text-muted-foreground">{ tr(ctx, "Open invoices") }</p>
+				<p class="text-2xl font-semibold tabular-nums">14</p>
+			}
+		}
+	</div>
+}
+
+templ cardRTL() {
+	<div id="example" dir="rtl" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Balance") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Owed on the account") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "link"}) {
+						{ tr(ctx, "Details") }
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-2xl font-semibold"}) {
+				TZS 1,240,000
+			}
+		}
+	</div>
+}
+
+templ cardSize() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Size: "sm", Class: "w-full max-w-xs"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Small card") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "The same parts, closer together.") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "text-sm"}) {
+				{ tr(ctx, "Use it where several cards share a row.") }
+			}
+			@ui.CardFooter(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm", Class: "w-full"}) {
+					{ tr(ctx, "Open") }
+				}
+			}
+		}
+	</div>
+}
+
+templ cardSpacing() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-xs [--card-spacing:0.75rem]"}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Compact card") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Less space, more rows.") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-1 text-sm"}) {
+				<p class="flex justify-between">
+					<span>{ tr(ctx, "Open calls") }</span><span class="tabular-nums">12</span>
+				</p>
+				<p class="flex justify-between">
+					<span>{ tr(ctx, "Missed calls") }</span><span class="tabular-nums">3</span>
+				</p>
+			}
+		}
+	</div>
+}
+
+templ cardTones() {
+	{{
+		tones := []struct{ tone, title, text string }{
+			{"primary", tr(ctx, "Monthly"), tr(ctx, "Our suggestion")},
+			{"success", tr(ctx, "Payment"), tr(ctx, "Paid")},
+			{"destructive", tr(ctx, "Upload stopped"), tr(ctx, "Try again")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
+		for _, t := range tones {
+			@ui.Card(ui.CardProps{Tone: t.tone, Size: "sm", Animate: true}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ t.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ t.text }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ cardUsage() {
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.Card(ui.CardProps{Variant: "frame", Class: "w-full max-w-md"}) {
+			@ui.CardHeader(ui.PartProps{Class: "flex items-center justify-between"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Three days left this month") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+						{ tr(ctx, "Change plan") }
+					}
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-4"}) {
+				<div class="grid gap-2">
+					<div class="flex items-baseline justify-between gap-4">
+						<span class="text-sm text-muted-foreground">{ tr(ctx, "Messages sent") }</span>
+						<span class="font-semibold tabular-nums">9,040 / 10,000</span>
+					</div>
+					@ui.Progress(ui.ProgressProps{Value: new(90.4), Label: tr(ctx, "Messages sent")})
+				</div>
+				<dl class="grid gap-2 border-t pt-4 text-sm">
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">{ tr(ctx, "Reminders") }</dt>
+						<dd class="tabular-nums">5,210</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">{ tr(ctx, "Receipts") }</dt>
+						<dd class="tabular-nums">2,730</dd>
+					</div>
+					<div class="flex justify-between gap-4">
+						<dt class="text-muted-foreground">{ tr(ctx, "Replies") }</dt>
+						<dd class="tabular-nums">1,100</dd>
+					</div>
+				</dl>
+			}
+		}
+	</div>
+}
+
+templ cardVariants() {
+	{{
+		surfaces := []struct{ variant, title string }{
+			{"default", tr(ctx, "Shadow")},
+			{"outline", tr(ctx, "Line")},
+			{"muted", tr(ctx, "Quiet")},
+			{"frame", tr(ctx, "Frame")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-3xl gap-6 p-6 sm:grid-cols-2">
+		for _, s := range surfaces {
+			@ui.Card(ui.CardProps{Variant: s.variant}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{}) {
+						{ s.title }
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						{ tr(ctx, "Outstanding on the main account") }
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<p class="text-2xl font-semibold tabular-nums">TZS 1,240,000</p>
+				}
+			}
+		}
+	</div>
+}

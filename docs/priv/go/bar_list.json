@@ -1,0 +1,104 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl barListBasic() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:    \"example-list\",\n\t\t\tTitle: \"Who answered today\",\n\t\t\tNote:  \"Calls\",\n\t\t\tItems: []ui.BarListItem{\n\t\t\t\t{Label: \"AI assistant\", Value: new(42.0), Tone: \"primary\"},\n\t\t\t\t{Label: \"Neema Mushi\", Value: new(31.0)},\n\t\t\t\t{Label: \"Juma Salim\", Value: new(18.0)},\n\t\t\t\t{Label: \"Asha Komba\", Value: new(9.0)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "empty": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl barListEmpty() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:    \"example-list\",\n\t\t\tTitle: \"Call topics\",\n\t\t})\n\t</div>\n}\n",
+  "framed": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl barListFramed() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:     \"example-list\",\n\t\t\tFramed: true,\n\t\t\tTitle:  \"Revenue by line\",\n\t\t\tItems: []ui.BarListItem{\n\t\t\t\t{Label: \"Support\", Value: new(1200000.0), Display: \"TZS 1.2M\"},\n\t\t\t\t{Label: \"Sales\", Value: new(800000.0), Display: \"TZS 0.8M\"},\n\t\t\t\t{Label: \"Billing\", Value: new(300000.0), Display: \"TZS 0.3M\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl barListHover() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:    \"example-list\",\n\t\t\tHover: \"dim\",\n\t\t\tTitle: \"Who answered today\",\n\t\t\tNote:  \"Calls\",\n\t\t\tItems: []ui.BarListItem{\n\t\t\t\t{Label: \"AI assistant\", Value: new(42.0), Tone: \"primary\"},\n\t\t\t\t{Label: \"Neema Mushi\", Value: new(31.0)},\n\t\t\t\t{Label: \"Juma Salim\", Value: new(18.0)},\n\t\t\t\t{Label: \"Asha Komba\", Value: new(9.0)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "live": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openBarListLive() Example { return &barListLive{phone: 18} }\n\ntype barListLive struct {\n\tphone int\n}\n\nfunc (b *barListLive) handle(e *Event) {\n\tif e.Name == \"call\" {\n\t\tb.phone++\n\t}\n}\n\ntempl (b *barListLive) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col gap-4 p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:    \"bar-list-live\",\n\t\t\tTitle: \"Calls by channel\",\n\t\t\tItems: []ui.BarListItem{\n\t\t\t\t{Label: \"Phone\", Value: new(float64(b.phone)), Tone: \"chart-1\"},\n\t\t\t\t{Label: \"App\", Value: new(12.0), Tone: \"chart-2\"},\n\t\t\t\t{Label: \"Web\", Value: new(7.0), Tone: \"chart-3\"},\n\t\t\t},\n\t\t})\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tClass:   \"self-start\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"call\")),\n\t\t}) {\n\t\t\tAdd a phone call\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl barListRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.BarList(ui.BarListProps{\n\t\t\tID:    \"bar-list-rtl\",\n\t\t\tTitle: \"Top pages\",\n\t\t\tItems: []ui.BarListItem{\n\t\t\t\t{Label: \"Prices\", Value: new(120.0)},\n\t\t\t\t{Label: \"Contact\", Value: new(74.0)},\n\t\t\t\t{Label: \"Help\", Value: new(33.0)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "BarList",
+   "call": "BarList(p BarListProps)",
+   "doc": "BarList renders a ranked list of horizontal bars with values and shares.",
+   "props": "BarListProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]BarListItem",
+     "doc": ""
+    },
+    {
+     "name": "HideShare",
+     "type": "bool",
+     "doc": "HideShare hides each row's share percentage."
+    },
+    {
+     "name": "Framed",
+     "type": "bool",
+     "doc": "Framed draws a border around the list."
+    },
+    {
+     "name": "Empty",
+     "type": "string",
+     "doc": "Empty is shown when Items is empty. Defaults to the translated \"No data\"."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate fills the bars from zero when first shown."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or dim."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "BarListItem",
+   "doc": "BarListItem is one row in a BarList.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "*float64",
+     "doc": "Value is the numeric figure. Nil means missing (shown as an em dash)."
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": "Display overrides the formatted Value text (e.g. \"TZS 1.2M\")."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "chart-1 (default), chart-2, chart-3, chart-4, chart-5 or primary."
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

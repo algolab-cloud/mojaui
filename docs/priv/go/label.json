@@ -1,0 +1,45 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl labelBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-name\"}) {\n\t\t\t\tFull name\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-name\"},\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Amina Juma\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"group grid gap-2\" data-disabled=\"true\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-phone\"}) {\n\t\t\t\tPhone, dimmed in a disabled group\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-phone\", Disabled: true},\n\t\t\t\tType:    \"tel\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "checkbox": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl labelCheckbox() {\n\t<div id=\"example\" class=\"flex items-center gap-2\">\n\t\t@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: \"example-news\", Name: \"news\"}})\n\t\t@ui.Label(ui.LabelProps{For: \"example-news\"}) {\n\t\t\tSend me price changes\n\t\t}\n\t</div>\n}\n",
+  "in_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl labelInField() {\n\t{{\n\t\tref := ui.FieldProps{\n\t\t\tID:          \"example-ref\",\n\t\t\tName:        \"reference\",\n\t\t\tLabel:       \"Order reference\",\n\t\t\tDescription: \"Printed at the top of your receipt.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(ref) {\n\t\t\t@ui.Input(ui.InputProps{Control: ref.Control()})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl labelRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-sm gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-name\"}) {\n\t\t\tالاسم الكامل\n\t\t}\n\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"example-name\", Name: \"name_ar\"}})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Label",
+   "call": "Label(p LabelProps)",
+   "doc": "Label is the text that names a form control.",
+   "props": "LabelProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Slot",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

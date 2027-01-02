@@ -1,0 +1,476 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("item/avatar", itemAvatar)
+	static("item/dropdown", itemDropdown)
+	static("item/group", itemGroup)
+	static("item/header", itemHeader)
+	static("item/hover", itemHover)
+	static("item/icon", itemIcon)
+	static("item/image", itemImage)
+	static("item/links", itemLinks)
+	static("item/list", itemList)
+	static("item/outline", itemOutline)
+	static("item/rtl", itemRTL)
+	static("item/sizes", itemSizes)
+	static("item/variants", itemVariants)
+}
+
+templ itemAvatar() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						FD
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Front desk") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "Answering calls until 18:00.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon-sm", Variant: "ghost", Label: tr(ctx, "Add a person")}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							SA
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							DL
+						}
+					}
+					@ui.Avatar(ui.AvatarProps{}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							AC
+						}
+					}
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Three teams") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "Sales, delivery and accounts.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ itemList() {
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "bell"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							{ tr(ctx, "Notifications") }
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							{ tr(ctx, "Choose what we tell you about, and how.") }
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							{ tr(ctx, "Manage") }
+						}
+					}
+				}
+			</div>
+			@ui.ItemSeparator(ui.PartProps{})
+			<div role="listitem">
+				@ui.Item(ui.ItemProps{}) {
+					@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "mail"})
+					}
+					@ui.ItemContent(ui.PartProps{}) {
+						@ui.ItemTitle(ui.PartProps{}) {
+							{ tr(ctx, "Email digest") }
+						}
+						@ui.ItemDescription(ui.PartProps{}) {
+							{ tr(ctx, "One summary each Monday.") }
+						}
+					}
+					@ui.ItemActions(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+							{ tr(ctx, "Manage") }
+						}
+					}
+				}
+			</div>
+		}
+	</div>
+}
+
+templ itemOutline() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Outline") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "A border, no fill.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					{ tr(ctx, "Open") }
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "muted"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Muted") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "A soft fill.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					{ tr(ctx, "Open") }
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Small, with an icon") }
+				}
+			}
+		}
+	</div>
+}
+
+templ itemLinks() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#plain"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "A plain link") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "The whole row is the link.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "/components/item"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Another link") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "It dims on hover.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
+
+templ itemDropdown() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Invoice 1042") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "Due on Friday.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-menu"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							aria-label={ tr(ctx, "Invoice actions") }
+							class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+						>
+							@ui.Icon(ui.IconProps{Name: "ellipsis"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Send a reminder") }
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Download") }
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+							{ tr(ctx, "Cancel invoice") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ itemGroup() {
+	{{
+		rows := []struct {
+			mark, name, note string
+			last             bool
+		}{
+			{"SA", tr(ctx, "Sales"), tr(ctx, "4 people online"), false},
+			{"DL", tr(ctx, "Delivery"), tr(ctx, "2 people online"), false},
+			{"AC", tr(ctx, "Accounts"), tr(ctx, "Nobody online"), true},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, row := range rows {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{}) {
+							@ui.Avatar(ui.AvatarProps{}) {
+								@ui.AvatarFallback(ui.PartProps{}) {
+									{ row.mark }
+								}
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ row.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ row.note }
+							}
+						}
+					}
+					if !row.last {
+						@ui.ItemSeparator(ui.PartProps{})
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ itemHeader() {
+	{{
+		rounds := []struct{ name, state, note string }{
+			{tr(ctx, "Morning round"), tr(ctx, "On the way"), tr(ctx, "6 stops, 2 left")},
+			{tr(ctx, "Evening round"), tr(ctx, "Planned"), tr(ctx, "4 stops")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+		for _, r := range rounds {
+			@ui.Item(ui.ItemProps{Variant: "outline"}) {
+				@ui.ItemHeader(ui.PartProps{}) {
+					@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+						{ r.state }
+					}
+				}
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ r.name }
+					}
+				}
+				@ui.ItemFooter(ui.PartProps{}) {
+					<span class="text-sm text-muted-foreground">{ r.note }</span>
+				}
+			}
+		}
+	</div>
+}
+
+templ itemHover() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#lift", Hover: "lift"}) {
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "A plain link") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "The whole row is the link.") }
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Href: "#nudge", Hover: "nudge"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "bell"})
+				}
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Another link") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "The whole row is the link.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
+
+templ itemIcon() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "New sign-in to your account") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "From a browser we have not seen before.") }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					{ tr(ctx, "Review") }
+				}
+			}
+		}
+	</div>
+}
+
+// An SVG picture, written out as an address.
+const itemImageArt = templ.SafeURL("data:image/svg+xml," +
+	`%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Crect%20width=%2240%22%20height=%2240%22%20fill=%22slategray%22/%3E%3Ccircle%20cx=%2214%22%20cy=%2214%22%20r=%226%22%20fill=%22gainsboro%22/%3E%3Cpath%20d=%22M0%2040l16-16%208%208%206-6%2010%2010v4z%22%20fill=%22lightsteelblue%22/%3E%3C/svg%3E`)
+
+templ itemImage() {
+	{{
+		art := itemImageArt
+		products := []struct{ name, note, price string }{
+			{tr(ctx, "Ceramic mug"), tr(ctx, "In stock: 24"), "TZS 12,000"},
+			{tr(ctx, "Cotton tote"), tr(ctx, "In stock: 8"), "TZS 18,500"},
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{"role": "list"}}) {
+			for _, p := range products {
+				<div role="listitem">
+					@ui.Item(ui.ItemProps{}) {
+						@ui.ItemMedia(ui.ItemMediaProps{Variant: "image"}) {
+							<img src={ art } alt=""/>
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemTitle(ui.PartProps{}) {
+								{ p.name }
+							}
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.note }
+							}
+						}
+						@ui.ItemContent(ui.PartProps{}) {
+							@ui.ItemDescription(ui.PartProps{}) {
+								{ p.price }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ itemRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "bell"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ "التنبيهات" }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ "اختر ما نخبرك به." }
+				}
+			}
+			@ui.ItemActions(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					{ "إدارة" }
+				}
+			}
+		}
+	</div>
+}
+
+templ itemSizes() {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		@ui.Item(ui.ItemProps{Variant: "outline"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Payment received") }
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Payment received, small") }
+				}
+			}
+		}
+	</div>
+}
+
+templ itemVariants() {
+	{{
+		variants := []struct{ variant, name, note string }{
+			{"default", tr(ctx, "Default"), tr(ctx, "No border, for lists inside a card.")},
+			{"outline", tr(ctx, "Outline"), tr(ctx, "A border to set one row apart.")},
+			{"muted", tr(ctx, "Muted"), tr(ctx, "A quiet fill for secondary content.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4">
+		for _, v := range variants {
+			@ui.Item(ui.ItemProps{Variant: v.variant}) {
+				@ui.ItemContent(ui.PartProps{}) {
+					@ui.ItemTitle(ui.PartProps{}) {
+						{ v.name }
+					}
+					@ui.ItemDescription(ui.PartProps{}) {
+						{ v.note }
+					}
+				}
+			}
+		}
+	</div>
+}

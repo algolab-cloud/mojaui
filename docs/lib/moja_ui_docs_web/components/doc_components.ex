@@ -642,7 +642,7 @@ defmodule MojaUIDocsWeb.DocComponents do
           "[&_a[aria-current]]:font-medium [&_a[aria-current]]:text-foreground [&_a[data-level='3']]:ps-4"
         ]}
       >
-        <li :for={entry <- @entries}>
+        <li :for={entry <- @entries} data-edition={entry[:edition]}>
           <a href={"#" <> entry.id} data-level={entry.level}>{entry.title}</a>
         </li>
       </ul>
@@ -662,12 +662,14 @@ defmodule MojaUIDocsWeb.DocComponents do
           };
           window.addEventListener("scroll", this.follow, { passive: true });
           window.addEventListener("resize", this.follow);
+          window.addEventListener("moja-docs:code", this.follow);
           this.mark();
         },
         destroyed() {
           cancelAnimationFrame(this.frame);
           window.removeEventListener("scroll", this.follow);
           window.removeEventListener("resize", this.follow);
+          window.removeEventListener("moja-docs:code", this.follow);
         },
         mark() {
           const root = document.documentElement;
@@ -675,7 +677,7 @@ defmodule MojaUIDocsWeb.DocComponents do
           let current = null;
           for (const link of this.links) {
             const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-            if (!target) continue;
+            if (!target?.getClientRects().length) continue; // not there, or of the other edition
             const top = target.getBoundingClientRect().top;
             if (top <= 120 || (end && window.scrollY > 0 && top < root.clientHeight)) current = link;
           }
@@ -813,6 +815,46 @@ defmodule MojaUIDocsWeb.DocComponents do
             {Enum.map_join(s[:attrs] || [], ", ", &to_string(&1.name))}
           </td>
           <td role="cell" class={@text}>{doc_text(s)}</td>
+        </tr>
+      </tbody>
+    </table>
+    """
+  end
+
+  @doc "The fields of a Go struct, each with `name`, `type` and `doc`."
+  attr :id, :string, required: true
+  attr :fields, :list, required: true
+
+  def field_table(assigns) do
+    assigns =
+      assign(assigns,
+        table: @table,
+        head: @head,
+        row: @row,
+        name: @name,
+        cell: @cell,
+        text: @text
+      )
+
+    ~H"""
+    <table id={@id} role="table" class={@table}>
+      <thead role="rowgroup" class={@head}>
+        <tr role="row">
+          <th role="columnheader" class="w-[26%]">{dgettext("docs", "Field")}</th>
+          <th role="columnheader" class="w-[28%]">{dgettext("docs", "Type")}</th>
+          <th role="columnheader">{dgettext("docs", "Description")}</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup" class="max-sm:block">
+        <tr :for={f <- @fields} role="row" class={@row} data-field={f.name}>
+          <td role="cell" class={[@name, "wrap-anywhere"]}>{f.name}</td>
+          <td
+            role="cell"
+            class={[@cell, "font-mono text-xs leading-5 wrap-anywhere text-muted-foreground"]}
+          >
+            {f.type}
+          </td>
+          <td role="cell" class={@text}>{doc_text(f)}</td>
         </tr>
       </tbody>
     </table>
@@ -971,6 +1013,61 @@ defmodule MojaUIDocsWeb.DocComponents do
       <.lucide name="moon" class="size-4 dark:hidden" />
       <span class="sr-only">{dgettext("docs", "Toggle theme")}</span>
     </button>
+    """
+  end
+
+  @doc """
+  Which code the pages show: LiveView or Go. The choice is an attribute of
+  `<html>`, kept in `localStorage` (the script is in the root layout), and the
+  stylesheet hides what has `data-edition` of the other one.
+  """
+  attr :id, :string, required: true
+  attr :class, :any, default: nil
+
+  def code_switch(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      role="group"
+      aria-label={dgettext("docs", "Code for")}
+      phx-hook=".CodeSwitch"
+      data-code-switch
+      class={[
+        "flex h-9 w-fit items-center gap-0.5 rounded-lg bg-muted p-[3px] text-muted-foreground",
+        @class
+      ]}
+    >
+      <button
+        :for={{edition, name} <- [{"liveview", "LiveView"}, {"go", "Go"}]}
+        type="button"
+        data-choice={edition}
+        aria-pressed={to_string(edition == "liveview")}
+        phx-click={JS.dispatch("moja-docs:choose-code", detail: %{code: edition})}
+        class="inline-flex h-full items-center rounded-md px-3 text-sm font-medium hover:text-foreground"
+      >
+        {name}
+      </button>
+    </div>
+    <script :type={Phoenix.LiveView.ColocatedHook} name=".CodeSwitch">
+      // The server does not know the choice: what is pressed is set here.
+      export default {
+        mounted() {
+          this.show = () => {
+            const code = document.documentElement.dataset.code || "liveview";
+            for (const button of this.el.querySelectorAll("button"))
+              this.js().setAttribute(button, "aria-pressed", String(button.dataset.choice === code));
+          };
+          window.addEventListener("moja-docs:code", this.show);
+          this.show();
+        },
+        updated() {
+          this.show();
+        },
+        destroyed() {
+          window.removeEventListener("moja-docs:code", this.show);
+        },
+      };
+    </script>
     """
   end
 

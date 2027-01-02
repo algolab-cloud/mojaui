@@ -1,0 +1,257 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AudioPlayerProps configures a player for one sound.
+type AudioPlayerProps struct {
+	// ID is needed by the hook.
+	ID string
+	// Src is the sound's address. With none, the player waits.
+	Src string
+	// Label is the sound's name, shown and used to name every control.
+	Label string
+	// Duration is the length in seconds when the server knows it.
+	Duration float64
+	// Compact draws a row for a list, with no speed or download.
+	Compact bool
+	// HideDownload hides the download button.
+	HideDownload bool
+	// Download is the file name to save as (empty downloads with default name).
+	Download string
+	// Preload is as on <audio>: none, metadata (default) or auto.
+	Preload string
+	Loading bool
+	// Error is a message from the server, shown in place of the controls.
+	Error string
+	// OnRetry is sent by the retry button beside Error.
+	OnRetry  moja.JS
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+var (
+	audioPlayerPreloads = []string{"none", "metadata", "auto"}
+	audioPlayerSpeeds   = []SelectOption{
+		{Label: "\u20660.75×\u2069", Value: "0.75"},
+		{Label: "\u20661×\u2069", Value: "1"},
+		{Label: "\u20661.25×\u2069", Value: "1.25"},
+		{Label: "\u20661.5×\u2069", Value: "1.5"},
+		{Label: "\u20662×\u2069", Value: "2"},
+	}
+)
+
+// AudioPlayer renders a player for one sound with play/pause, position, time,
+// speed and download controls over a plain <audio> element.
+func AudioPlayer(p AudioPlayerProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("AudioPlayer: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("AudioPlayer %q: needs a Label", p.ID))
+	}
+	p.Preload = or(p.Preload, "metadata")
+	if !slices.Contains(audioPlayerPreloads, p.Preload) {
+		return failed(fmt.Errorf("AudioPlayer %q: Preload %q must be none, metadata or auto", p.ID, p.Preload))
+	}
+	downloadClasses, err := ButtonClasses("ghost", "icon")
+	if err != nil {
+		return failed(fmt.Errorf("AudioPlayer %q: %w", p.ID, err))
+	}
+	return audioPlayer(p, moja.CN(downloadClasses, "max-sm:size-10"))
+}
+
+func audioPlayerClock(value float64) string {
+	total := int(math.Trunc(value))
+	hours := total / 3600
+	minutes := (total / 60) % 60
+	seconds := total % 60
+	if hours > 0 {
+		return fmt.Sprintf("%d:%02d:%02d", hours, minutes, seconds)
+	}
+	return fmt.Sprintf("%d:%02d", minutes, seconds)
+}
+
+templ audioPlayer(p AudioPlayerProps, downloadClass string) {
+	{{
+		hasLength := p.Duration > 0
+		off := p.Disabled || p.Loading || p.Src == ""
+		state := "paused"
+		if p.Loading {
+			state = "loading"
+		}
+		totalText := "–:––"
+		maxVal := 100.0
+		if hasLength {
+			totalText = audioPlayerClock(p.Duration)
+			maxVal = p.Duration
+		}
+		timeText := audioPlayerClock(0) + " / " + totalText
+		toggleVariant := "outline"
+		if p.Compact {
+			toggleVariant = "ghost"
+		}
+	}}
+	<div
+		id={ p.ID }
+		phx-hook=".AudioPlayer"
+		role="group"
+		aria-label={ p.Label }
+		if p.Loading {
+			aria-busy="true"
+		}
+		data-slot="audio-player"
+		data-state={ state }
+		if p.Loading {
+			data-server-loading="true"
+		}
+		if p.Error != "" {
+			data-server-error="true"
+		}
+		if off || p.Error != "" {
+			data-off="true"
+		}
+		if p.Compact {
+			data-compact="true"
+		}
+		if hasLength {
+			data-duration={ decimal(p.Duration) }
+		}
+		data-play={ moja.T(ctx, "Play %{name}", "name", p.Label) }
+		data-pause={ moja.T(ctx, "Pause %{name}", "name", p.Label) }
+		data-of={ moja.T(ctx, "%{time} of %{total}", "time", "{time}", "total", "{total}") }
+		class={ moja.CN("group/audio flex w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Src != "" {
+			<audio id={ p.ID + "-audio" } src={ sound(p.Src) } preload={ p.Preload }></audio>
+		}
+		@Button(ButtonProps{
+			Variant:  toggleVariant,
+			Size:     "icon",
+			Class:    "shrink-0 max-sm:size-10",
+			Label:    moja.T(ctx, "Play %{name}", "name", p.Label),
+			Disabled: off || p.Error != "",
+			Attrs:    templ.Attributes{"data-audio-toggle": true},
+		}) {
+			@Icon(IconProps{
+				Name:  "play",
+				Class: "group-data-[state=loading]/audio:hidden group-data-[state=playing]/audio:hidden",
+				Attrs: templ.Attributes{"data-icon": "play"},
+			})
+			@Icon(IconProps{
+				Name:  "pause",
+				Class: "hidden group-data-[state=playing]/audio:block",
+				Attrs: templ.Attributes{"data-icon": "pause"},
+			})
+			@Icon(IconProps{
+				Name:  "loader-circle",
+				Class: "hidden animate-spin motion-reduce:animate-none group-data-[state=loading]/audio:block",
+			})
+		}
+		<div class={ moja.CN("flex min-w-0 flex-1 basis-40 flex-col", when(p.Compact, "sm:flex-row sm:items-center sm:gap-3")) }>
+			<span class={ moja.CN("truncate text-sm font-medium", when(p.Compact, "sm:w-40 sm:shrink-0")) }>
+				{ p.Label }
+			</span>
+			if p.Loading {
+				<p class="text-xs text-muted-foreground" role="status" data-slot="audio-loading">
+					{ moja.T(ctx, "Loading") }
+				</p>
+			}
+			if p.Error != "" {
+				<div class="flex min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-server-error">
+					<span role="alert">{ p.Error }</span>
+					if !p.OnRetry.IsZero() {
+						@Button(ButtonProps{
+							Variant:  "outline",
+							Size:     "sm",
+							Class:    "max-sm:h-10",
+							Disabled: p.Disabled,
+							Attrs:    moja.OnClick(p.OnRetry),
+						}) {
+							{ moja.T(ctx, "Try again") }
+						}
+					}
+				</div>
+			}
+			<div class="hidden min-w-0 items-center gap-2 text-xs text-destructive" data-slot="audio-error">
+				<span role="alert" data-message={ moja.T(ctx, "This sound could not be played") }></span>
+				@Button(ButtonProps{
+					Variant:  "outline",
+					Size:     "sm",
+					Class:    "max-sm:h-10",
+					Disabled: p.Disabled,
+					Attrs:    templ.Attributes{"data-audio-retry": true},
+				}) {
+					{ moja.T(ctx, "Try again") }
+				}
+			</div>
+			<div
+				class={ moja.CN("flex min-w-0 flex-1 items-center gap-2", when(p.Loading || p.Error != "", "hidden")) }
+				data-slot="audio-track"
+			>
+				@Slider(SliderProps{
+					Control: Control{
+						ID:       p.ID + "-position",
+						Value:    "0",
+						Disabled: off || !hasLength,
+					},
+					Min:   new(0.0),
+					Max:   new(maxVal),
+					Step:  0.01,
+					Class: "min-w-0 flex-1 max-sm:h-10",
+					Attrs: templ.Attributes{
+						"aria-label":          moja.T(ctx, "Position in %{name}", "name", p.Label),
+						"aria-valuetext":      audioPlayerClock(0),
+						"data-audio-position": true,
+					},
+				})
+				<span class="shrink-0 text-xs text-muted-foreground tabular-nums" dir="ltr" data-audio-time>
+					{ timeText }
+				</span>
+			</div>
+		</div>
+		if !p.Compact && !p.Loading && p.Error == "" {
+			<div class="ms-auto flex shrink-0 items-center gap-1 group-data-[state=error]/audio:hidden">
+				@NativeSelect(NativeSelectProps{
+					Control: Control{
+						ID:       p.ID + "-speed",
+						Value:    "1",
+						Disabled: off,
+					},
+					Size:    "sm",
+					Options: audioPlayerSpeeds,
+					Class:   "max-sm:data-[size=sm]:h-10",
+					Attrs: templ.Attributes{
+						"aria-label":       moja.T(ctx, "Speed of %{name}", "name", p.Label),
+						"data-audio-speed": true,
+					},
+				})
+				if !p.HideDownload && p.Src != "" {
+					<a
+						if !p.Disabled {
+							href={ sound(p.Src) }
+						}
+						download={ p.Download }
+						aria-label={ moja.T(ctx, "Download %{name}", "name", p.Label) }
+						if p.Disabled {
+							aria-disabled="true"
+							role="link"
+						}
+						data-slot="audio-download"
+						class={ downloadClass }
+					>
+						@Icon(IconProps{Name: "download"})
+					</a>
+				}
+			</div>
+		}
+	</div>
+}

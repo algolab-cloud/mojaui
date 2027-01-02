@@ -1,0 +1,147 @@
+package ui
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ToasterProps: where moja.Toast shows its messages. Put one at the end of the
+// page, outside the parts that answers replace.
+type ToasterProps struct {
+	ID string
+	// Flash are messages to show when the page opens, such as after a redirect:
+	// info, success, warning or error, and the text. The app keeps them in its
+	// session and forgets them when it draws the page.
+	Flash map[string]string
+	// Position: bottom-end (the default), bottom-start, bottom-center, top-end,
+	// top-start or top-center.
+	Position string
+	// Duration is how long a toast stays, in milliseconds: 4000 by default.
+	Duration int
+	// Visible is how many show at once, 3 by default. The rest wait.
+	Visible int
+	// Label is the name of the region, "Notifications" by default.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+type toasterFlash struct{ kind, text string }
+
+const (
+	toasterClass = "pointer-events-none fixed z-50 w-[356px] max-w-[calc(100vw-2rem)]"
+
+	toastClass = "pointer-events-auto relative flex w-full items-center gap-1.5 rounded-lg border " +
+		"bg-popover p-4 text-[13px] text-popover-foreground shadow-lg " +
+		"transition-[opacity,translate,scale] duration-(--motion-base) ease-enter " +
+		"motion-reduce:transition-none " +
+		"data-[state=opening]:translate-y-4 data-[state=opening]:opacity-0 " +
+		"in-data-[y=top]:data-[state=opening]:-translate-y-4 " +
+		"data-[state=closed]:scale-97 data-[state=closed]:opacity-0"
+
+	toastCloseClass = "inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground " +
+		"opacity-70 transition-opacity hover:bg-accent hover:text-accent-foreground hover:opacity-100 motion-reduce:transition-none"
+
+	// A filled mark: the shape in the status colour, its sign cut out of it.
+	toastGlyph = "size-4.5 stroke-popover "
+)
+
+var toasterPositions = moja.Choice{Name: "position", Default: "bottom-end", Values: map[string]string{
+	"top-start":     "top-4 start-4 sm:top-6 sm:start-6",
+	"top-center":    "top-4 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 sm:top-6",
+	"top-end":       "top-4 end-4 sm:top-6 sm:end-6",
+	"bottom-start":  "bottom-4 start-4 sm:bottom-6 sm:start-6",
+	"bottom-center": "bottom-4 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 sm:bottom-6",
+	"bottom-end":    "bottom-4 end-4 sm:bottom-6 sm:end-6",
+}}
+
+// Toaster is the corner of the page where toasts show.
+func Toaster(p ToasterProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Toaster: needs an ID"))
+	}
+	p.Position = or(p.Position, "bottom-end")
+	position, err := toasterPositions.Class(p.Position)
+	if err != nil {
+		return failed(fmt.Errorf("Toaster %q: %w", p.ID, err))
+	}
+	action, err := ButtonClasses("secondary", "xs")
+	if err != nil {
+		return failed(fmt.Errorf("Toaster %q: %w", p.ID, err))
+	}
+	var flashes []toasterFlash
+	for _, kind := range []string{"info", "success", "warning", "error"} {
+		if text := p.Flash[kind]; text != "" {
+			flashes = append(flashes, toasterFlash{kind, text})
+		}
+	}
+	return toaster(p, flashes, moja.CN(toasterClass, position, p.Class), moja.CN(action, "ms-auto shrink-0"))
+}
+
+templ toaster(p ToasterProps, flashes []toasterFlash, classes, action string) {
+	{{ top := strings.HasPrefix(p.Position, "top") }}
+	<section
+		id={ p.ID }
+		role="region"
+		aria-label={ or(p.Label, moja.T(ctx, "Notifications")) }
+		aria-live="polite"
+		aria-relevant="additions text"
+		aria-atomic="false"
+		phx-hook=".Sonner"
+		data-slot="toaster"
+		data-position={ p.Position }
+		if top {
+			data-y="top"
+		} else {
+			data-y="bottom"
+		}
+		data-duration={ strconv.Itoa(cmp.Or(p.Duration, 4000)) }
+		data-visible={ strconv.Itoa(cmp.Or(p.Visible, 3)) }
+		if len(flashes) > 0 {
+			data-flash-sig={ moja.Hash(p.Flash) }
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		<ol
+			id={ p.ID + "-list" }
+			phx-update="ignore"
+			data-slot="toaster-list"
+			class={ "flex flex-col gap-[14px]", templ.KV("flex-col-reverse", top) }
+		></ol>
+		<div id={ p.ID + "-flash" } hidden>
+			for _, flash := range flashes {
+				<p data-flash={ flash.kind } data-variant={ flash.kind }>{ flash.text }</p>
+			}
+		</div>
+		<template data-part="toast">
+			<li data-slot="toast" data-state="opening" tabindex="0" class={ toastClass }>
+				<span data-part="icon" class="flex shrink-0 items-center" hidden></span>
+				<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+					<div data-slot="toast-title" class="font-medium leading-normal"></div>
+					<div data-slot="toast-description" class="leading-snug text-muted-foreground" hidden></div>
+				</div>
+				<button type="button" data-slot="toast-action" class={ action } hidden></button>
+				<button type="button" data-slot="toast-close" aria-label={ moja.T(ctx, "Close") } class={ toastCloseClass }>
+					@Icon(IconProps{Name: "x"})
+				</button>
+			</li>
+		</template>
+		@toastIcon("success", "circle-check", toastGlyph+"fill-success")
+		@toastIcon("info", "info", toastGlyph+"fill-info")
+		@toastIcon("warning", "triangle-alert", toastGlyph+"fill-warning")
+		@toastIcon("error", "circle-x", toastGlyph+"fill-destructive")
+		@toastIcon("loading", "loader-circle", "animate-spin motion-reduce:animate-none")
+	</section>
+}
+
+templ toastIcon(variant, name, class string) {
+	<template data-icon={ variant }>
+		@Icon(IconProps{Name: name, Class: class})
+	</template>
+}

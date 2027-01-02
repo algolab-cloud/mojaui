@@ -1,0 +1,94 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_submenus"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{
+				ID:    "docs",
+				Label: "Docs",
+				Icon:  "folder",
+				Href:  "/docs",
+				Open:  true,
+				Children: []ui.SidebarNavItem{
+					{ID: "intro", Label: "Intro", Href: "/docs/intro"},
+					{ID: "api", Label: "API", Patch: "?page=api", Count: "2"},
+				},
+			},
+			{ID: "about", Label: "About", Icon: "info", Href: "/about", Count: "1"},
+		}
+		switch name {
+		case "collapsible with search and current child":
+			return sidebarSubmenusCaseDefault(items)
+		case "open submenus with linked parent":
+			return sidebarSubmenusCaseOpen(items)
+		case "empty without search":
+			return sidebarSubmenusCaseEmpty()
+		case "empty with search query":
+			return sidebarSubmenusCaseNoMatch()
+		case "loading state":
+			return sidebarSubmenusCaseLoading()
+		case "sub_nav with rail dropdowns":
+			return ui.SidebarSubNav(ui.SidebarSubNavProps{
+				ID:      "sn",
+				Items:   items,
+				Current: "api",
+				SB:      ui.SidebarContext{},
+				Rail:    true,
+			})
+		}
+		return nil
+	}
+}
+
+templ sidebarSubmenusCaseDefault(items []ui.SidebarNavItem) {
+	@ui.SidebarSubmenus(ui.SidebarSubmenusProps{
+		ID:       "sm",
+		Brand:    "Guide",
+		Items:    items,
+		Current:  "api",
+		Search:   new(""),
+		OnSearch: moja.Post("find"),
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarSubmenusCaseOpen(items []ui.SidebarNavItem) {
+	@ui.SidebarSubmenus(ui.SidebarSubmenusProps{
+		ID:         "sm2",
+		Items:      items,
+		Current:    "docs",
+		Submenus:   "open",
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarSubmenusCaseEmpty() {
+	@ui.SidebarSubmenus(ui.SidebarSubmenusProps{ID: "sm3"}) {
+		<p>Empty</p>
+	}
+}
+
+templ sidebarSubmenusCaseNoMatch() {
+	@ui.SidebarSubmenus(ui.SidebarSubmenusProps{
+		ID:       "sm4",
+		Search:   new("zzz"),
+		OnSearch: moja.Post("find"),
+	}) {
+		<p>No match</p>
+	}
+}
+
+templ sidebarSubmenusCaseLoading() {
+	@ui.SidebarSubmenus(ui.SidebarSubmenusProps{ID: "sm5", Loading: true}) {
+		<p>Wait</p>
+	}
+}

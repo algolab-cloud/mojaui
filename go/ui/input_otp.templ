@@ -1,0 +1,301 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strconv"
+)
+
+// InputOtpProps: a one-time code field with one real input over a row of
+// single-character slots.
+type InputOtpProps struct {
+	// Control.ID is the id of the input: a Label's For names it.
+	Control
+	// Length is the number of slots, 6 when 0.
+	Length int
+	// Groups splits the slots with separators, such as []int{3, 3}. Must sum to Length.
+	Groups []int
+	// Pattern: digits (default) or alphanumeric.
+	Pattern string
+	// Variant: joined (default) or separate.
+	Variant string
+	// Size: default, sm or lg.
+	Size string
+	// Mask draws a dot in place of each character.
+	Mask bool
+	// Success shows the accepted state when true. Pass new(false) before then so
+	// the status region is present.
+	Success *bool
+	// Animate lets characters rise into slots and shakes the row on invalid.
+	Animate bool
+	// Label is the accessible name when no Label or Field names the input.
+	Label string
+	// OnComplete runs when the person fills the last slot.
+	OnComplete moja.JS
+	// Class goes to the root, Attrs to the input.
+	Class string
+	Attrs templ.Attributes
+}
+
+const inputOtpSlotBase = "group/slot relative flex h-9 w-9 items-center justify-center border-y border-e " +
+	"border-input text-sm shadow-xs transition-all outline-none " +
+	"motion-reduce:transition-none first:rounded-s-md first:border-s " +
+	"last:rounded-e-md dark:bg-input/30 data-[active=true]:z-10 " +
+	"data-[active=true]:border-ring data-[active=true]:ring-[1.5px] " +
+	"data-[active=true]:ring-inset data-[active=true]:ring-ring " +
+	"group-data-[success=true]/otp:border-success " +
+	"group-data-[invalid=true]/otp:border-destructive " +
+	"group-data-[invalid=true]/otp:data-[active=true]:border-destructive " +
+	"group-data-[invalid=true]/otp:data-[active=true]:ring-destructive"
+
+var inputOtpSlotStyles = moja.Variants{
+	Base: inputOtpSlotBase,
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "joined", Values: map[string]string{
+			"joined":   "",
+			"separate": "rounded-md border-s",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "",
+			"sm":      "h-8 w-8",
+			"lg":      "h-10 w-10 text-base",
+		}},
+	},
+}
+
+type inputOtpGroupSpan struct {
+	start, size int
+}
+
+// InputOtp is a one-time code field drawn as a row of single-character slots.
+func InputOtp(p InputOtpProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("InputOtp: needs an ID"))
+	}
+	if p.Length <= 0 {
+		p.Length = 6
+	}
+	p.Pattern = or(p.Pattern, "digits")
+	p.Variant = or(p.Variant, "joined")
+	p.Size = or(p.Size, "default")
+
+	if p.Pattern != "digits" && p.Pattern != "alphanumeric" {
+		return failed(fmt.Errorf("InputOtp %q: Pattern %q must be digits or alphanumeric", p.ID, p.Pattern))
+	}
+	if _, err := inputOtpSlotStyles.Classes(p.Variant, p.Size); err != nil {
+		return failed(fmt.Errorf("InputOtp %q: %w", p.ID, err))
+	}
+
+	groups := p.Groups
+	if len(groups) == 0 {
+		groups = []int{p.Length}
+	} else {
+		sum := 0
+		for _, g := range groups {
+			if g <= 0 {
+				return failed(fmt.Errorf("InputOtp %q: Groups must be positive sizes adding up to %d", p.ID, p.Length))
+			}
+			sum += g
+		}
+		if sum != p.Length {
+			return failed(fmt.Errorf("InputOtp %q: Groups must add up to %d, got %d", p.ID, p.Length, sum))
+		}
+	}
+
+	spans := make([]inputOtpGroupSpan, len(groups))
+	start := 0
+	for i, size := range groups {
+		spans[i] = inputOtpGroupSpan{start: start, size: size}
+		start += size
+	}
+	return inputOtp(p, spans)
+}
+
+func inputOtpCode(value string, length int, mask bool) (string, []string) {
+	runes := []rune(value)
+	if len(runes) > length {
+		runes = runes[:length]
+	}
+	code := string(runes)
+	chars := make([]string, len(runes))
+	for i, r := range runes {
+		if mask {
+			chars[i] = "•"
+		} else {
+			chars[i] = string(r)
+		}
+	}
+	return code, chars
+}
+
+func inputOtpCharAt(chars []string, index int) string {
+	if index >= 0 && index < len(chars) {
+		return chars[index]
+	}
+	return ""
+}
+
+func (p InputOtpProps) inputAttrs(invalid bool) templ.Attributes {
+	attrs := templ.Attributes{}
+	for k, v := range p.Attrs {
+		attrs[k] = v
+	}
+	if p.DescribedBy != "" {
+		if _, ok := attrs["aria-describedby"]; !ok {
+			attrs["aria-describedby"] = p.DescribedBy
+		}
+	}
+	if invalid {
+		if _, ok := attrs["aria-invalid"]; !ok {
+			attrs["aria-invalid"] = "true"
+		}
+	}
+	return attrs
+}
+
+templ inputOtp(p InputOtpProps, spans []inputOtpGroupSpan) {
+	{{
+		code, chars := inputOtpCode(p.Value, p.Length, p.Mask)
+		invalid := p.Invalid || p.Attrs["aria-invalid"] == "true"
+		accepted := p.Success != nil && *p.Success && !invalid
+		alphanumeric := p.Pattern == "alphanumeric"
+		inputMode := "numeric"
+		pattern := "[0-9]*"
+		if alphanumeric {
+			inputMode = "text"
+			pattern = "[a-zA-Z0-9]*"
+		}
+	}}
+	<div
+		id={ p.ID + "-root" }
+		phx-hook=".InputOtp"
+		data-slot="input-otp"
+		data-pattern={ p.Pattern }
+		if invalid {
+			data-invalid="true"
+		}
+		if accepted {
+			data-success="true"
+		}
+		data-mask?={ p.Mask }
+		data-animate?={ p.Animate }
+		data-moja-value={ code }
+		data-moja-id={ p.ID }
+		if !p.OnComplete.IsZero() {
+			data-on-complete={ p.OnComplete.String() }
+		}
+		class={ moja.CN("group/otp relative flex w-fit items-center has-disabled:opacity-50", p.Class) }
+	>
+		<input
+			type="text"
+			id={ p.ID }
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value={ code }
+			disabled?={ p.Disabled }
+			maxlength={ strconv.Itoa(p.Length) }
+			inputmode={ inputMode }
+			pattern={ pattern }
+			autocomplete="one-time-code"
+			autocapitalize="off"
+			autocorrect="off"
+			spellcheck="false"
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			data-otp-input
+			class="absolute inset-0 z-20 size-full cursor-text text-base opacity-0 disabled:cursor-not-allowed"
+			{ p.inputAttrs(invalid)... }
+		/>
+		<div
+			id={ p.ID + "-slots" }
+			phx-update="ignore"
+			aria-hidden="true"
+			class={ moja.CN("flex items-center gap-2", when(p.Animate, "duration-(--motion-slow) ease-enter")) }
+		>
+			for pos, span := range spans {
+				if pos > 0 {
+					@InputOtpSeparator(PartProps{})
+				}
+				@InputOtpGroup(PartProps{Class: when(p.Variant == "separate", "gap-2")}) {
+					for i := span.start; i < span.start+span.size; i++ {
+						@InputOtpSlot(InputOtpSlotProps{
+							Index:   i,
+							Char:    inputOtpCharAt(chars, i),
+							Variant: p.Variant,
+							Size:    p.Size,
+						})
+					}
+				}
+			}
+		</div>
+		if accepted {
+			@Icon(IconProps{
+				Name:  "check",
+				Class: moja.CN("ms-2 size-5 text-success", when(p.Animate, "animate-enter")),
+				Attrs: templ.Attributes{"data-slot": "input-otp-success"},
+			})
+		}
+		if p.Success != nil {
+			<span role="status" class="sr-only">
+				if accepted {
+					{ moja.T(ctx, "Code accepted") }
+				}
+			</span>
+		}
+	</div>
+}
+
+// InputOtpGroup is a row of slots.
+templ InputOtpGroup(p PartProps) {
+	<div data-slot="input-otp-group" class={ moja.CN("flex items-center", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// InputOtpSlotProps describes one character box.
+type InputOtpSlotProps struct {
+	Index   int
+	Char    string
+	Variant string
+	Size    string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// InputOtpSlot is one character box.
+func InputOtpSlot(p InputOtpSlotProps) templ.Component {
+	classes, err := inputOtpSlotStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("InputOtpSlot: %w", err))
+	}
+	return inputOtpSlot(p, moja.CN(classes, p.Class))
+}
+
+templ inputOtpSlot(p InputOtpSlotProps, classes string) {
+	<div
+		data-slot="input-otp-slot"
+		data-otp-slot={ strconv.Itoa(p.Index) }
+		data-active="false"
+		data-caret="false"
+		class={ classes }
+		{ p.Attrs... }
+	>
+		<span data-otp-char>{ p.Char }</span>
+		<div
+			data-otp-caret
+			class="pointer-events-none absolute inset-0 hidden items-center justify-center group-data-[caret=true]/slot:flex"
+		>
+			<div class="h-4 w-px bg-foreground"></div>
+		</div>
+	</div>
+}
+
+// InputOtpSeparator is the dash between two groups.
+templ InputOtpSeparator(p PartProps) {
+	<div data-slot="input-otp-separator" role="separator" class={ moja.CN(p.Class) } { p.Attrs... }>
+		@Icon(IconProps{Name: "minus"})
+	</div>
+}

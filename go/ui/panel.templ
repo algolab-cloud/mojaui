@@ -1,0 +1,261 @@
+package ui
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// PanelHeader holds the title, optional description and optional trailing
+// actions of a Panel.
+type PanelHeader struct {
+	Title       string
+	Description string
+	Actions     templ.Component
+}
+
+// PanelProps configures a Panel.
+type PanelProps struct {
+	ID string
+	// Unframed removes the outer border and card surface, leaving rules under
+	// the header and over the footer.
+	Unframed bool
+	// Flush removes the padding around the body.
+	Flush bool
+	// Heading is the heading tag for the header title: h2 (default) through h6.
+	Heading string
+	Header  *PanelHeader
+	Footer  templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// Panel renders a page section with an optional header, body and footer.
+func Panel(p PanelProps) templ.Component {
+	heading := or(p.Heading, "h2")
+	switch heading {
+	case "h2", "h3", "h4", "h5", "h6":
+	default:
+		return failed(fmt.Errorf("Panel: heading %q must be h2, h3, h4, h5 or h6", p.Heading))
+	}
+	return panel(p, heading)
+}
+
+templ panelHeading(tag, title string) {
+	switch tag {
+		case "h3":
+			<h3 class="text-sm font-semibold">{ title }</h3>
+		case "h4":
+			<h4 class="text-sm font-semibold">{ title }</h4>
+		case "h5":
+			<h5 class="text-sm font-semibold">{ title }</h5>
+		case "h6":
+			<h6 class="text-sm font-semibold">{ title }</h6>
+		default:
+			<h2 class="text-sm font-semibold">{ title }</h2>
+	}
+}
+
+templ panel(p PanelProps, heading string) {
+	{{ framed := !p.Unframed }}
+	{{
+		var bodyClass string
+		if !p.Flush {
+			if framed {
+				bodyClass = "p-5"
+			} else if p.Header != nil {
+				bodyClass = "pt-4"
+			}
+		}
+	}}
+	<section
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="panel"
+		data-framed={ strconv.FormatBool(framed) }
+		class={ moja.CN("min-w-0", when(framed, "overflow-hidden rounded-xl border bg-card text-card-foreground"), p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Header != nil {
+			<div
+				data-slot="panel-header"
+				class={ moja.CN(
+					"flex items-center justify-between gap-3 border-b py-3.5",
+					when(framed, "px-5"),
+					when(!framed, "pt-0"),
+				) }
+			>
+				<div class="min-w-0">
+					@panelHeading(heading, p.Header.Title)
+					if p.Header.Description != "" {
+						<p class="mt-0.5 text-xs text-muted-foreground">{ p.Header.Description }</p>
+					}
+				</div>
+				if p.Header.Actions != nil {
+					<div class="flex shrink-0 items-center gap-2">
+						@p.Header.Actions
+					</div>
+				}
+			</div>
+		}
+		<div
+			data-slot="panel-body"
+			if bodyClass != "" {
+				class={ bodyClass }
+			}
+		>
+			{ children... }
+		</div>
+		if p.Footer != nil {
+			<div
+				data-slot="panel-footer"
+				class={ moja.CN("flex items-center justify-between gap-3 border-t py-2.5 text-xs text-muted-foreground", when(framed, "px-5")) }
+			>
+				@p.Footer
+			</div>
+		}
+	</section>
+}
+
+// BandProps configures a Band.
+type BandProps struct {
+	Title string
+	Note  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Band renders an uppercase label followed by a rule and an optional trailing note.
+templ Band(p BandProps) {
+	<div
+		data-slot="band"
+		class={ moja.CN("flex min-w-0 items-center gap-3 font-mono text-xs tracking-widest text-muted-foreground uppercase", p.Class) }
+		{ p.Attrs... }
+	>
+		<b class="font-semibold whitespace-nowrap text-foreground">{ p.Title }</b>
+		<span aria-hidden="true" class="flex-1 border-t"></span>
+		if p.Note != "" {
+			<span class="min-w-0 truncate whitespace-nowrap">{ p.Note }</span>
+		}
+	</div>
+}
+
+var panelFactsStyles = moja.Variants{
+	Base: "text-sm",
+	Choices: []moja.Choice{
+		{Name: "layout", Default: "rows", Values: map[string]string{
+			"rows":    "",
+			"columns": "grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-4",
+		}},
+	},
+}
+
+// FactsRow is one label and value pair in Facts.
+type FactsRow struct {
+	Label   string
+	Value   string
+	Content templ.Component
+}
+
+// FactsProps configures a Facts definition list.
+type FactsProps struct {
+	// Layout: rows (default) or columns.
+	Layout string
+	Rows   []FactsRow
+	Class  string
+	Attrs  templ.Attributes
+}
+
+// Facts renders a definition list of labels and values.
+func Facts(p FactsProps) templ.Component {
+	classes, err := panelFactsStyles.Classes(p.Layout)
+	if err != nil {
+		return failed(fmt.Errorf("Facts: %w", err))
+	}
+	return panelFacts(p, or(p.Layout, "rows"), moja.CN(classes, p.Class))
+}
+
+templ panelFacts(p FactsProps, layout, classes string) {
+	<dl data-slot="facts" class={ classes } { p.Attrs... }>
+		for _, row := range p.Rows {
+			<div
+				if layout == "columns" {
+					class="grid min-w-0 content-start gap-1"
+				} else {
+					class="flex justify-between gap-4 py-2.5 not-first:border-t"
+				}
+			>
+				<dt class="flex-none text-muted-foreground">{ row.Label }</dt>
+				<dd class={ moja.CN("min-w-0", when(layout == "rows", "text-end")) }>
+					if row.Content != nil {
+						@row.Content
+					} else {
+						{ row.Value }
+					}
+				</dd>
+			</div>
+		}
+	</dl>
+}
+
+// FrameProps configures a Frame shell.
+type FrameProps struct {
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Frame renders a muted shell that holds FramePanel boxes between a header and a footer.
+templ Frame(p FrameProps) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="frame"
+		class={ moja.CN("relative flex flex-col overflow-hidden rounded-xl border bg-muted/70 text-card-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// FramePanel renders an inset box inside a Frame.
+templ FramePanel(p PartProps) {
+	<div
+		data-slot="frame-panel"
+		class={ moja.CN("mx-2 rounded-md border bg-background p-5 first:mt-2 last:mb-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// FrameHeader renders the header band of a Frame.
+templ FrameHeader(p PartProps) {
+	<header data-slot="frame-header" class={ moja.CN("flex flex-col px-5 py-4", p.Class) } { p.Attrs... }>
+		{ children... }
+	</header>
+}
+
+// FrameTitle renders the title inside a FrameHeader.
+templ FrameTitle(p PartProps) {
+	<div data-slot="frame-title" class={ moja.CN("text-sm font-semibold", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// FrameDescription renders the subtitle inside a FrameHeader.
+templ FrameDescription(p PartProps) {
+	<div data-slot="frame-description" class={ moja.CN("text-sm text-muted-foreground", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// FrameFooter renders the footer band of a Frame.
+templ FrameFooter(p PartProps) {
+	<footer data-slot="frame-footer" class={ moja.CN("px-5 py-4", p.Class) } { p.Attrs... }>
+		{ children... }
+	</footer>
+}

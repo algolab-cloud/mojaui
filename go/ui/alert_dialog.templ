@@ -1,0 +1,212 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strings"
+)
+
+// AlertDialogProps: a modal confirmation dialog. Every part takes the dialog's
+// ID as its For.
+type AlertDialogProps struct {
+	ID           string
+	Open         bool
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+const (
+	alertDialogOverlay = "fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter " +
+		"data-starting-style:opacity-0 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	alertDialogContent = "group/alert-dialog-content fixed top-1/2 start-1/2 z-50 grid w-full " +
+		"max-w-[calc(100%-2rem)] -translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 " +
+		"gap-4 rounded-lg border bg-background p-6 shadow-lg duration-(--motion-base) ease-enter " +
+		"data-[size=sm]:max-w-xs " +
+		"transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none data-[size=default]:sm:max-w-lg"
+
+	alertDialogHeader = "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center " +
+		"sm:group-data-[size=default]/alert-dialog-content:place-items-start " +
+		"sm:group-data-[size=default]/alert-dialog-content:text-start"
+
+	alertDialogFooter = "flex flex-col-reverse gap-2 " +
+		"group-data-[size=sm]/alert-dialog-content:grid " +
+		"group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end"
+)
+
+// AlertDialog is a question over the page that must be answered before going on.
+func AlertDialog(p AlertDialogProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("AlertDialog: needs an ID"))
+	}
+	return alertDialog(p)
+}
+
+templ alertDialog(p AlertDialogProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Strategy:     "attrs",
+		Open:         p.Open,
+		OnOpenChange: p.OnOpenChange,
+		Class:        moja.CN("contents", p.Class),
+		Attrs:        p.Attrs,
+	}) {
+		<ui-alert-dialog data-moja-el id={ p.ID + "-dialog" } pending-announcement={ moja.T(ctx, "Loading") } { moja.PartAttrs()... }>
+			{ children... }
+		</ui-alert-dialog>
+	}
+}
+
+// AlertDialogTriggerProps: the trigger draws its own button, with the Variant
+// and Size of Button.
+type AlertDialogTriggerProps struct {
+	For     string
+	Variant string
+	Size    string
+	Label   string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// AlertDialogTrigger is the button that opens the alert dialog.
+func AlertDialogTrigger(p AlertDialogTriggerProps) templ.Component {
+	classes, err := ButtonClasses(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("AlertDialogTrigger: %w", err))
+	}
+	if strings.HasPrefix(p.Size, "icon") && p.Label == "" {
+		return failed(fmt.Errorf("AlertDialogTrigger: size %q shows only an icon, so it needs a Label", p.Size))
+	}
+	return alertDialogTrigger(p, moja.CN(classes, p.Class))
+}
+
+templ alertDialogTrigger(p AlertDialogTriggerProps, classes string) {
+	<ui-alert-dialog-trigger id={ p.For + "-trigger" } { moja.PartAttrs()... }>
+		<button
+			type="button"
+			id={ p.For + "-trigger-button" }
+			class={ classes }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-alert-dialog-trigger>
+}
+
+// AlertDialogContentProps configures the alert dialog window.
+type AlertDialogContentProps struct {
+	For string
+	// Size: default or sm.
+	Size  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// AlertDialogContent is the window. It needs an AlertDialogTitle inside.
+func AlertDialogContent(p AlertDialogContentProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	if p.Size != "default" && p.Size != "sm" {
+		return failed(fmt.Errorf("AlertDialogContent %q: invalid Size %q (allowed: default, sm)", p.For, p.Size))
+	}
+	return alertDialogContentView(p)
+}
+
+templ alertDialogContentView(p AlertDialogContentProps) {
+	<ui-alert-dialog-backdrop hidden id={ p.For + "-backdrop" } class={ alertDialogOverlay } { moja.PartAttrs()... }></ui-alert-dialog-backdrop>
+	<ui-alert-dialog-content
+		hidden
+		id={ p.For + "-content" }
+		data-size={ p.Size }
+		initial-focus={ "#" + p.For + "-cancel > button" }
+		class={ moja.CN(alertDialogContent, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-alert-dialog-content>
+}
+
+// AlertDialogPartProps is for a part that takes its id from the alert dialog.
+type AlertDialogPartProps struct {
+	For   string
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// AlertDialogCancel wraps the cancel button. Focus starts on it.
+templ AlertDialogCancel(p AlertDialogPartProps) {
+	<ui-alert-dialog-close
+		id={ or(p.ID, p.For+"-cancel") }
+		value="cancel"
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ moja.WrapperAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-alert-dialog-close>
+}
+
+// AlertDialogAction wraps the confirming action button.
+templ AlertDialogAction(p AlertDialogPartProps) {
+	<ui-alert-dialog-close
+		id={ or(p.ID, p.For+"-action") }
+		value="confirm"
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ moja.WrapperAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-alert-dialog-close>
+}
+
+// AlertDialogHeader groups the title and description.
+templ AlertDialogHeader(p PartProps) {
+	<div class={ moja.CN(alertDialogHeader, p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// AlertDialogFooter holds the cancel and action buttons.
+templ AlertDialogFooter(p PartProps) {
+	<div class={ moja.CN(alertDialogFooter, p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// AlertDialogTitle names the alert dialog.
+templ AlertDialogTitle(p AlertDialogPartProps) {
+	<ui-alert-dialog-title
+		id={ or(p.ID, p.For+"-title") }
+		class={ moja.CN("text-lg font-semibold", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-alert-dialog-title>
+}
+
+// AlertDialogDescription describes the consequence of the action.
+templ AlertDialogDescription(p AlertDialogPartProps) {
+	<ui-alert-dialog-description
+		id={ or(p.ID, p.For+"-description") }
+		class={ moja.CN("text-sm text-muted-foreground", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-alert-dialog-description>
+}

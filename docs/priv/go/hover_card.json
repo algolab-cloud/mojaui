@@ -1,0 +1,119 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardBasic() {\n\t<div id=\"example\" class=\"text-sm\">\n\t\t<div class=\"flex items-center gap-1\">\n\t\t\t<span>Written by</span>\n\t\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"hover-card-basic\"}) {\n\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t<a\n\t\t\t\t\t\tid=\"hover-card-basic-link\"\n\t\t\t\t\t\thref=\"#amani\"\n\t\t\t\t\t\tclass=\"font-medium underline underline-offset-4\"\n\t\t\t\t\t>\n\t\t\t\t\t\t{ \"@amani\" }\n\t\t\t\t\t</a>\n\t\t\t\t}\n\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Class: \"w-80\"}) {\n\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t<span\n\t\t\t\t\t\t\taria-hidden=\"true\"\n\t\t\t\t\t\t\tclass=\"flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\tAM\n\t\t\t\t\t\t</span>\n\t\t\t\t\t\t<div class=\"space-y-1\">\n\t\t\t\t\t\t\t<h4 class=\"text-sm font-semibold\">{ \"@amani\" }</h4>\n\t\t\t\t\t\t\t<p class=\"text-sm\">\n\t\t\t\t\t\t\t\tAmani Mushi designs forms and writes about them.\n\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t<div class=\"flex items-center gap-2 pt-2 text-xs text-muted-foreground\">\n\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"calendar\", Class: \"size-4\"})\n\t\t\t\t\t\t\t\t<span>Joined December 2021</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "delays": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openHoverCardDelays() Example { return &hoverCardDelays{} }\n\ntype hoverCardDelays struct {\n\tcount int\n\topen  bool\n}\n\nfunc (h *hoverCardDelays) tick(n int) { h.count = n }\n\nfunc (h *hoverCardDelays) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"server-open\":\n\t\th.open = true\n\tcase \"server-close\":\n\t\th.open = false\n\tcase \"open-change\":\n\t\th.open = e.get(\"open\") == \"true\"\n\t}\n}\n\ntempl (h *hoverCardDelays) view() {\n\t{{\n\t\tcards := []struct {\n\t\t\tkey, label        string\n\t\t\tdelay, closeDelay int\n\t\t}{\n\t\t\t{\"instant\", \"No delay\", 0, 0},\n\t\t\t{\"default\", \"Default delay\", 700, 300},\n\t\t\t{\"slow\", \"Long delay\", 1200, 600},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid gap-6 text-sm\">\n\t\t<div class=\"flex flex-wrap items-center gap-6\">\n\t\t\tfor _, c := range cards {\n\t\t\t\t@ui.HoverCard(ui.HoverCardProps{\n\t\t\t\t\tID:         \"hover-card-\" + c.key,\n\t\t\t\t\tDelay:      new(c.delay),\n\t\t\t\t\tCloseDelay: new(c.closeDelay),\n\t\t\t\t}) {\n\t\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t\t<a\n\t\t\t\t\t\t\tid={ \"hover-card-\" + c.key + \"-link\" }\n\t\t\t\t\t\t\thref={ \"#\" + c.key }\n\t\t\t\t\t\t\tclass=\"font-medium underline underline-offset-4\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t{ c.label }\n\t\t\t\t\t\t</a>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{}) {\n\t\t\t\t\t\t<p>\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Opens after %v ms, closes %v ms after you leave.\", c.delay, c.closeDelay) }\n\t\t\t\t\t\t</p>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-wrap items-center gap-4\">\n\t\t\t@ui.HoverCard(ui.HoverCardProps{\n\t\t\t\tID:           \"hover-card-server\",\n\t\t\t\tOpen:         h.open,\n\t\t\t\tOnOpenChange: moja.Post(\"open-change\"),\n\t\t\t}) {\n\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t<a\n\t\t\t\t\t\tid=\"hover-card-server-link\"\n\t\t\t\t\t\thref=\"#server\"\n\t\t\t\t\t\tclass=\"font-medium underline underline-offset-4\"\n\t\t\t\t\t>\n\t\t\t\t\t\tServer card\n\t\t\t\t\t</a>\n\t\t\t\t}\n\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{}) {\n\t\t\t\t\t<p>The server can open this card too.</p>\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"hover-card-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"hover-card-server-close\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t}) {\n\t\t\t\tClose from the server\n\t\t\t}\n\t\t</div>\n\t\t<p id=\"hover-card-server-state\" class=\"text-muted-foreground\">\n\t\t\tif h.open {\n\t\t\t\tThe server sees the card open.\n\t\t\t} else {\n\t\t\t\tThe server sees the card closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"hover-card-tick\" class=\"text-xs text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Server updates: %v\", h.count) }\n\t\t</p>\n\t</div>\n}\n",
+  "position": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardPosition() {\n\t<div id=\"example\" class=\"flex justify-center p-6 pt-40\">\n\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"hover-position\"}) {\n\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t<a href=\"#arusha\" class=\"text-sm font-medium underline underline-offset-4\">\n\t\t\t\t\tBranch in Arusha\n\t\t\t\t</a>\n\t\t\t}\n\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Side: \"top\", Align: \"end\", AlignOffset: 8, Class: \"w-60\"}) {\n\t\t\t\t<p class=\"text-sm font-medium\">Branch in Arusha</p>\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tOpen from 08:00 to 17:00.\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "positioning": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardPositioning() {\n\t{{\n\t\titems := []struct{ align, label string }{\n\t\t\t{\"start\", \"Align start\"},\n\t\t\t{\"center\", \"Align centre\"},\n\t\t\t{\"end\", \"Align end\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-20\">\n\t\tfor _, item := range items {\n\t\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"example-\" + item.align, Delay: new(100)}) {\n\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t{ item.label }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Align: item.align, Side: \"top\"}) {\n\t\t\t\t\t<p class=\"text-sm\">This card sits above its button.</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex justify-center p-16\">\n\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"example-card\"}) {\n\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"link\"}) {\n\t\t\t\t\tمركز المساعدة\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Class: \"w-64\"}) {\n\t\t\t\t<p class=\"text-sm font-semibold\">مركز المساعدة</p>\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">إجابات قصيرة عن الأسئلة الأكثر تكرارًا.</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sides": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardSides() {\n\t{{\n\t\titems := []struct{ side, label string }{\n\t\t\t{\"left\", \"Left\"},\n\t\t\t{\"top\", \"Top\"},\n\t\t\t{\"bottom\", \"Bottom\"},\n\t\t\t{\"right\", \"Right\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-24\">\n\t\tfor _, item := range items {\n\t\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"example-\" + item.side, Delay: new(100)}) {\n\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t{ item.label }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Side: item.side, Class: \"w-48\"}) {\n\t\t\t\t\t<p class=\"text-sm font-medium\">Delivery window</p>\n\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\tBetween 9:00 and 12:00.\n\t\t\t\t\t</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl hoverCardSizes() {\n\t{{\n\t\tsizes := []struct{ size, name string }{\n\t\t\t{\"sm\", \"Small\"},\n\t\t\t{\"default\", \"Medium\"},\n\t\t\t{\"lg\", \"Large\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-8 text-sm\">\n\t\tfor _, s := range sizes {\n\t\t\t@ui.HoverCard(ui.HoverCardProps{ID: \"hover-card-size-\" + s.size, Delay: new(100)}) {\n\t\t\t\t@ui.HoverCardTrigger(ui.PartProps{}) {\n\t\t\t\t\t<a\n\t\t\t\t\t\tid={ \"hover-card-size-\" + s.size + \"-link\" }\n\t\t\t\t\t\thref=\"#amani\"\n\t\t\t\t\t\tclass=\"font-medium underline underline-offset-4\"\n\t\t\t\t\t>\n\t\t\t\t\t\t{ s.name }\n\t\t\t\t\t</a>\n\t\t\t\t}\n\t\t\t\t@ui.HoverCardContent(ui.HoverCardContentProps{Size: s.size}) {\n\t\t\t\t\t<p class=\"font-semibold\">{ \"@amani\" }</p>\n\t\t\t\t\t<p class=\"text-muted-foreground\">\n\t\t\t\t\t\tAmani Mushi designs forms and writes about them.\n\t\t\t\t\t</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "HoverCard",
+   "call": "HoverCard(p HoverCardProps)",
+   "doc": "HoverCard wraps a link trigger and its preview card.",
+   "props": "HoverCardProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Delay",
+     "type": "*int",
+     "doc": "Delay in milliseconds before opening (700 by default when nil)."
+    },
+    {
+     "name": "CloseDelay",
+     "type": "*int",
+     "doc": "CloseDelay in milliseconds before closing (300 by default when nil)."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "HoverCardTrigger",
+   "call": "HoverCardTrigger(p PartProps)",
+   "doc": "HoverCardTrigger wraps the caller's link.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "HoverCardContent",
+   "call": "HoverCardContent(p HoverCardContentProps)",
+   "doc": "HoverCardContent is the floating preview panel.",
+   "props": "HoverCardContentProps",
+   "fields": [
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, right or left."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default), center or end."
+    },
+    {
+     "name": "SideOffset",
+     "type": "*int",
+     "doc": "SideOffset defaults to 4 px when nil."
+    },
+    {
+     "name": "AlignOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

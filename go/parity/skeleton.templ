@@ -1,0 +1,24 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["skeleton"] = func(name string) templ.Component {
+		if animation, ok := strings.CutPrefix(name, "animation "); ok {
+			return ui.Skeleton(ui.SkeletonProps{Animation: animation, Class: "h-4 w-32"})
+		}
+		switch name {
+		case "circle":
+			return ui.Skeleton(ui.SkeletonProps{
+				Class: "size-12 rounded-full",
+				Attrs: templ.Attributes{"aria-hidden": "true"},
+			})
+		case "default":
+			return ui.Skeleton(ui.SkeletonProps{})
+		}
+		return nil
+	}
+}

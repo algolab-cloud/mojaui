@@ -1,0 +1,142 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AlertProps: every field may be left out, except ID when Dismissible is true.
+type AlertProps struct {
+	ID string
+	// Variant: default, destructive, success, warning or info.
+	Variant string
+	// Role: "alert" for destructive, "status" for the others, unless given.
+	Role string
+	// Dismissible adds a close button that fades the alert away. Needs an ID.
+	Dismissible bool
+	// OnDismiss runs when the alert is dismissed.
+	OnDismiss moja.JS
+	// Animate fades and rises the alert into place when it first shows.
+	Animate bool
+	// Icon is an optional decorative icon placed in its own leading column.
+	Icon  templ.Component
+	Class string
+	Attrs templ.Attributes
+}
+
+var alertStyles = moja.Variants{
+	Base: "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 " +
+		"text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 " +
+		"[&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "default", Values: map[string]string{
+			"default": "bg-card text-card-foreground",
+			"destructive": "bg-card text-destructive *:data-[slot=alert-description]:text-destructive " +
+				"[&>svg]:text-current",
+			"success": "border-success/20 bg-success/5 text-foreground " +
+				"*:data-[slot=alert-description]:text-foreground [&>svg]:text-success",
+			"warning": "border-warning/25 bg-warning/5 text-foreground " +
+				"*:data-[slot=alert-description]:text-foreground [&>svg]:text-warning",
+			"info": "border-info/20 bg-info/5 text-foreground " +
+				"*:data-[slot=alert-description]:text-foreground [&>svg]:text-info",
+		}},
+	},
+}
+
+// AlertClasses gives an alert's classes for a variant.
+func AlertClasses(variant string) (string, error) {
+	return alertStyles.Classes(variant)
+}
+
+// Alert is a short message that stands out from the page.
+func Alert(p AlertProps) templ.Component {
+	if p.Dismissible && p.ID == "" {
+		return failed(errors.New("Alert: Dismissible needs an ID"))
+	}
+	classes, err := alertStyles.Classes(p.Variant)
+	if err != nil {
+		return failed(fmt.Errorf("Alert: %w", err))
+	}
+	merged := moja.CN(
+		classes,
+		when(p.Dismissible, "pe-11"),
+		when(p.Animate, "animate-enter"),
+		p.Class,
+	)
+	return alert(p, merged)
+}
+
+func alertRole(p AlertProps) string {
+	if p.Role != "" {
+		return p.Role
+	}
+	if p.Variant == "destructive" {
+		return "alert"
+	}
+	return "status"
+}
+
+func alertDismiss(id string, onDismiss moja.JS) moja.JS {
+	js := moja.Hide("#"+id, moja.Transition{
+		Run:   "transition-[opacity,scale] duration-(--motion-fast) ease-enter",
+		Start: "opacity-100 scale-100",
+		End:   "opacity-0 scale-95",
+		Time:  200,
+	})
+	if !onDismiss.IsZero() {
+		return js.Then(onDismiss)
+	}
+	return js
+}
+
+templ alert(p AlertProps, classes string) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		role={ alertRole(p) }
+		data-slot="alert"
+		data-variant={ or(p.Variant, "default") }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		if p.Icon != nil {
+			@p.Icon
+		}
+		{ children... }
+		if p.Dismissible {
+			<button
+				type="button"
+				aria-label={ moja.T(ctx, "Close") }
+				{ moja.OnClick(alertDismiss(p.ID, p.OnDismiss))... }
+				data-slot="alert-close"
+				class="absolute end-2 top-2 inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground transition-colors after:absolute after:-inset-1.5 hover:bg-foreground/5 hover:text-foreground"
+			>
+				@Icon(IconProps{Name: "x", Class: "size-4"})
+			</button>
+		}
+	</div>
+}
+
+// AlertTitle is the heading line of an Alert.
+templ AlertTitle(p PartProps) {
+	<div
+		data-slot="alert-title"
+		class={ moja.CN("col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AlertDescription is the body of an Alert.
+templ AlertDescription(p PartProps) {
+	<div
+		data-slot="alert-description"
+		class={ moja.CN("col-start-2 grid justify-items-start gap-1 text-sm text-muted-foreground [&_p]:leading-relaxed", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}

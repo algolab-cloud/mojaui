@@ -1,0 +1,65 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_topbar"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{
+				ID:    "work",
+				Label: "Work",
+				Icon:  "layout-dashboard",
+				Children: []ui.SidebarNavItem{
+					{ID: "overview", Label: "Overview", Patch: "?page=overview"},
+				},
+			},
+		}
+		secondary := []ui.SidebarNavItem{
+			{ID: "help", Label: "Help", Icon: "life-buoy", Href: "/help"},
+		}
+		user := &ui.SidebarUser{Name: "Asha K.", Email: "asha@example.com"}
+		switch name {
+		case "full topbar with search and actions":
+			return sidebarTopbarCaseFull(items, secondary, user)
+		case "loading without brand or search":
+			return sidebarTopbarCaseLoading()
+		}
+		return nil
+	}
+}
+
+templ sidebarTopbarCaseActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		New
+	}
+}
+
+templ sidebarTopbarCaseFull(items, secondary []ui.SidebarNavItem, user *ui.SidebarUser) {
+	@ui.SidebarTopbar(ui.SidebarTopbarProps{
+		ID:        "stb",
+		Brand:     "Shop",
+		Items:     items,
+		Secondary: secondary,
+		Current:   "overview",
+		User:      user,
+		Search:    new(""),
+		OnSearch:  moja.Post("find"),
+		Actions:   sidebarTopbarCaseActions(),
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarTopbarCaseLoading() {
+	@ui.SidebarTopbar(ui.SidebarTopbarProps{
+		ID:         "stb2",
+		Loading:    true,
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Wait</p>
+	}
+}

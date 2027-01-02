@@ -1,0 +1,79 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["drawer"] = func(name string) templ.Component {
+		switch name {
+		case "closed default":
+			return drawerClosedDefault()
+		case "non-dismissible with close and lg":
+			return drawerNonDismissible()
+		case "snap points with custom handle label":
+			return drawerSnapCustom()
+		}
+		return nil
+	}
+}
+
+templ drawerClosedDefault() {
+	@ui.Drawer(ui.DrawerProps{ID: "dr1", Class: "me-2"}) {
+		@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "dr1", Variant: "outline"}) {
+			Open
+		}
+		@ui.DrawerContent(ui.DrawerContentProps{For: "dr1"}) {
+			@ui.DrawerHeader(ui.PartProps{}) {
+				@ui.DrawerTitle(ui.DrawerPartProps{For: "dr1"}) {
+					Title
+				}
+				@ui.DrawerDescription(ui.DrawerPartProps{For: "dr1"}) {
+					Desc
+				}
+			}
+			@ui.DrawerFooter(ui.PartProps{}) {
+				@ui.DrawerClose(ui.DrawerPartProps{For: "dr1"}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Close
+					}
+				}
+			}
+		}
+	}
+}
+
+templ drawerNonDismissible() {
+	@ui.Drawer(ui.DrawerProps{ID: "dr2", Open: true, Side: "end", NonDismissible: true}) {
+		@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "dr2", Size: "icon", Label: "Open"}) {
+			x
+		}
+		@ui.DrawerContent(ui.DrawerContentProps{
+			For:        "dr2",
+			Size:       "lg",
+			Handle:     "none",
+			ShowClose:  true,
+			CloseLabel: "Dismiss",
+		}) {
+			@ui.DrawerTitle(ui.DrawerPartProps{For: "dr2"}) {
+				T
+			}
+		}
+	}
+}
+
+templ drawerSnapCustom() {
+	@ui.Drawer(ui.DrawerProps{ID: "dr3", SnapPoints: []string{"0.5", "1"}, SnapPoint: "0.5"}) {
+		@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "dr3"}) {
+			Snap
+		}
+		@ui.DrawerContent(ui.DrawerContentProps{
+			For:         "dr3",
+			Size:        "full",
+			Handle:      "button",
+			HandleLabel: "Resize",
+		}) {
+			@ui.DrawerTitle(ui.DrawerPartProps{For: "dr3"}) {
+				Snaps
+			}
+		}
+	}
+}

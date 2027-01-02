@@ -1,0 +1,62 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["select"] = func(name string) templ.Component {
+		switch name {
+		case "empty":
+			return foodSelect("")
+		case "value":
+			return foodSelect("b")
+		case "all option":
+			return ui.Select(ui.SelectProps{
+				Control: ui.Control{ID: "s", Name: "s"},
+				Options: []ui.SelectOption{{Label: "All"}, {Label: "Paid", Value: "paid"}},
+			})
+		case "look":
+			return ui.Select(ui.SelectProps{
+				Control:     ui.Control{ID: "s", Name: "s", Disabled: true},
+				Placeholder: "Pick", Size: "sm", Side: "top", Align: "end", Required: true,
+				Class: "w-[180px]", ContentClass: "max-h-40",
+			})
+		case "parts":
+			return selectParts()
+		}
+		return nil
+	}
+}
+
+templ foodSelect(value string) {
+	@ui.Select(ui.SelectProps{
+		Control: ui.Control{ID: "s", Name: "s", Value: value},
+		Label:   "Food",
+		Options: []ui.SelectOption{
+			{Label: "A", Value: "a"},
+			{Label: "Group", Options: []ui.SelectOption{
+				{Label: "B", Value: "b"},
+				{Label: "C", Value: "c", Disabled: true},
+			}},
+		},
+	})
+}
+
+templ selectParts() {
+	@ui.Select(ui.SelectProps{Control: ui.Control{ID: "s", Name: "s"}, Label: "Food", OnChange: moja.Post("chosen")}) {
+		@ui.SelectGroup(ui.PartProps{}) {
+			@ui.SelectLabel(ui.PartProps{}) {
+				Fruits
+			}
+			@ui.SelectItem(ui.SelectItemProps{Value: "apple", Label: "Apple"}) {
+				Apple
+			}
+		}
+		@ui.SelectSeparator(ui.PartProps{})
+		@ui.SelectItem(ui.SelectItemProps{Value: "carrot", Disabled: true}) {
+			Carrot
+		}
+	}
+}

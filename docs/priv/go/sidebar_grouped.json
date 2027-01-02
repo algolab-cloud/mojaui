@@ -1,0 +1,234 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarGroupedBasic() Example { return &sidebarGroupedBasic{page: \"overview\"} }\n\ntype sidebarGroupedBasic struct{ page string }\n\nfunc (s *sidebarGroupedBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarGroupedBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarGrouped(ui.SidebarGroupedProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarGroupedUser(ctx),\n\t\t\tGroups:       sidebarGroupedGroups(ctx, []string{\"account\"}),\n\t\t\tAccountMenu:  sidebarGroupedAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarGroupedStats()\n\t\t\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\t\t\tfor range 3 {\n\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t\t\t}\n\t\t\t</div>\n\t\t\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n\t\t}\n\t</div>\n}\n\nfunc sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {\n\treturn []ui.SidebarNavGroup{\n\t\t{\n\t\t\tID:     \"work\",\n\t\t\tLabel:  \"Work\",\n\t\t\tClosed: slices.Contains(shut, \"work\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"talk\",\n\t\t\tLabel:  \"Talk\",\n\t\t\tClosed: slices.Contains(shut, \"talk\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"calls\", Label: \"Calls\", Icon: \"phone\", Patch: \"?page=calls\"},\n\t\t\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"account\",\n\t\t\tLabel:  \"Account\",\n\t\t\tClosed: slices.Contains(shut, \"account\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"team\", Label: \"Team\", Icon: \"contact\", Patch: \"?page=team\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Icon: \"credit-card\", Patch: \"?page=billing\"},\n\t\t\t\t{ID: \"settings\", Label: \"Settings\", Icon: \"settings\", Patch: \"?page=settings\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarGroupedAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarGroupedStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n",
+  "counts": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarGroupedCounts() Example { return &sidebarGroupedCounts{page: \"overview\"} }\n\ntype sidebarGroupedCounts struct{ page string }\n\nfunc (s *sidebarGroupedCounts) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarGroupedCounts) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarGrouped(ui.SidebarGroupedProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarGroupedUser(ctx),\n\t\t\tGroups:       sidebarGroupedGroups(ctx, []string{\"talk\", \"account\"}),\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarGroupedAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarGroupedStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {\n\treturn []ui.SidebarNavGroup{\n\t\t{\n\t\t\tID:     \"work\",\n\t\t\tLabel:  \"Work\",\n\t\t\tClosed: slices.Contains(shut, \"work\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"talk\",\n\t\t\tLabel:  \"Talk\",\n\t\t\tClosed: slices.Contains(shut, \"talk\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"calls\", Label: \"Calls\", Icon: \"phone\", Patch: \"?page=calls\"},\n\t\t\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"account\",\n\t\t\tLabel:  \"Account\",\n\t\t\tClosed: slices.Contains(shut, \"account\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"team\", Label: \"Team\", Icon: \"contact\", Patch: \"?page=team\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Icon: \"credit-card\", Patch: \"?page=billing\"},\n\t\t\t\t{ID: \"settings\", Label: \"Settings\", Icon: \"settings\", Patch: \"?page=settings\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarGroupedAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarGroupedStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n",
+  "server": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"slices\"\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarGroupedServer() Example {\n\treturn &sidebarGroupedServer{page: \"overview\", shut: []string{\"account\"}}\n}\n\ntype sidebarGroupedServer struct {\n\tpage string\n\tshut []string\n}\n\nfunc (s *sidebarGroupedServer) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarGroupedServer) handle(e *Event) {\n\tif e.Name != \"group\" {\n\t\treturn\n\t}\n\tid := strings.TrimSuffix(e.get(\"id\"), \"-mobile\")\n\t_, group, ok := strings.Cut(id, \"-group-\")\n\tif !ok {\n\t\treturn\n\t}\n\ts.shut = slices.DeleteFunc(s.shut, func(g string) bool { return g == group })\n\tif e.get(\"open\") != \"true\" {\n\t\ts.shut = append(s.shut, group)\n\t}\n}\n\ntempl (s *sidebarGroupedServer) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarGrouped(ui.SidebarGroupedProps{\n\t\t\tID:                \"example-app\",\n\t\t\tCurrent:           s.page,\n\t\t\tBrand:             \"Workspace\",\n\t\t\tBrandNote:         \"Main branch\",\n\t\t\tUser:              sidebarGroupedUser(ctx),\n\t\t\tGroups:            sidebarGroupedGroups(ctx, s.shut),\n\t\t\tOnGroupOpenChange: moja.Post(\"group\"),\n\t\t\tNoShortcut:        true,\n\t\t\tNoCookie:          true,\n\t\t\tAccountMenu:       sidebarGroupedAccountMenu(),\n\t\t\tClass:             \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass:      \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm\">\n\t\t\t\tClosed groups:\n\t\t\t\t<span id=\"example-shut\" class=\"font-medium tabular-nums\">{ strconv.Itoa(len(s.shut)) }</span>\n\t\t\t</p>\n\t\t\t@sidebarGroupedStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {\n\treturn []ui.SidebarNavGroup{\n\t\t{\n\t\t\tID:     \"work\",\n\t\t\tLabel:  \"Work\",\n\t\t\tClosed: slices.Contains(shut, \"work\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"talk\",\n\t\t\tLabel:  \"Talk\",\n\t\t\tClosed: slices.Contains(shut, \"talk\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"calls\", Label: \"Calls\", Icon: \"phone\", Patch: \"?page=calls\"},\n\t\t\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"account\",\n\t\t\tLabel:  \"Account\",\n\t\t\tClosed: slices.Contains(shut, \"account\"),\n\t\t\tItems: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"team\", Label: \"Team\", Icon: \"contact\", Patch: \"?page=team\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Icon: \"credit-card\", Patch: \"?page=billing\"},\n\t\t\t\t{ID: \"settings\", Label: \"Settings\", Icon: \"settings\", Patch: \"?page=settings\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarGroupedAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarGroupedStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarGrouped",
+   "call": "SidebarGrouped(p SidebarGroupedProps)",
+   "doc": "SidebarGrouped renders an app page whose sidebar groups open and close with item count totals.",
+   "props": "SidebarGroupedProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Groups",
+     "type": "[]SidebarNavGroup",
+     "doc": ""
+    },
+    {
+     "name": "OnGroupOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavGroup",
+   "doc": "SidebarNavGroup is a labelled group of navigation items.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Closed",
+     "type": "bool",
+     "doc": "Closed starts a collapsible group collapsed (false = expanded, the default)."
+    }
+   ]
+  },
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

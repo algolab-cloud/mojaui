@@ -1,0 +1,103 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("filter_chip/active_filters", filterChipActiveFilters)
+	live("filter_chip/basic", func() Example { return &filterChipBasic{} })
+	static("filter_chip/rtl", filterChipRtl)
+	live("filter_chip/toggles", func() Example { return &filterChipToggles{on: map[string]bool{"missed": true}} })
+}
+
+templ filterChipActiveFilters() {
+	<div id="example" class="p-6">
+		@ui.ActiveFilters(ui.ActiveFiltersProps{
+			ID:        "active-filters",
+			Count:     new(42),
+			Noun:      tr(ctx, "calls"),
+			ClearPath: "?",
+			Filters: []ui.ActiveFilter{
+				{Label: tr(ctx, "Status"), Value: tr(ctx, "Missed"), Path: "?status=missed"},
+				{Label: tr(ctx, "Phone line"), Value: tr(ctx, "Sales"), Path: "?line=sales"},
+			},
+		})
+	</div>
+}
+
+type filterChipBasic struct{ status string }
+
+func (f *filterChipBasic) handle(e *Event) {
+	if e.Name == "toggle" {
+		if f.status != "" {
+			f.status = ""
+		} else {
+			f.status = "Paid"
+		}
+	}
+}
+
+templ (f *filterChipBasic) view() {
+	{{ value := "" }}
+	if f.status != "" {
+		{{ value = tr(ctx, "Paid") }}
+	}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-status",
+			Label:  tr(ctx, "Status"),
+			Value:  value,
+			Active: f.status != "",
+			Attrs:  moja.OnClick(moja.Post("toggle")),
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-date", Label: tr(ctx, "Date range")})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-off", Label: tr(ctx, "Disabled"), Disabled: true})
+	</div>
+}
+
+templ filterChipRtl() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.FilterChip(ui.FilterChipProps{
+			ID:     "chip-rtl-status",
+			Label:  tr(ctx, "Status"),
+			Value:  tr(ctx, "Paid"),
+			Active: true,
+		})
+		@ui.FilterChip(ui.FilterChipProps{ID: "chip-rtl-branch", Label: tr(ctx, "Branch")})
+	</div>
+}
+
+type filterChipToggles struct{ on map[string]bool }
+
+func (f *filterChipToggles) handle(e *Event) {
+	if e.Name == "toggle" {
+		key := e.get("key")
+		if f.on[key] {
+			delete(f.on, key)
+		} else if key != "" {
+			f.on[key] = true
+		}
+	}
+}
+
+templ (f *filterChipToggles) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"missed", tr(ctx, "Missed")},
+			{"mine", tr(ctx, "Mine")},
+			{"today", tr(ctx, "Today")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		for _, item := range items {
+			@ui.FilterChip(ui.FilterChipProps{
+				ID:     "chip-toggle-" + item.key,
+				Label:  item.label,
+				Active: f.on[item.key],
+				Attrs:  moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-key": item.key}),
+			})
+		}
+	</div>
+}

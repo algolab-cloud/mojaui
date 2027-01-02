@@ -1,0 +1,67 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("label/basic", labelBasic)
+	static("label/checkbox", labelCheckbox)
+	static("label/in_field", labelInField)
+	static("label/rtl", labelRTL)
+}
+
+templ labelBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				{ tr(ctx, "Full name") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name"},
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Amina Juma")},
+			})
+		</div>
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				{ tr(ctx, "Phone, dimmed in a disabled group") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-phone", Disabled: true},
+				Type:    "tel",
+			})
+		</div>
+	</div>
+}
+
+templ labelCheckbox() {
+	<div id="example" class="flex items-center gap-2">
+		@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}})
+		@ui.Label(ui.LabelProps{For: "example-news"}) {
+			{ tr(ctx, "Send me price changes") }
+		}
+	</div>
+}
+
+templ labelInField() {
+	{{
+		ref := ui.FieldProps{
+			ID:          "example-ref",
+			Name:        "reference",
+			Label:       tr(ctx, "Order reference"),
+			Description: tr(ctx, "Printed at the top of your receipt."),
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(ref) {
+			@ui.Input(ui.InputProps{Control: ref.Control()})
+		}
+	</div>
+}
+
+templ labelRTL() {
+	<div id="example" dir="rtl" lang="ar" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-name"}) {
+			الاسم الكامل
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-name", Name: "name_ar"}})
+	</div>
+}

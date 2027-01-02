@@ -1,0 +1,177 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_simple/basic", func() Example { return &sidebarSimpleBasic{page: "overview"} })
+	live("sidebar_simple/header", func() Example { return &sidebarSimpleHeader{page: "orders"} })
+	live("sidebar_simple/plain", func() Example { return &sidebarSimplePlain{page: "overview"} })
+}
+
+func sidebarSimpleUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarSimpleItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: tr(ctx, "Messages"), Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: tr(ctx, "Reports"), Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+func sidebarSimplePlainItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "calls", Label: tr(ctx, "Calls"), Icon: "phone", Patch: "?page=calls"},
+		{ID: "team", Label: tr(ctx, "Team"), Icon: "contact", Patch: "?page=team"},
+		{ID: "settings", Label: tr(ctx, "Settings"), Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+templ sidebarSimpleAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+templ sidebarSimpleStats() {
+	<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+
+templ sidebarSimplePlaceholders() {
+	<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+		for range 3 {
+			<div class="aspect-video rounded-xl bg-muted/60"></div>
+		}
+	</div>
+	<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+}
+
+type sidebarSimpleBasic struct{ page string }
+
+func (s *sidebarSimpleBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarSimpleBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarSimple(ui.SidebarSimpleProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarSimpleUser(ctx),
+			Items:        sidebarSimpleItems(ctx),
+			AccountMenu:  sidebarSimpleAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarSimpleStats()
+			@sidebarSimplePlaceholders()
+		}
+	</div>
+}
+
+type sidebarSimpleHeader struct{ page string }
+
+func (s *sidebarSimpleHeader) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+templ sidebarSimpleHeaderActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ tr(ctx, "New order") }
+	}
+}
+
+templ (s *sidebarSimpleHeader) view() {
+	{{
+		items := []ui.SidebarNavItem{
+			{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+			{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+			{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+		}
+		crumbs := []ui.PagePathItem{
+			{Label: tr(ctx, "Workspace"), Patch: "?page=overview"},
+			{Label: tr(ctx, "Orders"), Patch: "?page=orders"},
+			{Label: tr(ctx, "Order 1042")},
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarSimple(ui.SidebarSimpleProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarSimpleUser(ctx),
+			Items:        items,
+			Breadcrumb:   crumbs,
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarSimpleAccountMenu(),
+			Actions:      sidebarSimpleHeaderActions(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarSimpleStats()
+		}
+	</div>
+}
+
+type sidebarSimplePlain struct{ page string }
+
+func (s *sidebarSimplePlain) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarSimplePlain) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarSimple(ui.SidebarSimpleProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Items:        sidebarSimplePlainItems(ctx),
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarSimpleStats()
+		}
+	</div>
+}

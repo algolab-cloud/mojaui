@@ -1,0 +1,102 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openStepperBasic() Example { return &stepperBasic{step: 2} }\n\ntype stepperBasic struct {\n\tstep int\n}\n\nfunc (s *stepperBasic) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\ts.step = min(max(s.step+e.int(\"by\"), 1), 6)\n\t}\n}\n\ntempl (s *stepperBasic) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-3xl gap-6\">\n\t\t@ui.Stepper(ui.StepperProps{\n\t\t\tID:    \"stepper-basic\",\n\t\t\tValue: s.step,\n\t\t\tLabel: \"New clinic visit\",\n\t\t\tSteps: []ui.StepperStep{\n\t\t\t\t{Label: \"Patient\"},\n\t\t\t\t{Label: \"Symptoms\"},\n\t\t\t\t{Label: \"Tests\"},\n\t\t\t\t{Label: \"Medicine\"},\n\t\t\t\t{Label: \"Payment\"},\n\t\t\t},\n\t\t})\n\t\t<div class=\"flex gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"move\")), templ.Attributes{\"phx-value-by\": \"-1\"}),\n\t\t\t}) {\n\t\t\t\tBack\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"move\")), templ.Attributes{\"phx-value-by\": \"1\"}),\n\t\t\t}) {\n\t\t\t\tContinue\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "links": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openStepperLinks() Example { return &stepperLinks{step: \"details\"} }\n\ntype stepperLinks struct {\n\tstep string\n}\n\nfunc (s *stepperLinks) params(query url.Values) {\n\tif step := query.Get(\"step\"); step != \"\" {\n\t\ts.step = step\n\t}\n}\n\ntempl (s *stepperLinks) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-4\">\n\t\t@ui.Stepper(ui.StepperProps{\n\t\t\tID:    \"stepper-links\",\n\t\t\tValue: s.step,\n\t\t\tLabel: \"Booking\",\n\t\t\tSteps: []ui.StepperStep{\n\t\t\t\t{Value: \"details\", Label: \"Details\", Patch: \"?step=details\"},\n\t\t\t\t{Value: \"time\", Label: \"Time\", Patch: \"?step=time\"},\n\t\t\t\t{Value: \"confirm\", Label: \"Confirm\", Patch: \"?step=confirm\"},\n\t\t\t},\n\t\t})\n\t\t<p id=\"stepper-links-step\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Open step: %v\", stepperLinkName(ctx, s.step)) }\n\t\t</p>\n\t</div>\n}\n\nfunc stepperLinkName(ctx context.Context, step string) string {\n\tswitch step {\n\tcase \"time\":\n\t\treturn \"Time\"\n\tcase \"confirm\":\n\t\treturn \"Confirm\"\n\tdefault:\n\t\treturn \"Details\"\n\t}\n}\n",
+  "states": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl stepperStates() {\n\t<div id=\"example\" class=\"w-full max-w-3xl\">\n\t\t@ui.Stepper(ui.StepperProps{\n\t\t\tID:    \"stepper-states\",\n\t\t\tValue: 3,\n\t\t\tLabel: \"Loan request\",\n\t\t\tSteps: []ui.StepperStep{\n\t\t\t\t{Label: \"Applicant\", Href: \"#applicant\"},\n\t\t\t\t{Label: \"Documents\", Description: \"A file is missing\", Error: true, Href: \"#documents\"},\n\t\t\t\t{Label: \"Guarantor\", Optional: true},\n\t\t\t\t{Label: \"Review\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl stepperVertical() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Stepper(ui.StepperProps{\n\t\t\tID:          \"stepper-vertical\",\n\t\t\tOrientation: \"vertical\",\n\t\t\tValue:       3,\n\t\t\tLabel:       \"Delivery\",\n\t\t\tSteps: []ui.StepperStep{\n\t\t\t\t{Label: \"Order received\", Description: \"Monday, 09:12\"},\n\t\t\t\t{Label: \"Packed\", Description: \"Monday, 11:40\"},\n\t\t\t\t{Label: \"On the way\", Description: \"The rider has left the shop.\"},\n\t\t\t\t{Label: \"Delivered\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Stepper",
+   "call": "Stepper(p StepperProps)",
+   "doc": "Stepper renders the numbered steps of a task, across or down the page.",
+   "props": "StepperProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the list of steps. Defaults to the translated \"Steps\"."
+    },
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": "Value is the current step: a 1-based int, or a string matching a step's Value. Nil defaults to 1. A number past the last step marks all steps done."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (default) or vertical."
+    },
+    {
+     "name": "Steps",
+     "type": "[]StepperStep",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "StepperStep",
+   "doc": "StepperStep describes one step in a Stepper.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is matched against StepperProps.Value. Defaults to the 1-based step number."
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Optional",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Done",
+     "type": "*bool",
+     "doc": "Done overrides whether the step is marked done. Nil defaults to number < current."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href makes the step a plain link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch makes the step an htmx patch link."
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

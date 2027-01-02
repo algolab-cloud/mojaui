@@ -1,0 +1,157 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSegmentedBasic() Example { return &segmentedBasic{viewName: \"all\", mode: \"day\"} }\n\ntype segmentedBasic struct {\n\tquery          url.Values\n\tviewName, mode string\n}\n\nfunc (s *segmentedBasic) params(query url.Values) {\n\ts.query = query\n\tif v := query.Get(\"view\"); v == \"all\" || v == \"missed\" {\n\t\ts.viewName = v\n\t} else {\n\t\ts.viewName = \"all\"\n\t}\n}\n\nfunc (s *segmentedBasic) handle(e *Event) {\n\tif e.Name == \"mode\" {\n\t\ts.mode = e.get(\"value\")\n\t}\n}\n\nfunc (s *segmentedBasic) linkFor(v string) string {\n\tq := url.Values{}\n\tif theme := s.query.Get(\"theme\"); theme != \"\" {\n\t\tq.Set(\"theme\", theme)\n\t}\n\tif locale := s.query.Get(\"locale\"); locale != \"\" {\n\t\tq.Set(\"locale\", locale)\n\t}\n\tq.Set(\"view\", v)\n\treturn \"?\" + q.Encode()\n}\n\ntempl (s *segmentedBasic) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-6 p-6\">\n\t\t@ui.SegmentedTabs(ui.SegmentedTabsProps{\n\t\t\tID:    \"seg-links\",\n\t\t\tLabel: \"Calls\",\n\t\t\tValue: s.viewName,\n\t\t\tItems: []ui.SegmentedItem{\n\t\t\t\t{Value: \"all\", Label: \"All\", Patch: s.linkFor(\"all\")},\n\t\t\t\t{Value: \"missed\", Label: \"Missed\", Patch: s.linkFor(\"missed\")},\n\t\t\t},\n\t\t})\n\t\t<p id=\"seg-view\" class=\"text-sm text-muted-foreground\">{ s.viewName }</p>\n\t\t@ui.SegmentedTabs(ui.SegmentedTabsProps{\n\t\t\tID:       \"seg-buttons\",\n\t\t\tLabel:    \"View period\",\n\t\t\tValue:    s.mode,\n\t\t\tOnChange: moja.Post(\"mode\"),\n\t\t\tItems: []ui.SegmentedItem{\n\t\t\t\t{Value: \"day\", Label: \"Day\"},\n\t\t\t\t{Value: \"week\", Label: \"Week\"},\n\t\t\t},\n\t\t})\n\t\t<p id=\"seg-mode\" class=\"text-sm text-muted-foreground\">{ s.mode }</p>\n\t</div>\n}\n",
+  "dashboard": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSegmentedDashboard() Example { return &segmentedDashboard{rangeVal: \"7\"} }\n\ntype segmentedDashboard struct{ rangeVal string }\n\nfunc (s *segmentedDashboard) handle(e *Event) {\n\tif e.Name == \"range\" {\n\t\ts.rangeVal = e.get(\"value\")\n\t}\n}\n\ntempl (s *segmentedDashboard) view() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tCalls answered\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.RangeButtons(ui.RangeButtonsProps{\n\t\t\t\t\t\tID:       \"example-range\",\n\t\t\t\t\t\tLabel:    \"Period\",\n\t\t\t\t\t\tValue:    s.rangeVal,\n\t\t\t\t\t\tOnChange: moja.Post(\"range\"),\n\t\t\t\t\t\tItems: []ui.SegmentedItem{\n\t\t\t\t\t\t\t{Value: \"7\", Label: \"7 days\"},\n\t\t\t\t\t\t\t{Value: \"30\", Label: \"30 days\"},\n\t\t\t\t\t\t},\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t<p class=\"text-3xl font-semibold tabular-nums\" role=\"status\">\n\t\t\t\t\tif s.rangeVal == \"7\" {\n\t\t\t\t\t\t214\n\t\t\t\t\t} else {\n\t\t\t\t\t\t908\n\t\t\t\t\t}\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "range": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSegmentedRange() Example { return &segmentedRange{rangeVal: \"14\"} }\n\ntype segmentedRange struct{ rangeVal string }\n\nfunc (s *segmentedRange) handle(e *Event) {\n\tif e.Name == \"range\" {\n\t\ts.rangeVal = e.get(\"value\")\n\t}\n}\n\ntempl (s *segmentedRange) view() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.RangeButtons(ui.RangeButtonsProps{\n\t\t\tID:       \"range-buttons\",\n\t\t\tLabel:    \"Range\",\n\t\t\tValue:    s.rangeVal,\n\t\t\tOnChange: moja.Post(\"range\"),\n\t\t\tItems: []ui.SegmentedItem{\n\t\t\t\t{Value: \"7\", Label: \"7D\"},\n\t\t\t\t{Value: \"14\", Label: \"14D\"},\n\t\t\t\t{Value: \"30\", Label: \"30D\"},\n\t\t\t},\n\t\t})\n\t\t@ui.LiveDot(ui.LiveDotProps{ID: \"live-text\", Class: \"text-sm\"}) {\n\t\t\tLive\n\t\t}\n\t\t@ui.LiveDot(ui.LiveDotProps{ID: \"live-bare\"})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SegmentedTabs",
+   "call": "SegmentedTabs(p SegmentedTabsProps)",
+   "doc": "SegmentedTabs renders choices on a muted track as patch links or toggle buttons.",
+   "props": "SegmentedTabsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SegmentedItem",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "RangeButtons",
+   "call": "RangeButtons(p RangeButtonsProps)",
+   "doc": "RangeButtons renders a group of small toggle buttons.",
+   "props": "RangeButtonsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SegmentedItem",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "LiveDot",
+   "call": "LiveDot(p LiveDotProps)",
+   "doc": "LiveDot renders a small dot with a soft pulse and optional text.",
+   "props": "LiveDotProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is spoken when no children are given. Defaults to translated \"Live\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SegmentedItem",
+   "doc": "SegmentedItem is one choice in SegmentedTabs or RangeButtons.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content is shown in place of Label, for more than words."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch turns SegmentedTabs into a nav of links when set on every item."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

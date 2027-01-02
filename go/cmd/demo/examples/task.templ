@@ -1,0 +1,101 @@
+package examples
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("task/demo", func() Example { return &taskDemo{step: 3} })
+}
+
+type taskDemo struct {
+	step int
+}
+
+func (t *taskDemo) handle(e *Event) {
+	switch e.Name {
+	case "replay":
+		if t.step == 3 {
+			t.step = 1
+			e.after(1500*time.Millisecond, "step", map[string]any{"step": 2})
+		}
+	case "step":
+		s := e.int("step")
+		t.step = s
+		if s < 3 {
+			e.after(1500*time.Millisecond, "step", map[string]any{"step": s + 1})
+		}
+	}
+}
+
+type taskDemoStep struct {
+	n      int
+	title  string
+	status string
+	files  []string
+}
+
+templ taskDemoFiles(files []string) {
+	<ul class="flex flex-wrap gap-1.5">
+		for _, file := range files {
+			<li>
+				@ui.Badge(ui.BadgeProps{Variant: "secondary", Class: "font-mono font-normal"}) {
+					{ file }
+				}
+			</li>
+		}
+	</ul>
+}
+
+templ (t *taskDemo) view() {
+	{{
+		raw := []struct {
+			done  string
+			doing string
+			files []string
+		}{
+			{tr(ctx, "Looked for the invoice page"), tr(ctx, "Looking for the invoice page"), []string{"invoice_live.ex", "invoice_pdf.ex"}},
+			{tr(ctx, "Put the tax on its own line"), tr(ctx, "Putting the tax on its own line"), []string{"invoice_live.ex"}},
+		}
+		limit := min(t.step, len(raw))
+		steps := make([]taskDemoStep, limit)
+		for i := 0; i < limit; i++ {
+			n := i + 1
+			if n < t.step {
+				steps[i] = taskDemoStep{n: n, title: raw[i].done, status: "done", files: raw[i].files}
+			} else {
+				steps[i] = taskDemoStep{n: n, title: raw[i].doing, status: "running", files: raw[i].files}
+			}
+		}
+	}}
+	<div id="example" class="flex min-h-64 w-full max-w-md flex-col gap-4">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "What the assistant did")}) {
+			for _, step := range steps {
+				@ui.TraceStep(ui.TraceStepProps{
+					ID:      fmt.Sprintf("example-step-%d", step.n),
+					Title:   step.title,
+					Status:  step.status,
+					Open:    step.n == 1,
+					Content: taskDemoFiles(step.files),
+				})
+			}
+		}
+		if t.step == 3 {
+			<p class="text-sm leading-relaxed">
+				{ tr(ctx, "The invoice now shows the tax on a line of its own, on the page and in the PDF.") }
+			</p>
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "mt-auto self-start",
+			Attrs:   moja.OnClick(moja.Post("replay")),
+		}) {
+			{ tr(ctx, "Play again") }
+		}
+	</div>
+}

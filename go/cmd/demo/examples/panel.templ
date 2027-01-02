@@ -1,0 +1,118 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("panel/basic", panelBasic)
+	static("panel/open", panelOpen)
+	static("panel/frame", panelFrame)
+	static("panel/columns", panelColumns)
+}
+
+templ panelText(s string) {
+	{ s }
+}
+
+templ panelBold(s string) {
+	<b>{ s }</b>
+}
+
+templ panelDetailsButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+		{ tr(ctx, "Details") }
+	}
+}
+
+templ panelBasic() {
+	<div id="example" class="p-6">
+		@ui.Panel(ui.PanelProps{
+			ID:    "panel-boxed",
+			Class: "max-w-xl",
+			Header: &ui.PanelHeader{
+				Title:       tr(ctx, "December estimate"),
+				Description: tr(ctx, "Up to 2 December"),
+				Actions:     panelDetailsButton(),
+			},
+			Footer: panelText(tr(ctx, "Prices include VAT.")),
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Rows: []ui.FactsRow{
+					{Label: tr(ctx, "Plan"), Value: "TZS 350,000"},
+					{Label: tr(ctx, "Calls"), Value: "TZS 63,142"},
+					{Label: tr(ctx, "Total"), Content: panelBold("TZS 413,142")},
+				},
+			})
+		}
+	</div>
+}
+
+templ panelOpen() {
+	<div id="example" class="flex max-w-xl flex-col gap-8 p-6">
+		@ui.Band(ui.BandProps{
+			Title: tr(ctx, "Today"),
+			Note:  tr(ctx, "Updated a minute ago"),
+		})
+		@ui.Panel(ui.PanelProps{
+			ID:       "panel-open",
+			Unframed: true,
+			Header: &ui.PanelHeader{
+				Title:       tr(ctx, "December estimate"),
+				Description: tr(ctx, "Up to 2 December"),
+			},
+			Footer: panelText(tr(ctx, "Prices include VAT.")),
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Rows: []ui.FactsRow{
+					{Label: tr(ctx, "Plan"), Value: "TZS 350,000"},
+					{Label: tr(ctx, "Total"), Content: panelBold("TZS 413,142")},
+				},
+			})
+		}
+	</div>
+}
+
+templ panelFrame() {
+	<div id="example" class="p-6">
+		@ui.Frame(ui.FrameProps{ID: "frame", Class: "max-w-xl"}) {
+			@ui.FrameHeader(ui.PartProps{}) {
+				@ui.FrameTitle(ui.PartProps{}) {
+					{ tr(ctx, "Create your account") }
+				}
+				@ui.FrameDescription(ui.PartProps{}) {
+					{ tr(ctx, "We will send you a code.") }
+				}
+			}
+			@ui.FramePanel(ui.PartProps{}) {
+				@ui.Panel(ui.PanelProps{Unframed: true}) {
+					@ui.Facts(ui.FactsProps{
+						Rows: []ui.FactsRow{
+							{Label: tr(ctx, "Plan"), Value: "TZS 350,000"},
+						},
+					})
+				}
+			}
+			@ui.FrameFooter(ui.PartProps{Class: "text-sm text-muted-foreground"}) {
+				{ tr(ctx, "You can change this later.") }
+			}
+		}
+	</div>
+}
+
+templ panelColumns() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Panel(ui.PanelProps{
+			ID:     "panel-columns",
+			Header: &ui.PanelHeader{Title: tr(ctx, "December estimate")},
+		}) {
+			@ui.Facts(ui.FactsProps{
+				Layout: "columns",
+				Rows: []ui.FactsRow{
+					{Label: tr(ctx, "Plan"), Value: "TZS 350,000"},
+					{Label: tr(ctx, "Total"), Value: "TZS 413,142"},
+					{Label: tr(ctx, "Today"), Value: "TZS 12,400"},
+					{Label: tr(ctx, "Calls"), Value: "128"},
+				},
+			})
+		}
+	</div>
+}

@@ -1,0 +1,97 @@
+{
+ "examples": {
+  "checkbox": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldCheckbox() {\n\t{{\n\t\tcalls := ui.FieldProps{\n\t\t\tID: \"field-checkbox-calls\", Name: \"field-checkbox-calls\",\n\t\t\tLabel: \"Missed calls\", Orientation: \"horizontal\",\n\t\t}\n\t\tbills := ui.FieldProps{\n\t\t\tID: \"field-checkbox-bills\", Name: \"field-checkbox-bills\",\n\t\t\tLabel: \"Bills\", Orientation: \"horizontal\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(calls) {\n\t\t\t@ui.Checkbox(ui.CheckboxProps{Control: calls.Control()})\n\t\t}\n\t\t@ui.Field(bills) {\n\t\t\t@ui.Checkbox(ui.CheckboxProps{Control: bills.Control()})\n\t\t}\n\t</div>\n}\n",
+  "choice_card": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldChoiceCard() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"field-choice\", Name: \"plan\", Value: \"team\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Plan\"},\n\t\t}) {\n\t\t\t<label\n\t\t\t\tfor=\"field-choice-solo\"\n\t\t\t\tclass=\"flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5\"\n\t\t\t>\n\t\t\t\t<span class=\"grid gap-1\">\n\t\t\t\t\t<span class=\"text-sm font-medium\">Solo</span>\n\t\t\t\t\t<span class=\"text-sm text-muted-foreground\">One person, one number.</span>\n\t\t\t\t</span>\n\t\t\t\t@ui.RadioGroupItem(ui.RadioGroupItemProps{\n\t\t\t\t\tID: \"field-choice-solo\", Name: \"plan\", Value: \"solo\", Selected: \"team\",\n\t\t\t\t})\n\t\t\t</label>\n\t\t\t<label\n\t\t\t\tfor=\"field-choice-team\"\n\t\t\t\tclass=\"flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5\"\n\t\t\t>\n\t\t\t\t<span class=\"grid gap-1\">\n\t\t\t\t\t<span class=\"text-sm font-medium\">Team</span>\n\t\t\t\t\t<span class=\"text-sm text-muted-foreground\">Up to ten people.</span>\n\t\t\t\t</span>\n\t\t\t\t@ui.RadioGroupItem(ui.RadioGroupItemProps{\n\t\t\t\t\tID: \"field-choice-team\", Name: \"plan\", Value: \"team\", Selected: \"team\",\n\t\t\t\t})\n\t\t\t</label>\n\t\t}\n\t</div>\n}\n",
+  "description": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldDescription() {\n\t{{\n\t\tusername := ui.FieldProps{\n\t\t\tID:          \"example-username\",\n\t\t\tLabel:       \"Username\",\n\t\t\tDescription: \"This is your public name. You can change it later.\",\n\t\t}\n\t\tcity := ui.FieldProps{\n\t\t\tID:          \"example-city\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tLabel:       \"City\",\n\t\t\tDescription: \"Where you live.\",\n\t\t}\n\t\tlocked := ui.FieldProps{\n\t\t\tID:          \"example-locked\",\n\t\t\tDisabled:    true,\n\t\t\tLabel:       \"Account number\",\n\t\t\tDescription: \"A disabled field dims its label.\",\n\t\t}\n\t\tlockedControl := locked.Control()\n\t\tlockedControl.Value = \"0042-1187\"\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(username) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: username.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"amina\"},\n\t\t\t})\n\t\t}\n\t\t@ui.Field(city) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: city.Control(),\n\t\t\t\tClass:   \"w-40\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Dodoma\"},\n\t\t\t})\n\t\t}\n\t\t@ui.Field(locked) {\n\t\t\t@ui.Input(ui.InputProps{Control: lockedControl})\n\t\t}\n\t</div>\n}\n",
+  "errors": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl fieldErrors() {\n\t{{\n\t\tname := ui.FieldProps{\n\t\t\tID:     \"example-name\",\n\t\t\tLabel:  \"Name\",\n\t\t\tErrors: []string{\"can't be blank\"},\n\t\t}\n\t\temail := ui.FieldProps{\n\t\t\tID:          \"example-email\",\n\t\t\tLabel:       \"Email\",\n\t\t\tDescription: \"We use it to send your receipt.\",\n\t\t\tErrors: []string{\n\t\t\t\t\"has invalid format\",\n\t\t\t\tfmt.Sprintf(\"should be at least %v character(s)\", 8),\n\t\t\t},\n\t\t}\n\t\temailControl := email.Control()\n\t\temailControl.Value = \"amina\"\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(name) {\n\t\t\t@ui.Input(ui.InputProps{Control: name.Control()})\n\t\t}\n\t\t@ui.Field(email) {\n\t\t\t@ui.Input(ui.InputProps{Control: emailControl, Type: \"email\"})\n\t\t}\n\t</div>\n}\n",
+  "fieldset": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldFieldset() {\n\t{{\n\t\tstreet := ui.FieldProps{ID: \"field-set-street\", Name: \"field-set-street\", Label: \"Street\"}\n\t\tcity := ui.FieldProps{ID: \"field-set-city\", Name: \"field-set-city\", Label: \"City\"}\n\t\tpost := ui.FieldProps{ID: \"field-set-post\", Name: \"field-set-post\", Label: \"Postal code\"}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t<fieldset class=\"grid gap-4\">\n\t\t\t<legend class=\"mb-1 font-medium\">Address</legend>\n\t\t\t<p class=\"text-sm text-muted-foreground\">Where we deliver.</p>\n\t\t\t@ui.Field(street) {\n\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\tControl: street.Control(),\n\t\t\t\t\tAttrs:   templ.Attributes{\"autocomplete\": \"street-address\"},\n\t\t\t\t})\n\t\t\t}\n\t\t\t<div class=\"grid grid-cols-2 gap-4\">\n\t\t\t\t@ui.Field(city) {\n\t\t\t\t\t@ui.Input(ui.InputProps{Control: city.Control()})\n\t\t\t\t}\n\t\t\t\t@ui.Field(post) {\n\t\t\t\t\t@ui.Input(ui.InputProps{Control: post.Control()})\n\t\t\t\t}\n\t\t\t</div>\n\t\t</fieldset>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFieldForm() Example { return &fieldForm{} }\n\ntype fieldForm struct {\n\tname, email, password string\n\tsaved                 string\n\tform                  url.Values\n\tsubmitted             bool\n}\n\nfunc (f *fieldForm) handle(e *Event) {\n\tf.name = e.get(\"account[name]\")\n\tf.email = e.get(\"account[email]\")\n\tf.password = e.get(\"account[password]\")\n\tf.form = e.Form\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tf.submitted = false\n\t\tf.saved = \"\"\n\tcase \"save\":\n\t\tf.submitted = true\n\t\tif len(f.errors(e.ctx, true)) == 0 {\n\t\t\tf.saved = f.name\n\t\t\tf.name, f.email, f.password = \"\", \"\", \"\"\n\t\t\tf.form = nil\n\t\t\tf.submitted = false\n\t\t} else {\n\t\t\tf.saved = \"\"\n\t\t}\n\t}\n}\n\nfunc (f *fieldForm) errors(ctx context.Context, all bool) map[string][]string {\n\terrs := map[string][]string{}\n\tused := func(name string) bool { return all || f.submitted || moja.Used(f.form, name) }\n\tif used(\"account[name]\") && f.name == \"\" {\n\t\terrs[\"name\"] = []string{\"can't be blank\"}\n\t}\n\tif used(\"account[email]\") {\n\t\tif f.email == \"\" {\n\t\t\terrs[\"email\"] = []string{\"can't be blank\"}\n\t\t} else if !strings.Contains(f.email, \"@\") {\n\t\t\terrs[\"email\"] = []string{\"has invalid format\"}\n\t\t}\n\t}\n\tif used(\"account[password]\") {\n\t\tif f.password == \"\" {\n\t\t\terrs[\"password\"] = []string{\"can't be blank\"}\n\t\t} else if utf8.RuneCountInString(f.password) < 8 {\n\t\t\terrs[\"password\"] = []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t\t}\n\t}\n\treturn errs\n}\n\ntempl (f *fieldForm) view() {\n\t{{\n\t\terrs := f.errors(ctx, false)\n\t\tname := ui.FieldProps{\n\t\t\tID: \"account_name\", Name: \"account[name]\", Value: f.name,\n\t\t\tLabel: \"Name\", Errors: errs[\"name\"],\n\t\t}\n\t\temail := ui.FieldProps{\n\t\t\tID: \"account_email\", Name: \"account[email]\", Value: f.email,\n\t\t\tLabel:       \"Email\",\n\t\t\tDescription: \"We use it to send your receipt.\",\n\t\t\tErrors:      errs[\"email\"],\n\t\t}\n\t\tpassword := ui.FieldProps{\n\t\t\tID: \"account_password\", Name: \"account[password]\", Value: f.password,\n\t\t\tLabel: \"Password\", Errors: errs[\"password\"],\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(name) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"name\"}})\n\t\t\t}\n\t\t\t@ui.Field(email) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"email\"}})\n\t\t\t}\n\t\t\t@ui.Field(password) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: password.Control(), Type: \"password\", Attrs: templ.Attributes{\"autocomplete\": \"new-password\"}})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\tCreate account\n\t\t\t}\n\t\t\tif f.saved != \"\" {\n\t\t\t\t<p id=\"example-saved\" role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t{ fmt.Sprintf(\"Account created for %v.\", f.saved) }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldGroup() {\n\t{{\n\t\tcompany := ui.FieldProps{ID: \"field-group-name\", Name: \"field-group-name\", Label: \"Company name\"}\n\t\tmail := ui.FieldProps{\n\t\t\tID: \"field-group-mail\", Name: \"field-group-mail\",\n\t\t\tLabel: \"Email me a summary\", Orientation: \"horizontal\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(company) {\n\t\t\t@ui.Input(ui.InputProps{Control: company.Control()})\n\t\t}\n\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t@ui.Field(mail) {\n\t\t\t@ui.Checkbox(ui.CheckboxProps{Control: mail.Control()})\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Type: \"button\"}) {\n\t\t\tContinue\n\t\t}\n\t</div>\n}\n",
+  "input": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldInput() {\n\t{{\n\t\tname := ui.FieldProps{ID: \"field-input-name\", Name: \"field-input-name\", Label: \"Full name\"}\n\t\tphone := ui.FieldProps{\n\t\t\tID:          \"field-input-phone\",\n\t\t\tName:        \"field-input-phone\",\n\t\t\tLabel:       \"Phone number\",\n\t\t\tDescription: \"We send your receipt here.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(name) {\n\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"name\"}})\n\t\t}\n\t\t@ui.Field(phone) {\n\t\t\t@ui.Input(ui.InputProps{Control: phone.Control(), Type: \"tel\"})\n\t\t}\n\t</div>\n}\n",
+  "marks": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFieldMarks() Example { return &fieldMarks{} }\n\ntype fieldMarks struct {\n\tname, nickname string\n\tform           url.Values\n}\n\nfunc (f *fieldMarks) handle(e *Event) {\n\tif e.Name == \"check\" {\n\t\tf.name = e.get(\"person[name]\")\n\t\tf.nickname = e.get(\"person[nickname]\")\n\t\tf.form = e.Form\n\t}\n}\n\ntempl (f *fieldMarks) view() {\n\t{{\n\t\tvar nameErrs []string\n\t\tif moja.Used(f.form, \"person[name]\") && strings.TrimSpace(f.name) == \"\" {\n\t\t\tnameErrs = []string{\"can't be blank\"}\n\t\t}\n\t\tname := ui.FieldProps{\n\t\t\tID:               \"person_name\",\n\t\t\tName:             \"person[name]\",\n\t\t\tValue:            f.name,\n\t\t\tLabel:            \"Name\",\n\t\t\tDescription:      \"As it is on your card.\",\n\t\t\tDescriptionAbove: true,\n\t\t\tMark:             \"required\",\n\t\t\tAnimate:          true,\n\t\t\tErrors:           nameErrs,\n\t\t}\n\t\tnickname := ui.FieldProps{\n\t\t\tID:    \"person_nickname\",\n\t\t\tName:  \"person[nickname]\",\n\t\t\tValue: f.nickname,\n\t\t\tLabel: \"Nickname\",\n\t\t\tMark:  \"optional\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"check\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"check\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(name) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"required\": true}})\n\t\t\t}\n\t\t\t@ui.Field(nickname) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: nickname.Control()})\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "radio": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldRadio() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t<fieldset class=\"grid gap-3\">\n\t\t\t<legend class=\"mb-2 text-sm font-medium\">\n\t\t\t\tHow often do you want a report?\n\t\t\t</legend>\n\t\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\t\tControl: ui.Control{ID: \"field-radio\", Name: \"report\", Value: \"week\"},\n\t\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Report frequency\"},\n\t\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t\t{Value: \"day\", Label: \"Every day\"},\n\t\t\t\t\t{Value: \"week\", Label: \"Every week\"},\n\t\t\t\t\t{Value: \"month\", Label: \"Every month\"},\n\t\t\t\t},\n\t\t\t})\n\t\t</fieldset>\n\t</div>\n}\n",
+  "responsive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldResponsive() {\n\t{{\n\t\tfirst := ui.FieldProps{ID: \"field-wide-first\", Name: \"field-wide-first\", Label: \"First name\"}\n\t\tlast := ui.FieldProps{ID: \"field-wide-last\", Name: \"field-wide-last\", Label: \"Last name\"}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-6 p-6 sm:grid-cols-2\">\n\t\t@ui.Field(first) {\n\t\t\t@ui.Input(ui.InputProps{Control: first.Control(), Attrs: templ.Attributes{\"autocomplete\": \"given-name\"}})\n\t\t}\n\t\t@ui.Field(last) {\n\t\t\t@ui.Input(ui.InputProps{Control: last.Control(), Attrs: templ.Attributes{\"autocomplete\": \"family-name\"}})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldRTL() {\n\t{{\n\t\temail := ui.FieldProps{\n\t\t\tID:          \"field-rtl\",\n\t\t\tName:        \"field-rtl\",\n\t\t\tLabel:       \"Email\",\n\t\t\tDescription: \"We never share it.\",\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(email) {\n\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\"})\n\t\t}\n\t</div>\n}\n",
+  "select": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldSelect() {\n\t{{ department := ui.FieldProps{ID: \"field-select\", Name: \"field-select\", Label: \"Department\"} }}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(department) {\n\t\t\t@ui.Select(ui.SelectProps{\n\t\t\t\tControl:     department.Control(),\n\t\t\t\tPlaceholder: \"Choose one\",\n\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t{Label: \"Sales\", Value: \"sales\"},\n\t\t\t\t\t{Label: \"Support\", Value: \"support\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "slider": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldSlider() {\n\t{{\n\t\tring := ui.FieldProps{\n\t\t\tID:          \"field-slider\",\n\t\t\tName:        \"field-slider\",\n\t\t\tLabel:       \"Ring time\",\n\t\t\tDescription: \"Seconds before the next person is rung.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(ring) {\n\t\t\t@ui.Slider(ui.SliderProps{Control: ring.Control(), Min: new(5.0), Max: new(60.0), Step: 5})\n\t\t}\n\t</div>\n}\n",
+  "switch": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldSwitch() {\n\t{{\n\t\tnight := ui.FieldProps{\n\t\t\tID:          \"field-switch\",\n\t\t\tName:        \"field-switch\",\n\t\t\tLabel:       \"Night mode for calls\",\n\t\t\tDescription: \"Send callers to voicemail after 18:00.\",\n\t\t\tOrientation: \"horizontal\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(night) {\n\t\t\t@ui.Switch(ui.SwitchProps{Control: night.Control(), Checked: true})\n\t\t}\n\t</div>\n}\n",
+  "textarea": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fieldTextarea() {\n\t{{\n\t\tmsg := ui.FieldProps{\n\t\t\tID:          \"field-textarea\",\n\t\t\tName:        \"field-textarea\",\n\t\t\tLabel:       \"What happened?\",\n\t\t\tDescription: \"A few sentences are enough.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6 p-6\">\n\t\t@ui.Field(msg) {\n\t\t\t@ui.Textarea(ui.TextareaProps{Control: msg.Control(), Attrs: templ.Attributes{\"rows\": \"4\"}})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Field",
+   "call": "Field(p FieldProps)",
+   "doc": "Field is a control, its children, with its label, description and errors.",
+   "props": "FieldProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is the control's id. The ids of the parts come from it."
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": "Errors are texts in the person's language. Show them once the control has been used, so that a form does not open covered in red."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "vertical, or horizontal with the text beside the control."
+    },
+    {
+     "name": "DescriptionAbove",
+     "type": "bool",
+     "doc": "DescriptionAbove puts the description before the control."
+    },
+    {
+     "name": "Mark",
+     "type": "string",
+     "doc": "Mark says beside the label that an answer is required or optional."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate opens the error over its height when it appears."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

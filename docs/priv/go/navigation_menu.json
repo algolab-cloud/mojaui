@@ -1,0 +1,282 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl navigationMenuBasic() {\n\t{{\n\t\tcomponents := []struct{ title, href, text string }{\n\t\t\t{\n\t\t\t\t\"Alert Dialog\",\n\t\t\t\t\"#alert-dialog\",\n\t\t\t\t\"A modal dialog that interrupts the user with important content and expects a response.\",\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"Hover Card\",\n\t\t\t\t\"#hover-card\",\n\t\t\t\t\"For sighted users to preview content available behind a link.\",\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"Progress\",\n\t\t\t\t\"#progress\",\n\t\t\t\t\"Displays an indicator showing the completion progress of a task, typically displayed as a progress bar.\",\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"Scroll Area\",\n\t\t\t\t\"#scroll-area\",\n\t\t\t\t\"Visually or semantically separates content.\",\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"Tabs\",\n\t\t\t\t\"#tabs\",\n\t\t\t\t\"A set of layered sections of content, known as tab panels, that are displayed one at a time.\",\n\t\t\t},\n\t\t\t{\n\t\t\t\t\"Tooltip\",\n\t\t\t\t\"#tooltip\",\n\t\t\t\t\"A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.\",\n\t\t\t},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex min-h-80 w-full items-start justify-center\">\n\t\t@ui.NavigationMenu(ui.NavigationMenuProps{ID: \"nav-basic\", Label: \"Site\", Viewport: true}) {\n\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"nav-basic\"}) {\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"home\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-basic\", Value: \"home\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-basic\", Value: \"home\"}) {\n\t\t\t\t\t\t<ul class=\"grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]\">\n\t\t\t\t\t\t\t<li class=\"row-span-3\">\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\tFor:   \"nav-basic\",\n\t\t\t\t\t\t\t\t\tHref:  \"#welcome\",\n\t\t\t\t\t\t\t\t\tClass: \"h-full w-full justify-end bg-linear-to-b from-muted/50 to-muted p-4 no-underline duration-200 select-none focus:shadow-md\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t<div class=\"mt-4 mb-2 text-lg font-medium\">\n\t\t\t\t\t\t\t\t\t\tWelcome\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t\t<p class=\"text-sm leading-tight text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tBeautifully designed components that you can copy and paste into your apps.\n\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t@navigationMenuBasicListItem(\"#introduction\", \"Introduction\") {\n\t\t\t\t\t\t\t\tRe-usable components built with Tailwind CSS.\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@navigationMenuBasicListItem(\"#installation\", \"Installation\") {\n\t\t\t\t\t\t\t\tHow to install dependencies and structure your app.\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@navigationMenuBasicListItem(\"#typography\", \"Typography\") {\n\t\t\t\t\t\t\t\tStyles for headings, paragraphs, lists and more.\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"components\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-basic\", Value: \"components\"}) {\n\t\t\t\t\t\tComponents\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-basic\", Value: \"components\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]\">\n\t\t\t\t\t\t\tfor _, item := range components {\n\t\t\t\t\t\t\t\t@navigationMenuBasicListItem(item.href, item.title) {\n\t\t\t\t\t\t\t\t\t{ item.text }\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"docs\"}) {\n\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\tFor:   \"nav-basic\",\n\t\t\t\t\t\tHref:  \"#docs\",\n\t\t\t\t\t\tClass: ui.NavigationMenuTriggerStyle(),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tDocs\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"list\", Class: \"hidden md:block\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-basic\", Value: \"list\"}) {\n\t\t\t\t\t\tList\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-basic\", Value: \"list\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[300px] gap-4\">\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#components-list\"}) {\n\t\t\t\t\t\t\t\t\t<div class=\"font-medium\">Components</div>\n\t\t\t\t\t\t\t\t\t<div class=\"text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tBrowse all components in the library.\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#documentation\"}) {\n\t\t\t\t\t\t\t\t\t<div class=\"font-medium\">Documentation</div>\n\t\t\t\t\t\t\t\t\t<div class=\"text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tLearn how to use the library.\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#blog\"}) {\n\t\t\t\t\t\t\t\t\t<div class=\"font-medium\">Blog</div>\n\t\t\t\t\t\t\t\t\t<div class=\"text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tRead our latest blog posts.\n\t\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"simple\", Class: \"hidden md:block\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-basic\", Value: \"simple\"}) {\n\t\t\t\t\t\tSimple\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-basic\", Value: \"simple\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[200px] gap-4\">\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#simple-components\"}) {\n\t\t\t\t\t\t\t\t\tComponents\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#simple-documentation\"}) {\n\t\t\t\t\t\t\t\t\tDocumentation\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: \"#simple-blocks\"}) {\n\t\t\t\t\t\t\t\t\tBlocks\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-basic\", Value: \"icons\", Class: \"hidden md:block\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-basic\", Value: \"icons\"}) {\n\t\t\t\t\t\tWith icon\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-basic\", Value: \"icons\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[200px] gap-4\">\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\tFor:   \"nav-basic\",\n\t\t\t\t\t\t\t\t\tHref:  \"#backlog\",\n\t\t\t\t\t\t\t\t\tClass: \"flex-row items-center gap-2\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-question-mark\"})\n\t\t\t\t\t\t\t\t\tBacklog\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\tFor:   \"nav-basic\",\n\t\t\t\t\t\t\t\t\tHref:  \"#todo\",\n\t\t\t\t\t\t\t\t\tClass: \"flex-row items-center gap-2\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle\"})\n\t\t\t\t\t\t\t\t\tTo do\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\tFor:   \"nav-basic\",\n\t\t\t\t\t\t\t\t\tHref:  \"#done\",\n\t\t\t\t\t\t\t\t\tClass: \"flex-row items-center gap-2\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\t\t\t\t\t\t\tDone\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntempl navigationMenuBasicListItem(href, title string) {\n\t<li>\n\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-basic\", Href: href}) {\n\t\t\t<div class=\"text-sm leading-none font-medium\">{ title }</div>\n\t\t\t<p class=\"line-clamp-2 text-sm leading-snug text-muted-foreground\">\n\t\t\t\t{ children... }\n\t\t\t</p>\n\t\t}\n\t</li>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl navigationMenuHover() {\n\t<div id=\"example\" class=\"flex w-full justify-center\">\n\t\t@ui.NavigationMenu(ui.NavigationMenuProps{ID: \"nav-hover\", Label: \"Sections\"}) {\n\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"nav-hover\"}) {\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-hover\", Value: \"orders\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-hover\", Value: \"orders\"}) {\n\t\t\t\t\t\tOrders\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-hover\", Value: \"orders\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-72 gap-2\">\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-hover\", Href: \"#lift\", Hover: \"lift\"}) {\n\t\t\t\t\t\t\t\t\t<span class=\"font-medium\">Overview</span>\n\t\t\t\t\t\t\t\t\t<span class=\"text-muted-foreground\">\n\t\t\t\t\t\t\t\t\t\tAdded to the main account\n\t\t\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-hover\", Href: \"#nudge\", Hover: \"nudge\"}) {\n\t\t\t\t\t\t\t\t\t<span class=\"flex items-center gap-1 font-medium\">\n\t\t\t\t\t\t\t\t\t\tHelp\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "links": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl navigationMenuLinks() {\n\t{{\n\t\titems := []struct {\n\t\t\tvalue, label string\n\t\t\tcurrent      bool\n\t\t}{\n\t\t\t{\"overview\", \"Overview\", true},\n\t\t\t{\"orders\", \"Orders\", false},\n\t\t\t{\"help\", \"Help\", false},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full justify-center\">\n\t\t@ui.NavigationMenu(ui.NavigationMenuProps{ID: \"example-nav\", Label: \"Sections\"}) {\n\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"example-nav\"}) {\n\t\t\t\tfor _, item := range items {\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"example-nav\", Value: item.value}) {\n\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\tFor:     \"example-nav\",\n\t\t\t\t\t\t\tHref:    \"#\" + item.value,\n\t\t\t\t\t\t\tCurrent: item.current,\n\t\t\t\t\t\t\tClass:   ui.NavigationMenuTriggerStyle(),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t{ item.label }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "no_viewport": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl navigationMenuNoViewport() {\n\t{{\n\t\tguides := []struct{ title, href string }{\n\t\t\t{\"Getting started\", \"#getting-started\"},\n\t\t\t{\"Installation\", \"#installation\"},\n\t\t\t{\"Theming\", \"#theming\"},\n\t\t}\n\t\treference := []struct{ title, href string }{\n\t\t\t{\"Components\", \"#components\"},\n\t\t\t{\"Keyboard shortcuts\", \"#shortcuts\"},\n\t\t\t{\"Browser support\", \"#browsers\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex min-h-64 w-full items-start justify-center\">\n\t\t@ui.NavigationMenu(ui.NavigationMenuProps{ID: \"nav-plain\", Label: \"Site\"}) {\n\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"nav-plain\", Class: \"flex-wrap\"}) {\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-plain\", Value: \"guides\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-plain\", Value: \"guides\"}) {\n\t\t\t\t\t\tGuides\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-plain\", Value: \"guides\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[200px] gap-1\">\n\t\t\t\t\t\t\tfor _, item := range guides {\n\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-plain\", Href: item.href}) {\n\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-plain\", Value: \"reference\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-plain\", Value: \"reference\"}) {\n\t\t\t\t\t\tReference\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-plain\", Value: \"reference\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-[260px] gap-1\">\n\t\t\t\t\t\t\tfor _, item := range reference {\n\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"nav-plain\", Href: item.href}) {\n\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-plain\", Value: \"changelog\"}) {\n\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\tFor:   \"nav-plain\",\n\t\t\t\t\t\tHref:  \"#changelog\",\n\t\t\t\t\t\tClass: ui.NavigationMenuTriggerStyle(),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tChangelog\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: \"nav-plain\"})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl navigationMenuRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex min-h-56 w-full items-start justify-center\">\n\t\t@ui.NavigationMenu(ui.NavigationMenuProps{ID: \"example-nav\", Label: \"الأقسام\"}) {\n\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"example-nav\"}) {\n\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"example-nav\", Value: \"help\"}) {\n\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"example-nav\", Value: \"help\"}) {\n\t\t\t\t\t\tالمساعدة\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"example-nav\", Value: \"help\"}) {\n\t\t\t\t\t\t<ul class=\"grid w-48 gap-1\">\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"example-nav\", Href: \"#faq\"}) {\n\t\t\t\t\t\t\t\t\tالأسئلة الشائعة\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: \"example-nav\", Href: \"#contact\"}) {\n\t\t\t\t\t\t\t\t\tاتصل بنا\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t</ul>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_state": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openNavigationMenuServerState() Example { return &navigationMenuServerState{page: \"profile\"} }\n\ntype navigationMenuServerState struct {\n\tticks   int\n\tvalue   string\n\tchanges int\n\tpage    string\n}\n\nfunc (n *navigationMenuServerState) tick(t int) { n.ticks = t }\n\nfunc (n *navigationMenuServerState) params(query url.Values) {\n\tn.page = navigationMenuValidPage(query.Get(\"page\"))\n}\n\nfunc (n *navigationMenuServerState) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\tn.value = e.get(\"item\")\n\tcase \"close\":\n\t\tn.value = \"\"\n\tcase \"changed\":\n\t\tn.value = e.get(\"value\")\n\t\tn.changes++\n\t}\n}\n\ntempl (n *navigationMenuServerState) view() {\n\t{{\n\t\tsettings := []struct{ key, title string }{\n\t\t\t{\"profile\", \"Profile\"},\n\t\t\t{\"security\", \"Security\"},\n\t\t\t{\"notifications\", \"Notifications\"},\n\t\t}\n\t\tbilling := []struct{ key, title string }{\n\t\t\t{\"plan\", \"Plan\"},\n\t\t\t{\"invoices\", \"Invoices\"},\n\t\t\t{\"payment-methods\", \"Payment methods\"},\n\t\t}\n\t\tshownValue := n.value\n\t\tif shownValue == \"\" {\n\t\t\tshownValue = \"-\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex min-h-80 w-full flex-col gap-4\">\n\t\t<div class=\"flex flex-wrap justify-center gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"nav-server-open-billing\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"billing\"}),\n\t\t\t}) {\n\t\t\t\tOpen billing\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"nav-server-close\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"close\")),\n\t\t\t}) {\n\t\t\t\tClose\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-center text-sm text-muted-foreground\">\n\t\t\tPage:\n\t\t\t<span id=\"nav-server-page\" class=\"font-medium text-foreground\">{ n.page }</span>\n\t\t\t· Open on the server:\n\t\t\t<span id=\"nav-server-value\" class=\"font-medium text-foreground\">{ shownValue }</span>\n\t\t\t<span id=\"nav-server-changes\" class=\"sr-only\">{ strconv.Itoa(n.changes) }</span>\n\t\t\t<span id=\"nav-server-tick\" class=\"sr-only\">{ strconv.Itoa(n.ticks) }</span>\n\t\t</p>\n\t\t<div class=\"flex items-start justify-center\">\n\t\t\t@ui.NavigationMenu(ui.NavigationMenuProps{\n\t\t\t\tID:       \"nav-server\",\n\t\t\t\tLabel:    \"Account\",\n\t\t\t\tValue:    n.value,\n\t\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\t}) {\n\t\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"nav-server\"}) {\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-server\", Value: \"settings\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-server\", Value: \"settings\"}) {\n\t\t\t\t\t\t\tSettings\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-server\", Value: \"settings\"}) {\n\t\t\t\t\t\t\t<ul class=\"grid w-[220px] gap-1\">\n\t\t\t\t\t\t\t\tfor _, item := range settings {\n\t\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\t\t\tFor:     \"nav-server\",\n\t\t\t\t\t\t\t\t\t\t\tPatch:   \"?page=\" + item.key,\n\t\t\t\t\t\t\t\t\t\t\tCurrent: n.page == item.key,\n\t\t\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-server\", Value: \"billing\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-server\", Value: \"billing\"}) {\n\t\t\t\t\t\t\tBilling\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-server\", Value: \"billing\"}) {\n\t\t\t\t\t\t\t<ul class=\"grid w-[220px] gap-1\">\n\t\t\t\t\t\t\t\tfor _, item := range billing {\n\t\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\t\t\tFor:     \"nav-server\",\n\t\t\t\t\t\t\t\t\t\t\tPatch:   \"?page=\" + item.key,\n\t\t\t\t\t\t\t\t\t\t\tCurrent: n.page == item.key,\n\t\t\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-server\", Value: \"help\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\tFor:     \"nav-server\",\n\t\t\t\t\t\t\tPatch:   \"?page=help\",\n\t\t\t\t\t\t\tCurrent: n.page == \"help\",\n\t\t\t\t\t\t\tClass:   ui.NavigationMenuTriggerStyle(),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tHelp\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: \"nav-server\"})\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\nfunc navigationMenuValidPage(p string) string {\n\tvalid := []string{\"profile\", \"security\", \"notifications\", \"plan\", \"invoices\", \"payment-methods\", \"help\"}\n\tif slices.Contains(valid, p) {\n\t\treturn p\n\t}\n\treturn \"profile\"\n}\n",
+  "viewport": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"slices\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openNavigationMenuViewport() Example {\n\treturn &navigationMenuViewport{page: \"profile\", mounted: \"profile\"}\n}\n\ntype navigationMenuViewport struct {\n\tticks   int\n\tvalue   string\n\tchanges int\n\tpage    string\n\tmounted string\n\tclosing bool\n}\n\nfunc (n *navigationMenuViewport) tick(t int) {\n\tn.ticks = t\n\tn.mount()\n}\n\nfunc (n *navigationMenuViewport) params(query url.Values) {\n\tn.page = navigationMenuValidPage(query.Get(\"page\"))\n\tn.mount()\n}\n\n// mount puts a new menu there once the last one is closed and its panel gone:\n// while it is open or closing, the new one could show an old panel.\nfunc (n *navigationMenuViewport) mount() {\n\tif n.value == \"\" && !n.closing {\n\t\tn.mounted = n.page\n\t}\n}\n\nfunc (n *navigationMenuViewport) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\tn.value = e.get(\"item\")\n\tcase \"close\":\n\t\tn.value = \"\"\n\tcase \"changed\":\n\t\tn.value = e.get(\"value\")\n\t\tn.closing = n.value == \"\"\n\t\tn.changes++\n\t\tif n.closing {\n\t\t\te.after(400*time.Millisecond, \"settled\", nil)\n\t\t}\n\tcase \"settled\":\n\t\tn.closing = false\n\t\tn.mount()\n\t}\n}\n\ntempl (n *navigationMenuViewport) view() {\n\t{{\n\t\tsettings := []struct{ key, title string }{\n\t\t\t{\"profile\", \"Profile\"},\n\t\t\t{\"security\", \"Security\"},\n\t\t\t{\"notifications\", \"Notifications\"},\n\t\t}\n\t\tbilling := []struct{ key, title string }{\n\t\t\t{\"plan\", \"Plan\"},\n\t\t\t{\"invoices\", \"Invoices\"},\n\t\t\t{\"payment-methods\", \"Payment methods\"},\n\t\t}\n\t\tshownValue := n.value\n\t\tif shownValue == \"\" {\n\t\t\tshownValue = \"-\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex min-h-80 w-full flex-col gap-4\">\n\t\t<div class=\"flex flex-wrap justify-center gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"nav-viewport-open-billing\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"billing\"}),\n\t\t\t}) {\n\t\t\t\tOpen billing\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"nav-viewport-close\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"close\")),\n\t\t\t}) {\n\t\t\t\tClose\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-center text-sm text-muted-foreground\">\n\t\t\tPage:\n\t\t\t<span id=\"nav-viewport-page\" class=\"font-medium text-foreground\">{ n.page }</span>\n\t\t\t· Open on the server:\n\t\t\t<span id=\"nav-viewport-value\" class=\"font-medium text-foreground\">{ shownValue }</span>\n\t\t\t<span id=\"nav-viewport-changes\" class=\"sr-only\">{ strconv.Itoa(n.changes) }</span>\n\t\t\t<span id=\"nav-viewport-tick\" class=\"sr-only\">{ strconv.Itoa(n.ticks) }</span>\n\t\t</p>\n\t\t<div class=\"flex items-start justify-center\">\n\t\t\t@ui.NavigationMenu(ui.NavigationMenuProps{\n\t\t\t\tID:       \"nav-viewport\",\n\t\t\t\tLabel:    \"Account\",\n\t\t\t\tViewport: true,\n\t\t\t\tRemount:  []any{n.mounted},\n\t\t\t\tValue:    n.value,\n\t\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\t}) {\n\t\t\t\t@ui.NavigationMenuList(ui.NavigationMenuListProps{For: \"nav-viewport\"}) {\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-viewport\", Value: \"settings\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-viewport\", Value: \"settings\"}) {\n\t\t\t\t\t\t\tSettings\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-viewport\", Value: \"settings\"}) {\n\t\t\t\t\t\t\t<ul class=\"grid w-[220px] gap-1\">\n\t\t\t\t\t\t\t\tfor _, item := range settings {\n\t\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\t\t\tFor:     \"nav-viewport\",\n\t\t\t\t\t\t\t\t\t\t\tPatch:   \"?page=\" + item.key,\n\t\t\t\t\t\t\t\t\t\t\tCurrent: n.page == item.key,\n\t\t\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-viewport\", Value: \"billing\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: \"nav-viewport\", Value: \"billing\"}) {\n\t\t\t\t\t\t\tBilling\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: \"nav-viewport\", Value: \"billing\"}) {\n\t\t\t\t\t\t\t<ul class=\"grid w-[300px] gap-1\">\n\t\t\t\t\t\t\t\tfor _, item := range billing {\n\t\t\t\t\t\t\t\t\t<li>\n\t\t\t\t\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\t\t\t\t\tFor:     \"nav-viewport\",\n\t\t\t\t\t\t\t\t\t\t\tPatch:   \"?page=\" + item.key,\n\t\t\t\t\t\t\t\t\t\t\tCurrent: n.page == item.key,\n\t\t\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t\t\t{ item.title }\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t</ul>\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: \"nav-viewport\", Value: \"help\"}) {\n\t\t\t\t\t\t@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{\n\t\t\t\t\t\t\tFor:     \"nav-viewport\",\n\t\t\t\t\t\t\tPatch:   \"?page=help\",\n\t\t\t\t\t\t\tCurrent: n.page == \"help\",\n\t\t\t\t\t\t\tClass:   ui.NavigationMenuTriggerStyle(),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tHelp\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\nfunc navigationMenuValidPage(p string) string {\n\tvalid := []string{\"profile\", \"security\", \"notifications\", \"plan\", \"invoices\", \"payment-methods\", \"help\"}\n\tif slices.Contains(valid, p) {\n\t\treturn p\n\t}\n\treturn \"profile\"\n}\n"
+ },
+ "parts": [
+  {
+   "name": "NavigationMenu",
+   "call": "NavigationMenu(p NavigationMenuProps)",
+   "doc": "NavigationMenu is a row of site links grouped into panels that open from buttons.",
+   "props": "NavigationMenuProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is the open item's value, or empty when all panels are closed."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange runs when the user opens or closes a panel."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name; defaults to the translated \"Main\"."
+    },
+    {
+     "name": "Viewport",
+     "type": "bool",
+     "doc": "Viewport renders a single shared box under the bar that resizes between panels."
+    },
+    {
+     "name": "Remount",
+     "type": "[]any",
+     "doc": "Remount remounts the menu when Viewport is true and any value changes."
+    },
+    {
+     "name": "NoOpenOnHover",
+     "type": "bool",
+     "doc": "NoOpenOnHover disables opening panels on hover (press only)."
+    },
+    {
+     "name": "Delay",
+     "type": "*int",
+     "doc": "Delay is milliseconds before hover opens a panel."
+    },
+    {
+     "name": "CloseDelay",
+     "type": "*int",
+     "doc": "CloseDelay is milliseconds before hover leave closes a panel."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged onto the navigation element, Attrs onto the wrapper."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuList",
+   "call": "NavigationMenuList(p NavigationMenuListProps)",
+   "doc": "NavigationMenuList holds the NavigationMenuItem parts.",
+   "props": "NavigationMenuListProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuItem",
+   "call": "NavigationMenuItem(p NavigationMenuItemProps)",
+   "doc": "NavigationMenuItem wraps a trigger and its content, or a single top-level link.",
+   "props": "NavigationMenuItemProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuTrigger",
+   "call": "NavigationMenuTrigger(p NavigationMenuTriggerProps)",
+   "doc": "NavigationMenuTrigger is the button in the bar that opens its NavigationMenuContent.",
+   "props": "NavigationMenuTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuContent",
+   "call": "NavigationMenuContent(p NavigationMenuContentProps)",
+   "doc": "NavigationMenuContent is the panel of links opened from a trigger.",
+   "props": "NavigationMenuContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SideOffset",
+     "type": "*int",
+     "doc": "SideOffset defaults to 6 px when nil."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuLink",
+   "call": "NavigationMenuLink(p NavigationMenuLinkProps)",
+   "doc": "NavigationMenuLink is a link in a panel or at the top level of the bar.",
+   "props": "NavigationMenuLinkProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID overrides the id derived from For and the target address."
+    },
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (the default), lift or nudge."
+    },
+    {
+     "name": "CloseOnSelect",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavigationMenuIndicator",
+   "call": "NavigationMenuIndicator(p NavigationMenuIndicatorProps)",
+   "doc": "NavigationMenuIndicator renders a small arrow under the open trigger.",
+   "props": "NavigationMenuIndicatorProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "FollowHover",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "NavigationMenuTriggerStyle",
+   "call": "NavigationMenuTriggerStyle() string",
+   "doc": "NavigationMenuTriggerStyle returns the class string of a trigger, for a top-level NavigationMenuLink sitting in the bar next to triggers."
+  }
+ ]
+}

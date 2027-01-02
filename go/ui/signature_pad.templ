@@ -1,0 +1,483 @@
+package ui
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"maps"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// SignaturePadProps configures a drawing and typing signature field.
+type SignaturePadProps struct {
+	Control
+	// Format: path (default, SVG path d) or png (data:image/png;base64,...).
+	Format string
+	// NoTyped hides the option to type a name instead of drawing.
+	NoTyped bool
+	// TypedName overrides the name of the typed input (defaults to Name + "_typed").
+	TypedName string
+	// TypedValue is the server-held typed signature.
+	TypedValue string
+	// Pen: fine, medium (default), or broad.
+	Pen string
+	// Tone: default, primary, or info.
+	Tone string
+	// Guide: line (default), cross, or none.
+	Guide string
+	// Variant: outline (default), filled, or dashed.
+	Variant string
+	// Size: sm, default, lg, or full.
+	Size string
+	// Controls: below (default) or inside.
+	Controls    string
+	Placeholder string
+	Label       string
+	ReadOnly    bool
+	// OnChange is sent outside a form with id, value, and typed.
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const (
+	signatureViewBox = "0 0 600 200"
+	signaturePNG     = "data:image/png;base64,"
+	signatureTool    = "aria-disabled:cursor-default aria-disabled:opacity-50"
+)
+
+var (
+	signaturePathRe  = regexp.MustCompile(`^[MLQAZ0-9., -]+$`)
+	signaturePNGHead = []byte{137, 'P', 'N', 'G', '\r', '\n', 26, '\n'}
+
+	signatureTones = map[string]string{
+		"default": "text-foreground",
+		"primary": "text-primary",
+		"info":    "text-info",
+	}
+
+	signatureStyles = moja.Variants{
+		Base: "group/pad flex w-full flex-col gap-1.5",
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"sm":      "max-w-xs",
+				"default": "max-w-md",
+				"lg":      "max-w-2xl",
+				"full":    "",
+			}},
+		},
+	}
+
+	signatureSurfaces = moja.Variants{
+		Base: "relative aspect-3/1 w-full overflow-hidden rounded-md border " +
+			"transition-colors has-[input:focus-visible]:border-ring " +
+			"group-aria-invalid/pad:border-destructive",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "outline", Values: map[string]string{
+				"outline": "border-input bg-transparent shadow-xs dark:bg-input/30",
+				"filled":  "border-transparent bg-muted dark:bg-input/50",
+				"dashed":  "border-dashed border-muted-foreground/50 bg-transparent",
+			}},
+		},
+	}
+)
+
+// SignatureValid reports whether value is a valid SVG path or PNG data URI produced by SignaturePad.
+func SignatureValid(value string) bool {
+	if data, ok := strings.CutPrefix(value, signaturePNG); ok && len(data) < 2_000_000 {
+		decoded, err := base64.StdEncoding.DecodeString(data)
+		return err == nil && bytes.HasPrefix(decoded, signaturePNGHead)
+	}
+	if strings.HasPrefix(value, "M") && len(value) < 500_000 {
+		return signaturePathRe.MatchString(value)
+	}
+	return false
+}
+
+func signatureSafe(value string) string {
+	if strings.HasPrefix(value, signaturePNG) {
+		return value
+	}
+	if SignatureValid(value) {
+		return value
+	}
+	return ""
+}
+
+func signatureIsPNG(value string) bool {
+	return strings.HasPrefix(value, signaturePNG)
+}
+
+func signatureTypedName(name string) string {
+	if name == "" {
+		return ""
+	}
+	if strings.HasSuffix(name, "]") {
+		return strings.TrimSuffix(name, "]") + "_typed]"
+	}
+	return name + "_typed"
+}
+
+func signatureTextsJSON(ctx context.Context) string {
+	b, _ := json.Marshal(map[string]string{
+		"empty":   moja.T(ctx, "Not signed yet"),
+		"signed":  moja.T(ctx, "Signed"),
+		"undone":  moja.T(ctx, "Last stroke removed"),
+		"cleared": moja.T(ctx, "Signature cleared"),
+	})
+	return string(b)
+}
+
+// SignaturePad renders a signature field that supports drawing with pointer/touch or typing a name.
+func SignaturePad(p SignaturePadProps) templ.Component {
+	p.Format = or(p.Format, "path")
+	p.Pen = or(p.Pen, "medium")
+	p.Tone = or(p.Tone, "default")
+	p.Guide = or(p.Guide, "line")
+	p.Controls = or(p.Controls, "below")
+
+	classes, errStyles := signatureStyles.Classes(p.Size)
+	surface, errSurface := signatureSurfaces.Classes(p.Variant)
+	toneClass, okTone := signatureTones[p.Tone]
+
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignaturePad: needs an ID"))
+	case errStyles != nil:
+		return failed(fmt.Errorf("SignaturePad %q: %w", p.ID, errStyles))
+	case errSurface != nil:
+		return failed(fmt.Errorf("SignaturePad %q: %w", p.ID, errSurface))
+	case !slices.Contains([]string{"path", "png"}, p.Format):
+		return failed(fmt.Errorf("SignaturePad %q: invalid Format %q (allowed: path, png)", p.ID, p.Format))
+	case !slices.Contains([]string{"fine", "medium", "broad"}, p.Pen):
+		return failed(fmt.Errorf("SignaturePad %q: invalid Pen %q (allowed: fine, medium, broad)", p.ID, p.Pen))
+	case !okTone:
+		return failed(fmt.Errorf("SignaturePad %q: invalid Tone %q (allowed: default, primary, info)", p.ID, p.Tone))
+	case !slices.Contains([]string{"line", "cross", "none"}, p.Guide):
+		return failed(fmt.Errorf("SignaturePad %q: invalid Guide %q (allowed: line, cross, none)", p.ID, p.Guide))
+	case !slices.Contains([]string{"below", "inside"}, p.Controls):
+		return failed(fmt.Errorf("SignaturePad %q: invalid Controls %q (allowed: below, inside)", p.ID, p.Controls))
+	}
+
+	value := signatureSafe(p.Value)
+	typed := !p.NoTyped
+	typedValue := ""
+	if typed {
+		typedValue = p.TypedValue
+	}
+	typedName := or(p.TypedName, signatureTypedName(p.Name))
+	mode := "draw"
+	if value == "" && typedValue != "" {
+		mode = "type"
+	}
+
+	rootAttrs := templ.Attributes{}
+	maps.Copy(rootAttrs, p.Attrs)
+	if p.DescribedBy != "" {
+		if _, exists := rootAttrs["aria-describedby"]; !exists {
+			rootAttrs["aria-describedby"] = p.DescribedBy
+		}
+	}
+	if p.Invalid {
+		if _, exists := rootAttrs["aria-invalid"]; !exists {
+			rootAttrs["aria-invalid"] = "true"
+		}
+	}
+
+	return signaturePadView(p, signaturePadData{
+		value:      value,
+		typed:      typed,
+		typedName:  typedName,
+		typedValue: typedValue,
+		empty:      value == "",
+		mode:       mode,
+		locked:     p.Disabled || p.ReadOnly,
+		toneClass:  toneClass,
+		surface:    surface,
+		classes:    moja.CN(classes, when(p.Disabled, "opacity-50"), p.Class),
+		rootAttrs:  rootAttrs,
+	})
+}
+
+type signaturePadData struct {
+	value      string
+	typed      bool
+	typedName  string
+	typedValue string
+	empty      bool
+	mode       string
+	locked     bool
+	toneClass  string
+	surface    string
+	classes    string
+	rootAttrs  templ.Attributes
+}
+
+func signatureRootAttrs(ctx context.Context, p SignaturePadProps, d signaturePadData) templ.Attributes {
+	attrs := maps.Clone(d.rootAttrs)
+	if p.Label != "" {
+		attrs["aria-label"] = p.Label
+	} else if _, hasLabel := attrs["aria-label"]; !hasLabel {
+		if _, hasLabelledBy := attrs["aria-labelledby"]; !hasLabelledBy {
+			if _, hasDescribedBy := attrs["aria-describedby"]; hasDescribedBy {
+				attrs["aria-labelledby"] = p.ID + "-label"
+			} else {
+				attrs["aria-label"] = moja.T(ctx, "Signature")
+			}
+		}
+	}
+	return attrs
+}
+
+templ signaturePadView(p SignaturePadProps, d signaturePadData) {
+	{{
+		surfaceLabel := moja.T(ctx, "Signed")
+		if d.empty {
+			surfaceLabel = moja.T(ctx, "Not signed yet")
+		}
+	}}
+	<div
+		id={ p.ID + "-pad" }
+		role="group"
+		phx-hook=".SignaturePad"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-mode", "data-empty", "data-drawing"))... }
+		data-slot="signature-pad"
+		data-mode={ d.mode }
+		data-empty?={ d.empty }
+		data-format={ p.Format }
+		data-pen={ p.Pen }
+		data-locked?={ d.locked }
+		data-disabled?={ p.Disabled }
+		data-moja-value={ d.value }
+		data-text={ signatureTextsJSON(ctx) }
+		if !p.OnChange.IsZero() {
+			data-on-change={ p.OnChange.String() }
+		}
+		data-moja-id={ p.ID }
+		class={ d.classes }
+		{ signatureRootAttrs(ctx, p, d)... }
+	>
+		<div data-slot="signature-pad-surface" class={ d.surface }>
+			if p.Guide != "none" {
+				<span
+					aria-hidden="true"
+					class="pointer-events-none absolute inset-x-[6%] bottom-[22%] flex items-end gap-1.5 text-muted-foreground"
+				>
+					if p.Guide == "cross" {
+						@Icon(IconProps{Name: "x", Class: "-mb-0.5 size-3.5"})
+					}
+					<span class="h-px flex-1 bg-muted-foreground/50"></span>
+				</span>
+			}
+			if !d.locked {
+				<span
+					aria-hidden="true"
+					data-slot="signature-pad-placeholder"
+					class="pointer-events-none absolute inset-0 flex items-center justify-center pb-[6%] text-sm text-muted-foreground transition-opacity duration-(--motion-fast) ease-enter group-not-data-empty/pad:opacity-0 group-data-drawing/pad:opacity-0 group-data-[mode=type]/pad:opacity-0"
+				>
+					{ or(p.Placeholder, moja.T(ctx, "Sign here")) }
+				</span>
+			}
+			<div
+				id={ p.ID + "-surface" }
+				phx-update="ignore"
+				role="img"
+				aria-label={ surfaceLabel }
+				class="absolute inset-0 group-data-[mode=type]/pad:hidden not-group-data-locked/pad:cursor-crosshair not-group-data-locked/pad:touch-none duration-(--motion-fast) ease-enter"
+			>
+				<svg viewBox={ signatureViewBox } aria-hidden="true" class={ "size-full select-none", d.toneClass }>
+					if signatureIsPNG(d.value) {
+						<image href={ picture(d.value) } width="600" height="200" class="dark:invert"></image>
+					}
+					if !d.empty && !signatureIsPNG(d.value) {
+						<path d={ d.value } fill="currentColor"></path>
+					}
+				</svg>
+				<input
+					type="text"
+					id={ p.ID }
+					if p.Name != "" {
+						name={ p.Name }
+					}
+					value={ d.value }
+					disabled?={ p.Disabled }
+					autocomplete="off"
+					tabindex="-1"
+					hidden
+				/>
+			</div>
+			if d.typed {
+				<input
+					type="text"
+					id={ p.ID + "-typed" }
+					if d.typedName != "" {
+						name={ d.typedName }
+					}
+					value={ d.typedValue }
+					disabled?={ p.Disabled }
+					readonly?={ p.ReadOnly }
+					maxlength="120"
+					autocomplete="name"
+					spellcheck="false"
+					aria-label={ moja.T(ctx, "Your name as your signature") }
+					placeholder={ moja.T(ctx, "Type your name") }
+					class={
+						"absolute inset-x-[4%] top-[18%] bottom-[23%] hidden min-w-0 rounded-md bg-transparent px-[2%]",
+						"font-serif text-2xl italic outline-none placeholder:text-base placeholder:text-muted-foreground",
+						"placeholder:not-italic group-data-[mode=type]/pad:block",
+						"focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring",
+						d.toneClass,
+					}
+				/>
+			}
+			if p.Controls == "inside" && !d.locked {
+				<div class="absolute end-1 top-1 flex gap-0.5 group-data-[mode=type]/pad:hidden">
+					@Button(ButtonProps{
+						ID:      p.ID + "-undo",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   moja.T(ctx, "Undo"),
+						Class:   signatureTool,
+						Attrs:   templ.Attributes{"title": moja.T(ctx, "Undo"), "data-pad": "undo"},
+					}) {
+						@Icon(IconProps{Name: "rotate-ccw"})
+					}
+					@Button(ButtonProps{
+						ID:      p.ID + "-clear",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   moja.T(ctx, "Clear"),
+						Class:   signatureTool,
+						Attrs:   templ.Attributes{"title": moja.T(ctx, "Clear"), "data-pad": "clear"},
+					}) {
+						@Icon(IconProps{Name: "trash-2"})
+					}
+				</div>
+			}
+		</div>
+		if !d.locked && (p.Controls == "below" || d.typed) {
+			<div data-slot="signature-pad-controls" class="flex min-h-8 flex-wrap items-center gap-1">
+				if p.Controls == "below" {
+					<div class="flex gap-1 group-data-[mode=type]/pad:hidden">
+						@Button(ButtonProps{
+							ID:      p.ID + "-undo",
+							Variant: "ghost",
+							Size:    "sm",
+							Class:   signatureTool,
+							Attrs:   templ.Attributes{"data-pad": "undo"},
+						}) {
+							@Icon(IconProps{Name: "rotate-ccw"})
+							{ moja.T(ctx, "Undo") }
+						}
+						@Button(ButtonProps{
+							ID:      p.ID + "-clear",
+							Variant: "ghost",
+							Size:    "sm",
+							Class:   signatureTool,
+							Attrs:   templ.Attributes{"data-pad": "clear"},
+						}) {
+							@Icon(IconProps{Name: "trash-2"})
+							{ moja.T(ctx, "Clear") }
+						}
+					</div>
+				}
+				if d.typed {
+					@Button(ButtonProps{
+						ID:      p.ID + "-mode",
+						Variant: "ghost",
+						Size:    "sm",
+						Attrs:   templ.Attributes{"data-pad": "mode"},
+					}) {
+						<span class="group-data-[mode=type]/pad:hidden">
+							{ moja.T(ctx, "Type your name instead") }
+						</span>
+						<span class="hidden group-data-[mode=type]/pad:inline">
+							{ moja.T(ctx, "Draw instead") }
+						</span>
+					}
+				}
+			</div>
+		}
+		<span id={ p.ID + "-status" } role="status" phx-update="ignore" class="sr-only"></span>
+	</div>
+}
+
+// SignatureProps configures the read-only display of a drawn or typed signature.
+type SignatureProps struct {
+	ID string
+	// Value is an SVG path or PNG data URI from SignaturePad.
+	Value string
+	// Typed is a typed name, displayed when Value is empty.
+	Typed string
+	// Label is the accessible name; defaults to translated "Signature".
+	Label string
+	// Tone: default, primary, or info.
+	Tone string
+	// Animate reveals the signature from start to end when shown.
+	Animate bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// Signature displays a previously captured drawn or typed signature.
+func Signature(p SignatureProps) templ.Component {
+	p.Tone = or(p.Tone, "default")
+	toneClass, ok := signatureTones[p.Tone]
+	if !ok {
+		return failed(fmt.Errorf("Signature: invalid Tone %q (allowed: default, primary, info)", p.Tone))
+	}
+	value := signatureSafe(p.Value)
+	text := ""
+	if value == "" && p.Typed != "" {
+		text = p.Typed
+	}
+	classes := moja.CN("block w-48 max-w-full", toneClass, when(p.Animate, "animate-reveal"), p.Class)
+	return signatureView(p, value, text, classes)
+}
+
+templ signatureView(p SignatureProps, value, text, classes string) {
+	{{ label := or(p.Label, moja.T(ctx, "Signature")) }}
+	if text != "" {
+		<span
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="signature"
+			class={ "truncate font-serif text-2xl italic", classes }
+			{ p.Attrs... }
+		>
+			<span class="sr-only">{ label }:</span> { text }
+		</span>
+	} else {
+		{{
+			ariaLabel := label
+			if value == "" {
+				ariaLabel = label + ": " + moja.T(ctx, "Not signed yet")
+			}
+		}}
+		<svg
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			viewBox={ signatureViewBox }
+			role="img"
+			aria-label={ ariaLabel }
+			data-slot="signature"
+			class={ classes }
+			{ p.Attrs... }
+		>
+			if signatureIsPNG(value) {
+				<image href={ picture(value) } width="600" height="200" class="dark:invert"></image>
+			}
+			if value != "" && !signatureIsPNG(value) {
+				<path d={ value } fill="currentColor"></path>
+			}
+		</svg>
+	}
+}

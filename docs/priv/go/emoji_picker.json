@@ -1,0 +1,356 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openEmojiPickerBasic() Example { return &emojiPickerBasic{} }\n\ntype emojiPickerBasic struct {\n\temoji string\n\tname  string\n}\n\nfunc (b *emojiPickerBasic) handle(e *Event) {\n\tif e.Name == \"chosen\" {\n\t\tb.emoji = e.get(\"emoji\")\n\t\tb.name = e.get(\"name\")\n\t}\n}\n\ntempl (b *emojiPickerBasic) view() {\n\t<div id=\"example\" class=\"flex w-full flex-col items-center gap-4\">\n\t\t@ui.EmojiPicker(ui.EmojiPickerProps{\n\t\t\tControl:  ui.Control{ID: \"example-picker\"},\n\t\t\tOnSelect: moja.Post(\"chosen\"),\n\t\t})\n\t\t<p class=\"h-5 text-sm text-muted-foreground\">\n\t\t\tif b.emoji != \"\" {\n\t\t\t\t<span>{ b.emoji } { b.name }</span>\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "custom": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openEmojiPickerCustom() Example { return &emojiPickerCustom{} }\n\ntype emojiPickerCustom struct {\n\tchosen string\n}\n\nfunc (c *emojiPickerCustom) handle(e *Event) {\n\tif e.Name == \"chosen\" {\n\t\tif custom := e.get(\"custom\"); custom != \"\" {\n\t\t\tc.chosen = custom\n\t\t} else {\n\t\t\tc.chosen = e.get(\"emoji\")\n\t\t}\n\t}\n}\n\ntempl (c *emojiPickerCustom) view() {\n\t<div id=\"example\" class=\"flex w-full flex-col items-center gap-4\">\n\t\t@ui.EmojiPicker(ui.EmojiPickerProps{\n\t\t\tControl:     ui.Control{ID: \"example-picker\"},\n\t\t\tOnSelect:    moja.Post(\"chosen\"),\n\t\t\tRecent:      new(0),\n\t\t\tCustomLabel: \"Our team\",\n\t\t\tCustom: []ui.EmojiPickerCustom{\n\t\t\t\t{\n\t\t\t\t\tID:    \"logo\",\n\t\t\t\t\tLabel: \"Our logo\",\n\t\t\t\t\tSrc:   \"/images/logo.svg\",\n\t\t\t\t\tWords: []string{\"mark\"},\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tID:    \"balloon\",\n\t\t\t\t\tLabel: \"Day out\",\n\t\t\t\t\tSrc:   \"/images/photo.webp\",\n\t\t\t\t},\n\t\t\t},\n\t\t})\n\t\t<p class=\"h-5 text-sm text-muted-foreground\">{ c.chosen }</p>\n\t</div>\n}\n",
+  "field": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openEmojiPickerField() Example { return &emojiPickerField{icon: \"🌱\"} }\n\ntype emojiPickerField struct {\n\ticon  string\n\tname  string\n\tsaved string\n}\n\nfunc (f *emojiPickerField) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tf.icon = e.get(\"icon\")\n\t\tf.name = e.get(\"name\")\n\tcase \"save\":\n\t\tf.icon = e.get(\"icon\")\n\t\tf.name = e.get(\"name\")\n\t\tf.saved = f.icon + \" \" + f.name\n\t}\n}\n\ntempl (f *emojiPickerField) view() {\n\t<form\n\t\tid=\"example\"\n\t\t{ moja.On(\"change\", moja.Post(\"change\"))... }\n\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\tclass=\"grid w-full max-w-sm gap-3\"\n\t>\n\t\t@ui.Label(ui.LabelProps{For: \"example-name\"}) {\n\t\t\tName of the project\n\t\t}\n\t\t<div class=\"flex gap-2\">\n\t\t\t@ui.EmojiButton(ui.EmojiButtonProps{\n\t\t\t\tID:      \"example-icon\",\n\t\t\t\tLabel:   \"Icon of the project\",\n\t\t\t\tName:    \"icon\",\n\t\t\t\tValue:   f.icon,\n\t\t\t\tVariant: \"outline\",\n\t\t\t})\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-name\", Name: \"name\", Value: f.name},\n\t\t\t})\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t</div>\n\t\tif f.saved != \"\" {\n\t\t\t<p role=\"status\" class=\"text-sm text-muted-foreground\">{ f.saved }</p>\n\t\t}\n\t</form>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emojiPickerLooks() {\n\t<div id=\"example\" class=\"flex flex-wrap items-start justify-center gap-6\">\n\t\t@ui.EmojiPicker(ui.EmojiPickerProps{\n\t\t\tControl:     ui.Control{ID: \"example-small\"},\n\t\t\tLabel:       \"Small\",\n\t\t\tSize:        \"sm\",\n\t\t\tColumns:     7,\n\t\t\tTabs:        \"bottom\",\n\t\t\tGroups:      []string{\"nature\", \"food\", \"travel\"},\n\t\t\tRecent:      new(0),\n\t\t\tHideTones:   true,\n\t\t\tHidePreview: true,\n\t\t\tGridClass:   \"h-48\",\n\t\t})\n\t\t@ui.EmojiPicker(ui.EmojiPickerProps{\n\t\t\tControl:   ui.Control{ID: \"example-large\"},\n\t\t\tLabel:     \"Large\",\n\t\t\tSize:      \"lg\",\n\t\t\tColumns:   6,\n\t\t\tTabs:      \"none\",\n\t\t\tRecent:    new(0),\n\t\t\tGridClass: \"h-56\",\n\t\t})\n\t\t@ui.EmojiPicker(ui.EmojiPickerProps{\n\t\t\tControl:     ui.Control{ID: \"example-few\"},\n\t\t\tLabel:       \"How was it?\",\n\t\t\tEmojis:      []string{\"😍\", \"🙂\", \"😐\", \"🙁\", \"😡\"},\n\t\t\tColumns:     5,\n\t\t\tSize:        \"lg\",\n\t\t\tHideSearch:  true,\n\t\t\tHideTones:   true,\n\t\t\tHidePreview: true,\n\t\t\tGridClass:   \"h-auto\",\n\t\t})\n\t</div>\n}\n",
+  "message": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openEmojiPickerMessage() Example { return &emojiPickerMessage{} }\n\ntype emojiPickerMessage struct {\n\ttext string\n\tsent []string\n}\n\nfunc (m *emojiPickerMessage) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"write\":\n\t\tm.text = e.get(\"text\")\n\tcase \"send\":\n\t\ttext := strings.TrimSpace(e.get(\"text\"))\n\t\tif text == \"\" {\n\t\t\treturn\n\t\t}\n\t\tm.text = \"\"\n\t\tm.sent = append(m.sent, text)\n\t\tif len(m.sent) > 3 {\n\t\t\tm.sent = m.sent[len(m.sent)-3:]\n\t\t}\n\t}\n}\n\ntempl (m *emojiPickerMessage) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-3\">\n\t\tfor _, text := range m.sent {\n\t\t\t<p class=\"max-w-[80%] justify-self-end rounded-lg bg-primary px-3 py-2 text-sm break-words text-primary-foreground\">\n\t\t\t\t{ text }\n\t\t\t</p>\n\t\t}\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"write\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"send\"))... }\n\t\t\tclass=\"grid gap-2 rounded-lg border p-2\"\n\t\t>\n\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-text\", Name: \"text\", Value: m.text},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"rows\":        \"2\",\n\t\t\t\t\t\"aria-label\":  \"Message\",\n\t\t\t\t\t\"placeholder\": \"Write a message\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t<div class=\"flex justify-between\">\n\t\t\t\t@ui.EmojiButton(ui.EmojiButtonProps{\n\t\t\t\t\tID:       \"example-emoji\",\n\t\t\t\t\tInto:     \"#example-text\",\n\t\t\t\t\tKeepOpen: true,\n\t\t\t\t})\n\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\tType:  \"submit\",\n\t\t\t\t\tSize:  \"icon\",\n\t\t\t\t\tLabel: \"Send\",\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"send\"})\n\t\t\t\t}\n\t\t\t</div>\n\t\t</form>\n\t</div>\n}\n",
+  "reactions": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openEmojiPickerReactions() Example { return emojiPickerNewReactions() }\n\nfunc emojiPickerNewReactions() *emojiPickerReactions {\n\treturn &emojiPickerReactions{\n\t\treactions: []ui.EmojiReactionsItem{\n\t\t\t{Emoji: \"👍\", Count: 4, Mine: true},\n\t\t\t{Emoji: \"🎉\", Count: 2, Mine: false},\n\t\t\t{Emoji: \"❤️\", Count: 1, Mine: false},\n\t\t},\n\t}\n}\n\ntype emojiPickerReactions struct {\n\treactions []ui.EmojiReactionsItem\n}\n\nfunc (r *emojiPickerReactions) handle(e *Event) {\n\tif e.Name != \"react\" {\n\t\treturn\n\t}\n\temoji := e.get(\"emoji\")\n\tif emoji == \"\" {\n\t\treturn\n\t}\n\tidx := slices.IndexFunc(r.reactions, func(one ui.EmojiReactionsItem) bool {\n\t\treturn one.Emoji == emoji\n\t})\n\tif idx < 0 {\n\t\tr.reactions = append(r.reactions, ui.EmojiReactionsItem{Emoji: emoji, Count: 1, Mine: true})\n\t\treturn\n\t}\n\tone := r.reactions[idx]\n\tif one.Mine && one.Count == 1 {\n\t\tr.reactions = slices.Delete(r.reactions, idx, idx+1)\n\t\treturn\n\t}\n\tif one.Mine {\n\t\tone.Count--\n\t} else {\n\t\tone.Count++\n\t}\n\tone.Mine = !one.Mine\n\tr.reactions[idx] = one\n}\n\ntempl (r *emojiPickerReactions) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-2\">\n\t\t<p class=\"w-fit rounded-lg bg-muted px-3 py-2 text-sm\">\n\t\t\tThe new kitchen opens on Monday. Breakfast is on us!\n\t\t</p>\n\t\t@ui.EmojiReactions(ui.EmojiReactionsProps{\n\t\t\tID:        \"example-reactions\",\n\t\t\tReactions: r.reactions,\n\t\t\tOnToggle:  moja.Post(\"react\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "EmojiPicker",
+   "call": "EmojiPicker(p EmojiPickerProps)",
+   "doc": "EmojiPicker renders a searchable, grouped emoji grid with skin tones and recents.",
+   "props": "EmojiPickerProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control gives ID (required), Name and Value when used as a form field."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name; defaults to \"Emoji\"."
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": "OnSelect runs when an emoji is chosen, sending id, emoji and name (and custom for custom images)."
+    },
+    {
+     "name": "Into",
+     "type": "string",
+     "doc": "Into is a CSS selector for a text input or textarea where the chosen emoji is inserted at the cursor."
+    },
+    {
+     "name": "Groups",
+     "type": "[]string",
+     "doc": "Groups chooses which emoji groups appear and in what order. Nil defaults to all nine groups."
+    },
+    {
+     "name": "Emojis",
+     "type": "[]string",
+     "doc": "Emojis restricts the picker to only these emoji in order, without groups."
+    },
+    {
+     "name": "Custom",
+     "type": "[]EmojiPickerCustom",
+     "doc": "Custom adds custom images in a group at the front."
+    },
+    {
+     "name": "CustomLabel",
+     "type": "string",
+     "doc": "CustomLabel names the custom group; defaults to \"Our own\"."
+    },
+    {
+     "name": "Quick",
+     "type": "[]string",
+     "doc": "Quick shows a single-row bar of emoji first, with a button to expand all emoji."
+    },
+    {
+     "name": "Recent",
+     "type": "*int",
+     "doc": "Recent is how many recently used emoji to show first; nil defaults to 16, 0 hides them."
+    },
+    {
+     "name": "Columns",
+     "type": "int",
+     "doc": "Columns is the number of emoji per row; 0 defaults to 8."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "HideSearch",
+     "type": "bool",
+     "doc": "HideSearch hides the search input."
+    },
+    {
+     "name": "Tabs",
+     "type": "string",
+     "doc": "top (default), bottom or none."
+    },
+    {
+     "name": "HideTones",
+     "type": "bool",
+     "doc": "HideTones hides the skin-tone selector."
+    },
+    {
+     "name": "HidePreview",
+     "type": "bool",
+     "doc": "HidePreview hides the hovered emoji preview bar."
+    },
+    {
+     "name": "Locale",
+     "type": "string",
+     "doc": "Locale overrides the language of emoji names and search; defaults to the page locale."
+    },
+    {
+     "name": "GridClass",
+     "type": "string",
+     "doc": "GridClass adds classes to the scrollable emoji grid."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmojiButton",
+   "call": "EmojiButton(p EmojiButtonProps)",
+   "doc": "EmojiButton is a button that opens an EmojiPicker in a popover.",
+   "props": "EmojiButtonProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the button's accessible name; defaults to \"Choose an emoji\"."
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": "OnSelect runs when an emoji is chosen; id is the button's ID."
+    },
+    {
+     "name": "Into",
+     "type": "string",
+     "doc": "Into is a CSS selector for a text field where the chosen emoji is inserted."
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": "Name and Value make the button a form field; Value is shown on the button when Content is nil."
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Custom",
+     "type": "[]EmojiPickerCustom",
+     "doc": ""
+    },
+    {
+     "name": "Quick",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "KeepOpen",
+     "type": "bool",
+     "doc": "KeepOpen leaves the popover open after an emoji is chosen."
+    },
+    {
+     "name": "Picker",
+     "type": "EmojiPickerProps",
+     "doc": "Picker overrides properties of the inner EmojiPicker."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "Variant and Size are passed to the trigger button; defaults to ghost and icon."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (default), top, right or left."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (default), center or end."
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content replaces the default icon or chosen emoji on the button."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmojiReactions",
+   "call": "EmojiReactions(p EmojiReactionsProps)",
+   "doc": "EmojiReactions shows reaction counts for a message and an optional button to add more.",
+   "props": "EmojiReactionsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the group's accessible name; defaults to \"Reactions\"."
+    },
+    {
+     "name": "Reactions",
+     "type": "[]EmojiReactionsItem",
+     "doc": ""
+    },
+    {
+     "name": "OnToggle",
+     "type": "moja.JS",
+     "doc": "OnToggle runs when a reaction is pressed or a new one is added. Without it reactions are read-only."
+    },
+    {
+     "name": "Quick",
+     "type": "[]string",
+     "doc": "Quick is the initial quick row in the add picker; nil defaults to six common emoji, empty slice shows all."
+    },
+    {
+     "name": "HideAdd",
+     "type": "bool",
+     "doc": "HideAdd omits the button to add a new reaction."
+    },
+    {
+     "name": "Custom",
+     "type": "[]EmojiPickerCustom",
+     "doc": ""
+    },
+    {
+     "name": "Picker",
+     "type": "EmojiPickerProps",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "EmojiPickerCustom",
+   "doc": "EmojiPickerCustom is a custom image shown in its own group at the front of an EmojiPicker.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Words",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmojiReactionsItem",
+   "doc": "EmojiReactionsItem is one reaction chip in EmojiReactions.",
+   "fields": [
+    {
+     "name": "Emoji",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Mine",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Names",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

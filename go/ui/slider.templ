@@ -1,0 +1,490 @@
+package ui
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// SliderMark is one mark on the track, with an optional label under it.
+type SliderMark struct {
+	At   float64
+	Text string
+}
+
+// SliderProps: a slider that picks one number (Control.Value) or several
+// numbers (Values) from a range.
+type SliderProps struct {
+	// Control.ID is needed with several handles, vertical orientation, or a
+	// non-default Size, Tone, Marks or Bubble.
+	Control
+	// Values gives one handle for each number in the slice, lowest first.
+	Values []string
+	// Min and Max bound the range: 0 and 100 when nil.
+	Min *float64
+	Max *float64
+	// Step is the size of one move, 1 when 0.
+	Step float64
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	// MinDistance is the least that two neighbouring handles stay apart.
+	MinDistance float64
+	// Labels names the handles, lowest first, instead of "Lowest value" and
+	// "Highest value".
+	Labels []string
+	// Size: sm, default or lg.
+	Size string
+	// Tone: primary, neutral, success or destructive.
+	Tone string
+	// Marks draws a tick at each number, with optional text.
+	Marks []SliderMark
+	// Bubble shows the number at the handle: none (default), active or always.
+	Bubble string
+	// Suffix is written after the number in the bubble and aria-valuetext.
+	Suffix string
+	Class  string
+	// Attrs are spread on the input, or for several handles aria-*/data-* go to
+	// the group.
+	Attrs templ.Attributes
+}
+
+const (
+	sliderBase = "relative block h-4 w-full cursor-pointer touch-none appearance-none bg-transparent " +
+		"select-none disabled:cursor-not-allowed disabled:opacity-50 " +
+		"[&::-webkit-slider-runnable-track]:h-1.5 " +
+		"[&::-webkit-slider-runnable-track]:rounded-full " +
+		"[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] " +
+		"rtl:[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_left,var(--primary)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)),var(--muted)_calc(0.5rem_+_(100%_-_1rem)_*_var(--moja-slider-fraction,0)))] " +
+		"[&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 " +
+		"[&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full " +
+		"[&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-primary " +
+		"[&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm " +
+		"[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full " +
+		"[&::-moz-range-track]:bg-muted [&::-moz-range-progress]:h-1.5 " +
+		"[&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-primary " +
+		"[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-4 " +
+		"[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border " +
+		"[&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-primary " +
+		"[&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm"
+
+	sliderBubble = "pointer-events-none absolute z-10 rounded-xs bg-primary px-1.5 py-0.5 text-xs " +
+		"font-medium whitespace-nowrap text-primary-foreground tabular-nums"
+
+	sliderBubbleActive = "scale-75 opacity-0 transition-[scale,opacity] duration-(--motion-fast) " +
+		"ease-enter group-has-[input:focus]/thumb:scale-100 " +
+		"group-has-[input:focus]/thumb:opacity-100"
+
+	sliderThumb = "absolute size-4 rounded-full border border-primary bg-white shadow-sm " +
+		"after:absolute after:-inset-1.5 has-focus-visible:outline-2 " +
+		"has-focus-visible:outline-offset-2 has-focus-visible:outline-ring"
+)
+
+type sliderShape struct {
+	flat, upright, trackFlat, trackUpright, thumb string
+}
+
+var (
+	sliderSizes = map[string]sliderShape{
+		"default": {
+			flat:         "h-4 [--thumb:1rem]",
+			upright:      "w-4 [--thumb:1rem]",
+			trackFlat:    "inset-y-[5px]",
+			trackUpright: "inset-x-[5px]",
+			thumb:        "",
+		},
+		"sm": {
+			flat:         "h-3 [--thumb:0.75rem]",
+			upright:      "w-3 [--thumb:0.75rem]",
+			trackFlat:    "inset-y-1",
+			trackUpright: "inset-x-1",
+			thumb:        "size-3",
+		},
+		"lg": {
+			flat:         "h-6 [--thumb:1.5rem]",
+			upright:      "w-6 [--thumb:1.5rem]",
+			trackFlat:    "inset-y-2",
+			trackUpright: "inset-x-2",
+			thumb:        "size-6",
+		},
+	}
+
+	sliderRangeTones = map[string]string{
+		"primary":     "bg-primary",
+		"neutral":     "bg-muted-foreground",
+		"success":     "bg-success",
+		"destructive": "bg-destructive",
+	}
+
+	sliderThumbTones = map[string]string{
+		"primary":     "",
+		"neutral":     "border-muted-foreground",
+		"success":     "border-success",
+		"destructive": "border-destructive",
+	}
+)
+
+// Slider picks one number or several numbers from a range.
+func Slider(p SliderProps) templ.Component {
+	p.Orientation = or(p.Orientation, "horizontal")
+	p.Size = or(p.Size, "default")
+	p.Tone = or(p.Tone, "primary")
+	p.Bubble = or(p.Bubble, "none")
+
+	shape, okSize := sliderSizes[p.Size]
+	rangeTone, okTone := sliderRangeTones[p.Tone]
+	thumbTone := sliderThumbTones[p.Tone]
+
+	switch {
+	case p.Orientation != "horizontal" && p.Orientation != "vertical":
+		return failed(fmt.Errorf("Slider: Orientation %q must be horizontal or vertical", p.Orientation))
+	case !okSize:
+		return failed(fmt.Errorf("Slider: Size %q must be sm, default or lg", p.Size))
+	case !okTone:
+		return failed(fmt.Errorf("Slider: Tone %q must be primary, neutral, success or destructive", p.Tone))
+	case p.Bubble != "none" && p.Bubble != "active" && p.Bubble != "always":
+		return failed(fmt.Errorf("Slider: Bubble %q must be none, active or always", p.Bubble))
+	}
+
+	lo, hi, step := 0.0, 100.0, p.Step
+	if p.Min != nil {
+		lo = *p.Min
+	}
+	if p.Max != nil {
+		hi = *p.Max
+	}
+	if step == 0 {
+		step = 1
+	}
+
+	several := len(p.Values) > 0
+	if several || p.Orientation == "vertical" || p.Size != "default" || p.Tone != "primary" || len(p.Marks) > 0 || p.Bubble != "none" {
+		if p.ID == "" {
+			return failed(errors.New("Slider: needs an ID when it has several handles, is vertical, or has a size, tone, marks or bubble"))
+		}
+		return sliderHandles(p, lo, hi, step, several, shape, rangeTone, thumbTone)
+	}
+	return sliderSingle(p, lo, hi, step)
+}
+
+func sliderNumber(value string, fallback float64) float64 {
+	n, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return fallback
+	}
+	return n
+}
+
+func sliderFraction(value, lo, hi float64) float64 {
+	if hi <= lo {
+		return 0.0
+	}
+	f := (value - lo) / (hi - lo)
+	if f < 0.0 {
+		f = 0.0
+	}
+	if f > 1.0 {
+		f = 1.0
+	}
+	return roundTo(f, 4)
+}
+
+func sliderGroupAttr(name string) bool {
+	if name == "aria-invalid" {
+		return false
+	}
+	if strings.HasPrefix(name, "aria-") || strings.HasPrefix(name, "data-") {
+		return true
+	}
+	return name == "title" || name == "dir" || name == "hidden"
+}
+
+func sliderHandleName(name string, several bool) string {
+	if name == "" || !several {
+		return name
+	}
+	if strings.HasSuffix(name, "[]") {
+		return name
+	}
+	return name + "[]"
+}
+
+func sliderHandleLabel(ctx context.Context, labels []string, index, count int) string {
+	if index-1 < len(labels) && labels[index-1] != "" {
+		return labels[index-1]
+	}
+	if count == 2 && index == 1 {
+		return moja.T(ctx, "Lowest value")
+	}
+	if count == 2 {
+		return moja.T(ctx, "Highest value")
+	}
+	return moja.T(ctx, "Value %{number} of %{count}", "number", index, "count", count)
+}
+
+func sliderRangeStart(vertical, several bool) string {
+	switch {
+	case vertical && !several:
+		return "bottom-0"
+	case !vertical && !several:
+		return "start-0"
+	case vertical && several:
+		return "bottom-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--low))]"
+	default:
+		return "start-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--low))]"
+	}
+}
+
+func sliderSplitAttrs(p SliderProps, several bool) (templ.Attributes, templ.Attributes) {
+	groupRest := templ.Attributes{}
+	inputRest := templ.Attributes{}
+	if several {
+		for k, v := range p.Attrs {
+			if sliderGroupAttr(k) {
+				groupRest[k] = v
+			} else {
+				inputRest[k] = v
+			}
+		}
+		if p.DescribedBy != "" {
+			if _, ok := groupRest["aria-describedby"]; !ok {
+				groupRest["aria-describedby"] = p.DescribedBy
+			}
+			if groupRest["aria-label"] == nil && groupRest["aria-labelledby"] == nil {
+				groupRest["aria-labelledby"] = p.ID + "-label"
+			}
+		}
+	} else {
+		for k, v := range p.Attrs {
+			inputRest[k] = v
+		}
+		if p.DescribedBy != "" {
+			if _, ok := inputRest["aria-describedby"]; !ok {
+				inputRest["aria-describedby"] = p.DescribedBy
+			}
+		}
+	}
+	if p.Invalid {
+		if _, ok := inputRest["aria-invalid"]; !ok {
+			inputRest["aria-invalid"] = "true"
+		}
+	}
+	return groupRest, inputRest
+}
+
+type sliderHandle struct {
+	id, value, text, label string
+	at                     float64
+}
+
+func sliderBuildHandles(ctx context.Context, p SliderProps, lo, hi float64, several bool) ([]sliderHandle, float64, float64) {
+	var values []string
+	if several {
+		values = append([]string(nil), p.Values...)
+		slices.SortStableFunc(values, func(a, b string) int {
+			return cmp.Compare(sliderNumber(a, lo), sliderNumber(b, lo))
+		})
+	} else {
+		values = []string{p.Value}
+	}
+	mid := decimal((lo + hi) / 2)
+	handles := make([]sliderHandle, len(values))
+	low, high := 0.0, 0.0
+	for i, v := range values {
+		at := sliderFraction(sliderNumber(v, (lo+hi)/2), lo, hi)
+		if i == 0 || at < low {
+			low = at
+		}
+		if i == 0 || at > high {
+			high = at
+		}
+		shown := v
+		if shown == "" {
+			shown = mid
+		}
+		id := p.ID
+		if i > 0 {
+			id = fmt.Sprintf("%s-%d", p.ID, i+1)
+		}
+		label := ""
+		if several {
+			label = sliderHandleLabel(ctx, p.Labels, i+1, len(values))
+		}
+		handles[i] = sliderHandle{
+			id:    id,
+			value: v,
+			text:  shown + p.Suffix,
+			label: label,
+			at:    at,
+		}
+	}
+	return handles, low, high
+}
+
+func sliderHasMarkText(marks []SliderMark) bool {
+	for _, m := range marks {
+		if m.Text != "" {
+			return true
+		}
+	}
+	return false
+}
+
+templ sliderSingle(p SliderProps, lo, hi, step float64) {
+	{{
+		val := sliderNumber(p.Value, (lo+hi)/2)
+		frac := precise(sliderFraction(val, lo, hi))
+	}}
+	<input
+		type="range"
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Name != "" {
+			name={ p.Name }
+		}
+		if p.Value != "" {
+			value={ p.Value }
+		}
+		min={ decimal(lo) }
+		max={ decimal(hi) }
+		step={ decimal(step) }
+		disabled?={ p.Disabled }
+		data-slot="slider"
+		class={ moja.CN(sliderBase, p.Class) }
+		style={ templ.SafeCSS("--moja-slider-fraction: " + frac) }
+		if p.DescribedBy != "" {
+			aria-describedby={ p.DescribedBy }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	/>
+}
+
+templ sliderHandles(p SliderProps, lo, hi, step float64, several bool, shape sliderShape, rangeTone, thumbTone string) {
+	{{
+		vertical := p.Orientation == "vertical"
+		handles, low, high := sliderBuildHandles(ctx, p, lo, hi, several)
+		name := sliderHandleName(p.Name, several)
+		groupRest, inputRest := sliderSplitAttrs(p, several)
+		hasMarkText := sliderHasMarkText(p.Marks)
+		rootClass := moja.CN(
+			"relative block touch-none select-none",
+			when(vertical, "h-full min-h-44"),
+			when(vertical, shape.upright),
+			when(!vertical, "w-full"),
+			when(!vertical, shape.flat),
+			when(!vertical && p.Bubble == "always", "mt-8"),
+			when(!vertical && hasMarkText, "mb-7"),
+			when(p.Disabled, "cursor-not-allowed opacity-50"),
+			when(!p.Disabled, "cursor-pointer"),
+			p.Class,
+		)
+		trackClass := moja.CN(
+			"absolute overflow-hidden rounded-full bg-muted",
+			when(vertical, "inset-y-0"),
+			when(vertical, shape.trackUpright),
+			when(!vertical, "inset-x-0"),
+			when(!vertical, shape.trackFlat),
+		)
+		rangeClass := moja.CN(
+			"absolute",
+			rangeTone,
+			when(vertical, "inset-x-0 top-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_(1_-_var(--high)))]"),
+			when(!vertical, "inset-y-0 end-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_(1_-_var(--high)))]"),
+			sliderRangeStart(vertical, several),
+		)
+		bubbleClass := moja.CN(
+			sliderBubble,
+			when(p.Bubble == "active", sliderBubbleActive),
+			when(vertical, "end-full top-1/2 me-2 -translate-y-1/2"),
+			when(!vertical, "start-1/2 bottom-full mb-1.5 -translate-x-1/2 rtl:translate-x-1/2"),
+		)
+		thumbBase := moja.CN("group/thumb", sliderThumb, shape.thumb, thumbTone)
+		thumbPos := "inset-y-0 start-[calc((100%_-_var(--thumb))_*_var(--at))]"
+		if vertical {
+			thumbPos = "inset-x-0 bottom-[calc((100%_-_var(--thumb))_*_var(--at))]"
+		}
+	}}
+	<div
+		id={ p.ID + "-slider" }
+		phx-hook=".Slider"
+		if several {
+			role="group"
+		}
+		data-slot="slider"
+		data-orientation={ p.Orientation }
+		data-min-distance={ decimal(p.MinDistance) }
+		data-disabled?={ p.Disabled }
+		if p.Suffix != "" {
+			data-suffix={ p.Suffix }
+		}
+		class={ rootClass }
+		style={ templ.SafeCSS("--low: " + precise(low) + "; --high: " + precise(high)) }
+		{ groupRest... }
+	>
+		<span data-slot="slider-track" class={ trackClass }>
+			<span data-slot="slider-range" class={ rangeClass }></span>
+		</span>
+		for _, m := range p.Marks {
+			<span
+				aria-hidden="true"
+				data-slot="slider-mark"
+				class={ moja.CN(
+					"pointer-events-none absolute flex items-center gap-1 text-xs text-muted-foreground tabular-nums",
+					when(vertical, "start-full ms-1 translate-y-1/2 bottom-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--at))]"),
+					when(!vertical, "top-full mt-1 -translate-x-1/2 flex-col rtl:translate-x-1/2 start-[calc(var(--thumb)/2_+_(100%_-_var(--thumb))_*_var(--at))]"),
+				) }
+				style={ templ.SafeCSS("--at: " + precise(sliderFraction(m.At, lo, hi))) }
+			>
+				<span class={ moja.CN("bg-muted-foreground", when(vertical, "h-px w-1"), when(!vertical, "h-1 w-px")) }></span>
+				if m.Text != "" {
+					<span class="whitespace-nowrap">{ m.Text }</span>
+				}
+			</span>
+		}
+		for _, h := range handles {
+			<span
+				data-slot="slider-thumb"
+				class={ moja.CN(thumbBase, thumbPos) }
+				style={ templ.SafeCSS("--at: " + precise(h.at)) }
+			>
+				<input
+					type="range"
+					id={ h.id }
+					if name != "" {
+						name={ name }
+					}
+					if h.value != "" {
+						value={ h.value }
+					}
+					min={ decimal(lo) }
+					max={ decimal(hi) }
+					step={ decimal(step) }
+					disabled?={ p.Disabled }
+					if h.label != "" {
+						aria-label={ h.label }
+					}
+					if p.Suffix != "" {
+						aria-valuetext={ h.text }
+					}
+					if vertical {
+						aria-orientation="vertical"
+					}
+					class="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
+					{ inputRest... }
+				/>
+				if p.Bubble != "none" {
+					<span aria-hidden="true" data-slot="slider-bubble" class={ bubbleClass }>{ h.text }</span>
+				}
+			</span>
+		}
+	</div>
+}

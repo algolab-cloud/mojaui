@@ -1,0 +1,222 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInSimpleBasic() Example { return &signInSimpleBasic{} }\n\ntype signInSimpleBasic struct {\n\temail    string\n\tpassword string\n\tremember bool\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInSimpleBasic) handle(e *Event) {\n\ts.email = e.get(\"basic[email]\")\n\ts.password = e.get(\"basic[password]\")\n\ts.remember = e.get(\"basic[remember]\") == \"true\"\n\tif e.Name == \"sign_in\" {\n\t\tif len([]rune(s.password)) < 8 {\n\t\t\ts.done = false\n\t\t\ts.errMsg = \"Wrong email or password.\"\n\t\t} else {\n\t\t\ts.done = true\n\t\t\ts.errMsg = \"\"\n\t\t}\n\t}\n}\n\ntempl (s *signInSimpleBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInSimple(ui.SignInSimpleProps{\n\t\t\tID:          \"example-block\",\n\t\t\tFormName:    \"basic\",\n\t\t\tEmail:       ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:    ui.SignInSimpleField{Value: s.password},\n\t\t\tRemember:    s.remember,\n\t\t\tError:       s.errMsg,\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tOnSubmit:    moja.Post(\"sign_in\"),\n\t\t\tForgotHref:  \"#forgot\",\n\t\t\tDescription: \"A password shorter than 8 characters is refused.\",\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host signs the person in.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "code_step": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInSimpleCodeStep() Example { return &signInSimpleCodeStep{step: \"credentials\"} }\n\ntype signInSimpleCodeStep struct {\n\tstep     string\n\temail    string\n\tpassword string\n\tremember bool\n\tcode     string\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInSimpleCodeStep) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tif e.has(\"two[email]\") {\n\t\t\ts.email = e.get(\"two[email]\")\n\t\t}\n\t\tif e.has(\"two[password]\") {\n\t\t\ts.password = e.get(\"two[password]\")\n\t\t}\n\t\tif e.has(\"two[remember]\") {\n\t\t\ts.remember = e.get(\"two[remember]\") == \"true\"\n\t\t}\n\t\tif e.has(\"two[code]\") {\n\t\t\ts.code = e.get(\"two[code]\")\n\t\t}\n\tcase \"sign_in\":\n\t\tif e.has(\"two[code]\") {\n\t\t\ts.code = e.get(\"two[code]\")\n\t\t\tif s.code == \"123456\" {\n\t\t\t\ts.done = true\n\t\t\t\ts.errMsg = \"\"\n\t\t\t} else {\n\t\t\t\ts.done = false\n\t\t\t\ts.errMsg = \"That code is not right.\"\n\t\t\t}\n\t\t} else {\n\t\t\ts.step = \"code\"\n\t\t\ts.email = \"\"\n\t\t\ts.password = \"\"\n\t\t\ts.remember = false\n\t\t\ts.code = \"\"\n\t\t\ts.errMsg = \"\"\n\t\t}\n\tcase \"back\":\n\t\ts.step = \"credentials\"\n\t\ts.email = \"\"\n\t\ts.password = \"\"\n\t\ts.remember = false\n\t\ts.code = \"\"\n\t\ts.errMsg = \"\"\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signInSimpleCodeStep) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif s.step == \"credentials\" {\n\t\t\tdesc = \"The code of this example is 123456.\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInSimple(ui.SignInSimpleProps{\n\t\t\tID:          \"example-block\",\n\t\t\tFormName:    \"two\",\n\t\t\tEmail:       ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:    ui.SignInSimpleField{Value: s.password},\n\t\t\tRemember:    s.remember,\n\t\t\tCode:        ui.SignInSimpleField{Value: s.code},\n\t\t\tStep:        s.step,\n\t\t\tError:       s.errMsg,\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tOnSubmit:    moja.Post(\"sign_in\"),\n\t\t\tOnBack:      moja.Post(\"back\"),\n\t\t\tDescription: desc,\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host signs the person in.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "providers": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInSimpleProviders() Example { return &signInSimpleProviders{} }\n\ntype signInSimpleProviders struct {\n\temail    string\n\tpassword string\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInSimpleProviders) handle(e *Event) {\n\ts.email = e.get(\"other[email]\")\n\ts.password = e.get(\"other[password]\")\n\tif e.Name == \"sign_in\" {\n\t\tif len([]rune(s.password)) < 8 {\n\t\t\ts.done = false\n\t\t\ts.errMsg = \"Wrong email or password.\"\n\t\t} else {\n\t\t\ts.done = true\n\t\t\ts.errMsg = \"\"\n\t\t}\n\t}\n}\n\ntempl (s *signInSimpleProviders) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInSimple(ui.SignInSimpleProps{\n\t\t\tID:           \"example-block\",\n\t\t\tFormName:     \"other\",\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password},\n\t\t\tOnChange:     moja.Post(\"change\"),\n\t\t\tOnSubmit:     moja.Post(\"sign_in\"),\n\t\t\tHideRemember: true,\n\t\t\tForgotHref:   \"#forgot\",\n\t\t\tLogo:         signInSimpleLogo(),\n\t\t\tProviders:    signInSimpleProviderButtons(),\n\t\t\tFooter:       signInSimpleFooter(),\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host signs the person in.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl signInSimpleLogo() {\n\t<span class=\"flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t</span>\n}\n\ntempl signInSimpleProviderButtons() {\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\tEmail me a sign-in link\n\t}\n}\n\ntempl signInSimpleFooter() {\n\tNo account yet?\n\t<a\n\t\thref=\"#sign-up\"\n\t\tclass=\"rounded-md font-medium text-link underline-offset-4 hover:underline\"\n\t>\n\t\tCreate one\n\t</a>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInSimple",
+   "call": "SignInSimple(p SignInSimpleProps)",
+   "doc": "SignInSimple renders a sign-in form in one narrow column, with an optional second step.",
+   "props": "SignInSimpleProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": "FormName prefixes default field ids (\"<FormName>_email\") and names (\"<FormName>[email]\")."
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Remember",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "RememberField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Code",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "string",
+     "doc": "\"credentials\" (default) or \"code\"."
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideRemember",
+     "type": "bool",
+     "doc": "HideRemember hides the \"Keep me signed in\" checkbox."
+    },
+    {
+     "name": "ForgotHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "CodeLength",
+     "type": "int",
+     "doc": "CodeLength is the number of digits on the code step (default 6)."
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ProvidersFirst",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AuthHeader",
+   "call": "AuthHeader(p AuthHeaderProps)",
+   "doc": "AuthHeader renders the mark, heading, and optional description for an auth form.",
+   "props": "AuthHeaderProps",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AuthProviders",
+   "call": "AuthProviders(p AuthProvidersProps)",
+   "doc": "AuthProviders renders alternative sign-in options separated by an \"or\" line.",
+   "props": "AuthProvidersProps",
+   "fields": [
+    {
+     "name": "First",
+     "type": "bool",
+     "doc": "First places the buttons above the \"or\" divider instead of below it."
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

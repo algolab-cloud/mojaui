@@ -1,0 +1,750 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// RichTextMention is one person offered by @ in RichText.
+type RichTextMention struct {
+	ID          string
+	Label       string
+	Description string
+}
+
+// RichTextProps configures a RichText editor.
+type RichTextProps struct {
+	Control
+	// Doc is the document value. When zero, Control.Value (JSON) is read instead.
+	Doc moja.RichText
+	// Label is the accessible name when the editor is not inside a Field.
+	Label       string
+	Placeholder string
+	// Tools lists toolbar tools and allowed marks/blocks, with "|" between groups.
+	// Nil uses the default set of tools.
+	Tools []string
+	// Toolbar: top (default), floating or none.
+	Toolbar string
+	// NoSlash disables the "/" command menu at the start of a line.
+	NoSlash bool
+	// Mentions enables "@" mentions with these people (a non-nil empty slice
+	// enables mentions without initial entries).
+	Mentions []RichTextMention
+	// OnMention is sent with query as the person types after "@".
+	OnMention moja.JS
+	// Upload enables picture uploads from file choice, paste or drop.
+	Upload *moja.Upload
+	// Limit bounds the number of characters when > 0.
+	Limit int
+	// Counter shows the character count under the editor.
+	Counter bool
+	// Variant: outline (default), filled or plain.
+	Variant string
+	// Debounce is phx-debounce on the hidden input ("300" by default).
+	Debounce string
+	// Form associates the hidden input with a form by id.
+	Form     string
+	Required bool
+	Class    string
+	// ContentClass is applied to the editable text surface.
+	ContentClass string
+	// Actions renders controls at the end of the bottom bar.
+	Actions templ.Component
+	Attrs   templ.Attributes
+}
+
+// RichTextContentProps configures RichTextContent.
+type RichTextContentProps struct {
+	Value moja.RichText
+	Class string
+	Attrs templ.Attributes
+}
+
+var richTextDefaultTools = strings.Fields(
+	"undo redo | block | bold italic underline strike highlight code | link image table | " +
+		"bullets numbers tasks quote code_block rule | start center end",
+)
+
+var richTextIcons = map[string]string{
+	"undo":       "undo-2",
+	"redo":       "redo-2",
+	"paragraph":  "pilcrow",
+	"h1":         "heading-1",
+	"h2":         "heading-2",
+	"h3":         "heading-3",
+	"bold":       "bold",
+	"italic":     "italic",
+	"underline":  "underline",
+	"strike":     "strikethrough",
+	"highlight":  "highlighter",
+	"code":       "code",
+	"link":       "link",
+	"image":      "image",
+	"table":      "table",
+	"bullets":    "list",
+	"numbers":    "list-ordered",
+	"tasks":      "list-todo",
+	"quote":      "quote",
+	"code_block": "square-code",
+	"rule":       "minus",
+	"start":      "text-align-start",
+	"center":     "text-align-center",
+	"end":        "text-align-end",
+}
+
+var richTextProse = strings.Join([]string{
+	"text-sm leading-relaxed [overflow-wrap:anywhere] [&>*+*]:mt-3",
+	"[&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:tracking-tight [&_h1]:text-balance",
+	"[&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-balance",
+	"[&_h3]:text-base [&_h3]:font-semibold [&>*+h1]:mt-6 [&>*+h2]:mt-6 [&>*+h3]:mt-5",
+	"[&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4",
+	"[&_ul]:list-disc [&_ul]:ps-6 [&_ol]:list-decimal [&_ol]:ps-6 [&_li+li]:mt-1 [&_li>*+*]:mt-1",
+	"[&_ul:has(>[data-checked])]:list-none [&_ul:has(>[data-checked])]:ps-0",
+	"[&_li[data-checked]]:flex [&_li[data-checked]]:items-start [&_li[data-checked]]:gap-1",
+	"[&_li[data-checked]>div]:mt-0 [&_li[data-checked]>div]:min-w-0 [&_li[data-checked]>div]:flex-1",
+	"[&_li[data-checked]>label]:flex [&_li[data-checked]>label]:h-[1.625em] [&_li[data-checked]>label]:items-center",
+	"[&_li[data-checked]>label>span]:hidden [&_input[type=checkbox]]:relative [&_input[type=checkbox]]:-ms-1 [&_input[type=checkbox]]:grid [&_input[type=checkbox]]:size-6 [&_input[type=checkbox]]:shrink-0 [&_input[type=checkbox]]:appearance-none [&_input[type=checkbox]]:place-items-center [&_input[type=checkbox]]:rounded-sm [&_input[type=checkbox]:focus-visible]:outline-2 [&_input[type=checkbox]:focus-visible]:outline-ring",
+	"[&_input[type=checkbox]]:before:size-4 [&_input[type=checkbox]]:before:rounded-xs [&_input[type=checkbox]]:before:border [&_input[type=checkbox]]:before:border-muted-foreground [&_input[type=checkbox]:checked]:before:border-primary [&_input[type=checkbox]:checked]:before:bg-primary",
+	"[&_input[type=checkbox]:checked]:after:absolute [&_input[type=checkbox]:checked]:after:h-2 [&_input[type=checkbox]:checked]:after:w-1 [&_input[type=checkbox]:checked]:after:-translate-y-px [&_input[type=checkbox]:checked]:after:rotate-45 [&_input[type=checkbox]:checked]:after:border-e-[1.5px] [&_input[type=checkbox]:checked]:after:border-b-[1.5px] [&_input[type=checkbox]:checked]:after:border-primary-foreground [&_input[type=checkbox]:checked]:after:[direction:ltr]",
+	"forced-colors:[&_input[type=checkbox]]:size-4 forced-colors:[&_input[type=checkbox]]:appearance-auto",
+	"[&_li[data-checked=true]>div]:text-muted-foreground [&_li[data-checked=true]>div]:line-through",
+	"[&_blockquote]:border-s-2 [&_blockquote]:ps-4 [&_blockquote]:text-muted-foreground",
+	"[&_:not(pre)>code]:rounded-sm [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:font-mono [&_:not(pre)>code]:text-[0.875em]",
+	"[&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs",
+	"[&_mark]:rounded-xs [&_mark]:bg-warning/30 [&_mark]:text-inherit",
+	"[&_hr]:my-5 [&_hr]:border-border",
+	"[&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-md",
+	"[&_[data-mention]]:rounded-sm [&_[data-mention]]:bg-primary/10 [&_[data-mention]]:px-1 [&_[data-mention]]:py-0.5 [&_[data-mention]]:font-medium",
+	"[&_table]:w-full [&_table]:table-fixed [&_table]:border-collapse",
+	"[&_:is(td,th)]:border [&_:is(td,th)]:px-2 [&_:is(td,th)]:py-1.5 [&_:is(td,th)]:text-start [&_:is(td,th)]:align-top",
+	"[&_th]:bg-muted/50 [&_th]:font-medium",
+}, " ")
+
+var richTextEditing = strings.Join([]string{
+	"min-h-32 px-3 py-2.5 outline-none max-md:text-base",
+	"[&_p.is-editor-empty:first-child]:before:pointer-events-none [&_p.is-editor-empty:first-child]:before:float-start [&_p.is-editor-empty:first-child]:before:h-0 [&_p.is-editor-empty:first-child]:before:text-muted-foreground [&_p.is-editor-empty:first-child]:before:content-[attr(data-placeholder)]",
+	"[&_.ProseMirror-selectednode]:outline-2 [&_.ProseMirror-selectednode]:outline-offset-2 [&_.ProseMirror-selectednode]:outline-ring",
+	"[&_.selectedCell]:bg-accent",
+	"[&_.ProseMirror-gapcursor]:relative [&_.ProseMirror-gapcursor]:after:absolute [&_.ProseMirror-gapcursor]:after:w-5 [&_.ProseMirror-gapcursor]:after:border-t [&_.ProseMirror-gapcursor]:after:border-foreground",
+	"[&_.ProseMirror-separator]:inline [&_.ProseMirror-separator]:size-0",
+}, " ")
+
+const (
+	richTextAskClass    = "h-8 min-w-40 flex-1 rounded-md border border-input bg-background px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-invalid:border-destructive max-md:text-base"
+	richTextListClass   = "fixed inset-auto m-0 max-h-72 w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-md border bg-popover p-1 text-sm text-popover-foreground shadow-md animate-enter"
+	richTextOptionClass = "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 select-none hover:bg-accent aria-selected:bg-accent aria-selected:text-accent-foreground"
+)
+
+type richTextPerson struct {
+	ID          string `json:"id"`
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+}
+
+// RichText renders a rich-text editor backed by a hidden JSON form input.
+func RichText(p RichTextProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("RichText: needs an ID"))
+	}
+	p.Toolbar = or(p.Toolbar, "top")
+	switch p.Toolbar {
+	case "top", "floating", "none":
+	default:
+		return failed(fmt.Errorf("RichText %q: Toolbar %q must be top, floating or none", p.ID, p.Toolbar))
+	}
+	p.Variant = or(p.Variant, "outline")
+	switch p.Variant {
+	case "outline", "filled", "plain":
+	default:
+		return failed(fmt.Errorf("RichText %q: Variant %q must be outline, filled or plain", p.ID, p.Variant))
+	}
+	p.Debounce = or(p.Debounce, "300")
+	tools := p.Tools
+	if tools == nil {
+		tools = richTextDefaultTools
+	}
+	for _, t := range tools {
+		if !richTextKnownTool(t) {
+			return failed(fmt.Errorf("RichText %q: unknown tool %q", p.ID, t))
+		}
+	}
+
+	doc := p.Doc
+	if doc.IsZero() && p.Value != "" {
+		doc = moja.ReadRichText(p.Value)
+	}
+	return richText(p, doc, tools)
+}
+
+// RichTextContent renders a sanitized RichText document as HTML, or its
+// children when the document is empty.
+templ RichTextContent(p RichTextContentProps) {
+	<div data-slot="rich-text-content" class={ moja.CN(richTextProse, p.Class) } { p.Attrs... }>
+		if p.Value.Empty() {
+			{ children... }
+		} else {
+			@templ.Raw(p.Value.HTML())
+		}
+	</div>
+}
+
+func richTextKnownTool(name string) bool {
+	if name == "|" || name == "block" {
+		return true
+	}
+	if name == "paragraph" || name == "h1" || name == "h2" || name == "h3" {
+		return false
+	}
+	_, ok := richTextIcons[name]
+	return ok
+}
+
+func richTextLook(variant string) string {
+	switch variant {
+	case "filled":
+		return "rounded-md border border-transparent bg-muted dark:bg-input/50"
+	case "plain":
+		return "rounded-md border-0 bg-transparent"
+	default:
+		return "rounded-md border border-input bg-transparent shadow-xs dark:bg-input/30"
+	}
+}
+
+func richTextGroups(tools []string) [][]string {
+	var groups [][]string
+	var cur []string
+	for _, t := range tools {
+		if t == "|" {
+			if len(cur) > 0 {
+				groups = append(groups, cur)
+				cur = nil
+			}
+			continue
+		}
+		cur = append(cur, t)
+	}
+	if len(cur) > 0 {
+		groups = append(groups, cur)
+	}
+	return groups
+}
+
+func richTextPlainTools(tools []string) []string {
+	out := make([]string, 0, len(tools))
+	for _, t := range tools {
+		if t != "|" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func richTextParts(plainTools []string, slash, mention bool) string {
+	var parts []string
+	for _, t := range plainTools {
+		if t == "block" {
+			parts = append(parts, "h1", "h2", "h3")
+		} else {
+			parts = append(parts, t)
+		}
+	}
+	if slash {
+		parts = append(parts, "slash")
+	}
+	if mention {
+		parts = append(parts, "mention")
+	}
+	return strings.Join(parts, " ")
+}
+
+func richTextEntries(plainTools []string) []string {
+	var out []string
+	if slices.Contains(plainTools, "block") {
+		out = append(out, "paragraph", "h1", "h2", "h3")
+	}
+	for _, name := range []string{"bullets", "numbers", "tasks", "quote", "code_block", "table", "image", "rule"} {
+		if slices.Contains(plainTools, name) {
+			out = append(out, name)
+		}
+	}
+	return out
+}
+
+func richTextAsks(plainTools []string) []string {
+	var out []string
+	for _, kind := range []string{"link", "image"} {
+		if slices.Contains(plainTools, kind) {
+			out = append(out, kind)
+		}
+	}
+	return out
+}
+
+func richTextPeopleJSON(list []RichTextMention) string {
+	people := make([]richTextPerson, 0, len(list))
+	for _, one := range list {
+		label := one.Label
+		if label == "" {
+			label = one.ID
+		}
+		people = append(people, richTextPerson{
+			ID:          one.ID,
+			Label:       label,
+			Description: one.Description,
+		})
+	}
+	b, _ := json.Marshal(people)
+	return string(b)
+}
+
+func richTextWords(name string) string {
+	switch name {
+	case "h1":
+		return "h1 title"
+	case "h2":
+		return "h2"
+	case "h3":
+		return "h3"
+	case "bullets":
+		return "ul - *"
+	case "numbers":
+		return "ol 1."
+	case "tasks":
+		return "todo []"
+	case "quote":
+		return ">"
+	case "code_block":
+		return "```"
+	case "rule":
+		return "hr ---"
+	default:
+		return name
+	}
+}
+
+func richTextToolLabel(ctx context.Context, name string) string {
+	switch name {
+	case "undo":
+		return moja.T(ctx, "Undo")
+	case "redo":
+		return moja.T(ctx, "Redo")
+	case "paragraph":
+		return moja.T(ctx, "Text")
+	case "h1":
+		return moja.T(ctx, "Heading 1")
+	case "h2":
+		return moja.T(ctx, "Heading 2")
+	case "h3":
+		return moja.T(ctx, "Heading 3")
+	case "bold":
+		return moja.T(ctx, "Bold")
+	case "italic":
+		return moja.T(ctx, "Italic")
+	case "underline":
+		return moja.T(ctx, "Underline")
+	case "strike":
+		return moja.T(ctx, "Strikethrough")
+	case "highlight":
+		return moja.T(ctx, "Highlighter")
+	case "code":
+		return moja.T(ctx, "Code")
+	case "link":
+		return moja.T(ctx, "Link")
+	case "image":
+		return moja.T(ctx, "Picture")
+	case "table":
+		return moja.T(ctx, "Table")
+	case "bullets":
+		return moja.T(ctx, "Bulleted list")
+	case "numbers":
+		return moja.T(ctx, "Numbered list")
+	case "tasks":
+		return moja.T(ctx, "Task list")
+	case "quote":
+		return moja.T(ctx, "Quotation")
+	case "code_block":
+		return moja.T(ctx, "Block of code")
+	case "rule":
+		return moja.T(ctx, "Line across")
+	case "start":
+		return moja.T(ctx, "Align to the start")
+	case "center":
+		return moja.T(ctx, "Align to the centre")
+	case "end":
+		return moja.T(ctx, "Align to the end")
+	default:
+		return name
+	}
+}
+
+func richTextTableTools(ctx context.Context) [][2]string {
+	return [][2]string{
+		{"row_add", moja.T(ctx, "Add a row")},
+		{"column_add", moja.T(ctx, "Add a column")},
+		{"row_delete", moja.T(ctx, "Delete the row")},
+		{"column_delete", moja.T(ctx, "Delete the column")},
+		{"table_delete", moja.T(ctx, "Delete the table")},
+	}
+}
+
+templ richText(p RichTextProps, doc moja.RichText, tools []string) {
+	{{
+		plainTools := richTextPlainTools(tools)
+		groups := richTextGroups(tools)
+		slash := !p.NoSlash
+		mention := p.Mentions != nil || !p.OnMention.IsZero()
+		parts := richTextParts(plainTools, slash, mention)
+		entries := richTextEntries(plainTools)
+		asks := richTextAsks(plainTools)
+		tables := slices.Contains(plainTools, "table")
+		docJSON := doc.JSON()
+		prose := moja.CN(richTextProse, richTextEditing, p.ContentClass)
+	}}
+	<div
+		id={ p.ID }
+		data-slot="rich-text"
+		data-variant={ p.Variant }
+		data-toolbar={ p.Toolbar }
+		if p.Disabled {
+			data-disabled="true"
+		}
+		if p.Invalid {
+			data-invalid="true"
+		}
+		if p.Required {
+			data-required="true"
+		}
+		if p.DescribedBy != "" {
+			data-describedby={ p.DescribedBy }
+		}
+		if p.Label != "" {
+			data-label={ p.Label }
+		}
+		if p.Placeholder != "" {
+			data-placeholder={ p.Placeholder }
+		}
+		if p.Limit > 0 {
+			data-limit={ strconv.Itoa(p.Limit) }
+		}
+		data-parts={ parts }
+		data-doc={ docJSON }
+		if mention {
+			data-people={ richTextPeopleJSON(p.Mentions) }
+		}
+		if !p.OnMention.IsZero() {
+			data-ask-people={ p.OnMention.String() }
+		}
+		if p.Upload != nil {
+			data-upload={ p.Upload.Name }
+		}
+		data-text-task={ moja.T(ctx, "Done") }
+		data-text-found={ moja.T(ctx, "Found: {count}") }
+		data-text-address={ moja.T(ctx, "This is not an address.") }
+		phx-hook=".RichText"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-ready"))... }
+		class={ moja.CN(
+			"group/rich relative flex w-full min-w-0 flex-col transition-[color,box-shadow]",
+			"has-[[data-rich-text]:focus-visible]:ring-[1.5px] has-[[data-rich-text]:focus-visible]:ring-inset has-[[data-rich-text]:focus-visible]:ring-ring",
+			"data-[invalid=true]:border-destructive data-[invalid=true]:has-[[data-rich-text]:focus-visible]:ring-destructive",
+			"data-disabled:opacity-50",
+			richTextLook(p.Variant),
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		<input
+			type="hidden"
+			id={ p.ID + "-value" }
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value={ docJSON }
+			if p.Form != "" {
+				form={ p.Form }
+			}
+			disabled?={ p.Disabled }
+			phx-debounce={ p.Debounce }
+			data-value
+		/>
+		if p.Toolbar != "none" && len(groups) > 0 {
+			<div
+				id={ p.ID + "-toolbar" }
+				role="toolbar"
+				aria-label={ moja.T(ctx, "Formatting") }
+				aria-controls={ p.ID + "-text" }
+				data-tools
+				if p.Toolbar == "floating" {
+					popover="manual"
+				}
+				class={ moja.CN(
+					"flex-wrap items-center gap-0.5 p-1",
+					when(p.Toolbar == "top", "flex border-b max-sm:contain-inline-size max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:*:shrink-0"),
+					when(p.Toolbar == "floating", "fixed inset-auto m-0 hidden max-w-[calc(100vw-1rem)] animate-enter rounded-md border bg-popover text-popover-foreground shadow-md [&:popover-open]:flex"),
+				) }
+			>
+				for index, group := range groups {
+					if index > 0 {
+						<span aria-hidden="true" class="mx-1 h-5 w-px bg-border"></span>
+					}
+					for _, tool := range group {
+						if tool == "block" {
+							@richTextBlockChoice(p.ID+"-block", p.Disabled)
+						} else {
+							@richTextTool(p.ID+"-tool-"+tool, tool, p.Disabled)
+						}
+					}
+				}
+			</div>
+		}
+		if tables && p.Toolbar != "none" {
+			<div
+				id={ p.ID + "-table" }
+				role="group"
+				aria-label={ moja.T(ctx, "Table") }
+				data-table-tools
+				hidden
+				{ moja.On("mounted", moja.IgnoreAttributes("hidden"))... }
+				class="flex flex-wrap items-center gap-1 border-b bg-muted/50 p-1"
+			>
+				for _, pair := range richTextTableTools(ctx) {
+					@Button(ButtonProps{
+						ID:      p.ID + "-tool-" + pair[0],
+						Type:    "button",
+						Variant: "ghost",
+						Size:    "sm",
+						Class:   "h-7 px-2 text-xs",
+						Attrs:   templ.Attributes{"data-tool": pair[0]},
+					}) {
+						{ pair[1] }
+					}
+				}
+			</div>
+		}
+		for _, kind := range asks {
+			if kind == "image" {
+				@richTextAsk(p.ID+"-"+kind, kind, p.Upload)
+			} else {
+				@richTextAsk(p.ID+"-"+kind, kind, nil)
+			}
+		}
+		<div
+			id={ p.ID + "-box" }
+			phx-update="ignore"
+			class="flex min-h-0 min-w-0 flex-1 flex-col"
+			data-box
+			data-class={ prose }
+		>
+			<div id={ p.ID + "-text" } data-rich-text class={ prose }>
+				if !doc.IsZero() {
+					@templ.Raw(doc.HTML())
+				} else {
+					{ p.Placeholder }
+				}
+			</div>
+		</div>
+		if slash {
+			<div
+				id={ p.ID + "-slash" }
+				role="listbox"
+				aria-label={ moja.T(ctx, "Parts") }
+				phx-update="ignore"
+				popover="manual"
+				tabindex="0"
+				data-list="slash"
+				class={ richTextListClass }
+			>
+				for _, name := range entries {
+					<div
+						id={ p.ID + "-slash-" + name }
+						role="option"
+						aria-selected="false"
+						data-tool={ name }
+						data-words={ richTextWords(name) }
+						class={ richTextOptionClass }
+					>
+						<span class="flex size-7 shrink-0 items-center justify-center rounded-sm border bg-background">
+							@Icon(IconProps{Name: richTextIcons[name]})
+						</span>
+						{ richTextToolLabel(ctx, name) }
+					</div>
+				}
+			</div>
+		}
+		if mention {
+			<div
+				id={ p.ID + "-people" }
+				role="listbox"
+				aria-label={ moja.T(ctx, "People") }
+				phx-update="ignore"
+				popover="manual"
+				tabindex="0"
+				data-list="mention"
+				data-option-class={ richTextOptionClass }
+				class={ richTextListClass }
+			></div>
+		}
+		if slash || mention {
+			<p
+				id={ p.ID + "-found" }
+				role="status"
+				phx-update="ignore"
+				class="sr-only"
+			></p>
+		}
+		if p.Upload != nil && len(p.Upload.Entries) > 0 {
+			<div
+				data-slot="rich-text-uploads"
+				class="grid gap-1.5 border-t px-3 py-2 text-xs text-muted-foreground"
+			>
+				for _, entry := range p.Upload.Entries {
+					<div class="flex items-center gap-2">
+						<span class="min-w-0 truncate">{ entry.Name }</span>
+						<span
+							role="progressbar"
+							aria-label={ entry.Name }
+							aria-valuenow={ strconv.Itoa(entry.Progress()) }
+							aria-valuemin="0"
+							aria-valuemax="100"
+							class="h-1 min-w-10 flex-1 overflow-hidden rounded-full bg-muted"
+						>
+							<span
+								class="block h-full bg-primary transition-[width]"
+								style={ templ.SafeCSS("width:" + strconv.Itoa(entry.Progress()) + "%") }
+							></span>
+						</span>
+					</div>
+				}
+			</div>
+		}
+		if p.Counter || p.Actions != nil {
+			<div class="flex items-center justify-end gap-2 px-2 pb-2">
+				if p.Counter {
+					<p
+						id={ p.ID + "-count" }
+						phx-update="ignore"
+						data-count
+						class="me-auto px-1 text-xs text-muted-foreground tabular-nums data-near:font-medium data-near:text-foreground"
+					>
+						if p.Limit > 0 {
+							{ "0 / " + strconv.Itoa(p.Limit) }
+						} else {
+							0
+						}
+					</p>
+				}
+				if p.Actions != nil {
+					@p.Actions
+				}
+			</div>
+		}
+	</div>
+}
+
+templ richTextTool(id, name string, disabled bool) {
+	{{ label := richTextToolLabel(ctx, name) }}
+	@Button(ButtonProps{
+		ID:       id,
+		Type:     "button",
+		Variant:  "ghost",
+		Size:     "icon-sm",
+		Class:    "aria-pressed:bg-accent aria-pressed:text-accent-foreground max-sm:size-9",
+		Label:    label,
+		Disabled: disabled,
+		Attrs: moja.Attrs(
+			templ.Attributes{"title": label, "data-tool": name},
+			moja.On("mounted", moja.IgnoreAttributes("aria-pressed", "aria-disabled", "tabindex")),
+		),
+	}) {
+		@Icon(IconProps{
+			Name:  richTextIcons[name],
+			Class: when(name == "undo" || name == "redo", "rtl:-scale-x-100"),
+		})
+	}
+}
+
+templ richTextBlockChoice(id string, disabled bool) {
+	<span id={ id + "-wrapper" } phx-update="ignore" class="relative inline-flex items-center">
+		<select
+			id={ id }
+			aria-label={ moja.T(ctx, "Text style") }
+			data-block
+			disabled?={ disabled }
+			class="h-8 cursor-pointer appearance-none rounded-md bg-transparent ps-2 pe-7 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed max-sm:h-9"
+		>
+			for _, name := range []string{"paragraph", "h1", "h2", "h3"} {
+				<option value={ name }>{ richTextToolLabel(ctx, name) }</option>
+			}
+		</select>
+		@Icon(IconProps{
+			Name:  "chevron-down",
+			Class: "pointer-events-none absolute end-2 size-3.5 text-muted-foreground",
+		})
+	</span>
+}
+
+templ richTextAsk(id, kind string, upload *moja.Upload) {
+	<div
+		id={ id }
+		role="group"
+		aria-label={ richTextToolLabel(ctx, kind) }
+		data-ask={ kind }
+		hidden
+		{ moja.On("mounted", moja.IgnoreAttributes("hidden"))... }
+		class="border-b bg-muted/50 p-2 animate-enter"
+	>
+		<div id={ id + "-fields" } phx-update="ignore" class="flex flex-wrap items-center gap-2">
+			<input
+				type="text"
+				inputmode="url"
+				autocomplete="off"
+				spellcheck="false"
+				aria-label={ moja.T(ctx, "Address") }
+				aria-describedby={ id + "-error" }
+				placeholder="https://"
+				class={ richTextAskClass }
+			/>
+			if kind == "image" {
+				<input
+					type="text"
+					autocomplete="off"
+					aria-label={ moja.T(ctx, "What the picture shows") }
+					placeholder={ moja.T(ctx, "What the picture shows") }
+					class={ richTextAskClass }
+				/>
+			}
+			<div class="flex gap-1">
+				@Button(ButtonProps{Type: "button", Size: "sm", Attrs: templ.Attributes{"data-ask-apply": true}}) {
+					{ moja.T(ctx, "Apply") }
+				}
+				if kind == "link" {
+					@Button(ButtonProps{Type: "button", Size: "sm", Variant: "ghost", Attrs: templ.Attributes{"data-ask-remove": true}}) {
+						{ moja.T(ctx, "Remove") }
+					}
+				}
+				@Button(ButtonProps{Type: "button", Size: "sm", Variant: "ghost", Attrs: templ.Attributes{"data-ask-close": true}}) {
+					{ moja.T(ctx, "Cancel") }
+				}
+			</div>
+			<p
+				id={ id + "-error" }
+				role="alert"
+				data-ask-error
+				class="w-full text-xs text-destructive empty:hidden"
+			></p>
+		</div>
+		if upload != nil {
+			<label class="mt-2 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium shadow-xs hover:bg-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+				@Icon(IconProps{Name: "upload"})
+				{ moja.T(ctx, "Choose a file") }
+				@moja.FileInput(upload, templ.Attributes{"class": "sr-only"})
+			</label>
+		}
+	</div>
+}

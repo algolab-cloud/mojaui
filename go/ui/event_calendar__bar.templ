@@ -1,0 +1,401 @@
+package ui
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+templ eventCalendarBar(c ecCalendar) {
+	{{
+		p := c.p
+		hasNav := !p.OnNavigate.IsZero()
+		prevName, nextName := ecStepNames(ctx, p.View)
+		titleMargin := "ms-2"
+		if hasNav {
+			titleMargin = "ms-3"
+		}
+	}}
+	<div
+		data-slot="event-calendar-bar"
+		class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs"
+	>
+		<div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+			if hasNav {
+				@Button(ButtonProps{
+					ID:      p.ID + "-today",
+					Variant: "ghost",
+					Size:    "sm",
+					Class:   ecControl,
+					Attrs:   ecGoAttrs(p.OnNavigate, c.today, p.View),
+				}) {
+					{ moja.T(ctx, "Today") }
+				}
+				if len(c.views) > 1 {
+					@eventCalendarViewMenu(c)
+				}
+				<div class="flex items-center">
+					@Button(ButtonProps{
+						ID:      p.ID + "-previous",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Class:   ecSquare,
+						Label:   prevName,
+						Attrs: moja.Attrs(
+							templ.Attributes{"data-hint": prevName},
+							ecGoAttrs(p.OnNavigate, c.previous, p.View),
+						),
+					}) {
+						@Icon(IconProps{Name: "chevron-left", Class: "rtl:-scale-x-100"})
+					}
+					@Button(ButtonProps{
+						ID:      p.ID + "-next",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Class:   ecSquare,
+						Label:   nextName,
+						Attrs: moja.Attrs(
+							templ.Attributes{"data-hint": nextName},
+							ecGoAttrs(p.OnNavigate, c.next, p.View),
+						),
+					}) {
+						@Icon(IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+					}
+				</div>
+			}
+			<p
+				id={ p.ID + "-title" }
+				data-slot="event-calendar-title"
+				aria-live="polite"
+				class={ moja.CN("py-1 text-sm font-semibold", titleMargin) }
+			>
+				if hasNav {
+					<button
+						type="button"
+						id={ p.ID + "-go" }
+						class="-mx-1.5 -my-1 rounded-sm px-1.5 py-1 text-start transition-colors duration-(--motion-fast) hover:bg-accent aria-expanded:bg-accent pointer-coarse:min-h-9"
+						popovertarget={ p.ID + "-dates" }
+						aria-haspopup="dialog"
+						aria-describedby={ p.ID + "-go-help" }
+						data-hint={ moja.T(ctx, "Go to a date") }
+					>{ c.title }</button>
+				} else {
+					{ c.title }
+				}
+			</p>
+			if hasNav {
+				@eventCalendarDates(c)
+			}
+		</div>
+		if !p.OnSettings.IsZero() || p.Actions != nil {
+			<div class="ms-auto flex flex-wrap items-center gap-2">
+				if !p.OnSettings.IsZero() {
+					@eventCalendarSettingsMenu(c)
+				}
+				if p.Actions != nil {
+					<span class={ moja.CN("flex flex-wrap items-center gap-2", ecControls) }>
+						@p.Actions
+					</span>
+				}
+			</div>
+		}
+	</div>
+}
+
+templ eventCalendarDates(c ecCalendar) {
+	{{
+		p := c.p
+		ws := c.starts % 7
+	}}
+	<span id={ p.ID + "-go-help" } hidden>{ moja.T(ctx, "Go to a date") }</span>
+	<div
+		id={ p.ID + "-dates" }
+		popover
+		data-popup="start"
+		data-go
+		role="dialog"
+		aria-label={ moja.T(ctx, "Go to a date") }
+		class={ moja.CN(ecPopup, "w-auto") }
+	>
+		@Calendar(CalendarProps{
+			ID:           p.ID + "-date",
+			Value:        c.date.Format("2006-01-02"),
+			Month:        c.date.Format("2006-01-02"),
+			Today:        c.today.Format("2006-01-02"),
+			WeekStartsOn: &ws,
+			Caption:      "dropdown",
+			Min:          fmt.Sprintf("%04d-01-01", c.date.Year()-50),
+			Max:          fmt.Sprintf("%04d-12-31", c.date.Year()+50),
+		})
+	</div>
+}
+
+templ eventCalendarViewMenu(c ecCalendar) {
+	{{ p := c.p }}
+	<button
+		type="button"
+		data-slot="button"
+		id={ p.ID + "-view" }
+		class={ c.viewBtnCls }
+		popovertarget={ p.ID + "-views" }
+		aria-haspopup="menu"
+	>
+		<span class="sr-only">{ moja.T(ctx, "View") }:</span>
+		{ " " + ecViewName(ctx, p.View, p.DayCount) }
+		@Icon(IconProps{Name: "chevron-down", Class: "size-4 opacity-60"})
+	</button>
+	<div
+		id={ p.ID + "-views" }
+		popover
+		data-popup="start"
+		role="menu"
+		aria-labelledby={ p.ID + "-views-title" }
+		class={ moja.CN(ecPopup, "min-w-44 p-1") }
+	>
+		<p id={ p.ID + "-views-title" } role="presentation" class="px-2 py-1.5 text-muted-foreground">
+			{ moja.T(ctx, "Select view") }
+		</p>
+		for _, view := range c.views {
+			{{ vk := ecViewKey(view, p.DayCount) }}
+			<button
+				type="button"
+				role="menuitemradio"
+				id={ p.ID + "-view-" + view }
+				tabindex="-1"
+				aria-checked={ strconv.FormatBool(view == p.View) }
+				if !p.HideShortcuts && vk != "" {
+					aria-keyshortcuts={ vk }
+				}
+				if !p.HideShortcuts {
+					data-key={ strings.ToLower(vk) }
+				}
+				class="flex h-7 w-full cursor-default items-center gap-4 rounded-sm px-2 text-start text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground aria-checked:font-medium pointer-coarse:h-9"
+				{ ecGoAttrs(p.OnNavigate, c.date, view)... }
+			>
+				{ ecViewName(ctx, view, p.DayCount) }
+				if !p.HideShortcuts && vk != "" {
+					<kbd
+						aria-hidden="true"
+						class="ms-auto inline-flex size-5 items-center justify-center rounded-xs border bg-card font-sans text-xs font-normal text-muted-foreground"
+					>
+						{ vk }
+					</kbd>
+				}
+			</button>
+		}
+	</div>
+}
+
+type ecSettingsTab struct {
+	id, name string
+}
+
+templ eventCalendarSettingsMenu(c ecCalendar) {
+	{{
+		p := c.p
+		hasBeh := !p.OnMove.IsZero() || !p.OnSlotSelect.IsZero()
+		tabs := []ecSettingsTab{
+			{id: "view", name: moja.T(ctx, "View")},
+			{id: "hours", name: moja.T(ctx, "Hours")},
+		}
+		if hasBeh {
+			tabs = append(tabs, ecSettingsTab{id: "behaviour", name: moja.T(ctx, "Behaviour")})
+		}
+		tabs = append(tabs, ecSettingsTab{id: "region", name: moja.T(ctx, "Region")})
+
+		weekDays := make([]SelectOption, 7)
+		for i, day := range []int{7, 1, 2, 3, 4, 5, 6} {
+			weekDays[i] = SelectOption{Label: ecDayName(ctx, day), Value: strconv.Itoa(day % 7)}
+		}
+		firstHours := make([]SelectOption, c.lastHour)
+		for h := range c.lastHour {
+			firstHours[h] = SelectOption{Label: ecClock(ctx, h*60, p.TimeFormat), Value: strconv.Itoa(h)}
+		}
+		lastHours := make([]SelectOption, 0, 24-c.firstHour)
+		for h := c.firstHour + 1; h <= 24; h++ {
+			lastHours = append(lastHours, SelectOption{Label: ecClock(ctx, h*60, p.TimeFormat), Value: strconv.Itoa(h)})
+		}
+		clockOpts := []SelectOption{
+			{Label: moja.T(ctx, "24 hours"), Value: "24"},
+			{Label: moja.T(ctx, "12 hours"), Value: "12"},
+		}
+		tzOpts := make([]SelectOption, len(p.TimeZones))
+		for i, tz := range p.TimeZones {
+			tzOpts[i] = SelectOption{Label: or(tz.Label, tz.Value), Value: tz.Value}
+		}
+		tzPrompt := ""
+		if p.TimeZone == "" {
+			tzPrompt = "–"
+		}
+	}}
+	<button
+		type="button"
+		data-slot="button"
+		id={ p.ID + "-settings" }
+		class={ c.setBtnCls }
+		popovertarget={ p.ID + "-settings-panel" }
+		aria-haspopup="dialog"
+	>
+		@eventCalendarSliders()
+		{ " " }
+		<span class="max-sm:sr-only">{ moja.T(ctx, "Settings") }</span>
+	</button>
+	<div
+		id={ p.ID + "-settings-panel" }
+		popover
+		data-popup="end"
+		role="dialog"
+		aria-labelledby={ p.ID + "-settings" }
+		class={ moja.CN(ecPopup, "w-80 p-2.5 text-sm") }
+	>
+		<div
+			role="tablist"
+			aria-labelledby={ p.ID + "-settings" }
+			class="flex gap-0.5 rounded-md bg-muted p-0.5"
+		>
+			for i, tab := range tabs {
+				{{
+					tabIdx := "-1"
+					if i == 0 {
+						tabIdx = "0"
+					}
+				}}
+				<button
+					type="button"
+					role="tab"
+					id={ p.ID + "-settings-tab-" + tab.id }
+					aria-controls={ p.ID + "-settings-" + tab.id }
+					aria-selected={ strconv.FormatBool(i == 0) }
+					tabindex={ tabIdx }
+					class="h-7 flex-auto rounded-sm px-1.5 font-medium text-muted-foreground transition-colors duration-(--motion-fast) hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-xs pointer-coarse:h-9"
+				>
+					{ tab.name }
+				</button>
+			}
+		</div>
+		@eventCalendarPanel(p.ID, "view", true) {
+			@eventCalendarToggle(p.ID, "weekends", !p.HideWeekends, moja.T(ctx, "Weekends"), p.OnSettings)
+			@eventCalendarToggle(p.ID, "week_numbers", p.WeekNumbers, moja.T(ctx, "Week numbers"), p.OnSettings)
+			@eventCalendarToggle(p.ID, "now_line", !p.HideNowLine, moja.T(ctx, "Line of the present time"), p.OnSettings)
+			@eventCalendarToggle(p.ID, "mark_days_off", p.MarkDaysOff, moja.T(ctx, "Mark days off"), p.OnSettings)
+			if !p.OnSlotSelect.IsZero() {
+				@eventCalendarToggle(p.ID, "add_button", p.AddButton, moja.T(ctx, "Button to add on a day"), p.OnSettings)
+			}
+			@eventCalendarPick(p.ID, "week_starts_on", strconv.Itoa(c.starts%7), weekDays, "", moja.T(ctx, "Week starts on"), p.OnSettings)
+		}
+		@eventCalendarPanel(p.ID, "hours", false) {
+			@eventCalendarPick(p.ID, "first_hour", strconv.Itoa(c.firstHour), firstHours, "", moja.T(ctx, "Day begins at"), p.OnSettings)
+			@eventCalendarPick(p.ID, "last_hour", strconv.Itoa(c.lastHour), lastHours, "", moja.T(ctx, "Day ends at"), p.OnSettings)
+			@eventCalendarPick(p.ID, "interval", strconv.Itoa(p.Interval), ecLengths(ctx, []int{15, 30, 60}, p.Interval), "", moja.T(ctx, "A line every"), p.OnSettings)
+			if !p.OnSlotSelect.IsZero() {
+				@eventCalendarPick(p.ID, "slot_minutes", strconv.Itoa(p.SlotMinutes), ecLengths(ctx, []int{15, 30, 60}, p.SlotMinutes), "", moja.T(ctx, "Length of a free time"), p.OnSettings)
+			}
+			if !p.OnMove.IsZero() {
+				@eventCalendarPick(p.ID, "step", strconv.Itoa(p.Step), ecLengths(ctx, []int{5, 10, 15, 30, 60}, p.Step), "", moja.T(ctx, "Moves in steps of"), p.OnSettings)
+			}
+		}
+		if hasBeh {
+			@eventCalendarPanel(p.ID, "behaviour", false) {
+				if !p.OnMove.IsZero() {
+					@eventCalendarToggle(p.ID, "movable", !p.NoMove, moja.T(ctx, "Drag to move"), p.OnSettings)
+					@eventCalendarToggle(p.ID, "resizable", !p.NoResize, moja.T(ctx, "Drag the ends to change the length"), p.OnSettings)
+				}
+				if !p.OnSlotSelect.IsZero() {
+					@eventCalendarToggle(p.ID, "drawable", !p.NoDraw, moja.T(ctx, "Drag over free time to add"), p.OnSettings)
+				}
+			}
+		}
+		@eventCalendarPanel(p.ID, "region", false) {
+			@eventCalendarPick(p.ID, "time_format", p.TimeFormat, clockOpts, "", moja.T(ctx, "Clock"), p.OnSettings)
+			if len(p.TimeZones) > 0 {
+				@eventCalendarPick(p.ID, "time_zone", p.TimeZone, tzOpts, tzPrompt, moja.T(ctx, "Time zone"), p.OnSettings)
+			}
+		}
+		@Button(ButtonProps{
+			ID:      p.ID + "-settings-reset",
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "mt-4 h-7 w-full text-[0.8125rem] pointer-coarse:h-9",
+			Attrs: moja.Attrs(
+				moja.OnClick(p.OnSettings),
+				templ.Attributes{"phx-value-reset": "true"},
+			),
+		}) {
+			{ moja.T(ctx, "Reset to defaults") }
+		}
+	</div>
+}
+
+templ eventCalendarPanel(id, tab string, first bool) {
+	<div
+		role="tabpanel"
+		id={ id + "-settings-" + tab }
+		aria-labelledby={ id + "-settings-tab-" + tab }
+		hidden?={ !first }
+		class="mt-2.5"
+	>
+		{ children... }
+	</div>
+}
+
+templ eventCalendarToggle(id, name string, on bool, text string, onSettings moja.JS) {
+	<label class="flex min-h-7.5 items-center justify-between gap-4 pointer-coarse:min-h-9">
+		{ text }
+		@Switch(SwitchProps{
+			Control:       Control{ID: id + "-set-" + name},
+			Checked:       on,
+			NoHiddenInput: true,
+			Attrs: moja.Attrs(
+				moja.OnClick(onSettings),
+				templ.Attributes{
+					"phx-value-setting": name,
+					"phx-value-to":      strconv.FormatBool(!on),
+				},
+			),
+		})
+	</label>
+}
+
+templ eventCalendarPick(id, name, value string, options []SelectOption, prompt, text string, onSettings moja.JS) {
+	<form
+		id={ id + "-set-" + name + "-form" }
+		{ moja.On("change", onSettings)... }
+		phx-auto-recover="ignore"
+		class="flex min-h-10 items-center justify-between gap-4"
+	>
+		<label for={ id + "-set-" + name } class="min-w-0">{ text }</label>
+		<input type="hidden" name="setting" value={ name }/>
+		@NativeSelect(NativeSelectProps{
+			Control: Control{
+				ID:    id + "-set-" + name,
+				Name:  "to",
+				Value: value,
+			},
+			Options:      options,
+			Prompt:       prompt,
+			Size:         "sm",
+			Class:        "h-7 py-0 pointer-coarse:h-9",
+			WrapperClass: "w-36 shrink-0",
+		})
+	</form>
+}
+
+templ eventCalendarSliders() {
+	<svg
+		aria-hidden="true"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		class="size-4"
+	>
+		<path d="M14 17H5"></path>
+		<path d="M19 7h-9"></path>
+		<circle cx="17" cy="17" r="3"></circle>
+		<circle cx="7" cy="7" r="3"></circle>
+	</svg>
+}

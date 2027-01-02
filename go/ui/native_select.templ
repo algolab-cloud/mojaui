@@ -1,0 +1,179 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+)
+
+// NativeSelectProps describes a browser-native <select> styled like an Input.
+type NativeSelectProps struct {
+	Control
+	// Values holds the chosen values when Multiple is true.
+	Values []string
+	// Options are rendered before children. Use SelectOption.Options for optgroups.
+	Options []SelectOption
+	// Prompt adds an empty first option with this text.
+	Prompt string
+	// Variant: outline, filled or underline.
+	Variant string
+	// Size: default, sm or lg.
+	Size     string
+	Multiple bool
+	// Class goes to the <select>, WrapperClass to the outer div, Attrs to <select>.
+	Class        string
+	WrapperClass string
+	Attrs        templ.Attributes
+}
+
+const (
+	nativeSelectWrapper = "group/native-select relative w-full has-[select:disabled]:opacity-50"
+	nativeSelectOption  = "bg-[Canvas] text-[CanvasText]"
+)
+
+var nativeSelectStyles = moja.Variants{
+	Base: "h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent " +
+		"px-3 py-2 pe-9 text-sm shadow-xs transition-[color,box-shadow] " +
+		"selection:bg-primary selection:text-primary-foreground " +
+		"placeholder:text-muted-foreground " +
+		"disabled:pointer-events-none disabled:cursor-not-allowed " +
+		"data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"dark:aria-invalid:ring-destructive/40",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "outline", Values: map[string]string{
+			"outline":   "",
+			"filled":    "border-transparent bg-muted shadow-none dark:bg-input/50",
+			"underline": "rounded-b-none border-x-0 border-t-0 border-muted-foreground ps-1 shadow-none dark:bg-transparent",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "",
+			"sm":      "",
+			"lg":      "h-10 text-base",
+		}},
+	},
+}
+
+// NativeSelect is a native <select> with a Lucide chevron.
+func NativeSelect(p NativeSelectProps) templ.Component {
+	classes, err := nativeSelectStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("NativeSelect: %w", err))
+	}
+	return nativeSelect(p, moja.CN(classes, p.Class), moja.CN(nativeSelectWrapper, p.WrapperClass))
+}
+
+func (p NativeSelectProps) isSelected(value string) bool {
+	if len(p.Values) > 0 {
+		return slices.Contains(p.Values, value)
+	}
+	return p.Value != "" && p.Value == value
+}
+
+templ nativeSelect(p NativeSelectProps, classes, wrapper string) {
+	<div data-slot="native-select-wrapper" class={ wrapper }>
+		<select
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			multiple?={ p.Multiple }
+			disabled?={ p.Disabled }
+			data-slot="native-select"
+			data-size={ or(p.Size, "default") }
+			class={ classes }
+			if p.DescribedBy != "" {
+				aria-describedby={ p.DescribedBy }
+			}
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			{ p.Attrs... }
+		>
+			if p.Prompt != "" {
+				<option value="">{ p.Prompt }</option>
+			}
+			for _, opt := range p.Options {
+				if opt.Options != nil {
+					<optgroup label={ opt.Label } disabled?={ opt.Disabled }>
+						for _, inner := range opt.Options {
+							<option
+								value={ inner.Value }
+								selected?={ p.isSelected(inner.Value) }
+								disabled?={ inner.Disabled }
+							>{ inner.Label }</option>
+						}
+					</optgroup>
+				} else {
+					<option
+						value={ opt.Value }
+						selected?={ p.isSelected(opt.Value) }
+						disabled?={ opt.Disabled }
+					>{ opt.Label }</option>
+				}
+			}
+			{ children... }
+		</select>
+		if !p.Multiple {
+			@Icon(IconProps{
+				Name:  "chevron-down",
+				Class: "pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none",
+				Attrs: templ.Attributes{"data-slot": "native-select-icon"},
+			})
+		}
+	</div>
+}
+
+// NativeSelectOptionProps describes an <option> child inside NativeSelect.
+type NativeSelectOptionProps struct {
+	Value    string
+	Label    string
+	Disabled bool
+	Selected bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// NativeSelectOption is an option part for NativeSelect.
+templ NativeSelectOption(p NativeSelectOptionProps) {
+	<option
+		data-slot="native-select-option"
+		class={ moja.CN(nativeSelectOption, p.Class) }
+		if p.Value != "" {
+			value={ p.Value }
+		}
+		if p.Label != "" {
+			label={ p.Label }
+		}
+		disabled?={ p.Disabled }
+		selected?={ p.Selected }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</option>
+}
+
+// NativeSelectOptgroupProps describes an <optgroup> child inside NativeSelect.
+type NativeSelectOptgroupProps struct {
+	Label    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// NativeSelectOptgroup is a group of options for NativeSelect.
+templ NativeSelectOptgroup(p NativeSelectOptgroupProps) {
+	<optgroup
+		data-slot="native-select-optgroup"
+		class={ moja.CN(nativeSelectOption, p.Class) }
+		if p.Label != "" {
+			label={ p.Label }
+		}
+		disabled?={ p.Disabled }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</optgroup>
+}

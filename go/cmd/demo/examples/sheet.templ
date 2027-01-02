@@ -1,0 +1,369 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"strings"
+	"unicode/utf8"
+)
+
+func init() {
+	static("sheet/basic", sheetBasic)
+	live("sheet/form", func() Example { return &sheetForm{} })
+	static("sheet/no_close", sheetNoClose)
+	static("sheet/rtl", sheetRTL)
+	static("sheet/scroll", sheetScroll)
+	live("sheet/server_open", func() Example { return &sheetServerOpen{} })
+	static("sheet/sides", sheetSides)
+}
+
+templ sheetBasic() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "sheet-basic"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-basic", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-basic"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-basic"}) {
+						{ tr(ctx, "Edit profile") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-basic"}) {
+						{ tr(ctx, "Make changes to your profile here. Click save when you're done.") }
+					}
+				}
+				<div class="grid flex-1 auto-rows-min gap-6 px-4">
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "sheet-basic-name"}) {
+							{ tr(ctx, "Name") }
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "sheet-basic-name", Name: "name"},
+							Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+						})
+					</div>
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "sheet-basic-username"}) {
+							{ tr(ctx, "Username") }
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "sheet-basic-username", Name: "username"},
+							Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your username")},
+						})
+					</div>
+				</div>
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Type: "submit"}) {
+						{ tr(ctx, "Save changes") }
+					}
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+							{ tr(ctx, "Close") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type sheetForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values
+	count       int
+}
+
+func (s *sheetForm) tick(n int) { s.count = n }
+
+func (s *sheetForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		s.open = e.get("open") == "true"
+	case "validate":
+		s.name, s.email, s.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	case "save":
+		s.name, s.email, s.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(s.errors(e.ctx, true)) == 0 {
+			s.open, s.saved, s.form = false, s.name, nil
+		}
+	}
+}
+
+func (s *sheetForm) errors(ctx context.Context, force bool) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(s.name), strings.TrimSpace(s.email)
+	if (force || moja.Used(s.form, "profile[name]")) && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{tr(ctx, "Name must be at least 2 characters.")}
+	}
+	if (force || moja.Used(s.form, "profile[email]")) && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{tr(ctx, "Enter a valid email address.")}
+	}
+	return errs
+}
+
+templ (s *sheetForm) view() {
+	{{ errs := s.errors(ctx, false) }}
+	{{ name := ui.FieldProps{ID: "sheet-form-name", Name: "profile[name]", Value: s.name, Label: tr(ctx, "Name"), Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "sheet-form-email", Name: "profile[email]", Value: s.email, Label: tr(ctx, "Email"), Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Sheet(ui.SheetProps{ID: "sheet-form", Open: s.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-form", Variant: "outline"}) {
+				{ tr(ctx, "Invite a member") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-form"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-form"}) {
+						{ tr(ctx, "Invite a member") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-form"}) {
+						{ tr(ctx, "The form is checked as you type.") }
+					}
+				}
+				<form
+					id="sheet-form-form"
+					class="grid gap-4 px-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="sheet-form-tick" class="text-xs text-muted-foreground">
+						{ tr(ctx, "Server updates: %{count}", "count", s.count) }
+					</p>
+				</form>
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "sheet-form-form"}}) {
+						{ tr(ctx, "Send invite") }
+					}
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-form"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+				}
+			}
+		}
+		<p id="sheet-form-state" class="text-sm text-muted-foreground">
+			if s.open {
+				{ tr(ctx, "The server sees the sheet open.") }
+			} else {
+				{ tr(ctx, "The server sees the sheet closed.") }
+			}
+		</p>
+		if s.saved != "" {
+			<p id="sheet-form-saved" class="text-sm">
+				{ tr(ctx, "Invited %{name}.", "name", s.saved) }
+			</p>
+		}
+	</div>
+}
+
+templ sheetRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet", Side: "end"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				فتح
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet", CloseLabel: "إغلاق"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						ساعات العمل
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						من الإثنين إلى السبت.
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ sheetScroll() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "sheet-scroll"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-scroll", Variant: "outline"}) {
+				{ tr(ctx, "Read the terms") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-scroll"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-scroll"}) {
+						{ tr(ctx, "Terms of use") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-scroll"}) {
+						{ tr(ctx, "The text scrolls; the title and the buttons stay.") }
+					}
+				}
+				<div id="sheet-scroll-body" tabindex="0" class="min-h-0 flex-1 overflow-y-auto px-4">
+					for n := range 12 {
+						<section class="mb-4">
+							<h3 class="mb-1 text-sm font-medium">{ tr(ctx, "Section %{number}", "number", n+1) }</h3>
+							<p class="text-sm leading-relaxed text-muted-foreground">
+								{ tr(ctx, "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.") }
+							</p>
+						</section>
+					}
+				</div>
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-scroll", ID: "sheet-scroll-accept"}) {
+						@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+							{ tr(ctx, "Accept") }
+						}
+					}
+					@ui.SheetClose(ui.SheetPartProps{For: "sheet-scroll"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+							{ tr(ctx, "Decline") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type sheetServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (s *sheetServerOpen) tick(n int) { s.count = n }
+
+func (s *sheetServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		s.open = true
+	case "server-close":
+		s.open = false
+	case "open-change":
+		s.open = e.get("open") == "true"
+		if !s.open {
+			s.closes++
+		}
+	}
+}
+
+templ (s *sheetServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "sheet-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "sheet-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("sheet-server")),
+			}) {
+				{ tr(ctx, "Open in the browser") }
+			}
+		</div>
+		@ui.Sheet(ui.SheetProps{ID: "sheet-server", Open: s.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-server", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "sheet-server"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "sheet-server"}) {
+						{ tr(ctx, "Opened by the server") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "sheet-server"}) {
+						{ tr(ctx, "Server updates: %{count}", "count", s.count) }
+					}
+				}
+				@ui.SheetFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{
+						ID:      "sheet-server-close",
+						Variant: "outline",
+						Attrs:   moja.OnClick(moja.Post("server-close")),
+					}) {
+						{ tr(ctx, "Close from the server") }
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:    "sheet-server-close-client",
+						Attrs: moja.OnClick(moja.Close("sheet-server")),
+					}) {
+						{ tr(ctx, "Close in the browser") }
+					}
+				}
+			}
+		}
+		<p id="sheet-server-state" class="text-sm text-muted-foreground">
+			if s.open {
+				{ tr(ctx, "The server sees the sheet open.") }
+			} else {
+				{ tr(ctx, "The server sees the sheet closed.") }
+			}
+		</p>
+		<p id="sheet-server-closes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Closed by the person: %{count}", "count", s.closes) }
+		</p>
+	</div>
+}
+
+templ sheetSides() {
+	{{
+		sides := []struct{ side, label, heading string }{
+			{"start", tr(ctx, "Start"), tr(ctx, "From the start edge")},
+			{"end", tr(ctx, "End"), tr(ctx, "From the end edge")},
+			{"top", tr(ctx, "Top"), tr(ctx, "From the top edge")},
+			{"bottom", tr(ctx, "Bottom"), tr(ctx, "From the bottom edge")},
+		}
+	}}
+	<div id="example" class="grid grid-cols-2 gap-2">
+		for _, s := range sides {
+			@ui.Sheet(ui.SheetProps{ID: "sheet-side-" + s.side, Side: s.side}) {
+				@ui.SheetTrigger(ui.SheetTriggerProps{For: "sheet-side-" + s.side, Variant: "outline"}) {
+					{ s.label }
+				}
+				@ui.SheetContent(ui.SheetContentProps{For: "sheet-side-" + s.side}) {
+					@ui.SheetHeader(ui.PartProps{}) {
+						@ui.SheetTitle(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							{ s.heading }
+						}
+						@ui.SheetDescription(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							{ tr(ctx, "Close it with Escape, the overlay or the button below.") }
+						}
+					}
+					@ui.SheetFooter(ui.PartProps{}) {
+						@ui.SheetClose(ui.SheetPartProps{For: "sheet-side-" + s.side}) {
+							@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+								{ tr(ctx, "Done") }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ sheetNoClose() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				{ tr(ctx, "Show opening hours") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet", HideClose: true}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						{ tr(ctx, "Opening hours") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						{ tr(ctx, "Monday to Saturday, 08:00 to 18:00.") }
+					}
+				}
+			}
+		}
+	</div>
+}

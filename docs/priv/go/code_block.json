@@ -1,0 +1,185 @@
+{
+ "examples": {
+  "actions": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCodeBlockActions() Example { return &codeBlockActions{} }\n\ntype codeBlockActions struct{ wrap bool }\n\nfunc (a *codeBlockActions) handle(e *Event) {\n\tif e.Name == \"wrap\" {\n\t\ta.wrap = !a.wrap\n\t}\n}\n\nfunc (a *codeBlockActions) view() templ.Component { return codeBlockActionsView(a.wrap) }\n\ntempl codeBlockWrapButton(id string, wrap bool) {\n\t@ui.Button(ui.ButtonProps{\n\t\tID:      id,\n\t\tVariant: \"ghost\",\n\t\tSize:    \"icon-xs\",\n\t\tLabel:   \"Wrap long lines\",\n\t\tAttrs: moja.Attrs(\n\t\t\ttempl.Attributes{\"aria-pressed\": strconv.FormatBool(wrap)},\n\t\t\tmoja.OnClick(moja.Post(\"wrap\")),\n\t\t),\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"text-wrap\"})\n\t}\n}\n\nconst codeBlockActionsCode = `$ mix test\nRunning ExUnit with seed: 48213, max_cases: 16\n\n  1) test an order without items is refused (Shop.OrdersTest)\n     Assertion with == failed, expected {:error, :no_items} and the function returned {:ok, order}\n\nFinished in 0.4 seconds\n42 tests, 1 failure`\n\ntempl codeBlockActionsView(wrap bool) {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:      \"code-block-actions\",\n\t\t\tCode:    codeBlockActionsCode,\n\t\t\tTitle:   \"Terminal\",\n\t\t\tIcon:    \"terminal\",\n\t\t\tWrap:    wrap,\n\t\t\tActions: codeBlockWrapButton(\"code-block-wrap-toggle\", wrap),\n\t\t})\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockBasic() {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col gap-6 p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:       \"example-titled\",\n\t\t\tCode:     codeBlockBasicCode,\n\t\t\tLanguage: \"elixir\",\n\t\t\tTitle:    \"greeter.ex\",\n\t\t})\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:   \"example-plain\",\n\t\t\tCode: \"mix moja_ui.add button\",\n\t\t})\n\t</div>\n}\n\nconst codeBlockBasicCode = \"defmodule Greeter do\\n  def hello(name), do: \\\"Hello, #{name}!\\\"\\nend\"\n",
+  "demo": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"regexp\"\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCodeBlockDemo() Example { return &codeBlockDemo{} }\n\ntype codeBlockDemo struct{ wrap bool }\n\nfunc (d *codeBlockDemo) handle(e *Event) {\n\tif e.Name == \"wrap\" {\n\t\td.wrap = !d.wrap\n\t}\n}\n\nfunc (d *codeBlockDemo) view() templ.Component { return codeBlockDemoView(d.wrap) }\n\nconst codeBlockDemoCode = `def handle_event(\"send\", %{\"text\" => text}, socket) do\n  order = socket.assigns.order\n\n  case Orders.add_note(order, text) do\n    {:ok, note} ->\n      {:noreply, stream_insert(socket, :notes, note)}\n\n    {:error, changeset} ->\n      {:noreply, assign(socket, :form, to_form(changeset))}\n  end\nend`\n\nvar (\n\tcodeBlockDemoWords = map[string]bool{\n\t\t\"def\": true, \"defp\": true, \"defmodule\": true, \"do\": true, \"end\": true,\n\t\t\"fn\": true, \"if\": true, \"else\": true, \"case\": true, \"cond\": true,\n\t\t\"with\": true, \"for\": true, \"when\": true, \"and\": true, \"or\": true,\n\t\t\"not\": true, \"in\": true, \"nil\": true, \"true\": true, \"false\": true,\n\t}\n\tcodeBlockElixirSpace  = regexp.MustCompile(`^\\s+`)\n\tcodeBlockElixirStr    = regexp.MustCompile(`^\"(?:\\\\.|[^\"\\\\])*\"`)\n\tcodeBlockElixirAtom   = regexp.MustCompile(`^:[a-zA-Z_][\\w@]*[?!]?`)\n\tcodeBlockElixirModule = regexp.MustCompile(`^[A-Z]\\w*(?:\\.[A-Z]\\w*)*`)\n\tcodeBlockElixirIdent  = regexp.MustCompile(`^[a-z_]\\w*[?!]?`)\n)\n\nfunc codeBlockHighlightElixir(code, _ string) [][]ui.CodeToken {\n\tcode = strings.ReplaceAll(code, \"\\r\\n\", \"\\n\")\n\tvar raw []ui.CodeToken\n\tfor len(code) > 0 {\n\t\tvar tok ui.CodeToken\n\t\tswitch {\n\t\tcase codeBlockElixirSpace.FindString(code) != \"\":\n\t\t\ttok = ui.CodeToken{Text: codeBlockElixirSpace.FindString(code)}\n\t\tcase codeBlockElixirStr.FindString(code) != \"\":\n\t\t\ttok = ui.CodeToken{Class: \"hl-s\", Text: codeBlockElixirStr.FindString(code)}\n\t\tcase codeBlockElixirAtom.FindString(code) != \"\":\n\t\t\ttok = ui.CodeToken{Class: \"hl-n\", Text: codeBlockElixirAtom.FindString(code)}\n\t\tcase codeBlockElixirModule.FindString(code) != \"\":\n\t\t\ttok = ui.CodeToken{Class: \"hl-n\", Text: codeBlockElixirModule.FindString(code)}\n\t\tcase codeBlockElixirIdent.FindString(code) != \"\":\n\t\t\tword := codeBlockElixirIdent.FindString(code)\n\t\t\trest := code[len(word):]\n\t\t\tswitch {\n\t\t\tcase codeBlockDemoWords[word]:\n\t\t\t\ttok = ui.CodeToken{Class: \"hl-k\", Text: word}\n\t\t\tcase strings.HasPrefix(rest, \"(\"):\n\t\t\t\ttok = ui.CodeToken{Class: \"hl-f\", Text: word}\n\t\t\tdefault:\n\t\t\t\ttok = ui.CodeToken{Text: word}\n\t\t\t}\n\t\tdefault:\n\t\t\ttok = ui.CodeToken{Text: code[:1]}\n\t\t}\n\t\tcode = code[len(tok.Text):]\n\t\tif len(raw) > 0 && raw[len(raw)-1].Class == tok.Class {\n\t\t\traw[len(raw)-1].Text += tok.Text\n\t\t} else {\n\t\t\traw = append(raw, tok)\n\t\t}\n\t}\n\tlines := [][]ui.CodeToken{{}}\n\tfor _, tok := range raw {\n\t\tparts := strings.Split(tok.Text, \"\\n\")\n\t\tif parts[0] != \"\" {\n\t\t\tlines[len(lines)-1] = append(lines[len(lines)-1], ui.CodeToken{Class: tok.Class, Text: parts[0]})\n\t\t}\n\t\tfor _, part := range parts[1:] {\n\t\t\tvar next []ui.CodeToken\n\t\t\tif part != \"\" {\n\t\t\t\tnext = []ui.CodeToken{{Class: tok.Class, Text: part}}\n\t\t\t}\n\t\t\tlines = append(lines, next)\n\t\t}\n\t}\n\treturn lines\n}\n\ntempl codeBlockWrapButton(id string, wrap bool) {\n\t@ui.Button(ui.ButtonProps{\n\t\tID:      id,\n\t\tVariant: \"ghost\",\n\t\tSize:    \"icon-xs\",\n\t\tLabel:   \"Wrap long lines\",\n\t\tAttrs: moja.Attrs(\n\t\t\ttempl.Attributes{\"aria-pressed\": strconv.FormatBool(wrap)},\n\t\t\tmoja.OnClick(moja.Post(\"wrap\")),\n\t\t),\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"text-wrap\"})\n\t}\n}\n\ntempl codeBlockDemoView(wrap bool) {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:             \"example-block\",\n\t\t\tCode:           codeBlockDemoCode,\n\t\t\tLanguage:       \"elixir\",\n\t\t\tTitle:          \"order_live.ex\",\n\t\t\tIcon:           \"file-code\",\n\t\t\tLineNumbers:    true,\n\t\t\tHighlightLines: []int{4, 5, 6},\n\t\t\tHighlight:      codeBlockHighlightElixir,\n\t\t\tWrap:           wrap,\n\t\t\tActions:        codeBlockWrapButton(\"example-wrap\", wrap),\n\t\t})\n\t</div>\n}\n",
+  "destructive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockDestructive() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:      \"code-block-destructive\",\n\t\t\tCode:    codeBlockDestructiveCode,\n\t\t\tTitle:   \"The server did not start\",\n\t\t\tIcon:    \"terminal\",\n\t\t\tVariant: \"destructive\",\n\t\t\tWrap:    true,\n\t\t})\n\t</div>\n}\n\nconst codeBlockDestructiveCode = `** (DBConnection.ConnectionError) connection refused\n    (db_connection) lib/db_connection.ex:1141`\n",
+  "diff": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockDiff() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"code-block-diff\",\n\t\t\tCode:        codeBlockDiffCode,\n\t\t\tTitle:       \"mix.exs\",\n\t\t\tDiff:        true,\n\t\t\tLineNumbers: true,\n\t\t})\n\t</div>\n}\n\nconst codeBlockDiffCode = ` defp deps do\n   [\n-    {:phoenix, \"~> 1.7\"},\n+    {:phoenix, \"~> 1.8\"},\n   ]\n end`\n",
+  "header": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockHeader() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:       \"code-block-header\",\n\t\t\tCode:     codeBlockHeaderCode,\n\t\t\tTitle:    \"config.exs\",\n\t\t\tLanguage: \"elixir\",\n\t\t})\n\t</div>\n}\n\nconst codeBlockHeaderCode = `config :my_app, :mailer,\n  from: \"hello@example.com\",\n  retries: 3`\n",
+  "height": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl codeBlockHeight() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"code-block-height\",\n\t\t\tCode:        codeBlockHeightCode(),\n\t\t\tTitle:       \"routes.ex\",\n\t\t\tLineNumbers: true,\n\t\t\tMaxLines:    8,\n\t\t})\n\t</div>\n}\n\nfunc codeBlockHeightCode() string {\n\tlines := make([]string, 30)\n\tfor i := range lines {\n\t\tlines[i] = fmt.Sprintf(`get \"/pages/%d\", PageController, :show`, i+1)\n\t}\n\treturn strings.Join(lines, \"\\n\")\n}\n",
+  "highlighted": "package main\n\nimport (\n\t\"regexp\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl codeBlockHighlighted() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"example-block\",\n\t\t\tCode:        codeBlockHighlightedCode,\n\t\t\tLanguage:    \"elixir\",\n\t\t\tTitle:       \"cart.ex\",\n\t\t\tLineNumbers: true,\n\t\t\tHighlight:   codeBlockSimpleHighlight,\n\t\t})\n\t</div>\n}\n\nconst codeBlockHighlightedCode = `def total(items) do\n  # add up the prices\n  Enum.reduce(items, 0, fn item, sum -> sum + item.price end)\nend`\n\nvar codeBlockHighlightTokenRe = regexp.MustCompile(`\\b(def|do|end|fn)\\b|[^\\w]+|\\w+`)\n\nfunc codeBlockSimpleHighlight(code, _ string) [][]ui.CodeToken {\n\tlines := strings.Split(code, \"\\n\")\n\tout := make([][]ui.CodeToken, len(lines))\n\tfor i, line := range lines {\n\t\tvar row []ui.CodeToken\n\t\thead, comment, hasComment := strings.Cut(line, \"#\")\n\t\tfor _, m := range codeBlockHighlightTokenRe.FindAllStringSubmatch(head, -1) {\n\t\t\tif m[1] != \"\" {\n\t\t\t\trow = append(row, ui.CodeToken{Class: \"font-semibold text-primary\", Text: m[0]})\n\t\t\t} else {\n\t\t\t\trow = append(row, ui.CodeToken{Text: m[0]})\n\t\t\t}\n\t\t}\n\t\tif hasComment {\n\t\t\trow = append(row, ui.CodeToken{Class: \"text-muted-foreground italic\", Text: \"#\" + comment})\n\t\t}\n\t\tout[i] = row\n\t}\n\treturn out\n}\n",
+  "highlighted_lines": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockHighlightedLines() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:             \"code-block-marked\",\n\t\t\tCode:           codeBlockMarkedCode,\n\t\t\tTitle:          \"counter.ex\",\n\t\t\tLineNumbers:    true,\n\t\t\tStartLine:      12,\n\t\t\tHighlightLines: []int{13},\n\t\t})\n\t</div>\n}\n\nconst codeBlockMarkedCode = `def mount(_params, _session, socket) do\n  {:ok, assign(socket, :count, 0)}\nend`\n",
+  "line_numbers": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockLineNumbers() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"example-block\",\n\t\t\tCode:        codeBlockUnsafeCode,\n\t\t\tLanguage:    \"html\",\n\t\t\tTitle:       \"Markup is shown, never run\",\n\t\t\tLineNumbers: true,\n\t\t})\n\t</div>\n}\n\nconst codeBlockUnsafeCode = `<script>alert(\"not run\")</script>\n<p class=\"note\">\n  Tom & Jerry\n</p>\n\n<!-- a very long line that is wider than the block, so the code scrolls sideways instead of wrapping around -->`\n",
+  "message": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockMessage() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-2 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tRun this and tell me what it prints.\n\t\t\t}\n\t\t}\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:    \"code-block-message\",\n\t\t\tCode:  \"mix test --failed\",\n\t\t\tTitle: \"shell\",\n\t\t})\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t<p class=\"mb-2 text-sm\">Run this command:</p>\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:    \"code-block-rtl\",\n\t\t\tCode:  \"mix phx.server\",\n\t\t\tTitle: \"Terminal\",\n\t\t\tIcon:  \"terminal\",\n\t\t})\n\t</div>\n}\n",
+  "show_more": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCodeBlockShowMore() Example { return &codeBlockShowMore{} }\n\ntype codeBlockShowMore struct{ n int }\n\nfunc (s *codeBlockShowMore) tick(n int) { s.n = n }\n\nfunc (s *codeBlockShowMore) view() templ.Component { return codeBlockShowMoreView(s.n) }\n\nconst codeBlockShowMoreCode = `defmodule Shop.Orders do\n  alias Shop.Repo\n\n  def place(customer, items) do\n    total = Enum.sum_by(items, & &1.price)\n\n    %Order{customer_id: customer.id, total: total}\n    |> Order.changeset(%{items: items})\n    |> Repo.insert()\n    |> notify()\n  end\n\n  defp notify({:ok, order}) do\n    Mailer.deliver(order)\n    {:ok, order}\n  end\n\n  defp notify(error), do: error\nend`\n\ntempl codeBlockShowMoreView(tick int) {\n\t<div id=\"example\" data-tick={ strconv.Itoa(tick) } class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"code-block-more\",\n\t\t\tCode:        codeBlockShowMoreCode,\n\t\t\tTitle:       \"orders.ex\",\n\t\t\tIcon:        \"file-code\",\n\t\t\tLineNumbers: true,\n\t\t\tMaxLines:    8,\n\t\t\tExpandable:  true,\n\t\t})\n\t</div>\n}\n",
+  "size": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockSize() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:   \"code-block-size\",\n\t\t\tCode: \"curl -s https://example.com/health\",\n\t\t\tSize: \"sm\",\n\t\t})\n\t</div>\n}\n",
+  "streaming": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCodeBlockStreaming() Example { return &codeBlockStreaming{} }\n\ntype codeBlockStreaming struct {\n\tn    int\n\tfrom int\n}\n\nfunc (s *codeBlockStreaming) tick(n int) { s.n = n }\n\nfunc (s *codeBlockStreaming) handle(e *Event) {\n\tif e.Name == \"again\" {\n\t\ts.from = s.n\n\t}\n}\n\nfunc (s *codeBlockStreaming) view() templ.Component {\n\tlength := (s.n - s.from + 1) * 45\n\trunes := []rune(codeBlockStreamText)\n\tdone := length >= len(runes)\n\tif length > len(runes) {\n\t\tlength = len(runes)\n\t}\n\tif length < 0 {\n\t\tlength = 0\n\t}\n\treturn codeBlockStreamingView(string(runes[:length]), done)\n}\n\nconst codeBlockStreamText = \"defmodule Greeter do\\n  @greetings ~w(Habari Hujambo Karibu)\\n\\n  def hello(name) do\\n    greeting = Enum.random(@greetings)\\n    \\\"#{greeting}, #{name}!\\\"\\n  end\\n\\n  def goodbye(name) do\\n    \\\"Kwaheri, #{name}!\\\"\\n  end\\nend\"\n\ntempl codeBlockStreamingView(code string, done bool) {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col items-start gap-3 p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:          \"code-block-streaming\",\n\t\t\tClass:       \"w-full\",\n\t\t\tCode:        code,\n\t\t\tTitle:       \"greeter.ex\",\n\t\t\tLineNumbers: true,\n\t\t\tMaxLines:    8,\n\t\t\tStreaming:   !done,\n\t\t})\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:       \"code-block-again\",\n\t\t\tVariant:  \"outline\",\n\t\t\tSize:     \"sm\",\n\t\t\tDisabled: !done,\n\t\t\tAttrs:    moja.OnClick(moja.Post(\"again\")),\n\t\t}) {\n\t\t\tPlay again\n\t\t}\n\t</div>\n}\n",
+  "tabs": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockTabs() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"code-block-tabs\", Value: \"mix\", Class: \"gap-0 rounded-lg bg-muted/60\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{\n\t\t\t\tFor:     \"code-block-tabs\",\n\t\t\t\tVariant: \"line\",\n\t\t\t\tClass:   \"px-2\",\n\t\t\t\tLabel:   \"Ways to install\",\n\t\t\t}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"code-block-tabs\", Value: \"mix\"}) {\n\t\t\t\t\tMix\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"code-block-tabs\", Value: \"npm\"}) {\n\t\t\t\t\tnpm\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"code-block-tabs\", Value: \"mix\"}) {\n\t\t\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\t\t\tID:    \"code-block-tab-mix\",\n\t\t\t\t\tCode:  \"mix deps.get\",\n\t\t\t\t\tClass: \"bg-transparent\",\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"code-block-tabs\", Value: \"npm\"}) {\n\t\t\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\t\t\tID:    \"code-block-tab-npm\",\n\t\t\t\t\tCode:  \"npm install\",\n\t\t\t\t\tClass: \"bg-transparent\",\n\t\t\t\t})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "wrap": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl codeBlockWrap() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\tID:    \"code-block-wrap\",\n\t\t\tCode:  \"The visit is booked for Tuesday morning. Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.\",\n\t\t\tTitle: \"request.txt\",\n\t\t\tWrap:  true,\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "CodeBlock",
+   "call": "CodeBlock(p CodeBlockProps)",
+   "doc": "CodeBlock renders escaped code with optional line numbers, diff marks, server-side syntax highlighting, and a copy button.",
+   "props": "CodeBlockProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required by the script."
+    },
+    {
+     "name": "Code",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Language",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "LineNumbers",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "StartLine",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "HighlightLines",
+     "type": "[]int",
+     "doc": ""
+    },
+    {
+     "name": "Diff",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Wrap",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "MaxLines",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Expandable",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Streaming",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or destructive."
+    },
+    {
+     "name": "Lines",
+     "type": "[][]CodeToken",
+     "doc": ""
+    },
+    {
+     "name": "Highlight",
+     "type": "func(code, language string) [][]CodeToken",
+     "doc": ""
+    },
+    {
+     "name": "HideCopy",
+     "type": "bool",
+     "doc": "HideCopy hides the copy button (shown by default)."
+    },
+    {
+     "name": "CopyLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "CopiedText",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "FailedText",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "MoreLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "LessLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "CodeToken",
+   "doc": "CodeToken is one escaped piece of text with an optional CSS class.",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Text",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,265 @@
+package examples
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("color_picker/basic", func() Example { return &colorPickerBasic{value: "#2f7fb8"} })
+	static("color_picker/formats", colorPickerFormats)
+	live("color_picker/inline", func() Example { return &colorPickerInline{} })
+	live("color_picker/swatches", func() Example { return &colorPickerSwatches{value: "oklch(0.62 0.13 150)"} })
+	live("color_picker/form", func() Example { return &colorPickerForm{} })
+	live("color_picker/server_value", func() Example { return &colorPickerServerValue{value: "#1d5c8a"} })
+	static("color_picker/rtl", colorPickerRTL)
+}
+
+var colorPickerBasicSwatches = []ui.ColorSwatch{
+	{Color: "#dc4c3e"},
+	{Color: "#e08a2e"},
+	{Color: "#3f9a5c"},
+	{Color: "#2f7fb8"},
+	{Color: "#6a5acd"},
+	{Color: "#1f2933"},
+}
+
+type colorPickerBasic struct{ value string }
+
+func (c *colorPickerBasic) handle(e *Event) {
+	if e.Name == "colour" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *colorPickerBasic) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "accent", Value: c.value},
+			Swatches: colorPickerBasicSwatches,
+			Label:    tr(ctx, "Accent colour"),
+			OnChange: moja.Post("colour"),
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "small", Value: c.value},
+			Trigger:  "swatch",
+			Size:     "sm",
+			Label:    tr(ctx, "The same, as a square"),
+			OnChange: moja.Post("colour"),
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "On the server:") }
+			<code id="example-kept" class="text-foreground">{ c.value }</code>
+		</p>
+	</div>
+}
+
+templ colorPickerFormats() {
+	{{ value := "oklch(0.6 0.12 235)" }}
+	<div id="example" class="flex flex-wrap items-start gap-8">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "only-oklch", Value: value},
+			Variant: "inline",
+			Size:    "sm",
+			Format:  "oklch",
+			Formats: []string{},
+			Label:   tr(ctx, "Small, only OKLCH"),
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "large", Value: value},
+			Variant: "inline",
+			Size:    "lg",
+			Format:  "hsl",
+			Formats: []string{"hex", "hsl"},
+			Parts:   []string{"area", "sliders", "text"},
+			Label:   tr(ctx, "Large, hex or HSL"),
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "off", Value: value, Disabled: true},
+			Label:   tr(ctx, "Disabled"),
+		})
+	</div>
+}
+
+type colorPickerInline struct{ count int }
+
+func (c *colorPickerInline) tick(n int) { c.count = n }
+
+templ (c *colorPickerInline) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) }>
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "inline", Value: "rgb(47 127 184 / 90%)"},
+			Variant:  "inline",
+			Format:   "rgb",
+			Alpha:    true,
+			Contrast: "#ffffff",
+			Label:    tr(ctx, "Colour of the text"),
+		})
+	</div>
+}
+
+type colorPickerSwatches struct{ value string }
+
+func (c *colorPickerSwatches) handle(e *Event) {
+	if e.Name == "label" {
+		if v := e.get("value"); ui.ColorValid(v) {
+			c.value = v
+		}
+	}
+}
+
+templ (c *colorPickerSwatches) view() {
+	{{
+		swatches := []ui.ColorSwatch{
+			{Name: tr(ctx, "Coral"), Color: "oklch(0.68 0.17 25)"},
+			{Name: tr(ctx, "Sand"), Color: "oklch(0.8 0.1 85)"},
+			{Name: tr(ctx, "Leaf"), Color: "oklch(0.62 0.13 150)"},
+			{Name: tr(ctx, "Lake"), Color: "oklch(0.6 0.12 235)"},
+			{Name: tr(ctx, "Plum"), Color: "oklch(0.5 0.14 320)"},
+		}
+	}}
+	<div id="example" class="grid gap-4">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control:  ui.Control{ID: "label-colour", Value: c.value},
+			Variant:  "inline",
+			Parts:    []string{},
+			Swatches: swatches,
+			Class:    "w-auto",
+			Label:    tr(ctx, "Colour of the label"),
+			OnChange: moja.Post("label"),
+		})
+		<p class="flex items-center gap-2 text-sm">
+			<span class="size-3 rounded-full" style={ templ.SafeCSS("background: " + c.value) }></span>
+			{ tr(ctx, "Deliveries") }
+		</p>
+	</div>
+}
+
+type colorPickerForm struct {
+	colour, saved string
+	submitted     bool
+	used          url.Values
+}
+
+func (c *colorPickerForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "change":
+		c.colour = e.get("shop[colour]")
+		c.saved = ""
+	case "save":
+		c.colour = e.get("shop[colour]")
+		c.submitted = true
+		if ui.ColorValid(c.colour) && ui.ColorContrast(c.colour, "#ffffff") >= 4.5 {
+			c.saved = ui.ColorToHex(c.colour)
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *colorPickerForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "shop_colour",
+			Name:        "shop[colour]",
+			Value:       c.colour,
+			Label:       tr(ctx, "Colour of the shop"),
+			Description: tr(ctx, "Your name stands on it in white."),
+		}
+		if c.submitted || moja.Used(c.used, "shop[colour]") {
+			if !ui.ColorValid(c.colour) {
+				field.Errors = []string{"can't be blank"}
+			} else if ui.ColorContrast(c.colour, "#ffffff") < 4.5 {
+				field.Errors = []string{"is invalid"}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.ColorPicker(ui.ColorPickerProps{
+					Control:  field.Control(),
+					Contrast: "#ffffff",
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Save") }
+			}
+			if c.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Saved: %{colour}", "colour", c.saved) }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+type colorPickerServerValue struct {
+	value   string
+	answers int
+}
+
+func (c *colorPickerServerValue) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		c.answers++
+		val := e.get("brand")
+		if ui.ColorValid(val) && ui.ColorContrast(val, "#ffffff") >= 4.5 {
+			c.value = val
+		}
+	case "set":
+		c.value = e.get("to")
+	}
+}
+
+templ (c *colorPickerServerValue) view() {
+	<div id="example" class="grid gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.ColorPicker(ui.ColorPickerProps{
+				Control: ui.Control{ID: "brand-colour", Name: "brand", Value: c.value},
+				Variant: "inline",
+				Formats: []string{},
+				Label:   tr(ctx, "Colour of the brand"),
+				Attrs:   templ.Attributes{"data-moja-controlled": true},
+			})
+		</form>
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "#1e6b3a"}),
+			}) {
+				{ tr(ctx, "Set green") }
+			}
+			<p class="text-sm text-muted-foreground">
+				{ tr(ctx, "On the server:") }
+				<code id="example-kept" class="text-foreground">{ c.value }</code>
+				<span id="example-answers" class="sr-only">{ strconv.Itoa(c.answers) }</span>
+			</p>
+		</div>
+	</div>
+}
+
+templ colorPickerRTL() {
+	{{ value := "#8a4fbf" }}
+	<div id="example" dir="rtl" lang="ar" class="grid justify-items-start gap-6">
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-colour", Value: value},
+			Label:   "لون الخلفية",
+		})
+		@ui.ColorPicker(ui.ColorPickerProps{
+			Control: ui.Control{ID: "rtl-inline", Value: value},
+			Variant: "inline",
+			Alpha:   true,
+			Label:   "لون الخط",
+		})
+	</div>
+}

@@ -1,0 +1,231 @@
+{
+ "examples": {
+  "avatar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemAvatar() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tFD\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tFront desk\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tAnswering calls until 18:00.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon-sm\", Variant: \"ghost\", Label: \"Add a person\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tSA\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tDL\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tAC\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tThree teams\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tSales, delivery and accounts.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "dropdown": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemDropdown() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tInvoice 1042\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tDue on Friday.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"example-menu\"}) {\n\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\taria-label=\"Invoice actions\"\n\t\t\t\t\t\t\tclass=\"inline-flex size-8 items-center justify-center rounded-md hover:bg-accent\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"ellipsis\"})\n\t\t\t\t\t\t</button>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"end\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tSend a reminder\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tDownload\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\t\tCancel invoice\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemGroup() {\n\t{{\n\t\trows := []struct {\n\t\t\tmark, name, note string\n\t\t\tlast             bool\n\t\t}{\n\t\t\t{\"SA\", \"Sales\", \"4 people online\", false},\n\t\t\t{\"DL\", \"Delivery\", \"2 people online\", false},\n\t\t\t{\"AC\", \"Accounts\", \"Nobody online\", true},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{\"role\": \"list\"}}) {\n\t\t\tfor _, row := range rows {\n\t\t\t\t<div role=\"listitem\">\n\t\t\t\t\t@ui.Item(ui.ItemProps{}) {\n\t\t\t\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t{ row.mark }\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t{ row.name }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t{ row.note }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !row.last {\n\t\t\t\t\t\t@ui.ItemSeparator(ui.PartProps{})\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "header": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemHeader() {\n\t{{\n\t\trounds := []struct{ name, state, note string }{\n\t\t\t{\"Morning round\", \"On the way\", \"6 stops, 2 left\"},\n\t\t\t{\"Evening round\", \"Planned\", \"4 stops\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4 sm:grid-cols-2\">\n\t\tfor _, r := range rounds {\n\t\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t\t@ui.ItemHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t\t\t\t{ r.state }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t{ r.name }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ItemFooter(ui.PartProps{}) {\n\t\t\t\t\t<span class=\"text-sm text-muted-foreground\">{ r.note }</span>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemHover() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-4 p-6\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Href: \"#lift\", Hover: \"lift\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tA plain link\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tThe whole row is the link.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Href: \"#nudge\", Hover: \"nudge\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.IconTile(ui.IconTileProps{Hover: \"tilt\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tAnother link\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tThe whole row is the link.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemIcon() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tNew sign-in to your account\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tFrom a browser we have not seen before.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\tReview\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "image": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemImage() {\n\t{{\n\t\tart := itemImageArt\n\t\tproducts := []struct{ name, note, price string }{\n\t\t\t{\"Ceramic mug\", \"In stock: 24\", \"TZS 12,000\"},\n\t\t\t{\"Cotton tote\", \"In stock: 8\", \"TZS 18,500\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{\"role\": \"list\"}}) {\n\t\t\tfor _, p := range products {\n\t\t\t\t<div role=\"listitem\">\n\t\t\t\t\t@ui.Item(ui.ItemProps{}) {\n\t\t\t\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"image\"}) {\n\t\t\t\t\t\t\t<img src={ art } alt=\"\"/>\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t{ p.name }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t{ p.note }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t{ p.price }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\n// An SVG picture, written out as an address.\nconst itemImageArt = templ.SafeURL(\"data:image/svg+xml,\" +\n\t`%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Crect%20width=%2240%22%20height=%2240%22%20fill=%22slategray%22/%3E%3Ccircle%20cx=%2214%22%20cy=%2214%22%20r=%226%22%20fill=%22gainsboro%22/%3E%3Cpath%20d=%22M0%2040l16-16%208%208%206-6%2010%2010v4z%22%20fill=%22lightsteelblue%22/%3E%3C/svg%3E`)\n",
+  "links": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemLinks() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-4 p-6\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Href: \"#plain\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tA plain link\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tThe whole row is the link.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Href: \"/components/item\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tAnother link\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tIt dims on hover.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "list": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemList() {\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.ItemGroup(ui.PartProps{Attrs: templ.Attributes{\"role\": \"list\"}}) {\n\t\t\t<div role=\"listitem\">\n\t\t\t\t@ui.Item(ui.ItemProps{}) {\n\t\t\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\tNotifications\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\tChoose what we tell you about, and how.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\t\t\tManage\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t</div>\n\t\t\t@ui.ItemSeparator(ui.PartProps{})\n\t\t\t<div role=\"listitem\">\n\t\t\t\t@ui.Item(ui.ItemProps{}) {\n\t\t\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\tEmail digest\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\tOne summary each Monday.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\t\t\tManage\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "outline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemOutline() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-4 p-6\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tOutline\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tA border, no fill.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"muted\"}) {\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tMuted\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tA soft fill.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\", Class: \"text-success\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tSmall, with an icon\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tالتنبيهات\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tاختر ما نخبرك به.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ItemActions(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\tإدارة\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemSizes() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tPayment received\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tPayment received, small\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl itemVariants() {\n\t{{\n\t\tvariants := []struct{ variant, name, note string }{\n\t\t\t{\"default\", \"Default\", \"No border, for lists inside a card.\"},\n\t\t\t{\"outline\", \"Outline\", \"A border to set one row apart.\"},\n\t\t\t{\"muted\", \"Muted\", \"A quiet fill for secondary content.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4\">\n\t\tfor _, v := range variants {\n\t\t\t@ui.Item(ui.ItemProps{Variant: v.variant}) {\n\t\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\t\t{ v.name }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\t\t{ v.note }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Item",
+   "call": "Item(p ItemProps)",
+   "doc": "Item renders a row, or a link when Href or Patch is given.",
+   "props": "ItemProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, outline or muted."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none, lift or nudge."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders the item as a link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch renders the item as an htmx patch link."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemMedia",
+   "call": "ItemMedia(p ItemMediaProps)",
+   "doc": "ItemMedia holds an icon, avatar or image at the start of an Item.",
+   "props": "ItemMediaProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, icon or image."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemContent",
+   "call": "ItemContent(p PartProps)",
+   "doc": "ItemContent holds the ItemTitle and ItemDescription.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemTitle",
+   "call": "ItemTitle(p PartProps)",
+   "doc": "ItemTitle is the primary line of an Item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemDescription",
+   "call": "ItemDescription(p PartProps)",
+   "doc": "ItemDescription is the secondary line under ItemTitle.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemActions",
+   "call": "ItemActions(p PartProps)",
+   "doc": "ItemActions holds buttons or links at the end of an Item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemHeader",
+   "call": "ItemHeader(p PartProps)",
+   "doc": "ItemHeader spans the full width above the row content.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemFooter",
+   "call": "ItemFooter(p PartProps)",
+   "doc": "ItemFooter spans the full width below the row content.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemGroup",
+   "call": "ItemGroup(p PartProps)",
+   "doc": "ItemGroup stacks items and separators vertically.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ItemSeparator",
+   "call": "ItemSeparator(p PartProps)",
+   "doc": "ItemSeparator draws a decorative line between two items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

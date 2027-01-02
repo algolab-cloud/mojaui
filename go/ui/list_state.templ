@@ -1,0 +1,133 @@
+package ui
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+var listSkeletonWidths = []string{"w-40", "w-24", "w-16", "w-32", "w-20", "w-28"}
+
+// ListEmptyProps configures what a list shows when it has no rows.
+type ListEmptyProps struct {
+	// Icon is the name of the Icon in the tile. Defaults to "inbox".
+	Icon        string
+	Title       string
+	Description string
+	// Size: default or sm.
+	Size   string
+	Action templ.Component
+	Class  string
+	Attrs  templ.Attributes
+}
+
+// ListEmpty renders an icon tile, a title, an optional description and an action.
+func ListEmpty(p ListEmptyProps) templ.Component {
+	size := or(p.Size, "default")
+	if !slices.Contains([]string{"default", "sm"}, size) {
+		return failed(fmt.Errorf("ListEmpty: invalid Size %q (allowed: default, sm)", p.Size))
+	}
+	return listEmptyView(p, size, or(p.Icon, "inbox"))
+}
+
+templ listEmptyView(p ListEmptyProps, size, icon string) {
+	@Empty(EmptyProps{
+		Size:  size,
+		Class: moja.CN(when(size != "sm", "md:p-10"), p.Class),
+		Attrs: p.Attrs,
+	}) {
+		@EmptyHeader(PartProps{}) {
+			@EmptyMedia(EmptyMediaProps{Variant: "icon"}) {
+				@Icon(IconProps{Name: icon, Class: "size-6"})
+			}
+			@EmptyTitle(PartProps{}) {
+				{ or(p.Title, moja.T(ctx, "Nothing here yet")) }
+			}
+			if p.Description != "" {
+				@EmptyDescription(PartProps{}) {
+					{ p.Description }
+				}
+			}
+		}
+		if p.Action != nil {
+			@EmptyContent(PartProps{}) {
+				@p.Action
+			}
+		}
+	}
+}
+
+// ListErrorProps configures the error banner for a list that failed to load.
+type ListErrorProps struct {
+	Message string
+	OnRetry moja.JS
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// ListError renders an alert message with an optional "Try again" button.
+templ ListError(p ListErrorProps) {
+	<div
+		role="alert"
+		data-slot="list-error"
+		class={ moja.CN("flex flex-wrap items-center gap-3 p-4 text-sm whitespace-normal", p.Class) }
+		{ p.Attrs... }
+	>
+		@Icon(IconProps{Name: "circle-alert", Class: "text-destructive"})
+		<p class="min-w-0 flex-1">
+			{ or(p.Message, moja.T(ctx, "Could not load. Check the connection and try again.")) }
+		</p>
+		if !p.OnRetry.IsZero() {
+			@Button(ButtonProps{Variant: "outline", Size: "sm", Attrs: moja.OnClick(p.OnRetry)}) {
+				{ moja.T(ctx, "Try again") }
+			}
+		}
+	</div>
+}
+
+// ListSkeletonProps configures placeholder rows while a list is loading.
+type ListSkeletonProps struct {
+	// Rows defaults to 5.
+	Rows int
+	// Cols defaults to 4. Narrow screens show two.
+	Cols  int
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// ListSkeleton renders placeholder rows with a screen-reader status label.
+templ ListSkeleton(p ListSkeletonProps) {
+	{{
+		rows := p.Rows
+		if rows <= 0 {
+			rows = 5
+		}
+		cols := p.Cols
+		if cols <= 0 {
+			cols = 4
+		}
+	}}
+	<div
+		role="status"
+		data-slot="list-skeleton"
+		class={ moja.CN("divide-y divide-border", p.Class) }
+		{ p.Attrs... }
+	>
+		<span class="sr-only">{ or(p.Label, moja.T(ctx, "Loading")) }</span>
+		for row := 1; row <= rows; row++ {
+			<div data-slot="list-skeleton-row" class="flex h-12 items-center justify-between gap-6 px-4">
+				for col := 1; col <= cols; col++ {
+					@Skeleton(SkeletonProps{
+						Class: moja.CN(
+							"h-4",
+							listSkeletonWidths[(row+col-2)%len(listSkeletonWidths)],
+							when(col > 2, "max-sm:hidden"),
+						),
+					})
+				}
+			</div>
+		}
+	</div>
+}

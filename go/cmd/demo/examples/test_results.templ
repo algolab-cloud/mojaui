@@ -1,0 +1,77 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("test_results/demo", testResultsDemo)
+}
+
+const testResultsFailure = "Assertion with == failed\nleft:  1500\nright: 1350\n\ntest/orders_test.exs:42"
+
+templ testResultsStock() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "counts what was sold")})
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "never goes below zero")})
+	}
+}
+
+templ testResultsFailureBlock() {
+	@ui.CodeBlock(ui.CodeBlockProps{
+		ID:      "example-message",
+		Code:    testResultsFailure,
+		Variant: "destructive",
+		Wrap:    true,
+	})
+}
+
+templ testResultsOrders() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "adds up the lines")})
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "an empty order is refused")})
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:      "example-failure",
+			Status:  "error",
+			Title:   tr(ctx, "takes the discount off"),
+			Open:    true,
+			Content: testResultsFailureBlock(),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			Status: "skipped",
+			Title:  tr(ctx, "prints the receipt"),
+		})
+	}
+}
+
+templ testResultsRun() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:      "example-stock",
+			Icon:    "file-code",
+			Title:   tr(ctx, "%{file}, 2 tests", "file", "stock_test.exs"),
+			Content: testResultsStock(),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:      "example-orders",
+			Icon:    "file-code",
+			Status:  "error",
+			Title:   tr(ctx, "%{file}, 4 tests", "file", "orders_test.exs"),
+			Open:    true,
+			Content: testResultsOrders(),
+		})
+	}
+}
+
+templ testResultsDemo() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-run",
+				Icon:    "flask-conical",
+				Status:  "error",
+				Title:   tr(ctx, "6 tests: 4 passed, 1 failed, 1 skipped"),
+				Open:    true,
+				Content: testResultsRun(),
+			})
+		}
+	</div>
+}

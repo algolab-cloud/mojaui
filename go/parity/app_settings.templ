@@ -1,0 +1,70 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["app_settings"] = func(name string) templ.Component {
+		sections := []ui.AppSettingsSection{
+			{ID: "general", Label: "General", Icon: "settings", Href: "/settings/general"},
+			{ID: "security", Label: "Security", Patch: "?section=security"},
+		}
+		switch name {
+		case "default with actions and save bar":
+			return appSettingsCaseDefault(sections)
+		case "loading state":
+			return appSettingsCaseLoading(sections)
+		case "save bar default text no discard":
+			return ui.SaveBar(ui.SaveBarProps{})
+		}
+		return nil
+	}
+}
+
+templ appSettingsCaseActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Reset
+	}
+}
+
+templ appSettingsCaseDefault(sections []ui.AppSettingsSection) {
+	@ui.AppSettings(ui.AppSettingsProps{
+		ID:          "as",
+		Sections:    sections,
+		Section:     "general",
+		Title:       "Workspace",
+		Description: "Manage preferences",
+		Actions:     appSettingsCaseActions(),
+		Class:       "mt-2",
+	}) {
+		@ui.SettingsGroup(ui.SettingsGroupProps{Title: "General", Description: "Basic options"}) {
+			@ui.Setting(ui.SettingProps{Label: "Name", Description: "Shown everywhere", For: "ws-name", Stacked: true}) {
+				<input id="ws-name"/>
+			}
+			@ui.Setting(ui.SettingProps{Label: "Active"}) {
+				<span>Yes</span>
+			}
+		}
+		@ui.SettingsGroup(ui.SettingsGroupProps{Title: "Danger", Danger: true}) {
+			@ui.Setting(ui.SettingProps{Label: "Remove"}) {
+				@ui.Button(ui.ButtonProps{Variant: "destructive", Size: "sm"}) {
+					Remove
+				}
+			}
+		}
+		@ui.SaveBar(ui.SaveBarProps{Form: "ws-form", Text: "Unsaved edits", OnDiscard: moja.Post("discard"), Loading: true})
+	}
+}
+
+templ appSettingsCaseLoading(sections []ui.AppSettingsSection) {
+	@ui.AppSettings(ui.AppSettingsProps{
+		ID:       "as",
+		Sections: sections,
+		Section:  "security",
+		Loading:  true,
+	}) {
+		<span>Hidden</span>
+	}
+}

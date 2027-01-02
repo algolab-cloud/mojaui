@@ -1,0 +1,235 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("kbd/button", kbdButton)
+	static("kbd/combination", kbdCombination)
+	static("kbd/group", kbdGroup)
+	static("kbd/hint", kbdHint)
+	static("kbd/input_group", kbdInputGroup)
+	static("kbd/keys", kbdKeys)
+	live("kbd/looks", func() Example { return &kbdLooks{} })
+	static("kbd/rtl", kbdRTL)
+	static("kbd/tooltip", kbdTooltip)
+}
+
+templ kbdButton() {
+	<div id="example" class="flex gap-2">
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			{ tr(ctx, "Accept") }
+			@ui.Kbd(ui.KbdProps{}) {
+				Enter
+			}
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			{ tr(ctx, "Cancel") }
+			@ui.Kbd(ui.KbdProps{}) {
+				Esc
+			}
+		}
+	</div>
+}
+
+templ kbdCombination() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{Label: tr(ctx, "Command")}) {
+				@ui.Icon(ui.IconProps{Name: "command", Class: "size-3"})
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				K
+			}
+		}
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Ctrl
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				Shift
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				P
+			}
+		}
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				Alt
+			}
+			@ui.Kbd(ui.KbdProps{Label: tr(ctx, "Left arrow")}) {
+				@ui.Icon(ui.IconProps{Name: "arrow-left", Class: "size-3 rtl:-scale-x-100"})
+			}
+		}
+	</div>
+}
+
+templ kbdHint() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Press") }
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					K
+				}
+			}
+			{ tr(ctx, "to open the search.") }
+		</p>
+		<div
+			data-slot="tooltip-content"
+			class="inline-flex items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background"
+		>
+			{ tr(ctx, "Save") }
+			@ui.KbdGroup(ui.PartProps{}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					Ctrl
+				}
+				@ui.Kbd(ui.KbdProps{}) {
+					S
+				}
+			}
+		</div>
+	</div>
+}
+
+templ kbdKeys() {
+	<div id="example" class="flex flex-wrap items-center gap-2 p-6">
+		@ui.Kbd(ui.KbdProps{}) {
+			Esc
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Tab
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Enter
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			Space
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			/
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			?
+		}
+	</div>
+}
+
+type kbdLooks struct {
+	held bool
+}
+
+func (k *kbdLooks) handle(e *Event) {
+	if key := e.get("key"); key == "k" || key == "K" {
+		k.held = e.Name == "down"
+	}
+}
+
+templ (k *kbdLooks) view() {
+	<div
+		id="example"
+		class="grid justify-items-center gap-5"
+		phx-window-keydown="down"
+		phx-window-keyup="up"
+	>
+		for _, variant := range []string{"default", "outline", "raised"} {
+			<div class="flex items-center gap-3">
+				for _, size := range []string{"sm", "default", "lg"} {
+					@ui.Kbd(ui.KbdProps{Variant: variant, Size: size}) {
+						Esc
+					}
+				}
+			</div>
+		}
+		<p class="flex items-center gap-2 text-sm">
+			{ tr(ctx, "Hold") }
+			@ui.Kbd(ui.KbdProps{Variant: "raised", Size: "lg", Pressed: k.held, Attrs: templ.Attributes{"id": "example-key"}}) {
+				K
+			}
+		</p>
+	</div>
+}
+
+templ kbdGroup() {
+	<p id="example" class="text-sm text-muted-foreground">
+		{ tr(ctx, "Save with") }
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "Ctrl" }
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "S" }
+			}
+		}
+		{ tr(ctx, "and search with") }
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "Ctrl" }
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "K" }
+			}
+		}
+	</p>
+}
+
+templ kbdInputGroup() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.KbdGroup(ui.PartProps{}) {
+					@ui.Kbd(ui.KbdProps{}) {
+						{ "Ctrl" }
+					}
+					@ui.Kbd(ui.KbdProps{}) {
+						{ "K" }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ kbdRTL() {
+	<p id="example" dir="rtl" lang="ar" class="text-sm text-muted-foreground">
+		{ "للحفظ اضغط" }
+		@ui.KbdGroup(ui.PartProps{}) {
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "Ctrl" }
+			}
+			@ui.Kbd(ui.KbdProps{}) {
+				{ "S" }
+			}
+		}
+	</p>
+}
+
+templ kbdTooltip() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "icon", Variant: "outline", Label: tr(ctx, "Copy")}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				{ tr(ctx, "Copy") }
+				@ui.Kbd(ui.KbdProps{}) {
+					{ "Ctrl C" }
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,169 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	live("tooltip/basic", func() Example { return &tooltipBasic{} })
+	static("tooltip/disabled_button", tooltipDisabledButton)
+	static("tooltip/icon_button", tooltipIconButton)
+	static("tooltip/looks", tooltipLooks)
+	static("tooltip/rtl", tooltipRTL)
+	static("tooltip/shortcut", tooltipShortcut)
+	static("tooltip/sides", tooltipSides)
+}
+
+type tooltipBasic struct{ count int }
+
+func (t *tooltipBasic) tick(n int) { t.count = n }
+
+templ (t *tooltipBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(t.count) } class="flex items-center justify-center p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "basic-tooltip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Hover here") }
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				<p>{ tr(ctx, "Add to library") }</p>
+			}
+		}
+	</div>
+}
+
+templ tooltipIconButton() {
+	{{
+		buttons := []struct{ name, label string }{
+			{"plus", tr(ctx, "Add item")},
+			{"copy", tr(ctx, "Copy link")},
+			{"search", tr(ctx, "Search the library")},
+		}
+	}}
+	<div id="example" class="flex items-center justify-center gap-2 p-16">
+		for _, b := range buttons {
+			@ui.Tooltip(ui.TooltipProps{ID: "icon-button-" + b.name, Type: "label"}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: b.label}) {
+						@ui.Icon(ui.IconProps{Name: b.name})
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{}) {
+					{ b.label }
+				}
+			}
+		}
+	</div>
+}
+
+templ tooltipLooks() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-16">
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-small"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Small") }
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Size: "sm"}) {
+				{ tr(ctx, "Add to library") }
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-popover"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Quiet") }
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover"}) {
+				{ tr(ctx, "Add to library") }
+			}
+		}
+		@ui.Tooltip(ui.TooltipProps{ID: "tooltip-looks-large"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Long") }
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover", Size: "lg", HideArrow: true}) {
+				{ tr(ctx, "Orders you place today keep the old price.") }
+			}
+		}
+	</div>
+}
+
+templ tooltipSides() {
+	{{
+		sides := []struct{ side, label string }{
+			{"left", tr(ctx, "Left")},
+			{"top", tr(ctx, "Top")},
+			{"bottom", tr(ctx, "Bottom")},
+			{"right", tr(ctx, "Right")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-20">
+		for _, s := range sides {
+			@ui.Tooltip(ui.TooltipProps{ID: "sides-" + s.side}) {
+				@ui.TooltipTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ s.label }
+					}
+				}
+				@ui.TooltipContent(ui.TooltipContentProps{Side: s.side}) {
+					<p>{ tr(ctx, "Add to library") }</p>
+				}
+			}
+		}
+	</div>
+}
+
+templ tooltipDisabledButton() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				<span tabindex="0" class="inline-block rounded-md">
+					@ui.Button(ui.ButtonProps{Disabled: true}) {
+						{ tr(ctx, "Send") }
+					}
+				</span>
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				{ tr(ctx, "Add a phone number first.") }
+			}
+		}
+	</div>
+}
+
+templ tooltipRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ "مرر هنا" }
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				{ "إضافة إلى القائمة" }
+			}
+		}
+	</div>
+}
+
+templ tooltipShortcut() {
+	<div id="example" class="flex justify-center p-12">
+		@ui.Tooltip(ui.TooltipProps{ID: "example-tip"}) {
+			@ui.TooltipTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Save")}) {
+					@ui.Icon(ui.IconProps{Name: "download"})
+				}
+			}
+			@ui.TooltipContent(ui.TooltipContentProps{}) {
+				{ tr(ctx, "Save") }
+				@ui.Kbd(ui.KbdProps{}) {
+					{ "Ctrl S" }
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,228 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarDropdownBasic() Example { return &sidebarDropdownExample{page: \"first\"} }\n\ntype sidebarDropdownExample struct {\n\tpage    string\n\tloading bool\n}\n\nfunc (s *sidebarDropdownExample) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\ntempl (s *sidebarDropdownExample) view() {\n\t{{\n\t\tvar items []ui.SidebarNavItem\n\t\tvar note func(ui.SidebarContext) templ.Component\n\t\tif !s.loading {\n\t\t\titems = sidebarDropdownItems(ctx)\n\t\t\tnote = sidebarDropdownNote\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarDropdown(ui.SidebarDropdownProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tItems:        items,\n\t\t\tCurrent:      s.page,\n\t\t\tLoading:      s.loading,\n\t\t\tNoShortcut:   s.loading,\n\t\t\tNoCookie:     s.loading,\n\t\t\tNote:         note,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t\t\t<p class=\"text-muted-foreground\">\n\t\t\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t\t\t<p>\n\t\t\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t\t\t<p>\n\t\t\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t\t\t</article>\n\t\t}\n\t</div>\n}\n\nfunc sidebarDropdownItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"start\",\n\t\t\tLabel: \"Getting started\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"install\", Label: \"Installation\", Patch: \"?page=install\"},\n\t\t\t\t{ID: \"first\", Label: \"First steps\", Patch: \"?page=first\"},\n\t\t\t\t{ID: \"import\", Label: \"Import data\", Patch: \"?page=import\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"sales\",\n\t\t\tLabel: \"Sales\",\n\t\t\tIcon:  \"shopping-cart\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"new_order\", Label: \"New order\", Patch: \"?page=new_order\"},\n\t\t\t\t{ID: \"returns\", Label: \"Returns\", Patch: \"?page=returns\"},\n\t\t\t\t{ID: \"delivery\", Label: \"Delivery\", Patch: \"?page=delivery\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"money\",\n\t\t\tLabel: \"Payments\",\n\t\t\tIcon:  \"credit-card\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"cash\", Label: \"Cash\", Patch: \"?page=cash\"},\n\t\t\t\t{ID: \"phone_pay\", Label: \"By phone\", Patch: \"?page=phone_pay\"},\n\t\t\t\t{ID: \"refunds\", Label: \"Refunds\", Patch: \"?page=refunds\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"roles\", Label: \"Roles\", Patch: \"?page=roles\"},\n\t\t\t\t{ID: \"invites\", Label: \"Invitations\", Patch: \"?page=invites\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"help\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=help\"},\n\t}\n}\n\ntempl sidebarDropdownNote(_ ui.SidebarContext) {\n\t<div class=\"grid gap-2 rounded-lg border bg-background p-3 text-sm\">\n\t\t<p class=\"font-medium\">What is new</p>\n\t\t<p class=\"text-xs text-muted-foreground\">\n\t\t\tGet one short email a month.\n\t\t</p>\n\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Class: \"max-md:h-10\"}) {\n\t\t\tSign me up\n\t\t}\n\t</div>\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarDropdownLoading() Example {\n\treturn &sidebarDropdownExample{page: \"first\", loading: true}\n}\n\ntype sidebarDropdownExample struct {\n\tpage    string\n\tloading bool\n}\n\nfunc (s *sidebarDropdownExample) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\ntempl (s *sidebarDropdownExample) view() {\n\t{{\n\t\tvar items []ui.SidebarNavItem\n\t\tvar note func(ui.SidebarContext) templ.Component\n\t\tif !s.loading {\n\t\t\titems = sidebarDropdownItems(ctx)\n\t\t\tnote = sidebarDropdownNote\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarDropdown(ui.SidebarDropdownProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tItems:        items,\n\t\t\tCurrent:      s.page,\n\t\t\tLoading:      s.loading,\n\t\t\tNoShortcut:   s.loading,\n\t\t\tNoCookie:     s.loading,\n\t\t\tNote:         note,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t\t\t<p class=\"text-muted-foreground\">\n\t\t\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t\t\t<p>\n\t\t\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t\t\t<p>\n\t\t\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t\t\t</p>\n\t\t\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t\t\t</article>\n\t\t}\n\t</div>\n}\n\nfunc sidebarDropdownItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"start\",\n\t\t\tLabel: \"Getting started\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"install\", Label: \"Installation\", Patch: \"?page=install\"},\n\t\t\t\t{ID: \"first\", Label: \"First steps\", Patch: \"?page=first\"},\n\t\t\t\t{ID: \"import\", Label: \"Import data\", Patch: \"?page=import\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"sales\",\n\t\t\tLabel: \"Sales\",\n\t\t\tIcon:  \"shopping-cart\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"new_order\", Label: \"New order\", Patch: \"?page=new_order\"},\n\t\t\t\t{ID: \"returns\", Label: \"Returns\", Patch: \"?page=returns\"},\n\t\t\t\t{ID: \"delivery\", Label: \"Delivery\", Patch: \"?page=delivery\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"money\",\n\t\t\tLabel: \"Payments\",\n\t\t\tIcon:  \"credit-card\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"cash\", Label: \"Cash\", Patch: \"?page=cash\"},\n\t\t\t\t{ID: \"phone_pay\", Label: \"By phone\", Patch: \"?page=phone_pay\"},\n\t\t\t\t{ID: \"refunds\", Label: \"Refunds\", Patch: \"?page=refunds\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"roles\", Label: \"Roles\", Patch: \"?page=roles\"},\n\t\t\t\t{ID: \"invites\", Label: \"Invitations\", Patch: \"?page=invites\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"help\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=help\"},\n\t}\n}\n\ntempl sidebarDropdownNote(_ ui.SidebarContext) {\n\t<div class=\"grid gap-2 rounded-lg border bg-background p-3 text-sm\">\n\t\t<p class=\"font-medium\">What is new</p>\n\t\t<p class=\"text-xs text-muted-foreground\">\n\t\t\tGet one short email a month.\n\t\t</p>\n\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Class: \"max-md:h-10\"}) {\n\t\t\tSign me up\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarDropdown",
+   "call": "SidebarDropdown(p SidebarDropdownProps)",
+   "doc": "SidebarDropdown renders an app page with a short sidebar whose sections open as dropdown menus.",
+   "props": "SidebarDropdownProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": "Note renders a small card at the bottom of the sidebar."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarContext",
+   "doc": "SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (\"\" on desktop, \"-mobile\" in the sheet).",
+   "fields": [
+    {
+     "name": "Mobile",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

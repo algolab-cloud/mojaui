@@ -1,0 +1,187 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_topbar/basic", func() Example { return &sidebarTopbarBasic{page: "overview"} })
+	live("sidebar_topbar/loading", func() Example { return &sidebarTopbarLoading{page: "overview"} })
+}
+
+func sidebarTopbarUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarTopbarSecondary(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "support", Label: tr(ctx, "Help"), Icon: "life-buoy", Patch: "?page=support"},
+		{ID: "feedback", Label: tr(ctx, "Send feedback"), Icon: "send", Patch: "?page=feedback"},
+	}
+}
+
+func sidebarTopbarItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "work",
+			Label: tr(ctx, "Work"),
+			Icon:  "layout-dashboard",
+			Children: []ui.SidebarNavItem{
+				{ID: "overview", Label: tr(ctx, "Overview"), Patch: "?page=overview"},
+				{ID: "orders", Label: tr(ctx, "Orders"), Patch: "?page=orders"},
+				{ID: "reports", Label: tr(ctx, "Reports"), Patch: "?page=reports"},
+			},
+		},
+		{
+			ID:    "stock",
+			Label: tr(ctx, "Store room"),
+			Icon:  "package",
+			Children: []ui.SidebarNavItem{
+				{ID: "products", Label: tr(ctx, "Products"), Patch: "?page=products"},
+				{ID: "suppliers", Label: tr(ctx, "Suppliers"), Patch: "?page=suppliers"},
+			},
+		},
+		{ID: "messages", Label: tr(ctx, "Messages"), Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{
+			ID:    "setup",
+			Label: tr(ctx, "Settings"),
+			Icon:  "settings",
+			Children: []ui.SidebarNavItem{
+				{ID: "general", Label: tr(ctx, "General"), Patch: "?page=general"},
+				{ID: "members", Label: tr(ctx, "Members"), Patch: "?page=members"},
+				{ID: "billing", Label: tr(ctx, "Billing"), Patch: "?page=billing"},
+			},
+		},
+	}
+}
+
+func sidebarTopbarFound(items []ui.SidebarNavItem, q string) []ui.SidebarNavItem {
+	q = strings.ToLower(q)
+	var out []ui.SidebarNavItem
+	for _, item := range items {
+		matched := strings.Contains(strings.ToLower(item.Label), q)
+		for _, child := range item.Children {
+			if strings.Contains(strings.ToLower(child.Label), q) {
+				matched = true
+				break
+			}
+		}
+		if matched {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+templ sidebarTopbarAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+type sidebarTopbarBasic struct {
+	page string
+	q    string
+}
+
+func (s *sidebarTopbarBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarTopbarBasic) handle(e *Event) {
+	if e.Name == "search" {
+		s.q = e.get("q")
+	}
+}
+
+templ (s *sidebarTopbarBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarTopbar(ui.SidebarTopbarProps{
+			ID:           "example-app",
+			Brand:        tr(ctx, "Workspace"),
+			Items:        sidebarTopbarFound(sidebarTopbarItems(ctx), s.q),
+			Secondary:    sidebarTopbarSecondary(ctx),
+			Current:      s.page,
+			User:         sidebarTopbarUser(ctx),
+			Search:       &s.q,
+			OnSearch:     moja.Post("search"),
+			AccountMenu:  sidebarTopbarAccountMenu(),
+			Class:        "h-full min-h-0 [&>div]:overflow-hidden [&_[data-slot=sidebar-inset]]:overflow-auto",
+			SidebarClass: "absolute h-[calc(100%-var(--header-height))]!",
+		}) {
+			<h1 class="text-xl font-semibold tracking-tight">{ tr(ctx, "Overview") }</h1>
+			@ui.StatBand(ui.StatBandProps{Cols: 3}) {
+				@ui.Stat(ui.StatProps{Label: tr(ctx, "Orders today"), Value: 48, Delta: "12%", DeltaDir: "up"})
+				@ui.Stat(ui.StatProps{Label: tr(ctx, "Waiting"), Value: 7, Delta: "3%", DeltaDir: "down", DeltaGood: "down"})
+				@ui.Stat(ui.StatProps{Label: tr(ctx, "Sales"), Prefix: "TZS", Value: "1,284,000"})
+			}
+			<section class="space-y-1">
+				<div class="flex items-center justify-between gap-4">
+					<h2 class="text-sm font-medium">{ tr(ctx, "Recent") }</h2>
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "sm", Class: "max-sm:h-10", Patch: "?page=orders"}) {
+						{ tr(ctx, "See all") }
+					}
+				</div>
+				@ui.DataList(ui.DataListProps{ID: "example-recent", Unframed: true}) {
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Asha K.", Value: "42,000", Sub: tr(ctx, "Paid by phone, 10:42")})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Neema J.", Value: "96,000", Sub: tr(ctx, "Paid in cash, 10:05")})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Juma R.", Value: "27,000", Sub: tr(ctx, "Waiting for payment")})
+					@ui.DataListItem(ui.DataListItemProps{Class: "px-0", Title: "Rehema S.", Value: "64,500", Sub: tr(ctx, "Paid in cash, 09:20")})
+				}
+			</section>
+		}
+	</div>
+}
+
+type sidebarTopbarLoading struct{ page string }
+
+func (s *sidebarTopbarLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarTopbarLoading) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarTopbar(ui.SidebarTopbarProps{
+			ID:           "example-app",
+			Brand:        tr(ctx, "Workspace"),
+			Secondary:    sidebarTopbarSecondary(ctx),
+			Current:      s.page,
+			User:         sidebarTopbarUser(ctx),
+			Loading:      true,
+			Breadcrumb:   []ui.PagePathItem{{Label: tr(ctx, "Overview")}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarTopbarAccountMenu(),
+			Class:        "h-full min-h-0 [&>div]:overflow-hidden [&_[data-slot=sidebar-inset]]:overflow-auto",
+			SidebarClass: "absolute h-[calc(100%-var(--header-height))]!",
+		}) {
+			<div aria-hidden="true" class="grid gap-6">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-7 w-40"})
+				<div class="grid gap-6 md:grid-cols-3">
+					for range 3 {
+						@ui.Skeleton(ui.SkeletonProps{Class: "h-16"})
+					}
+				</div>
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-64"})
+			</div>
+		}
+	</div>
+}

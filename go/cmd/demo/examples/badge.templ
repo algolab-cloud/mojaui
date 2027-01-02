@@ -1,0 +1,154 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("badge/custom_colors", badgeCustomColors)
+	static("badge/dot", badgeDot)
+	static("badge/hover", badgeHover)
+	static("badge/icon", badgeIcon)
+	static("badge/link", badgeLink)
+	static("badge/rtl", badgeRTL)
+	static("badge/variants", badgeVariants)
+	static("badge/with_spinner", badgeWithSpinner)
+}
+
+templ badgeCustomColors() {
+	<div id="example" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			{ tr(ctx, "Paid") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-alert"})
+			{ tr(ctx, "Due soon") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			{ tr(ctx, "In review") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+			{ tr(ctx, "Overdue") }
+		}
+	</div>
+}
+
+templ badgeIcon() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			{ tr(ctx, "Verified") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+			{ tr(ctx, "Typography") }
+		}
+		@ui.Badge(ui.BadgeProps{}) {
+			{ tr(ctx, "Jogging") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive", Class: "tabular-nums"}) {
+			8
+		}
+	</div>
+}
+
+templ badgeLink() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "/components/badge"}) {
+			{ tr(ctx, "Navigate") }
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "secondary"}) {
+			{ tr(ctx, "Plain link") }
+		}
+		@ui.Badge(ui.BadgeProps{Href: "/docs/installation", Variant: "outline"}) {
+			{ tr(ctx, "Outline link") }
+		}
+	</div>
+}
+
+templ badgeVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			{ tr(ctx, "Default") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Secondary") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			{ tr(ctx, "Destructive") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Outline") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "ghost"}) {
+			{ tr(ctx, "Ghost") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "link"}) {
+			{ tr(ctx, "Link") }
+		}
+	</div>
+}
+
+templ badgeDot() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Badge(ui.BadgeProps{Variant: "success", Dot: "pulse"}) {
+			{ tr(ctx, "Online") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "warning", Dot: "still"}) {
+			{ tr(ctx, "Waiting") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft", Dot: "still"}) {
+			{ tr(ctx, "Offline") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline", Dot: "still"}) {
+			{ tr(ctx, "Draft") }
+		}
+	</div>
+}
+
+templ badgeHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{Href: "#all", Variant: "outline", Hover: "grow"}) {
+			{ tr(ctx, "All") }
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#late", Variant: "destructive-soft", Hover: "grow"}) {
+			{ tr(ctx, "Late") }
+		}
+		@ui.Badge(ui.BadgeProps{Href: "#paid", Variant: "success", Hover: "grow"}) {
+			{ tr(ctx, "Paid") }
+		}
+	</div>
+}
+
+templ badgeRTL() {
+	<div id="example" dir="rtl" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			{ tr(ctx, "Verified") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Draft") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "destructive"}) {
+			{ tr(ctx, "Overdue") }
+		}
+	</div>
+}
+
+templ badgeWithSpinner() {
+	<div id="example" class="flex flex-wrap items-center gap-3 p-6">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: tr(ctx, "Syncing")})
+			{ tr(ctx, "Syncing") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: tr(ctx, "Sending")})
+			{ tr(ctx, "Sending") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Class: "size-3", Label: tr(ctx, "Checking")})
+			{ tr(ctx, "Checking") }
+		}
+	</div>
+}

@@ -1,0 +1,239 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsBasic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-6\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"tabs-basic\", Value: \"account\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"tabs-basic\", Label: \"Account settings\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-basic\", Value: \"account\"}) {\n\t\t\t\t\tAccount\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-basic\", Value: \"password\"}) {\n\t\t\t\t\tPassword\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-basic\", Value: \"account\", Selected: true}) {\n\t\t\t\t<div class=\"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t<div class=\"grid gap-1.5 px-6\">\n\t\t\t\t\t\t<h3 class=\"leading-none font-semibold\">Account</h3>\n\t\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\t\tMake changes to your account here. Click save when you're done.\n\t\t\t\t\t\t</p>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid gap-6 px-6\">\n\t\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"tabs-basic-name\"}) {\n\t\t\t\t\t\t\t\tName\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"tabs-basic-name\", Name: \"name\"}})\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"tabs-basic-username\"}) {\n\t\t\t\t\t\t\t\tUsername\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"tabs-basic-username\", Name: \"username\"}})\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"flex items-center px-6\">\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tSave changes\n\t\t\t\t\t\t}\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-basic\", Value: \"password\"}) {\n\t\t\t\t<div class=\"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t<div class=\"grid gap-1.5 px-6\">\n\t\t\t\t\t\t<h3 class=\"leading-none font-semibold\">Password</h3>\n\t\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\t\tChange your password here. After saving, you'll be logged out.\n\t\t\t\t\t\t</p>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid gap-6 px-6\">\n\t\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"tabs-basic-current\"}) {\n\t\t\t\t\t\t\t\tCurrent password\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"tabs-basic-current\", Name: \"current\"}, Type: \"password\"})\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"tabs-basic-new\"}) {\n\t\t\t\t\t\t\t\tNew password\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"tabs-basic-new\", Name: \"new\"}, Type: \"password\"})\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"flex items-center px-6\">\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tSave password\n\t\t\t\t\t\t}\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsDisabled() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"example-tabs\", Value: \"details\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"example-tabs\", Label: \"Order steps\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"details\"}) {\n\t\t\t\t\tDetails\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"receipt\", Disabled: true}) {\n\t\t\t\t\tReceipt\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"details\", Selected: true}) {\n\t\t\t\t<p class=\"py-4 text-sm\">The receipt opens after payment.</p>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"receipt\"}) {\n\t\t\t\t<p class=\"py-4 text-sm\">Receipt</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsIcons() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"example-tabs\", Value: \"calls\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"example-tabs\", Label: \"Inbox\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"calls\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t\t\tCalls\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"messages\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\t\t\t\tMessages\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"calls\", Selected: true}) {\n\t\t\t\t<p class=\"py-4 text-sm\">Two missed calls.</p>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"messages\"}) {\n\t\t\t\t<p class=\"py-4 text-sm\">No new messages.</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "line": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsLine() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"example-tabs\", Value: \"all\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"example-tabs\", Variant: \"line\", Label: \"Orders\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"all\"}) {\n\t\t\t\t\tAll\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"open\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"done\"}) {\n\t\t\t\t\tDone\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"all\", Selected: true}) {\n\t\t\t\t<p class=\"py-4 text-sm\">12 orders.</p>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"open\"}) {\n\t\t\t\t<p class=\"py-4 text-sm\">3 orders to pack.</p>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"done\"}) {\n\t\t\t\t<p class=\"py-4 text-sm\">9 orders delivered.</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "live_panel": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strconv\"\n\t\"strings\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTabsLivePanel() Example { return &tabsLivePanel{} }\n\ntype tabsLivePanel struct {\n\tcount int\n\tnote  string\n}\n\nfunc (t *tabsLivePanel) tick(n int) { t.count = n }\n\nfunc (t *tabsLivePanel) handle(e *Event) {\n\tif e.Name == \"validate\" {\n\t\tt.note = e.get(\"note[note]\")\n\t}\n}\n\nfunc (t *tabsLivePanel) errors(ctx context.Context) []string {\n\tn := utf8.RuneCountInString(strings.TrimSpace(t.note))\n\tif n >= 1 && n <= 2 {\n\t\treturn []string{\"A note needs at least 3 characters.\"}\n\t}\n\treturn nil\n}\n\ntempl (t *tabsLivePanel) view() {\n\t{{ note := ui.FieldProps{ID: \"tabs-live-note\", Name: \"note[note]\", Value: t.note, Label: \"Note\", Errors: t.errors(ctx)} }}\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"tabs-live\", Value: \"notes\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"tabs-live\", Variant: \"line\", Label: \"Call\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-live\", Value: \"notes\"}) {\n\t\t\t\t\tNotes\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-live\", Value: \"activity\"}) {\n\t\t\t\t\tActivity\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-live\", Value: \"notes\", Class: \"pt-2\", Selected: true}) {\n\t\t\t\t<p id=\"tabs-live-elapsed\" class=\"mb-4 text-sm text-muted-foreground\">\n\t\t\t\t\t{ fmt.Sprintf(\"Call time: %v s\", t.count) }\n\t\t\t\t</p>\n\t\t\t\t<form id=\"tabs-live-form\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t\t\t\t@ui.Field(note) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: note.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t</form>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-live\", Value: \"activity\", Class: \"pt-2\"}) {\n\t\t\t\t<ul id=\"tabs-live-rows\" class=\"grid gap-1 text-sm\">\n\t\t\t\t\tfor _, n := range tabsLiveRows(t.count) {\n\t\t\t\t\t\t<li id={ \"tabs-live-row-\" + strconv.Itoa(n) }>\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Update %v\", n) }\n\t\t\t\t\t\t</li>\n\t\t\t\t\t}\n\t\t\t\t</ul>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc tabsLiveRows(tick int) []int {\n\tstart := max(tick-2, 0)\n\trows := make([]int, 0, tick-start+1)\n\tfor n := tick; n >= start; n-- {\n\t\trows = append(rows, n)\n\t}\n\treturn rows\n}\n",
+  "nav": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTabsNav() Example { return &tabsNav{section: \"profile\"} }\n\ntype tabsNav struct{ section string }\n\nfunc (t *tabsNav) params(query url.Values) {\n\tswitch s := query.Get(\"section\"); s {\n\tcase \"profile\", \"billing\", \"team\":\n\t\tt.section = s\n\tdefault:\n\t\tt.section = \"profile\"\n\t}\n}\n\ntempl (t *tabsNav) view() {\n\t<div id=\"example\" class=\"flex flex-col gap-4\">\n\t\t@ui.NavTabs(ui.NavTabsProps{\n\t\t\tID:    \"tabs-nav\",\n\t\t\tLabel: \"Settings\",\n\t\t\tValue: t.section,\n\t\t\tItems: []ui.NavTabsItem{\n\t\t\t\t{Value: \"profile\", Patch: \"?section=profile\", Label: \"Profile\"},\n\t\t\t\t{Value: \"billing\", Patch: \"?section=billing\", Label: \"Billing\"},\n\t\t\t\t{Value: \"team\", Patch: \"?section=team\", Label: \"Team\"},\n\t\t\t},\n\t\t})\n\t\t<p id=\"tabs-nav-section\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Section: %v\", t.section) }\n\t\t</p>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"example-tabs\", Value: \"one\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"example-tabs\", Label: \"الطلبات\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"one\"}) {\n\t\t\t\t\tالكل\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"example-tabs\", Value: \"two\"}) {\n\t\t\t\t\tمفتوحة\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"one\", Selected: true}) {\n\t\t\t\t<p class=\"py-4 text-sm\">كل الطلبات.</p>\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"example-tabs\", Value: \"two\"}) {\n\t\t\t\t<p class=\"py-4 text-sm\">الطلبات المفتوحة.</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTabsServerValue() Example { return &tabsServerValue{value: \"overview\"} }\n\ntype tabsServerValue struct {\n\tcount   int\n\tvalue   string\n\tchanges int\n}\n\nfunc (t *tabsServerValue) tick(n int) { t.count = n }\n\nfunc (t *tabsServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\tt.value = e.get(\"tab\")\n\tcase \"changed\":\n\t\tt.value = e.get(\"value\")\n\t\tt.changes++\n\t}\n}\n\ntempl (t *tabsServerValue) view() {\n\t{{\n\t\tpanels := []struct{ value, text string }{\n\t\t\t{\"overview\", \"Calls, visitors and sign-ups for the last 30 days.\"},\n\t\t\t{\"analytics\", \"Where your visitors come from and what they read.\"},\n\t\t\t{\"reports\", \"Monthly reports, ready to download.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-4\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"tabs-server\", Value: t.value, OnChange: moja.Post(\"changed\")}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"tabs-server\", Label: \"Report\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-server\", Value: \"overview\"}) {\n\t\t\t\t\tOverview\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-server\", Value: \"analytics\"}) {\n\t\t\t\t\tAnalytics\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-server\", Value: \"reports\"}) {\n\t\t\t\t\tReports\n\t\t\t\t}\n\t\t\t}\n\t\t\tfor _, p := range panels {\n\t\t\t\t@ui.TabsContent(ui.TabsContentProps{\n\t\t\t\t\tFor:      \"tabs-server\",\n\t\t\t\t\tValue:    p.value,\n\t\t\t\t\tSelected: p.value == t.value,\n\t\t\t\t\tClass:    \"rounded-xl border p-4 text-sm\",\n\t\t\t\t}) {\n\t\t\t\t\t<p>{ p.text }</p>\n\t\t\t\t\t<p id={ \"tabs-server-\" + p.value + \"-tick\" } class=\"text-muted-foreground\">\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", t.count) }\n\t\t\t\t\t</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"tabs-server-set-reports\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-tab\": \"reports\"}),\n\t\t\t}) {\n\t\t\t\tShow reports\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"tabs-server-set-overview\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-tab\": \"overview\"}),\n\t\t\t}) {\n\t\t\t\tShow overview\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"tabs-server-value\" class=\"font-medium text-foreground\">{ t.value }</span>\n\t\t\t<span id=\"tabs-server-changes\" class=\"sr-only\">{ strconv.Itoa(t.changes) }</span>\n\t\t</p>\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tabsVertical() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Tabs(ui.TabsProps{ID: \"tabs-vertical\", Value: \"general\", Orientation: \"vertical\", Activation: \"manual\"}) {\n\t\t\t@ui.TabsList(ui.TabsListProps{For: \"tabs-vertical\", Label: \"Preferences\"}) {\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-vertical\", Value: \"general\"}) {\n\t\t\t\t\tGeneral\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-vertical\", Value: \"security\"}) {\n\t\t\t\t\tSecurity\n\t\t\t\t}\n\t\t\t\t@ui.TabsTrigger(ui.TabsTriggerProps{For: \"tabs-vertical\", Value: \"integrations\", Disabled: true}) {\n\t\t\t\t\tIntegrations\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-vertical\", Value: \"general\", Class: \"text-sm\", Selected: true}) {\n\t\t\t\tChoose your language, time zone and the page you start on.\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-vertical\", Value: \"security\", Class: \"text-sm\"}) {\n\t\t\t\tManage passkeys, signed-in sessions and recovery codes.\n\t\t\t}\n\t\t\t@ui.TabsContent(ui.TabsContentProps{For: \"tabs-vertical\", Value: \"integrations\", Class: \"text-sm\"}) {\n\t\t\t\tConnect your calendar and chat apps.\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Tabs",
+   "call": "Tabs(p TabsProps)",
+   "doc": "Tabs is the root container for a tab list and its panels.",
+   "props": "TabsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (the default) or vertical."
+    },
+    {
+     "name": "Activation",
+     "type": "string",
+     "doc": "automatic (the default) or manual."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged onto <ui-tabs>; Attrs are spread on the wrapper."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TabsList",
+   "call": "TabsList(p TabsListProps)",
+   "doc": "TabsList holds the TabsTrigger buttons.",
+   "props": "TabsListProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or line."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TabsTrigger",
+   "call": "TabsTrigger(p TabsTriggerProps)",
+   "doc": "TabsTrigger is a tab button paired with a TabsContent of the same Value.",
+   "props": "TabsTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TabsContent",
+   "call": "TabsContent(p TabsContentProps)",
+   "doc": "TabsContent is the panel for the tab with the same Value.",
+   "props": "TabsContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Selected",
+     "type": "bool",
+     "doc": "Selected shows the panel before the script connects."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "NavTabs",
+   "call": "NavTabs(p NavTabsProps)",
+   "doc": "NavTabs renders a <nav> of links in the shape of a tab list.",
+   "props": "NavTabsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]NavTabsItem",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "NavTabsItem",
+   "doc": "NavTabsItem is one link in NavTabs.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,208 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_calendar/basic", func() Example {
+		return &sidebarCalendarDay{day: "2026-10-16", off: []string{"birthdays"}, withGroups: true}
+	})
+	live("sidebar_calendar/plain", func() Example {
+		return &sidebarCalendarDay{day: "2026-10-25", noKeys: true}
+	})
+	live("sidebar_calendar/panel", func() Example {
+		return &sidebarCalendarPanel{page: "invoice-1041.pdf"}
+	})
+}
+
+func sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+templ sidebarCalendarAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+func sidebarCalendarGroups(ctx context.Context, off []string) []ui.SidebarCalendarGroup {
+	return []ui.SidebarCalendarGroup{
+		{
+			ID:    "mine",
+			Label: tr(ctx, "My calendars"),
+			Items: []ui.SidebarCalendarItem{
+				{ID: "work", Label: tr(ctx, "Work"), Checked: !slices.Contains(off, "work")},
+				{ID: "home", Label: tr(ctx, "Family"), Checked: !slices.Contains(off, "home")},
+			},
+		},
+		{
+			ID:    "other",
+			Label: tr(ctx, "Others"),
+			Items: []ui.SidebarCalendarItem{
+				{ID: "holidays", Label: tr(ctx, "Public holidays"), Checked: !slices.Contains(off, "holidays")},
+				{ID: "birthdays", Label: tr(ctx, "Birthdays"), Checked: !slices.Contains(off, "birthdays")},
+			},
+		},
+	}
+}
+
+type sidebarCalendarEvent struct{ time, what string }
+
+func sidebarCalendarPlan(ctx context.Context, day string, off []string) []sidebarCalendarEvent {
+	if strings.HasSuffix(day, "-25") {
+		return nil
+	}
+	all := []struct{ time, what, list string }{
+		{"09:00", tr(ctx, "Stock count"), "work"},
+		{"11:30", tr(ctx, "Supplier visit"), "work"},
+		{"17:00", tr(ctx, "School meeting"), "home"},
+	}
+	var out []sidebarCalendarEvent
+	for _, ev := range all {
+		if !slices.Contains(off, ev.list) {
+			out = append(out, sidebarCalendarEvent{time: ev.time, what: ev.what})
+		}
+	}
+	return out
+}
+
+type sidebarCalendarDay struct {
+	day        string
+	off        []string
+	withGroups bool
+	noKeys     bool
+}
+
+func (s *sidebarCalendarDay) handle(e *Event) {
+	switch e.Name {
+	case "day":
+		if v := e.get("value"); v != "" {
+			s.day = v
+		}
+	case "toggle":
+		id := e.get("id")
+		if slices.Contains(s.off, id) {
+			s.off = slices.DeleteFunc(s.off, func(x string) bool { return x == id })
+		} else {
+			s.off = append(s.off, id)
+		}
+	}
+}
+
+templ (s *sidebarCalendarDay) view() {
+	{{
+		var groups []ui.SidebarCalendarGroup
+		var onToggle moja.JS
+		if s.withGroups {
+			groups = sidebarCalendarGroups(ctx, s.off)
+			onToggle = moja.Post("toggle")
+		}
+		plan := sidebarCalendarPlan(ctx, s.day, s.off)
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarCalendar(ui.SidebarCalendarProps{
+			ID:           "example-app",
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarCalendarUser(ctx),
+			Value:        s.day,
+			OnDateChange: moja.Post("day"),
+			Groups:       groups,
+			OnToggle:     onToggle,
+			NoShortcut:   s.noKeys,
+			NoCookie:     s.noKeys,
+			AccountMenu:  sidebarCalendarAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<ul id="example-plan" class="max-w-md divide-y text-sm">
+				for _, ev := range plan {
+					<li class="flex gap-4 py-2">
+						<span class="text-muted-foreground tabular-nums">{ ev.time }</span>
+						<span class="font-medium">{ ev.what }</span>
+					</li>
+				}
+			</ul>
+			if len(plan) == 0 {
+				<p class="text-sm text-muted-foreground">
+					{ tr(ctx, "Nothing on this day.") }
+				</p>
+			}
+		}
+	</div>
+}
+
+type sidebarCalendarPanel struct{ page string }
+
+func (s *sidebarCalendarPanel) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "invoice-1041.pdf"
+	}
+}
+
+templ (s *sidebarCalendarPanel) panel(_ ui.SidebarContext) {
+	{{ files := []string{"invoice-1041.pdf", "price-list.csv", "shop.jpg"} }}
+	@ui.SidebarGroup(ui.PartProps{}) {
+		@ui.SidebarGroupLabel(ui.PartProps{}) {
+			{ tr(ctx, "Files") }
+		}
+		@ui.SidebarMenu(ui.PartProps{}) {
+			for _, name := range files {
+				@ui.SidebarMenuItem(ui.PartProps{}) {
+					@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{
+						Patch:   "?page=" + name,
+						Current: s.page == name,
+						Class:   "max-md:h-10",
+					}) {
+						@ui.Icon(ui.IconProps{Name: "scroll-text"})
+						<span>{ name }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ (s *sidebarCalendarPanel) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarCalendar(ui.SidebarCalendarProps{
+			ID:           "example-app",
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarCalendarUser(ctx),
+			Breadcrumb:   []ui.PagePathItem{{Label: s.page}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarCalendarAccountMenu(),
+			Panel:        s.panel,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+			<dl class="max-w-md divide-y text-sm">
+				<div class="flex justify-between gap-4 py-2">
+					<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+					<dd class="font-medium tabular-nums">12</dd>
+				</div>
+				<div class="flex justify-between gap-4 py-2">
+					<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+					<dd class="font-medium tabular-nums">5</dd>
+				</div>
+			</dl>
+		}
+	</div>
+}

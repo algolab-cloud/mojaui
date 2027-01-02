@@ -1,0 +1,186 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSplitBasic() Example { return &signUpSplitBasic{} }\n\ntype signUpSplitBasic struct {\n\tname      string\n\temail     string\n\tpassword  string\n\tform      url.Values\n\tsubmitted bool\n\tdone      bool\n}\n\nfunc (s *signUpSplitBasic) passwordErrors(ctx context.Context) []string {\n\tif !s.submitted && !moja.Used(s.form, \"joined[password]\") {\n\t\treturn nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 8 {\n\t\treturn []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t}\n\treturn nil\n}\n\nfunc (s *signUpSplitBasic) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"joined[name]\")\n\ts.email = e.get(\"joined[email]\")\n\ts.password = e.get(\"joined[password]\")\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 8\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpSplitBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSplit(ui.SignUpSplitProps{\n\t\t\tID:           \"example-block\",\n\t\t\tClass:        \"min-h-144\",\n\t\t\tFormName:     \"joined\",\n\t\t\tName:         ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},\n\t\t\tOnChange:     moja.Post(\"check\"),\n\t\t\tOnSubmit:     moja.Post(\"create\"),\n\t\t\tPasswordHint: \"At least 8 characters.\",\n\t\t\tAside:        signUpSplitAsideMessage(),\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host makes the account.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl signUpSplitAsideMessage() {\n\t<p class=\"text-2xl font-semibold tracking-tight\">\n\t\tInvoices, quotes and receipts in one place.\n\t</p>\n\t<p class=\"text-sm text-muted-foreground\">\n\t\tSee what is paid and what is still owed.\n\t</p>\n}\n",
+  "picture": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSplitPicture() Example { return &signUpSplitPicture{} }\n\ntype signUpSplitPicture struct {\n\tname      string\n\temail     string\n\tpassword  string\n\tform      url.Values\n\tsubmitted bool\n\tdone      bool\n}\n\nfunc (s *signUpSplitPicture) passwordErrors(ctx context.Context) []string {\n\tif !s.submitted && !moja.Used(s.form, \"pictured[password]\") {\n\t\treturn nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 8 {\n\t\treturn []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t}\n\treturn nil\n}\n\nfunc (s *signUpSplitPicture) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"pictured[name]\")\n\ts.email = e.get(\"pictured[email]\")\n\ts.password = e.get(\"pictured[password]\")\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 8\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpSplitPicture) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSplit(ui.SignUpSplitProps{\n\t\t\tID:       \"example-block\",\n\t\t\tClass:    \"min-h-144\",\n\t\t\tFormName: \"pictured\",\n\t\t\tName:     ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:    ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword: ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},\n\t\t\tOnChange: moja.Post(\"check\"),\n\t\t\tOnSubmit: moja.Post(\"create\"),\n\t\t\tAside:    signUpSplitPictureSVG(),\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host makes the account.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl signUpSplitPictureSVG() {\n\t<svg\n\t\tviewBox=\"0 0 400 600\"\n\t\tpreserveAspectRatio=\"xMidYMid slice\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<circle cx=\"290\" cy=\"150\" r=\"60\" class=\"fill-chart-4\"></circle>\n\t\t<path d=\"M0 420 L120 260 L230 420 Z\" class=\"fill-chart-2\"></path>\n\t\t<path d=\"M80 440 L250 230 L420 440 Z\" class=\"fill-chart-3\"></path>\n\t\t<path d=\"M0 400 Q100 370 200 410 T400 390 V600 H0 Z\" class=\"fill-chart-1\"></path>\n\t</svg>\n}\n",
+  "points": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSplitPoints() Example { return &signUpSplitPoints{} }\n\ntype signUpSplitPoints struct {\n\tname      string\n\temail     string\n\tpassword  string\n\tterms     bool\n\tform      url.Values\n\tsubmitted bool\n\tdone      bool\n}\n\nfunc (s *signUpSplitPoints) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {\n\tif (s.submitted || moja.Used(s.form, \"points[password]\")) && utf8.RuneCountInString(s.password) < 8 {\n\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t}\n\tif (s.submitted || moja.Used(s.form, \"points[terms]\")) && !s.terms {\n\t\ttermsErr = []string{\"Tick this box to go on.\"}\n\t}\n\treturn pwErr, termsErr\n}\n\nfunc (s *signUpSplitPoints) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"points[name]\")\n\ts.email = e.get(\"points[email]\")\n\ts.password = e.get(\"points[password]\")\n\ts.terms = e.get(\"points[terms]\") == \"true\"\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 8 && s.terms\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpSplitPoints) view() {\n\t{{ pwErr, termsErr := s.fieldErrors(ctx) }}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSplit(ui.SignUpSplitProps{\n\t\t\tID:           \"example-block\",\n\t\t\tClass:        \"min-h-144\",\n\t\t\tAsideSide:    \"end\",\n\t\t\tFormName:     \"points\",\n\t\t\tName:         ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tTermsField:   ui.SignInSimpleField{Errors: termsErr},\n\t\t\tTermsChecked: s.terms,\n\t\t\tOnChange:     moja.Post(\"check\"),\n\t\t\tOnSubmit:     moja.Post(\"create\"),\n\t\t\tPasswordHint: \"At least 8 characters.\",\n\t\t\tTerms:        \"I accept the terms of use\",\n\t\t\tAside:        signUpSplitPointsAside(),\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host makes the account.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl signUpSplitPointsAside() {\n\t{{\n\t\tpoints := []string{\n\t\t\t\"Send an invoice in a minute\",\n\t\t\t\"Remind late payers\",\n\t\t\t\"Works on a phone\",\n\t\t}\n\t}}\n\t<ul class=\"space-y-3 text-sm\">\n\t\tfor _, point := range points {\n\t\t\t<li class=\"flex items-center gap-3\">\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t\t\t{ point }\n\t\t\t</li>\n\t\t}\n\t</ul>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignUpSplit",
+   "call": "SignUpSplit(p SignUpSplitProps)",
+   "doc": "SignUpSplit renders a sign-up form in one half and an optional aside in the other.",
+   "props": "SignUpSplitProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsChecked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideName",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "PasswordHint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Terms",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TermsHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AsideSide",
+     "type": "string",
+     "doc": "\"start\" (default) or \"end\"."
+    },
+    {
+     "name": "Aside",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

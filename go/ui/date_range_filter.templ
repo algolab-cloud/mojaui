@@ -1,0 +1,131 @@
+package ui
+
+import (
+	"errors"
+	"maps"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// DateRangeFilterProps configures a toolbar row with a preset select,
+// optional From/To date pickers when Preset is "custom", and a summary text.
+type DateRangeFilterProps struct {
+	// ID is required; part ids derive from it.
+	ID string
+	// Preset is the selected preset value. "custom" shows the From and To pickers.
+	Preset string
+	// From and To are ISO dates ("2026-09-01"). Invalid values count as empty;
+	// a reversed range is swapped into order.
+	From string
+	To   string
+	// Options are the preset choices, including "custom".
+	Options []SelectOption
+	// Summary is the range in words shown after the controls.
+	Summary string
+	// OnChange is sent for both change and submit; defaults to moja.Post("date_range").
+	OnChange moja.JS
+	// Label is the accessible name of the preset select. Defaults to translated "Date range".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// DateRangeFilter renders a toolbar row for choosing a date range preset or custom range.
+func DateRangeFilter(p DateRangeFilterProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("DateRangeFilter: needs an ID"))
+	}
+	from, to := dateRangeFilterOrdered(p.From, p.To)
+	onChange := p.OnChange
+	if onChange.IsZero() {
+		onChange = moja.Post("date_range")
+	}
+	attrs := templ.Attributes{"phx-auto-recover": "ignore"}
+	maps.Copy(attrs, p.Attrs)
+	return dateRangeFilterView(p, from, to, onChange, attrs)
+}
+
+func dateRangeFilterOrdered(from, to string) (string, string) {
+	a, okA := dateRangeFilterParse(from)
+	b, okB := dateRangeFilterParse(to)
+	switch {
+	case okA && okB:
+		if a.After(b) {
+			return b.Format("2006-01-02"), a.Format("2006-01-02")
+		}
+		return a.Format("2006-01-02"), b.Format("2006-01-02")
+	case okA:
+		return a.Format("2006-01-02"), ""
+	case okB:
+		return "", b.Format("2006-01-02")
+	default:
+		return "", ""
+	}
+}
+
+func dateRangeFilterParse(s string) (time.Time, bool) {
+	if len(s) != 10 {
+		return time.Time{}, false
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		return time.Time{}, false
+	}
+	return t, true
+}
+
+templ dateRangeFilterView(p DateRangeFilterProps, from, to string, onChange moja.JS, attrs templ.Attributes) {
+	@Toolbar(ToolbarProps{
+		ID:       p.ID,
+		Class:    moja.CN("items-center", p.Class),
+		OnChange: onChange,
+		OnSubmit: onChange,
+		Attrs:    attrs,
+	}) {
+		<div class="w-44">
+			@Select(SelectProps{
+				Control: Control{
+					ID:    p.ID + "-preset",
+					Name:  "date_range[range]",
+					Value: p.Preset,
+				},
+				Options: p.Options,
+				Label:   or(p.Label, moja.T(ctx, "Date range")),
+			})
+		</div>
+		if p.Preset == "custom" {
+			@DatePicker(DatePickerProps{
+				Control: Control{
+					ID:    p.ID + "-from",
+					Name:  "date_range[from]",
+					Value: from,
+				},
+				Max:   to,
+				Label: moja.T(ctx, "From"),
+				Class: "w-48",
+			})
+			<span class="self-center text-sm text-muted-foreground">
+				{ moja.T(ctx, "to") }
+			</span>
+			@DatePicker(DatePickerProps{
+				Control: Control{
+					ID:    p.ID + "-to",
+					Name:  "date_range[to]",
+					Value: to,
+				},
+				Min:   from,
+				Label: moja.T(ctx, "To"),
+				Class: "w-48",
+			})
+		}
+		if p.Summary != "" {
+			<span
+				id={ p.ID + "-summary" }
+				class="self-center text-sm text-muted-foreground tabular-nums"
+			>
+				{ p.Summary }
+			</span>
+		}
+	}
+}

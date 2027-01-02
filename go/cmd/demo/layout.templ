@@ -1,0 +1,69 @@
+package main
+
+import (
+	"context"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+templ layout(title, theme string, content templ.Component) {
+	<!DOCTYPE html>
+	<html
+		lang={ moja.Locale(ctx) }
+		if theme == "light" || theme == "dark" {
+			data-theme={ theme }
+		}
+		class={ templ.KV("dark", theme == "dark") }
+	>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/assets/app.css"/>
+			<script src="/moja/vendor/htmx.min.js" defer></script>
+			<script type="module" src="/moja/htmx.js"></script>
+			<script type="module" src="/assets/demo.js"></script>
+			<script src="/assets/load_echarts.js" defer></script>
+		</head>
+		<body hx-ext="moja" class="min-h-svh bg-background text-foreground antialiased">
+			@content
+		</body>
+	</html>
+}
+
+// The page beside a sidebar is a <main> itself, and a page may hold only one.
+func ownMain(ctx context.Context, content templ.Component) bool {
+	var page strings.Builder
+	err := content.Render(ctx, &page)
+	return err == nil && strings.Contains(page.String(), "<main")
+}
+
+func exampleAttrs(id string, ticks bool) templ.Attributes {
+	return templ.Attributes{
+		"id": "example-root", "data-phx-main": true, "class": "p-6", "hx-target": "this", "hx-swap": "patch",
+		"hx-headers": `{"` + pageHeader + `":"` + id + `"}`, "data-ticks": ticks,
+	}
+}
+
+// An answer to the example replaces what is inside, in place, and each request
+// says from which window it comes.
+templ exampleRoot(id string, ticks bool, flash map[string]string, content templ.Component) {
+	if ownMain(ctx, content) {
+		<div { exampleAttrs(id, ticks)... }>
+			@content
+		</div>
+	} else {
+		<main { exampleAttrs(id, ticks)... }>
+			@content
+		</main>
+	}
+	@ui.Toaster(ui.ToasterProps{ID: "toaster", Flash: flash})
+}
+
+templ plainRoot(content templ.Component) {
+	<main id="example-root" data-phx-main class="p-6">
+		@content
+	</main>
+}

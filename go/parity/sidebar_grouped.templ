@@ -1,0 +1,60 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_grouped"] = func(name string) templ.Component {
+		groups := []ui.SidebarNavGroup{
+			{
+				ID:    "work",
+				Label: "Work",
+				Items: []ui.SidebarNavItem{
+					{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+					{ID: "calls", Label: "Calls", Icon: "phone", Href: "/calls", Count: "2"},
+				},
+			},
+			{
+				ID:     "admin",
+				Label:  "Admin",
+				Closed: true,
+				Items: []ui.SidebarNavItem{
+					{ID: "team", Label: "Team", Icon: "users", Href: "/team"},
+				},
+			},
+		}
+		switch name {
+		case "uncontrolled opens group containing current":
+			return sidebarGroupedCaseUncontrolled(groups)
+		case "controlled honors closed even with current":
+			return sidebarGroupedCaseControlled(groups)
+		}
+		return nil
+	}
+}
+
+templ sidebarGroupedCaseUncontrolled(groups []ui.SidebarNavGroup) {
+	@ui.SidebarGrouped(ui.SidebarGroupedProps{
+		ID:      "sg",
+		Brand:   "Shop",
+		Groups:  groups,
+		Current: "team",
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarGroupedCaseControlled(groups []ui.SidebarNavGroup) {
+	@ui.SidebarGrouped(ui.SidebarGroupedProps{
+		ID:                "sg2",
+		Groups:            groups,
+		Current:           "team",
+		OnGroupOpenChange: moja.Post("grp"),
+		NoCookie:          true,
+		NoShortcut:        true,
+	}) {
+		<p>Body</p>
+	}
+}

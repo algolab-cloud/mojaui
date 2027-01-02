@@ -1,0 +1,48 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	options := []ui.SelectOption{
+		{Label: "This month", Value: "this_month"},
+		{Label: "Last month", Value: "last_month"},
+		{Label: "Custom", Value: "custom"},
+	}
+
+	drawn["date_range_filter"] = func(name string) templ.Component {
+		p := ui.DateRangeFilterProps{ID: "dr", Options: options}
+		switch name {
+		case "preset default":
+			p.Preset = "last_month"
+		case "preset with summary and custom label":
+			p.Preset = "this_month"
+			p.Summary = "October 2026"
+			p.Label = "Period"
+			p.OnChange = moja.Post("changed")
+			p.Class = "gap-4"
+		case "custom with dates":
+			p.Preset = "custom"
+			p.From = "2026-09-01"
+			p.To = "2026-09-30"
+			p.Summary = "September"
+		case "custom reversed dates":
+			p.Preset = "custom"
+			p.From = "2026-09-30"
+			p.To = "2026-09-01"
+		case "custom invalid dates":
+			p.Preset = "custom"
+			p.From = "not-a-date"
+			p.To = "2026-02-31"
+		case "custom one valid date":
+			p.Preset = "custom"
+			p.From = "bad"
+			p.To = "2026-09-30"
+		default:
+			return nil
+		}
+		return ui.DateRangeFilter(p)
+	}
+}

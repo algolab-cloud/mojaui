@@ -1,0 +1,45 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["stat"] = func(name string) templ.Component {
+		switch name {
+		case "tones and values":
+			return statTones()
+		case "cols and framed":
+			return statColsFramed()
+		case "sparkline gaps":
+			return statSparklineGaps()
+		case "sparkline flat":
+			return statSparklineFlat()
+		}
+		return nil
+	}
+}
+
+templ statActionLink() {
+	<a href="#details">See all</a>
+}
+
+templ statTones() {
+	@ui.StatBand(ui.StatBandProps{Cols: 5}) {
+		@ui.Stat(ui.StatProps{Label: "None", Value: nil, Tone: "muted", Hover: "grow"})
+		@ui.Stat(ui.StatProps{Label: "Grouped", Value: 1234567, Of: "2M", OfLabel: "out of", Delta: "4%", DeltaDir: "up", DeltaLabel: "Up four percent", Action: statActionLink()})
+		@ui.Stat(ui.StatProps{Label: "Negative", Value: -4200, Tone: "alert"})
+	}
+}
+
+templ statColsFramed() {
+	@ui.StatBand(ui.StatBandProps{ID: "b", Cols: 6, Framed: true, Class: "mt-2"}) {
+		@ui.Stat(ui.StatProps{Label: "One", Value: "1", Tone: "accent", Note: "Today"})
+	}
+}
+
+templ statSparklineGaps() {
+	@ui.Sparkline(ui.SparklineProps{Points: []any{1, 4, nil, 3, nil, 5}, Width: 100, Height: 24})
+}
+
+templ statSparklineFlat() {
+	@ui.Sparkline(ui.SparklineProps{Points: []any{5, 5, 5}, HideArea: true, Label: "Flat"})
+}

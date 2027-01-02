@@ -1,0 +1,193 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRichTextBasic() Example { return &richTextBasic{} }\n\ntype richTextBasic struct {\n\tedited bool\n\tbody   moja.RichText\n\tsaved  moja.RichText\n\thasSav bool\n}\n\nfunc (b *richTextBasic) handle(e *Event) {\n\tb.edited = true\n\tb.body = moja.ReadRichText(e.get(\"note[body]\"))\n\tif e.Name == \"save\" {\n\t\tb.saved = b.body\n\t\tb.hasSav = true\n\t}\n}\n\ntempl (b *richTextBasic) view() {\n\t{{\n\t\tdoc := b.body\n\t\tif !b.edited {\n\t\t\tdoc = richTextBasicBody(ctx)\n\t\t}\n\t\tfield := ui.FieldProps{\n\t\t\tID:    \"rich-basic_body\",\n\t\t\tName:  \"note[body]\",\n\t\t\tValue: doc.JSON(),\n\t\t\tLabel: \"Note for the team\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-6\">\n\t\t<form\n\t\t\tid=\"rich-basic\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-4\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.RichText(ui.RichTextProps{\n\t\t\t\t\tControl:      field.Control(),\n\t\t\t\t\tDoc:          doc,\n\t\t\t\t\tPlaceholder:  \"Write something, or type / for the parts…\",\n\t\t\t\t\tContentClass: \"min-h-48\",\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"justify-self-start\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t</form>\n\t\tif b.hasSav && !b.saved.IsZero() {\n\t\t\t<section\n\t\t\t\tid=\"example-saved\"\n\t\t\t\taria-label=\"Saved\"\n\t\t\t\tclass=\"rounded-md border p-4\"\n\t\t\t>\n\t\t\t\t@ui.RichTextContent(ui.RichTextContentProps{Value: b.saved})\n\t\t\t</section>\n\t\t}\n\t</div>\n}\n\nfunc richTextDoc(doc map[string]any) moja.RichText {\n\tb, _ := json.Marshal(doc)\n\treturn moja.ReadRichText(string(b))\n}\n\nfunc richTextBasicBody(ctx context.Context) moja.RichText {\n\treturn richTextDoc(map[string]any{\n\t\t\"type\": \"doc\",\n\t\t\"content\": []any{\n\t\t\tmap[string]any{\n\t\t\t\t\"type\":  \"heading\",\n\t\t\t\t\"attrs\": map[string]any{\"level\": 2},\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\"type\": \"text\", \"text\": \"Before we open\"},\n\t\t\t\t},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\": \"paragraph\",\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\"type\": \"text\", \"text\": \"The doors open at eight.\" + \" \"},\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\":  \"text\",\n\t\t\t\t\t\t\"text\":  \"Everyone comes at half past seven.\",\n\t\t\t\t\t\t\"marks\": []any{map[string]any{\"type\": \"bold\"}},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\": \"taskList\",\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\":  \"taskItem\",\n\t\t\t\t\t\t\"attrs\": map[string]any{\"checked\": true},\n\t\t\t\t\t\t\"content\": []any{\n\t\t\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\t\t\"type\":    \"paragraph\",\n\t\t\t\t\t\t\t\t\"content\": []any{map[string]any{\"type\": \"text\", \"text\": \"Turn on the lights\"}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\":  \"taskItem\",\n\t\t\t\t\t\t\"attrs\": map[string]any{\"checked\": false},\n\t\t\t\t\t\t\"content\": []any{\n\t\t\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\t\t\"type\":    \"paragraph\",\n\t\t\t\t\t\t\t\t\"content\": []any{map[string]any{\"type\": \"text\", \"text\": \"Count the cash\"}},\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t})\n}\n",
+  "comment": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRichTextComment() Example { return &richTextComment{} }\n\ntype richTextComment struct {\n\tadded []moja.RichText\n}\n\nfunc (c *richTextComment) handle(e *Event) {\n\tif e.Name != \"send\" {\n\t\treturn\n\t}\n\tdoc := moja.ReadRichText(e.get(\"body\"))\n\tif doc.Empty() {\n\t\treturn\n\t}\n\tc.added = append(c.added, doc)\n\te.then(moja.SetRichText(\"example-body\", moja.RichText{}))\n}\n\ntempl (c *richTextComment) view() {\n\t{{\n\t\tcomments := make([]moja.RichText, 0, 1+len(c.added))\n\t\tcomments = append(comments, moja.NewRichText(\"The new shelves came this morning.\"))\n\t\tcomments = append(comments, c.added...)\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-4\">\n\t\t<ul id=\"example-list\" aria-label=\"Comments\" class=\"grid gap-2\">\n\t\t\tfor i, body := range comments {\n\t\t\t\t<li id={ \"example-\" + strconv.Itoa(i+1) } class=\"rounded-md bg-muted px-3 py-2\">\n\t\t\t\t\t@ui.RichTextContent(ui.RichTextContentProps{Value: body})\n\t\t\t\t</li>\n\t\t\t}\n\t\t</ul>\n\t\t<form id=\"example-form\" { moja.On(\"submit\", moja.Post(\"send\"))... }>\n\t\t\t@ui.RichText(ui.RichTextProps{\n\t\t\t\tControl:      ui.Control{ID: \"example-body\", Name: \"body\"},\n\t\t\t\tLabel:        \"Comment\",\n\t\t\t\tPlaceholder:  \"Write a comment…\",\n\t\t\t\tTools:        []string{\"bold\", \"italic\", \"link\", \"|\", \"bullets\"},\n\t\t\t\tNoSlash:      true,\n\t\t\t\tLimit:        200,\n\t\t\t\tCounter:      true,\n\t\t\t\tContentClass: \"min-h-20\",\n\t\t\t\tActions:      richTextCommentSend(),\n\t\t\t})\n\t\t</form>\n\t</div>\n}\n\ntempl richTextCommentSend() {\n\t@ui.Button(ui.ButtonProps{Type: \"submit\", Size: \"sm\"}) {\n\t\tSend\n\t}\n}\n",
+  "floating": "package main\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl richTextFloating() {\n\t<div id=\"example\" class=\"w-full max-w-lg pt-12\">\n\t\t@ui.RichText(ui.RichTextProps{\n\t\t\tControl: ui.Control{ID: \"example-story\", Name: \"story\"},\n\t\t\tLabel:   \"Story\",\n\t\t\tDoc:     moja.NewRichText(\"The market is busiest on Saturday morning. Come early, bring a basket, and ask for the price twice.\"),\n\t\t\tVariant: \"plain\",\n\t\t\tToolbar: \"floating\",\n\t\t\tTools:   []string{\"block\", \"|\", \"bold\", \"italic\", \"underline\", \"highlight\", \"link\"},\n\t\t})\n\t</div>\n}\n",
+  "looks": "package main\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl richTextLooks() {\n\t{{\n\t\tlooks := []struct {\n\t\t\tvariant string\n\t\t\tlabel   string\n\t\t\ttools   []string\n\t\t}{\n\t\t\t{\"outline\", \"Outline\", []string{\"block\", \"|\", \"bold\", \"italic\", \"|\", \"bullets\", \"numbers\"}},\n\t\t\t{\"filled\", \"Filled\", []string{\"bold\", \"italic\", \"strike\", \"|\", \"quote\", \"code\"}},\n\t\t\t{\"plain\", \"Plain\", []string{\"bold\", \"italic\", \"|\", \"start\", \"center\", \"end\"}},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-6\">\n\t\tfor _, item := range looks {\n\t\t\t@ui.RichText(ui.RichTextProps{\n\t\t\t\tControl:      ui.Control{ID: \"example-\" + item.variant, Name: item.variant},\n\t\t\t\tLabel:        item.label,\n\t\t\t\tPlaceholder:  item.label,\n\t\t\t\tVariant:      item.variant,\n\t\t\t\tTools:        item.tools,\n\t\t\t\tContentClass: \"min-h-20\",\n\t\t\t})\n\t\t}\n\t\t@ui.RichText(ui.RichTextProps{\n\t\t\tControl:      ui.Control{ID: \"example-disabled\", Name: \"disabled\", Disabled: true},\n\t\t\tLabel:        \"Disabled\",\n\t\t\tDoc:          moja.NewRichText(\"This text cannot be changed.\"),\n\t\t\tTools:        []string{\"bold\", \"italic\", \"link\"},\n\t\t\tContentClass: \"min-h-0\",\n\t\t})\n\t</div>\n}\n",
+  "mentions": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRichTextMentions() Example { return &richTextMentions{people: []ui.RichTextMention{}} }\n\ntype richTextMentions struct {\n\tpeople []ui.RichTextMention\n\ttold   []string\n}\n\nfunc (m *richTextMentions) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"people\":\n\t\tquery := strings.ToLower(e.get(\"query\"))\n\t\tfound := make([]ui.RichTextMention, 0, 5)\n\t\tfor _, p := range richTextPeople {\n\t\t\tif strings.Contains(strings.ToLower(p[1]), query) {\n\t\t\t\trole := \"Office\"\n\t\t\t\tif p[0] == \"amina\" || p[0] == \"daudi\" || p[0] == \"hadija\" {\n\t\t\t\t\trole = \"Shop\"\n\t\t\t\t}\n\t\t\t\tfound = append(found, ui.RichTextMention{ID: p[0], Label: p[1], Description: role})\n\t\t\t\tif len(found) == 5 {\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tm.people = found\n\tcase \"change\":\n\t\tnames := make(map[string]string, len(richTextPeople))\n\t\tfor _, p := range richTextPeople {\n\t\t\tnames[p[0]] = p[1]\n\t\t}\n\t\tdoc := moja.ReadRichText(e.get(\"message\"))\n\t\tvar told []string\n\t\tfor _, id := range doc.Mentions() {\n\t\t\tif name, ok := names[id]; ok {\n\t\t\t\ttold = append(told, name)\n\t\t\t}\n\t\t}\n\t\tm.told = told\n\t}\n}\n\ntempl (m *richTextMentions) view() {\n\t<form id=\"example\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"grid w-full max-w-lg gap-3\">\n\t\t@ui.RichText(ui.RichTextProps{\n\t\t\tControl:     ui.Control{ID: \"example-message\", Name: \"message\"},\n\t\t\tLabel:       \"Message\",\n\t\t\tPlaceholder: \"Type @ to tell someone…\",\n\t\t\tTools:       []string{\"bold\", \"italic\", \"|\", \"bullets\", \"tasks\"},\n\t\t\tMentions:    m.people,\n\t\t\tOnMention:   moja.Post(\"people\"),\n\t\t\tDebounce:    \"100\",\n\t\t})\n\t\t<p id=\"example-told\" role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\tif len(m.told) == 0 {\n\t\t\t\tNobody is told yet.\n\t\t\t} else {\n\t\t\t\t{ fmt.Sprintf(\"Will be told: %v\", strings.Join(m.told, \", \")) }\n\t\t\t}\n\t\t</p>\n\t</form>\n}\n\nvar richTextPeople = [][2]string{\n\t{\"amina\", \"Amina Said\"},\n\t{\"baraka\", \"Baraka John\"},\n\t{\"chausiku\", \"Chausiku Ally\"},\n\t{\"daudi\", \"Daudi Peter\"},\n\t{\"eshe\", \"Eshe Omari\"},\n\t{\"faraji\", \"Faraji Musa\"},\n\t{\"goma\", \"Goma Hassan\"},\n\t{\"hadija\", \"Hadija Rajabu\"},\n}\n",
+  "pictures": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openRichTextPictures() Example {\n\treturn &richTextPictures{\n\t\tpictures: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"pictures\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".webp\"},\n\t\t\tMaxFileSize: 5_000_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t}\n}\n\ntype richTextPictures struct {\n\tpictures *moja.Upload\n}\n\nfunc (p *richTextPictures) uploads() []*moja.Upload { return []*moja.Upload{p.pictures} }\n\nfunc (p *richTextPictures) handle(e *Event) {\n\tif e.Name == \"upload\" {\n\t\tfor _, entry := range p.pictures.Files() {\n\t\t\te.then(moja.AddRichTextImage(\"example-report\", richTextSampleImage, entry.Name))\n\t\t\tp.pictures.Cancel(entry.Ref)\n\t\t}\n\t}\n}\n\ntempl (p *richTextPictures) view() {\n\t<form id=\"example\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"w-full max-w-lg\">\n\t\t@ui.RichText(ui.RichTextProps{\n\t\t\tControl:      ui.Control{ID: \"example-report\", Name: \"report\"},\n\t\t\tLabel:        \"Report\",\n\t\t\tPlaceholder:  \"Write the report, and drop a picture in…\",\n\t\t\tTools:        []string{\"bold\", \"italic\", \"|\", \"bullets\", \"image\"},\n\t\t\tUpload:       p.pictures,\n\t\t\tVariant:      \"filled\",\n\t\t\tContentClass: \"min-h-40\",\n\t\t})\n\t</form>\n}\n\nconst richTextSampleImage = \"/images/blocks/dashboard_simple-light.webp\"\n",
+  "show": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl richTextShow() {\n\t<article id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.RichTextContent(ui.RichTextContentProps{Value: richTextShowBody(ctx)})\n\t</article>\n}\n\nfunc richTextDoc(doc map[string]any) moja.RichText {\n\tb, _ := json.Marshal(doc)\n\treturn moja.ReadRichText(string(b))\n}\n\nfunc richTextShowBody(ctx context.Context) moja.RichText {\n\tpara := func(words string) map[string]any {\n\t\treturn map[string]any{\n\t\t\t\"type\":    \"paragraph\",\n\t\t\t\"content\": []any{map[string]any{\"type\": \"text\", \"text\": words}},\n\t\t}\n\t}\n\tcell := func(kind, words string) map[string]any {\n\t\treturn map[string]any{\"type\": kind, \"content\": []any{para(words)}}\n\t}\n\treturn richTextDoc(map[string]any{\n\t\t\"type\": \"doc\",\n\t\t\"content\": []any{\n\t\t\tmap[string]any{\n\t\t\t\t\"type\":    \"heading\",\n\t\t\t\t\"attrs\":   map[string]any{\"level\": 2},\n\t\t\t\t\"content\": []any{map[string]any{\"type\": \"text\", \"text\": \"Delivery\"}},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\": \"paragraph\",\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\"type\": \"text\", \"text\": \"The lorry leaves at noon.\" + \" \"},\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\":  \"text\",\n\t\t\t\t\t\t\"text\":  \"Load it before.\",\n\t\t\t\t\t\t\"marks\": []any{map[string]any{\"type\": \"highlight\"}},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\": \"orderedList\",\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\"type\": \"listItem\", \"content\": []any{para(\"Check the list\")}},\n\t\t\t\t\tmap[string]any{\"type\": \"listItem\", \"content\": []any{para(\"Weigh the sacks\")}},\n\t\t\t\t\tmap[string]any{\"type\": \"listItem\", \"content\": []any{para(\"Close the doors\")}},\n\t\t\t\t},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\":    \"blockquote\",\n\t\t\t\t\"content\": []any{para(\"A sack that is open does not travel.\")},\n\t\t\t},\n\t\t\tmap[string]any{\n\t\t\t\t\"type\": \"table\",\n\t\t\t\t\"content\": []any{\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\": \"tableRow\",\n\t\t\t\t\t\t\"content\": []any{\n\t\t\t\t\t\t\tcell(\"tableHeader\", \"Item\"),\n\t\t\t\t\t\t\tcell(\"tableHeader\", \"Quantity\"),\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\": \"tableRow\",\n\t\t\t\t\t\t\"content\": []any{\n\t\t\t\t\t\t\tcell(\"tableCell\", \"Rice\"),\n\t\t\t\t\t\t\tcell(\"tableCell\", \"24\"),\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t\tmap[string]any{\n\t\t\t\t\t\t\"type\": \"tableRow\",\n\t\t\t\t\t\t\"content\": []any{\n\t\t\t\t\t\t\tcell(\"tableCell\", \"Beans\"),\n\t\t\t\t\t\t\tcell(\"tableCell\", \"12\"),\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t})\n}\n"
+ },
+ "parts": [
+  {
+   "name": "RichText",
+   "call": "RichText(p RichTextProps)",
+   "doc": "RichText renders a rich-text editor backed by a hidden JSON form input.",
+   "props": "RichTextProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Doc",
+     "type": "moja.RichText",
+     "doc": "Doc is the document value. When zero, Control.Value (JSON) is read instead."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name when the editor is not inside a Field."
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tools",
+     "type": "[]string",
+     "doc": "Tools lists toolbar tools and allowed marks/blocks, with \"|\" between groups. Nil uses the default set of tools."
+    },
+    {
+     "name": "Toolbar",
+     "type": "string",
+     "doc": "top (default), floating or none."
+    },
+    {
+     "name": "NoSlash",
+     "type": "bool",
+     "doc": "NoSlash disables the \"/\" command menu at the start of a line."
+    },
+    {
+     "name": "Mentions",
+     "type": "[]RichTextMention",
+     "doc": "Mentions enables \"@\" mentions with these people (a non-nil empty slice enables mentions without initial entries)."
+    },
+    {
+     "name": "OnMention",
+     "type": "moja.JS",
+     "doc": "OnMention is sent with query as the person types after \"@\"."
+    },
+    {
+     "name": "Upload",
+     "type": "*moja.Upload",
+     "doc": "Upload enables picture uploads from file choice, paste or drop."
+    },
+    {
+     "name": "Limit",
+     "type": "int",
+     "doc": "Limit bounds the number of characters when > 0."
+    },
+    {
+     "name": "Counter",
+     "type": "bool",
+     "doc": "Counter shows the character count under the editor."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline (default), filled or plain."
+    },
+    {
+     "name": "Debounce",
+     "type": "string",
+     "doc": "Debounce is phx-debounce on the hidden input (\"300\" by default)."
+    },
+    {
+     "name": "Form",
+     "type": "string",
+     "doc": "Form associates the hidden input with a form by id."
+    },
+    {
+     "name": "Required",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ContentClass",
+     "type": "string",
+     "doc": "ContentClass is applied to the editable text surface."
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": "Actions renders controls at the end of the bottom bar."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "RichTextContent",
+   "call": "RichTextContent(p RichTextContentProps)",
+   "doc": "RichTextContent renders a sanitized RichText document as HTML, or its children when the document is empty.",
+   "props": "RichTextContentProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "moja.RichText",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "RichTextMention",
+   "doc": "RichTextMention is one person offered by @ in RichText.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

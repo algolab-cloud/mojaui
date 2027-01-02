@@ -1,0 +1,90 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	makeBase := func() *moja.Upload {
+		return moja.NewUpload(moja.UploadOptions{
+			ID:          "upload-files",
+			Name:        "files",
+			Accept:      []string{".pdf", ".png"},
+			MaxEntries:  3,
+			MaxFileSize: 2_000_000,
+			Auto:        true,
+		})
+	}
+
+	makeEntries := func() *moja.Upload {
+		u := makeBase()
+		u.Entries = []*moja.UploadEntry{
+			{
+				Ref:      "0",
+				Name:     "photo.png",
+				Size:     1500,
+				Type:     "image/png",
+				Received: 1500,
+				Done:     true,
+				Upload:   u,
+			},
+			{
+				Ref:      "1",
+				Name:     "clip.mp3",
+				Size:     50_000,
+				Type:     "audio/mpeg",
+				Received: 20_000,
+				Upload:   u,
+			},
+			{
+				Ref:    "2",
+				Name:   "bad.exe",
+				Size:   10,
+				Type:   "application/octet-stream",
+				Err:    moja.ErrNotAccepted,
+				Upload: u,
+			},
+			{
+				Ref:    "3",
+				Name:   "retry.pdf",
+				Size:   2048,
+				Type:   "application/pdf",
+				Err:    moja.ErrUploadFailed,
+				Upload: u,
+			},
+		}
+		return u
+	}
+
+	drawn["file_upload"] = func(name string) templ.Component {
+		switch name {
+		case "disabled and errors":
+			return ui.FileUpload(ui.FileUploadProps{
+				ID:       "fu",
+				Upload:   makeBase(),
+				OnCancel: moja.Post("cancel"),
+				Disabled: true,
+				Errors:   []string{"Attach one"},
+				Class:    "mt-2",
+			})
+		case "compact no preview":
+			return ui.FileUpload(ui.FileUploadProps{
+				ID:          "fu",
+				Upload:      makeEntries(),
+				OnCancel:    moja.Post("cancel"),
+				Compact:     true,
+				HidePreview: true,
+			})
+		case "entries with preview and retry":
+			return ui.FileUpload(ui.FileUploadProps{
+				ID:       "fu",
+				Upload:   makeEntries(),
+				OnCancel: moja.Post("cancel"),
+				Animate:  true,
+				Icon:     "image",
+			})
+		}
+		return nil
+	}
+}

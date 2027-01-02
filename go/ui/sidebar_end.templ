@@ -1,0 +1,120 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarEndProps configures a page between a main menu and a second details sidebar.
+type SidebarEndProps struct {
+	ID                  string
+	Items               []SidebarNavItem
+	Current             string
+	Brand               string
+	BrandNote           string
+	BrandIcon           string
+	User                *SidebarUser
+	Breadcrumb          []PagePathItem
+	Collapsed           bool
+	OnOpenChange        moja.JS
+	Cookie              string
+	NoCookie            bool
+	Shortcut            string
+	NoShortcut          bool
+	Label               string
+	SidebarClass        string
+	DetailsTitle        string
+	DetailsCollapsed    bool
+	OnDetailsOpenChange moja.JS
+	// DetailsCookie defaults to "sidebar_end_state".
+	DetailsCookie   string
+	NoDetailsCookie bool
+	AccountMenu     templ.Component
+	Actions         templ.Component
+	// Details renders the body of the end sidebar.
+	Details func(SidebarContext) templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// SidebarEnd renders a page with a start menu sidebar and an end details sidebar.
+func SidebarEnd(p SidebarEndProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarEnd: needs an ID"))
+	}
+	if p.Details == nil {
+		return failed(errors.New("SidebarEnd: needs Details"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSimplePath(p.Items, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      sidebarEndActions(p),
+		Beside:       sidebarEndDetails(p),
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return SidebarNav(SidebarNavProps{
+				ID:      p.ID,
+				Items:   p.Items,
+				Current: p.Current,
+				SB:      sb,
+			})
+		},
+	})
+}
+
+templ sidebarEndActions(p SidebarEndProps) {
+	if p.Actions != nil {
+		@p.Actions
+	}
+	@SidebarTrigger(SidebarTriggerProps{
+		For:   p.ID + "-details",
+		Label: moja.T(ctx, "Toggle details"),
+		Class: "-me-1 max-md:size-10 [&_svg]:-scale-x-100 rtl:[&_svg]:scale-x-100",
+	})
+}
+
+templ sidebarEndDetails(p SidebarEndProps) {
+	{{ heading := or(p.DetailsTitle, moja.T(ctx, "Details")) }}
+	@Sidebar(SidebarProps{
+		ID:           p.ID + "-details",
+		Side:         "end",
+		Collapsed:    p.DetailsCollapsed,
+		OnOpenChange: p.OnDetailsOpenChange,
+		Cookie:       or(p.DetailsCookie, "sidebar_end_state"),
+		NoCookie:     p.NoDetailsCookie,
+		NoShortcut:   true,
+		Label:        heading,
+		Class:        p.SidebarClass,
+		Content: func(sb SidebarContext) templ.Component {
+			return sidebarEndDetailsBody(heading, p.Details, sb)
+		},
+	})
+}
+
+templ sidebarEndDetailsBody(heading string, details func(SidebarContext) templ.Component, sb SidebarContext) {
+	<div class="flex min-h-14 shrink-0 items-center border-b border-sidebar-border px-4">
+		<h2 class="truncate text-sm font-medium">{ heading }</h2>
+	</div>
+	@SidebarContent(PartProps{Class: "gap-4 p-4 text-sm"}) {
+		@details(sb)
+	}
+}

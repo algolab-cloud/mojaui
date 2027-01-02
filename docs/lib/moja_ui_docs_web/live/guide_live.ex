@@ -24,7 +24,7 @@ defmodule MojaUIDocsWeb.GuideLive do
   alias MojaUIDocs.{ComponentPage, Guides}
 
   @sections [
-    start: ~w(introduction installation cli blocks),
+    start: ~w(introduction installation go cli blocks),
     look: ~w(theming dark-mode rtl languages),
     build: ~w(forms data-table charts ai-chat javascript),
     keep: ~w(testing accessibility browser-support updating registry ai),
@@ -51,6 +51,7 @@ defmodule MojaUIDocsWeb.GuideLive do
 
   defp title("introduction"), do: dgettext("docs", "Introduction")
   defp title("installation"), do: dgettext("docs", "Installation")
+  defp title("go"), do: dgettext("docs", "Go and htmx")
   defp title("cli"), do: dgettext("docs", "Commands")
   defp title("blocks"), do: dgettext("docs", "Blocks")
   defp title("theming"), do: dgettext("docs", "Theming")

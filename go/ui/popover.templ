@@ -1,0 +1,208 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// PopoverProps: every part takes the popover's ID as its For.
+type PopoverProps struct {
+	ID           string
+	Open         bool
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+const popoverContent = "z-50 m-0 w-72 origin-(--transform-origin) rounded-md border bg-popover p-4 " +
+	"text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+	"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+	"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+	"motion-reduce:transition-none"
+
+// Popover is a floating panel beside its trigger whose content stays live while open.
+func Popover(p PopoverProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Popover: needs an ID"))
+	}
+	return popover(p)
+}
+
+templ popover(p PopoverProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Strategy:     "attrs",
+		Open:         p.Open,
+		OnOpenChange: p.OnOpenChange,
+		Class:        moja.CN("contents", p.Class),
+		Attrs:        p.Attrs,
+	}) {
+		<ui-popover data-moja-el id={ p.ID + "-popover" } { moja.PartAttrs()... }>
+			{ children... }
+		</ui-popover>
+	}
+}
+
+// PopoverTriggerProps: the trigger draws its own button, defaulting to outline.
+type PopoverTriggerProps struct {
+	For     string
+	Variant string
+	Size    string
+	Label   string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// PopoverTrigger is the button that opens and closes the popover.
+func PopoverTrigger(p PopoverTriggerProps) templ.Component {
+	variant := or(p.Variant, "outline")
+	classes, err := ButtonClasses(variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("PopoverTrigger: %w", err))
+	}
+	if strings.HasPrefix(p.Size, "icon") && p.Label == "" {
+		return failed(fmt.Errorf("PopoverTrigger: size %q shows only an icon, so it needs a Label", p.Size))
+	}
+	return popoverTrigger(p, moja.CN(classes, p.Class))
+}
+
+templ popoverTrigger(p PopoverTriggerProps, classes string) {
+	<ui-popover-trigger id={ p.For + "-trigger" } { moja.PartAttrs()... }>
+		<button
+			type="button"
+			id={ p.For + "-trigger-button" }
+			class={ classes }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-popover-trigger>
+}
+
+// PopoverPartProps is for a part that takes its id from the popover.
+type PopoverPartProps struct {
+	For string
+	// ID replaces the id made from For. A second PopoverClose needs one.
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// PopoverAnchor marks another element to place PopoverContent against.
+templ PopoverAnchor(p PopoverPartProps) {
+	<div
+		id={ or(p.ID, p.For+"-anchor") }
+		data-slot="popover-anchor"
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// PopoverClose wraps one button, which closes the popover.
+templ PopoverClose(p PopoverPartProps) {
+	<ui-popover-close
+		id={ or(p.ID, p.For+"-close") }
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ moja.WrapperAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-popover-close>
+}
+
+// PopoverContentProps configures the popover panel.
+type PopoverContentProps struct {
+	For string
+	// Side: bottom (the default), top, right or left.
+	Side string
+	// Align: start (the default), center or end.
+	Align string
+	// SideOffset defaults to 4 px when nil.
+	SideOffset  *int
+	AlignOffset int
+	// Anchor places the content against PopoverAnchor instead of the trigger.
+	Anchor bool
+	Class  string
+	Attrs  templ.Attributes
+}
+
+// PopoverContent is the floating panel of a Popover.
+func PopoverContent(p PopoverContentProps) templ.Component {
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+	switch {
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("PopoverContent %q: invalid Side %q", p.For, p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("PopoverContent %q: invalid Align %q", p.For, p.Align))
+	}
+	sideOffset := 4
+	if p.SideOffset != nil {
+		sideOffset = *p.SideOffset
+	}
+	return popoverContentView(p, sideOffset)
+}
+
+templ popoverContentView(p PopoverContentProps, sideOffset int) {
+	<ui-popover-content
+		hidden
+		id={ p.For + "-content" }
+		side={ p.Side }
+		align={ p.Align }
+		side-offset={ strconv.Itoa(sideOffset) }
+		align-offset={ strconv.Itoa(p.AlignOffset) }
+		if p.Anchor {
+			anchor={ "#" + p.For + "-anchor" }
+		}
+		class={ moja.CN(popoverContent, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-popover-content>
+}
+
+// PopoverHeader groups the title and description of a Popover.
+templ PopoverHeader(p PartProps) {
+	<div data-slot="popover-header" class={ moja.CN("flex flex-col gap-1 text-sm", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// PopoverTitle names the popover.
+templ PopoverTitle(p PopoverPartProps) {
+	<ui-popover-title
+		id={ or(p.ID, p.For+"-title") }
+		class={ moja.CN("block font-medium", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-popover-title>
+}
+
+// PopoverDescription describes the popover.
+templ PopoverDescription(p PopoverPartProps) {
+	<ui-popover-description
+		id={ or(p.ID, p.For+"-description") }
+		class={ moja.CN("block text-muted-foreground", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-popover-description>
+}

@@ -1,0 +1,505 @@
+package examples
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("attachment/demo", attachmentDemo)
+	static("attachment/group", attachmentGroup)
+	static("attachment/image", attachmentImage)
+	static("attachment/rtl", attachmentRTL)
+	static("attachment/sizes", attachmentSizes)
+	static("attachment/states", attachmentStates)
+	live("attachment/trigger", func() Example { return &attachmentTrigger{} })
+	live("attachment/upload", func() Example {
+		return &attachmentUpload{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+				MaxEntries:  3,
+				MaxFileSize: 200_000,
+				Auto:        true,
+			}),
+		}
+	})
+}
+
+templ attachmentDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					site-survey.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					2.4 MB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Remove site-survey.pdf")}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "image"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					entrance-photo.jpg
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					860 KB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Remove entrance-photo.jpg")}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{State: "uploading", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					quote-march.xlsx
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					{ tr(ctx, "Uploading, 64%") }
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Cancel the upload")}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": tr(ctx, "Monthly reports")}}) {
+			for n := 1; n <= 6; n++ {
+				@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-52 shrink-0"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ tr(ctx, "Report %{n}", "n", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*140) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func attachmentScene(hue int) templ.SafeURL {
+	svg := fmt.Sprintf(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">`+
+			`<rect width="160" height="120" fill="hsl(%d 40%% 82%%)"/>`+
+			`<circle cx="118" cy="34" r="16" fill="hsl(%d 60%% 94%%)"/>`+
+			`<path d="M0 120 52 52l34 44 22-26 52 50z" fill="hsl(%d 28%% 42%%)"/></svg>`,
+		hue, hue, hue,
+	)
+	return templ.SafeURL(drawing(svg))
+}
+
+templ attachmentImage() {
+	{{
+		photos := []struct {
+			name string
+			hue  int
+		}{
+			{"hill.jpg", 205},
+			{"farm.jpg", 140},
+			{"sunset.jpg", 30},
+		}
+	}}
+	<div id="example" class="w-full min-w-0 p-6">
+		@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{"aria-label": tr(ctx, "Photos")}}) {
+			for _, photo := range photos {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{Variant: "image"}) {
+						<img src={ attachmentScene(photo.hue) } alt=""/>
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ photo.name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							JPG
+						}
+					}
+					@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: tr(ctx, "Open %{name}", "name", photo.name)})
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					contract.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Remove")}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentSizes() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ tr(ctx, "Default size") }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "sm", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ tr(ctx, "Small") }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "xs", Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ tr(ctx, "Extra small") }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					1.2 MB
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentStates() {
+	<div id="example" class="flex w-full max-w-xl flex-col gap-6 p-6">
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{State: "idle"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						{ tr(ctx, "Add a file") }
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						{ tr(ctx, "Drop it here") }
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: tr(ctx, "Add a file")})
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "uploading"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						budget-2027.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						42%
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "processing"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						meeting-notes.txt
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						{ tr(ctx, "Reading the file") }
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "error"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "circle-alert"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						holiday.exe
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						{ tr(ctx, "This kind of file is not allowed") }
+					}
+				}
+				@ui.AttachmentActions(ui.PartProps{}) {
+					@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Remove")}) {
+						@ui.Icon(ui.IconProps{Name: "x"})
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{State: "done"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						contract.pdf
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						1.2 MB
+					}
+				}
+				@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: tr(ctx, "Open contract.pdf")})
+			}
+		</div>
+		<div class="flex flex-col items-start gap-3">
+			@ui.Attachment(ui.AttachmentProps{Size: "sm"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						{ tr(ctx, "A small one") }
+					}
+					@ui.AttachmentDescription(ui.PartProps{}) {
+						96 KB
+					}
+				}
+			}
+			@ui.Attachment(ui.AttachmentProps{Size: "xs"}) {
+				@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+					@ui.Icon(ui.IconProps{Name: "scroll-text"})
+				}
+				@ui.AttachmentContent(ui.PartProps{}) {
+					@ui.AttachmentTitle(ui.PartProps{}) {
+						{ tr(ctx, "An extra small one") }
+					}
+				}
+			}
+		</div>
+		@ui.AttachmentGroup(ui.PartProps{}) {
+			for n := 1; n <= 4; n++ {
+				@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "scroll-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ tr(ctx, "Page %{n}", "n", n) + ".pdf" }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ strconv.Itoa(n*120) + " KB" }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type attachmentTrigger struct {
+	opened bool
+}
+
+func (a *attachmentTrigger) handle(e *Event) {
+	if e.Name == "open" {
+		a.opened = true
+	}
+}
+
+templ (a *attachmentTrigger) view() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-3 p-6">
+		@ui.Attachment(ui.AttachmentProps{Class: "w-full"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					contract.pdf
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					{ tr(ctx, "Press to open") }
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: tr(ctx, "Remove contract.pdf")}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+			@ui.AttachmentTrigger(ui.AttachmentTriggerProps{
+				Label: tr(ctx, "Open contract.pdf"),
+				Attrs: moja.OnClick(moja.Post("open")),
+			})
+		}
+		<p role="status" class="text-sm text-muted-foreground">
+			if a.opened {
+				{ tr(ctx, "The server opened the file.") }
+			} else {
+				{ tr(ctx, "Nothing opened yet.") }
+			}
+		</p>
+	</div>
+}
+
+type attachmentUpload struct {
+	files *moja.Upload
+}
+
+func (u *attachmentUpload) uploads() []*moja.Upload { return []*moja.Upload{u.files} }
+
+func (u *attachmentUpload) handle(e *Event) {
+	if e.Name == "cancel" {
+		u.files.Cancel(e.get("ref"))
+	}
+}
+
+func attachmentUploadErrorText(ctx context.Context, err error) string {
+	switch {
+	case errors.Is(err, moja.ErrTooLarge):
+		return tr(ctx, "The file is larger than 200 KB")
+	case errors.Is(err, moja.ErrNotAccepted):
+		return tr(ctx, "This kind of file is not allowed")
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return tr(ctx, "Too many files")
+	default:
+		return tr(ctx, "The file could not be uploaded")
+	}
+}
+
+func attachmentUploadState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func attachmentUploadDescribe(ctx context.Context, e *moja.UploadEntry) string {
+	if e.Err != nil {
+		return attachmentUploadErrorText(ctx, e.Err)
+	}
+	if e.Done {
+		if e.Size < 1000 {
+			return fmt.Sprintf("%d B", e.Size)
+		}
+		return fmt.Sprintf("%.1f KB", math.Round(float64(e.Size)/100.0)/10.0)
+	}
+	return fmt.Sprintf("%d%%", e.Progress())
+}
+
+func attachmentUploadRoleAttrs(state string) templ.Attributes {
+	if state == "error" {
+		return templ.Attributes{"role": "alert"}
+	}
+	return nil
+}
+
+templ (u *attachmentUpload) view() {
+	{{ btnCls, _ := ui.ButtonClasses("outline", "") }}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4 p-6">
+		<form id="example-form" { moja.On("change", moja.Post("validate"))... } class="flex flex-col gap-3">
+			@moja.FileInput(u.files, templ.Attributes{"class": "peer sr-only"})
+			<label
+				for={ u.files.ID }
+				class={ moja.CN(btnCls, "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+				data-testid="pick-file"
+			>
+				@ui.Icon(ui.IconProps{Name: "plus"})
+				{ tr(ctx, "Choose files") }
+			</label>
+			<p class="text-xs text-muted-foreground">
+				{ tr(ctx, "Images, text or PDF, up to 200 KB each.") }
+			</p>
+		</form>
+		if u.files.Err() != nil {
+			<p class="text-sm text-destructive" role="alert" data-testid="upload-error">
+				{ attachmentUploadErrorText(ctx, u.files.Err()) }
+			</p>
+		}
+		<div id="example-list" class="flex flex-col items-start gap-3">
+			for _, entry := range u.files.Entries {
+				{{ state := attachmentUploadState(entry) }}
+				@ui.Attachment(ui.AttachmentProps{ID: "example-" + entry.Ref, State: state}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						if state == "uploading" {
+							@ui.Spinner(ui.SpinnerProps{})
+						}
+						if state == "error" {
+							@ui.Icon(ui.IconProps{Name: "circle-alert"})
+						}
+						if state == "done" {
+							@ui.Icon(ui.IconProps{Name: "scroll-text"})
+						}
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ entry.Name }
+						}
+						@ui.AttachmentDescription(ui.PartProps{Attrs: attachmentUploadRoleAttrs(state)}) {
+							{ attachmentUploadDescribe(ctx, entry) }
+						}
+					}
+					@ui.AttachmentActions(ui.PartProps{}) {
+						@ui.AttachmentAction(ui.AttachmentActionProps{
+							Label: tr(ctx, "Remove %{name}", "name", entry.Name),
+							Attrs: moja.Attrs(moja.OnClick(moja.Post("cancel")), templ.Attributes{"phx-value-ref": entry.Ref}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "x"})
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}

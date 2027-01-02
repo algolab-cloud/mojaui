@@ -1,0 +1,61 @@
+{
+ "examples": {
+  "action": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSonnerAction() Example { return &sonnerAction{} }\n\ntype sonnerAction struct{ archived, undone int }\n\nfunc (s *sonnerAction) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"archive\":\n\t\ts.archived++\n\t\te.then(moja.Toast{\n\t\t\tTitle: \"Message archived\", Action: \"Undo\", ActionPost: \"undo\", ActionTarget: \"#example\",\n\t\t}.Show())\n\tcase \"undo\":\n\t\ts.archived = max(s.archived-1, 0)\n\t\ts.undone++\n\t}\n}\n\ntempl (s *sonnerAction) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t@ui.Button(ui.ButtonProps{ID: \"sonner-archive\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"archive\"))}) {\n\t\t\tArchive message\n\t\t}\n\t\t<p id=\"sonner-archived\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Archived: %v\", s.archived) }\n\t\t</p>\n\t\t<p id=\"sonner-undone\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Undone: %v\", s.undone) }\n\t\t</p>\n\t</div>\n}\n",
+  "flash": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSonnerFlash() Example { return sonnerFlash{} }\n\n// Messages for the page that comes next. On the same page, a toast with the\n// answer is enough.\ntype sonnerFlash struct{}\n\nfunc (sonnerFlash) handle(e *Event) {\n\tto := \"/next\"\n\tswitch e.Name {\n\tcase \"flash\":\n\t\tto = \"/\"\n\t\tswitch e.get(\"kind\") {\n\t\tcase \"info\":\n\t\t\te.Flash.Set(\"info\", \"Your profile was updated.\")\n\t\tcase \"success\":\n\t\t\te.Flash.Set(\"success\", \"The invoice was sent.\")\n\t\tcase \"error\":\n\t\t\te.Flash.Set(\"error\", \"The payment failed.\")\n\t\t}\n\tcase \"save-and-continue\":\n\t\te.Flash.Set(\"success\", \"Saved. This is the next page.\")\n\t}\n\te.then(moja.Visit(to))\n}\n\ntempl (sonnerFlash) view() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2\">\n\t\tfor _, kind := range [][2]string{{\"info\", \"Info\"}, {\"success\", \"Success\"}, {\"error\", \"Error\"}} {\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID: \"sonner-flash-\" + kind[0], Variant: \"outline\",\n\t\t\t\tAttrs: templ.Attributes{\"phx-click\": \"flash\", \"phx-value-kind\": kind[0]},\n\t\t\t}) {\n\t\t\t\t{ kind[1] }\n\t\t\t}\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{ID: \"sonner-flash-save\", Attrs: moja.OnClick(moja.Post(\"save-and-continue\"))}) {\n\t\t\tSave and continue\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{ID: \"sonner-flash-continue\", Variant: \"ghost\", Attrs: moja.OnClick(moja.Post(\"continue\"))}) {\n\t\t\tContinue without saving\n\t\t}\n\t</div>\n}\n",
+  "promise_like": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSonnerPromiseLike() Example { return &sonnerPromiseLike{} }\n\n// While the work goes on, the page asks for its end. The work here is a timer.\ntype sonnerPromiseLike struct{ saving bool }\n\nfunc (s *sonnerPromiseLike) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"save\":\n\t\ts.saving = true\n\t\te.then(moja.Toast{Title: \"Saving settings…\", ID: \"settings-save\", Variant: \"loading\"}.Show())\n\t\te.after(1500*time.Millisecond, \"saved\", nil)\n\tcase \"saved\":\n\t\ts.saving = false\n\t\te.then(moja.Toast{\n\t\t\tTitle: \"Settings saved\", Description: \"Your changes are live.\", ID: \"settings-save\", Variant: \"success\",\n\t\t}.Show())\n\t}\n}\n\ntempl (s *sonnerPromiseLike) view() {\n\t<div id=\"example\">\n\t\t@ui.Button(ui.ButtonProps{ID: \"sonner-save\", Loading: s.saving, Attrs: moja.OnClick(moja.Post(\"save\"))}) {\n\t\t\tSave settings\n\t\t}\n\t</div>\n}\n",
+  "push_event": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSonnerPushEvent() Example { return sonnerPushEvent{} }\n\ntype sonnerPushEvent struct{}\n\nfunc (sonnerPushEvent) handle(e *Event) {\n\te.then(moja.Toast{\n\t\tTitle: \"Event has been created\", Description: \"Sunday, December 03, 2023 at 9:00 AM\",\n\t\tDuration: 2 * time.Second,\n\t}.Show())\n}\n\ntempl (sonnerPushEvent) view() {\n\t<div id=\"example\">\n\t\t@ui.Button(ui.ButtonProps{ID: \"sonner-push\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"show\"))}) {\n\t\t\tShow toast\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSonnerVariants() Example { return sonnerVariants{} }\n\ntype sonnerVariants struct{}\n\nfunc (sonnerVariants) handle(e *Event) {\n\ttext := map[string]string{\n\t\t\"default\": \"Event has been created\",\n\t\t\"success\": \"Event has been created\",\n\t\t\"info\":    \"Be at the area 10 minutes before the event time\",\n\t\t\"warning\": \"Event start time cannot be earlier than 8am\",\n\t\t\"error\":   \"Event has not been created\",\n\t}[e.get(\"variant\")]\n\tif text != \"\" {\n\t\te.then(moja.Toast{Title: text, Variant: e.get(\"variant\")}.Show())\n\t}\n}\n\ntempl (sonnerVariants) view() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2\">\n\t\tfor _, variant := range [][2]string{\n\t\t\t{\"default\", \"Default\"}, {\"success\", \"Success\"}, {\"info\", \"Info\"},\n\t\t\t{\"warning\", \"Warning\"}, {\"error\", \"Error\"},\n\t\t} {\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID: \"sonner-variant-\" + variant[0], Variant: \"outline\",\n\t\t\t\tAttrs: templ.Attributes{\"phx-click\": \"show\", \"phx-value-variant\": variant[0]},\n\t\t\t}) {\n\t\t\t\t{ variant[1] }\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Toaster",
+   "call": "Toaster(p ToasterProps)",
+   "doc": "Toaster is the corner of the page where toasts show.",
+   "props": "ToasterProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Flash",
+     "type": "map[string]string",
+     "doc": "Flash are messages to show when the page opens, such as after a redirect: info, success, warning or error, and the text. The app keeps them in its session and forgets them when it draws the page."
+    },
+    {
+     "name": "Position",
+     "type": "string",
+     "doc": "bottom-end (the default), bottom-start, bottom-center, top-end, top-start or top-center."
+    },
+    {
+     "name": "Duration",
+     "type": "int",
+     "doc": "Duration is how long a toast stays, in milliseconds: 4000 by default."
+    },
+    {
+     "name": "Visible",
+     "type": "int",
+     "doc": "Visible is how many show at once, 3 by default. The rest wait."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the name of the region, \"Notifications\" by default."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

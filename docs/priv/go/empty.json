@@ -1,0 +1,151 @@
+{
+ "examples": {
+  "avatar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyAvatar() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{}) {\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{Size: \"lg\"}) {\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tNK\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNeema is offline\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tLeave a message and they will see it later.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\tLeave a message\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "avatar_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyAvatarGroup() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{}) {\n\t\t\t\t\t@ui.AvatarGroup(ui.AvatarGroupProps{}) {\n\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\tAJ\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\tBM\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\tNK\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo one in this team\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tInvite your colleagues to answer calls with you.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\tInvite\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "background": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyBackground() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{Class: \"bg-muted/50\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo notifications\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tYou are up to date.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\tRefresh\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyHover() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Empty(ui.EmptyProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"stack\", Hover: \"spread\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo files yet\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tUpload a file to share it with the team.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\tUpload a file\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "inbox": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyInbox() {\n\t<div id=\"example\" class=\"flex w-full p-6\">\n\t\t@ui.Empty(ui.EmptyProps{Class: \"border\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"inbox\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tYour inbox is empty\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tNew messages will show up here. You can also\n\t\t\t\t\t<a href=\"#compose\">write the first one</a>.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t<div class=\"flex flex-wrap justify-center gap-2\">\n\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\tWrite a message\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\tImport messages\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "input_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyInputGroup() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tPage not found\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tSearch for what you need instead.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.InputGroup(ui.InputGroupProps{Class: \"sm:w-3/4\"}) {\n\t\t\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\t\t\"placeholder\": \"Search pages…\",\n\t\t\t\t\t\t},\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyLooks() {\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-4 sm:grid-cols-2\">\n\t\t@ui.Empty(ui.EmptyProps{Variant: \"outline\", Size: \"sm\", Animate: true}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"stack\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo files yet\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tUpload a file to share it with the team.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\tUpload a file\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Empty(ui.EmptyProps{Variant: \"muted\", Size: \"sm\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo reminders today\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tNew ones show up here in the morning.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "no_results": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyNoResults() {\n\t<div id=\"example\" class=\"flex w-full p-6\">\n\t\t@ui.Empty(ui.EmptyProps{Class: \"border\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo results found\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tNothing matches your filters. Try fewer words, or clear them.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tClear filters\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "outline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyOutline() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{Class: \"border border-dashed\"}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"upload\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo files yet\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tUpload a file to share it with the team.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\tUpload a file\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl emptyRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Empty(ui.EmptyProps{}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"inbox\", Class: \"size-6\"})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tNo messages\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tNew messages show here.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\tWrite a message\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Empty",
+   "call": "Empty(p EmptyProps)",
+   "doc": "Empty shows what a list, table or page displays when there is nothing yet.",
+   "props": "EmptyProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default (none), outline (dashed border) or muted (quiet fill)."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, or sm for a card or narrow column."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate staggers the parts in when it first shows."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmptyHeader",
+   "call": "EmptyHeader(p PartProps)",
+   "doc": "EmptyHeader groups the media, title and description.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmptyMedia",
+   "call": "EmptyMedia(p EmptyMediaProps)",
+   "doc": "EmptyMedia renders an icon tile, a stack of tiles, or plain media.",
+   "props": "EmptyMediaProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default (plain), icon (muted tile) or stack (three fanned tiles)."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or spread (only valid with Variant \"stack\")."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmptyTitle",
+   "call": "EmptyTitle(p PartProps)",
+   "doc": "EmptyTitle is the title of an Empty state.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmptyDescription",
+   "call": "EmptyDescription(p PartProps)",
+   "doc": "EmptyDescription is the line under the title; links inside are underlined.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "EmptyContent",
+   "call": "EmptyContent(p PartProps)",
+   "doc": "EmptyContent holds the actions of an Empty state.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,427 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// 40 px to touch on a phone, where the menu is in a sheet.
+const (
+	sidebarSimpleButton = "max-md:h-10"
+	sidebarSimpleBadge  = "max-md:peer-data-[size=default]/menu-button:top-2.5"
+)
+
+// SidebarNavItem is one item in a sidebar navigation menu.
+type SidebarNavItem struct {
+	ID       string
+	Label    string
+	Icon     string
+	Href     string
+	Patch    string
+	Count    string
+	Open     bool
+	Children []SidebarNavItem
+}
+
+// SidebarNavGroup is a labelled group of navigation items.
+type SidebarNavGroup struct {
+	ID    string
+	Label string
+	Items []SidebarNavItem
+	// Closed starts a collapsible group collapsed (false = expanded, the default).
+	Closed bool
+}
+
+// SidebarUser is the signed-in person shown in the account menu.
+type SidebarUser struct {
+	Name  string
+	Email string
+}
+
+// PagePathItem is one level in the header breadcrumb path.
+type PagePathItem struct {
+	Label string
+	Href  string
+	Patch string
+}
+
+// SidebarSimpleProps configures a page with a sidebar, breadcrumb header, and account menu.
+type SidebarSimpleProps struct {
+	// ID is required; the sidebar is ID+"-sidebar".
+	ID        string
+	Current   string
+	Items     []SidebarNavItem
+	Brand     string
+	BrandNote string
+	// BrandIcon defaults to "layout-dashboard".
+	BrandIcon string
+	User      *SidebarUser
+	// Breadcrumb overrides the header path; nil defaults to the current item.
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	// PageTag: "main" (default) or "div".
+	PageTag     string
+	AccountMenu templ.Component
+	Actions     templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// SidebarSimple renders an app page with a sidebar, breadcrumb header, and account menu.
+func SidebarSimple(p SidebarSimpleProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarSimple: needs an ID"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSimplePath(p.Items, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		PageTag:      p.PageTag,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return SidebarNav(SidebarNavProps{
+				ID:      p.ID,
+				Items:   p.Items,
+				Current: p.Current,
+				SB:      sb,
+			})
+		},
+	})
+}
+
+func sidebarSimplePath(items []SidebarNavItem, current string) []PagePathItem {
+	for _, item := range items {
+		if item.ID == current {
+			return []PagePathItem{{Label: item.Label}}
+		}
+	}
+	return nil
+}
+
+// SidebarLayoutProps configures the shared frame of a sidebar block.
+type SidebarLayoutProps struct {
+	// Collapsible: "offcanvas" (default) or "icon".
+	Collapsible string
+	// Variant: "sidebar" (default), "floating", or "inset".
+	Variant string
+	// Rail adds a thin toggle strip on the sidebar's edge.
+	Rail bool
+	// NoLandmark omits the wrapping <nav> when the menu renders its own.
+	NoLandmark bool
+	// Width overrides --sidebar-width when non-empty.
+	Width        string
+	ID           string
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	// PageTag: "main" (default) or "div".
+	PageTag     string
+	AccountMenu templ.Component
+	Actions     templ.Component
+	Beside      templ.Component
+	Head        func(SidebarContext) templ.Component
+	Foot        func(SidebarContext) templ.Component
+	Nav         func(SidebarContext) templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// SidebarLayout renders the shared frame: sidebar, header with breadcrumb, and page body.
+func SidebarLayout(p SidebarLayoutProps) templ.Component {
+	p.Collapsible = or(p.Collapsible, "offcanvas")
+	p.Variant = or(p.Variant, "sidebar")
+	p.PageTag = or(p.PageTag, "main")
+	p.BrandIcon = or(p.BrandIcon, "layout-dashboard")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarLayout: needs an ID"))
+	case p.Collapsible != "offcanvas" && p.Collapsible != "icon":
+		return failed(fmt.Errorf("SidebarLayout %q: invalid Collapsible %q (allowed: offcanvas, icon)", p.ID, p.Collapsible))
+	case !slices.Contains([]string{"sidebar", "floating", "inset"}, p.Variant):
+		return failed(fmt.Errorf("SidebarLayout %q: invalid Variant %q (allowed: sidebar, floating, inset)", p.ID, p.Variant))
+	case p.PageTag != "main" && p.PageTag != "div":
+		return failed(fmt.Errorf("SidebarLayout %q: invalid PageTag %q (allowed: main, div)", p.ID, p.PageTag))
+	case p.Nav == nil:
+		return failed(fmt.Errorf("SidebarLayout %q: needs Nav", p.ID))
+	}
+	return sidebarLayout(p)
+}
+
+templ sidebarLayout(p SidebarLayoutProps) {
+	{{
+		label := or(p.Label, moja.T(ctx, "Main menu"))
+		var style templ.SafeCSS
+		if p.Width != "" {
+			style = templ.SafeCSS("--sidebar-width: " + p.Width + ";")
+		}
+	}}
+	@SidebarProvider(SidebarProviderProps{Class: p.Class, Style: style, Attrs: p.Attrs}) {
+		@Sidebar(SidebarProps{
+			ID:           p.ID + "-sidebar",
+			Collapsible:  p.Collapsible,
+			Variant:      p.Variant,
+			Collapsed:    p.Collapsed,
+			OnOpenChange: p.OnOpenChange,
+			Cookie:       p.Cookie,
+			NoCookie:     p.NoCookie,
+			Shortcut:     p.Shortcut,
+			NoShortcut:   p.NoShortcut,
+			Label:        label,
+			Class:        p.SidebarClass,
+			Content: func(sb SidebarContext) templ.Component {
+				return sidebarLayoutBody(p, sb, label)
+			},
+		})
+		@SidebarInset(SidebarInsetProps{Tag: p.PageTag, Class: "min-w-0"}) {
+			<header class="flex min-h-14 shrink-0 items-center gap-2 border-b px-4">
+				@SidebarTrigger(SidebarTriggerProps{For: p.ID + "-sidebar", Class: "-ms-1 max-md:size-10"})
+				if len(p.Breadcrumb) > 0 {
+					@Separator(SeparatorProps{Orientation: "vertical", Class: "me-2 max-h-4"})
+					@PagePath(PagePathProps{Items: p.Breadcrumb})
+				}
+				if p.Actions != nil {
+					<div class="ms-auto flex shrink-0 items-center gap-2">
+						@p.Actions
+					</div>
+				}
+			</header>
+			<div data-slot="page" class="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+				{ children... }
+			</div>
+		}
+		if p.Beside != nil {
+			@p.Beside
+		}
+	}
+}
+
+templ sidebarLayoutBody(p SidebarLayoutProps, sb SidebarContext, label string) {
+	if p.Head != nil {
+		@SidebarHeader(PartProps{}) {
+			@p.Head(sb)
+		}
+	} else if p.Brand != "" {
+		@SidebarHeader(PartProps{}) {
+			@SidebarBrand(SidebarBrandProps{Name: p.Brand, Note: p.BrandNote, Icon: p.BrandIcon})
+		}
+	}
+	@SidebarContent(PartProps{}) {
+		if !p.NoLandmark {
+			<nav aria-label={ label } class="contents">
+				@p.Nav(sb)
+			</nav>
+		} else {
+			@p.Nav(sb)
+		}
+	}
+	if p.User != nil || p.Foot != nil {
+		@SidebarFooter(PartProps{}) {
+			if p.Foot != nil {
+				@p.Foot(sb)
+			}
+			if p.User != nil {
+				@AccountMenu(AccountMenuProps{ID: p.ID + "-account" + sb.Suffix, User: *p.User}) {
+					if p.AccountMenu != nil {
+						@p.AccountMenu
+					}
+				}
+			}
+		}
+	}
+	if p.Rail {
+		@SidebarRail(SidebarRailProps{})
+	}
+}
+
+// SidebarBrandProps configures the app mark, name, and note at the top of a sidebar.
+type SidebarBrandProps struct {
+	Name string
+	Note string
+	// Icon defaults to "layout-dashboard".
+	Icon string
+}
+
+// SidebarBrand renders the app's mark, name, and optional subtitle.
+templ SidebarBrand(p SidebarBrandProps) {
+	<div data-slot="sidebar-brand" class="flex h-10 items-center gap-2 overflow-hidden">
+		<span class="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:mx-auto">
+			@Icon(IconProps{Name: or(p.Icon, "layout-dashboard")})
+		</span>
+		<span class="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
+			<span class="truncate text-sm font-semibold">{ p.Name }</span>
+			if p.Note != "" {
+				<span class="truncate text-xs text-muted-foreground">{ p.Note }</span>
+			}
+		</span>
+	</div>
+}
+
+// PagePathProps configures the header breadcrumb trail.
+type PagePathProps struct {
+	Items []PagePathItem
+}
+
+// PagePath renders the header breadcrumb; on small screens only the current page shows.
+templ PagePath(p PagePathProps) {
+	{{ last := len(p.Items) - 1 }}
+	@Breadcrumb(BreadcrumbProps{Class: "min-w-0"}) {
+		@BreadcrumbList(PartProps{Class: "flex-nowrap"}) {
+			for i, item := range p.Items {
+				if i > 0 {
+					@BreadcrumbSeparator(BreadcrumbSeparatorProps{Class: "max-sm:hidden"})
+				}
+				@BreadcrumbItem(PartProps{Class: when(i < last, "max-sm:hidden") + when(i == last, "min-w-0")}) {
+					if i == last {
+						@BreadcrumbPage(PartProps{Class: "truncate"}) {
+							{ item.Label }
+						}
+					} else if item.Href == "" && item.Patch == "" {
+						<span>{ item.Label }</span>
+					} else {
+						@BreadcrumbLink(BreadcrumbLinkProps{Href: item.Href, Patch: item.Patch}) {
+							{ item.Label }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// AccountMenuProps configures the signed-in user button and dropdown menu.
+type AccountMenuProps struct {
+	ID   string
+	User SidebarUser
+}
+
+// AccountMenu renders the signed-in user as a sidebar button that opens their menu.
+templ AccountMenu(p AccountMenuProps) {
+	@SidebarMenu(PartProps{}) {
+		@SidebarMenuItem(PartProps{}) {
+			@DropdownMenu(DropdownMenuProps{ID: p.ID, Class: "block w-full"}) {
+				@DropdownMenuTrigger(DropdownMenuTriggerProps{Class: "flex w-full"}) {
+					@SidebarMenuButton(SidebarMenuButtonProps{ID: p.ID + "-button", Size: "lg"}) {
+						@Avatar(AvatarProps{Class: "size-8", Attrs: templ.Attributes{"aria-hidden": "true"}}) {
+							@AvatarFallback(PartProps{Class: "text-xs"}) {
+								{ sidebarSimpleInitials(p.User.Name) }
+							}
+						}
+						<span class="grid min-w-0 flex-1 text-start leading-tight">
+							<span class="truncate text-sm font-medium">{ p.User.Name }</span>
+							<span class="truncate text-xs text-muted-foreground">{ p.User.Email }</span>
+						</span>
+						@Icon(IconProps{Name: "chevrons-up-down", Class: "ms-auto"})
+					}
+				}
+				@DropdownMenuContent(DropdownMenuContentProps{Side: "top", Class: "w-56"}) {
+					@DropdownMenuLabel(DropdownMenuLabelProps{Class: "truncate text-xs font-normal text-muted-foreground"}) {
+						{ or(p.User.Email, p.User.Name) }
+					}
+					{ children... }
+				}
+			}
+		}
+	}
+}
+
+func sidebarSimpleInitials(name string) string {
+	words := strings.Fields(name)
+	if len(words) > 2 {
+		words = words[:2]
+	}
+	var b strings.Builder
+	for _, w := range words {
+		for _, r := range w {
+			b.WriteRune(r)
+			break
+		}
+	}
+	return strings.ToUpper(b.String())
+}
+
+// SidebarNavProps configures a flat list of navigation links in a sidebar.
+type SidebarNavProps struct {
+	ID       string
+	Items    []SidebarNavItem
+	Current  string
+	SB       SidebarContext
+	Tooltips bool
+	Grouped  bool
+}
+
+// SidebarNav renders one list of sidebar navigation items.
+templ SidebarNav(p SidebarNavProps) {
+	if !p.Grouped {
+		@SidebarGroup(PartProps{}) {
+			@sidebarNavList(p)
+		}
+	} else {
+		@sidebarNavList(p)
+	}
+}
+
+templ sidebarNavList(p SidebarNavProps) {
+	@SidebarMenu(PartProps{}) {
+		for _, item := range p.Items {
+			@SidebarMenuItem(PartProps{}) {
+				@SidebarMenuButton(SidebarMenuButtonProps{
+					ID:      p.ID + "-nav-" + item.ID + p.SB.Suffix,
+					Href:    item.Href,
+					Patch:   item.Patch,
+					Current: item.ID == p.Current,
+					Tooltip: when(p.Tooltips, item.Label),
+					Class:   sidebarSimpleButton,
+				}) {
+					if item.Icon != "" {
+						@Icon(IconProps{Name: item.Icon})
+					}
+					<span>{ item.Label }</span>
+				}
+				if item.Count != "" {
+					@SidebarMenuBadge(PartProps{Class: sidebarSimpleBadge}) {
+						{ item.Count }
+					}
+				}
+			}
+		}
+	}
+}

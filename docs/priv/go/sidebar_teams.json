@@ -1,0 +1,274 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarTeamsBasic() Example { return &sidebarTeamsMain{team: \"north\", page: \"overview\"} }\n\ntype sidebarTeamsMain struct {\n\tteam      string\n\tpage      string\n\tcollapsed bool\n}\n\nfunc (s *sidebarTeamsMain) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarTeamsMain) handle(e *Event) {\n\tif e.Name == \"team\" {\n\t\ts.team = e.get(\"value\")\n\t}\n}\n\ntempl (s *sidebarTeamsMain) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarTeams(ui.SidebarTeamsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tItems:        sidebarTeamsItems(ctx),\n\t\t\tItemsTitle:   \"Workspace\",\n\t\t\tCurrent:      s.page,\n\t\t\tUser:         sidebarTeamsUser(ctx),\n\t\t\tTeams:        sidebarTeamsList(ctx),\n\t\t\tTeam:         s.team,\n\t\t\tOnTeam:       moja.Post(\"team\"),\n\t\t\tProjects:     sidebarTeamsProjects(ctx),\n\t\t\tCollapsed:    s.collapsed,\n\t\t\tNoShortcut:   s.collapsed,\n\t\t\tNoCookie:     s.collapsed,\n\t\t\tAccountMenu:  sidebarTeamsAccountMenu(),\n\t\t\tTeamActions:  sidebarTeamsTeamActions(),\n\t\t\tProjectMenu:  sidebarTeamsProjectMenu,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<h1 class=\"text-xl font-semibold tracking-tight\">Overview</h1>\n\t\t\t@ui.StatBand(ui.StatBandProps{Cols: 3}) {\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Orders today\", Value: 48, Delta: \"12%\", DeltaDir: \"up\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Waiting\", Value: 7, Delta: \"3%\", DeltaDir: \"down\", DeltaGood: \"down\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Sales\", Prefix: \"TZS\", Value: \"1,284,000\"})\n\t\t\t}\n\t\t\t<section class=\"space-y-1\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-4\">\n\t\t\t\t\t<h2 class=\"text-sm font-medium\">Recent</h2>\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Size: \"sm\", Class: \"max-sm:h-10\", Patch: \"?page=orders\"}) {\n\t\t\t\t\t\tSee all\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.DataList(ui.DataListProps{ID: \"example-recent\", Unframed: true}) {\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Asha K.\", Value: \"42,000\", Sub: \"Paid by phone, 10:42\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Neema J.\", Value: \"96,000\", Sub: \"Paid in cash, 10:05\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Juma R.\", Value: \"27,000\", Sub: \"Waiting for payment\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Rehema S.\", Value: \"64,500\", Sub: \"Paid in cash, 09:20\"})\n\t\t\t\t}\n\t\t\t</section>\n\t\t}\n\t</div>\n}\n\nfunc sidebarTeamsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarTeamsList(ctx context.Context) []ui.SidebarTeam {\n\treturn []ui.SidebarTeam{\n\t\t{ID: \"north\", Name: \"North shop\", Note: \"8 people\", Icon: \"building-2\"},\n\t\t{ID: \"south\", Name: \"South shop\", Note: \"3 people\", Icon: \"shopping-cart\"},\n\t\t{ID: \"home\", Name: \"Personal\", Note: \"Only you\", Icon: \"user\"},\n\t}\n}\n\nfunc sidebarTeamsProjects(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"shop\", Label: \"Main shop\", Icon: \"shopping-cart\", Patch: \"?page=shop\"},\n\t\t{ID: \"site\", Label: \"Website\", Icon: \"globe\", Patch: \"?page=site\"},\n\t\t{ID: \"office\", Label: \"Office move\", Icon: \"building-2\", Patch: \"?page=office\"},\n\t}\n}\n\nfunc sidebarTeamsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"work\",\n\t\t\tLabel: \"Work\",\n\t\t\tIcon:  \"layout-dashboard\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Patch: \"?page=orders\"},\n\t\t\t\t{ID: \"reports\", Label: \"Reports\", Patch: \"?page=reports\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"stock\",\n\t\t\tLabel: \"Store room\",\n\t\t\tIcon:  \"package\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"products\", Label: \"Products\", Patch: \"?page=products\"},\n\t\t\t\t{ID: \"suppliers\", Label: \"Suppliers\", Patch: \"?page=suppliers\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{\n\t\t\tID:    \"setup\",\n\t\t\tLabel: \"Settings\",\n\t\t\tIcon:  \"settings\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"general\", Label: \"General\", Patch: \"?page=general\"},\n\t\t\t\t{ID: \"members\", Label: \"Members\", Patch: \"?page=members\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Patch: \"?page=billing\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarTeamsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarTeamsTeamActions() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\tAdd a team\n\t}\n}\n\ntempl sidebarTeamsProjectMenu(_ ui.SidebarNavItem) {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"folder\"})\n\t\tOpen\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"archive\"})\n\t\tArchive\n\t}\n}\n",
+  "empty": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarTeamsEmpty() Example { return &sidebarTeamsEmpty{page: \"overview\"} }\n\ntype sidebarTeamsEmpty struct{ page string }\n\nfunc (s *sidebarTeamsEmpty) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarTeamsEmpty) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarTeams(ui.SidebarTeamsProps{\n\t\t\tID:         \"example-app\",\n\t\t\tItems:      sidebarTeamsItems(ctx),\n\t\t\tItemsTitle: \"Workspace\",\n\t\t\tCurrent:    s.page,\n\t\t\tUser:       sidebarTeamsUser(ctx),\n\t\t\tTeams: []ui.SidebarTeam{\n\t\t\t\t{ID: \"north\", Name: \"North shop\", Note: \"8 people\"},\n\t\t\t},\n\t\t\tProjects:     []ui.SidebarNavItem{},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarTeamsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@ui.Empty(ui.EmptyProps{Class: \"m-auto\"}) {\n\t\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"folder\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\t\tNo projects yet\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\t\tA project keeps orders, notes and people together.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\t\tAdd a project\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarTeamsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarTeamsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"work\",\n\t\t\tLabel: \"Work\",\n\t\t\tIcon:  \"layout-dashboard\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Patch: \"?page=orders\"},\n\t\t\t\t{ID: \"reports\", Label: \"Reports\", Patch: \"?page=reports\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"stock\",\n\t\t\tLabel: \"Store room\",\n\t\t\tIcon:  \"package\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"products\", Label: \"Products\", Patch: \"?page=products\"},\n\t\t\t\t{ID: \"suppliers\", Label: \"Suppliers\", Patch: \"?page=suppliers\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{\n\t\t\tID:    \"setup\",\n\t\t\tLabel: \"Settings\",\n\t\t\tIcon:  \"settings\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"general\", Label: \"General\", Patch: \"?page=general\"},\n\t\t\t\t{ID: \"members\", Label: \"Members\", Patch: \"?page=members\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Patch: \"?page=billing\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarTeamsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",
+  "rail": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarTeamsRail() Example {\n\treturn &sidebarTeamsMain{team: \"north\", page: \"overview\", collapsed: true}\n}\n\ntype sidebarTeamsMain struct {\n\tteam      string\n\tpage      string\n\tcollapsed bool\n}\n\nfunc (s *sidebarTeamsMain) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarTeamsMain) handle(e *Event) {\n\tif e.Name == \"team\" {\n\t\ts.team = e.get(\"value\")\n\t}\n}\n\ntempl (s *sidebarTeamsMain) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarTeams(ui.SidebarTeamsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tItems:        sidebarTeamsItems(ctx),\n\t\t\tItemsTitle:   \"Workspace\",\n\t\t\tCurrent:      s.page,\n\t\t\tUser:         sidebarTeamsUser(ctx),\n\t\t\tTeams:        sidebarTeamsList(ctx),\n\t\t\tTeam:         s.team,\n\t\t\tOnTeam:       moja.Post(\"team\"),\n\t\t\tProjects:     sidebarTeamsProjects(ctx),\n\t\t\tCollapsed:    s.collapsed,\n\t\t\tNoShortcut:   s.collapsed,\n\t\t\tNoCookie:     s.collapsed,\n\t\t\tAccountMenu:  sidebarTeamsAccountMenu(),\n\t\t\tTeamActions:  sidebarTeamsTeamActions(),\n\t\t\tProjectMenu:  sidebarTeamsProjectMenu,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<h1 class=\"text-xl font-semibold tracking-tight\">Overview</h1>\n\t\t\t@ui.StatBand(ui.StatBandProps{Cols: 3}) {\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Orders today\", Value: 48, Delta: \"12%\", DeltaDir: \"up\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Waiting\", Value: 7, Delta: \"3%\", DeltaDir: \"down\", DeltaGood: \"down\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Sales\", Prefix: \"TZS\", Value: \"1,284,000\"})\n\t\t\t}\n\t\t\t<section class=\"space-y-1\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-4\">\n\t\t\t\t\t<h2 class=\"text-sm font-medium\">Recent</h2>\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Size: \"sm\", Class: \"max-sm:h-10\", Patch: \"?page=orders\"}) {\n\t\t\t\t\t\tSee all\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.DataList(ui.DataListProps{ID: \"example-recent\", Unframed: true}) {\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Asha K.\", Value: \"42,000\", Sub: \"Paid by phone, 10:42\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Neema J.\", Value: \"96,000\", Sub: \"Paid in cash, 10:05\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Juma R.\", Value: \"27,000\", Sub: \"Waiting for payment\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Rehema S.\", Value: \"64,500\", Sub: \"Paid in cash, 09:20\"})\n\t\t\t\t}\n\t\t\t</section>\n\t\t}\n\t</div>\n}\n\nfunc sidebarTeamsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarTeamsList(ctx context.Context) []ui.SidebarTeam {\n\treturn []ui.SidebarTeam{\n\t\t{ID: \"north\", Name: \"North shop\", Note: \"8 people\", Icon: \"building-2\"},\n\t\t{ID: \"south\", Name: \"South shop\", Note: \"3 people\", Icon: \"shopping-cart\"},\n\t\t{ID: \"home\", Name: \"Personal\", Note: \"Only you\", Icon: \"user\"},\n\t}\n}\n\nfunc sidebarTeamsProjects(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"shop\", Label: \"Main shop\", Icon: \"shopping-cart\", Patch: \"?page=shop\"},\n\t\t{ID: \"site\", Label: \"Website\", Icon: \"globe\", Patch: \"?page=site\"},\n\t\t{ID: \"office\", Label: \"Office move\", Icon: \"building-2\", Patch: \"?page=office\"},\n\t}\n}\n\nfunc sidebarTeamsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"work\",\n\t\t\tLabel: \"Work\",\n\t\t\tIcon:  \"layout-dashboard\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Patch: \"?page=orders\"},\n\t\t\t\t{ID: \"reports\", Label: \"Reports\", Patch: \"?page=reports\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"stock\",\n\t\t\tLabel: \"Store room\",\n\t\t\tIcon:  \"package\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"products\", Label: \"Products\", Patch: \"?page=products\"},\n\t\t\t\t{ID: \"suppliers\", Label: \"Suppliers\", Patch: \"?page=suppliers\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{\n\t\t\tID:    \"setup\",\n\t\t\tLabel: \"Settings\",\n\t\t\tIcon:  \"settings\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"general\", Label: \"General\", Patch: \"?page=general\"},\n\t\t\t\t{ID: \"members\", Label: \"Members\", Patch: \"?page=members\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Patch: \"?page=billing\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl sidebarTeamsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarTeamsTeamActions() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\tAdd a team\n\t}\n}\n\ntempl sidebarTeamsProjectMenu(_ ui.SidebarNavItem) {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"folder\"})\n\t\tOpen\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"archive\"})\n\t\tArchive\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarTeams",
+   "call": "SidebarTeams(p SidebarTeamsProps)",
+   "doc": "SidebarTeams renders a page with a team switcher, collapsible icon rail, submenus, and projects.",
+   "props": "SidebarTeamsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Teams",
+     "type": "[]SidebarTeam",
+     "doc": "Teams must contain at least one team."
+    },
+    {
+     "name": "Team",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnTeam",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ItemsTitle",
+     "type": "string",
+     "doc": "ItemsTitle is an optional heading above Items."
+    },
+    {
+     "name": "Projects",
+     "type": "[]SidebarNavItem",
+     "doc": "Projects shows the projects section when non-nil (an empty non-nil slice shows \"Nothing yet\")."
+    },
+    {
+     "name": "ProjectsTitle",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "TeamActions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "ProjectMenu",
+     "type": "func(SidebarNavItem) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarTeam",
+   "doc": "SidebarTeam is one team entry in the SidebarTeams switcher.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

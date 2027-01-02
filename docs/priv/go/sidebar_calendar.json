@@ -1,0 +1,235 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarBasic() Example {\n\treturn &sidebarCalendarDay{day: \"2026-10-16\", off: []string{\"birthdays\"}, withGroups: true}\n}\n\ntype sidebarCalendarDay struct {\n\tday        string\n\toff        []string\n\twithGroups bool\n\tnoKeys     bool\n}\n\nfunc (s *sidebarCalendarDay) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"day\":\n\t\tif v := e.get(\"value\"); v != \"\" {\n\t\t\ts.day = v\n\t\t}\n\tcase \"toggle\":\n\t\tid := e.get(\"id\")\n\t\tif slices.Contains(s.off, id) {\n\t\t\ts.off = slices.DeleteFunc(s.off, func(x string) bool { return x == id })\n\t\t} else {\n\t\t\ts.off = append(s.off, id)\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarDay) view() {\n\t{{\n\t\tvar groups []ui.SidebarCalendarGroup\n\t\tvar onToggle moja.JS\n\t\tif s.withGroups {\n\t\t\tgroups = sidebarCalendarGroups(ctx, s.off)\n\t\t\tonToggle = moja.Post(\"toggle\")\n\t\t}\n\t\tplan := sidebarCalendarPlan(ctx, s.day, s.off)\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tValue:        s.day,\n\t\t\tOnDateChange: moja.Post(\"day\"),\n\t\t\tGroups:       groups,\n\t\t\tOnToggle:     onToggle,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<ul id=\"example-plan\" class=\"max-w-md divide-y text-sm\">\n\t\t\t\tfor _, ev := range plan {\n\t\t\t\t\t<li class=\"flex gap-4 py-2\">\n\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ ev.time }</span>\n\t\t\t\t\t\t<span class=\"font-medium\">{ ev.what }</span>\n\t\t\t\t\t</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t\tif len(plan) == 0 {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tNothing on this day.\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\nfunc sidebarCalendarGroups(ctx context.Context, off []string) []ui.SidebarCalendarGroup {\n\treturn []ui.SidebarCalendarGroup{\n\t\t{\n\t\t\tID:    \"mine\",\n\t\t\tLabel: \"My calendars\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"work\", Label: \"Work\", Checked: !slices.Contains(off, \"work\")},\n\t\t\t\t{ID: \"home\", Label: \"Family\", Checked: !slices.Contains(off, \"home\")},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"other\",\n\t\t\tLabel: \"Others\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"holidays\", Label: \"Public holidays\", Checked: !slices.Contains(off, \"holidays\")},\n\t\t\t\t{ID: \"birthdays\", Label: \"Birthdays\", Checked: !slices.Contains(off, \"birthdays\")},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype sidebarCalendarEvent struct{ time, what string }\n\nfunc sidebarCalendarPlan(ctx context.Context, day string, off []string) []sidebarCalendarEvent {\n\tif strings.HasSuffix(day, \"-25\") {\n\t\treturn nil\n\t}\n\tall := []struct{ time, what, list string }{\n\t\t{\"09:00\", \"Stock count\", \"work\"},\n\t\t{\"11:30\", \"Supplier visit\", \"work\"},\n\t\t{\"17:00\", \"School meeting\", \"home\"},\n\t}\n\tvar out []sidebarCalendarEvent\n\tfor _, ev := range all {\n\t\tif !slices.Contains(off, ev.list) {\n\t\t\tout = append(out, sidebarCalendarEvent{time: ev.time, what: ev.what})\n\t\t}\n\t}\n\treturn out\n}\n",
+  "panel": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarPanel() Example {\n\treturn &sidebarCalendarPanel{page: \"invoice-1041.pdf\"}\n}\n\ntype sidebarCalendarPanel struct{ page string }\n\nfunc (s *sidebarCalendarPanel) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"invoice-1041.pdf\"\n\t}\n}\n\ntempl (s *sidebarCalendarPanel) panel(_ ui.SidebarContext) {\n\t{{ files := []string{\"invoice-1041.pdf\", \"price-list.csv\", \"shop.jpg\"} }}\n\t@ui.SidebarGroup(ui.PartProps{}) {\n\t\t@ui.SidebarGroupLabel(ui.PartProps{}) {\n\t\t\tFiles\n\t\t}\n\t\t@ui.SidebarMenu(ui.PartProps{}) {\n\t\t\tfor _, name := range files {\n\t\t\t\t@ui.SidebarMenuItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{\n\t\t\t\t\t\tPatch:   \"?page=\" + name,\n\t\t\t\t\t\tCurrent: s.page == name,\n\t\t\t\t\t\tClass:   \"max-md:h-10\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t\t\t<span>{ name }</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarPanel) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: s.page}},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tPanel:        s.panel,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t\t\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t\t\t</div>\n\t\t\t</dl>\n\t\t}\n\t</div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",
+  "plain": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarCalendarPlain() Example {\n\treturn &sidebarCalendarDay{day: \"2026-10-25\", noKeys: true}\n}\n\ntype sidebarCalendarDay struct {\n\tday        string\n\toff        []string\n\twithGroups bool\n\tnoKeys     bool\n}\n\nfunc (s *sidebarCalendarDay) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"day\":\n\t\tif v := e.get(\"value\"); v != \"\" {\n\t\t\ts.day = v\n\t\t}\n\tcase \"toggle\":\n\t\tid := e.get(\"id\")\n\t\tif slices.Contains(s.off, id) {\n\t\t\ts.off = slices.DeleteFunc(s.off, func(x string) bool { return x == id })\n\t\t} else {\n\t\t\ts.off = append(s.off, id)\n\t\t}\n\t}\n}\n\ntempl (s *sidebarCalendarDay) view() {\n\t{{\n\t\tvar groups []ui.SidebarCalendarGroup\n\t\tvar onToggle moja.JS\n\t\tif s.withGroups {\n\t\t\tgroups = sidebarCalendarGroups(ctx, s.off)\n\t\t\tonToggle = moja.Post(\"toggle\")\n\t\t}\n\t\tplan := sidebarCalendarPlan(ctx, s.day, s.off)\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarCalendar(ui.SidebarCalendarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarCalendarUser(ctx),\n\t\t\tValue:        s.day,\n\t\t\tOnDateChange: moja.Post(\"day\"),\n\t\t\tGroups:       groups,\n\t\t\tOnToggle:     onToggle,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarCalendarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<ul id=\"example-plan\" class=\"max-w-md divide-y text-sm\">\n\t\t\t\tfor _, ev := range plan {\n\t\t\t\t\t<li class=\"flex gap-4 py-2\">\n\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ ev.time }</span>\n\t\t\t\t\t\t<span class=\"font-medium\">{ ev.what }</span>\n\t\t\t\t\t</li>\n\t\t\t\t}\n\t\t\t</ul>\n\t\t\tif len(plan) == 0 {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tNothing on this day.\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarCalendarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarCalendarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\nfunc sidebarCalendarGroups(ctx context.Context, off []string) []ui.SidebarCalendarGroup {\n\treturn []ui.SidebarCalendarGroup{\n\t\t{\n\t\t\tID:    \"mine\",\n\t\t\tLabel: \"My calendars\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"work\", Label: \"Work\", Checked: !slices.Contains(off, \"work\")},\n\t\t\t\t{ID: \"home\", Label: \"Family\", Checked: !slices.Contains(off, \"home\")},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"other\",\n\t\t\tLabel: \"Others\",\n\t\t\tItems: []ui.SidebarCalendarItem{\n\t\t\t\t{ID: \"holidays\", Label: \"Public holidays\", Checked: !slices.Contains(off, \"holidays\")},\n\t\t\t\t{ID: \"birthdays\", Label: \"Birthdays\", Checked: !slices.Contains(off, \"birthdays\")},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype sidebarCalendarEvent struct{ time, what string }\n\nfunc sidebarCalendarPlan(ctx context.Context, day string, off []string) []sidebarCalendarEvent {\n\tif strings.HasSuffix(day, \"-25\") {\n\t\treturn nil\n\t}\n\tall := []struct{ time, what, list string }{\n\t\t{\"09:00\", \"Stock count\", \"work\"},\n\t\t{\"11:30\", \"Supplier visit\", \"work\"},\n\t\t{\"17:00\", \"School meeting\", \"home\"},\n\t}\n\tvar out []sidebarCalendarEvent\n\tfor _, ev := range all {\n\t\tif !slices.Contains(off, ev.list) {\n\t\t\tout = append(out, sidebarCalendarEvent{time: ev.time, what: ev.what})\n\t\t}\n\t}\n\treturn out\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarCalendar",
+   "call": "SidebarCalendar(p SidebarCalendarProps)",
+   "doc": "SidebarCalendar renders a page with a calendar and filter checkboxes in its sidebar.",
+   "props": "SidebarCalendarProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is the chosen ISO date (\"2026-10-16\")."
+    },
+    {
+     "name": "Month",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnDateChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Groups",
+     "type": "[]SidebarCalendarGroup",
+     "doc": ""
+    },
+    {
+     "name": "OnToggle",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": "Breadcrumb overrides the header path; nil defaults to the formatted Value date."
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Panel",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": "Panel replaces the calendar and checklist groups when set."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarCalendarGroup",
+   "doc": "SidebarCalendarGroup is a labelled group of checkboxes under the sidebar calendar.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarCalendarItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarCalendarItem",
+   "doc": "SidebarCalendarItem is one checkbox row under the sidebar calendar.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Checked",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarContext",
+   "doc": "SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (\"\" on desktop, \"-mobile\" in the sheet).",
+   "fields": [
+    {
+     "name": "Mobile",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

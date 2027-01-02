@@ -1,0 +1,73 @@
+{
+ "examples": {
+  "button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdButton() {\n\t<div id=\"example\" class=\"flex gap-2\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tAccept\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tEnter\n\t\t\t}\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tCancel\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tEsc\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "combination": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdCombination() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-6 p-6\">\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{Label: \"Command\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"command\", Class: \"size-3\"})\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tK\n\t\t\t}\n\t\t}\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tCtrl\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tShift\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tP\n\t\t\t}\n\t\t}\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tAlt\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{Label: \"Left arrow\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-left\", Class: \"size-3 rtl:-scale-x-100\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdGroup() {\n\t<p id=\"example\" class=\"text-sm text-muted-foreground\">\n\t\tSave with\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tCtrl\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tS\n\t\t\t}\n\t\t}\n\t\tand search with\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tCtrl\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tK\n\t\t\t}\n\t\t}\n\t</p>\n}\n",
+  "hint": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdHint() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-6 p-6\">\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tPress\n\t\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tCtrl\n\t\t\t\t}\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tK\n\t\t\t\t}\n\t\t\t}\n\t\t\tto open the search.\n\t\t</p>\n\t\t<div\n\t\t\tdata-slot=\"tooltip-content\"\n\t\t\tclass=\"inline-flex items-center gap-2 rounded-md bg-foreground px-3 py-1.5 text-xs text-background\"\n\t\t>\n\t\t\tSave\n\t\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tCtrl\n\t\t\t\t}\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tS\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "input_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdInputGroup() {\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"q\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\t\tCtrl\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\t\tK\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "keys": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdKeys() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\tEsc\n\t\t}\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\tTab\n\t\t}\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\tEnter\n\t\t}\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\tSpace\n\t\t}\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t/\n\t\t}\n\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t?\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nfunc openKbdLooks() Example { return &kbdLooks{} }\n\ntype kbdLooks struct {\n\theld bool\n}\n\nfunc (k *kbdLooks) handle(e *Event) {\n\tif key := e.get(\"key\"); key == \"k\" || key == \"K\" {\n\t\tk.held = e.Name == \"down\"\n\t}\n}\n\ntempl (k *kbdLooks) view() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"grid justify-items-center gap-5\"\n\t\tphx-window-keydown=\"down\"\n\t\tphx-window-keyup=\"up\"\n\t>\n\t\tfor _, variant := range []string{\"default\", \"outline\", \"raised\"} {\n\t\t\t<div class=\"flex items-center gap-3\">\n\t\t\t\tfor _, size := range []string{\"sm\", \"default\", \"lg\"} {\n\t\t\t\t\t@ui.Kbd(ui.KbdProps{Variant: variant, Size: size}) {\n\t\t\t\t\t\tEsc\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t</div>\n\t\t}\n\t\t<p class=\"flex items-center gap-2 text-sm\">\n\t\t\tHold\n\t\t\t@ui.Kbd(ui.KbdProps{Variant: \"raised\", Size: \"lg\", Pressed: k.held, Attrs: templ.Attributes{\"id\": \"example-key\"}}) {\n\t\t\t\tK\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdRTL() {\n\t<p id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"text-sm text-muted-foreground\">\n\t\tللحفظ اضغط\n\t\t@ui.KbdGroup(ui.PartProps{}) {\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tCtrl\n\t\t\t}\n\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\tS\n\t\t\t}\n\t\t}\n\t</p>\n}\n",
+  "tooltip": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl kbdTooltip() {\n\t<div id=\"example\" class=\"flex justify-center p-12\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"example-tip\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon\", Variant: \"outline\", Label: \"Copy\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\tCopy\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tCtrl C\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Kbd",
+   "call": "Kbd(p KbdProps)",
+   "doc": "Kbd renders a key on the keyboard, as written in a hint or a menu.",
+   "props": "KbdProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, outline or raised."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Pressed",
+     "type": "bool",
+     "doc": "Pressed shows the key held down. Only a look."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is hidden text read by a screen reader in place of an icon."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "KbdGroup",
+   "call": "KbdGroup(p PartProps)",
+   "doc": "KbdGroup wraps two or more Kbd keys pressed together.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

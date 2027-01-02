@@ -1,0 +1,195 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strings"
+)
+
+// SheetProps: a panel that slides over the page from one of its edges.
+// Every part takes the sheet's ID as its For.
+type SheetProps struct {
+	ID string
+	// Side: end (the default), start, top or bottom.
+	Side         string
+	Open         bool
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+const (
+	sheetOverlay = "fixed inset-0 z-50 bg-black/50"
+
+	sheetViewport = "fixed inset-0 z-50 flex flex-col justify-end pointer-events-none " +
+		"data-[side=top]:justify-start data-[side=left]:flex-row data-[side=right]:flex-row " +
+		"data-[side=right]:justify-end *:pointer-events-auto"
+
+	sheetContent = "relative flex flex-col gap-4 bg-background shadow-lg " +
+		"data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l " +
+		"data-[side=right]:sm:max-w-sm " +
+		"data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r " +
+		"data-[side=left]:sm:max-w-sm " +
+		"data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b " +
+		"data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t"
+
+	sheetClose = "absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 " +
+		"disabled:pointer-events-none " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+)
+
+// Sheet is a slide-over panel anchored to an edge of the viewport.
+func Sheet(p SheetProps) templ.Component {
+	p.Side = or(p.Side, "end")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Sheet: needs an ID"))
+	case !slices.Contains([]string{"start", "end", "top", "bottom"}, p.Side):
+		return failed(fmt.Errorf("Sheet %q: invalid Side %q (allowed: start, end, top, bottom)", p.ID, p.Side))
+	}
+	return sheet(p)
+}
+
+templ sheet(p SheetProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Strategy:     "attrs",
+		Open:         p.Open,
+		OnOpenChange: p.OnOpenChange,
+		Class:        moja.CN("contents", p.Class),
+		Attrs:        p.Attrs,
+	}) {
+		<ui-drawer data-moja-el id={ p.ID + "-sheet" } side={ p.Side } pending-announcement={ moja.T(ctx, "Loading") } { moja.PartAttrs()... }>
+			{ children... }
+		</ui-drawer>
+	}
+}
+
+// SheetTriggerProps: the trigger draws its own button, with the Variant and Size of Button.
+type SheetTriggerProps struct {
+	For     string
+	Variant string
+	Size    string
+	Label   string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// SheetTrigger is the button that opens the sheet.
+func SheetTrigger(p SheetTriggerProps) templ.Component {
+	classes, err := ButtonClasses(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("SheetTrigger: %w", err))
+	}
+	if strings.HasPrefix(p.Size, "icon") && p.Label == "" {
+		return failed(fmt.Errorf("SheetTrigger: size %q shows only an icon, so it needs a Label", p.Size))
+	}
+	return sheetTrigger(p, moja.CN(classes, p.Class))
+}
+
+templ sheetTrigger(p SheetTriggerProps, classes string) {
+	<ui-drawer-trigger id={ p.For + "-trigger" } { moja.PartAttrs()... }>
+		<button
+			type="button"
+			id={ p.For + "-trigger-button" }
+			class={ classes }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-drawer-trigger>
+}
+
+// SheetPartProps is for a part that takes its id from the sheet.
+type SheetPartProps struct {
+	For string
+	// ID replaces the id made from For. A second SheetClose needs one.
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SheetClose wraps one button, which closes the sheet.
+templ SheetClose(p SheetPartProps) {
+	<ui-drawer-close
+		id={ or(p.ID, p.For+"-close") }
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ moja.WrapperAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-drawer-close>
+}
+
+// SheetContentProps configures the sheet panel.
+type SheetContentProps struct {
+	For        string
+	HideClose  bool
+	CloseLabel string
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// SheetContent is the sliding panel. It needs a SheetTitle inside.
+templ SheetContent(p SheetContentProps) {
+	<ui-drawer-backdrop hidden id={ p.For + "-backdrop" } class={ sheetOverlay } { moja.PartAttrs()... }></ui-drawer-backdrop>
+	<ui-drawer-viewport id={ p.For + "-viewport" } class={ sheetViewport } { moja.PartAttrs()... }>
+		<ui-drawer-content hidden id={ p.For + "-content" } class={ moja.CN(sheetContent, p.Class) } { moja.PartAttrs()... } { p.Attrs... }>
+			{ children... }
+			if !p.HideClose {
+				<ui-drawer-close id={ p.For + "-close-x" } { moja.PartAttrs()... }>
+					<button type="button" id={ p.For + "-close-x-button" } class={ sheetClose } { moja.PartAttrs()... }>
+						@Icon(IconProps{Name: "x"})
+						<span class="sr-only">{ or(p.CloseLabel, moja.T(ctx, "Close")) }</span>
+					</button>
+				</ui-drawer-close>
+			}
+		</ui-drawer-content>
+	</ui-drawer-viewport>
+}
+
+// SheetHeader groups the title and description of a Sheet.
+templ SheetHeader(p PartProps) {
+	<div class={ moja.CN("flex flex-col gap-1.5 p-4", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// SheetFooter holds the actions at the bottom of a Sheet.
+templ SheetFooter(p PartProps) {
+	<div class={ moja.CN("mt-auto flex flex-col gap-2 p-4", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// SheetTitle names the sheet.
+templ SheetTitle(p SheetPartProps) {
+	<ui-drawer-title
+		id={ or(p.ID, p.For+"-title") }
+		class={ moja.CN("font-semibold text-foreground", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-drawer-title>
+}
+
+// SheetDescription describes the sheet.
+templ SheetDescription(p SheetPartProps) {
+	<ui-drawer-description
+		id={ or(p.ID, p.For+"-description") }
+		class={ moja.CN("text-sm text-muted-foreground", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-drawer-description>
+}

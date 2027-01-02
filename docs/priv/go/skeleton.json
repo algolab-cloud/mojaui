@@ -1,0 +1,39 @@
+{
+ "examples": {
+  "avatar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonAvatar() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"flex items-center gap-4\"\n\t\trole=\"status\"\n\t\taria-label=\"Loading\"\n\t>\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"size-10 rounded-full\"})\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-48\"})\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-32\"})\n\t\t</div>\n\t</div>\n}\n",
+  "card": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonCard() {\n\t<div id=\"example\" aria-busy=\"true\" class=\"flex items-center gap-4 p-6\">\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"size-12 shrink-0 rounded-full\"})\n\t\t<div class=\"min-w-0 flex-1 space-y-2\">\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-full max-w-[250px]\"})\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-4/5 max-w-[200px]\"})\n\t\t</div>\n\t</div>\n}\n",
+  "form": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonForm() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\trole=\"status\"\n\t\taria-label=\"Loading\"\n\t>\n\t\tfor range 2 {\n\t\t\t<div class=\"grid gap-2\">\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-24\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-9 w-full\"})\n\t\t\t</div>\n\t\t}\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-9 w-24\"})\n\t</div>\n}\n",
+  "list": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonList() {\n\t<div id=\"example\" class=\"flex p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-sm\", Attrs: templ.Attributes{\"aria-busy\": \"true\"}}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-1/2\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-3/4\"})\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-3\"}) {\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-10 w-full\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-10 w-full\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-10 w-full\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonRTL() {\n\t<div\n\t\tid=\"example\"\n\t\tdir=\"rtl\"\n\t\tlang=\"ar\"\n\t\tclass=\"flex items-center gap-4\"\n\t\trole=\"status\"\n\t\taria-label=\"جارٍ التحميل\"\n\t>\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"size-10 rounded-full\"})\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-48\"})\n\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-32\"})\n\t\t</div>\n\t</div>\n}\n",
+  "table": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonTable() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-md gap-3\"\n\t\trole=\"status\"\n\t\taria-label=\"Loading\"\n\t>\n\t\tfor range 5 {\n\t\t\t<div class=\"grid grid-cols-[1fr_6rem_4rem] gap-4\">\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4\"})\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4\"})\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "text": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonText() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-sm gap-2\"\n\t\trole=\"status\"\n\t\taria-label=\"Loading\"\n\t>\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-5 w-1/2\"})\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-full\"})\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-full\"})\n\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-4 w-3/4\"})\n\t</div>\n}\n",
+  "wave": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl skeletonWave() {\n\t<div\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\trole=\"status\"\n\t\taria-label=\"Loading\"\n\t>\n\t\tfor _, kind := range []string{\"pulse\", \"wave\", \"none\"} {\n\t\t\t<div class=\"flex items-center gap-4\">\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: \"size-12 shrink-0 rounded-full\"})\n\t\t\t\t<div class=\"grid flex-1 gap-2\">\n\t\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: \"h-4 w-full\"})\n\t\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: \"h-4 w-3/4\"})\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Skeleton",
+   "call": "Skeleton(p SkeletonProps)",
+   "doc": "Skeleton is a placeholder that holds the place of content still loading.",
+   "props": "SkeletonProps",
+   "fields": [
+    {
+     "name": "Animation",
+     "type": "string",
+     "doc": "pulse (default), wave or none."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

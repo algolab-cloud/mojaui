@@ -1,0 +1,45 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["card"] = func(name string) templ.Component {
+		first, last, _ := strings.Cut(name, " ")
+		switch {
+		case name == "light":
+			return text("Body", ui.Card(ui.CardProps{ID: "lit", Hover: "light", Size: "sm"}))
+		case name == "hover":
+			return text("Body", ui.Card(ui.CardProps{Hover: "lift", Animate: true}))
+		case name == "interactive":
+			return interactiveCard()
+		case first == "tone":
+			return text("Body", ui.Card(ui.CardProps{Tone: last}))
+		}
+		return text("Body", ui.Card(ui.CardProps{Variant: first, Size: last}))
+	}
+}
+
+templ interactiveCard() {
+	@ui.Card(ui.CardProps{Interactive: true, Class: "w-96 p-2"}) {
+		@ui.CardHeader(ui.PartProps{Class: "border-b"}) {
+			@ui.CardTitle(ui.CardTitleProps{Href: "/orders/1042"}) {
+				Order
+			}
+			@ui.CardDescription(ui.PartProps{}) {
+				Two items
+			}
+			@ui.CardAction(ui.PartProps{}) {
+				x
+			}
+		}
+		@ui.CardContent(ui.PartProps{Class: "p-0"}) {
+			Body
+		}
+		@ui.CardFooter(ui.PartProps{Class: "gap-2 border-t"}) {
+			Foot
+		}
+	}
+}

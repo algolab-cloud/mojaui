@@ -1,0 +1,201 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_end/basic", func() Example { return &sidebarEndBasic{page: "orders"} })
+	live("sidebar_end/closed", func() Example { return &sidebarEndClosed{page: "orders"} })
+	live("sidebar_end/server", func() Example { return &sidebarEndServer{page: "orders"} })
+}
+
+func sidebarEndUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarEndItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+		{ID: "reports", Label: tr(ctx, "Reports"), Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarEndAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+templ sidebarEndDetailsList(_ ui.SidebarContext) {
+	<dl class="space-y-3">
+		<div>
+			<dt class="text-xs text-muted-foreground">{ tr(ctx, "Customer") }</dt>
+			<dd class="font-medium">Asha K.</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">{ tr(ctx, "Amount") }</dt>
+			<dd class="font-medium tabular-nums">TZS 42,000</dd>
+		</div>
+		<div>
+			<dt class="text-xs text-muted-foreground">{ tr(ctx, "Status") }</dt>
+			<dd class="font-medium">{ tr(ctx, "Waiting for payment") }</dd>
+		</div>
+	</dl>
+}
+
+templ sidebarEndStats() {
+	<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+
+type sidebarEndBasic struct{ page string }
+
+func (s *sidebarEndBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+templ (s *sidebarEndBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarEndUser(ctx),
+			Items:        sidebarEndItems(ctx),
+			DetailsTitle: tr(ctx, "Order A-1041"),
+			AccountMenu:  sidebarEndAccountMenu(),
+			Details:      sidebarEndDetailsList,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarEndStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+type sidebarEndClosed struct{ page string }
+
+func (s *sidebarEndClosed) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+templ (s *sidebarEndClosed) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:               "example-app",
+			Current:          s.page,
+			Brand:            tr(ctx, "Workspace"),
+			BrandNote:        tr(ctx, "Main branch"),
+			User:             sidebarEndUser(ctx),
+			Items:            sidebarEndItems(ctx),
+			DetailsCollapsed: true,
+			NoDetailsCookie:  true,
+			NoShortcut:       true,
+			NoCookie:         true,
+			AccountMenu:      sidebarEndAccountMenu(),
+			Details:          sidebarEndDetailsList,
+			Class:            "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:     "absolute h-full",
+		}) {
+			@sidebarEndStats()
+		}
+	</div>
+}
+
+type sidebarEndServer struct {
+	page string
+	open bool
+}
+
+func (s *sidebarEndServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "orders"
+	}
+}
+
+func (s *sidebarEndServer) handle(e *Event) {
+	switch e.Name {
+	case "open_change":
+		s.open = e.get("open") == "true"
+	case "server_toggle":
+		s.open = !s.open
+	}
+}
+
+templ (s *sidebarEndServer) actions() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "example-server",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("server_toggle")),
+	}) {
+		if s.open {
+			{ tr(ctx, "Hide details") }
+		} else {
+			{ tr(ctx, "Show details") }
+		}
+	}
+}
+
+templ (s *sidebarEndServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarEnd(ui.SidebarEndProps{
+			ID:                  "example-app",
+			Current:             s.page,
+			Brand:               tr(ctx, "Workspace"),
+			BrandNote:           tr(ctx, "Main branch"),
+			User:                sidebarEndUser(ctx),
+			Items:               sidebarEndItems(ctx),
+			DetailsCollapsed:    !s.open,
+			OnDetailsOpenChange: moja.Post("open_change"),
+			NoDetailsCookie:     true,
+			NoShortcut:          true,
+			NoCookie:            true,
+			AccountMenu:         sidebarEndAccountMenu(),
+			Actions:             s.actions(),
+			Details:             sidebarEndDetailsList,
+			Class:               "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:        "absolute h-full",
+		}) {
+			@sidebarEndStats()
+		}
+	</div>
+}

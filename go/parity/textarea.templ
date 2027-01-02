@@ -1,0 +1,48 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["textarea"] = func(name string) templ.Component {
+		switch name {
+		case "counter no limit one char":
+			return ui.Textarea(ui.TextareaProps{Control: ui.Control{ID: "t", Name: "t", Value: "a"}, Counter: true})
+		case "counter no limit many":
+			return ui.Textarea(ui.TextareaProps{Control: ui.Control{ID: "t", Name: "t", Value: "hello"}, Counter: true})
+		case "counter near limit":
+			return ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "t", Name: "t", Value: "123456789"},
+				Counter: true,
+				Attrs:   templ.Attributes{"maxlength": "10"},
+			})
+		case "counter with field description":
+			return textareaField(ui.FieldProps{ID: "t", Name: "t", Label: "Bio", Description: "Short bio", Value: "Hi"})
+		case "counter without id":
+			return ui.Textarea(ui.TextareaProps{Control: ui.Control{Name: "t", Value: "ab"}, Counter: true})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 3 {
+				return nil
+			}
+			return ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "t", Name: "t"},
+				Variant: look[0],
+				Size:    look[1],
+				Resize:  look[2],
+			})
+		}
+	}
+}
+
+templ textareaField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.Textarea(ui.TextareaProps{
+			Control: p.Control(),
+			Counter: true,
+			Attrs:   templ.Attributes{"maxlength": "20"},
+		})
+	}
+}

@@ -1,0 +1,49 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_icons"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{ID: "home", Label: "Home", Icon: "home", Href: "/home"},
+			{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		}
+		user := &ui.SidebarUser{Name: "Asha K.", Email: "asha@example.com"}
+		switch name {
+		case "expanded default":
+			return sidebarIconsCaseExpanded(items, user)
+		case "collapsed with on_open_change":
+			return sidebarIconsCaseCollapsed(items)
+		}
+		return nil
+	}
+}
+
+templ sidebarIconsCaseExpanded(items []ui.SidebarNavItem, user *ui.SidebarUser) {
+	@ui.SidebarIcons(ui.SidebarIconsProps{
+		ID:      "si",
+		Brand:   "Shop",
+		User:    user,
+		Items:   items,
+		Current: "home",
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarIconsCaseCollapsed(items []ui.SidebarNavItem) {
+	@ui.SidebarIcons(ui.SidebarIconsProps{
+		ID:           "si2",
+		Items:        items,
+		Current:      "orders",
+		Collapsed:    true,
+		OnOpenChange: moja.Post("toggled"),
+		NoCookie:     true,
+		NoShortcut:   true,
+	}) {
+		<p>Body</p>
+	}
+}

@@ -1,0 +1,150 @@
+{
+ "examples": {
+  "any_level": "package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl cascaderAnyLevel() {\n\t{{ goods := cascaderGoods(ctx) }}\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-4\">\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl:   ui.Control{ID: \"goods\", Value: \"cement\"},\n\t\t\tOptions:   goods,\n\t\t\tAnyLevel:  true,\n\t\t\tClearable: true,\n\t\t\tLabel:     \"Kind of goods\",\n\t\t})\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl:       ui.Control{ID: \"goods-small\", Value: \"pipes\"},\n\t\t\tOptions:       goods,\n\t\t\tSize:          \"sm\",\n\t\t\tNotSearchable: true,\n\t\t\tLabel:         \"Small, with no search\",\n\t\t})\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl: ui.Control{ID: \"goods-off\", Value: \"paint\", Disabled: true},\n\t\t\tOptions: goods,\n\t\t\tSize:    \"lg\",\n\t\t\tLabel:   \"Disabled\",\n\t\t})\n\t</div>\n}\n\nfunc cascaderGoods(ctx context.Context) []ui.CascaderOption {\n\treturn []ui.CascaderOption{\n\t\t{\n\t\t\tLabel: \"For building\", Value: \"building\",\n\t\t\tChildren: []ui.CascaderOption{\n\t\t\t\t{Label: \"Cement\", Value: \"cement\"},\n\t\t\t\t{Label: \"Roof sheets\", Value: \"sheets\", Disabled: true},\n\t\t\t\t{Label: \"Paint\", Value: \"paint\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tLabel: \"Water\", Value: \"water\",\n\t\t\tChildren: []ui.CascaderOption{\n\t\t\t\t{Label: \"Pipes\", Value: \"pipes\"},\n\t\t\t\t{Label: \"Tanks\", Value: \"tanks\"},\n\t\t\t},\n\t\t},\n\t\t{Label: \"Other\", Value: \"other\"},\n\t}\n}\n",
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCascaderBasic() Example { return &cascaderBasic{} }\n\ntype cascaderBasic struct {\n\tvalue string\n\tcount int\n}\n\nfunc (c *cascaderBasic) tick(n int) { c.count = n }\n\nfunc (c *cascaderBasic) handle(e *Event) {\n\tif e.Name == \"place\" {\n\t\tc.value = e.get(\"value\")\n\t}\n}\n\ntempl (c *cascaderBasic) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"grid w-full max-w-xs gap-3\">\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl:     ui.Control{ID: \"place\", Value: c.value},\n\t\t\tOptions:     cascaderPlaces,\n\t\t\tLevels:      cascaderPlaceLevels(ctx),\n\t\t\tPlaceholder: \"Choose a ward\",\n\t\t\tLabel:       \"Ward\",\n\t\t\tOnChange:    moja.Post(\"place\"),\n\t\t})\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tOn the server:\n\t\t\t<code id=\"example-kept\" class=\"text-foreground\">{ c.value }</code>\n\t\t</p>\n\t</div>\n}\n\nvar cascaderPlaces = []ui.CascaderOption{\n\t{\n\t\tLabel: \"Dar es Salaam\", Value: \"dar\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilala\", Value: \"ilala\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kariakoo\", Value: \"kariakoo\"},\n\t\t\t\t{Label: \"Upanga\", Value: \"upanga\"},\n\t\t\t\t{Label: \"Gerezani\", Value: \"gerezani\"},\n\t\t\t}},\n\t\t\t{Label: \"Kinondoni\", Value: \"kinondoni\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Mikocheni\", Value: \"mikocheni\"},\n\t\t\t\t{Label: \"Msasani\", Value: \"msasani\"},\n\t\t\t}},\n\t\t\t{Label: \"Temeke\", Value: \"temeke\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Chang'ombe\", Value: \"changombe\"},\n\t\t\t\t{Label: \"Mbagala\", Value: \"mbagala\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Arusha\", Value: \"arusha\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Arusha Mjini\", Value: \"arusha-mjini\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kaloleni\", Value: \"kaloleni\"},\n\t\t\t\t{Label: \"Sekei\", Value: \"sekei\"},\n\t\t\t}},\n\t\t\t{Label: \"Karatu\", Value: \"karatu\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Rhotia\", Value: \"rhotia\"},\n\t\t\t\t{Label: \"Mang'ola\", Value: \"mangola\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Mwanza\", Value: \"mwanza\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilemela\", Value: \"ilemela\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kirumba\", Value: \"kirumba\"},\n\t\t\t\t{Label: \"Buswelu\", Value: \"buswelu\"},\n\t\t\t}},\n\t\t\t{Label: \"Nyamagana\", Value: \"nyamagana\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Pamba\", Value: \"pamba\"},\n\t\t\t\t{Label: \"Igoma\", Value: \"igoma\"},\n\t\t\t}},\n\t\t},\n\t},\n}\n\nfunc cascaderPlaceLevels(ctx context.Context) []string {\n\treturn []string{\"Region\", \"District\", \"Ward\"}\n}\n",
+  "columns": "package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl cascaderColumns() {\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl: ui.Control{ID: \"columns\", Value: \"mikocheni\"},\n\t\t\tOptions: cascaderPlaces,\n\t\t\tView:    \"columns\",\n\t\t\tShow:    \"last\",\n\t\t\tLevels:  cascaderPlaceLevels(ctx),\n\t\t\tLabel:   \"Ward\",\n\t\t})\n\t</div>\n}\n\nvar cascaderPlaces = []ui.CascaderOption{\n\t{\n\t\tLabel: \"Dar es Salaam\", Value: \"dar\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilala\", Value: \"ilala\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kariakoo\", Value: \"kariakoo\"},\n\t\t\t\t{Label: \"Upanga\", Value: \"upanga\"},\n\t\t\t\t{Label: \"Gerezani\", Value: \"gerezani\"},\n\t\t\t}},\n\t\t\t{Label: \"Kinondoni\", Value: \"kinondoni\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Mikocheni\", Value: \"mikocheni\"},\n\t\t\t\t{Label: \"Msasani\", Value: \"msasani\"},\n\t\t\t}},\n\t\t\t{Label: \"Temeke\", Value: \"temeke\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Chang'ombe\", Value: \"changombe\"},\n\t\t\t\t{Label: \"Mbagala\", Value: \"mbagala\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Arusha\", Value: \"arusha\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Arusha Mjini\", Value: \"arusha-mjini\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kaloleni\", Value: \"kaloleni\"},\n\t\t\t\t{Label: \"Sekei\", Value: \"sekei\"},\n\t\t\t}},\n\t\t\t{Label: \"Karatu\", Value: \"karatu\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Rhotia\", Value: \"rhotia\"},\n\t\t\t\t{Label: \"Mang'ola\", Value: \"mangola\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Mwanza\", Value: \"mwanza\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilemela\", Value: \"ilemela\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kirumba\", Value: \"kirumba\"},\n\t\t\t\t{Label: \"Buswelu\", Value: \"buswelu\"},\n\t\t\t}},\n\t\t\t{Label: \"Nyamagana\", Value: \"nyamagana\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Pamba\", Value: \"pamba\"},\n\t\t\t\t{Label: \"Igoma\", Value: \"igoma\"},\n\t\t\t}},\n\t\t},\n\t},\n}\n\nfunc cascaderPlaceLevels(ctx context.Context) []string {\n\treturn []string{\"Region\", \"District\", \"Ward\"}\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"slices\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCascaderForm() Example { return &cascaderForm{} }\n\ntype cascaderForm struct {\n\tward, saved string\n\tsubmitted   bool\n\tused        url.Values\n}\n\nfunc (c *cascaderForm) handle(e *Event) {\n\tc.used = e.Form\n\tswitch e.Name {\n\tcase \"change\":\n\t\tc.ward = e.get(\"address[ward]\")\n\t\tc.saved = \"\"\n\tcase \"save\":\n\t\tc.ward = e.get(\"address[ward]\")\n\t\tc.submitted = true\n\t\tway := ui.CascaderPath(cascaderPlaces, c.ward)\n\t\tif len(way) > 0 {\n\t\t\tlabels := make([]string, len(way))\n\t\t\tfor i, node := range way {\n\t\t\t\tlabels[i] = node.Label\n\t\t\t}\n\t\t\tslices.Reverse(labels)\n\t\t\tc.saved = strings.Join(labels, \", \")\n\t\t} else {\n\t\t\tc.saved = \"\"\n\t\t}\n\t}\n}\n\ntempl (c *cascaderForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"address_ward\",\n\t\t\tName:        \"address[ward]\",\n\t\t\tValue:       c.ward,\n\t\t\tLabel:       \"Where the house is\",\n\t\t\tDescription: \"Region, district and ward.\",\n\t\t}\n\t\tif len(ui.CascaderPath(cascaderPlaces, c.ward)) == 0 && (c.submitted || moja.Used(c.used, \"address[ward]\")) {\n\t\t\tfield.Errors = []string{\"can't be blank\"}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"change\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\t\t\tControl:   field.Control(),\n\t\t\t\t\tOptions:   cascaderPlaces,\n\t\t\t\t\tClearable: true,\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\tif c.saved != \"\" {\n\t\t\t\t<p id=\"example-saved\" role=\"status\" class=\"text-sm font-medium\">{ c.saved }</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n\nvar cascaderPlaces = []ui.CascaderOption{\n\t{\n\t\tLabel: \"Dar es Salaam\", Value: \"dar\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilala\", Value: \"ilala\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kariakoo\", Value: \"kariakoo\"},\n\t\t\t\t{Label: \"Upanga\", Value: \"upanga\"},\n\t\t\t\t{Label: \"Gerezani\", Value: \"gerezani\"},\n\t\t\t}},\n\t\t\t{Label: \"Kinondoni\", Value: \"kinondoni\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Mikocheni\", Value: \"mikocheni\"},\n\t\t\t\t{Label: \"Msasani\", Value: \"msasani\"},\n\t\t\t}},\n\t\t\t{Label: \"Temeke\", Value: \"temeke\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Chang'ombe\", Value: \"changombe\"},\n\t\t\t\t{Label: \"Mbagala\", Value: \"mbagala\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Arusha\", Value: \"arusha\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Arusha Mjini\", Value: \"arusha-mjini\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kaloleni\", Value: \"kaloleni\"},\n\t\t\t\t{Label: \"Sekei\", Value: \"sekei\"},\n\t\t\t}},\n\t\t\t{Label: \"Karatu\", Value: \"karatu\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Rhotia\", Value: \"rhotia\"},\n\t\t\t\t{Label: \"Mang'ola\", Value: \"mangola\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Mwanza\", Value: \"mwanza\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilemela\", Value: \"ilemela\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kirumba\", Value: \"kirumba\"},\n\t\t\t\t{Label: \"Buswelu\", Value: \"buswelu\"},\n\t\t\t}},\n\t\t\t{Label: \"Nyamagana\", Value: \"nyamagana\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Pamba\", Value: \"pamba\"},\n\t\t\t\t{Label: \"Igoma\", Value: \"igoma\"},\n\t\t\t}},\n\t\t},\n\t},\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cascaderRTL() {\n\t{{\n\t\tplaces := []ui.CascaderOption{\n\t\t\t{Label: \"القاهرة\", Value: \"cairo\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"المعادي\", Value: \"maadi\"},\n\t\t\t\t{Label: \"الزمالك\", Value: \"zamalek\"},\n\t\t\t}},\n\t\t\t{Label: \"الإسكندرية\", Value: \"alexandria\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"سموحة\", Value: \"smouha\"},\n\t\t\t\t{Label: \"المنتزه\", Value: \"montaza\"},\n\t\t\t}},\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-xs\">\n\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\tControl:     ui.Control{ID: \"rtl-place\"},\n\t\t\tOptions:     places,\n\t\t\tLevels:      []string{\"المنطقة\", \"الحي\"},\n\t\t\tPlaceholder: \"اختر الحي\",\n\t\t\tLabel:       \"الحي\",\n\t\t})\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCascaderServerValue() Example { return &cascaderServerValue{value: \"upanga\"} }\n\ntype cascaderServerValue struct{ value string }\n\nfunc (c *cascaderServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tval := e.get(\"to\")\n\t\tway := ui.CascaderPath(cascaderPlaces, val)\n\t\tif len(way) > 0 && way[0].Label == \"Arusha\" {\n\t\t\treturn\n\t\t}\n\t\tc.value = val\n\tcase \"set\":\n\t\tc.value = \"igoma\"\n\t}\n}\n\ntempl (c *cascaderServerValue) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-3\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"change\"))... }>\n\t\t\t@ui.Cascader(ui.CascaderProps{\n\t\t\t\tControl: ui.Control{ID: \"to\", Name: \"to\", Value: c.value},\n\t\t\t\tOptions: cascaderPlaces,\n\t\t\t\tLabel:   \"Deliver to\",\n\t\t\t\tAttrs:   templ.Attributes{\"data-moja-controlled\": true},\n\t\t\t})\n\t\t</form>\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\", Size: \"sm\", Class: \"w-fit\",\n\t\t\tAttrs: moja.OnClick(moja.Post(\"set\")),\n\t\t}) {\n\t\t\tSet Igoma\n\t\t}\n\t</div>\n}\n\nvar cascaderPlaces = []ui.CascaderOption{\n\t{\n\t\tLabel: \"Dar es Salaam\", Value: \"dar\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilala\", Value: \"ilala\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kariakoo\", Value: \"kariakoo\"},\n\t\t\t\t{Label: \"Upanga\", Value: \"upanga\"},\n\t\t\t\t{Label: \"Gerezani\", Value: \"gerezani\"},\n\t\t\t}},\n\t\t\t{Label: \"Kinondoni\", Value: \"kinondoni\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Mikocheni\", Value: \"mikocheni\"},\n\t\t\t\t{Label: \"Msasani\", Value: \"msasani\"},\n\t\t\t}},\n\t\t\t{Label: \"Temeke\", Value: \"temeke\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Chang'ombe\", Value: \"changombe\"},\n\t\t\t\t{Label: \"Mbagala\", Value: \"mbagala\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Arusha\", Value: \"arusha\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Arusha Mjini\", Value: \"arusha-mjini\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kaloleni\", Value: \"kaloleni\"},\n\t\t\t\t{Label: \"Sekei\", Value: \"sekei\"},\n\t\t\t}},\n\t\t\t{Label: \"Karatu\", Value: \"karatu\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Rhotia\", Value: \"rhotia\"},\n\t\t\t\t{Label: \"Mang'ola\", Value: \"mangola\"},\n\t\t\t}},\n\t\t},\n\t},\n\t{\n\t\tLabel: \"Mwanza\", Value: \"mwanza\",\n\t\tChildren: []ui.CascaderOption{\n\t\t\t{Label: \"Ilemela\", Value: \"ilemela\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Kirumba\", Value: \"kirumba\"},\n\t\t\t\t{Label: \"Buswelu\", Value: \"buswelu\"},\n\t\t\t}},\n\t\t\t{Label: \"Nyamagana\", Value: \"nyamagana\", Children: []ui.CascaderOption{\n\t\t\t\t{Label: \"Pamba\", Value: \"pamba\"},\n\t\t\t\t{Label: \"Igoma\", Value: \"igoma\"},\n\t\t\t}},\n\t\t},\n\t},\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Cascader",
+   "call": "Cascader(p CascaderProps)",
+   "doc": "Cascader is a choice through several levels, such as a region, a district and a ward.",
+   "props": "CascaderProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the hidden input's id: a Label's For names it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]CascaderOption",
+     "doc": "Options is the tree of choices."
+    },
+    {
+     "name": "Levels",
+     "type": "[]string",
+     "doc": "Levels names each depth from the top, such as Region, District, Ward."
+    },
+    {
+     "name": "View",
+     "type": "string",
+     "doc": "steps (the default) or columns."
+    },
+    {
+     "name": "AnyLevel",
+     "type": "bool",
+     "doc": "AnyLevel lets an option with children be chosen itself."
+    },
+    {
+     "name": "NotSearchable",
+     "type": "bool",
+     "doc": "NotSearchable hides the search box inside the panel."
+    },
+    {
+     "name": "Clearable",
+     "type": "bool",
+     "doc": "Clearable adds a button that clears the choice."
+    },
+    {
+     "name": "Show",
+     "type": "string",
+     "doc": "path (the default) or last."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": "Placeholder shows while nothing is chosen."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name when outside a Field."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange runs when the choice changes, with id, value and path."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the trigger button, Attrs to the root group."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "CascaderOption",
+   "doc": "CascaderOption is one node in a Cascader tree. Every Value in the tree must be unique.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]CascaderOption",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "CascaderPath",
+   "call": "CascaderPath(options []CascaderOption, value string) []CascaderOption",
+   "doc": "CascaderPath returns the options on the way to value from the top of the tree, or nil when value is not in the tree."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["sidebar_dropdown"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{
+				ID:    "docs",
+				Label: "Docs",
+				Icon:  "folder",
+				Children: []ui.SidebarNavItem{
+					{ID: "intro", Label: "Intro", Patch: "?page=intro"},
+					{ID: "api", Label: "API", Href: "/api"},
+				},
+			},
+			{ID: "help", Label: "Help", Icon: "life-buoy", Href: "/help"},
+		}
+		switch name {
+		case "default with note and active child":
+			return sidebarDropdownCaseDefault(items)
+		case "empty items":
+			return sidebarDropdownCaseEmpty()
+		case "loading state":
+			return sidebarDropdownCaseLoading()
+		}
+		return nil
+	}
+}
+
+templ sidebarDropdownCaseNote(sb ui.SidebarContext) {
+	<p id={ "n" + sb.Suffix }>Tip</p>
+}
+
+templ sidebarDropdownCaseDefault(items []ui.SidebarNavItem) {
+	@ui.SidebarDropdown(ui.SidebarDropdownProps{
+		ID:      "sdr",
+		Brand:   "Book",
+		Items:   items,
+		Current: "intro",
+		Note:    sidebarDropdownCaseNote,
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarDropdownCaseEmpty() {
+	@ui.SidebarDropdown(ui.SidebarDropdownProps{ID: "sdr2", NoCookie: true, NoShortcut: true}) {
+		<p>Empty</p>
+	}
+}
+
+templ sidebarDropdownCaseLoading() {
+	@ui.SidebarDropdown(ui.SidebarDropdownProps{ID: "sdr3", Loading: true}) {
+		<p>Wait</p>
+	}
+}

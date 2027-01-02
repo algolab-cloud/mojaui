@@ -1,0 +1,249 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("command/dialog", func() Example { return &commandDialog{} })
+	static("command/groups", commandGroups)
+	live("command/inline", func() Example { return &commandInline{} })
+	static("command/rtl", commandRTL)
+	static("command/scrollable", commandScrollable)
+	static("command/shortcuts", commandShortcuts)
+}
+
+type commandInline struct {
+	last string
+	runs int
+}
+
+func (c *commandInline) handle(e *Event) {
+	if e.Name == "run" {
+		c.last = e.get("value")
+		c.runs++
+	}
+}
+
+templ (c *commandInline) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Command(ui.CommandProps{
+			ID:       "inline",
+			OnSelect: moja.Post("run"),
+			Class:    "max-w-[450px] rounded-lg border shadow-md",
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "inline"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "inline"})
+			@ui.CommandList(ui.CommandPartProps{For: "inline"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "suggestions", Heading: tr(ctx, "Suggestions")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calendar", Icon: "calendar"}) {
+						{ tr(ctx, "Calendar") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "search-emoji", Icon: "smile"}) {
+						{ tr(ctx, "Search Emoji") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "calculator", Icon: "calculator"}) {
+						{ tr(ctx, "Calculator") }
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "inline"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "inline", Key: "settings", Heading: tr(ctx, "Settings")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "profile", Icon: "user", Shortcut: "mod+p"}) {
+						{ tr(ctx, "Profile") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						{ tr(ctx, "Billing") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "inline", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						{ tr(ctx, "Settings") }
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Last command:") }
+			<span id="inline-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="inline-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+	</div>
+}
+
+type commandDialog struct {
+	ticks      int
+	open       bool
+	last       string
+	runs       int
+	openEvents int
+}
+
+func (c *commandDialog) tick(n int) { c.ticks = n }
+
+func (c *commandDialog) handle(e *Event) {
+	switch e.Name {
+	case "palette-open":
+		c.open = e.get("open") == "true"
+		c.openEvents++
+	case "run":
+		c.last = e.get("value")
+		c.runs++
+		c.open = false
+	}
+}
+
+templ commandDialogTriggerLabel() {
+	{ tr(ctx, "Search commands…") }
+}
+
+templ (c *commandDialog) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "palette-other-field"},
+			Type:    "text",
+			Class:   "w-full max-w-80",
+			Attrs:   templ.Attributes{"placeholder": tr(ctx, "Focus me, then press the shortcut")},
+		})
+		@ui.CommandDialog(ui.CommandDialogProps{
+			ID:           "palette",
+			Shortcut:     "mod+k",
+			Open:         c.open,
+			OnOpenChange: moja.Post("palette-open"),
+			OnSelect:     moja.Post("run"),
+			ContentClass: "sm:max-w-[425px]",
+			Trigger:      commandDialogTriggerLabel(),
+		}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "palette", Autofocus: true})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "palette"})
+			@ui.CommandList(ui.CommandPartProps{For: "palette"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "suggestions", Heading: tr(ctx, "Suggestions")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calendar", Icon: "calendar"}) {
+						{ tr(ctx, "Calendar") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "search-emoji", Icon: "smile"}) {
+						{ tr(ctx, "Search Emoji") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "calculator", Icon: "calculator"}) {
+						{ tr(ctx, "Calculator") }
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "palette"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "palette", Key: "settings", Heading: tr(ctx, "Settings")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "profile", Icon: "user", Hint: "mod+p"}) {
+						{ tr(ctx, "Profile") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "billing", Icon: "credit-card", Hint: "mod+b"}) {
+						{ tr(ctx, "Billing") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						{ tr(ctx, "Settings") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "palette", Value: "tick", Icon: "bell"}) {
+						{ tr(ctx, "Server updates: %{count}", "count", c.ticks) }
+					}
+				}
+			}
+		}
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Last command:") }
+			<span id="palette-last" class="font-medium text-foreground">{ c.last }</span>
+			<span id="palette-runs" class="sr-only">{ strconv.Itoa(c.runs) }</span>
+		</p>
+		<p id="palette-state" class="text-sm text-muted-foreground">
+			if c.open {
+				{ tr(ctx, "The server sees the dialog open.") }
+			} else {
+				{ tr(ctx, "The server sees the dialog closed.") }
+			}
+		</p>
+		<span id="palette-open-events" class="sr-only">{ strconv.Itoa(c.openEvents) }</span>
+	</div>
+}
+
+templ commandGroups() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-groups", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-groups"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-groups"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-groups"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "pages", Heading: tr(ctx, "Pages")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "home", Icon: "layout-dashboard"}) {
+						{ tr(ctx, "Home") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "calls", Icon: "phone"}) {
+						{ tr(ctx, "Calls") }
+					}
+				}
+				@ui.CommandSeparator(ui.CommandSeparatorProps{For: "command-groups"})
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-groups", Key: "people", Heading: tr(ctx, "People")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "contacts", Icon: "contact"}) {
+						{ tr(ctx, "Contacts") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-groups", Value: "team", Icon: "users"}) {
+						{ tr(ctx, "Team") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ commandRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-rtl", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-rtl"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-rtl"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-rtl"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-rtl", Key: "suggestions", Heading: tr(ctx, "Suggestions")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "calendar", Icon: "calendar"}) {
+						{ tr(ctx, "Calendar") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-rtl", Value: "billing", Icon: "credit-card"}) {
+						{ tr(ctx, "Billing") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ commandScrollable() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-scrollable", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-scrollable"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-scrollable"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-scrollable"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-scrollable", Key: "branches", Heading: tr(ctx, "Branches")}) {
+					for n := 1; n <= 20; n++ {
+						@ui.CommandItem(ui.CommandItemProps{For: "command-scrollable", Value: "branch-" + strconv.Itoa(n)}) {
+							{ tr(ctx, "Branch %{n}", "n", n) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ commandShortcuts() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Command(ui.CommandProps{ID: "command-shortcuts", Class: "rounded-lg border shadow-md"}) {
+			@ui.CommandInput(ui.CommandInputProps{For: "command-shortcuts"})
+			@ui.CommandEmpty(ui.CommandPartProps{For: "command-shortcuts"})
+			@ui.CommandList(ui.CommandPartProps{For: "command-shortcuts"}) {
+				@ui.CommandGroup(ui.CommandGroupProps{For: "command-shortcuts", Key: "actions", Heading: tr(ctx, "Actions")}) {
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "new", Icon: "plus", Hint: "mod+n"}) {
+						{ tr(ctx, "New contact") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "search", Icon: "search", Hint: "mod+f"}) {
+						{ tr(ctx, "Search calls") }
+					}
+					@ui.CommandItem(ui.CommandItemProps{For: "command-shortcuts", Value: "settings", Icon: "settings", Hint: "mod+s"}) {
+						{ tr(ctx, "Open settings") }
+					}
+				}
+			}
+		}
+	</div>
+}

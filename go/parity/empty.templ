@@ -1,0 +1,62 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["empty"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return emptyDefault()
+		case "outline sm stack spread":
+			return emptyOutlineStack()
+		case "muted animate":
+			return emptyMutedAnimate()
+		}
+		return nil
+	}
+}
+
+templ emptyDefault() {
+	@ui.Empty(ui.EmptyProps{}) {
+		@ui.EmptyHeader(ui.PartProps{}) {
+			@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+			}
+			@ui.EmptyTitle(ui.PartProps{}) {
+				Empty
+			}
+			@ui.EmptyDescription(ui.PartProps{}) {
+				Nothing here yet.
+			}
+		}
+		@ui.EmptyContent(ui.PartProps{}) {
+			<a href="#add">Add</a>
+		}
+	}
+}
+
+templ emptyOutlineStack() {
+	@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm", Class: "mt-4"}) {
+		@ui.EmptyHeader(ui.PartProps{}) {
+			@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack", Hover: "spread"}) {
+				@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+			}
+			@ui.EmptyTitle(ui.PartProps{}) {
+				No files
+			}
+		}
+	}
+}
+
+templ emptyMutedAnimate() {
+	@ui.Empty(ui.EmptyProps{Variant: "muted", Animate: true}) {
+		@ui.EmptyHeader(ui.PartProps{}) {
+			@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+			}
+			@ui.EmptyTitle(ui.PartProps{}) {
+				Quiet
+			}
+		}
+	}
+}

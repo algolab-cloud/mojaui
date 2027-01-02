@@ -1,0 +1,44 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["message_scroller"] = func(name string) templ.Component {
+		switch name {
+		case "defaults":
+			return messageScrollerDefaults()
+		case "options and start button":
+			return messageScrollerOptions()
+		}
+		return nil
+	}
+}
+
+templ messageScrollerDefaults() {
+	@ui.MessageScroller(ui.MessageScrollerProps{ID: "ms-1", Class: "h-64"}) {
+		@ui.MessageScrollerViewport(ui.PartProps{}) {
+			@ui.MessageScrollerContent(ui.MessageScrollerContentProps{ID: "ms-1-list"}) {
+				@ui.MessageScrollerItem(ui.MessageScrollerItemProps{ID: "i1"}) {
+					First
+				}
+				@ui.MessageScrollerItem(ui.MessageScrollerItemProps{ID: "i2", ScrollAnchor: true}) {
+					Second
+				}
+			}
+		}
+		@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})
+	}
+}
+
+templ messageScrollerOptions() {
+	@ui.MessageScroller(ui.MessageScrollerProps{ID: "ms-2", NoAutoScroll: true, Threshold: 80, AnchorTurns: true}) {
+		@ui.MessageScrollerViewport(ui.PartProps{Class: "bg-muted"}) {
+			@ui.MessageScrollerContent(ui.MessageScrollerContentProps{NoAnnounce: true, Class: "gap-4"}) {
+				@ui.MessageScrollerItem(ui.MessageScrollerItemProps{Class: "p-2"}) {
+					Item
+				}
+			}
+		}
+		@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{Direction: "start", Variant: "outline", Size: "icon", Label: "Top"})
+	}
+}

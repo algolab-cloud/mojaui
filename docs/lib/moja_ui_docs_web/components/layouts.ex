@@ -315,6 +315,18 @@ defmodule MojaUIDocsWeb.Layouts do
         window.addEventListener("storage", (e) => {
           if (e.key === KEY && (e.newValue === "dark" || e.newValue === "light")) apply(e.newValue);
         });
+        // The code that the pages show: LiveView or Go.
+        const CODE = "moja-docs:code";
+        const choose = (code) => {
+          root.dataset.code = code === "go" ? "go" : "liveview";
+          window.dispatchEvent(new Event("moja-docs:code"));
+        };
+        try { choose(localStorage.getItem(CODE)); } catch (_) { choose(null); }
+        window.addEventListener("moja-docs:choose-code", (e) => {
+          choose(e.detail.code);
+          try { localStorage.setItem(CODE, root.dataset.code); } catch (_) {}
+        });
+        window.addEventListener("storage", (e) => { if (e.key === CODE) choose(e.newValue); });
         // The key of a shortcut is named as the machine names it.
         if (/Mac|iPhone|iPad/.test(navigator.platform)) root.setAttribute("data-mac", "");
         // The left navigation: back to where the reader left it, with the

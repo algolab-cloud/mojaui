@@ -1,0 +1,91 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchBasic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm items-center gap-6\">\n\t\t@ui.Switch(ui.SwitchProps{\n\t\t\tControl: ui.Control{ID: \"example-off\", Name: \"off\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Airplane mode\"},\n\t\t})\n\t\t@ui.Switch(ui.SwitchProps{\n\t\t\tControl: ui.Control{ID: \"example-on\", Name: \"on\"},\n\t\t\tChecked: true,\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Wi-Fi\"},\n\t\t})\n\t\t@ui.Switch(ui.SwitchProps{\n\t\t\tControl: ui.Control{ID: \"example-small\", Name: \"small\"},\n\t\t\tSize:    \"sm\",\n\t\t\tChecked: true,\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Bluetooth\"},\n\t\t})\n\t</div>\n}\n",
+  "choice_card": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchChoiceCard() {\n\t{{\n\t\titems := []struct {\n\t\t\tkey, name, note string\n\t\t\ton              bool\n\t\t}{\n\t\t\t{\"calls\", \"Record calls\", \"Callers are told first.\", false},\n\t\t\t{\"hours\", \"Office hours only\", \"Ring outside hours is off.\", true},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-3\">\n\t\tfor _, item := range items {\n\t\t\t@ui.Label(ui.LabelProps{\n\t\t\t\tFor:   \"example-\" + item.key,\n\t\t\t\tClass: \"flex items-start gap-4 rounded-lg border p-4 has-[:checked]:border-primary\",\n\t\t\t}) {\n\t\t\t\t<span class=\"grid flex-1 gap-1\">\n\t\t\t\t\t<span class=\"text-sm font-medium\">{ item.name }</span>\n\t\t\t\t\t<span class=\"text-sm font-normal text-muted-foreground\">{ item.note }</span>\n\t\t\t\t</span>\n\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\tControl: ui.Control{ID: \"example-\" + item.key, Name: item.key},\n\t\t\t\t\tChecked: item.on,\n\t\t\t\t})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "description": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchDescription() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm items-start justify-between gap-4\">\n\t\t<div class=\"grid gap-1\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-sms\"}) {\n\t\t\t\tText message alerts\n\t\t\t}\n\t\t\t<p id=\"example-help\" class=\"text-sm text-muted-foreground\">\n\t\t\t\tWe tell you when a call is missed.\n\t\t\t</p>\n\t\t</div>\n\t\t@ui.Switch(ui.SwitchProps{\n\t\t\tControl: ui.Control{ID: \"example-sms\", Name: \"sms\", DescribedBy: \"example-help\"},\n\t\t\tChecked: true,\n\t\t})\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchDisabled() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"group flex items-center gap-3\" data-disabled=\"true\">\n\t\t\t@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: \"example-off\", Disabled: true}})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-off\"}) {\n\t\t\t\tNot available\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"group flex items-center gap-3\" data-disabled=\"true\">\n\t\t\t@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: \"example-on\", Disabled: true}, Checked: true})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-on\"}) {\n\t\t\t\tAlways on\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "icons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchIcons() {\n\t<div id=\"example\" class=\"grid gap-4\">\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\tControl: ui.Control{ID: \"example-a\", Name: \"a\"},\n\t\t\t\tSize:    \"lg\", OnIcon: \"check\", OffIcon: \"x\", Checked: true,\n\t\t\t})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-a\"}) {\n\t\t\t\tSend receipts\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\tControl: ui.Control{ID: \"example-b\", Name: \"b\"},\n\t\t\t\tSize:    \"lg\", OnIcon: \"check\", OffIcon: \"x\",\n\t\t\t})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-b\"}) {\n\t\t\t\tWeekly summary\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\tControl: ui.Control{ID: \"example-c\", Name: \"c\"},\n\t\t\t\tOnIcon:  \"check\", OffIcon: \"x\", Checked: true,\n\t\t\t})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-c\"}) {\n\t\t\t\tLow stock alerts\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchInvalid() {\n\t{{\n\t\tterms := ui.FieldProps{\n\t\t\tID: \"example-terms\", Name: \"terms\", Orientation: \"horizontal\",\n\t\t\tLabel:  \"I accept the terms\",\n\t\t\tErrors: []string{\"Turn this on to continue.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(terms) {\n\t\t\t@ui.Switch(ui.SwitchProps{Control: terms.Control()})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex items-center gap-2\">\n\t\t@ui.Switch(ui.SwitchProps{\n\t\t\tControl: ui.Control{ID: \"example-on\", Name: \"on_ar\"},\n\t\t\tChecked: true,\n\t\t})\n\t\t@ui.Label(ui.LabelProps{For: \"example-on\"}) {\n\t\t\tتنبيهات الرسائل\n\t\t}\n\t</div>\n}\n",
+  "size": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchSize() {\n\t<div id=\"example\" class=\"grid gap-3\">\n\t\t<div class=\"flex items-center gap-2\">\n\t\t\t@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: \"example-sm\", Name: \"sm\"}, Size: \"sm\", Checked: true})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-sm\"}) {\n\t\t\t\tSmall\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex items-center gap-2\">\n\t\t\t@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: \"example-md\", Name: \"md\"}, Checked: true})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-md\"}) {\n\t\t\t\tDefault\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchWithField() {\n\t{{\n\t\talerts := ui.FieldProps{\n\t\t\tID: \"example-alerts\", Name: \"alerts\", Orientation: \"horizontal\",\n\t\t\tLabel:       \"Security alerts\",\n\t\t\tDescription: \"Get an email when someone signs in.\",\n\t\t}\n\t}}\n\t{{\n\t\tconsent := ui.FieldProps{\n\t\t\tID: \"example-consent\", Name: \"consent\", Orientation: \"horizontal\",\n\t\t\tLabel:       \"Share usage data\",\n\t\t\tDescription: \"It helps us fix problems sooner.\",\n\t\t\tErrors:      []string{\"Turn this on to continue.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(alerts) {\n\t\t\t@ui.Switch(ui.SwitchProps{Control: alerts.Control(), Checked: true})\n\t\t}\n\t\t@ui.Field(consent) {\n\t\t\t@ui.Switch(ui.SwitchProps{Control: consent.Control()})\n\t\t}\n\t</div>\n}\n",
+  "with_label": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl switchWithLabel() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: \"example-airplane\", Name: \"airplane\"}})\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-airplane\"}) {\n\t\t\t\tAirplane mode\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex items-center justify-between gap-4 rounded-lg border p-4\">\n\t\t\t<div class=\"grid gap-1.5\">\n\t\t\t\t@ui.Label(ui.LabelProps{For: \"example-emails\"}) {\n\t\t\t\t\tMarketing emails\n\t\t\t\t}\n\t\t\t\t<p id=\"example-emails-description\" class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tReceive news about new features.\n\t\t\t\t</p>\n\t\t\t</div>\n\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\tControl: ui.Control{ID: \"example-emails\", Name: \"emails\", DescribedBy: \"example-emails-description\"},\n\t\t\t\tChecked: true,\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Switch",
+   "call": "Switch(p SwitchProps)",
+   "doc": "Switch is a native toggle switch.",
+   "props": "SwitchProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Checked",
+     "type": "bool",
+     "doc": "Checked sets the on/off state. When false, Value \"true\" or \"on\" also turns it on."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "OnIcon",
+     "type": "string",
+     "doc": "OnIcon and OffIcon draw Lucide icons on the thumb when on or off."
+    },
+    {
+     "name": "OffIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoHiddenInput",
+     "type": "bool",
+     "doc": "NoHiddenInput omits the hidden \"false\" input emitted by default when Name is set."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

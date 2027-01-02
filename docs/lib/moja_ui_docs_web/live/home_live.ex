@@ -379,6 +379,11 @@ defmodule MojaUIDocsWeb.HomeLive do
          "pages",
          "No. Phoenix's own esbuild and Tailwind are enough. Only the optional chart library comes from npm."
        )},
+      {"go", dgettext("pages", "Does it work without Phoenix?"),
+       dgettext(
+         "pages",
+         "With Go, yes. Every component is there for templ and htmx as well, and looks the same. Choose Go on its page to see the code."
+       )},
       {"edit", dgettext("pages", "May I edit the files?"),
        dgettext(
          "pages",

@@ -1,0 +1,144 @@
+{
+ "examples": {
+  "actions": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageActions() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"ghost\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tYour order can be changed until 17:00 today.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.MessageFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Size: \"icon-sm\", Label: \"Copy reply\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Size: \"icon-sm\", Label: \"Write it again\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"rotate-ccw\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "attachment": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageAttachment() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Attachment(ui.AttachmentProps{}) {\n\t\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\treceipt-1042.pdf\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\tPDF · 120 KB\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tHere is the receipt.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "avatar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageAvatar() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-6\">\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tCU\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tIs the shop open on Sunday?\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tFD\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tYes, from 10:00 to 16:00.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "chat": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl messageChat() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-8 p-6\">\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tToday\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tAJ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.MessageHeader(ui.PartProps{}) {\n\t\t\t\t\t{ fmt.Sprintf(\"%v · %v\", \"Amina Juma\", \"09:41\") }\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tMorning! Did the notes from the call go out?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{Side: \"top\", Align: \"end\"}) {\n\t\t\t\t\t\t👍\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.MessageGroup(ui.MessageGroupProps{}) {\n\t\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\tJust now — check your inbox.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\tThere's a section on the rollout.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MessageFooter(ui.PartProps{}) {\n\t\t\t\t\t\tDelivered · 09:44\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{\"role\": \"status\"}}) {\n\t\t\t@ui.MarkerIcon(ui.PartProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"loader-circle\", Class: \"animate-spin motion-reduce:animate-none\"})\n\t\t\t}\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\t{ fmt.Sprintf(\"%v is typing\", \"Amina\") }\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageGroup() {\n\t{{\n\t\ttexts := []string{\n\t\t\t\"The parcel left this morning.\",\n\t\t\t\"The driver will call first.\",\n\t\t\t\"Keep your receipt ready.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.MessageGroup(ui.MessageGroupProps{}) {\n\t\t\tfor _, text := range texts {\n\t\t\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t{ text }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "header_footer": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageHeaderFooter() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.MessageHeader(ui.PartProps{}) {\n\t\t\t\t\tAccounts · 14:05\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tYour statement is ready.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.MessageFooter(ui.PartProps{}) {\n\t\t\t\t\tRead\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl messageRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex w-full max-w-md flex-col gap-4\">\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tهل المتجر مفتوح يوم الأحد؟\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tنعم، من العاشرة.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "transcript": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl messageTranscript() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-8 p-6\">\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"border\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tCall recording · 12 minutes\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tAJ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.MessageHeader(ui.PartProps{}) {\n\t\t\t\t\t{ fmt.Sprintf(\"%v · %v\", \"Amina Juma\", \"00:04\") }\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"ghost\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tThanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tBM\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.MessageHeader(ui.PartProps{}) {\n\t\t\t\t\t{ fmt.Sprintf(\"%v · %v\", \"Baraka Mushi\", \"00:31\") }\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"ghost\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tWe are. The only open item is the import check — I expect it to land today, then we freeze.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Marker(ui.MarkerProps{Variant: \"separator\"}) {\n\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\tHighlight\n\t\t\t}\n\t\t}\n\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\tAJ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.MessageHeader(ui.PartProps{}) {\n\t\t\t\t\t{ fmt.Sprintf(\"%v · %v\", \"Amina Juma\", \"11:58\") }\n\t\t\t\t}\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"ghost\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\tGreat. I'll share the transcript and the action list after the call.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.MessageFooter(ui.PartProps{}) {\n\t\t\t\t\tEnd of transcript\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "MessageGroup",
+   "call": "MessageGroup(p MessageGroupProps)",
+   "doc": "MessageGroup wraps a run of messages from one speaker.",
+   "props": "MessageGroupProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Message",
+   "call": "Message(p MessageProps)",
+   "doc": "Message renders one conversation turn with optional avatar, header, bubble and footer.",
+   "props": "MessageProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default) or end (flips avatar and bubble to the end edge)."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate rises the message into place when added dynamically."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageAvatar",
+   "call": "MessageAvatar(p PartProps)",
+   "doc": "MessageAvatar holds the sender's Avatar beside the bubble.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageContent",
+   "call": "MessageContent(p PartProps)",
+   "doc": "MessageContent holds the header, bubble and footer column next to the avatar.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageHeader",
+   "call": "MessageHeader(p PartProps)",
+   "doc": "MessageHeader renders small muted text above the bubble (speaker and time).",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageFooter",
+   "call": "MessageFooter(p PartProps)",
+   "doc": "MessageFooter renders small muted text under the bubble (time and status).",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,186 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupBasic() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-density\", Name: \"density\", Value: \"comfortable\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Density\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"default\", Label: \"Default\"},\n\t\t\t\t{Value: \"comfortable\", Label: \"Comfortable\"},\n\t\t\t\t{Value: \"compact\", Label: \"Compact\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "cards": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupCards() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl:     ui.Control{ID: \"example-send\", Name: \"send\", Value: \"phone\"},\n\t\t\tVariant:     \"card\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tAttrs:       templ.Attributes{\"aria-label\": \"Send the receipt by\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"phone\", Icon: \"phone\", Label: \"Phone\", Description: \"Arrives at once.\"},\n\t\t\t\t{Value: \"email\", Icon: \"mail\", Label: \"Email\", Description: \"With the receipt attached.\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "choice_card": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupChoiceCard() {\n\t{{\n\t\tplans := []struct{ value, name, note string }{\n\t\t\t{\"basic\", \"Basic\", \"One person answers calls.\"},\n\t\t\t{\"team\", \"Team\", \"Up to ten people.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-3\" role=\"radiogroup\" aria-label=\"Plan\">\n\t\tfor _, plan := range plans {\n\t\t\t@ui.Label(ui.LabelProps{\n\t\t\t\tFor:   \"example-\" + plan.value,\n\t\t\t\tClass: \"flex items-start gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-muted/50\",\n\t\t\t}) {\n\t\t\t\t<span class=\"grid flex-1 gap-1\">\n\t\t\t\t\t<span class=\"text-sm font-medium\">{ plan.name }</span>\n\t\t\t\t\t<span class=\"text-sm font-normal text-muted-foreground\">{ plan.note }</span>\n\t\t\t\t</span>\n\t\t\t\t@ui.RadioGroupItem(ui.RadioGroupItemProps{\n\t\t\t\t\tID:      \"example-\" + plan.value,\n\t\t\t\t\tName:    \"plan\",\n\t\t\t\t\tValue:   plan.value,\n\t\t\t\t\tChecked: plan.value == \"basic\",\n\t\t\t\t})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "description": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupDescription() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-delivery\", Name: \"delivery\", Value: \"standard\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Delivery\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"standard\", Label: \"Standard\", Description: \"Two to three days.\"},\n\t\t\t\t{Value: \"same_day\", Label: \"Same day\", Description: \"Order before 11:00.\"},\n\t\t\t\t{Value: \"pickup\", Label: \"Collect from the shop\", Description: \"Ready in one hour.\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupDisabled() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-one\", Name: \"one\", Value: \"pro\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Plan\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"free\", Label: \"Free\"},\n\t\t\t\t{Value: \"pro\", Label: \"Pro\"},\n\t\t\t\t{Value: \"team\", Label: \"Team, not available yet\", Disabled: true},\n\t\t\t},\n\t\t})\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-all\", Name: \"all\", Value: \"free\", Disabled: true},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Locked plan\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"free\", Label: \"Free\"},\n\t\t\t\t{Value: \"pro\", Label: \"Pro\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "fieldset": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupFieldset() {\n\t<fieldset id=\"example\" class=\"grid w-full max-w-sm gap-3\">\n\t\t<legend class=\"mb-1 text-sm font-medium\">\n\t\t\tHow do you want your receipt?\n\t\t</legend>\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-receipt\", Name: \"receipt\", Value: \"sms\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"sms\", Label: \"Text message\"},\n\t\t\t\t{Value: \"email\", Label: \"Email\"},\n\t\t\t\t{Value: \"none\", Label: \"No receipt\"},\n\t\t\t},\n\t\t})\n\t</fieldset>\n}\n",
+  "horizontal": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupHorizontal() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl:     ui.Control{ID: \"example-size\", Name: \"size\", Value: \"m\"},\n\t\t\tOrientation: \"horizontal\",\n\t\t\tAttrs:       templ.Attributes{\"aria-label\": \"Size\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"s\", Label: \"Small\"},\n\t\t\t\t{Value: \"m\", Label: \"Medium\"},\n\t\t\t\t{Value: \"l\", Label: \"Large\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupInvalid() {\n\t{{\n\t\tpay := ui.FieldProps{\n\t\t\tID: \"example-pay\", Label: \"Payment\",\n\t\t\tErrors: []string{\"Choose how to pay.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(pay) {\n\t\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\t\tControl: pay.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"aria-labelledby\": pay.ID + \"-label\"},\n\t\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t\t{Value: \"cash\", Label: \"Cash on delivery\"},\n\t\t\t\t\t{Value: \"mobile\", Label: \"Mobile money\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm\">\n\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\tControl: ui.Control{ID: \"example-pay\", Name: \"pay_ar\", Value: \"cash\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"طريقة الدفع\"},\n\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t{Value: \"cash\", Label: \"نقدا عند الاستلام\"},\n\t\t\t\t{Value: \"card\", Label: \"بطاقة\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl radioGroupWithField() {\n\t{{\n\t\tsize := ui.FieldProps{\n\t\t\tID: \"example-size\", Value: \"m\",\n\t\t\tLabel: \"Size\", Description: \"You can change it later.\",\n\t\t}\n\t}}\n\t{{\n\t\tplan := ui.FieldProps{\n\t\t\tID: \"example-plan\", Label: \"Plan\",\n\t\t\tErrors: []string{\"Choose a plan to continue.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(size) {\n\t\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\t\tControl: size.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"aria-labelledby\": size.ID + \"-label\"},\n\t\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t\t{Value: \"s\", Label: \"Small\"},\n\t\t\t\t\t{Value: \"m\", Label: \"Medium\"},\n\t\t\t\t\t{Value: \"l\", Label: \"Large\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t\t@ui.Field(plan) {\n\t\t\t@ui.RadioGroup(ui.RadioGroupProps{\n\t\t\t\tControl: plan.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"aria-labelledby\": plan.ID + \"-label\"},\n\t\t\t\tItems: []ui.RadioGroupOption{\n\t\t\t\t\t{Value: \"free\", Label: \"Free\"},\n\t\t\t\t\t{Value: \"pro\", Label: \"Pro\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "RadioGroup",
+   "call": "RadioGroup(p RadioGroupProps)",
+   "doc": "RadioGroup is a set of native radio buttons where one can be chosen.",
+   "props": "RadioGroupProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "vertical or horizontal."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or card."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default (16px), sm (14px) or lg (20px)."
+    },
+    {
+     "name": "Items",
+     "type": "[]RadioGroupOption",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "RadioGroupItem",
+   "call": "RadioGroupItem(p RadioGroupItemProps)",
+   "doc": "RadioGroupItem is one native radio button with its indicator dot.",
+   "props": "RadioGroupItemProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Selected",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Checked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "RadioGroupOption",
+   "doc": "RadioGroupOption is one radio button with its label in RadioGroupProps.Items.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

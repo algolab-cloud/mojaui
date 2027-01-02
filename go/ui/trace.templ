@@ -1,0 +1,152 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// TraceProps: a list of steps with their status and duration.
+type TraceProps struct {
+	// Label is the accessible name of the list.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Trace renders the ordered list of steps.
+templ Trace(p TraceProps) {
+	<ol
+		role="list"
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		data-slot="trace"
+		class={ moja.CN("flex w-full min-w-0 list-none flex-col gap-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ol>
+}
+
+// TraceStepProps: one step in a Trace. With Content, it opens and closes and
+// requires an ID.
+type TraceStepProps struct {
+	ID    string
+	Title string
+	// Status: pending, running, done (the default), error or skipped.
+	Status string
+	// Icon overrides the status icon except while running.
+	Icon string
+	// Duration is already formatted in the reader's language, such as "1.2 s".
+	Duration string
+	// Open is whether the content starts open.
+	Open    bool
+	Content templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+const (
+	traceLine = "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground"
+
+	traceShine = "animate-shimmer bg-[linear-gradient(100deg,var(--muted-foreground)_42%,var(--foreground)_50%,var(--muted-foreground)_58%)] " +
+		"bg-[length:250%_100%] bg-clip-text text-transparent " +
+		"rtl:[animation-direction:reverse] motion-reduce:animate-none " +
+		"motion-reduce:bg-none motion-reduce:text-muted-foreground"
+)
+
+type traceIconSpec struct {
+	name  string
+	class string
+}
+
+var traceIcons = map[string]traceIconSpec{
+	"pending": {name: "circle"},
+	"running": {name: "loader-circle", class: "animate-spin motion-reduce:animate-none"},
+	"done":    {name: "circle-check"},
+	"error":   {name: "circle-alert", class: "text-destructive"},
+	"skipped": {name: "circle-dashed"},
+}
+
+func traceStatusText(ctx context.Context, status string) string {
+	switch status {
+	case "pending":
+		return moja.T(ctx, "Waiting")
+	case "running":
+		return moja.T(ctx, "Running")
+	case "done":
+		return moja.T(ctx, "Done")
+	case "error":
+		return moja.T(ctx, "Failed")
+	case "skipped":
+		return moja.T(ctx, "Skipped")
+	}
+	return ""
+}
+
+// TraceStep is one step in a Trace. With Content, it is a native collapsible.
+func TraceStep(p TraceStepProps) templ.Component {
+	status := or(p.Status, "done")
+	spec, ok := traceIcons[status]
+	if !ok {
+		return failed(fmt.Errorf("TraceStep: invalid Status %q (allowed: pending, running, done, error, skipped)", p.Status))
+	}
+	if p.Content != nil && p.ID == "" {
+		return failed(fmt.Errorf("TraceStep %q: has Content, so it needs an ID", p.Title))
+	}
+	iconName := spec.name
+	if status != "running" && p.Icon != "" {
+		iconName = p.Icon
+	}
+	return traceStep(p, status, iconName, spec.class)
+}
+
+templ traceStep(p TraceStepProps, status, iconName, iconClass string) {
+	<li
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="trace-step"
+		data-status={ status }
+		class={ moja.CN("min-w-0", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Content == nil {
+			<div class={ traceLine }>
+				@traceStepLine(p, status, iconName, iconClass)
+			</div>
+		} else {
+			@Collapsible(CollapsibleProps{ID: p.ID + "-details", Open: p.Open}) {
+				@CollapsibleTrigger(CollapsibleTriggerProps{
+					Class: moja.CN(traceLine, "rounded-md transition-colors hover:text-foreground"),
+				}) {
+					@traceStepLine(p, status, iconName, iconClass)
+					@Icon(IconProps{
+						Name:  "chevron-right",
+						Class: "-ms-1 transition-transform in-[[open]>summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100",
+					})
+				}
+				@CollapsibleContent(PartProps{
+					Class: "ms-2 mt-2 mb-1 min-w-0 border-s ps-4 pe-1 text-sm leading-relaxed wrap-break-word text-muted-foreground",
+				}) {
+					@p.Content
+				}
+			}
+		}
+	</li>
+}
+
+templ traceStepLine(p TraceStepProps, status, iconName, iconClass string) {
+	@Icon(IconProps{Name: iconName, Class: iconClass})
+	<span
+		data-slot="trace-title"
+		class={ moja.CN("min-w-0 truncate", when(status == "error", "text-destructive"), when(status == "running", traceShine)) }
+	>
+		{ p.Title }
+	</span>
+	<span class="sr-only">{ traceStatusText(ctx, status) }</span>
+	if p.Duration != "" {
+		<span data-slot="trace-duration" class="shrink-0 tabular-nums">{ p.Duration }</span>
+	}
+}

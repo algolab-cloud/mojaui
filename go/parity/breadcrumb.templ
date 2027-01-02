@@ -1,0 +1,50 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["breadcrumb"] = func(name string) templ.Component {
+		switch name {
+		case "patch and ellipsis":
+			return breadcrumbPatchEllipsis()
+		case "trail custom":
+			return breadcrumbTrailCustom()
+		}
+		return nil
+	}
+}
+
+templ breadcrumbPatchEllipsis() {
+	@ui.Breadcrumb(ui.BreadcrumbProps{Label: "Path", Class: "mb-2"}) {
+		@ui.BreadcrumbList(ui.PartProps{}) {
+			@ui.BreadcrumbItem(ui.PartProps{}) {
+				@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Patch: "/home"}) {
+					Home
+				}
+			}
+			@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: "dot"})
+			@ui.BreadcrumbItem(ui.PartProps{}) {
+				@ui.BreadcrumbEllipsis(ui.BreadcrumbEllipsisProps{})
+			}
+			@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: "arrow"})
+			@ui.BreadcrumbItem(ui.PartProps{}) {
+				@ui.BreadcrumbPage(ui.PartProps{}) {
+					Current
+				}
+			}
+		}
+	}
+}
+
+templ breadcrumbTrailCustom() {
+	@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+		ID:          "tr",
+		Max:         2,
+		ExpandLabel: "All levels",
+		Items: []ui.BreadcrumbTrailItem{
+			{Label: "One", Href: "#1"},
+			{Label: "Two", Patch: "/2"},
+			{Label: "Three"},
+		},
+	})
+}

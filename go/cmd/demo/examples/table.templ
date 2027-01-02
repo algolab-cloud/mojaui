@@ -1,0 +1,511 @@
+package examples
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("table/actions", tableActions)
+	static("table/basic", tableBasic)
+	static("table/caption", tableCaption)
+	live("table/checkbox", func() Example {
+		return &tableCheckbox{selected: map[string]bool{"INV002": true}}
+	})
+	live("table/enter", func() Example {
+		return &tableEnter{
+			next: 3,
+			calls: []tableCall{
+				{id: 2, minutes: 7},
+				{id: 1, minutes: 4},
+			},
+		}
+	})
+	static("table/footer", tableFooter)
+	static("table/looks", tableLooks)
+	static("table/rtl", tableRTL)
+	live("table/stream", func() Example {
+		return &tableStream{
+			next: 3,
+			calls: []tableCall{
+				{id: 1, minutes: 4},
+				{id: 2, minutes: 7},
+			},
+		}
+	})
+}
+
+type tableInvoice struct {
+	number, status, method, amount string
+}
+
+var tableInvoices = []tableInvoice{
+	{"INV001", "Paid", "Credit card", "250.00"},
+	{"INV002", "Pending", "Bank transfer", "150.00"},
+	{"INV003", "Unpaid", "Bank transfer", "350.00"},
+	{"INV004", "Paid", "Credit card", "450.00"},
+}
+
+var tableLines = [][2]string{
+	{"INV001", "250.00"},
+	{"INV002", "150.00"},
+	{"INV003", "350.00"},
+}
+
+templ tableBasic() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Recent invoices")}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						{ tr(ctx, "Invoice") }
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Status") }
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Method") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Amount") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, inv := range tableInvoices {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ inv.number }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, inv.status) }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, inv.method) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ inv.amount }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ tableCaption() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Recent invoices")}) {
+			@ui.TableCaption(ui.PartProps{}) {
+				{ tr(ctx, "A list of your recent invoices") }
+			}
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						{ tr(ctx, "Invoice") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Amount") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type tableCheckbox struct {
+	selected map[string]bool
+}
+
+func (t *tableCheckbox) allSelected() bool {
+	for _, line := range tableLines {
+		if !t.selected[line[0]] {
+			return false
+		}
+	}
+	return true
+}
+
+func (t *tableCheckbox) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		id := e.get("id")
+		if t.selected[id] {
+			delete(t.selected, id)
+		} else {
+			t.selected[id] = true
+		}
+	case "toggle_all":
+		if t.allSelected() {
+			t.selected = map[string]bool{}
+		} else {
+			t.selected = map[string]bool{}
+			for _, line := range tableLines {
+				t.selected[line[0]] = true
+			}
+		}
+	}
+}
+
+func tableRowSelected(on bool) templ.Attributes {
+	if on {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}
+
+templ (t *tableCheckbox) view() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-10"}) {
+						<input
+							type="checkbox"
+							id="select-all"
+							class="size-4 accent-primary"
+							aria-label={ tr(ctx, "Select all rows") }
+							checked?={ t.allSelected() }
+							phx-click="toggle_all"
+						/>
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Invoice") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Amount") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{Attrs: tableRowSelected(t.selected[line[0]])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							<input
+								type="checkbox"
+								id={ "select-" + line[0] }
+								class="size-4 accent-primary"
+								aria-label={ tr(ctx, "Select row %{number}", "number", line[0]) }
+								checked?={ t.selected[line[0]] }
+								phx-click="toggle"
+								phx-value-id={ line[0] }
+							/>
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type tableCall struct {
+	id, minutes int
+	isNew       bool
+}
+
+type tableEnter struct {
+	next  int
+	calls []tableCall
+}
+
+func (t *tableEnter) handle(e *Event) {
+	if e.Name == "add" {
+		n := t.next
+		t.next++
+		t.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1, isNew: true}}
+	}
+}
+
+func tableCallAttrs(c tableCall) templ.Attributes {
+	attrs := templ.Attributes{"id": fmt.Sprintf("enter-call-%d", c.id)}
+	if c.isNew {
+		return moja.Attrs(attrs, moja.StreamAt(0))
+	}
+	return attrs
+}
+
+templ (t *tableEnter) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-add",
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   templ.Attributes{"phx-click": "add"},
+		}) {
+			{ tr(ctx, "Add a call") }
+		}
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Calls")}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Call") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Minutes") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{
+				Attrs: moja.Attrs(templ.Attributes{"id": "example-rows"}, moja.Stream(moja.StreamOptions{})),
+			}) {
+				for _, call := range t.calls {
+					@ui.TableRow(ui.TableRowProps{Enter: call.isNew, Attrs: tableCallAttrs(call)}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "Call %{n}", "n", call.id) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ strconv.Itoa(call.minutes) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ tableFooter() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Recent invoices")}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-[100px]"}) {
+						{ tr(ctx, "Invoice") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Amount") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, line := range tableLines {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ line[0] }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ line[1] }
+						}
+					}
+				}
+			}
+			@ui.TableFooter(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						{ tr(ctx, "Total") }
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+						750.00
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ tableLooks() {
+	<div id="example" class="w-full max-w-lg overflow-hidden rounded-md border">
+		@ui.Table(ui.TableProps{
+			Size:           "sm",
+			Striped:        true,
+			Sticky:         true,
+			Lines:          "none",
+			ContainerClass: "max-h-56",
+			Label:          tr(ctx, "Orders"),
+		}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{Class: "hover:bg-transparent"}) {
+					@ui.TableHead(ui.PartProps{Class: "ps-4"}) {
+						{ tr(ctx, "Order number") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "pe-4 text-end"}) {
+						{ tr(ctx, "Amount") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for n := 1; n <= 14; n++ {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "ps-4"}) {
+							{ fmt.Sprintf("A-%d", 1040+n) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "pe-4 text-end tabular-nums"}) {
+							{ fmt.Sprintf("%d,000", (n*37)%90+10) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ tableActions() {
+	{{
+		products := []struct{ key, name, price string }{
+			{"mug", tr(ctx, "Ceramic mug"), "12,000"},
+			{"tote", tr(ctx, "Cotton tote"), "18,500"},
+			{"pad", tr(ctx, "Notepad"), "3,000"},
+		}
+	}}
+	<div id="example" class="w-full max-w-lg">
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Products")}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Product") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Price") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "w-12"}) {
+						<span class="sr-only">{ tr(ctx, "Actions") }</span>
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, p := range products {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ p.name }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ p.price }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-" + p.key}) {
+								@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+									<button
+										type="button"
+										aria-label={ tr(ctx, "Actions for %{name}", "name", p.name) }
+										class="inline-flex size-8 items-center justify-center rounded-md hover:bg-accent"
+									>
+										@ui.Icon(ui.IconProps{Name: "ellipsis"})
+									</button>
+								}
+								@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										{ tr(ctx, "Edit") }
+									}
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+										{ tr(ctx, "Duplicate") }
+									}
+									@ui.DropdownMenuSeparator(ui.PartProps{})
+									@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+										{ tr(ctx, "Delete") }
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ tableRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Table(ui.TableProps{Label: "الفواتير"}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						{ "الفاتورة" }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ "المبلغ" }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1042
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						12,000
+					}
+				}
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableCell(ui.PartProps{}) {
+						1043
+					}
+					@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+						18,500
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type tableStream struct {
+	next  int
+	calls []tableCall
+}
+
+func (t *tableStream) handle(e *Event) {
+	if e.Name == "add" {
+		n := t.next
+		t.next++
+		t.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1}}
+	}
+}
+
+templ (t *tableStream) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   moja.OnClick(moja.Post("add")),
+		}) {
+			{ tr(ctx, "Add a call") }
+		}
+		@ui.Table(ui.TableProps{Label: tr(ctx, "Calls")}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Call") }
+					}
+					@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+						{ tr(ctx, "Minutes") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{
+				Attrs: moja.Attrs(templ.Attributes{"id": "example-rows"}, moja.Stream(moja.StreamOptions{})),
+			}) {
+				for _, call := range t.calls {
+					@ui.TableRow(ui.TableRowProps{Attrs: templ.Attributes{"id": fmt.Sprintf("call-%d", call.id)}}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "Call %{n}", "n", call.id) }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end tabular-nums"}) {
+							{ strconv.Itoa(call.minutes) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

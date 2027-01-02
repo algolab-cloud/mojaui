@@ -1,0 +1,27 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["scroll_area"] = func(name string) templ.Component {
+		look := strings.Fields(name)
+		if len(look) != 3 {
+			return nil
+		}
+		return scrollAreaCase(ui.ScrollAreaProps{
+			Orientation: look[0],
+			Edges:       look[1],
+			Scrollbar:   look[2],
+			Class:       "h-32",
+		})
+	}
+}
+
+templ scrollAreaCase(p ui.ScrollAreaProps) {
+	@ui.ScrollArea(p) {
+		Body
+	}
+}

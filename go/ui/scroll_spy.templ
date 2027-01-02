@@ -1,0 +1,180 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strconv"
+)
+
+// ScrollSpyItem is one section link in a ScrollSpy list.
+type ScrollSpyItem struct {
+	Label string
+	ID    string
+	// Level indents nested sections (1 to 3; 0 defaults to 1).
+	Level int
+}
+
+// ScrollSpyProps configures a list of section links that tracks which section is in view.
+type ScrollSpyProps struct {
+	// ID is required by the hook.
+	ID    string
+	Items []ScrollSpyItem
+	// Value is the section ID marked initially. Defaults to the first item's ID.
+	Value string
+	// Orientation: vertical (default) or horizontal.
+	Orientation string
+	// Variant: line (default), fill, or soft.
+	Variant string
+	// Size: sm, default, or lg.
+	Size string
+	// Root is the CSS selector of the scrolling container. Empty tracks the page.
+	Root string
+	// Offset is pixels below the top where a section counts as in view (default 96 when nil).
+	Offset *int
+	// Instant jumps to a clicked section instead of scrolling smoothly.
+	Instant bool
+	// Title is a visible heading above the list, also used as aria-labelledby.
+	Title string
+	// Label is aria-label when Title is empty; defaults to translated "On this page".
+	Label string
+	// OnChange is sent when the active section changes, with parameters id and value.
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const scrollSpyMarkBase = "pointer-events-none absolute opacity-0 transition-[translate,width,height,opacity] " +
+	"duration-(--motion-base) ease-enter data-ready:opacity-100"
+
+var (
+	scrollSpyMarks = map[[2]string]string{
+		{"line", "vertical"}:   "start-0 top-0 h-(--long) w-0.5 translate-y-(--at) bg-foreground",
+		{"line", "horizontal"}: "start-0 bottom-0 h-0.5 w-(--long) translate-x-(--from) bg-foreground rtl:-translate-x-(--from)",
+		{"fill", "vertical"}:   "start-0 top-0 h-[calc(var(--at)+var(--long))] w-0.5 bg-foreground",
+		{"fill", "horizontal"}: "start-0 bottom-0 h-0.5 w-[calc(var(--from)+var(--long))] bg-foreground",
+		{"soft", "vertical"}:   "inset-x-0 top-0 h-(--long) translate-y-(--at) rounded-md bg-accent",
+		{"soft", "horizontal"}: "start-0 bottom-0 h-full w-(--long) translate-x-(--from) rounded-md bg-accent rtl:-translate-x-(--from)",
+	}
+
+	scrollSpyLinks = moja.Variants{
+		Base: "relative block transition-colors duration-(--motion-fast) text-muted-foreground " +
+			"hover:text-foreground aria-[current]:text-foreground",
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"sm":      "py-1 text-xs",
+				"default": "py-1.5 text-sm",
+				"lg":      "py-2 text-base",
+			}},
+		},
+	}
+)
+
+// ScrollSpy renders a navigation list of section links that highlights the section in view.
+func ScrollSpy(p ScrollSpyProps) templ.Component {
+	p.Orientation = or(p.Orientation, "vertical")
+	p.Variant = or(p.Variant, "line")
+
+	linkClass, err := scrollSpyLinks.Classes(p.Size)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("ScrollSpy: %w", err))
+	case p.ID == "":
+		return failed(errors.New("ScrollSpy: needs an ID"))
+	case !slices.Contains([]string{"vertical", "horizontal"}, p.Orientation):
+		return failed(fmt.Errorf("ScrollSpy %q: invalid Orientation %q (allowed: vertical, horizontal)", p.ID, p.Orientation))
+	case !slices.Contains([]string{"line", "fill", "soft"}, p.Variant):
+		return failed(fmt.Errorf("ScrollSpy %q: invalid Variant %q (allowed: line, fill, soft)", p.ID, p.Variant))
+	}
+
+	offset := 96
+	if p.Offset != nil {
+		offset = *p.Offset
+	}
+	current := p.Value
+	if current == "" && len(p.Items) > 0 {
+		current = p.Items[0].ID
+	}
+	markClass := scrollSpyMarkBase + " " + scrollSpyMarks[[2]string{p.Variant, p.Orientation}]
+	return scrollSpy(p, current, offset, markClass, linkClass)
+}
+
+func scrollSpyIndent(level int) string {
+	switch level {
+	case 0, 1:
+		return "px-3"
+	case 2:
+		return "ps-6 pe-3"
+	default:
+		return "ps-9 pe-3"
+	}
+}
+
+templ scrollSpy(p ScrollSpyProps, current string, offset int, markClass, linkClass string) {
+	{{ horizontal := p.Orientation == "horizontal" }}
+	<nav
+		id={ p.ID }
+		phx-hook=".ScrollSpy"
+		if p.Title == "" {
+			aria-label={ or(p.Label, moja.T(ctx, "On this page")) }
+		}
+		if p.Title != "" {
+			aria-labelledby={ p.ID + "-title" }
+		}
+		data-slot="scroll-spy"
+		data-orientation={ p.Orientation }
+		if p.Root != "" {
+			data-root={ p.Root }
+		}
+		data-offset={ strconv.Itoa(offset) }
+		data-smooth?={ !p.Instant }
+		if !p.OnChange.IsZero() {
+			data-on-change={ p.OnChange.String() }
+		}
+		class={ moja.CN("text-sm", when(horizontal, "min-w-0"), p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Title != "" {
+			<p id={ p.ID + "-title" } data-slot="scroll-spy-title" class="mb-2 font-medium">
+				{ p.Title }
+			</p>
+		}
+		<div
+			data-spy-list
+			class={ "relative isolate", templ.KV("overflow-x-auto [scrollbar-width:none]", horizontal) }
+		>
+			<div class={ "relative", templ.KV("w-max min-w-full", horizontal) }>
+				<span aria-hidden="true" data-spy-mark data-slot="scroll-spy-mark" class={ markClass }></span>
+				<ul
+					class={
+						templ.KV("flex", horizontal),
+						templ.KV("flex flex-col", !horizontal),
+						templ.KV("gap-0.5", p.Variant == "soft"),
+						templ.KV("border-b", p.Variant != "soft" && horizontal),
+						templ.KV("border-s", p.Variant != "soft" && !horizontal),
+					}
+				>
+					for _, item := range p.Items {
+						<li>
+							<a
+								href={ "#" + item.ID }
+								data-spy={ item.ID }
+								if item.ID == current {
+									aria-current="location"
+								}
+								class={
+									linkClass,
+									templ.KV("px-3 whitespace-nowrap", horizontal),
+									templ.KV(scrollSpyIndent(item.Level), !horizontal),
+								}
+							>
+								{ item.Label }
+							</a>
+						</li>
+					}
+				</ul>
+			</div>
+		</div>
+	</nav>
+}

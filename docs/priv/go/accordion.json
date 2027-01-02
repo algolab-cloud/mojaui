@@ -1,0 +1,154 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionBasic() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-basic\", Type: \"single\", Value: \"delivery\", Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"delivery\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow long does delivery take?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOrders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"returns\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I return an item?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. You can return anything you have not used within 30 days, and we refund the full price.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"support\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reach support?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tWrite to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "borders": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionBorders() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-borders\", Value: \"billing\", Class: \"rounded-lg border\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"billing\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow does billing work?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYou are billed on the first of each month for the seats you used.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"security\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tIs my data safe?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tData is encrypted on the way and at rest, and backed up every night.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"tools\", Class: \"px-4\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tWhich tools does it connect to?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tCalendars, email and mobile money, each switched on from the settings.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "card": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionCard() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-card\", Value: \"plans\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tSubscription and billing\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tAnswers about your plan.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t@ui.Accordion(props) {\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"plans\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tWhat plans do you offer?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tStarter for one branch, Team for up to ten and Business for more.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"change\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tCan I change my plan?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tAt any time. The difference is added to your next bill.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"cancel\"}) {\n\t\t\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\t\t\tHow do I cancel?\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t\t\tFrom billing settings. You keep access until the period ends.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionDisabled() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-disabled\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"history\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I see my past orders?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. Every order from the last two years is in your account.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"premium\", Attrs: templ.Attributes{\"inert\": true}}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{\n\t\t\t\t\tClass: \"pointer-events-none opacity-50\",\n\t\t\t\t\tAttrs: templ.Attributes{\"aria-disabled\": \"true\"},\n\t\t\t\t}) {\n\t\t\t\t\tPremium reports (not in your plan)\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tUpgrade to read them.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"email\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I change my email address?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOpen your profile, type the new address and confirm the message we send there.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "multiple": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionMultiple() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-multiple\", Type: \"multiple\", Values: []string{\"notifications\", \"privacy\"}, Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"notifications\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tNotifications\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tChoose which events send you an email or an SMS.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"privacy\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tPrivacy\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tDecide who can see your name and your activity.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"language\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tLanguage\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tSwitch the app between English and Kiswahili.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionRTL() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-rtl\", Value: \"reset\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"reset\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reset my password?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t{ `Press \"Forgot password\" and follow the link we email you.` }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"pay\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow can I pay?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tBy mobile money, bank card or bank transfer.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "separate": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl accordionSeparate() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-separate\", Value: \"billing\", Variant: \"separate\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"billing\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: \"plus\"}) {\n\t\t\t\t\tHow does billing work?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYou are billed on the first of each month for the seats you used.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"security\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: \"plus\"}) {\n\t\t\t\t\tIs my data safe?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tData is encrypted on the way and at rest, and backed up every night.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAccordionServerValue() Example { return &accordionServerValue{open: \"delivery\"} }\n\ntype accordionServerValue struct {\n\topen string\n}\n\nfunc (a *accordionServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\ta.open = e.get(\"item\")\n\tcase \"close-all\":\n\t\ta.open = \"\"\n\t}\n}\n\ntempl (a *accordionServerValue) view() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-server\", Type: \"single\", Value: a.open, Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-open-returns\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"returns\"}),\n\t\t\t}) {\n\t\t\t\tOpen returns\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-open-support\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"open\")), templ.Attributes{\"phx-value-item\": \"support\"}),\n\t\t\t}) {\n\t\t\t\tOpen support\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"accordion-close-all\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"close-all\")),\n\t\t\t}) {\n\t\t\t\tClose all\n\t\t\t}\n\t\t</div>\n\t\t<p id=\"accordion-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif a.open != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"The server opens: %v\", a.open) }\n\t\t\t} else {\n\t\t\t\tThe server opens nothing.\n\t\t\t}\n\t\t</p>\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"delivery\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow long does delivery take?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOrders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"returns\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tCan I return an item?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tYes. You can return anything you have not used within 30 days, and we refund the full price.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"support\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tHow do I reach support?\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tWrite to the support team from your account, or call us on weekdays between 8:00 and 17:00.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "tick": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAccordionTick() Example { return &accordionTick{} }\n\ntype accordionTick struct{ count int }\n\nfunc (a *accordionTick) tick(n int) { a.count = n }\n\ntempl (a *accordionTick) view() {\n\t{{ props := ui.AccordionProps{ID: \"accordion-tick\", Type: \"single\", Class: \"w-full max-w-lg\"} }}\n\t{{ grp := props.Group() }}\n\t<div id=\"example\" class=\"p-6\" data-tick={ strconv.Itoa(a.count) }>\n\t\t@ui.Accordion(props) {\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"counter\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tA counter the server updates\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\t<p id=\"accordion-tick-count\">\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", a.count) }\n\t\t\t\t\t</p>\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: \"static\"}) {\n\t\t\t\t@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {\n\t\t\t\t\tA section that never changes\n\t\t\t\t}\n\t\t\t\t@ui.AccordionContent(ui.PartProps{}) {\n\t\t\t\t\tOpen this one: the first closes by itself.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Accordion",
+   "call": "Accordion(p AccordionProps)",
+   "doc": "Accordion is a stack of headings that each open and close a section of content.",
+   "props": "AccordionProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "single (the default, one item open at a time) or multiple."
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is the open item for Type \"single\"."
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values are the open items for Type \"multiple\" (or overrides Value)."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "line (the default) or separate."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AccordionItem",
+   "call": "AccordionItem(p AccordionItemProps)",
+   "doc": "AccordionItem is one collapsible item inside an Accordion.",
+   "props": "AccordionItemProps",
+   "fields": [
+    {
+     "name": "AccordionGroup.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccordionGroup.Group",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccordionGroup.OpenValues",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "AccordionGroup.Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "*bool",
+     "doc": "Open overrides the open state from AccordionGroup.OpenValues when non-nil."
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AccordionTrigger",
+   "call": "AccordionTrigger(p AccordionTriggerProps)",
+   "doc": "AccordionTrigger is the summary heading of an AccordionItem.",
+   "props": "AccordionTriggerProps",
+   "fields": [
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "chevron (the default), plus or none."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AccordionContent",
+   "call": "AccordionContent(p PartProps)",
+   "doc": "AccordionContent is the body of an AccordionItem.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

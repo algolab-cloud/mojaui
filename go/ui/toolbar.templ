@@ -1,0 +1,193 @@
+package ui
+
+import (
+	"errors"
+	"maps"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ToolbarProps configures a one-row filter form with optional range buttons,
+// actions, clear button and a "More filters" dialog.
+type ToolbarProps struct {
+	// ID is required; part ids derive from it.
+	ID string
+	// Active shows the "Clear filters" button when true.
+	Active bool
+	// MoreCount is the number of active filters inside More.
+	MoreCount int
+	// OnChange is sent when any filter changes; also used for submit unless OnSubmit is set.
+	OnChange moja.JS
+	// OnSubmit overrides the submit event.
+	OnSubmit moja.JS
+	// OnClear is sent by the "Clear filters" button.
+	OnClear moja.JS
+	// ClearLabel overrides the translated "Clear filters" text.
+	ClearLabel string
+	Range      templ.Component
+	Actions    templ.Component
+	More       templ.Component
+	Class      string
+	Attrs      templ.Attributes
+}
+
+const toolbarFocusedClear = "[data-slot=toolbar-search]:has(> [data-slot=toolbar-search-clear]:focus)"
+
+// Toolbar renders the filter form and its optional dialog, range, clear button and actions.
+func Toolbar(p ToolbarProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Toolbar: needs an ID"))
+	}
+	attrs := templ.Attributes{}
+	if !p.OnChange.IsZero() {
+		maps.Copy(attrs, moja.On("change", p.OnChange))
+	}
+	if !p.OnSubmit.IsZero() {
+		maps.Copy(attrs, moja.On("submit", p.OnSubmit))
+	}
+	maps.Copy(attrs, p.Attrs)
+	if ch, ok := attrs["phx-change"]; ok {
+		if _, hasSub := attrs["phx-submit"]; !hasSub {
+			attrs["phx-submit"] = ch
+		}
+	}
+	return toolbarView(p, attrs)
+}
+
+templ toolbarView(p ToolbarProps, attrs templ.Attributes) {
+	{{ moreID := p.ID + "-more" }}
+	<form
+		id={ p.ID }
+		data-slot="toolbar"
+		class={ moja.CN("flex flex-wrap items-end gap-2", p.Class) }
+		{ attrs... }
+	>
+		if p.More != nil {
+			<div class="flex min-w-0 grow basis-48 flex-wrap items-end gap-2 *:first:min-w-0 *:first:grow *:first:basis-48 sm:*:first:max-w-72">
+				{ children... }
+			</div>
+		} else {
+			{ children... }
+		}
+		if p.More != nil {
+			@Dialog(DialogProps{ID: moreID}) {
+				@DialogTrigger(DialogTriggerProps{
+					For:     moreID,
+					Variant: "outline",
+					Class:   "shrink-0",
+					Attrs:   templ.Attributes{"data-slot": "toolbar-more"},
+				}) {
+					{ moja.T(ctx, "Filters") }
+					if p.MoreCount > 0 {
+						<span
+							data-more-count?={ true }
+							class="inline-flex min-w-5 items-center justify-center rounded-xs bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
+						>
+							{ strconv.Itoa(p.MoreCount) }
+						</span>
+					}
+				}
+				@DialogContent(DialogContentProps{For: moreID}) {
+					@DialogHeader(PartProps{}) {
+						@DialogTitle(DialogPartProps{For: moreID}) {
+							{ moja.T(ctx, "More filters") }
+						}
+					}
+					<div class="grid gap-4 sm:grid-cols-2">
+						@p.More
+					</div>
+					@DialogFooter(PartProps{}) {
+						@DialogClose(DialogPartProps{For: moreID}) {
+							@Button(ButtonProps{ID: p.ID + "-more-done"}) {
+								{ moja.T(ctx, "Show results") }
+							}
+						}
+					}
+				}
+			}
+		}
+		if p.Range != nil {
+			<div data-slot="toolbar-range" class="inline-flex gap-1">
+				@p.Range
+			</div>
+		}
+		if p.Active {
+			@Button(ButtonProps{
+				ID:      p.ID + "-clear",
+				Type:    "button",
+				Variant: "outline",
+				Class:   "shrink-0",
+				Attrs:   moja.Attrs(moja.OnClick(p.OnClear), templ.Attributes{"data-toolbar-clear": true}),
+			}) {
+				@Icon(IconProps{Name: "x"})
+				{ or(p.ClearLabel, moja.T(ctx, "Clear filters")) }
+			}
+		}
+		if p.Actions != nil {
+			<div data-slot="toolbar-actions" class="ms-auto flex shrink-0 items-center gap-2">
+				@p.Actions
+			</div>
+		}
+	</form>
+}
+
+// ToolbarSearchProps configures the search field inside a Toolbar.
+type ToolbarSearchProps struct {
+	ID          string
+	Name        string
+	Value       string
+	Label       string
+	Placeholder string
+	OnClear     moja.JS
+	ClearLabel  string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// ToolbarSearch renders a search input with a leading magnifier and a clear button
+// when Value is non-empty.
+templ ToolbarSearch(p ToolbarSearchProps) {
+	<div
+		data-slot="toolbar-search"
+		class={ moja.CN("relative w-full min-w-0 sm:w-72 sm:max-w-full", p.Class) }
+	>
+		@Icon(IconProps{
+			Name:  "search",
+			Class: "pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground",
+		})
+		@Input(InputProps{
+			Control: Control{ID: p.ID, Name: p.Name, Value: p.Value},
+			Type:    "search",
+			Class:   "ps-9 pe-9 [&::-webkit-search-cancel-button]:appearance-none",
+			Attrs: moja.Attrs(
+				templ.Attributes{
+					"aria-label": p.Label,
+				},
+				toolbarPlaceholder(p.Placeholder),
+				p.Attrs,
+			),
+		})
+		if p.Value != "" {
+			<button
+				type="button"
+				data-slot="toolbar-search-clear"
+				aria-label={ or(p.ClearLabel, moja.T(ctx, "Clear search")) }
+				if !p.OnClear.IsZero() {
+					{ moja.OnClick(p.OnClear.Then(moja.Focus("")))... }
+				}
+				{ moja.On("remove", moja.FocusFirst(toolbarFocusedClear))... }
+				class="absolute end-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+			>
+				@Icon(IconProps{Name: "x", Class: "size-3.5"})
+			</button>
+		}
+	</div>
+}
+
+func toolbarPlaceholder(s string) templ.Attributes {
+	if s == "" {
+		return nil
+	}
+	return templ.Attributes{"placeholder": s}
+}

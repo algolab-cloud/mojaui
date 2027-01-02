@@ -1,0 +1,668 @@
+package examples
+
+import (
+	"net/url"
+	"slices"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("navigation_menu/basic", navigationMenuBasic)
+	static("navigation_menu/hover", navigationMenuHover)
+	static("navigation_menu/links", navigationMenuLinks)
+	static("navigation_menu/no_viewport", navigationMenuNoViewport)
+	static("navigation_menu/rtl", navigationMenuRTL)
+	live("navigation_menu/server_state", func() Example { return &navigationMenuServerState{page: "profile"} })
+	live("navigation_menu/viewport", func() Example { return &navigationMenuViewport{page: "profile", mounted: "profile"} })
+}
+
+templ navigationMenuBasicListItem(href, title string) {
+	<li>
+		@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: href}) {
+			<div class="text-sm leading-none font-medium">{ title }</div>
+			<p class="line-clamp-2 text-sm leading-snug text-muted-foreground">
+				{ children... }
+			</p>
+		}
+	</li>
+}
+
+templ navigationMenuBasic() {
+	{{
+		components := []struct{ title, href, text string }{
+			{
+				tr(ctx, "Alert Dialog"),
+				"#alert-dialog",
+				tr(ctx, "A modal dialog that interrupts the user with important content and expects a response."),
+			},
+			{
+				tr(ctx, "Hover Card"),
+				"#hover-card",
+				tr(ctx, "For sighted users to preview content available behind a link."),
+			},
+			{
+				tr(ctx, "Progress"),
+				"#progress",
+				tr(ctx, "Displays an indicator showing the completion progress of a task, typically displayed as a progress bar."),
+			},
+			{
+				tr(ctx, "Scroll Area"),
+				"#scroll-area",
+				tr(ctx, "Visually or semantically separates content."),
+			},
+			{
+				tr(ctx, "Tabs"),
+				"#tabs",
+				tr(ctx, "A set of layered sections of content, known as tab panels, that are displayed one at a time."),
+			},
+			{
+				tr(ctx, "Tooltip"),
+				"#tooltip",
+				tr(ctx, "A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it."),
+			},
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-basic", Label: tr(ctx, "Site"), Viewport: true}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-basic"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "home"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "home"}) {
+						{ tr(ctx, "Home") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "home"}) {
+						<ul class="grid gap-2 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
+							<li class="row-span-3">
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#welcome",
+									Class: "h-full w-full justify-end bg-linear-to-b from-muted/50 to-muted p-4 no-underline duration-200 select-none focus:shadow-md",
+								}) {
+									<div class="mt-4 mb-2 text-lg font-medium">
+										{ tr(ctx, "Welcome") }
+									</div>
+									<p class="text-sm leading-tight text-muted-foreground">
+										{ tr(ctx, "Beautifully designed components that you can copy and paste into your apps.") }
+									</p>
+								}
+							</li>
+							@navigationMenuBasicListItem("#introduction", tr(ctx, "Introduction")) {
+								{ tr(ctx, "Re-usable components built with Tailwind CSS.") }
+							}
+							@navigationMenuBasicListItem("#installation", tr(ctx, "Installation")) {
+								{ tr(ctx, "How to install dependencies and structure your app.") }
+							}
+							@navigationMenuBasicListItem("#typography", tr(ctx, "Typography")) {
+								{ tr(ctx, "Styles for headings, paragraphs, lists and more.") }
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "components"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "components"}) {
+						{ tr(ctx, "Components") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "components"}) {
+						<ul class="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
+							for _, item := range components {
+								@navigationMenuBasicListItem(item.href, item.title) {
+									{ item.text }
+								}
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "docs"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:   "nav-basic",
+						Href:  "#docs",
+						Class: ui.NavigationMenuTriggerStyle(),
+					}) {
+						{ tr(ctx, "Docs") }
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "list", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "list"}) {
+						{ tr(ctx, "List") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "list"}) {
+						<ul class="grid w-[300px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#components-list"}) {
+									<div class="font-medium">{ tr(ctx, "Components") }</div>
+									<div class="text-muted-foreground">
+										{ tr(ctx, "Browse all components in the library.") }
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#documentation"}) {
+									<div class="font-medium">{ tr(ctx, "Documentation") }</div>
+									<div class="text-muted-foreground">
+										{ tr(ctx, "Learn how to use the library.") }
+									</div>
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#blog"}) {
+									<div class="font-medium">{ tr(ctx, "Blog") }</div>
+									<div class="text-muted-foreground">
+										{ tr(ctx, "Read our latest blog posts.") }
+									</div>
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "simple", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "simple"}) {
+						{ tr(ctx, "Simple") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "simple"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-components"}) {
+									{ tr(ctx, "Components") }
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-documentation"}) {
+									{ tr(ctx, "Documentation") }
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-basic", Href: "#simple-blocks"}) {
+									{ tr(ctx, "Blocks") }
+								}
+							</li>
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-basic", Value: "icons", Class: "hidden md:block"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-basic", Value: "icons"}) {
+						{ tr(ctx, "With icon") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-basic", Value: "icons"}) {
+						<ul class="grid w-[200px] gap-4">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#backlog",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-question-mark"})
+									{ tr(ctx, "Backlog") }
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#todo",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle"})
+									{ tr(ctx, "To do") }
+								}
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+									For:   "nav-basic",
+									Href:  "#done",
+									Class: "flex-row items-center gap-2",
+								}) {
+									@ui.Icon(ui.IconProps{Name: "circle-check"})
+									{ tr(ctx, "Done") }
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ navigationMenuHover() {
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-hover", Label: tr(ctx, "Sections")}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-hover"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-hover", Value: "orders"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-hover", Value: "orders"}) {
+						{ tr(ctx, "Orders") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-hover", Value: "orders"}) {
+						<ul class="grid w-72 gap-2">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#lift", Hover: "lift"}) {
+									<span class="font-medium">{ tr(ctx, "Overview") }</span>
+									<span class="text-muted-foreground">
+										{ tr(ctx, "Added to the main account") }
+									</span>
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-hover", Href: "#nudge", Hover: "nudge"}) {
+									<span class="flex items-center gap-1 font-medium">
+										{ tr(ctx, "Help") }
+										@ui.Icon(ui.IconProps{Name: "arrow-right", Class: "rtl:-scale-x-100"})
+									</span>
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ navigationMenuLinks() {
+	{{
+		items := []struct {
+			value, label string
+			current      bool
+		}{
+			{"overview", tr(ctx, "Overview"), true},
+			{"orders", tr(ctx, "Orders"), false},
+			{"help", tr(ctx, "Help"), false},
+		}
+	}}
+	<div id="example" class="flex w-full justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: tr(ctx, "Sections")}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				for _, item := range items {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: item.value}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "example-nav",
+							Href:    "#" + item.value,
+							Current: item.current,
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ navigationMenuNoViewport() {
+	{{
+		guides := []struct{ title, href string }{
+			{tr(ctx, "Getting started"), "#getting-started"},
+			{tr(ctx, "Installation"), "#installation"},
+			{tr(ctx, "Theming"), "#theming"},
+		}
+		reference := []struct{ title, href string }{
+			{tr(ctx, "Components"), "#components"},
+			{tr(ctx, "Keyboard shortcuts"), "#shortcuts"},
+			{tr(ctx, "Browser support"), "#browsers"},
+		}
+	}}
+	<div id="example" class="flex min-h-64 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nav-plain", Label: tr(ctx, "Site")}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-plain", Class: "flex-wrap"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "guides"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-plain", Value: "guides"}) {
+						{ tr(ctx, "Guides") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-plain", Value: "guides"}) {
+						<ul class="grid w-[200px] gap-1">
+							for _, item := range guides {
+								<li>
+									@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-plain", Href: item.href}) {
+										{ item.title }
+									}
+								</li>
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "reference"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-plain", Value: "reference"}) {
+						{ tr(ctx, "Reference") }
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-plain", Value: "reference"}) {
+						<ul class="grid w-[260px] gap-1">
+							for _, item := range reference {
+								<li>
+									@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "nav-plain", Href: item.href}) {
+										{ item.title }
+									}
+								</li>
+							}
+						</ul>
+					}
+				}
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-plain", Value: "changelog"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:   "nav-plain",
+						Href:  "#changelog",
+						Class: ui.NavigationMenuTriggerStyle(),
+					}) {
+						{ tr(ctx, "Changelog") }
+					}
+				}
+			}
+			@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nav-plain"})
+		}
+	</div>
+}
+
+templ navigationMenuRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex min-h-56 w-full items-start justify-center">
+		@ui.NavigationMenu(ui.NavigationMenuProps{ID: "example-nav", Label: "الأقسام"}) {
+			@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "example-nav"}) {
+				@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "example-nav", Value: "help"}) {
+					@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "example-nav", Value: "help"}) {
+						المساعدة
+					}
+					@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "example-nav", Value: "help"}) {
+						<ul class="grid w-48 gap-1">
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#faq"}) {
+									الأسئلة الشائعة
+								}
+							</li>
+							<li>
+								@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{For: "example-nav", Href: "#contact"}) {
+									اتصل بنا
+								}
+							</li>
+						</ul>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+func navigationMenuValidPage(p string) string {
+	valid := []string{"profile", "security", "notifications", "plan", "invoices", "payment-methods", "help"}
+	if slices.Contains(valid, p) {
+		return p
+	}
+	return "profile"
+}
+
+type navigationMenuServerState struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+}
+
+func (n *navigationMenuServerState) tick(t int) { n.ticks = t }
+
+func (n *navigationMenuServerState) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+}
+
+func (n *navigationMenuServerState) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.changes++
+	}
+}
+
+templ (n *navigationMenuServerState) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", tr(ctx, "Profile")},
+			{"security", tr(ctx, "Security")},
+			{"notifications", tr(ctx, "Notifications")},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", tr(ctx, "Plan")},
+			{"invoices", tr(ctx, "Invoices")},
+			{"payment-methods", tr(ctx, "Payment methods")},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				{ tr(ctx, "Open billing") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				{ tr(ctx, "Close") }
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			{ tr(ctx, "Page:") }
+			<span id="nav-server-page" class="font-medium text-foreground">{ n.page }</span>
+			· { tr(ctx, "Open on the server:") }
+			<span id="nav-server-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-server-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-server-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-server",
+				Label:    tr(ctx, "Account"),
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-server"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "settings"}) {
+							{ tr(ctx, "Settings") }
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-server", Value: "billing"}) {
+							{ tr(ctx, "Billing") }
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-server", Value: "billing"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-server",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-server", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-server",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							{ tr(ctx, "Help") }
+						}
+					}
+				}
+				@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nav-server"})
+			}
+		</div>
+	</div>
+}
+
+type navigationMenuViewport struct {
+	ticks   int
+	value   string
+	changes int
+	page    string
+	mounted string
+	closing bool
+}
+
+func (n *navigationMenuViewport) tick(t int) {
+	n.ticks = t
+	n.mount()
+}
+
+func (n *navigationMenuViewport) params(query url.Values) {
+	n.page = navigationMenuValidPage(query.Get("page"))
+	n.mount()
+}
+
+// mount puts a new menu there once the last one is closed and its panel gone:
+// while it is open or closing, the new one could show an old panel.
+func (n *navigationMenuViewport) mount() {
+	if n.value == "" && !n.closing {
+		n.mounted = n.page
+	}
+}
+
+func (n *navigationMenuViewport) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		n.value = e.get("item")
+	case "close":
+		n.value = ""
+	case "changed":
+		n.value = e.get("value")
+		n.closing = n.value == ""
+		n.changes++
+		if n.closing {
+			e.after(400*time.Millisecond, "settled", nil)
+		}
+	case "settled":
+		n.closing = false
+		n.mount()
+	}
+}
+
+templ (n *navigationMenuViewport) view() {
+	{{
+		settings := []struct{ key, title string }{
+			{"profile", tr(ctx, "Profile")},
+			{"security", tr(ctx, "Security")},
+			{"notifications", tr(ctx, "Notifications")},
+		}
+		billing := []struct{ key, title string }{
+			{"plan", tr(ctx, "Plan")},
+			{"invoices", tr(ctx, "Invoices")},
+			{"payment-methods", tr(ctx, "Payment methods")},
+		}
+		shownValue := n.value
+		if shownValue == "" {
+			shownValue = "-"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full flex-col gap-4">
+		<div class="flex flex-wrap justify-center gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-open-billing",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "billing"}),
+			}) {
+				{ tr(ctx, "Open billing") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "nav-viewport-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close")),
+			}) {
+				{ tr(ctx, "Close") }
+			}
+		</div>
+		<p class="text-center text-sm text-muted-foreground">
+			{ tr(ctx, "Page:") }
+			<span id="nav-viewport-page" class="font-medium text-foreground">{ n.page }</span>
+			· { tr(ctx, "Open on the server:") }
+			<span id="nav-viewport-value" class="font-medium text-foreground">{ shownValue }</span>
+			<span id="nav-viewport-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="nav-viewport-tick" class="sr-only">{ strconv.Itoa(n.ticks) }</span>
+		</p>
+		<div class="flex items-start justify-center">
+			@ui.NavigationMenu(ui.NavigationMenuProps{
+				ID:       "nav-viewport",
+				Label:    tr(ctx, "Account"),
+				Viewport: true,
+				Remount:  []any{n.mounted},
+				Value:    n.value,
+				OnChange: moja.Post("changed"),
+			}) {
+				@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nav-viewport"}) {
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "settings"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "settings"}) {
+							{ tr(ctx, "Settings") }
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "settings"}) {
+							<ul class="grid w-[220px] gap-1">
+								for _, item := range settings {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "billing"}) {
+						@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nav-viewport", Value: "billing"}) {
+							{ tr(ctx, "Billing") }
+						}
+						@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nav-viewport", Value: "billing"}) {
+							<ul class="grid w-[300px] gap-1">
+								for _, item := range billing {
+									<li>
+										@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+											For:     "nav-viewport",
+											Patch:   "?page=" + item.key,
+											Current: n.page == item.key,
+										}) {
+											{ item.title }
+										}
+									</li>
+								}
+							</ul>
+						}
+					}
+					@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nav-viewport", Value: "help"}) {
+						@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+							For:     "nav-viewport",
+							Patch:   "?page=help",
+							Current: n.page == "help",
+							Class:   ui.NavigationMenuTriggerStyle(),
+						}) {
+							{ tr(ctx, "Help") }
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}

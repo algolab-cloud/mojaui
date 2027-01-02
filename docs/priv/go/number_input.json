@@ -1,0 +1,107 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl numberInputBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-quantity\"}) {\n\t\t\t\tQuantity\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{Control: ui.Control{ID: \"example-quantity\", Name: \"quantity\", Value: \"1\"}})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-name\"}) {\n\t\t\t\tName\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-name\", Name: \"name\"},\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-small\"}) {\n\t\t\t\tSmall\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-small\", Name: \"small\", Value: \"3\"}, Size: \"sm\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "controls": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl numberInputControls() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-split\"}) {\n\t\t\t\tOne at each end\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-split\", Name: \"split\", Value: \"2\"}, Animate: true,\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-end\"}) {\n\t\t\t\tBoth at the end\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-end\", Name: \"end\", Value: \"12\"},\n\t\t\t\tMin:     new(0.0), Controls: \"end\", Variant: \"filled\", Animate: true,\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-none\"}) {\n\t\t\t\tNo buttons\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl:  ui.Control{ID: \"example-none\", Name: \"none\", Value: \"5\"},\n\t\t\t\tControls: \"none\", Variant: \"underline\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "decimal": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl numberInputDecimal() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-rating\"}) {\n\t\t\tRating\n\t\t}\n\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\tControl: ui.Control{ID: \"example-rating\", Name: \"rating\", Value: \"2.5\"},\n\t\t\tMin:     new(0.0), Max: new(5.0), Step: 0.5,\n\t\t})\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tSteps of 0.5, from 0 to 5.\n\t\t</p>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openNumberInputForm() Example { return &numberInputForm{quantity: \"2\"} }\n\ntype numberInputForm struct {\n\tquantity, ordered string\n\tused              bool\n}\n\nfunc (n *numberInputForm) handle(e *Event) {\n\tn.quantity, n.used = e.get(\"order[quantity]\"), moja.Used(e.Form, \"order[quantity]\")\n\tif e.Name == \"save\" {\n\t\tn.ordered = n.quantity\n\t}\n}\n\ntempl (n *numberInputForm) view() {\n\t{{\n\t\tquantity := ui.FieldProps{\n\t\t\tID: \"order_quantity\", Name: \"order[quantity]\", Value: n.quantity,\n\t\t\tLabel: \"Quantity\", Description: \"How many to order, 1 to 10.\",\n\t\t}\n\t}}\n\tif n.used && n.quantity == \"\" {\n\t\t{{ quantity.Errors = []string{\"can't be blank\"} }}\n\t}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(quantity) {\n\t\t\t\t@ui.NumberInput(ui.NumberInputProps{Control: quantity.Control(), Min: new(1.0), Max: new(10.0)})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tOrder\n\t\t\t}\n\t\t\tif n.ordered != \"\" {\n\t\t\t\t<p id=\"example-ordered\" role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tOrdered: { n.ordered }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "min_max": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl numberInputMinMax() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-guests\"}) {\n\t\t\t\tGuests\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-guests\", Name: \"guests\", Value: \"5\"},\n\t\t\t\tMin:     new(0.0), Max: new(10.0),\n\t\t\t})\n\t\t\t<p class=\"text-sm text-muted-foreground\">From 0 to 10.</p>\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-rooms\"}) {\n\t\t\t\tRooms\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-rooms\", Name: \"rooms\", Value: \"1\"},\n\t\t\t\tMin:     new(1.0), Max: new(3.0),\n\t\t\t})\n\t\t\t<p class=\"text-sm text-muted-foreground\">From 1 to 3.</p>\n\t\t</div>\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openNumberInputServerValue() Example { return &numberInputServer{} }\n\ntype numberInputServer struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (n *numberInputServer) tick(count int) { n.count = count }\n\nfunc (n *numberInputServer) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\tn.value = e.get(\"number\")\n\tcase \"changed\": // the person's typing and stepping\n\t\tn.value = e.get(\"quantity\")\n\t\tn.changes++\n\t}\n}\n\ntempl (n *numberInputServer) view() {\n\t<div id=\"example\" class=\"flex flex-col gap-4\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"changed\"))... } class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-quantity\"}) {\n\t\t\t\tQuantity\n\t\t\t}\n\t\t\t@ui.NumberInput(ui.NumberInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-quantity\", Name: \"quantity\", Value: n.value},\n\t\t\t\tMin:     new(0.0), Max: new(10.0), Class: \"max-w-xs\",\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-number\": \"7\"}),\n\t\t\t}) {\n\t\t\t\tSet to 7\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-number\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"example-value\" class=\"font-medium text-foreground\">{ n.value }</span>\n\t\t\t<span id=\"example-changes\" class=\"sr-only\">{ strconv.Itoa(n.changes) }</span>\n\t\t\t<span id=\"example-tick\" class=\"sr-only\">{ strconv.Itoa(n.count) }</span>\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "NumberInput",
+   "call": "NumberInput(p NumberInputProps)",
+   "doc": "NumberInput is a number field with a button to take one step down and one to take one step up.",
+   "props": "NumberInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the id of the input: a Label's For names it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Min",
+     "type": "*float64",
+     "doc": "Min and Max bound the value: new(0.0). Without them there is no bound."
+    },
+    {
+     "name": "Max",
+     "type": "*float64",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "float64",
+     "doc": "Step is the size of one step, 1 when it is 0. PageUp and PageDown take ten."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Controls",
+     "type": "string",
+     "doc": "split puts a button at each end, end both at the end, none leaves them out."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate moves the number a little up or down when it is stepped."
+    },
+    {
+     "name": "DecreaseLabel",
+     "type": "string",
+     "doc": "DecreaseLabel and IncreaseLabel name the buttons."
+    },
+    {
+     "name": "IncreaseLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the box, Attrs to the input."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

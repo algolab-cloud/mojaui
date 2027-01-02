@@ -1,0 +1,215 @@
+package examples
+
+import (
+	"fmt"
+	"slices"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("timeline/basic", timelineBasic)
+	static("timeline/avatars", timelineAvatars)
+	static("timeline/compact", timelineCompact)
+	live("timeline/stream", func() Example {
+		return &timelineStream{
+			next: 3,
+			events: []timelineStreamEvent{
+				{id: 2, at: time.Date(2026, 12, 22, 10, 15, 0, 0, time.UTC)},
+				{id: 1, at: time.Date(2026, 12, 21, 17, 40, 0, 0, time.UTC)},
+			},
+		}
+	})
+}
+
+var timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+
+templ timelineText(s string) {
+	{ s }
+}
+
+templ timelineBasic() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-basic", Label: tr(ctx, "Case history")}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 14, 5, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "phone",
+				Title:   tr(ctx, "Call answered"),
+				Content: timelineText(tr(ctx, "Asked when the water comes back.")),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 9, 30, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Icon:    "mail",
+				Title:   tr(ctx, "Message sent"),
+				Content: timelineText(tr(ctx, "The repair starts today.")),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:    time.Date(2026, 12, 21, 16, 48, 0, 0, time.UTC),
+				Today: timelineToday,
+				Icon:  "circle-alert",
+				Title: tr(ctx, "Burst pipe reported"),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:       time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC),
+				DateOnly: true,
+				Today:    timelineToday,
+				Icon:     "circle-check",
+				Title:    tr(ctx, "Account opened"),
+			})
+		}
+	</div>
+}
+
+templ timelineAvatar(initials string) {
+	@ui.Avatar(ui.AvatarProps{Size: "default"}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			{ initials }
+		}
+	}
+}
+
+templ timelineAvatars() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-avatars", Label: tr(ctx, "Team activity")}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 11, 20, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   tr(ctx, "A colleague closed the ticket"),
+				Avatar:  timelineAvatar("AM"),
+				Content: timelineText(tr(ctx, "The part was replaced and tested.")),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 8, 2, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Title:   tr(ctx, "A colleague added a note"),
+				Avatar:  timelineAvatar("JK"),
+				Content: timelineText(tr(ctx, "Please call before visiting.")),
+			})
+		}
+	</div>
+}
+
+templ timelineCompact() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Timeline(ui.TimelineProps{ID: "timeline-compact", Label: tr(ctx, "Sign-ins")}) {
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 22, 7, 58, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText(tr(ctx, "Signed in on a phone")),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 18, 3, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText(tr(ctx, "Signed out")),
+			})
+			@ui.TimelineItem(ui.TimelineItemProps{
+				At:      time.Date(2026, 12, 21, 8, 11, 0, 0, time.UTC),
+				Today:   timelineToday,
+				Content: timelineText(tr(ctx, "Signed in on a computer")),
+			})
+		}
+	</div>
+}
+
+type timelineStreamEvent struct {
+	id    int
+	at    time.Time
+	isNew bool
+}
+
+type timelineStream struct {
+	next    int
+	events  []timelineStreamEvent
+	added   []timelineStreamEvent
+	deleted []string
+}
+
+func (s *timelineStream) handle(e *Event) {
+	s.added = nil
+	s.deleted = nil
+	switch e.Name {
+	case "add":
+		n := s.next
+		s.next++
+		ev := timelineStreamEvent{
+			id:    n,
+			at:    time.Date(2026, 12, 22, 11, n%60, 0, 0, time.UTC),
+			isNew: true,
+		}
+		s.events = slices.Insert(s.events, 0, ev)
+		s.added = []timelineStreamEvent{ev}
+	case "remove":
+		target := e.get("id")
+		s.events = slices.DeleteFunc(s.events, func(ev timelineStreamEvent) bool {
+			return fmt.Sprintf("events-%d", ev.id) == target
+		})
+		s.deleted = []string{target}
+	}
+}
+
+func (s *timelineStream) view() templ.Component {
+	if len(s.added) > 0 || len(s.deleted) > 0 {
+		added, deleted := s.added, s.deleted
+		s.added, s.deleted = nil, nil
+		return timelineStreamView(added, deleted)
+	}
+	return timelineStreamView(s.events, nil)
+}
+
+func timelineStreamItemAttrs(ev timelineStreamEvent) templ.Attributes {
+	if ev.isNew {
+		return moja.StreamAt(0)
+	}
+	return nil
+}
+
+templ timelineRemoveButton(domID string) {
+	<button
+		type="button"
+		class="min-h-6 rounded-md underline underline-offset-4"
+		{ moja.OnClick(moja.Post("remove"))... }
+		phx-value-id={ domID }
+	>
+		{ tr(ctx, "Remove") }
+	</button>
+}
+
+templ timelineStreamView(events []timelineStreamEvent, deleted []string) {
+	<div id="example" class="grid w-full max-w-md gap-4">
+		<div>
+			@ui.Button(ui.ButtonProps{
+				ID:      "timeline-add",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("add")),
+			}) {
+				{ tr(ctx, "Add a reading") }
+			}
+		</div>
+		@ui.Timeline(ui.TimelineProps{
+			ID:    "timeline-stream",
+			Label: tr(ctx, "Readings"),
+			Attrs: moja.Stream(moja.StreamOptions{}),
+		}) {
+			for _, ev := range events {
+				{{ domID := fmt.Sprintf("events-%d", ev.id) }}
+				@ui.TimelineItem(ui.TimelineItemProps{
+					ID:      domID,
+					At:      ev.at,
+					Today:   timelineToday,
+					Icon:    "check",
+					Animate: ev.id > 2,
+					Title:   tr(ctx, "Meter reading %{n}", "n", ev.id),
+					Content: timelineRemoveButton(domID),
+					Attrs:   timelineStreamItemAttrs(ev),
+				})
+			}
+			for _, id := range deleted {
+				<li id={ id } { moja.StreamDelete()... }></li>
+			}
+		}
+	</div>
+}

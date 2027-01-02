@@ -1,0 +1,343 @@
+package ui
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// StepperStep describes one step in a Stepper.
+type StepperStep struct {
+	Label string
+	// Value is matched against StepperProps.Value. Defaults to the 1-based step number.
+	Value       string
+	Description string
+	Optional    bool
+	Error       bool
+	// Done overrides whether the step is marked done. Nil defaults to number < current.
+	Done *bool
+	// Href makes the step a plain link.
+	Href string
+	// Patch makes the step an htmx patch link.
+	Patch string
+}
+
+// StepperProps configures a Stepper.
+type StepperProps struct {
+	ID string
+	// Label names the list of steps. Defaults to the translated "Steps".
+	Label string
+	// Value is the current step: a 1-based int, or a string matching a step's Value.
+	// Nil defaults to 1. A number past the last step marks all steps done.
+	Value any
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	Steps       []StepperStep
+	Class       string
+	Attrs       templ.Attributes
+}
+
+type stepperItem struct {
+	number      int
+	label       string
+	description string
+	optional    bool
+	err         bool
+	current     bool
+	done        bool
+	state       string
+	href        string
+	patch       string
+}
+
+func (s stepperItem) hasLink() bool { return s.href != "" || s.patch != "" }
+
+// Stepper renders the numbered steps of a task, across or down the page.
+func Stepper(p StepperProps) templ.Component {
+	orientation := or(p.Orientation, "horizontal")
+	if orientation != "horizontal" && orientation != "vertical" {
+		return failed(fmt.Errorf("Stepper: orientation %q must be horizontal or vertical", p.Orientation))
+	}
+
+	nowNum := stepperCurrent(p.Steps, p.Value)
+	items := make([]stepperItem, len(p.Steps))
+	var now *stepperItem
+	var errSteps []stepperItem
+	hasLinks := false
+
+	for i, s := range p.Steps {
+		num := i + 1
+		done := num < nowNum
+		if s.Done != nil {
+			done = *s.Done
+		}
+		isCurrent := num == nowNum
+		state := "todo"
+		switch {
+		case s.Error:
+			state = "error"
+		case isCurrent:
+			state = "current"
+		case done:
+			state = "done"
+		}
+		item := stepperItem{
+			number:      num,
+			label:       s.Label,
+			description: s.Description,
+			optional:    s.Optional,
+			err:         s.Error,
+			current:     isCurrent,
+			done:        done && !isCurrent,
+			state:       state,
+			href:        s.Href,
+			patch:       s.Patch,
+		}
+		items[i] = item
+		if isCurrent {
+			now = &items[i]
+		}
+		if s.Error {
+			errSteps = append(errSteps, item)
+		}
+		if item.hasLink() {
+			hasLinks = true
+		}
+	}
+
+	return stepper(p, orientation, items, now, errSteps, hasLinks)
+}
+
+func stepperCurrent(steps []StepperStep, value any) int {
+	switch v := value.(type) {
+	case nil:
+		return 1
+	case int:
+		return v
+	case string:
+		if v == "" {
+			return 1
+		}
+		for i, s := range steps {
+			key := s.Value
+			if key == "" {
+				key = strconv.Itoa(i + 1)
+			}
+			if key == v {
+				return i + 1
+			}
+		}
+		if n, err := strconv.Atoi(v); err == nil {
+			return n
+		}
+		return 1
+	default:
+		return stepperCurrent(steps, fmt.Sprint(v))
+	}
+}
+
+templ stepper(p StepperProps, orientation string, items []stepperItem, now *stepperItem, errSteps []stepperItem, hasLinks bool) {
+	{{ across := orientation == "horizontal" }}
+	{{ label := or(p.Label, moja.T(ctx, "Steps")) }}
+	if hasLinks {
+		<nav
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="stepper"
+			data-orientation={ orientation }
+			aria-label={ label }
+			class={ moja.CN("w-full", p.Class) }
+			{ p.Attrs... }
+		>
+			@stepperInner(items, now, errSteps, across)
+		</nav>
+	} else {
+		<div
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="stepper"
+			data-orientation={ orientation }
+			role="group"
+			aria-label={ label }
+			class={ moja.CN("w-full", p.Class) }
+			{ p.Attrs... }
+		>
+			@stepperInner(items, now, errSteps, across)
+		</div>
+	}
+}
+
+templ stepperInner(items []stepperItem, now *stepperItem, errSteps []stepperItem, across bool) {
+	<ol class={ moja.CN("flex", when(across, "w-full items-start max-sm:hidden"), when(!across, "flex-col")) }>
+		for _, step := range items {
+			<li
+				data-slot="stepper-step"
+				data-state={ step.state }
+				if step.current {
+					aria-current="step"
+				}
+				class={ moja.CN(
+					"group/step relative",
+					when(across, "flex flex-1 items-start gap-2 last:flex-none"),
+					when(!across, "pb-6 last:pb-0"),
+				) }
+			>
+				@stepperBody(step)
+				<span
+					aria-hidden="true"
+					data-slot="stepper-line"
+					class={ moja.CN(
+						"group-last/step:hidden",
+						when(across, "me-2 mt-4 h-px min-w-4 flex-1"),
+						when(!across, "absolute start-4 top-9 bottom-1 w-px"),
+						"bg-border",
+					) }
+				>
+					<span
+						class={ moja.CN(
+							"block bg-primary transition-[width,height] duration-(--motion-slow) ease-enter",
+							when(across, "h-full"),
+							when(!across, "w-full"),
+							when(across && step.done, "w-full"),
+							when(across && !step.done, "w-0"),
+							when(!across && step.done, "h-full"),
+							when(!across && !step.done, "h-0"),
+						) }
+					></span>
+				</span>
+			</li>
+		}
+	</ol>
+	if across {
+		<div data-slot="stepper-compact" class="grid gap-2 sm:hidden">
+			<p
+				class="text-sm"
+				if now != nil {
+					aria-current="step"
+				}
+			>
+				<span class="text-muted-foreground tabular-nums">
+					if now != nil {
+						{ moja.T(ctx, "%{current} of %{total}", "current", now.number, "total", len(items)) }
+					} else {
+						{ moja.T(ctx, "%{current} of %{total}", "current", len(items), "total", len(items)) }
+					}
+				</span>
+				<span class="ms-2 font-medium">
+					if now != nil {
+						{ now.label }
+					} else {
+						{ moja.T(ctx, "All done") }
+					}
+				</span>
+				if now != nil && now.optional {
+					<span class="ms-1 text-xs text-muted-foreground">
+						{ moja.T(ctx, "Optional") }
+					</span>
+				}
+			</p>
+			<div aria-hidden="true" class="flex gap-1">
+				for _, step := range items {
+					<span
+						class={ moja.CN(
+							"h-1 flex-1 rounded-full transition-colors duration-(--motion-slow) ease-enter",
+							when(step.err, "bg-destructive"),
+							when(!step.err && (step.done || step.current), "bg-primary"),
+							when(!step.err && !step.done && !step.current, "bg-muted"),
+						) }
+					></span>
+				}
+			</div>
+			if len(errSteps) > 0 {
+				<ul class="grid text-sm text-destructive">
+					for _, step := range errSteps {
+						<li>
+							if step.patch != "" {
+								<a { moja.PatchLink(step.patch)... } class="inline-flex min-h-10 items-center underline underline-offset-4">
+									{ moja.T(ctx, "Needs attention: %{step}", "step", step.label) }
+								</a>
+							} else if step.href != "" {
+								<a href={ step.href } class="inline-flex min-h-10 items-center underline underline-offset-4">
+									{ moja.T(ctx, "Needs attention: %{step}", "step", step.label) }
+								</a>
+							} else {
+								<span>
+									{ moja.T(ctx, "Needs attention: %{step}", "step", step.label) }
+								</span>
+							}
+						</li>
+					}
+				</ul>
+			}
+		</div>
+	}
+}
+
+templ stepperBody(step stepperItem) {
+	if step.patch != "" {
+		<a { moja.PatchLink(step.patch)... } class="group/link flex min-h-10 items-start gap-2 rounded-md">
+			@stepperMarker(step)
+			@stepperText(step)
+		</a>
+	} else if step.href != "" {
+		<a href={ step.href } class="group/link flex min-h-10 items-start gap-2 rounded-md">
+			@stepperMarker(step)
+			@stepperText(step)
+		</a>
+	} else {
+		<span class="flex items-start gap-2">
+			@stepperMarker(step)
+			@stepperText(step)
+		</span>
+	}
+}
+
+templ stepperMarker(step stepperItem) {
+	<span
+		aria-hidden="true"
+		data-slot="stepper-marker"
+		class={ moja.CN(
+			"relative flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium tabular-nums transition-colors duration-(--motion-slow) ease-enter",
+			when(step.err, "border-destructive text-destructive"),
+			when(!step.err && step.done, "border-primary bg-primary text-primary-foreground"),
+			when(!step.err && !step.done && step.current, "border-2 border-primary text-foreground"),
+			when(!step.err && !step.done && !step.current, "border-muted-foreground text-muted-foreground"),
+		) }
+	>
+		if step.err {
+			@Icon(IconProps{Name: "triangle-alert"})
+		} else if step.done {
+			@Icon(IconProps{Name: "check"})
+		} else {
+			<span>{ strconv.Itoa(step.number) }</span>
+		}
+	</span>
+}
+
+templ stepperText(step stepperItem) {
+	<span class="grid pt-1.5 text-start text-sm leading-5">
+		<span
+			class={ moja.CN(
+				"font-medium group-hover/link:underline group-hover/link:underline-offset-4",
+				when(step.err, "text-destructive"),
+				when(!step.err && !step.current && !step.done, "text-muted-foreground"),
+			) }
+		>
+			if step.err {
+				<span class="sr-only">{ moja.T(ctx, "Error:") }</span>
+			} else if step.done {
+				<span class="sr-only">{ moja.T(ctx, "Done:") }</span>
+			}
+			{ step.label }
+		</span>
+		if step.description != "" {
+			<span class="text-xs text-muted-foreground">{ step.description }</span>
+		}
+		if step.optional {
+			<span class="text-xs text-muted-foreground">{ moja.T(ctx, "Optional") }</span>
+		}
+	</span>
+}

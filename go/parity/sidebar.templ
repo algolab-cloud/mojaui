@@ -1,0 +1,105 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar"] = func(name string) templ.Component {
+		switch name {
+		case "static collapsible none":
+			return sidebarCaseStatic()
+		case "collapsed end floating":
+			return sidebarCaseCollapsedEndFloating()
+		}
+		return nil
+	}
+}
+
+templ sidebarCaseStatic() {
+	@ui.SidebarProvider(ui.SidebarProviderProps{}) {
+		@ui.Sidebar(ui.SidebarProps{ID: "sb", Collapsible: "none"}) {
+			@ui.SidebarHeader(ui.PartProps{}) {
+				Header
+			}
+			@ui.SidebarContent(ui.PartProps{}) {
+				@ui.SidebarGroup(ui.PartProps{}) {
+					@ui.SidebarGroupLabel(ui.PartProps{}) {
+						Nav
+					}
+					@ui.SidebarGroupAction(ui.SidebarGroupActionProps{Label: "Add"}) {
+						@ui.Icon(ui.IconProps{Name: "plus"})
+					}
+					@ui.SidebarGroupContent(ui.PartProps{}) {
+						@ui.SidebarMenu(ui.PartProps{}) {
+							@ui.SidebarMenuItem(ui.PartProps{}) {
+								@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Href: "/home", Current: true}) {
+									Home
+								}
+							}
+						}
+					}
+				}
+			}
+			@ui.SidebarFooter(ui.PartProps{}) {
+				Footer
+			}
+		}
+		@ui.SidebarInset(ui.SidebarInsetProps{}) {
+			Body
+		}
+	}
+}
+
+templ sidebarCaseCollapsedEndFloating() {
+	@ui.SidebarProvider(ui.SidebarProviderProps{Style: templ.SafeCSS("--sidebar-width: 14rem;")}) {
+		@ui.Sidebar(ui.SidebarProps{
+			ID:           "sb",
+			Side:         "end",
+			Variant:      "floating",
+			Collapsible:  "icon",
+			Collapsed:    true,
+			Cookie:       "nav_open",
+			Shortcut:     "k",
+			OnOpenChange: moja.Post("toggled"),
+		}) {
+			@ui.SidebarContent(ui.PartProps{}) {
+				@ui.SidebarGroup(ui.PartProps{}) {
+					@ui.SidebarMenu(ui.PartProps{}) {
+						@ui.SidebarMenuItem(ui.PartProps{}) {
+							@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Variant: "outline", Size: "sm"}) {
+								Action
+							}
+							@ui.SidebarMenuAction(ui.SidebarMenuActionProps{Label: "More", ShowOnHover: true}) {
+								@ui.Icon(ui.IconProps{Name: "ellipsis"})
+							}
+						}
+						@ui.SidebarMenuItem(ui.PartProps{}) {
+							@ui.SidebarMenuButton(ui.SidebarMenuButtonProps{Size: "lg", Href: "/team"}) {
+								Team
+							}
+							@ui.SidebarMenuBadge(ui.PartProps{}) {
+								9
+							}
+						}
+						@ui.SidebarMenuItem(ui.PartProps{}) {
+							@ui.SidebarMenuSkeleton(ui.SidebarMenuSkeletonProps{})
+						}
+					}
+					@ui.SidebarMenuSub(ui.PartProps{}) {
+						@ui.SidebarMenuSubItem(ui.PartProps{}) {
+							@ui.SidebarMenuSubButton(ui.SidebarMenuSubButtonProps{Size: "sm", Patch: "?sub=1", Current: true}) {
+								Sub
+							}
+						}
+					}
+				}
+			}
+			@ui.SidebarRail(ui.SidebarRailProps{})
+		}
+		@ui.SidebarInset(ui.SidebarInsetProps{Tag: "div"}) {
+			@ui.SidebarTrigger(ui.SidebarTriggerProps{For: "sb"})
+		}
+	}
+}

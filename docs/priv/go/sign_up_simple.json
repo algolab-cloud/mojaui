@@ -1,0 +1,191 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSimpleBasic() Example { return &signUpSimpleBasic{} }\n\ntype signUpSimpleBasic struct {\n\tname      string\n\temail     string\n\tpassword  string\n\tform      url.Values\n\tsubmitted bool\n\tdone      bool\n}\n\nfunc (s *signUpSimpleBasic) passwordErrors(ctx context.Context) []string {\n\tif !s.submitted && !moja.Used(s.form, \"account[password]\") {\n\t\treturn nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 8 {\n\t\treturn []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t}\n\treturn nil\n}\n\nfunc (s *signUpSimpleBasic) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"account[name]\")\n\ts.email = e.get(\"account[email]\")\n\ts.password = e.get(\"account[password]\")\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 8\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpSimpleBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSimple(ui.SignUpSimpleProps{\n\t\t\tID:           \"example-block\",\n\t\t\tFormName:     \"account\",\n\t\t\tName:         ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},\n\t\t\tOnChange:     moja.Post(\"check\"),\n\t\t\tOnSubmit:     moja.Post(\"create\"),\n\t\t\tPasswordHint: \"At least 8 characters.\",\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host makes the account.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "minimal": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSimpleMinimal() Example { return &signUpSimpleMinimal{} }\n\ntype signUpSimpleMinimal struct {\n\temail    string\n\tpassword string\n\terrMsg   string\n}\n\nfunc (s *signUpSimpleMinimal) handle(e *Event) {\n\ts.email = e.get(\"short[email]\")\n\ts.password = e.get(\"short[password]\")\n\tif e.Name == \"create\" {\n\t\ts.errMsg = \"An account with this email already exists.\"\n\t}\n}\n\ntempl (s *signUpSimpleMinimal) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSimple(ui.SignUpSimpleProps{\n\t\t\tID:          \"example-block\",\n\t\t\tFormName:    \"short\",\n\t\t\tEmail:       ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:    ui.SignInSimpleField{Value: s.password},\n\t\t\tOnChange:    moja.Post(\"check\"),\n\t\t\tOnSubmit:    moja.Post(\"create\"),\n\t\t\tHideName:    true,\n\t\t\tError:       s.errMsg,\n\t\t\tDescription: \"An account needs only an email and a password.\",\n\t\t})\n\t</div>\n}\n",
+  "terms": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpSimpleTerms() Example { return &signUpSimpleTerms{} }\n\ntype signUpSimpleTerms struct {\n\tname      string\n\temail     string\n\tpassword  string\n\tterms     bool\n\tform      url.Values\n\tsubmitted bool\n\tdone      bool\n}\n\nfunc (s *signUpSimpleTerms) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {\n\tif (s.submitted || moja.Used(s.form, \"terms_account[password]\")) && utf8.RuneCountInString(s.password) < 8 {\n\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 8)}\n\t}\n\tif (s.submitted || moja.Used(s.form, \"terms_account[terms]\")) && !s.terms {\n\t\ttermsErr = []string{\"Tick this box to go on.\"}\n\t}\n\treturn pwErr, termsErr\n}\n\nfunc (s *signUpSimpleTerms) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"terms_account[name]\")\n\ts.email = e.get(\"terms_account[email]\")\n\ts.password = e.get(\"terms_account[password]\")\n\ts.terms = e.get(\"terms_account[terms]\") == \"true\"\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 8 && s.terms\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpSimpleTerms) view() {\n\t{{ pwErr, termsErr := s.fieldErrors(ctx) }}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpSimple(ui.SignUpSimpleProps{\n\t\t\tID:           \"example-block\",\n\t\t\tFormName:     \"terms_account\",\n\t\t\tName:         ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tTermsField:   ui.SignInSimpleField{Errors: termsErr},\n\t\t\tTermsChecked: s.terms,\n\t\t\tOnChange:     moja.Post(\"check\"),\n\t\t\tOnSubmit:     moja.Post(\"create\"),\n\t\t\tPasswordHint: \"At least 8 characters.\",\n\t\t\tTerms:        \"I accept the terms of use\",\n\t\t\tTermsHref:    \"#terms\",\n\t\t\tLogo:         signUpSimpleLogo(),\n\t\t\tProviders:    signUpSimpleTermsProviders(),\n\t\t\tFooter:       signUpSimpleTermsFooter(),\n\t\t})\n\t\tif s.done {\n\t\t\t<p id=\"example-done\" role=\"status\" class=\"mt-4 text-center text-sm font-medium\">\n\t\t\t\tThat is where the host makes the account.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n\ntempl signUpSimpleTermsProviders() {\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\tEmail me a sign-up link\n\t}\n}\n\ntempl signUpSimpleTermsFooter() {\n\tAlready have an account?\n\t<a\n\t\thref=\"#sign-in\"\n\t\tclass=\"rounded-md font-medium text-link underline-offset-4 hover:underline\"\n\t>\n\t\tSign in\n\t</a>\n}\n\ntempl signUpSimpleLogo() {\n\t<span class=\"flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t</span>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignUpSimple",
+   "call": "SignUpSimple(p SignUpSimpleProps)",
+   "doc": "SignUpSimple renders an account creation form in one narrow column.",
+   "props": "SignUpSimpleProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "PasswordConfirmation",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsChecked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideName",
+     "type": "bool",
+     "doc": "HideName omits the name field (shown by default)."
+    },
+    {
+     "name": "PasswordHint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Confirm",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "ProvidersFirst",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Terms",
+     "type": "string",
+     "doc": "Terms is the label for the required terms checkbox; empty omits the checkbox."
+    },
+    {
+     "name": "TermsHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

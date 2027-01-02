@@ -1,0 +1,154 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// HoverCardProps: a preview card shown on hover or keyboard focus after a delay.
+type HoverCardProps struct {
+	ID           string
+	Open         bool
+	OnOpenChange moja.JS
+	// Delay in milliseconds before opening (700 by default when nil).
+	Delay *int
+	// CloseDelay in milliseconds before closing (300 by default when nil).
+	CloseDelay *int
+	Class      string
+	Attrs      templ.Attributes
+}
+
+const hoverCardContentBase = "z-50 m-0 w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 " +
+	"text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+	"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+	"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+	"motion-reduce:transition-none"
+
+var hoverCardSizes = moja.Choice{
+	Name:    "size",
+	Default: "default",
+	Values: map[string]string{
+		"sm":      "w-52 p-3 text-sm",
+		"default": "",
+		"lg":      "w-80 max-w-[calc(100vw-1rem)] p-5",
+	},
+}
+
+// HoverCard wraps a link trigger and its preview card.
+func HoverCard(p HoverCardProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("HoverCard: needs an ID"))
+	}
+	delay := 700
+	if p.Delay != nil {
+		delay = *p.Delay
+	}
+	closeDelay := 300
+	if p.CloseDelay != nil {
+		closeDelay = *p.CloseDelay
+	}
+	return hoverCard(p, delay, closeDelay)
+}
+
+func hoverCardContentKey(ctx context.Context) (string, error) {
+	var b strings.Builder
+	if err := templ.GetChildren(ctx).Render(ctx, &b); err != nil {
+		return "", err
+	}
+	return b.String(), nil
+}
+
+templ hoverCard(p HoverCardProps, delay, closeDelay int) {
+	{{ key, err := hoverCardContentKey(ctx) }}
+	if err != nil {
+		@failed(err)
+	} else {
+		@moja.Root(moja.RootProps{
+			ID:           p.ID,
+			Remount:      []any{key},
+			Strategy:     "ignore",
+			Open:         p.Open,
+			OnOpenChange: p.OnOpenChange,
+			Class:        moja.CN("inline-flex", p.Class),
+			Attrs:        p.Attrs,
+		}) {
+			<ui-hover-card
+				data-moja-el
+				id={ p.ID }
+				delay={ strconv.Itoa(delay) }
+				close-delay={ strconv.Itoa(closeDelay) }
+			>
+				{ children... }
+			</ui-hover-card>
+		}
+	}
+}
+
+// HoverCardTrigger wraps the caller's link.
+templ HoverCardTrigger(p PartProps) {
+	<ui-hover-card-trigger
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-hover-card-trigger>
+}
+
+// HoverCardContentProps configures the hover card panel.
+type HoverCardContentProps struct {
+	// Side: bottom (the default), top, right or left.
+	Side string
+	// Align: start (the default), center or end.
+	Align string
+	// SideOffset defaults to 4 px when nil.
+	SideOffset  *int
+	AlignOffset int
+	// Size: default, sm or lg.
+	Size  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// HoverCardContent is the floating preview panel.
+func HoverCardContent(p HoverCardContentProps) templ.Component {
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+	p.Size = or(p.Size, "default")
+	sizeClass, err := hoverCardSizes.Class(p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("HoverCardContent: %w", err))
+	}
+	switch {
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("HoverCardContent: invalid Side %q", p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("HoverCardContent: invalid Align %q", p.Align))
+	}
+	sideOffset := 4
+	if p.SideOffset != nil {
+		sideOffset = *p.SideOffset
+	}
+	classes := moja.CN(hoverCardContentBase, sizeClass, p.Class)
+	return hoverCardContent(p, sideOffset, classes)
+}
+
+templ hoverCardContent(p HoverCardContentProps, sideOffset int, classes string) {
+	<ui-hover-card-content
+		hidden
+		side={ p.Side }
+		align={ p.Align }
+		align-offset={ strconv.Itoa(p.AlignOffset) }
+		side-offset={ strconv.Itoa(sideOffset) }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-hover-card-content>
+}

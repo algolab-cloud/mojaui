@@ -1,0 +1,442 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// StatBandProps lays several Stat components in a responsive row.
+type StatBandProps struct {
+	ID string
+	// Cols is the column count from the md width up: 2, 3, 4 (default), 5 or 6.
+	Cols int
+	// Framed draws a border and thin dividers around the stats.
+	Framed bool
+	Class  string
+	Attrs  templ.Attributes
+}
+
+var statBandCols = map[int]string{
+	2: "sm:grid-cols-2",
+	3: "sm:grid-cols-3",
+	4: "md:grid-cols-4",
+	5: "md:grid-cols-3 xl:grid-cols-5",
+	6: "md:grid-cols-3 xl:grid-cols-6",
+}
+
+// StatBand is the dl container for one or more Stat items.
+func StatBand(p StatBandProps) templ.Component {
+	cols := p.Cols
+	if cols == 0 {
+		cols = 4
+	}
+	colClass, ok := statBandCols[cols]
+	if !ok {
+		return failed(fmt.Errorf("StatBand: invalid Cols %d (allowed: 2, 3, 4, 5, 6)", p.Cols))
+	}
+	return statBand(p, colClass)
+}
+
+templ statBand(p StatBandProps, colClass string) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="stat-band"
+		data-framed={ strconv.FormatBool(p.Framed) }
+		class={ moja.CN("min-w-0", when(p.Framed, "overflow-hidden rounded-xl border border-border bg-card"), p.Class) }
+		{ p.Attrs... }
+	>
+		<dl
+			class={ moja.CN(
+				"grid grid-cols-1 min-[30rem]:grid-cols-2",
+				colClass,
+				when(p.Framed, "-ms-px -mt-px"),
+				when(!p.Framed, "gap-x-8 gap-y-6"),
+			) }
+		>
+			{ children... }
+		</dl>
+	</div>
+}
+
+// StatProps configures a single figure with label, optional change, note and
+// inline sparkline.
+type StatProps struct {
+	ID    string
+	Label string
+	// Value is a string, an integer (grouped with commas), or nil (em dash).
+	Value  any
+	Prefix string
+	Unit   string
+	Of     string
+	// OfLabel is the word before Of. Defaults to the translated "of".
+	OfLabel string
+	Note    string
+	Delta   string
+	// DeltaDir: flat (default), up or down.
+	DeltaDir string
+	// DeltaGood: up (default) or down.
+	DeltaGood  string
+	DeltaLabel string
+	// Spark is a slice of numbers (with nil for gaps) for the inline graph.
+	Spark      []any
+	SparkLabel string
+	// Tone: default, accent, alert or muted.
+	Tone string
+	// Animate rolls digits on change and reveals the graph on mount. Needs ID.
+	Animate bool
+	// Hover: none (default) or grow.
+	Hover  string
+	Action templ.Component
+	Class  string
+	Attrs  templ.Attributes
+}
+
+var (
+	statDeltaDirs  = []string{"up", "down", "flat"}
+	statDeltaGoods = []string{"up", "down"}
+	statTones      = []string{"default", "accent", "alert", "muted"}
+	statHovers     = []string{"none", "grow"}
+)
+
+// Stat renders one figure inside a StatBand.
+func Stat(p StatProps) templ.Component {
+	if p.Animate && p.ID == "" {
+		return failed(errors.New("Stat: Animate needs an ID"))
+	}
+	deltaDir := or(p.DeltaDir, "flat")
+	if !slices.Contains(statDeltaDirs, deltaDir) {
+		return failed(fmt.Errorf("Stat: invalid DeltaDir %q (allowed: up, down, flat)", p.DeltaDir))
+	}
+	deltaGood := or(p.DeltaGood, "up")
+	if !slices.Contains(statDeltaGoods, deltaGood) {
+		return failed(fmt.Errorf("Stat: invalid DeltaGood %q (allowed: up, down)", p.DeltaGood))
+	}
+	tone := or(p.Tone, "default")
+	if !slices.Contains(statTones, tone) {
+		return failed(fmt.Errorf("Stat: invalid Tone %q (allowed: default, accent, alert, muted)", p.Tone))
+	}
+	hover := or(p.Hover, "none")
+	if !slices.Contains(statHovers, hover) {
+		return failed(fmt.Errorf("Stat: invalid Hover %q (allowed: none, grow)", p.Hover))
+	}
+	count := 0
+	for _, v := range p.Spark {
+		if _, ok := statToFloat(v); ok {
+			count++
+		}
+	}
+	return statView(p, deltaDir, deltaGood, tone, hover, count > 1)
+}
+
+func statDeltaColor(dir, good string) string {
+	if dir == "flat" {
+		return "text-muted-foreground"
+	}
+	if dir == good {
+		return "text-success"
+	}
+	return "text-destructive"
+}
+
+func statDeltaText(ctx context.Context, delta, dir, label string) string {
+	if delta == "" {
+		return ""
+	}
+	if label != "" {
+		return label
+	}
+	switch dir {
+	case "up":
+		return moja.T(ctx, "Up %{change}", "change", delta)
+	case "down":
+		return moja.T(ctx, "Down %{change}", "change", delta)
+	default:
+		return moja.T(ctx, "No change, %{change}", "change", delta)
+	}
+}
+
+templ statView(p StatProps, deltaDir, deltaGood, tone, hover string, hasSpark bool) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="stat"
+		if hover != "none" {
+			data-hover={ hover }
+		}
+		class={ moja.CN(
+			"flex min-w-0 flex-col gap-1.5 [[data-framed=true]_&]:border-s [[data-framed=true]_&]:border-t [[data-framed=true]_&]:border-border [[data-framed=true]_&]:px-4 [[data-framed=true]_&]:py-3.5",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		<dt class="flex min-w-0 items-center justify-between gap-2 text-sm text-muted-foreground">
+			<span class="min-w-0 truncate">{ p.Label }</span>
+			if p.Delta != "" {
+				<span
+					data-stat-delta={ deltaDir }
+					class={ moja.CN("inline-flex shrink-0 items-center gap-0.5 text-xs font-medium tabular-nums", statDeltaColor(deltaDir, deltaGood)) }
+				>
+					<span class="sr-only">{ statDeltaText(ctx, p.Delta, deltaDir, p.DeltaLabel) }</span>
+					if deltaDir == "up" {
+						@Icon(IconProps{Name: "arrow-up", Class: "size-3"})
+					}
+					if deltaDir == "down" {
+						@Icon(IconProps{Name: "arrow-down", Class: "size-3"})
+					}
+					if deltaDir == "flat" {
+						@Icon(IconProps{Name: "minus", Class: "size-3"})
+					}
+					<span aria-hidden="true">{ p.Delta }</span>
+				</span>
+			}
+		</dt>
+		<dd class="flex min-w-0 items-end justify-between gap-3">
+			<span class={ moja.CN("flex items-baseline gap-1 whitespace-nowrap", when(p.Animate, "shrink-0"), when(!p.Animate, "min-w-0")) }>
+				if p.Prefix != "" {
+					<span class="text-sm font-medium text-muted-foreground">{ p.Prefix }</span>
+				}
+				<span
+					data-stat-value?={ true }
+					class={ moja.CN(
+						when(!p.Animate, "truncate"),
+						"text-3xl font-semibold leading-none tracking-tight tabular-nums",
+						when(tone == "default", "text-foreground"),
+						when(tone == "accent", "text-primary"),
+						when(tone == "alert", "text-destructive"),
+						when(tone == "muted", "text-muted-foreground"),
+					) }
+				>
+					if p.Animate {
+						@AnimatedNumber(AnimatedNumberProps{ID: p.ID + "-value", Value: animatedNumberText(p.Value)})
+					} else {
+						{ animatedNumberText(p.Value) }
+					}
+				</span>
+				if p.Unit != "" {
+					<span class="text-sm font-medium text-muted-foreground">{ p.Unit }</span>
+				}
+				if p.Of != "" {
+					<span data-stat-of?={ true } class="text-sm font-medium text-muted-foreground">
+						{ or(p.OfLabel, moja.T(ctx, "of")) } { p.Of }
+					</span>
+				}
+			</span>
+			if hasSpark {
+				@Sparkline(SparklineProps{
+					Points: p.Spark,
+					Width:  80,
+					Height: 32,
+					Label:  p.SparkLabel,
+					Class:  moja.CN("text-chart-1", when(p.Animate, "min-w-0 shrink animate-reveal"), when(!p.Animate, "shrink-0")),
+				})
+			}
+		</dd>
+		if p.Note != "" {
+			<dd class="min-w-0 text-xs leading-snug text-muted-foreground">{ p.Note }</dd>
+		}
+		if p.Action != nil {
+			<dd class="text-xs font-medium">
+				@p.Action
+			</dd>
+		}
+	</div>
+}
+
+// SparklineProps configures a small inline line chart without axes.
+type SparklineProps struct {
+	// Points are numbers, with nil for missing values.
+	Points []any
+	// Width in pixels; defaults to 120.
+	Width int
+	// Height in pixels; defaults to 32.
+	Height int
+	// HideArea omits the faint fill under the line.
+	HideArea bool
+	// Label names the graph as role="img". Without it, it is decorative.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+type sparkPoint struct {
+	x, y float64
+}
+
+func statToFloat(v any) (float64, bool) {
+	switch x := v.(type) {
+	case nil:
+		return 0, false
+	case int:
+		return float64(x), true
+	case int64:
+		return float64(x), true
+	case int32:
+		return float64(x), true
+	case float64:
+		return x, true
+	case float32:
+		return float64(x), true
+	case *float64:
+		if x == nil {
+			return 0, false
+		}
+		return *x, true
+	case *int:
+		if x == nil {
+			return 0, false
+		}
+		return float64(*x), true
+	case string:
+		f, err := strconv.ParseFloat(strings.TrimSpace(x), 64)
+		if err != nil {
+			return 0, false
+		}
+		return f, true
+	default:
+		return 0, false
+	}
+}
+
+func sparkRound(v float64) float64 { return roundTo(v, 2) }
+
+func sparkLinePoints(run []sparkPoint) string {
+	if len(run) == 1 {
+		pt := precise(run[0].x) + "," + precise(run[0].y)
+		return pt + " " + pt
+	}
+	parts := make([]string, len(run))
+	for i, p := range run {
+		parts[i] = precise(p.x) + "," + precise(p.y)
+	}
+	return strings.Join(parts, " ")
+}
+
+func sparkAreaPoints(run []sparkPoint, height int) string {
+	first := precise(run[0].x)
+	last := precise(run[len(run)-1].x)
+	h := strconv.Itoa(height)
+	return first + "," + h + " " + sparkLinePoints(run) + " " + last + "," + h
+}
+
+// Sparkline draws a thin inline line chart scaled to its own range.
+func Sparkline(p SparklineProps) templ.Component {
+	w := p.Width
+	if w == 0 {
+		w = 120
+	}
+	h := p.Height
+	if h == 0 {
+		h = 32
+	}
+
+	type val struct {
+		v  float64
+		ok bool
+	}
+	vals := make([]val, len(p.Points))
+	var minV, maxV float64
+	hasNum := false
+	for i, raw := range p.Points {
+		f, ok := statToFloat(raw)
+		vals[i] = val{v: f, ok: ok}
+		if ok {
+			if !hasNum {
+				minV, maxV, hasNum = f, f, true
+			} else {
+				if f < minV {
+					minV = f
+				}
+				if f > maxV {
+					maxV = f
+				}
+			}
+		}
+	}
+
+	denom := len(vals) - 1
+	if denom < 1 {
+		denom = 1
+	}
+	step := float64(w) / float64(denom)
+	const pad = 3.0
+
+	var runs [][]sparkPoint
+	var cur []sparkPoint
+	for i, item := range vals {
+		if !item.ok {
+			if len(cur) > 0 {
+				runs = append(runs, cur)
+				cur = nil
+			}
+			continue
+		}
+		level := 0.5
+		if maxV != minV {
+			level = (item.v - minV) / (maxV - minV)
+		}
+		x := sparkRound(float64(i) * step)
+		y := sparkRound(pad + (float64(h)-2*pad)*(1-level))
+		cur = append(cur, sparkPoint{x: x, y: y})
+	}
+	if len(cur) > 0 {
+		runs = append(runs, cur)
+	}
+
+	var last *sparkPoint
+	if len(runs) > 0 {
+		lastRun := runs[len(runs)-1]
+		pt := lastRun[len(lastRun)-1]
+		last = &pt
+	}
+	return sparklineView(p, w, h, runs, last)
+}
+
+templ sparklineView(p SparklineProps, w, h int, runs [][]sparkPoint, last *sparkPoint) {
+	if last != nil {
+		<svg
+			data-slot="sparkline"
+			viewBox={ fmt.Sprintf("-3 0 %d %d", w+6, h) }
+			width={ strconv.Itoa(w + 6) }
+			height={ strconv.Itoa(h) }
+			if p.Label != "" {
+				role="img"
+				aria-label={ p.Label }
+			} else {
+				aria-hidden="true"
+			}
+			class={ moja.CN("block overflow-visible", p.Class) }
+			{ p.Attrs... }
+		>
+			if !p.HideArea {
+				for _, run := range runs {
+					<polygon
+						points={ sparkAreaPoints(run, h) }
+						fill="currentColor"
+						fill-opacity="0.12"
+					></polygon>
+				}
+			}
+			for _, run := range runs {
+				<polyline
+					points={ sparkLinePoints(run) }
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linejoin="round"
+					stroke-linecap="round"
+					vector-effect="non-scaling-stroke"
+				></polyline>
+			}
+			<circle cx={ precise(last.x) } cy={ precise(last.y) } r="2.5" fill="currentColor"></circle>
+		</svg>
+	}
+}

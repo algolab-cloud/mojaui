@@ -1,0 +1,193 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strings"
+)
+
+// DialogProps: every part takes the dialog's ID as its For.
+//
+// The person opens it with the trigger and closes it with Escape, a press on
+// the overlay or a close button. The server opens or closes it with
+// moja.Trigger. A button opens it in the browser alone with the attributes
+// moja.OnClick(moja.Open("edit")).
+//
+// An answer with hx-swap="patch" may hold the dialog: it stays open, and takes
+// the Open of the answer. Any other swap makes a new dialog, which starts closed.
+type DialogProps struct {
+	ID string
+	// Open is whether the dialog is open when the page shows it.
+	Open bool
+	// OnOpenChange is sent when the person opens or closes it, with the
+	// parameters id and open ("true" or "false").
+	OnOpenChange moja.JS
+	Class        string
+	Attrs        templ.Attributes
+}
+
+const (
+	dialogOverlay = "fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--motion-base) ease-enter " +
+		"data-starting-style:opacity-0 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	dialogContent = "fixed top-1/2 start-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] " +
+		"-translate-x-1/2 rtl:translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border " +
+		"bg-background p-6 shadow-lg duration-(--motion-base) ease-enter " +
+		"transition-[opacity,scale] data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none sm:max-w-lg"
+
+	dialogClose = "absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 " +
+		"disabled:pointer-events-none " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+)
+
+// Dialog is a window over the page for a focused task, such as a short form.
+func Dialog(p DialogProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Dialog: needs an ID"))
+	}
+	return dialog(p)
+}
+
+templ dialog(p DialogProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Strategy:     "attrs",
+		Open:         p.Open,
+		OnOpenChange: p.OnOpenChange,
+		Class:        moja.CN("contents", p.Class),
+		Attrs:        p.Attrs,
+	}) {
+		<ui-dialog data-moja-el id={ p.ID + "-dialog" } pending-announcement={ moja.T(ctx, "Loading") } { moja.PartAttrs()... }>
+			{ children... }
+		</ui-dialog>
+	}
+}
+
+// DialogTriggerProps: the trigger draws its own button, with the Variant and
+// Size of Button.
+type DialogTriggerProps struct {
+	For     string
+	Variant string
+	Size    string
+	// Label is the accessible name. An icon size needs one.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// DialogTrigger is the button that opens the dialog.
+func DialogTrigger(p DialogTriggerProps) templ.Component {
+	classes, err := ButtonClasses(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("DialogTrigger: %w", err))
+	}
+	if strings.HasPrefix(p.Size, "icon") && p.Label == "" {
+		return failed(fmt.Errorf("DialogTrigger: size %q shows only an icon, so it needs a Label", p.Size))
+	}
+	return dialogTrigger(p, moja.CN(classes, p.Class))
+}
+
+templ dialogTrigger(p DialogTriggerProps, classes string) {
+	<ui-dialog-trigger id={ p.For + "-trigger" } { moja.PartAttrs()... }>
+		<button
+			type="button"
+			id={ p.For + "-trigger-button" }
+			class={ classes }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-dialog-trigger>
+}
+
+// DialogPartProps is for a part that takes its id from the dialog.
+type DialogPartProps struct {
+	For string
+	// ID replaces the id made from For. A second DialogClose needs one.
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// DialogClose wraps one button, which closes the dialog.
+templ DialogClose(p DialogPartProps) {
+	<ui-dialog-close
+		id={ or(p.ID, p.For+"-close") }
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ moja.WrapperAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-dialog-close>
+}
+
+type DialogContentProps struct {
+	For string
+	// HideClose leaves out the close button in the corner.
+	HideClose bool
+	// CloseLabel is its name for assistive technology, "Close" by default.
+	CloseLabel string
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// DialogContent is the window. It needs a DialogTitle inside, which names it.
+templ DialogContent(p DialogContentProps) {
+	<ui-dialog-backdrop hidden id={ p.For + "-backdrop" } class={ dialogOverlay } { moja.PartAttrs()... }></ui-dialog-backdrop>
+	<ui-dialog-content hidden id={ p.For + "-content" } class={ moja.CN(dialogContent, p.Class) } { moja.PartAttrs()... } { p.Attrs... }>
+		{ children... }
+		if !p.HideClose {
+			<ui-dialog-close id={ p.For + "-close-x" } { moja.PartAttrs()... }>
+				<button type="button" id={ p.For + "-close-x-button" } class={ dialogClose } { moja.PartAttrs()... }>
+					@Icon(IconProps{Name: "x"})
+					<span class="sr-only">{ or(p.CloseLabel, moja.T(ctx, "Close")) }</span>
+				</button>
+			</ui-dialog-close>
+		}
+	</ui-dialog-content>
+}
+
+templ DialogHeader(p PartProps) {
+	<div class={ moja.CN("flex flex-col gap-2 text-center sm:text-start", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+templ DialogFooter(p PartProps) {
+	<div class={ moja.CN("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// DialogTitle names the dialog.
+templ DialogTitle(p DialogPartProps) {
+	<ui-dialog-title
+		id={ or(p.ID, p.For+"-title") }
+		class={ moja.CN("text-lg leading-none font-semibold", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-dialog-title>
+}
+
+templ DialogDescription(p DialogPartProps) {
+	<ui-dialog-description
+		id={ or(p.ID, p.For+"-description") }
+		class={ moja.CN("text-sm text-muted-foreground", p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-dialog-description>
+}

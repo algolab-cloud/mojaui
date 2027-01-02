@@ -1,0 +1,35 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["toggle"] = func(name string) templ.Component {
+		switch name {
+		case "server owned on":
+			return toggleCase(ui.ToggleProps{ID: "t", Value: "bold", Pressed: true, OnChange: moja.Post("pick"), Class: "px-4"})
+		case "server owned off":
+			return toggleCase(ui.ToggleProps{ID: "t", Value: "bold", OnChange: moja.Post("pick"), Disabled: true})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 3 {
+				return nil
+			}
+			return toggleCase(ui.ToggleProps{
+				ID:      "t",
+				Variant: look[0],
+				Size:    look[1],
+				Pressed: look[2] == "on",
+			})
+		}
+	}
+}
+
+templ toggleCase(p ui.ToggleProps) {
+	@ui.Toggle(p) {
+		Bold
+	}
+}

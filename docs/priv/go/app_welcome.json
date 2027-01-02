@@ -1,0 +1,136 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppWelcomeBasic() Example { return &appWelcomeState{done: []string{\"shop\"}} }\n\ntype appWelcomeState struct {\n\tdone []string\n}\n\nfunc (a *appWelcomeState) handle(e *Event) {\n\tif e.Name == \"step\" {\n\t\tid := e.get(\"id\")\n\t\tif id != \"\" && !slices.Contains(a.done, id) {\n\t\t\ta.done = append(a.done, id)\n\t\t}\n\t}\n}\n\ntempl (a *appWelcomeState) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.AppWelcome(ui.AppWelcomeProps{\n\t\t\tID:          \"example-block\",\n\t\t\tTitle:       \"Welcome, Asha\",\n\t\t\tDescription: \"Four short steps, and the shop is open.\",\n\t\t\tSteps:       appWelcomeSteps(ctx, a.done),\n\t\t\tOnStep:      moja.Post(\"step\"),\n\t\t\tOnSkip:      moja.Post(\"skip\"),\n\t\t\tReady:       appWelcomeReadyButton(),\n\t\t\tHelp:        appWelcomeHelpLinks(),\n\t\t})\n\t</div>\n}\n\nfunc appWelcomeSteps(ctx context.Context, done []string) []ui.AppWelcomeStep {\n\treturn []ui.AppWelcomeStep{\n\t\t{\n\t\t\tID:          \"shop\",\n\t\t\tTitle:       \"Name your shop\",\n\t\t\tDescription: \"It stands on every receipt.\",\n\t\t\tAction:      \"Give a name\",\n\t\t\tIcon:        \"building-2\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"shop\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"product\",\n\t\t\tTitle:       \"Add what you sell\",\n\t\t\tDescription: \"A name and a price are enough to begin.\",\n\t\t\tAction:      \"Add a product\",\n\t\t\tIcon:        \"package\",\n\t\t\tNote:        \"2 minutes\",\n\t\t\tDone:        slices.Contains(done, \"product\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"people\",\n\t\t\tTitle:       \"Invite the people you work with\",\n\t\t\tDescription: \"Each one gets a sign-in of their own.\",\n\t\t\tAction:      \"Invite\",\n\t\t\tIcon:        \"users\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"people\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"order\",\n\t\t\tTitle:       \"Make a first order\",\n\t\t\tDescription: \"Try it with a small one. You can delete it after.\",\n\t\t\tAction:      \"New order\",\n\t\t\tIcon:        \"shopping-cart\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"order\"),\n\t\t},\n\t}\n}\n\ntempl appWelcomeReadyButton() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\tOpen the shop\n\t}\n}\n\ntempl appWelcomeHelpLinks() {\n\t<div class=\"grid gap-2 sm:grid-cols-2\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\", Href: \"#guide\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tRead the guide\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tEvery step, with pictures.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\", Href: \"#ask\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"life-buoy\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tAsk us\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tA person answers.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "loading": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl appWelcomeLoading() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.AppWelcome(ui.AppWelcomeProps{\n\t\t\tID:          \"example-block\",\n\t\t\tTitle:       \"Welcome, Asha\",\n\t\t\tDescription: \"Four short steps, and the shop is open.\",\n\t\t\tLoading:     true,\n\t\t})\n\t</div>\n}\n",
+  "ready": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppWelcomeReady() Example {\n\treturn &appWelcomeState{done: []string{\"shop\", \"product\", \"people\", \"order\"}}\n}\n\ntype appWelcomeState struct {\n\tdone []string\n}\n\nfunc (a *appWelcomeState) handle(e *Event) {\n\tif e.Name == \"step\" {\n\t\tid := e.get(\"id\")\n\t\tif id != \"\" && !slices.Contains(a.done, id) {\n\t\t\ta.done = append(a.done, id)\n\t\t}\n\t}\n}\n\ntempl (a *appWelcomeState) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.AppWelcome(ui.AppWelcomeProps{\n\t\t\tID:          \"example-block\",\n\t\t\tTitle:       \"Welcome, Asha\",\n\t\t\tDescription: \"Four short steps, and the shop is open.\",\n\t\t\tSteps:       appWelcomeSteps(ctx, a.done),\n\t\t\tOnStep:      moja.Post(\"step\"),\n\t\t\tOnSkip:      moja.Post(\"skip\"),\n\t\t\tReady:       appWelcomeReadyButton(),\n\t\t\tHelp:        appWelcomeHelpLinks(),\n\t\t})\n\t</div>\n}\n\nfunc appWelcomeSteps(ctx context.Context, done []string) []ui.AppWelcomeStep {\n\treturn []ui.AppWelcomeStep{\n\t\t{\n\t\t\tID:          \"shop\",\n\t\t\tTitle:       \"Name your shop\",\n\t\t\tDescription: \"It stands on every receipt.\",\n\t\t\tAction:      \"Give a name\",\n\t\t\tIcon:        \"building-2\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"shop\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"product\",\n\t\t\tTitle:       \"Add what you sell\",\n\t\t\tDescription: \"A name and a price are enough to begin.\",\n\t\t\tAction:      \"Add a product\",\n\t\t\tIcon:        \"package\",\n\t\t\tNote:        \"2 minutes\",\n\t\t\tDone:        slices.Contains(done, \"product\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"people\",\n\t\t\tTitle:       \"Invite the people you work with\",\n\t\t\tDescription: \"Each one gets a sign-in of their own.\",\n\t\t\tAction:      \"Invite\",\n\t\t\tIcon:        \"users\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"people\"),\n\t\t},\n\t\t{\n\t\t\tID:          \"order\",\n\t\t\tTitle:       \"Make a first order\",\n\t\t\tDescription: \"Try it with a small one. You can delete it after.\",\n\t\t\tAction:      \"New order\",\n\t\t\tIcon:        \"shopping-cart\",\n\t\t\tNote:        \"1 minute\",\n\t\t\tDone:        slices.Contains(done, \"order\"),\n\t\t},\n\t}\n}\n\ntempl appWelcomeReadyButton() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\tOpen the shop\n\t}\n}\n\ntempl appWelcomeHelpLinks() {\n\t<div class=\"grid gap-2 sm:grid-cols-2\">\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\", Href: \"#guide\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tRead the guide\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tEvery step, with pictures.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Item(ui.ItemProps{Variant: \"outline\", Size: \"sm\", Href: \"#ask\"}) {\n\t\t\t@ui.ItemMedia(ui.ItemMediaProps{Variant: \"icon\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"life-buoy\"})\n\t\t\t}\n\t\t\t@ui.ItemContent(ui.PartProps{}) {\n\t\t\t\t@ui.ItemTitle(ui.PartProps{}) {\n\t\t\t\t\tAsk us\n\t\t\t\t}\n\t\t\t\t@ui.ItemDescription(ui.PartProps{}) {\n\t\t\t\t\tA person answers.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AppWelcome",
+   "call": "AppWelcome(p AppWelcomeProps)",
+   "doc": "AppWelcome renders an onboarding checklist with progress, next-step highlight, and ready banner.",
+   "props": "AppWelcomeProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": "Title is required."
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Steps",
+     "type": "[]AppWelcomeStep",
+     "doc": ""
+    },
+    {
+     "name": "OnStep",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnSkip",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ReadyTitle",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Help",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Ready",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "AppWelcomeStep",
+   "doc": "AppWelcomeStep is one onboarding step in AppWelcome.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Done",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

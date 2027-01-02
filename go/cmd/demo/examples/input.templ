@@ -1,0 +1,420 @@
+package examples
+
+import (
+	"net/url"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("input/badge", inputBadge)
+	static("input/basic", inputBasic)
+	static("input/button_group", inputButtonGroup)
+	static("input/disabled", inputDisabled)
+	static("input/field", inputField)
+	static("input/field_group", inputFieldGroup)
+	static("input/file", inputFile)
+	live("input/form", func() Example { return &inputForm{} })
+	static("input/grid", inputGrid)
+	static("input/inline", inputInline)
+	static("input/input_group", inputInputGroup)
+	static("input/invalid", inputInvalid)
+	static("input/looks", inputLooks)
+	static("input/required", inputRequired)
+	static("input/rtl", inputRTL)
+	static("input/types", inputTypes)
+}
+
+templ inputBadge() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		<div class="flex items-center gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				{ tr(ctx, "Discount code") }
+			}
+			@ui.Badge(ui.BadgeProps{Variant: "secondary", Class: "ms-auto"}) {
+				{ tr(ctx, "Optional") }
+			}
+		</div>
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "example-code", Name: "code"}})
+	</div>
+}
+
+templ inputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-email"}) {
+				{ tr(ctx, "Email") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"autocomplete": "email",
+					"placeholder":  tr(ctx, "name@example.com"),
+				},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				{ tr(ctx, "Small") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-small"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "A shorter input, h-8")},
+			})
+		</div>
+	</div>
+}
+
+templ inputButtonGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Track a parcel"), Class: "w-full"}) {
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{Name: "parcel"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Parcel number"),
+					"placeholder": tr(ctx, "Parcel number"),
+				},
+			})
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Track") }
+			}
+		}
+	</div>
+}
+
+templ inputDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Attrs: templ.Attributes{
+				"aria-label":  tr(ctx, "Email"),
+				"placeholder": tr(ctx, "Email"),
+			},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				{ tr(ctx, "Email, dimmed with its input") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-labelled", Value: tr(ctx, "name@example.com"), Disabled: true},
+			})
+		</div>
+	</div>
+}
+
+templ inputField() {
+	{{
+		shop := ui.FieldProps{
+			ID:          "example-shop",
+			Name:        "shop",
+			Label:       tr(ctx, "Shop name"),
+			Description: tr(ctx, "Customers see this on every receipt."),
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(shop) {
+			@ui.Input(ui.InputProps{
+				Control: shop.Control(),
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "For example, Corner Supplies")},
+			})
+		}
+	</div>
+}
+
+templ inputFieldGroup() {
+	{{
+		name := ui.FieldProps{ID: "example-name", Name: "name", Label: tr(ctx, "Name")}
+		email := ui.FieldProps{
+			ID:          "example-email",
+			Name:        "email",
+			Label:       tr(ctx, "Email"),
+			Description: tr(ctx, "We send the receipt here."),
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "name"}})
+		}
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "email"}})
+		}
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{Type: "button"}) {
+				{ tr(ctx, "Save") }
+			}
+			@ui.Button(ui.ButtonProps{Type: "button", Variant: "outline"}) {
+				{ tr(ctx, "Cancel") }
+			}
+		</div>
+	</div>
+}
+
+templ inputFile() {
+	{{
+		logo := ui.FieldProps{
+			ID:          "example-logo",
+			Name:        "logo",
+			Label:       tr(ctx, "Logo"),
+			Description: tr(ctx, "PNG or SVG, up to 1 MB."),
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(logo) {
+			@ui.Input(ui.InputProps{
+				Control: logo.Control(),
+				Type:    "file",
+				Attrs:   templ.Attributes{"accept": "image/png,image/svg+xml"},
+			})
+		}
+	</div>
+}
+
+type inputForm struct {
+	email     string
+	saved     bool
+	form      url.Values
+	submitted bool
+}
+
+func (f *inputForm) handle(e *Event) {
+	f.email = e.get("contact[email]")
+	f.form = e.Form
+	switch e.Name {
+	case "validate":
+		f.saved = false
+		f.submitted = false
+	case "save":
+		f.submitted = true
+		f.saved = strings.Contains(f.email, "@")
+	}
+}
+
+templ (f *inputForm) view() {
+	{{
+		var errs []string
+		if (f.submitted || moja.Used(f.form, "contact[email]")) && !strings.Contains(f.email, "@") {
+			errs = []string{tr(ctx, "has invalid format")}
+		}
+		email := ui.FieldProps{
+			ID:     "contact_email",
+			Name:   "contact[email]",
+			Value:  f.email,
+			Label:  tr(ctx, "Email"),
+			Errors: errs,
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(email) {
+				@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Send link") }
+			}
+			if f.saved {
+				<p role="status" class="text-sm font-medium">
+					{ tr(ctx, "Check your inbox.") }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+templ inputGrid() {
+	{{
+		first := ui.FieldProps{ID: "example-first", Name: "first", Label: tr(ctx, "First name")}
+		last := ui.FieldProps{ID: "example-last", Name: "last", Label: tr(ctx, "Last name")}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 sm:grid-cols-2">
+		@ui.Field(first) {
+			@ui.Input(ui.InputProps{Control: first.Control(), Attrs: templ.Attributes{"autocomplete": "given-name"}})
+		}
+		@ui.Field(last) {
+			@ui.Input(ui.InputProps{Control: last.Control(), Attrs: templ.Attributes{"autocomplete": "family-name"}})
+		}
+	</div>
+}
+
+templ inputInline() {
+	<form id="example" class="flex w-full max-w-sm items-center gap-2" onsubmit="return false">
+		@ui.Input(ui.InputProps{
+			Control: ui.Control{Name: "email"},
+			Type:    "email",
+			Attrs: templ.Attributes{
+				"aria-label":  tr(ctx, "Email"),
+				"placeholder": tr(ctx, "name@example.com"),
+			},
+		})
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			{ tr(ctx, "Subscribe") }
+		}
+	</form>
+}
+
+templ inputInputGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search orders"),
+					"placeholder": tr(ctx, "Search orders"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+		}
+	</div>
+}
+
+templ inputInvalid() {
+	{{
+		email := ui.FieldProps{
+			ID:     "example-email",
+			Name:   "email",
+			Value:  "name@",
+			Label:  tr(ctx, "Email"),
+			Errors: []string{tr(ctx, "Enter an address like name@example.com.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+		}
+	</div>
+}
+
+templ inputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				{ tr(ctx, "Outline") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-outline"},
+				Variant: "outline",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				{ tr(ctx, "Filled") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-filled"},
+				Variant: "filled",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				{ tr(ctx, "Underline") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-underline"},
+				Variant: "underline",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				{ tr(ctx, "Small") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-small"},
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-large"}) {
+				{ tr(ctx, "Large") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-large"},
+				Size:    "lg",
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+	</div>
+}
+
+templ inputRequired() {
+	{{ phone := ui.FieldProps{ID: "example-phone", Name: "phone", Label: tr(ctx, "Phone number (required)")} }}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(phone) {
+			@ui.Input(ui.InputProps{
+				Control: phone.Control(),
+				Type:    "tel",
+				Attrs:   templ.Attributes{"autocomplete": "tel", "required": true},
+			})
+		}
+	</div>
+}
+
+templ inputRTL() {
+	{{
+		shop := ui.FieldProps{
+			ID:          "example-name",
+			Name:        "shop_ar",
+			Label:       "اسم المتجر",
+			Description: "يظهر على كل إيصال.",
+		}
+	}}
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.Field(shop) {
+			@ui.Input(ui.InputProps{
+				Control: shop.Control(),
+				Attrs:   templ.Attributes{"placeholder": "متجر الزاوية"},
+			})
+		}
+	</div>
+}
+
+templ inputTypes() {
+	{{
+		types := []struct{ typ, label, placeholder string }{
+			{"text", tr(ctx, "Text"), tr(ctx, "Your name")},
+			{"email", tr(ctx, "Email"), tr(ctx, "name@example.com")},
+			{"password", tr(ctx, "Password"), tr(ctx, "At least 8 characters")},
+			{"number", tr(ctx, "Number"), "0"},
+			{"search", tr(ctx, "Search"), tr(ctx, "Search…")},
+			{"tel", tr(ctx, "Telephone"), "+255 700 000 000"},
+			{"url", tr(ctx, "Website"), "https://"},
+			{"date", tr(ctx, "Date"), ""},
+			{"time", tr(ctx, "Time"), ""},
+			{"file", tr(ctx, "File"), ""},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-2xl gap-6 sm:grid-cols-2">
+		for _, t := range types {
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{For: "example-" + t.typ}) {
+					{ t.label }
+				}
+				if t.placeholder != "" {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+						Attrs:   templ.Attributes{"placeholder": t.placeholder},
+					})
+				} else {
+					@ui.Input(ui.InputProps{
+						Control: ui.Control{ID: "example-" + t.typ},
+						Type:    t.typ,
+					})
+				}
+			</div>
+		}
+	</div>
+}

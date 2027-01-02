@@ -1,0 +1,54 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["dialog"] = func(name string) templ.Component {
+		switch name {
+		case "closed", "open":
+			return editDialog(name == "open")
+		case "no close button":
+			return bareDialog()
+		}
+		return nil
+	}
+}
+
+templ editDialog(open bool) {
+	@ui.Dialog(ui.DialogProps{ID: "edit", Open: open, Class: "me-2"}) {
+		@ui.DialogTrigger(ui.DialogTriggerProps{For: "edit", Variant: "outline"}) {
+			Edit profile
+		}
+		@ui.DialogContent(ui.DialogContentProps{For: "edit", Class: "sm:max-w-md"}) {
+			@ui.DialogHeader(ui.PartProps{}) {
+				@ui.DialogTitle(ui.DialogPartProps{For: "edit"}) {
+					Edit profile
+				}
+				@ui.DialogDescription(ui.DialogPartProps{For: "edit"}) {
+					Save when you are done.
+				}
+			}
+			<p>Body</p>
+			@ui.DialogFooter(ui.PartProps{}) {
+				@ui.DialogClose(ui.DialogPartProps{For: "edit"}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Cancel
+					}
+				}
+			}
+		}
+	}
+}
+
+templ bareDialog() {
+	@ui.Dialog(ui.DialogProps{ID: "d"}) {
+		@ui.DialogTrigger(ui.DialogTriggerProps{For: "d", Size: "icon", Label: "Open"}) {
+			x
+		}
+		@ui.DialogContent(ui.DialogContentProps{For: "d", HideClose: true}) {
+			@ui.DialogTitle(ui.DialogPartProps{For: "d"}) {
+				T
+			}
+		}
+	}
+}

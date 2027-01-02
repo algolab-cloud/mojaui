@@ -1,0 +1,49 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["accordion"] = func(name string) templ.Component {
+		switch name {
+		case "separate variant":
+			return accordionSeparate()
+		case "standalone item":
+			return accordionStandalone()
+		}
+		return nil
+	}
+}
+
+templ accordionSeparate() {
+	{{ props := ui.AccordionProps{ID: "sep", Variant: "separate", Class: "max-w-md"} }}
+	{{ grp := props.Group() }}
+	@ui.Accordion(props) {
+		@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "one", ID: "sep-one"}) {
+			@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "plus"}) {
+				First
+			}
+			@ui.AccordionContent(ui.PartProps{Class: "text-muted-foreground"}) {
+				Body one
+			}
+		}
+		@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "two", ID: "sep-two", Open: new(true)}) {
+			@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "none"}) {
+				Second
+			}
+			@ui.AccordionContent(ui.PartProps{}) {
+				Body two
+			}
+		}
+	}
+}
+
+templ accordionStandalone() {
+	@ui.AccordionItem(ui.AccordionItemProps{Value: "solo", ID: "solo-item", Open: new(false)}) {
+		@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+			Solo
+		}
+		@ui.AccordionContent(ui.PartProps{}) {
+			Solo body
+		}
+	}
+}

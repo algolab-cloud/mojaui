@@ -1,0 +1,272 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelBasic() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:    \"panel-boxed\",\n\t\t\tClass: \"max-w-xl\",\n\t\t\tHeader: &ui.PanelHeader{\n\t\t\t\tTitle:       \"December estimate\",\n\t\t\t\tDescription: \"Up to 2 December\",\n\t\t\t\tActions:     panelDetailsButton(),\n\t\t\t},\n\t\t\tFooter: panelText(\"Prices include VAT.\"),\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Calls\", Value: \"TZS 63,142\"},\n\t\t\t\t\t{Label: \"Total\", Content: panelBold(\"TZS 413,142\")},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl panelText(s string) {\n\t{ s }\n}\n\ntempl panelBold(s string) {\n\t<b>{ s }</b>\n}\n\ntempl panelDetailsButton() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\tDetails\n\t}\n}\n",
+  "columns": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelColumns() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:     \"panel-columns\",\n\t\t\tHeader: &ui.PanelHeader{Title: \"December estimate\"},\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tLayout: \"columns\",\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Total\", Value: \"TZS 413,142\"},\n\t\t\t\t\t{Label: \"Today\", Value: \"TZS 12,400\"},\n\t\t\t\t\t{Label: \"Calls\", Value: \"128\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "frame": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelFrame() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Frame(ui.FrameProps{ID: \"frame\", Class: \"max-w-xl\"}) {\n\t\t\t@ui.FrameHeader(ui.PartProps{}) {\n\t\t\t\t@ui.FrameTitle(ui.PartProps{}) {\n\t\t\t\t\tCreate your account\n\t\t\t\t}\n\t\t\t\t@ui.FrameDescription(ui.PartProps{}) {\n\t\t\t\t\tWe will send you a code.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.FramePanel(ui.PartProps{}) {\n\t\t\t\t@ui.Panel(ui.PanelProps{Unframed: true}) {\n\t\t\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t\t},\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.FrameFooter(ui.PartProps{Class: \"text-sm text-muted-foreground\"}) {\n\t\t\t\tYou can change this later.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "open": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl panelOpen() {\n\t<div id=\"example\" class=\"flex max-w-xl flex-col gap-8 p-6\">\n\t\t@ui.Band(ui.BandProps{\n\t\t\tTitle: \"Today\",\n\t\t\tNote:  \"Updated a minute ago\",\n\t\t})\n\t\t@ui.Panel(ui.PanelProps{\n\t\t\tID:       \"panel-open\",\n\t\t\tUnframed: true,\n\t\t\tHeader: &ui.PanelHeader{\n\t\t\t\tTitle:       \"December estimate\",\n\t\t\t\tDescription: \"Up to 2 December\",\n\t\t\t},\n\t\t\tFooter: panelText(\"Prices include VAT.\"),\n\t\t}) {\n\t\t\t@ui.Facts(ui.FactsProps{\n\t\t\t\tRows: []ui.FactsRow{\n\t\t\t\t\t{Label: \"Plan\", Value: \"TZS 350,000\"},\n\t\t\t\t\t{Label: \"Total\", Content: panelBold(\"TZS 413,142\")},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl panelText(s string) {\n\t{ s }\n}\n\ntempl panelBold(s string) {\n\t<b>{ s }</b>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Panel",
+   "call": "Panel(p PanelProps)",
+   "doc": "Panel renders a page section with an optional header, body and footer.",
+   "props": "PanelProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unframed",
+     "type": "bool",
+     "doc": "Unframed removes the outer border and card surface, leaving rules under the header and over the footer."
+    },
+    {
+     "name": "Flush",
+     "type": "bool",
+     "doc": "Flush removes the padding around the body."
+    },
+    {
+     "name": "Heading",
+     "type": "string",
+     "doc": "Heading is the heading tag for the header title: h2 (default) through h6."
+    },
+    {
+     "name": "Header",
+     "type": "*PanelHeader",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Band",
+   "call": "Band(p BandProps)",
+   "doc": "Band renders an uppercase label followed by a rule and an optional trailing note.",
+   "props": "BandProps",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Facts",
+   "call": "Facts(p FactsProps)",
+   "doc": "Facts renders a definition list of labels and values.",
+   "props": "FactsProps",
+   "fields": [
+    {
+     "name": "Layout",
+     "type": "string",
+     "doc": "rows (default) or columns."
+    },
+    {
+     "name": "Rows",
+     "type": "[]FactsRow",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Frame",
+   "call": "Frame(p FrameProps)",
+   "doc": "Frame renders a muted shell that holds FramePanel boxes between a header and a footer.",
+   "props": "FrameProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FramePanel",
+   "call": "FramePanel(p PartProps)",
+   "doc": "FramePanel renders an inset box inside a Frame.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FrameHeader",
+   "call": "FrameHeader(p PartProps)",
+   "doc": "FrameHeader renders the header band of a Frame.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FrameTitle",
+   "call": "FrameTitle(p PartProps)",
+   "doc": "FrameTitle renders the title inside a FrameHeader.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FrameDescription",
+   "call": "FrameDescription(p PartProps)",
+   "doc": "FrameDescription renders the subtitle inside a FrameHeader.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FrameFooter",
+   "call": "FrameFooter(p PartProps)",
+   "doc": "FrameFooter renders the footer band of a Frame.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "PanelHeader",
+   "doc": "PanelHeader holds the title, optional description and optional trailing actions of a Panel.",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FactsRow",
+   "doc": "FactsRow is one label and value pair in Facts.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

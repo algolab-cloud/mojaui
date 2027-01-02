@@ -1,0 +1,741 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ImageCrop holds the validated crop rectangle and transforms in source pixels.
+type ImageCrop struct {
+	X            int     `json:"x"`
+	Y            int     `json:"y"`
+	Width        int     `json:"width"`
+	Height       int     `json:"height"`
+	Rotate       float64 `json:"rotate"`
+	Flip         bool    `json:"flip"`
+	SourceWidth  int     `json:"source_width"`
+	SourceHeight int     `json:"source_height"`
+}
+
+// ImageCropperAspect is one aspect ratio button shown below the stage.
+// Label defaults to "Free", "Original", or Value when empty.
+type ImageCropperAspect struct {
+	Value string
+	Label string
+}
+
+// ImageCropperProps configures an interactive image cropper.
+type ImageCropperProps struct {
+	Control
+	// Crop sets the initial crop numbers from a struct; takes precedence over Control.Value.
+	Crop *ImageCrop
+	// Label names the cropper for screen readers. Required.
+	Label string
+	// Upload is a single-file moja.Upload (MaxEntries == 1). Without it only numbers are sent.
+	Upload *moja.Upload
+	// Src is an initial image URL.
+	Src string
+	// Aspect is "free" (default), "original", or "W:H" (e.g. "16:9").
+	Aspect string
+	// Aspects lists aspect ratio choices shown as buttons.
+	Aspects []ImageCropperAspect
+	// Shape is "rectangle" (default) or "circle".
+	Shape string
+	// Width is the maximum output width in pixels (default 2048).
+	Width int
+	// Format is "jpeg" (default), "png" or "webp".
+	Format string
+	// Quality is JPEG/WebP quality 1..100 (default 85).
+	Quality int
+	// MinWidth and MinHeight are the minimum crop dimensions in pixels (default 1).
+	MinWidth  int
+	MinHeight int
+	// MaxZoom is the maximum zoom factor (default 8).
+	MaxZoom int
+	// Tools lists enabled tools: zoom, straighten, turn, flip, reset.
+	// Nil enables all five; an empty non-nil slice disables all tools.
+	Tools []string
+	// Guides controls rule-of-thirds lines: "active" (default), "always" or "none".
+	Guides     string
+	StageClass string
+	Hint       string
+	ApplyLabel string
+	OnDone     moja.JS
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// CroppedImageProps configures a non-destructive cropped image preview.
+type CroppedImageProps struct {
+	Src      string
+	Crop     *ImageCrop
+	CropJSON string
+	Alt      string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+var (
+	imageCropperAllTools = []string{"zoom", "straighten", "turn", "flip", "reset"}
+	imageCropperEdges    = []string{"n", "e", "s", "w", "ne", "se", "sw", "nw"}
+	imageCropperAspectRe = regexp.MustCompile(`^[1-9]\d*(\.\d+)?:[1-9]\d*(\.\d+)?$`)
+)
+
+// ImageCropperRead parses and validates a JSON crop string from the browser.
+func ImageCropperRead(text string) (ImageCrop, bool) {
+	if text == "" {
+		return ImageCrop{}, false
+	}
+	var raw map[string]any
+	if err := json.Unmarshal([]byte(text), &raw); err != nil {
+		return ImageCrop{}, false
+	}
+	x, ok1 := imageCropperInt(raw["x"])
+	y, ok2 := imageCropperInt(raw["y"])
+	w, ok3 := imageCropperInt(raw["width"])
+	h, ok4 := imageCropperInt(raw["height"])
+	sw, ok5 := imageCropperInt(raw["source_width"])
+	sh, ok6 := imageCropperInt(raw["source_height"])
+	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 || !ok6 {
+		return ImageCrop{}, false
+	}
+	rotate := 0.0
+	if rv, exists := raw["rotate"]; exists && rv != nil {
+		n, ok := rv.(float64)
+		if !ok || math.IsNaN(n) || math.IsInf(n, 0) {
+			return ImageCrop{}, false
+		}
+		rotate = n
+	}
+	flip := false
+	if fv, exists := raw["flip"]; exists && fv != nil {
+		b, ok := fv.(bool)
+		if !ok {
+			return ImageCrop{}, false
+		}
+		flip = b
+	}
+	return ImageCropperValid(ImageCrop{
+		X: x, Y: y, Width: w, Height: h,
+		Rotate: rotate, Flip: flip,
+		SourceWidth: sw, SourceHeight: sh,
+	})
+}
+
+// ImageCropperValid checks that a crop rectangle lies on the rotated source canvas.
+func ImageCropperValid(c ImageCrop) (ImageCrop, bool) {
+	if math.IsNaN(c.Rotate) || math.IsInf(c.Rotate, 0) || c.Rotate < 0 || c.Rotate >= 360 {
+		return ImageCrop{}, false
+	}
+	if c.X < 0 || c.Y < 0 || c.Width <= 0 || c.Height <= 0 {
+		return ImageCrop{}, false
+	}
+	if c.SourceWidth < 1 || c.SourceWidth > 100_000 || c.SourceHeight < 1 || c.SourceHeight > 100_000 {
+		return ImageCrop{}, false
+	}
+	turn := c.Rotate * math.Pi / 180
+	cos, sin := math.Abs(math.Cos(turn)), math.Abs(math.Sin(turn))
+	if float64(c.X+c.Width) > cos*float64(c.SourceWidth)+sin*float64(c.SourceHeight)+2 ||
+		float64(c.Y+c.Height) > sin*float64(c.SourceWidth)+cos*float64(c.SourceHeight)+2 {
+		return ImageCrop{}, false
+	}
+	return c, true
+}
+
+func imageCropperInt(v any) (int, bool) {
+	f, ok := v.(float64)
+	if !ok || math.IsNaN(f) || math.IsInf(f, 0) || math.Trunc(f) != f {
+		return 0, false
+	}
+	return int(f), true
+}
+
+func imageCropperValidAspect(aspect string) bool {
+	return aspect == "free" || aspect == "original" || imageCropperAspectRe.MatchString(aspect)
+}
+
+// ImageCropper renders an interactive picture cropper with optional upload and
+// hidden JSON crop numbers.
+func ImageCropper(p ImageCropperProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("ImageCropper: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("ImageCropper %q: needs a Label", p.ID))
+	}
+	if p.Upload == nil && p.Src == "" {
+		return failed(fmt.Errorf("ImageCropper %q: needs Upload, Src, or both", p.ID))
+	}
+	if p.Upload != nil && p.Upload.MaxEntries != 1 {
+		return failed(fmt.Errorf("ImageCropper %q: takes one picture; set MaxEntries to 1", p.ID))
+	}
+	p.Aspect = or(p.Aspect, "free")
+	if !imageCropperValidAspect(p.Aspect) {
+		return failed(fmt.Errorf("ImageCropper %q: Aspect must be free, original or W:H, not %q", p.ID, p.Aspect))
+	}
+	for _, a := range p.Aspects {
+		if !imageCropperValidAspect(a.Value) {
+			return failed(fmt.Errorf("ImageCropper %q: Aspect must be free, original or W:H, not %q", p.ID, a.Value))
+		}
+	}
+	p.Shape = or(p.Shape, "rectangle")
+	if p.Shape != "rectangle" && p.Shape != "circle" {
+		return failed(fmt.Errorf("ImageCropper %q: Shape %q must be rectangle or circle", p.ID, p.Shape))
+	}
+	p.Format = or(p.Format, "jpeg")
+	if p.Format != "jpeg" && p.Format != "png" && p.Format != "webp" {
+		return failed(fmt.Errorf("ImageCropper %q: Format %q must be jpeg, png or webp", p.ID, p.Format))
+	}
+	p.Guides = or(p.Guides, "active")
+	if p.Guides != "active" && p.Guides != "always" && p.Guides != "none" {
+		return failed(fmt.Errorf("ImageCropper %q: Guides %q must be active, always or none", p.ID, p.Guides))
+	}
+	if p.Width <= 0 {
+		p.Width = 2048
+	}
+	if p.Quality <= 0 {
+		p.Quality = 85
+	}
+	if p.MinWidth <= 0 {
+		p.MinWidth = 1
+	}
+	if p.MinHeight <= 0 {
+		p.MinHeight = 1
+	}
+	if p.MaxZoom <= 0 {
+		p.MaxZoom = 8
+	}
+	if p.Tools == nil {
+		p.Tools = imageCropperAllTools
+	}
+	for _, tool := range p.Tools {
+		if !slices.Contains(imageCropperAllTools, tool) {
+			return failed(fmt.Errorf("ImageCropper %q: unknown tool %q; allowed: %s", p.ID, tool, strings.Join(imageCropperAllTools, ", ")))
+		}
+	}
+	return imageCropper(p)
+}
+
+func imageCropperNumbers(p ImageCropperProps) string {
+	var c ImageCrop
+	var ok bool
+	if p.Crop != nil {
+		c, ok = ImageCropperValid(*p.Crop)
+	} else if p.Value != "" {
+		c, ok = ImageCropperRead(p.Value)
+	}
+	if !ok {
+		return ""
+	}
+	b, _ := json.Marshal(c)
+	return string(b)
+}
+
+func imageCropperTextsJSON(ctx context.Context) string {
+	b, _ := json.Marshal(map[string]string{
+		"broken": moja.T(ctx, "This picture cannot be opened. Choose another one."),
+		"small":  moja.T(ctx, "This picture is too small. It must be at least {width} by {height} pixels."),
+		"closed": moja.T(ctx, "This picture cannot be cut here."),
+		"now":    moja.T(ctx, "{width} by {height} pixels, zoom {zoom} percent"),
+		"done":   moja.T(ctx, "The part you chose is ready."),
+		"turn":   moja.T(ctx, "Turned to the left"),
+		"flip":   moja.T(ctx, "Flipped"),
+		"reset":  moja.T(ctx, "The whole picture again"),
+	})
+	return string(b)
+}
+
+func imageCropperChoiceLabel(ctx context.Context, a ImageCropperAspect) string {
+	if a.Label != "" {
+		return a.Label
+	}
+	switch a.Value {
+	case "free":
+		return moja.T(ctx, "Free")
+	case "original":
+		return moja.T(ctx, "Original")
+	default:
+		return a.Value
+	}
+}
+
+func imageCropperErrors(ctx context.Context, u *moja.Upload, entry *moja.UploadEntry) []string {
+	if u == nil {
+		return nil
+	}
+	var raw []error
+	if err := u.Err(); err != nil {
+		raw = append(raw, err)
+	}
+	if entry != nil && entry.Err != nil {
+		raw = append(raw, entry.Err)
+	}
+	var out []string
+	for _, err := range raw {
+		msg := imageCropperErrorText(ctx, err)
+		if !slices.Contains(out, msg) {
+			out = append(out, msg)
+		}
+	}
+	return out
+}
+
+func imageCropperErrorText(ctx context.Context, err error) string {
+	switch {
+	case errors.Is(err, moja.ErrTooLarge):
+		return moja.T(ctx, "The picture is too large.")
+	case errors.Is(err, moja.ErrNotAccepted):
+		return moja.T(ctx, "This kind of picture is not accepted.")
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return moja.T(ctx, "Choose one picture.")
+	default:
+		return moja.T(ctx, "The picture could not be uploaded. Try again.")
+	}
+}
+
+func imageCropperHandle(edge string) string {
+	switch edge {
+	case "n":
+		return "inset-x-4 -top-3 h-6 cursor-ns-resize"
+	case "s":
+		return "inset-x-4 -bottom-3 h-6 cursor-ns-resize"
+	case "e":
+		return "inset-y-4 -right-3 w-6 cursor-ew-resize"
+	case "w":
+		return "inset-y-4 -left-3 w-6 cursor-ew-resize"
+	case "ne":
+		return "-top-3 -right-3 size-7 cursor-nesw-resize"
+	case "se":
+		return "-right-3 -bottom-3 size-7 cursor-nwse-resize"
+	case "sw":
+		return "-bottom-3 -left-3 size-7 cursor-nesw-resize"
+	default:
+		return "-top-3 -left-3 size-7 cursor-nwse-resize"
+	}
+}
+
+func imageCropperKnob(edge string) string {
+	switch edge {
+	case "n", "s":
+		return "h-1 w-6 rounded-full"
+	case "e", "w":
+		return "h-6 w-1 rounded-full"
+	default:
+		return "size-3 rounded-full"
+	}
+}
+
+func imageCropperHasAnyTool(tools []string, names ...string) bool {
+	for _, n := range names {
+		if slices.Contains(tools, n) {
+			return true
+		}
+	}
+	return false
+}
+
+templ imageCropper(p ImageCropperProps) {
+	{{
+		var entry *moja.UploadEntry
+		if p.Upload != nil && len(p.Upload.Entries) > 0 {
+			entry = p.Upload.Entries[0]
+		}
+		errs := imageCropperErrors(ctx, p.Upload, entry)
+		numbers := imageCropperNumbers(p)
+		free := p.Shape == "rectangle"
+		state := "empty"
+		if p.Src != "" {
+			state = "edit"
+		}
+		stageTabindex := "0"
+		if p.Disabled {
+			stageTabindex = "-1"
+		}
+	}}
+	<div
+		id={ p.ID }
+		role="group"
+		aria-label={ p.Label }
+		phx-hook=".ImageCropper"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-state", "data-over", "data-busy"))... }
+		data-slot="image-cropper"
+		data-state={ state }
+		if p.Upload != nil {
+			data-upload={ p.Upload.Name }
+		}
+		data-aspect={ p.Aspect }
+		data-shape={ p.Shape }
+		data-width={ strconv.Itoa(p.Width) }
+		data-format={ p.Format }
+		data-quality={ strconv.Itoa(p.Quality) }
+		data-min={ fmt.Sprintf("%d %d", p.MinWidth, p.MinHeight) }
+		data-max-zoom={ strconv.Itoa(p.MaxZoom) }
+		data-guides={ p.Guides }
+		data-disabled?={ p.Disabled }
+		if !p.OnDone.IsZero() {
+			data-on-done={ p.OnDone.String() }
+		}
+		data-text={ imageCropperTextsJSON(ctx) }
+		class={ moja.CN("group/crop flex w-full min-w-0 flex-col gap-3", when(p.Disabled, "opacity-50"), p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Src != "" {
+			<img data-source src={ picture(p.Src) } alt="" hidden/>
+		}
+		if p.Upload != nil {
+			@moja.FileInput(p.Upload, templ.Attributes{"class": "hidden", "tabindex": "-1", "disabled": p.Disabled})
+			<input
+				id={ p.ID + "-file" }
+				type="file"
+				accept="image/*"
+				disabled?={ p.Disabled }
+				aria-label={ p.Label }
+				aria-describedby={ p.ID + "-hint" }
+				data-file
+				phx-update="ignore"
+				class="peer sr-only"
+			/>
+			<div class="flex-col items-center gap-2 rounded-xl border border-dashed border-muted-foreground px-4 py-8 text-center hidden transition-colors group-data-[state=empty]/crop:flex group-data-over/crop:border-ring group-data-over/crop:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+				@Icon(IconProps{Name: "image", Class: "size-6 text-muted-foreground"})
+				<label
+					for={ p.ID + "-file" }
+					class="inline-flex h-9 cursor-pointer items-center rounded-md border bg-background px-4 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground max-sm:h-10"
+				>
+					{ moja.T(ctx, "Choose a picture") }
+				</label>
+				<p id={ p.ID + "-hint" } class="text-xs text-muted-foreground">
+					{ or(p.Hint, moja.T(ctx, "or drop it here, or paste it")) }
+				</p>
+			</div>
+		}
+		<div
+			id={ p.ID + "-editor" }
+			phx-update="ignore"
+			class="hidden flex-col gap-3 group-data-[state=edit]/crop:flex"
+		>
+			<div
+				id={ p.ID + "-stage" }
+				data-stage
+				role="group"
+				tabindex={ stageTabindex }
+				aria-roledescription={ moja.T(ctx, "picture in a frame") }
+				aria-label={ p.Label }
+				aria-describedby={ p.ID + "-help" }
+				class={ moja.CN(
+					"relative isolate h-72 w-full touch-none overflow-hidden rounded-lg bg-muted select-none",
+					"outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+					"not-group-data-disabled/crop:cursor-grab active:cursor-grabbing",
+					p.StageClass,
+				) }
+			>
+				<img
+					data-picture
+					alt=""
+					draggable="false"
+					class="pointer-events-none absolute top-0 left-0 max-w-none origin-center opacity-0"
+				/>
+				<div
+					data-frame
+					class={ moja.CN(
+						"pointer-events-none absolute top-0 left-0 shadow-[0_0_0_200vmax] shadow-black/50 ring-2 ring-white",
+						when(p.Shape == "circle", "rounded-full"),
+					) }
+				>
+					if p.Guides != "none" {
+						<div
+							aria-hidden="true"
+							data-lines
+							class={ moja.CN(
+								"absolute inset-0 grid grid-cols-3 grid-rows-3 overflow-hidden transition-opacity duration-(--motion-base)",
+								when(p.Shape == "circle", "rounded-full"),
+								when(p.Guides == "active", "opacity-0 group-data-busy/crop:opacity-100"),
+							) }
+						>
+							for n := range 9 {
+								<span class={ moja.CN("border-white/60", when(n%3 < 2, "border-r"), when(n < 6, "border-b")) }></span>
+							}
+						</div>
+					}
+					if free {
+						for _, edge := range imageCropperEdges {
+							<span
+								aria-hidden="true"
+								data-handle={ edge }
+								class={ moja.CN("pointer-events-auto absolute flex items-center justify-center", imageCropperHandle(edge)) }
+							>
+								<span class={ moja.CN("bg-white shadow-sm", imageCropperKnob(edge)) }></span>
+							</span>
+						}
+					}
+				</div>
+			</div>
+			<p id={ p.ID + "-help" } class="sr-only">
+				{ moja.T(ctx, "The arrow keys move the picture. Plus and minus change how near it is.") }
+				if free {
+					{ " " + moja.T(ctx, "Shift and the arrow keys change the size of the frame.") }
+				}
+			</p>
+			if len(p.Aspects) > 0 {
+				<div
+					role="group"
+					aria-label={ moja.T(ctx, "Shape of the frame") }
+					class="flex flex-wrap gap-1"
+				>
+					for _, choice := range p.Aspects {
+						<button
+							type="button"
+							data-choose={ choice.Value }
+							aria-pressed={ strconv.FormatBool(choice.Value == p.Aspect) }
+							disabled?={ p.Disabled }
+							class="h-8 rounded-md px-2.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-pressed:bg-secondary aria-pressed:text-secondary-foreground pointer-coarse:h-10"
+						>
+							{ imageCropperChoiceLabel(ctx, choice) }
+						</button>
+					}
+				</div>
+			}
+			if len(p.Tools) > 0 {
+				<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+					if slices.Contains(p.Tools, "zoom") {
+						<div class="flex min-w-44 flex-1 items-center gap-2.5">
+							@Icon(IconProps{Name: "image", Class: "size-3.5 text-muted-foreground"})
+							@Slider(SliderProps{
+								Control: Control{
+									ID:       p.ID + "-zoom",
+									Value:    "0",
+									Disabled: p.Disabled,
+								},
+								Min: new(0.0),
+								Max: new(100.0),
+								Attrs: templ.Attributes{
+									"data-range": "zoom",
+									"aria-label": moja.T(ctx, "Zoom"),
+								},
+							})
+							@Icon(IconProps{Name: "image", Class: "size-5 text-muted-foreground"})
+						</div>
+					}
+					if slices.Contains(p.Tools, "straighten") {
+						<div class="flex min-w-44 flex-1 items-center gap-2.5">
+							<span class="text-xs text-muted-foreground" aria-hidden="true">
+								{ moja.T(ctx, "Straighten") }
+							</span>
+							@Slider(SliderProps{
+								Control: Control{
+									ID:       p.ID + "-straighten",
+									Value:    "0",
+									Disabled: p.Disabled,
+								},
+								Min:  new(-45.0),
+								Max:  new(45.0),
+								Step: 0.5,
+								Attrs: templ.Attributes{
+									"data-range": "straighten",
+									"aria-label": moja.T(ctx, "Straighten"),
+								},
+							})
+							<span
+								data-degrees
+								aria-hidden="true"
+								class="w-10 text-end text-xs text-muted-foreground tabular-nums"
+							>0°</span>
+						</div>
+					}
+					if imageCropperHasAnyTool(p.Tools, "turn", "flip", "reset") {
+						<div class="flex gap-1">
+							if slices.Contains(p.Tools, "turn") {
+								@imageCropperTool(p.ID, "turn", "rotate-ccw-square", p.Disabled, moja.T(ctx, "Turn left"))
+							}
+							if slices.Contains(p.Tools, "flip") {
+								@imageCropperTool(p.ID, "flip", "flip-horizontal-2", p.Disabled, moja.T(ctx, "Flip"))
+							}
+							if slices.Contains(p.Tools, "reset") {
+								@imageCropperTool(p.ID, "reset", "undo-2", p.Disabled, moja.T(ctx, "Start again"))
+							}
+						</div>
+					}
+				</div>
+			}
+			<div class="flex flex-wrap items-center gap-2">
+				<p data-pixels class="text-xs text-muted-foreground tabular-nums"></p>
+				if p.Upload != nil {
+					<div class="ms-auto flex gap-2">
+						@Button(ButtonProps{
+							ID:       p.ID + "-cancel",
+							Variant:  "ghost",
+							Size:     "sm",
+							Disabled: p.Disabled,
+							Attrs:    templ.Attributes{"data-do": "cancel"},
+						}) {
+							{ moja.T(ctx, "Cancel") }
+						}
+						@Button(ButtonProps{
+							ID:       p.ID + "-apply",
+							Size:     "sm",
+							Disabled: p.Disabled,
+							Attrs:    templ.Attributes{"data-do": "apply"},
+						}) {
+							{ or(p.ApplyLabel, moja.T(ctx, "Use this part")) }
+						}
+					</div>
+				}
+			</div>
+		</div>
+		if p.Upload != nil {
+			<div class="hidden flex-wrap items-center gap-4 group-data-[state=done]/crop:flex">
+				<div id={ p.ID + "-result" } phx-update="ignore" class="shrink-0">
+					<img
+						data-result
+						alt={ moja.T(ctx, "The part you chose") }
+						class={ moja.CN(
+							"max-h-32 max-w-48 border object-contain",
+							when(p.Shape == "circle", "rounded-full"),
+							when(p.Shape != "circle", "rounded-md"),
+						) }
+					/>
+				</div>
+				<div class="flex min-w-40 flex-1 flex-col items-start gap-2">
+					if entry != nil && len(errs) == 0 && entry.Progress() < 100 && entry.Progress() > 0 {
+						@Progress(ProgressProps{
+							Value: new(float64(entry.Progress())),
+							Label: moja.T(ctx, "Upload"),
+						})
+					}
+					<div class="flex flex-wrap gap-2">
+						@Button(ButtonProps{
+							ID:       p.ID + "-again",
+							Variant:  "outline",
+							Size:     "sm",
+							Disabled: p.Disabled,
+							Attrs:    templ.Attributes{"data-do": "again"},
+						}) {
+							@Icon(IconProps{Name: "crop"})
+							{ moja.T(ctx, "Edit") }
+						}
+						@Button(ButtonProps{
+							ID:       p.ID + "-other",
+							Variant:  "ghost",
+							Size:     "sm",
+							Disabled: p.Disabled,
+							Attrs:    templ.Attributes{"data-do": "other"},
+						}) {
+							{ moja.T(ctx, "Another picture") }
+						}
+					</div>
+				</div>
+			</div>
+		}
+		if len(errs) > 0 {
+			<div role="alert" class="text-sm text-destructive">
+				for _, msg := range errs {
+					<p>{ msg }</p>
+				}
+			</div>
+		}
+		<p id={ p.ID + "-problem" } role="alert" phx-update="ignore" class="text-sm text-destructive empty:hidden"></p>
+		if p.Name != "" {
+			<div id={ p.ID + "-numbers" } phx-update="ignore">
+				<input
+					type="text"
+					name={ p.Name }
+					if numbers != "" {
+						value={ numbers }
+					}
+					data-value
+					autocomplete="off"
+					tabindex="-1"
+					hidden
+				/>
+			</div>
+		}
+		<p id={ p.ID + "-status" } role="status" phx-update="ignore" class="sr-only"></p>
+	</div>
+}
+
+templ imageCropperTool(id, tool, icon string, disabled bool, label string) {
+	@Button(ButtonProps{
+		ID:       id + "-" + tool,
+		Variant:  "ghost",
+		Size:     "icon-sm",
+		Label:    label,
+		Disabled: disabled,
+		Attrs:    templ.Attributes{"title": label, "data-tool": tool},
+	}) {
+		@Icon(IconProps{Name: icon})
+	}
+}
+
+// CroppedImage displays a non-destructive cropped view of an image using its
+// crop numbers, falling back to the full image when no valid crop is given.
+func CroppedImage(p CroppedImageProps) templ.Component {
+	var crop *ImageCrop
+	if p.Crop != nil {
+		if valid, ok := ImageCropperValid(*p.Crop); ok {
+			crop = &valid
+		}
+	} else if p.CropJSON != "" {
+		if valid, ok := ImageCropperRead(p.CropJSON); ok {
+			crop = &valid
+		}
+	}
+	return croppedImage(p, crop)
+}
+
+func croppedImageCanvas(c ImageCrop) string {
+	turn := c.Rotate * math.Pi / 180
+	cos, sin := math.Abs(math.Cos(turn)), math.Abs(math.Sin(turn))
+	wide := cos*float64(c.SourceWidth) + sin*float64(c.SourceHeight)
+	high := sin*float64(c.SourceWidth) + cos*float64(c.SourceHeight)
+	return fmt.Sprintf("%.1f %.1f", wide/2, high/2)
+}
+
+func croppedImageTransform(c ImageCrop) string {
+	t := fmt.Sprintf("translate(%s) rotate(%s)", croppedImageCanvas(c), precise(c.Rotate))
+	if c.Flip {
+		t += " scale(-1 1)"
+	}
+	return t
+}
+
+templ croppedImage(p CroppedImageProps, crop *ImageCrop) {
+	if crop == nil {
+		<img
+			src={ picture(p.Src) }
+			alt={ p.Alt }
+			data-slot="cropped-image"
+			class={ moja.CN("block w-full", p.Class) }
+			{ p.Attrs... }
+		/>
+	} else {
+		<svg
+			if p.Alt != "" {
+				role="img"
+				aria-label={ p.Alt }
+			} else {
+				aria-hidden="true"
+			}
+			data-slot="cropped-image"
+			viewBox={ fmt.Sprintf("%d %d %d %d", crop.X, crop.Y, crop.Width, crop.Height) }
+			class={ moja.CN("block w-full overflow-hidden", p.Class) }
+			{ p.Attrs... }
+		>
+			<image
+				href={ picture(p.Src) }
+				x={ precise(-float64(crop.SourceWidth) / 2) }
+				y={ precise(-float64(crop.SourceHeight) / 2) }
+				width={ strconv.Itoa(crop.SourceWidth) }
+				height={ strconv.Itoa(crop.SourceHeight) }
+				transform={ croppedImageTransform(*crop) }
+			></image>
+		</svg>
+	}
+}

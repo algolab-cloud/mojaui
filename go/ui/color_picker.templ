@@ -1,0 +1,565 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ColorSwatch is one preset colour button in a ColorPicker.
+type ColorSwatch struct {
+	// Name is the accessible label and title; defaults to Color when empty.
+	Name  string
+	Color string
+}
+
+// ColorPickerProps configures a ColorPicker.
+type ColorPickerProps struct {
+	// Control.ID is the hidden input's id: a Label's For names it.
+	Control
+	// Variant: popover (default) or inline.
+	Variant string
+	// Trigger: button (default) or swatch.
+	Trigger string
+	// Size: sm, default or lg.
+	Size string
+	// Format: hex (default), rgb, hsl or oklch.
+	Format string
+	// Formats lists selectable formats. Nil defaults to all four; an empty slice
+	// hides the selector.
+	Formats []string
+	// Alpha adds an opacity slider.
+	Alpha bool
+	// Parts lists visible panel parts: area, sliders, text, eyedropper. Nil
+	// defaults to all four; an empty slice leaves only Swatches.
+	Parts []string
+	// Swatches are preset colours.
+	Swatches []ColorSwatch
+	// Contrast is a background colour to check WCAG text contrast against.
+	Contrast string
+	// Placeholder shows on the button when no colour is chosen.
+	Placeholder string
+	// Label is the accessible name when outside a Field.
+	Label string
+	// Side: bottom (default), top, right or left.
+	Side string
+	// Align: start (default), center or end.
+	Align string
+	// OnChange runs when the colour changes, with id and value.
+	OnChange moja.JS
+	// Class goes to the trigger button (popover) or panel (inline), Attrs to root.
+	Class string
+	Attrs templ.Attributes
+}
+
+var (
+	colorPickerFormats = []string{"hex", "rgb", "hsl", "oklch"}
+	colorPickerParts   = []string{"area", "sliders", "text", "eyedropper"}
+
+	colorPickerPanels = moja.Variants{
+		Base: "flex flex-col gap-3",
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"sm":      "w-52 [--area:7rem]",
+				"default": "w-64 [--area:9.5rem]",
+				"lg":      "w-80 [--area:13rem]",
+			}},
+		},
+	}
+)
+
+const (
+	colorPickerFieldLook = "border-input bg-transparent transition-[color,box-shadow] hover:bg-transparent " +
+		"hover:text-foreground active:scale-100 dark:bg-input/30 dark:hover:bg-input/50"
+
+	colorPickerChecks = "[background-image:repeating-conic-gradient(in_srgb,var(--muted-foreground)_0_25%,var(--background)_0_50%)] " +
+		"[background-size:8px_8px] bg-clip-padding"
+
+	colorPickerHues = "hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), " +
+		"hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)"
+
+	colorPickerSlider = "block h-3 w-full cursor-pointer touch-none appearance-none rounded-full bg-transparent " +
+		"disabled:cursor-not-allowed " +
+		"[&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none " +
+		"[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 " +
+		"[&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-(--thumb) " +
+		"[&::-webkit-slider-thumb]:shadow-md " +
+		"[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-5 " +
+		"[&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 " +
+		"[&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-(--thumb) " +
+		"[&::-moz-range-thumb]:shadow-md"
+
+	colorPickerSwatchBtn = "relative size-6 cursor-pointer overflow-hidden rounded-sm border disabled:cursor-not-allowed " +
+		"transition-[scale] duration-(--motion-fast) ease-enter active:scale-(--press) " +
+		"aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 " +
+		"aria-pressed:ring-offset-background aria-pressed:focus-visible:outline-offset-4 " +
+		colorPickerChecks
+)
+
+type colorResolvedSwatch struct {
+	name string
+	hex  string
+}
+
+// ColorPicker is a field for a colour: an area and sliders to drag, a text field, and swatches.
+func ColorPicker(p ColorPickerProps) templ.Component {
+	p.Variant = or(p.Variant, "popover")
+	p.Trigger = or(p.Trigger, "button")
+	p.Size = or(p.Size, "default")
+	p.Format = or(p.Format, "hex")
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+
+	panelBase, sizeErr := colorPickerPanels.Classes(p.Size)
+	switch {
+	case sizeErr != nil:
+		return failed(fmt.Errorf("ColorPicker: %w", sizeErr))
+	case p.ID == "":
+		return failed(errors.New("ColorPicker: needs an ID"))
+	case !slices.Contains([]string{"popover", "inline"}, p.Variant):
+		return failed(fmt.Errorf("ColorPicker %q: invalid Variant %q (allowed: popover, inline)", p.ID, p.Variant))
+	case !slices.Contains([]string{"button", "swatch"}, p.Trigger):
+		return failed(fmt.Errorf("ColorPicker %q: invalid Trigger %q (allowed: button, swatch)", p.ID, p.Trigger))
+	case !slices.Contains(colorPickerFormats, p.Format):
+		return failed(fmt.Errorf("ColorPicker %q: invalid Format %q (allowed: hex, rgb, hsl, oklch)", p.ID, p.Format))
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("ColorPicker %q: invalid Side %q (allowed: top, right, bottom, left)", p.ID, p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("ColorPicker %q: invalid Align %q (allowed: start, center, end)", p.ID, p.Align))
+	}
+
+	parts := p.Parts
+	if parts == nil {
+		parts = colorPickerParts
+	}
+	for _, part := range parts {
+		if !slices.Contains(colorPickerParts, part) {
+			return failed(fmt.Errorf("ColorPicker %q: invalid part %q (allowed: area, sliders, text, eyedropper)", p.ID, part))
+		}
+	}
+
+	rawFormats := p.Formats
+	if rawFormats == nil {
+		rawFormats = colorPickerFormats
+	}
+	formats := make([]SelectOption, len(rawFormats))
+	for i, f := range rawFormats {
+		if !slices.Contains(colorPickerFormats, f) {
+			return failed(fmt.Errorf("ColorPicker %q: invalid format %q (allowed: hex, rgb, hsl, oklch)", p.ID, f))
+		}
+		formats[i] = SelectOption{Label: strings.ToUpper(f), Value: f}
+	}
+
+	swatches := make([]colorResolvedSwatch, len(p.Swatches))
+	for i, sw := range p.Swatches {
+		hex := ColorToHex(sw.Color)
+		if hex == "" {
+			return failed(fmt.Errorf("ColorPicker %q: swatch %q is not a valid colour", p.ID, sw.Color))
+		}
+		name := or(sw.Name, sw.Color)
+		swatches[i] = colorResolvedSwatch{name: name, hex: hex}
+	}
+
+	return colorPickerView(p, panelBase, parts, formats, swatches)
+}
+
+func colorPickerGroupAttrs(p ColorPickerProps, defaultLabel string) (templ.Attributes, string, string) {
+	attrs := templ.Attributes{}
+	for k, v := range p.Attrs {
+		attrs[k] = v
+	}
+	if p.Invalid {
+		if _, ok := attrs["aria-invalid"]; !ok {
+			attrs["aria-invalid"] = "true"
+		}
+	}
+	describedBy := p.DescribedBy
+	if existing, ok := attrs["aria-describedby"].(string); ok && existing != "" {
+		describedBy = existing
+	} else if describedBy != "" {
+		attrs["aria-describedby"] = describedBy
+	}
+
+	named, _ := attrs["aria-labelledby"].(string)
+	_, hasDescribedBy := attrs["aria-describedby"]
+	var triggerLabelledBy string
+	switch {
+	case p.Label != "":
+		attrs["aria-label"] = p.Label
+	case named != "":
+		triggerLabelledBy = named
+	case hasDescribedBy:
+		by := p.ID + "-label"
+		attrs["aria-labelledby"] = by
+		triggerLabelledBy = by
+	default:
+		if _, ok := attrs["aria-label"]; !ok {
+			attrs["aria-label"] = defaultLabel
+		}
+	}
+	return attrs, triggerLabelledBy, describedBy
+}
+
+func colorPickerContrastJSON(best, good, large, poor string) string {
+	b, _ := json.Marshal(struct {
+		Best  string `json:"best"`
+		Good  string `json:"good"`
+		Large string `json:"large"`
+		Poor  string `json:"poor"`
+	}{Best: best, Good: good, Large: large, Poor: poor})
+	return string(b)
+}
+
+templ colorPickerView(
+	p ColorPickerProps,
+	panelBase string,
+	parts []string,
+	formats []SelectOption,
+	swatches []colorResolvedSwatch,
+) {
+	{{
+		val := ""
+		if ColorValid(p.Value) {
+			val = strings.TrimSpace(p.Value)
+		}
+		hsv := colorToHSV(val)
+		contrastHex := ""
+		if p.Contrast != "" {
+			contrastHex = ColorToHex(p.Contrast)
+		}
+		placeholder := or(p.Placeholder, moja.T(ctx, "Choose a colour"))
+		defaultLabel := moja.T(ctx, "Colour")
+		rootAttrs, triggerLabelledBy, describedBy := colorPickerGroupAttrs(p, defaultLabel)
+		texts := colorPickerContrastJSON(
+			moja.T(ctx, "Very easy to read"),
+			moja.T(ctx, "Easy to read"),
+			moja.T(ctx, "Only for large text"),
+			moja.T(ctx, "Hard to read"),
+		)
+		rootClass := "group/picker"
+		if p.Variant == "popover" {
+			rootClass = "group/picker w-fit"
+		} else if p.Disabled {
+			rootClass = "group/picker opacity-50"
+		}
+		triggerAttrs := templ.Attributes{}
+		if triggerLabelledBy != "" {
+			triggerAttrs["aria-labelledby"] = triggerLabelledBy + " " + p.ID + "-text"
+		}
+		if describedBy != "" {
+			triggerAttrs["aria-describedby"] = describedBy
+		}
+		triggerSizeClass := "min-w-40 justify-start px-2 font-normal"
+		swatchSizeClass := "size-5"
+		shownClass := "truncate tabular-nums"
+		if p.Trigger == "swatch" {
+			triggerSizeClass = "size-9 p-1"
+			swatchSizeClass = "size-full"
+			shownClass = "sr-only"
+		}
+	}}
+	<div
+		id={ p.ID + "-picker" }
+		role="group"
+		phx-hook=".ColorPicker"
+		data-slot="color-picker"
+		data-moja-value={ val }
+		data-moja-id={ p.ID }
+		data-format={ p.Format }
+		data-alpha?={ p.Alpha }
+		data-disabled?={ p.Disabled }
+		data-placeholder={ placeholder }
+		if contrastHex != "" {
+			data-contrast={ contrastHex }
+		}
+		data-text={ texts }
+		if !p.OnChange.IsZero() {
+			data-on-change={ p.OnChange.String() }
+		}
+		style={ templ.SafeCSS(colorRootStyle(hsv)) }
+		class={ rootClass }
+		{ rootAttrs... }
+	>
+		<span id={ p.ID + "-value" } phx-update="ignore" hidden>
+			<input
+				type="text"
+				id={ p.ID }
+				if p.Name != "" {
+					name={ p.Name }
+				}
+				value={ val }
+				disabled?={ p.Disabled }
+				autocomplete="off"
+				tabindex="-1"
+				hidden
+			/>
+		</span>
+		if p.Variant == "inline" {
+			@colorPickerPanel(p, panelBase, parts, formats, swatches, val, hsv, contrastHex, p.Class)
+		}
+		if p.Variant == "popover" {
+			<fieldset disabled?={ p.Disabled } class="contents">
+				@Popover(PopoverProps{ID: p.ID + "-popover"}) {
+					@PopoverTrigger(PopoverTriggerProps{
+						For:     p.ID + "-popover",
+						Variant: "outline",
+						Class: moja.CN(
+							colorPickerFieldLook,
+							"group-aria-invalid/picker:border-destructive",
+							triggerSizeClass,
+							p.Class,
+						),
+						Attrs: triggerAttrs,
+					}) {
+						<span
+							aria-hidden="true"
+							class={ moja.CN("relative shrink-0 overflow-hidden rounded-xs border", swatchSizeClass, colorPickerChecks) }
+						>
+							<span class="absolute inset-0 bg-(--colour)"></span>
+						</span>
+						if triggerLabelledBy == "" {
+							<span class="sr-only">
+								{ or(p.Label, defaultLabel) + ":" }
+							</span>
+						}
+						<span id={ p.ID + "-text" } data-part="shown" class={ shownClass }>
+							if val == "" {
+								{ placeholder }
+							} else {
+								{ val }
+							}
+						</span>
+					}
+					@PopoverContent(PopoverContentProps{
+						For:   p.ID + "-popover",
+						Side:  p.Side,
+						Align: p.Align,
+						Class: "w-auto",
+					}) {
+						@colorPickerPanel(p, panelBase, parts, formats, swatches, val, hsv, contrastHex, "")
+					}
+				}
+			</fieldset>
+		}
+	</div>
+}
+
+templ colorPickerPanel(
+	p ColorPickerProps,
+	panelBase string,
+	parts []string,
+	formats []SelectOption,
+	swatches []colorResolvedSwatch,
+	val string,
+	hsv colorHSV,
+	contrastHex string,
+	extraClass string,
+) {
+	{{
+		hasArea := slices.Contains(parts, "area")
+		hasSliders := slices.Contains(parts, "sliders")
+		hasEyedropper := slices.Contains(parts, "eyedropper")
+		hasText := slices.Contains(parts, "text")
+		areaCursor := "cursor-crosshair"
+		if p.Disabled {
+			areaCursor = "cursor-not-allowed"
+		}
+		eyedropperAttrs := templ.Attributes{
+			"title":     moja.T(ctx, "Take a colour from the screen"),
+			"data-part": "eyedropper",
+			"hidden":    true,
+		}
+		typedAttrs := moja.Attrs(
+			moja.On("mounted", moja.IgnoreAttributes("aria-invalid")),
+			templ.Attributes{
+				"data-part":    "text",
+				"dir":          "ltr",
+				"autocomplete": "off",
+				"spellcheck":   "false",
+				"aria-label":   moja.T(ctx, "Colour as text"),
+			},
+		)
+	}}
+	<div data-slot="color-picker-panel" class={ moja.CN(panelBase, "max-w-full", extraClass) }>
+		if hasArea {
+			<div
+				dir="ltr"
+				data-part="area"
+				data-slot="color-picker-area"
+				class={ moja.CN(
+					"relative h-(--area) touch-none rounded-md bg-(--hue) select-none",
+					"bg-[linear-gradient(to_top,black,transparent),linear-gradient(to_right,white,transparent)]",
+					areaCursor,
+				) }
+			>
+				<span class="absolute start-[calc(var(--sat)*100%)] top-[calc((1-var(--bright))*100%)] size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-(--solid) shadow-md has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+					<input
+						type="range"
+						id={ p.ID + "-saturation" }
+						data-part="saturation"
+						min="0"
+						max="100"
+						value={ strconv.Itoa(int(math.Round(hsv.s * 100))) }
+						disabled?={ p.Disabled }
+						aria-label={ moja.T(ctx, "Saturation") }
+						class="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
+					/>
+					<input
+						type="range"
+						id={ p.ID + "-brightness" }
+						data-part="brightness"
+						min="0"
+						max="100"
+						value={ strconv.Itoa(int(math.Round(hsv.v * 100))) }
+						disabled?={ p.Disabled }
+						tabindex="-1"
+						aria-orientation="vertical"
+						aria-label={ moja.T(ctx, "Brightness") }
+						class="pointer-events-none absolute inset-0 m-0 size-full appearance-none opacity-0"
+					/>
+				</span>
+			</div>
+		}
+		if hasSliders || hasEyedropper {
+			<div class="flex items-center gap-3 empty:hidden">
+				if hasEyedropper {
+					@Button(ButtonProps{
+						ID:       p.ID + "-eyedropper",
+						Variant:  "outline",
+						Size:     "icon-sm",
+						Label:    moja.T(ctx, "Take a colour from the screen"),
+						Disabled: p.Disabled,
+						Attrs:    eyedropperAttrs,
+					}) {
+						<svg
+							aria-hidden="true"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							class="size-4"
+						>
+							<path d="m11 7 6 6"></path>
+							<path d="m13 9 3.6-3.6a2 2 0 0 1 2.9 0 2 2 0 0 1 0 2.9L15.9 12"></path>
+							<path d="M13.2 9.2 5 17.4V20h2.6l8.2-8.2"></path>
+						</svg>
+					}
+				}
+				if hasSliders {
+					<div dir="ltr" class="grid flex-1 gap-3">
+						<input
+							type="range"
+							id={ p.ID + "-hue" }
+							data-part="hue"
+							min="0"
+							max="360"
+							value={ strconv.Itoa(int(math.Round(hsv.h))) }
+							disabled?={ p.Disabled }
+							aria-label={ moja.T(ctx, "Hue") }
+							class={ colorPickerSlider + " [--thumb:var(--hue)]" }
+							style={ templ.SafeCSS("background-image: linear-gradient(to right, " + colorPickerHues + ")") }
+						/>
+						if p.Alpha {
+							<div class={ "rounded-full " + colorPickerChecks }>
+								<input
+									type="range"
+									id={ p.ID + "-opacity" }
+									data-part="opacity"
+									min="0"
+									max="100"
+									value={ strconv.Itoa(int(math.Round(hsv.a * 100))) }
+									disabled?={ p.Disabled }
+									aria-label={ moja.T(ctx, "Opacity") }
+									class={ colorPickerSlider + " [--thumb:var(--solid)]" }
+									style={ templ.SafeCSS("background-image: linear-gradient(to right, transparent, var(--solid))") }
+								/>
+							</div>
+						}
+					</div>
+				}
+			</div>
+		}
+		if hasText {
+			<div class="flex gap-2">
+				if len(formats) > 1 {
+					@NativeSelect(NativeSelectProps{
+						Control:      Control{ID: p.ID + "-format", Value: p.Format, Disabled: p.Disabled},
+						Size:         "sm",
+						Options:      formats,
+						WrapperClass: "w-auto shrink-0",
+						Class:        "px-2 pe-7 md:text-xs",
+						Attrs: templ.Attributes{
+							"data-part":  "format",
+							"aria-label": moja.T(ctx, "Format"),
+						},
+					})
+				}
+				@Input(InputProps{
+					Control: Control{ID: p.ID + "-typed", Value: val, Disabled: p.Disabled},
+					Size:    "sm",
+					Class:   "px-2 tabular-nums md:text-xs",
+					Attrs:   typedAttrs,
+				})
+			</div>
+		}
+		if len(swatches) > 0 {
+			<div
+				role="group"
+				aria-label={ moja.T(ctx, "Swatches") }
+				data-slot="color-picker-swatches"
+				class="flex flex-wrap gap-2"
+			>
+				for _, sw := range swatches {
+					<button
+						type="button"
+						aria-label={ sw.name }
+						title={ sw.name }
+						aria-pressed={ strconv.FormatBool(sw.hex == hsv.hex) }
+						data-swatch={ sw.hex }
+						disabled?={ p.Disabled }
+						class={ colorPickerSwatchBtn }
+					>
+						<span class="absolute inset-0" style={ templ.SafeCSS("background: " + sw.hex) }></span>
+					</button>
+				}
+			</div>
+		}
+		if contrastHex != "" {
+			<p
+				data-part="contrast"
+				data-slot="color-picker-contrast"
+				class="group/contrast flex min-h-8 items-center gap-2 text-xs text-muted-foreground"
+			>
+				<span
+					aria-hidden="true"
+					class="grid h-6 w-8 shrink-0 place-items-center rounded-sm border text-(--colour)"
+					style={ templ.SafeCSS("background: " + contrastHex) }
+				>
+					<svg
+						viewBox="0 0 24 16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.25"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						class="h-3.5"
+					>
+						<path d="M2 14 7 2l5 12M3.8 10h6.4M22 7v7M22 10.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"></path>
+					</svg>
+				</span>
+				<span data-ratio class="text-foreground tabular-nums"></span>
+				@Icon(IconProps{Name: "check", Class: "size-3.5 text-success group-data-[level=large]/contrast:hidden group-data-[level=poor]/contrast:hidden"})
+				@Icon(IconProps{Name: "triangle-alert", Class: "size-3.5 text-warning group-data-[level=best]/contrast:hidden group-data-[level=good]/contrast:hidden"})
+				<span data-level-text></span>
+			</p>
+		}
+	</div>
+}

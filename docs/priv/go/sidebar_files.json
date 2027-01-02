@@ -1,0 +1,274 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarFilesBasic() Example { return &sidebarFilesBasic{file: \"lib/shop/order.ex\"} }\n\ntype sidebarFilesBasic struct{ file string }\n\nfunc (s *sidebarFilesBasic) params(query url.Values) {\n\tif f := query.Get(\"file\"); f != \"\" {\n\t\ts.file = f\n\t} else {\n\t\ts.file = \"lib/shop/order.ex\"\n\t}\n}\n\ntempl (s *sidebarFilesBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tFiles:        sidebarFilesTree(),\n\t\t\tCurrent:      s.file,\n\t\t\tChanges:      sidebarFilesChanges(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@ui.CodeBlock(ui.CodeBlockProps{\n\t\t\t\tID:       \"example-code\",\n\t\t\t\tTitle:    s.file,\n\t\t\t\tCode:     sidebarFilesText(s.file),\n\t\t\t\tHideCopy: true,\n\t\t\t})\n\t\t}\n\t</div>\n}\n\nfunc sidebarFilesFile(folder, name string) ui.TreeItem {\n\tpath := name\n\tif folder != \"\" {\n\t\tpath = folder + \"/\" + name\n\t}\n\treturn ui.TreeItem{Value: path, Label: name, Patch: \"?file=\" + path}\n}\n\nfunc sidebarFilesTree() []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"lib\",\n\t\t\tLabel: \"lib\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{\n\t\t\t\t\tValue: \"lib/shop\",\n\t\t\t\t\tLabel: \"shop\",\n\t\t\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"cart.ex\"),\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"order.ex\"),\n\t\t\t\t\t\tsidebarFilesFile(\"lib/shop\", \"price.ex\"),\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t\tsidebarFilesFile(\"lib\", \"shop.ex\"),\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tValue: \"test\",\n\t\t\tLabel: \"test\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\tsidebarFilesFile(\"test\", \"order_test.exs\"),\n\t\t\t\tsidebarFilesFile(\"test\", \"price_test.exs\"),\n\t\t\t},\n\t\t},\n\t\tsidebarFilesFile(\"\", \"mix.exs\"),\n\t\tsidebarFilesFile(\"\", \"README.md\"),\n\t}\n}\n\nfunc sidebarFilesChanges() []ui.SidebarFileChange {\n\treturn []ui.SidebarFileChange{\n\t\t{Value: \"lib/shop/order.ex\", Label: \"order.ex\", State: \"modified\", Patch: \"?file=lib/shop/order.ex\"},\n\t\t{Value: \"lib/shop/price.ex\", Label: \"price.ex\", State: \"added\", Patch: \"?file=lib/shop/price.ex\"},\n\t\t{Value: \"lib/shop/tax.ex\", Label: \"tax.ex\", State: \"deleted\", Patch: \"?file=lib/shop.ex\"},\n\t}\n}\n\nfunc sidebarFilesText(file string) string {\n\tif file == \"lib/shop/order.ex\" {\n\t\treturn \"defmodule Shop.Order do\\n  defstruct [:number, :customer, lines: []]\\n\\n  def total(order) do\\n    order.lines\\n    |> Enum.map(&(&1.price * &1.count))\\n    |> Enum.sum()\\n  end\\n\\n  def paid?(order, received), do: received >= total(order)\\nend\\n\"\n\t}\n\treturn \"# \" + file + \"\\n\"\n}\n",
+  "empty": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarFilesEmpty() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: \"New project\"}},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@ui.Empty(ui.EmptyProps{Class: \"m-auto\"}) {\n\t\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"folder\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\t\tNo files yet\n\t\t\t\t\t}\n\t\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\t\tAdd the first one, or bring a folder from your computer.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.EmptyContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\t\t\t\tAdd a file\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "loading": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sidebarFilesLoading() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarFiles(ui.SidebarFilesProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: \"Opening the project\"}},\n\t\t\tLoading:      true,\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\tOne moment, please.\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarFiles",
+   "call": "SidebarFiles(p SidebarFilesProps)",
+   "doc": "SidebarFiles renders a page with a file tree and changed-files list in its sidebar.",
+   "props": "SidebarFilesProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Files",
+     "type": "[]TreeItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Expanded",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "OnExpand",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnLoad",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "FilesTitle",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Changes",
+     "type": "[]SidebarFileChange",
+     "doc": ""
+    },
+    {
+     "name": "ChangesTitle",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "TreeItem",
+   "doc": "TreeItem is one node in a Tree.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]TreeItem",
+     "doc": "Children makes this item a branch when non-nil (even if empty)."
+    },
+    {
+     "name": "Lazy",
+     "type": "bool",
+     "doc": "Lazy marks a branch whose children are loaded from the server on first open."
+    },
+    {
+     "name": "Failed",
+     "type": "string",
+     "doc": "Failed marks a lazy branch whose load failed (e.g. \"true\" or an attempt number)."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is an optional Lucide icon name."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href or Patch makes the row a link when Choice is \"none\"."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarFileChange",
+   "doc": "SidebarFileChange is one changed file entry shown above the file tree.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "State",
+     "type": "string",
+     "doc": "\"modified\", \"added\", or \"deleted\"."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

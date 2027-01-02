@@ -1,0 +1,50 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["item"] = func(name string) templ.Component {
+		switch name {
+		case "header footer image":
+			return itemHeaderFooter()
+		case "hover and patch":
+			return itemHoverPatch()
+		}
+		return nil
+	}
+}
+
+templ itemHeaderFooter() {
+	@ui.ItemGroup(ui.PartProps{Class: "gap-2"}) {
+		@ui.Item(ui.ItemProps{Variant: "outline", Hover: "lift"}) {
+			@ui.ItemHeader(ui.PartProps{}) {
+				<span>Header</span>
+			}
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "image"}) {
+				<img src="/logo.png" alt="Logo"/>
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					Title
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					Details
+				}
+			}
+			@ui.ItemFooter(ui.PartProps{}) {
+				<span>Footer</span>
+			}
+		}
+		@ui.ItemSeparator(ui.PartProps{})
+	}
+}
+
+templ itemHoverPatch() {
+	@ui.Item(ui.ItemProps{Variant: "muted", Size: "sm", Hover: "nudge", Patch: "/next"}) {
+		@ui.ItemContent(ui.PartProps{}) {
+			@ui.ItemTitle(ui.PartProps{}) {
+				Next
+			}
+		}
+	}
+}

@@ -1,0 +1,48 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["kbd"] = func(name string) templ.Component {
+		switch name {
+		case "with label and icon":
+			return kbdLabelIcon()
+		case "group":
+			return kbdGroupCase()
+		}
+		parts := strings.Fields(name)
+		if len(parts) == 2 && parts[0] == "pressed" {
+			return kbdCase(ui.KbdProps{Variant: parts[1], Pressed: true})
+		}
+		if len(parts) == 2 {
+			return kbdCase(ui.KbdProps{Variant: parts[0], Size: parts[1]})
+		}
+		return nil
+	}
+}
+
+templ kbdCase(p ui.KbdProps) {
+	@ui.Kbd(p) {
+		K
+	}
+}
+
+templ kbdLabelIcon() {
+	@ui.Kbd(ui.KbdProps{Label: "Command", Class: "ms-1", Attrs: templ.Attributes{"data-k": "1"}}) {
+		@ui.Icon(ui.IconProps{Name: "command", Class: "size-3"})
+	}
+}
+
+templ kbdGroupCase() {
+	@ui.KbdGroup(ui.PartProps{Class: "gap-2", Attrs: templ.Attributes{"data-g": "1"}}) {
+		@ui.Kbd(ui.KbdProps{}) {
+			Ctrl
+		}
+		@ui.Kbd(ui.KbdProps{}) {
+			K
+		}
+	}
+}

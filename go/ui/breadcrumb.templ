@@ -1,0 +1,283 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// BreadcrumbProps configures the outer nav element of a breadcrumb path.
+type BreadcrumbProps struct {
+	ID string
+	// Label is the accessible name of the nav. Defaults to "Breadcrumb".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Breadcrumb wraps a BreadcrumbList in a labelled nav element.
+templ Breadcrumb(p BreadcrumbProps) {
+	<nav
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		aria-label={ or(p.Label, moja.T(ctx, "Breadcrumb")) }
+		data-slot="breadcrumb"
+		if cls := moja.CN(p.Class); cls != "" {
+			class={ cls }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</nav>
+}
+
+// BreadcrumbList is the ordered list of items and separators.
+templ BreadcrumbList(p PartProps) {
+	<ol
+		data-slot="breadcrumb-list"
+		class={ moja.CN("flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ol>
+}
+
+// BreadcrumbItem is one level of the path.
+templ BreadcrumbItem(p PartProps) {
+	<li data-slot="breadcrumb-item" class={ moja.CN("inline-flex items-center gap-1.5", p.Class) } { p.Attrs... }>
+		{ children... }
+	</li>
+}
+
+// BreadcrumbLinkProps configures a link to an earlier level.
+type BreadcrumbLinkProps struct {
+	ID    string
+	Href  string
+	Patch string
+	Class string
+	Attrs templ.Attributes
+}
+
+// BreadcrumbLink renders a link to a parent level.
+templ BreadcrumbLink(p BreadcrumbLinkProps) {
+	<a
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Patch != "" {
+			{ moja.PatchLink(p.Patch)... }
+		}
+		if p.Patch == "" && p.Href != "" {
+			href={ p.Href }
+		}
+		data-slot="breadcrumb-link"
+		class={ moja.CN("transition-colors hover:text-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</a>
+}
+
+// BreadcrumbPage is the current page: not a link, with aria-current="page".
+templ BreadcrumbPage(p PartProps) {
+	<span
+		data-slot="breadcrumb-page"
+		role="link"
+		aria-disabled="true"
+		aria-current="page"
+		class={ moja.CN("font-normal text-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// BreadcrumbSeparatorProps configures the mark between two levels.
+type BreadcrumbSeparatorProps struct {
+	// Variant: chevron (default), slash, dot or arrow. Ignored when Content is set.
+	Variant string
+	// Content replaces the default mark icon.
+	Content templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+var breadcrumbSeparators = []string{"chevron", "slash", "dot", "arrow"}
+
+func breadcrumbMarkName(variant string) string {
+	switch variant {
+	case "chevron":
+		return "chevron-right"
+	case "arrow":
+		return "arrow-right"
+	default:
+		return variant
+	}
+}
+
+// BreadcrumbSeparator draws a decorative separator between breadcrumb items.
+func BreadcrumbSeparator(p BreadcrumbSeparatorProps) templ.Component {
+	variant := or(p.Variant, "chevron")
+	if !slices.Contains(breadcrumbSeparators, variant) {
+		return failed(fmt.Errorf("BreadcrumbSeparator: invalid Variant %q (allowed: chevron, slash, dot, arrow)", p.Variant))
+	}
+	return breadcrumbSeparator(p, variant)
+}
+
+templ breadcrumbSeparator(p BreadcrumbSeparatorProps, variant string) {
+	<li
+		data-slot="breadcrumb-separator"
+		role="presentation"
+		aria-hidden="true"
+		class={ moja.CN("[&>svg]:size-3.5", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Content != nil {
+			@p.Content
+		} else {
+			@Icon(IconProps{Name: breadcrumbMarkName(variant), Class: "rtl:-scale-x-100"})
+		}
+	</li>
+}
+
+// BreadcrumbTrailItem is one level in a BreadcrumbTrail. The last item is the current page.
+type BreadcrumbTrailItem struct {
+	Label string
+	Href  string
+	Patch string
+}
+
+// BreadcrumbTrailProps renders a full path from a slice and folds the middle
+// when it has more than Max levels.
+type BreadcrumbTrailProps struct {
+	// ID is required; the ellipsis and hidden levels derive their ids from it.
+	ID    string
+	Items []BreadcrumbTrailItem
+	// Max is the maximum visible levels before folding (default 4, at least 2).
+	Max int
+	// Separator: chevron (default), slash, dot or arrow.
+	Separator string
+	// Label is the accessible name of the nav.
+	Label string
+	// ExpandLabel names the ellipsis button. Defaults to "Show the full path".
+	ExpandLabel string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// BreadcrumbTrail renders a breadcrumb path from a slice, folding long middle runs.
+func BreadcrumbTrail(p BreadcrumbTrailProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("BreadcrumbTrail: needs an ID"))
+	}
+	maxLevels := p.Max
+	if maxLevels == 0 {
+		maxLevels = 4
+	}
+	if maxLevels < 2 {
+		return failed(fmt.Errorf("BreadcrumbTrail: Max %d must be at least 2", p.Max))
+	}
+	sep := or(p.Separator, "chevron")
+	if !slices.Contains(breadcrumbSeparators, sep) {
+		return failed(fmt.Errorf("BreadcrumbTrail: invalid Separator %q (allowed: chevron, slash, dot, arrow)", p.Separator))
+	}
+	last := len(p.Items) - 1
+	foldedEnd := 0
+	if len(p.Items) > maxLevels {
+		foldedEnd = last - maxLevels + 1
+	}
+	return breadcrumbTrail(p, sep, last, foldedEnd)
+}
+
+func breadcrumbUnfold(id string) moja.JS {
+	return moja.RemoveAttribute("hidden", "#"+id+" [data-folded]").
+		Then(
+			moja.Focus("#"+id+"-1"),
+			moja.SetAttribute("hidden", "hidden", "#"+id+" [data-fold]"),
+		)
+}
+
+templ breadcrumbTrail(p BreadcrumbTrailProps, sep string, last, foldedEnd int) {
+	@Breadcrumb(BreadcrumbProps{ID: p.ID, Label: p.Label, Class: p.Class, Attrs: p.Attrs}) {
+		@BreadcrumbList(PartProps{}) {
+			for i, item := range p.Items {
+				{{ folded := foldedEnd >= 1 && i >= 1 && i <= foldedEnd }}
+				if i > 0 {
+					@BreadcrumbSeparator(BreadcrumbSeparatorProps{
+						Variant: sep,
+						Class:   when(folded, "animate-enter"),
+						Attrs:   breadcrumbFoldAttrs(folded),
+					})
+				}
+				@BreadcrumbItem(PartProps{
+					Class: when(folded, "animate-enter"),
+					Attrs: breadcrumbFoldAttrs(folded),
+				}) {
+					if i == last {
+						@BreadcrumbPage(PartProps{}) {
+							{ item.Label }
+						}
+					} else {
+						@BreadcrumbLink(BreadcrumbLinkProps{
+							ID:    fmt.Sprintf("%s-%d", p.ID, i),
+							Href:  item.Href,
+							Patch: item.Patch,
+						}) {
+							{ item.Label }
+						}
+					}
+				}
+				if i == 0 && foldedEnd >= 1 {
+					@BreadcrumbSeparator(BreadcrumbSeparatorProps{
+						Variant: sep,
+						Attrs:   templ.Attributes{"data-fold": true},
+					})
+					@BreadcrumbItem(PartProps{Attrs: templ.Attributes{"data-fold": true}}) {
+						<button
+							id={ p.ID + "-expand" }
+							type="button"
+							class="flex size-6 cursor-pointer items-center justify-center rounded-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+							{ moja.OnClick(breadcrumbUnfold(p.ID))... }
+						>
+							@Icon(IconProps{Name: "ellipsis", Class: "size-4"})
+							<span class="sr-only">
+								{ or(p.ExpandLabel, moja.T(ctx, "Show the full path")) }
+							</span>
+						</button>
+					}
+				}
+			}
+		}
+	}
+}
+
+func breadcrumbFoldAttrs(folded bool) templ.Attributes {
+	if !folded {
+		return nil
+	}
+	return templ.Attributes{"data-folded": true, "hidden": true}
+}
+
+// BreadcrumbEllipsisProps configures a presentation ellipsis for omitted levels.
+type BreadcrumbEllipsisProps struct {
+	// Label is the screen-reader text. Defaults to "More".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// BreadcrumbEllipsis stands for omitted levels, typically inside a menu trigger.
+templ BreadcrumbEllipsis(p BreadcrumbEllipsisProps) {
+	<span
+		data-slot="breadcrumb-ellipsis"
+		role="presentation"
+		class={ moja.CN("flex size-9 items-center justify-center", p.Class) }
+		{ p.Attrs... }
+	>
+		@Icon(IconProps{Name: "ellipsis", Class: "size-4"})
+		<span class="sr-only">{ or(p.Label, moja.T(ctx, "More")) }</span>
+	</span>
+}

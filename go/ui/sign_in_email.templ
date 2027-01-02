@@ -1,0 +1,207 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignInEmailProps configures a passwordless email sign-in form and its link-sent step.
+type SignInEmailProps struct {
+	// ID is required; part ids derive from it.
+	ID       string
+	FormName string
+	Email    SignInSimpleField
+	// Step: "email" (default) or "sent".
+	Step string
+	// OnSubmit is required.
+	OnSubmit    moja.JS
+	OnChange    moja.JS
+	OnResend    moja.JS
+	ResendIn    int
+	OnBack      moja.JS
+	Error       string
+	Loading     bool
+	Disabled    bool
+	Description string
+	Title       string
+	SubmitLabel string
+	Logo        templ.Component
+	Providers   templ.Component
+	Note        templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// SignInEmail renders a passwordless sign-in form that asks for an email or confirms a link was sent.
+func SignInEmail(p SignInEmailProps) templ.Component {
+	p.Step = or(p.Step, "email")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignInEmail: needs an ID"))
+	case p.Step != "email" && p.Step != "sent":
+		return failed(fmt.Errorf("SignInEmail %q: invalid Step %q (allowed: email, sent)", p.ID, p.Step))
+	case p.OnSubmit.IsZero():
+		return failed(fmt.Errorf("SignInEmail %q: needs OnSubmit", p.ID))
+	}
+	return signInEmail(p)
+}
+
+templ signInEmail(p SignInEmailProps) {
+	{{
+		emailField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "email", p.Email.ID),
+			Name:   signInSimpleFieldName(p.FormName, "email", p.Email.Name),
+			Value:  p.Email.Value,
+			Errors: p.Email.Errors,
+			Label:  moja.T(ctx, "Email"),
+		}
+	}}
+	<div
+		id={ p.ID }
+		data-slot="sign-in"
+		data-step={ p.Step }
+		class={ moja.CN("mx-auto flex w-full max-w-sm flex-col gap-6", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Step == "sent" {
+			@LinkSent(LinkSentProps{
+				ID:       p.ID + "-sent",
+				Email:    p.Email.Value,
+				OnResend: p.OnResend,
+				ResendIn: p.ResendIn,
+				OnBack:   p.OnBack,
+				Loading:  p.Loading,
+			})
+		}
+		if p.Step == "email" {
+			@AuthHeader(AuthHeaderProps{
+				Title:       or(p.Title, moja.T(ctx, "Sign in")),
+				Description: p.Description,
+				Logo:        p.Logo,
+			})
+			if p.Error != "" {
+				@Alert(AlertProps{
+					ID:      p.ID + "-error",
+					Variant: "destructive",
+					Icon:    Icon(IconProps{Name: "circle-alert"}),
+				}) {
+					@AlertDescription(PartProps{}) {
+						{ p.Error }
+					}
+				}
+			}
+			<form
+				id={ p.ID + "-form" }
+				{ moja.On("submit", p.OnSubmit)... }
+				{ moja.On("change", p.OnChange)... }
+			>
+				<fieldset disabled?={ p.Disabled } class="grid min-w-0 gap-4">
+					@Field(emailField) {
+						@Input(InputProps{
+							Control: emailField.Control(),
+							Type:    "email",
+							Class:   signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "email",
+								"required":     true,
+							},
+						})
+					}
+					@Button(ButtonProps{
+						Type:    "submit",
+						Loading: p.Loading,
+						Class:   moja.CN("w-full", signInSimpleTouch),
+					}) {
+						{ or(p.SubmitLabel, moja.T(ctx, "Continue with email")) }
+					}
+				</fieldset>
+			</form>
+			if p.Providers != nil {
+				@AuthProviders(AuthProvidersProps{}) {
+					@p.Providers
+				}
+			}
+			if p.Note != nil {
+				<div class="text-center text-xs text-balance text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+					@p.Note
+				</div>
+			}
+		}
+	</div>
+}
+
+// LinkSentProps configures the confirmation view shown after an email link is sent.
+type LinkSentProps struct {
+	// ID is required; part ids derive from it.
+	ID       string
+	Email    string
+	Title    string
+	OnResend moja.JS
+	ResendIn int
+	OnBack   moja.JS
+	Loading  bool
+}
+
+// LinkSent renders the "Look in your email" confirmation with optional resend and back buttons.
+func LinkSent(p LinkSentProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("LinkSent: needs an ID"))
+	}
+	return linkSent(p)
+}
+
+templ linkSent(p LinkSentProps) {
+	<div id={ p.ID } data-slot="link-sent" class="flex flex-col gap-6">
+		<div class="flex flex-col items-center gap-2 text-center">
+			<span class="mb-2 grid size-12 place-items-center rounded-lg bg-muted">
+				@Icon(IconProps{Name: "mail", Class: "size-6"})
+			</span>
+			<h1
+				id={ p.ID + "-title" }
+				tabindex="-1"
+				{ moja.On("mounted", moja.Focus(""))... }
+				class="text-xl font-semibold tracking-tight outline-none"
+			>
+				{ or(p.Title, moja.T(ctx, "Look in your email")) }
+			</h1>
+			<p role="status" class="text-sm text-balance text-muted-foreground">
+				{ moja.T(ctx, "We sent a link to") }
+				<bdi class="font-medium break-all text-foreground">{ p.Email }</bdi>
+			</p>
+			<p class="text-sm text-balance text-muted-foreground">
+				{ moja.T(ctx, "It may take a minute. Look in the spam folder too.") }
+			</p>
+		</div>
+		<div class="grid gap-2">
+			if !p.OnResend.IsZero() {
+				@Button(ButtonProps{
+					ID:       p.ID + "-resend",
+					Variant:  "outline",
+					Disabled: p.ResendIn > 0,
+					Loading:  p.Loading,
+					Class:    moja.CN("w-full tabular-nums", signInSimpleTouch),
+					Attrs:    moja.OnClick(p.OnResend),
+				}) {
+					if p.ResendIn > 0 {
+						{ moja.T(ctx, "Send it again in %{seconds} s", "seconds", p.ResendIn) }
+					} else {
+						{ moja.T(ctx, "Send it again") }
+					}
+				}
+			}
+			if !p.OnBack.IsZero() {
+				@Button(ButtonProps{
+					ID:      p.ID + "-back",
+					Variant: "ghost",
+					Class:   moja.CN("w-full", signInSimpleTouch),
+					Attrs:   moja.OnClick(p.OnBack),
+				}) {
+					@Icon(IconProps{Name: "arrow-left", Class: "rtl:-scale-x-100"})
+					{ moja.T(ctx, "Use another email") }
+				}
+			}
+		</div>
+	</div>
+}

@@ -1,0 +1,6 @@
+[
+  {
+    "title": "the quick row opens into all emoji, and is short again the next time",
+    "why": "it presses again while the picker closes. LiveView takes the button out and puts it back for the new reaction, which ends the closing at once; here the button stays, and the picker is short again once it has closed. go/emoji_picker.spec.ts checks that"
+  }
+]

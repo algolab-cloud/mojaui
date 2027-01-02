@@ -1,0 +1,353 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("checkbox/basic", checkboxBasic)
+	live("checkbox/checked_state", func() Example { return &checkboxCheckedState{on: true} })
+	static("checkbox/description", checkboxDescription)
+	static("checkbox/disabled", checkboxDisabled)
+	static("checkbox/group", checkboxGroup)
+	live("checkbox/indeterminate", func() Example { return &checkboxIndeterminate{picked: map[string]bool{"tue": true}} })
+	static("checkbox/invalid", checkboxInvalid)
+	static("checkbox/rtl", checkboxRtl)
+	static("checkbox/sizes", checkboxSizes)
+	live("checkbox/table", func() Example { return &checkboxTable{picked: map[string]bool{"1": true}} })
+	static("checkbox/with_field", checkboxWithField)
+}
+
+templ checkboxBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-terms", Name: "terms"}})
+			@ui.Label(ui.LabelProps{For: "example-terms"}) {
+				{ tr(ctx, "Accept terms and conditions") }
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-news", Name: "news"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-news"}) {
+				{ tr(ctx, "Send me the newsletter") }
+			}
+		</div>
+	</div>
+}
+
+type checkboxCheckedState struct{ on bool }
+
+func (c *checkboxCheckedState) handle(e *Event) {
+	c.on = e.get("on") == "true"
+}
+
+templ (c *checkboxCheckedState) view() {
+	<div id="example" class="grid gap-3 p-6">
+		<form
+			id="checkbox-checked-form"
+			{ moja.On("change", moja.Post("toggle"))... }
+			class="flex items-center gap-3"
+		>
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "checkbox-checked", Name: "on"}, Checked: c.on})
+			@ui.Label(ui.LabelProps{For: "checkbox-checked"}) {
+				{ tr(ctx, "Accept calls outside working hours") }
+			}
+		</form>
+		<p role="status" class="text-sm text-muted-foreground">
+			if c.on {
+				{ tr(ctx, "The server sees it ticked.") }
+			} else {
+				{ tr(ctx, "The server sees it empty.") }
+			}
+		</p>
+	</div>
+}
+
+templ checkboxDescription() {
+	{{
+		summary := ui.FieldProps{
+			ID: "checkbox-description", Name: "checkbox-description", Orientation: "horizontal",
+			Label: tr(ctx, "Weekly summary"), Description: tr(ctx, "We email you the week's calls every Monday."),
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(summary) {
+			@ui.Checkbox(ui.CheckboxProps{Control: summary.Control(), Checked: true})
+		}
+	</div>
+}
+
+templ checkboxDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-off", Disabled: true}})
+			@ui.Label(ui.LabelProps{For: "example-off"}) {
+				{ tr(ctx, "Not available") }
+			}
+		</div>
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-on", Disabled: true}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-on"}) {
+				{ tr(ctx, "Always on") }
+			}
+		</div>
+	</div>
+}
+
+templ checkboxGroup() {
+	{{
+		items := []struct{ value, label string }{
+			{"missed", tr(ctx, "Missed calls")},
+			{"voicemail", tr(ctx, "Voice messages")},
+			{"billing", tr(ctx, "Bills and receipts")},
+		}
+	}}
+	<div id="example" class="p-6">
+		<fieldset class="grid gap-3">
+			<legend class="mb-3 text-sm font-medium">{ tr(ctx, "Tell me about") }</legend>
+			for _, item := range items {
+				<div class="flex items-center gap-3">
+					@ui.Checkbox(ui.CheckboxProps{
+						Control: ui.Control{ID: "checkbox-group-" + item.value, Name: "about[]", Value: item.value},
+						Checked: item.value != "billing",
+					})
+					@ui.Label(ui.LabelProps{For: "checkbox-group-" + item.value}) {
+						{ item.label }
+					}
+				</div>
+			}
+		</fieldset>
+	</div>
+}
+
+type checkboxIndeterminate struct {
+	picked map[string]bool
+}
+
+var checkboxIndeterminateRows = []string{"mon", "tue", "wed"}
+
+func (c *checkboxIndeterminate) handle(e *Event) {
+	switch e.Name {
+	case "toggle_all":
+		if len(c.picked) == len(checkboxIndeterminateRows) {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"mon": true, "tue": true, "wed": true}
+		}
+	case "toggle":
+		row := e.get("row")
+		if c.picked[row] {
+			delete(c.picked, row)
+		} else if row != "" {
+			c.picked[row] = true
+		}
+	}
+}
+
+templ (c *checkboxIndeterminate) view() {
+	{{ count := len(c.picked) }}
+	{{
+		rows := []struct{ id, name string }{
+			{"mon", tr(ctx, "Monday")},
+			{"tue", tr(ctx, "Tuesday")},
+			{"wed", tr(ctx, "Wednesday")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3">
+		<div class="flex items-center gap-3">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control:       ui.Control{ID: "example-all"},
+				Checked:       count == len(rows),
+				Indeterminate: count > 0 && count < len(rows),
+				Attrs:         moja.OnClick(moja.Post("toggle_all")),
+			})
+			@ui.Label(ui.LabelProps{For: "example-all"}) {
+				{ tr(ctx, "All days") }
+			}
+		</div>
+		for _, row := range rows {
+			<div class="ms-7 flex items-center gap-3">
+				@ui.Checkbox(ui.CheckboxProps{
+					Control: ui.Control{ID: "example-" + row.id},
+					Checked: c.picked[row.id],
+					Attrs:   moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"phx-value-row": row.id}),
+				})
+				@ui.Label(ui.LabelProps{For: "example-" + row.id}) {
+					{ row.name }
+				}
+			</div>
+		}
+	</div>
+}
+
+templ checkboxInvalid() {
+	{{
+		confirm := ui.FieldProps{
+			ID: "checkbox-invalid", Name: "checkbox-invalid", Orientation: "horizontal",
+			Label:  tr(ctx, "Confirm the address is correct"),
+			Errors: []string{tr(ctx, "Tick this box to continue.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Field(confirm) {
+			@ui.Checkbox(ui.CheckboxProps{Control: confirm.Control()})
+		}
+	</div>
+}
+
+templ checkboxRtl() {
+	{{
+		remember := ui.FieldProps{
+			ID: "checkbox-rtl", Name: "checkbox-rtl", Orientation: "horizontal",
+			Label: tr(ctx, "Remember me"), Description: tr(ctx, "Stay signed in on this device."),
+		}
+	}}
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Field(remember) {
+			@ui.Checkbox(ui.CheckboxProps{Control: remember.Control()})
+		}
+	</div>
+}
+
+templ checkboxSizes() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-small", Name: "small"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-small", Class: "text-xs"}) {
+				{ tr(ctx, "Small") }
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "example-done", Name: "done"}, Tone: "success", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-done"}) {
+				{ tr(ctx, "Order delivered") }
+			}
+		</div>
+		<div class="flex items-center gap-2.5">
+			@ui.Checkbox(ui.CheckboxProps{
+				Control: ui.Control{ID: "example-delete", Name: "delete"},
+				Size:    "lg", Tone: "destructive", Mark: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-delete", Class: "text-base"}) {
+				{ tr(ctx, "Delete the draft") }
+			}
+		</div>
+	</div>
+}
+
+templ checkboxWithField() {
+	{{
+		news := ui.FieldProps{
+			ID: "example-news", Name: "news", Orientation: "horizontal",
+			Label:       tr(ctx, "Send me the newsletter"),
+			Description: tr(ctx, "One short email a month. Leave any time."),
+		}
+	}}
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:       tr(ctx, "Accept terms and conditions"),
+			Description: tr(ctx, "You can read them at any time."),
+			Errors:      []string{tr(ctx, "You must accept the terms.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(news) {
+			@ui.Checkbox(ui.CheckboxProps{Control: news.Control()})
+		}
+		@ui.Field(terms) {
+			@ui.Checkbox(ui.CheckboxProps{Control: terms.Control()})
+		}
+	</div>
+}
+
+type checkboxTable struct {
+	picked map[string]bool
+}
+
+func (c *checkboxTable) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		id := e.get("row")
+		if c.picked[id] {
+			delete(c.picked, id)
+		} else if id != "" {
+			c.picked[id] = true
+		}
+	case "all":
+		if len(c.picked) == 3 {
+			c.picked = map[string]bool{}
+		} else {
+			c.picked = map[string]bool{"1": true, "2": true, "3": true}
+		}
+	}
+}
+
+func checkboxTableRowAttrs(selected bool) templ.Attributes {
+	if selected {
+		return templ.Attributes{"data-state": "selected"}
+	}
+	return nil
+}
+
+templ (c *checkboxTable) view() {
+	{{
+		rows := []struct{ id, name, branch string }{
+			{"1", "Amina Juma", tr(ctx, "Central")},
+			{"2", "Baraka Mushi", tr(ctx, "North")},
+			{"3", "Neema Kileo", tr(ctx, "South")},
+		}
+		count := len(c.picked)
+	}}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Table(ui.TableProps{}) {
+			@ui.TableHeader(ui.PartProps{}) {
+				@ui.TableRow(ui.TableRowProps{}) {
+					@ui.TableHead(ui.PartProps{Class: "w-8"}) {
+						@ui.Checkbox(ui.CheckboxProps{
+							Control:       ui.Control{ID: "checkbox-table-all"},
+							Checked:       count == 3,
+							Indeterminate: count >= 1 && count <= 2,
+							Attrs: moja.Attrs(
+								moja.OnClick(moja.Post("all")),
+								templ.Attributes{"aria-label": tr(ctx, "Select all rows")},
+							),
+						})
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Name") }
+					}
+					@ui.TableHead(ui.PartProps{}) {
+						{ tr(ctx, "Branch") }
+					}
+				}
+			}
+			@ui.TableBody(ui.PartProps{}) {
+				for _, row := range rows {
+					@ui.TableRow(ui.TableRowProps{Attrs: checkboxTableRowAttrs(c.picked[row.id])}) {
+						@ui.TableCell(ui.PartProps{}) {
+							@ui.Checkbox(ui.CheckboxProps{
+								Control: ui.Control{ID: "checkbox-table-" + row.id},
+								Checked: c.picked[row.id],
+								Attrs: moja.Attrs(
+									moja.OnClick(moja.Post("pick")),
+									templ.Attributes{
+										"aria-label":    tr(ctx, "Select %{name}", "name", row.name),
+										"phx-value-row": row.id,
+									},
+								),
+							})
+						}
+						@ui.TableCell(ui.PartProps{Class: "font-medium"}) {
+							{ row.name }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ row.branch }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

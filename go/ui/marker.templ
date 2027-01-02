@@ -1,0 +1,146 @@
+package ui
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// MarkerProps configures a Marker row.
+type MarkerProps struct {
+	ID string
+	// Variant: default, separator (content centred between two hairlines) or
+	// border (a bottom hairline under the row).
+	Variant string
+	// Href renders the marker as a link.
+	Href string
+	// Patch renders the marker as an htmx patch link.
+	Patch string
+	// Type renders the marker as a button: button, submit or reset.
+	Type  string
+	Class string
+	Attrs templ.Attributes
+}
+
+var markerStyles = moja.Variants{
+	Base: "group/marker relative flex min-h-4 w-full items-center gap-2 text-start text-sm " +
+		"text-muted-foreground [&_svg:not([class*='size-'])]:size-4 [a]:underline " +
+		"[a]:underline-offset-3 [a]:hover:text-foreground",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "default", Values: map[string]string{
+			"default": "",
+			"separator": "before:me-1 before:h-px before:min-w-0 before:flex-1 before:bg-border " +
+				"after:ms-1 after:h-px after:min-w-0 after:flex-1 after:bg-border",
+			"border": "border-b border-border pb-2",
+		}},
+	},
+}
+
+const (
+	markerShine = "animate-shimmer bg-[linear-gradient(100deg,var(--muted-foreground)_42%,var(--foreground)_50%,var(--muted-foreground)_58%)] " +
+		"bg-[length:250%_100%] bg-clip-text text-transparent " +
+		"rtl:[animation-direction:reverse] motion-reduce:animate-none " +
+		"motion-reduce:bg-none motion-reduce:text-muted-foreground"
+
+	markerContentBase = "min-w-0 wrap-break-word group-data-[variant=separator]/marker:flex-none " +
+		"group-data-[variant=separator]/marker:text-center " +
+		"*:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground"
+)
+
+// Marker renders a separator or status line inside a conversation or timeline.
+func Marker(p MarkerProps) templ.Component {
+	classes, err := markerStyles.Classes(p.Variant)
+	if err != nil {
+		return failed(fmt.Errorf("Marker: %w", err))
+	}
+	if p.Type != "" && p.Type != "button" && p.Type != "submit" && p.Type != "reset" {
+		return failed(fmt.Errorf("Marker: type %q must be button, submit or reset", p.Type))
+	}
+	return marker(p, or(p.Variant, "default"), moja.CN(classes, p.Class))
+}
+
+templ marker(p MarkerProps, variant, classes string) {
+	if p.Patch != "" {
+		<a
+			{ moja.PatchLink(p.Patch)... }
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="marker"
+			data-variant={ variant }
+			class={ classes }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	} else if p.Href != "" {
+		<a
+			href={ p.Href }
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="marker"
+			data-variant={ variant }
+			class={ classes }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	} else if p.Type != "" {
+		<button
+			type={ p.Type }
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="marker"
+			data-variant={ variant }
+			class={ classes }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	} else {
+		<div
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="marker"
+			data-variant={ variant }
+			class={ classes }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</div>
+	}
+}
+
+// MarkerIcon renders a decorative icon at the start of a Marker.
+templ MarkerIcon(p PartProps) {
+	<span
+		data-slot="marker-icon"
+		aria-hidden="true"
+		class={ moja.CN("size-4 shrink-0 [&_svg:not([class*='size-'])]:size-4", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// MarkerContentProps configures MarkerContent.
+type MarkerContentProps struct {
+	// Shimmer passes a calm shine over the text while work is in progress.
+	Shimmer bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// MarkerContent renders the text of a Marker.
+templ MarkerContent(p MarkerContentProps) {
+	<span
+		data-slot="marker-content"
+		class={ moja.CN(markerContentBase, when(p.Shimmer, markerShine), p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}

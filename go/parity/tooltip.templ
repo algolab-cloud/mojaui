@@ -1,0 +1,56 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["tooltip"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return tooltipDefault()
+		case "delay and description":
+			return tooltipDelayDesc()
+		case "popover no arrow":
+			return tooltipPopoverNoArrow()
+		}
+		return nil
+	}
+}
+
+templ tooltipDefault() {
+	@ui.Tooltip(ui.TooltipProps{ID: "t1"}) {
+		@ui.TooltipTrigger(ui.PartProps{}) {
+			@ui.Button(ui.ButtonProps{}) {
+				Save
+			}
+		}
+		@ui.TooltipContent(ui.TooltipContentProps{}) {
+			Save changes
+		}
+	}
+}
+
+templ tooltipDelayDesc() {
+	@ui.Tooltip(ui.TooltipProps{ID: "t2", Delay: 300, Type: "description", Class: "me-2"}) {
+		@ui.TooltipTrigger(ui.PartProps{Class: "inline-block"}) {
+			@ui.Button(ui.ButtonProps{}) {
+				Info
+			}
+		}
+		@ui.TooltipContent(ui.TooltipContentProps{Side: "bottom", Align: "start", AlignOffset: 6, SideOffset: 4}) {
+			Extra detail
+		}
+	}
+}
+
+templ tooltipPopoverNoArrow() {
+	@ui.Tooltip(ui.TooltipProps{ID: "t3", Type: "label"}) {
+		@ui.TooltipTrigger(ui.PartProps{}) {
+			@ui.Button(ui.ButtonProps{}) {
+				More
+			}
+		}
+		@ui.TooltipContent(ui.TooltipContentProps{Variant: "popover", Size: "lg", HideArrow: true, Class: "text-start"}) {
+			Longer note
+		}
+	}
+}

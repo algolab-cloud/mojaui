@@ -1,0 +1,36 @@
+package ui
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strings"
+)
+
+// IconProps: Name is a built-in Lucide name, with or without "lucide-" before
+// it, or any CSS class of an icon set of your own.
+type IconProps struct {
+	Name  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Icon draws a Lucide icon. It is hidden from assistive technology.
+templ Icon(p IconProps) {
+	if drawing := icons[strings.TrimPrefix(p.Name, "lucide-")]; drawing != "" {
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			class={ moja.CN("size-4 shrink-0", p.Class) }
+			aria-hidden="true"
+			{ p.Attrs... }
+		>
+			@templ.Raw(drawing)
+		</svg>
+	} else {
+		<span class={ moja.CN(p.Name, "size-4 shrink-0", p.Class) } aria-hidden="true" { p.Attrs... }></span>
+	}
+}

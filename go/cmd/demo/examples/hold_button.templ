@@ -1,0 +1,37 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	live("hold_button/basic", func() Example { return &holdButtonBasic{} })
+}
+
+type holdButtonBasic struct {
+	deleted int
+}
+
+func (h *holdButtonBasic) handle(e *Event) {
+	if e.Name == "delete" {
+		h.deleted++
+	}
+}
+
+templ (h *holdButtonBasic) view() {
+	<div id="example" class="grid justify-items-start gap-3">
+		@ui.HoldButton(ui.HoldButtonProps{
+			ID:        "example-hold",
+			OnConfirm: moja.Post("delete"),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "trash-2"})
+			{ " " }
+			{ tr(ctx, "Hold to delete") }
+		}
+		<p role="status" class="text-sm text-muted-foreground tabular-nums">
+			{ tr(ctx, "Deleted:") } { strconv.Itoa(h.deleted) }
+		</p>
+	</div>
+}

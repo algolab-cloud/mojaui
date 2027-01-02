@@ -1,0 +1,74 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSwapBasic() Example { return &swapBasic{} }\n\ntype swapBasic struct {\n\tstep int\n}\n\nfunc (s *swapBasic) handle(e *Event) {\n\tif e.Name == \"next\" {\n\t\ts.step = (s.step + 1) % 3\n\t}\n}\n\ntempl (s *swapBasic) view() {\n\t{{\n\t\tbtnLabel := \"Close\"\n\t\tswapVal := \"open\"\n\t\tif s.step == 0 {\n\t\t\tbtnLabel = \"Open\"\n\t\t\tswapVal = \"closed\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid justify-items-start gap-5\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"icon\",\n\t\t\tLabel:   btnLabel,\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"next\")),\n\t\t}) {\n\t\t\t@ui.Swap(ui.SwapProps{\n\t\t\t\tValue: swapVal,\n\t\t\t\tItems: []ui.SwapItem{\n\t\t\t\t\t{Value: \"closed\", Content: ui.Icon(ui.IconProps{Name: \"plus\"})},\n\t\t\t\t\t{Value: \"open\", Content: ui.Icon(ui.IconProps{Name: \"x\"})},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t\t<p role=\"status\" class=\"text-sm font-medium\">\n\t\t\t@ui.Swap(ui.SwapProps{\n\t\t\t\tID:     \"example-words\",\n\t\t\t\tValue:  strconv.Itoa(s.step),\n\t\t\t\tEffect: \"slide\",\n\t\t\t\tAlign:  \"start\",\n\t\t\t\tItems: []ui.SwapItem{\n\t\t\t\t\t{Value: \"0\", Content: swapText(\"Order received\")},\n\t\t\t\t\t{Value: \"1\", Content: swapText(\"Being packed\")},\n\t\t\t\t\t{Value: \"2\", Content: swapText(\"On its way\")},\n\t\t\t\t},\n\t\t\t})\n\t\t</p>\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tSize:  \"sm\",\n\t\t\tAttrs: moja.OnClick(moja.Post(\"next\")),\n\t\t}) {\n\t\t\tNext step\n\t\t}\n\t</div>\n}\n\ntempl swapText(s string) {\n\t{ s }\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Swap",
+   "call": "Swap(p SwapProps)",
+   "doc": "Swap displays one of several contents in a fixed-size cell with a transition.",
+   "props": "SwapProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value selects which item is shown. Must match one of Items."
+    },
+    {
+     "name": "Effect",
+     "type": "string",
+     "doc": "scale (default), fade or slide."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "center (default), start or end."
+    },
+    {
+     "name": "Items",
+     "type": "[]SwapItem",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SwapItem",
+   "doc": "SwapItem is one content in a Swap.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

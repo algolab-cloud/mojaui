@@ -1,0 +1,113 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openScrollSpyBasic() Example { return &scrollSpyBasic{} }\n\ntype scrollSpyBasic struct{ count int }\n\nfunc (s *scrollSpyBasic) tick(n int) { s.count = n }\n\ntempl (s *scrollSpyBasic) view() {\n\t{{ sections := scrollSpySections(ctx, \"lease\") }}\n\t<div id=\"example\" data-tick={ strconv.Itoa(s.count) } class=\"grid w-full max-w-2xl gap-6 sm:grid-cols-[10rem_1fr]\">\n\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\tID:     \"lease-spy\",\n\t\t\tTitle:  \"House rules\",\n\t\t\tItems:  scrollSpyItems(sections),\n\t\t\tRoot:   \"#lease-text\",\n\t\t\tOffset: new(24),\n\t\t})\n\t\t<div\n\t\t\tid=\"lease-text\"\n\t\t\ttabindex=\"0\"\n\t\t\trole=\"region\"\n\t\t\taria-label=\"House rules\"\n\t\t\tclass=\"h-72 overflow-y-auto rounded-lg border px-5\"\n\t\t>\n\t\t\tfor _, sec := range sections {\n\t\t\t\t<section id={ sec.id } class=\"grid gap-2 py-5\">\n\t\t\t\t\t<h3 class=\"font-medium\">{ sec.label }</h3>\n\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">{ sec.text }</p>\n\t\t\t\t\tif sec.id == \"lease-rent\" || sec.id == \"lease-deposit\" {\n\t\t\t\t\t\t<div class=\"h-40 rounded-md bg-muted\"></div>\n\t\t\t\t\t}\n\t\t\t\t</section>\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\ntype scrollSpySection struct {\n\tid, label, text string\n}\n\nfunc scrollSpySections(ctx context.Context, prefix string) []scrollSpySection {\n\treturn []scrollSpySection{\n\t\t{prefix + \"-rent\", \"Rent\", \"The rent is paid before the fifth of the month, by phone or at the office.\"},\n\t\t{prefix + \"-deposit\", \"Deposit\", \"The deposit is one month's rent. It comes back when the keys do.\"},\n\t\t{prefix + \"-repairs\", \"Repairs\", \"Tell us what is broken. Water and power come first, the same day.\"},\n\t\t{prefix + \"-guests\", \"Guests\", \"Guests are welcome. Tell the guard who stays the night.\"},\n\t\t{prefix + \"-leaving\", \"Leaving\", \"Give notice a month before, and we look at the rooms together.\"},\n\t}\n}\n\nfunc scrollSpyItems(sections []scrollSpySection) []ui.ScrollSpyItem {\n\titems := make([]ui.ScrollSpyItem, len(sections))\n\tfor i, s := range sections {\n\t\titems[i] = ui.ScrollSpyItem{Label: s.label, ID: s.id}\n\t}\n\treturn items\n}\n",
+  "horizontal": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openScrollSpyHorizontal() Example { return &scrollSpyHorizontal{} }\n\ntype scrollSpyHorizontal struct{ value string }\n\nfunc (s *scrollSpyHorizontal) handle(e *Event) {\n\tif e.Name == \"section\" {\n\t\ts.value = e.get(\"value\")\n\t}\n}\n\ntempl (s *scrollSpyHorizontal) view() {\n\t{{ sections := scrollSpySections(ctx, \"row\") }}\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-3\">\n\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\tID:          \"row-spy\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tLabel:       \"House rules\",\n\t\t\tItems:       scrollSpyItems(sections),\n\t\t\tRoot:        \"#row-text\",\n\t\t\tOffset:      new(24),\n\t\t\tOnChange:    moja.Post(\"section\"),\n\t\t})\n\t\t<div\n\t\t\tid=\"row-text\"\n\t\t\ttabindex=\"0\"\n\t\t\trole=\"region\"\n\t\t\taria-label=\"The text\"\n\t\t\tclass=\"h-64 overflow-y-auto\"\n\t\t>\n\t\t\tfor _, sec := range sections {\n\t\t\t\t<section id={ sec.id } class=\"grid gap-2 py-4\">\n\t\t\t\t\t<h3 class=\"font-medium\">{ sec.label }</h3>\n\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">{ sec.text }</p>\n\t\t\t\t\t<div class=\"h-32 rounded-md bg-muted\"></div>\n\t\t\t\t</section>\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-xs text-muted-foreground\">\n\t\t\tOn the server: <code id=\"example-kept\">{ s.value }</code>\n\t\t</p>\n\t</div>\n}\n\ntype scrollSpySection struct {\n\tid, label, text string\n}\n\nfunc scrollSpySections(ctx context.Context, prefix string) []scrollSpySection {\n\treturn []scrollSpySection{\n\t\t{prefix + \"-rent\", \"Rent\", \"The rent is paid before the fifth of the month, by phone or at the office.\"},\n\t\t{prefix + \"-deposit\", \"Deposit\", \"The deposit is one month's rent. It comes back when the keys do.\"},\n\t\t{prefix + \"-repairs\", \"Repairs\", \"Tell us what is broken. Water and power come first, the same day.\"},\n\t\t{prefix + \"-guests\", \"Guests\", \"Guests are welcome. Tell the guard who stays the night.\"},\n\t\t{prefix + \"-leaving\", \"Leaving\", \"Give notice a month before, and we look at the rooms together.\"},\n\t}\n}\n\nfunc scrollSpyItems(sections []scrollSpySection) []ui.ScrollSpyItem {\n\titems := make([]ui.ScrollSpyItem, len(sections))\n\tfor i, s := range sections {\n\t\titems[i] = ui.ScrollSpyItem{Label: s.label, ID: s.id}\n\t}\n\treturn items\n}\n",
+  "looks": "package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl scrollSpyLooks() {\n\t{{\n\t\tsections := scrollSpySections(ctx, \"look\")\n\t\titems := scrollSpyItems(sections)\n\t\tcombos := []struct{ variant, size string }{\n\t\t\t{\"line\", \"sm\"},\n\t\t\t{\"fill\", \"default\"},\n\t\t\t{\"soft\", \"lg\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-6\">\n\t\t<div class=\"grid grid-cols-3 gap-6\">\n\t\t\tfor _, c := range combos {\n\t\t\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\t\t\tID:      \"look-\" + c.variant,\n\t\t\t\t\tVariant: c.variant,\n\t\t\t\t\tSize:    c.size,\n\t\t\t\t\tLabel:   \"House rules\" + \" (\" + c.variant + \")\",\n\t\t\t\t\tItems:   items,\n\t\t\t\t\tRoot:    \"#look-text\",\n\t\t\t\t\tOffset:  new(24),\n\t\t\t\t})\n\t\t\t}\n\t\t</div>\n\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\tID:          \"look-row\",\n\t\t\tVariant:     \"soft\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tLabel:       \"House rules\",\n\t\t\tItems:       items,\n\t\t\tRoot:        \"#look-text\",\n\t\t\tOffset:      new(24),\n\t\t})\n\t\t<div\n\t\t\tid=\"look-text\"\n\t\t\ttabindex=\"0\"\n\t\t\trole=\"region\"\n\t\t\taria-label=\"The text\"\n\t\t\tclass=\"h-56 overflow-y-auto rounded-lg border px-5\"\n\t\t>\n\t\t\tfor _, sec := range sections {\n\t\t\t\t<section id={ sec.id } class=\"grid gap-2 py-5\">\n\t\t\t\t\t<h3 class=\"font-medium\">{ sec.label }</h3>\n\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">{ sec.text }</p>\n\t\t\t\t\t<div class=\"h-32 rounded-md bg-muted\"></div>\n\t\t\t\t</section>\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\ntype scrollSpySection struct {\n\tid, label, text string\n}\n\nfunc scrollSpySections(ctx context.Context, prefix string) []scrollSpySection {\n\treturn []scrollSpySection{\n\t\t{prefix + \"-rent\", \"Rent\", \"The rent is paid before the fifth of the month, by phone or at the office.\"},\n\t\t{prefix + \"-deposit\", \"Deposit\", \"The deposit is one month's rent. It comes back when the keys do.\"},\n\t\t{prefix + \"-repairs\", \"Repairs\", \"Tell us what is broken. Water and power come first, the same day.\"},\n\t\t{prefix + \"-guests\", \"Guests\", \"Guests are welcome. Tell the guard who stays the night.\"},\n\t\t{prefix + \"-leaving\", \"Leaving\", \"Give notice a month before, and we look at the rooms together.\"},\n\t}\n}\n\nfunc scrollSpyItems(sections []scrollSpySection) []ui.ScrollSpyItem {\n\titems := make([]ui.ScrollSpyItem, len(sections))\n\tfor i, s := range sections {\n\t\titems[i] = ui.ScrollSpyItem{Label: s.label, ID: s.id}\n\t}\n\treturn items\n}\n",
+  "page": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl scrollSpyPage() {\n\t{{\n\t\titems := []ui.ScrollSpyItem{\n\t\t\t{Label: \"Before you move in\", ID: \"page-before\", Level: 1},\n\t\t\t{Label: \"Keys\", ID: \"page-keys\", Level: 2},\n\t\t\t{Label: \"Meters\", ID: \"page-meters\", Level: 2},\n\t\t\t{Label: \"While you live here\", ID: \"page-while\", Level: 1},\n\t\t\t{Label: \"Repairs\", ID: \"page-repairs\", Level: 2},\n\t\t\t{Label: \"Leaving\", ID: \"page-leaving\", Level: 1},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-3xl grid-cols-[1fr_12rem] gap-8\">\n\t\t<div class=\"grid gap-10\">\n\t\t\tfor _, item := range items {\n\t\t\t\t<section id={ item.ID } class=\"grid scroll-mt-6 gap-3\">\n\t\t\t\t\t<h3 class={ \"font-medium\", templ.KV(\"text-lg\", item.Level == 1) }>{ item.Label }</h3>\n\t\t\t\t\t<div class=\"h-72 rounded-lg bg-muted\"></div>\n\t\t\t\t</section>\n\t\t\t}\n\t\t</div>\n\t\t<div>\n\t\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\t\tID:      \"page-spy\",\n\t\t\t\tTitle:   \"On this page\",\n\t\t\t\tVariant: \"fill\",\n\t\t\t\tItems:   items,\n\t\t\t\tClass:   \"sticky top-6\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl scrollSpyRtl() {\n\t{{\n\t\titems := []ui.ScrollSpyItem{\n\t\t\t{Label: \"الإيجار\", ID: \"rtl-rent\"},\n\t\t\t{Label: \"التأمين\", ID: \"rtl-deposit\"},\n\t\t\t{Label: \"الإصلاحات\", ID: \"rtl-repairs\"},\n\t\t\t{Label: \"الضيوف\", ID: \"rtl-guests\"},\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-lg gap-4\">\n\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\tID:          \"rtl-row\",\n\t\t\tOrientation: \"horizontal\",\n\t\t\tLabel:       \"أقسام في صف\",\n\t\t\tItems:       items,\n\t\t\tRoot:        \"#rtl-text\",\n\t\t\tOffset:      new(24),\n\t\t})\n\t\t<div class=\"grid grid-cols-[8rem_1fr] gap-4\">\n\t\t\t@ui.ScrollSpy(ui.ScrollSpyProps{\n\t\t\t\tID:     \"rtl-list\",\n\t\t\t\tLabel:  \"الأقسام\",\n\t\t\t\tItems:  items,\n\t\t\t\tRoot:   \"#rtl-text\",\n\t\t\t\tOffset: new(24),\n\t\t\t})\n\t\t\t<div\n\t\t\t\tid=\"rtl-text\"\n\t\t\t\ttabindex=\"0\"\n\t\t\t\trole=\"region\"\n\t\t\t\taria-label=\"النص\"\n\t\t\t\tclass=\"h-56 overflow-y-auto rounded-lg border px-4\"\n\t\t\t>\n\t\t\t\tfor _, item := range items {\n\t\t\t\t\t<section id={ item.ID } class=\"grid gap-2 py-4\">\n\t\t\t\t\t\t<h3 class=\"font-medium\">{ item.Label }</h3>\n\t\t\t\t\t\t<div class=\"h-32 rounded-md bg-muted\"></div>\n\t\t\t\t\t</section>\n\t\t\t\t}\n\t\t\t</div>\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ScrollSpy",
+   "call": "ScrollSpy(p ScrollSpyProps)",
+   "doc": "ScrollSpy renders a navigation list of section links that highlights the section in view.",
+   "props": "ScrollSpyProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required by the hook."
+    },
+    {
+     "name": "Items",
+     "type": "[]ScrollSpyItem",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is the section ID marked initially. Defaults to the first item's ID."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "vertical (default) or horizontal."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "line (default), fill, or soft."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default, or lg."
+    },
+    {
+     "name": "Root",
+     "type": "string",
+     "doc": "Root is the CSS selector of the scrolling container. Empty tracks the page."
+    },
+    {
+     "name": "Offset",
+     "type": "*int",
+     "doc": "Offset is pixels below the top where a section counts as in view (default 96 when nil)."
+    },
+    {
+     "name": "Instant",
+     "type": "bool",
+     "doc": "Instant jumps to a clicked section instead of scrolling smoothly."
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": "Title is a visible heading above the list, also used as aria-labelledby."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is aria-label when Title is empty; defaults to translated \"On this page\"."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent when the active section changes, with parameters id and value."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "ScrollSpyItem",
+   "doc": "ScrollSpyItem is one section link in a ScrollSpy list.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Level",
+     "type": "int",
+     "doc": "Level indents nested sections (1 to 3; 0 defaults to 1)."
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

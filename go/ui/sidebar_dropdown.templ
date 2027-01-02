@@ -1,0 +1,152 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarDropdownProps configures a short sidebar whose sections open as menus beside it.
+type SidebarDropdownProps struct {
+	ID           string
+	Items        []SidebarNavItem
+	Current      string
+	Loading      bool
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	// Note renders a small card at the bottom of the sidebar.
+	Note  func(SidebarContext) templ.Component
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarDropdown renders an app page with a short sidebar whose sections open as dropdown menus.
+func SidebarDropdown(p SidebarDropdownProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarDropdown: needs an ID"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSubmenusTrail(p.Items, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarDropdownNav(p, sb)
+		},
+		Foot: func(sb SidebarContext) templ.Component {
+			return sidebarDropdownFoot(p.Note, sb)
+		},
+	})
+}
+
+templ sidebarDropdownFoot(note func(SidebarContext) templ.Component, sb SidebarContext) {
+	if note != nil {
+		@note(sb)
+	}
+}
+
+templ sidebarDropdownNav(p SidebarDropdownProps, sb SidebarContext) {
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{Rows: 4})
+	} else {
+		@SidebarGroup(PartProps{}) {
+			@SidebarMenu(PartProps{}) {
+				for _, item := range p.Items {
+					@SidebarMenuItem(PartProps{}) {
+						if len(item.Children) == 0 {
+							@SidebarMenuButton(SidebarMenuButtonProps{
+								ID:      p.ID + "-nav-" + item.ID + sb.Suffix,
+								Href:    item.Href,
+								Patch:   item.Patch,
+								Current: item.ID == p.Current,
+								Class:   "max-md:h-10",
+							}) {
+								if item.Icon != "" {
+									@Icon(IconProps{Name: item.Icon})
+								}
+								<span>{ item.Label }</span>
+							}
+						} else {
+							@DropdownMenu(DropdownMenuProps{
+								ID:        p.ID + "-menu-" + item.ID + sb.Suffix,
+								RemountOn: []any{p.Current, item.Children},
+								Class:     "block w-full",
+							}) {
+								@DropdownMenuTrigger(DropdownMenuTriggerProps{Class: "flex w-full"}) {
+									@SidebarMenuButton(SidebarMenuButtonProps{
+										ID:      p.ID + "-nav-" + item.ID + sb.Suffix,
+										Current: sidebarSubmenusWithin(item, p.Current),
+										Class:   "max-md:h-10",
+									}) {
+										if item.Icon != "" {
+											@Icon(IconProps{Name: item.Icon})
+										}
+										<span class="min-w-0 flex-1 truncate">{ item.Label }</span>
+										@Icon(IconProps{Name: "ellipsis", Class: "ms-auto"})
+									}
+								}
+								@DropdownMenuContent(DropdownMenuContentProps{
+									Side:  sidebarDropdownSide(sb.Mobile),
+									Align: "start",
+									Class: "min-w-56",
+								}) {
+									for _, child := range item.Children {
+										@DropdownMenuItem(DropdownMenuItemProps{Href: child.Href, Patch: child.Patch}) {
+											{ child.Label }
+											if child.ID == p.Current {
+												@Icon(IconProps{Name: "check", Class: "ms-auto"})
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+			if len(p.Items) == 0 {
+				<p class="px-2 py-1 text-sm text-muted-foreground">
+					{ moja.T(ctx, "Nothing here.") }
+				</p>
+			}
+		}
+	}
+}
+
+func sidebarDropdownSide(mobile bool) string {
+	if mobile {
+		return "bottom"
+	}
+	return "right"
+}

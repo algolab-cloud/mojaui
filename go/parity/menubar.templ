@@ -1,0 +1,101 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["menubar"] = func(name string) templ.Component {
+		switch name {
+		case "links, group, label and placement":
+			return menubarPlacement()
+		case "checkbox and radio disabled":
+			return menubarOptions()
+		}
+		return nil
+	}
+}
+
+templ menubarPlacement() {
+	@ui.Menubar(ui.MenubarProps{
+		ID:           "mb",
+		OnOpenChange: moja.Post("toggled"),
+		RemountOn:    []any{"v1"},
+	}) {
+		@ui.MenubarMenu(ui.PartProps{}) {
+			@ui.MenubarTrigger(ui.MenubarTriggerProps{Class: "px-3"}) {
+				Menu
+			}
+			@ui.MenubarContent(ui.MenubarContentProps{
+				Side:        "top",
+				Align:       "end",
+				SideOffset:  new(4),
+				AlignOffset: new(0),
+				Class:       "w-48",
+			}) {
+				@ui.MenubarGroup(ui.PartProps{Class: "py-1"}) {
+					@ui.MenubarLabel(ui.MenubarLabelProps{Inset: true}) {
+						Section
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Href: "/home", Value: "home"}) {
+						Home
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Patch: "/next", Inset: true}) {
+						Next
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Href: "/file.txt", Variant: "destructive", Disabled: true}) {
+						Delete
+					}
+				}
+				@ui.MenubarSeparator(ui.PartProps{})
+				@ui.MenubarSub(ui.PartProps{}) {
+					@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{Inset: true, Disabled: true}) {
+						More
+					}
+					@ui.MenubarSubContent(ui.MenubarSubContentProps{SideOffset: 4}) {
+						@ui.MenubarItem(ui.MenubarItemProps{}) {
+							Sub
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+templ menubarOptions() {
+	@ui.Menubar(ui.MenubarProps{
+		ID:    "mb-opts",
+		Label: "Options",
+		Attrs: ui.MenubarState(map[string]bool{"a": true}, map[string]string{"g": "one"}),
+	}) {
+		@ui.MenubarMenu(ui.PartProps{}) {
+			@ui.MenubarTrigger(ui.MenubarTriggerProps{}) {
+				View
+			}
+			@ui.MenubarContent(ui.MenubarContentProps{}) {
+				@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{
+					Value:    "a",
+					Checked:  true,
+					Disabled: true,
+					OnChange: moja.Post("chg"),
+				}) {
+					Check A
+				}
+				@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{
+					Name:     "g",
+					Value:    "one",
+					OnChange: moja.Post("rad"),
+				}) {
+					@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "one"}) {
+						One
+					}
+					@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "two", Disabled: true}) {
+						Two
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,157 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("toggle/disabled", toggleDisabled)
+	live("toggle/icon", func() Example { return &toggleIcon{} })
+	static("toggle/outline", toggleOutline)
+	static("toggle/rtl", toggleRtl)
+	live("toggle/server_set", func() Example { return &toggleServerSet{} })
+	static("toggle/sizes", toggleSizes)
+	static("toggle/with_text", toggleWithText)
+}
+
+templ toggleDisabled() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled", Disabled: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			{ tr(ctx, "Underline") }
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-disabled-pressed", Variant: "outline", Disabled: true, Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			{ tr(ctx, "Underline") }
+		}
+	</div>
+}
+
+type toggleIcon struct{ count int }
+
+func (t *toggleIcon) tick(n int) { t.count = n }
+
+templ (t *toggleIcon) view() {
+	<div id="example" class="flex items-center gap-2 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-bold", Label: tr(ctx, "Bold")}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-italic", Label: tr(ctx, "Italic"), Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-underline", Label: tr(ctx, "Underline")}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+		}
+	</div>
+}
+
+templ toggleOutline() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-italic", Variant: "outline", Label: tr(ctx, "Italic")}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-bold", Variant: "outline", Label: tr(ctx, "Bold"), Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-outline-text", Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "underline"})
+			{ tr(ctx, "Underline") }
+		}
+	</div>
+}
+
+templ toggleRtl() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Toggle(ui.ToggleProps{ID: "example-bold", Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+			عريض
+		}
+	</div>
+}
+
+type toggleServerSet struct {
+	count, changes int
+	pressed        bool
+}
+
+func (t *toggleServerSet) tick(n int) { t.count = n }
+
+func (t *toggleServerSet) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.get("value") == "bold" {
+			t.pressed = e.get("pressed") == "true"
+			t.changes++
+		}
+	case "server-set":
+		t.pressed = e.get("pressed") == "true"
+	}
+}
+
+templ (t *toggleServerSet) view() {
+	<div id="example" class="flex flex-col items-start gap-3 p-6" data-tick={ strconv.Itoa(t.count) }>
+		@ui.Toggle(ui.ToggleProps{
+			ID:       "toggle-server",
+			Value:    "bold",
+			Pressed:  t.pressed,
+			OnChange: moja.Post("change"),
+			Variant:  "outline",
+			Label:    tr(ctx, "Bold"),
+		}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "true"}),
+			}) {
+				{ tr(ctx, "Press from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-server-off", Variant: "ghost", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("server-set")), templ.Attributes{"phx-value-pressed": "false"}),
+			}) {
+				{ tr(ctx, "Release from the server") }
+			}
+		</div>
+		<p id="toggle-server-state" class="text-sm text-muted-foreground">
+			if t.pressed {
+				{ tr(ctx, "The server sees the toggle pressed.") }
+			} else {
+				{ tr(ctx, "The server sees the toggle not pressed.") }
+			}
+		</p>
+		<p id="toggle-server-changes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Changes by the person: %{count}", "count", t.changes) }
+		</p>
+	</div>
+}
+
+templ toggleSizes() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-sm", Size: "sm", Variant: "outline", Label: tr(ctx, "Bold")}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-default", Variant: "outline", Label: tr(ctx, "Bold")}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-size-lg", Size: "lg", Variant: "outline", Label: tr(ctx, "Bold")}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+		}
+	</div>
+}
+
+templ toggleWithText() {
+	<div id="example" class="flex items-center gap-2 p-6">
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-italic"}) {
+			@ui.Icon(ui.IconProps{Name: "italic"})
+			{ tr(ctx, "Italic") }
+		}
+		@ui.Toggle(ui.ToggleProps{ID: "toggle-text-bold", Pressed: true}) {
+			@ui.Icon(ui.IconProps{Name: "bold"})
+			{ tr(ctx, "Bold") }
+		}
+	</div>
+}

@@ -1,0 +1,146 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInResetBasic() Example { return &signInResetFlow{formName: \"reset\", step: \"ask\"} }\n\ntype signInResetFlow struct {\n\tformName             string\n\tstep                 string\n\temail                string\n\tpassword             string\n\tpasswordConfirmation string\n\tform                 url.Values\n\tsubmitted            bool\n}\n\nfunc (s *signInResetFlow) fieldErrors(ctx context.Context) (pwErr, confirmErr []string) {\n\tif s.step != \"new\" {\n\t\treturn nil, nil\n\t}\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\tif !s.submitted && !moja.Used(s.form, pwKey) && !moja.Used(s.form, confirmKey) {\n\t\treturn nil, nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 12 {\n\t\tif s.submitted || moja.Used(s.form, pwKey) {\n\t\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 12)}\n\t\t}\n\t} else if s.password != s.passwordConfirmation {\n\t\tif s.submitted || moja.Used(s.form, confirmKey) {\n\t\t\tconfirmErr = []string{\"The two are not the same.\"}\n\t\t}\n\t}\n\treturn pwErr, confirmErr\n}\n\nfunc (s *signInResetFlow) handle(e *Event) {\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\temailKey := s.formName + \"[email]\"\n\n\tswitch e.Name {\n\tcase \"change\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\tcase \"next\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\t\tif s.step == \"ask\" {\n\t\t\ts.step = \"sent\"\n\t\t} else {\n\t\t\ts.submitted = true\n\t\t\tif utf8.RuneCountInString(s.password) >= 12 && s.password == s.passwordConfirmation {\n\t\t\t\ts.step = \"done\"\n\t\t\t} else {\n\t\t\t\ts.step = \"new\"\n\t\t\t}\n\t\t}\n\tcase \"again\":\n\t\ts.step = \"sent\"\n\tcase \"restart\":\n\t\ts.step = \"ask\"\n\t}\n}\n\ntempl (s *signInResetFlow) view() {\n\t{{\n\t\tpwErr, confirmErr := s.fieldErrors(ctx)\n\t\tstrength := signInResetStrength(s.password)\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInReset(ui.SignInResetProps{\n\t\t\tID:                   \"example-block\",\n\t\t\tClass:                \"min-h-160 rounded-xl\",\n\t\t\tFormName:             s.formName,\n\t\t\tEmail:                ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:             ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tPasswordConfirmation: ui.SignInSimpleField{Value: s.passwordConfirmation, Errors: confirmErr},\n\t\t\tStep:                 s.step,\n\t\t\tStrength:             &strength,\n\t\t\tPasswordHint:         \"At least 12 characters.\",\n\t\t\tOnChange:             moja.Post(\"change\"),\n\t\t\tOnSubmit:             moja.Post(\"next\"),\n\t\t\tOnResend:             moja.Post(\"again\"),\n\t\t\tOnRestart:            moja.Post(\"restart\"),\n\t\t\tSignInHref:           \"#sign-in\",\n\t\t\tLogo:                 signInResetLogo(),\n\t\t})\n\t</div>\n}\n\nfunc signInResetStrength(password string) int {\n\tn := utf8.RuneCountInString(password)\n\tscore := 0\n\tif n >= 12 {\n\t\tscore++\n\t}\n\tif n >= 16 {\n\t\tscore++\n\t}\n\thasNonLower, hasUpper, hasDigit := false, false, false\n\tfor _, r := range password {\n\t\tif r < 'a' || r > 'z' {\n\t\t\thasNonLower = true\n\t\t}\n\t\tif unicode.IsUpper(r) {\n\t\t\thasUpper = true\n\t\t}\n\t\tif unicode.IsDigit(r) {\n\t\t\thasDigit = true\n\t\t}\n\t}\n\tif hasNonLower {\n\t\tscore++\n\t}\n\tif hasUpper && hasDigit {\n\t\tscore++\n\t}\n\treturn score\n}\n\ntempl signInResetLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n",
+  "expired": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInResetExpired() Example { return &signInResetFlow{formName: \"expired\", step: \"expired\"} }\n\ntype signInResetFlow struct {\n\tformName             string\n\tstep                 string\n\temail                string\n\tpassword             string\n\tpasswordConfirmation string\n\tform                 url.Values\n\tsubmitted            bool\n}\n\nfunc (s *signInResetFlow) fieldErrors(ctx context.Context) (pwErr, confirmErr []string) {\n\tif s.step != \"new\" {\n\t\treturn nil, nil\n\t}\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\tif !s.submitted && !moja.Used(s.form, pwKey) && !moja.Used(s.form, confirmKey) {\n\t\treturn nil, nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 12 {\n\t\tif s.submitted || moja.Used(s.form, pwKey) {\n\t\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 12)}\n\t\t}\n\t} else if s.password != s.passwordConfirmation {\n\t\tif s.submitted || moja.Used(s.form, confirmKey) {\n\t\t\tconfirmErr = []string{\"The two are not the same.\"}\n\t\t}\n\t}\n\treturn pwErr, confirmErr\n}\n\nfunc (s *signInResetFlow) handle(e *Event) {\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\temailKey := s.formName + \"[email]\"\n\n\tswitch e.Name {\n\tcase \"change\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\tcase \"next\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\t\tif s.step == \"ask\" {\n\t\t\ts.step = \"sent\"\n\t\t} else {\n\t\t\ts.submitted = true\n\t\t\tif utf8.RuneCountInString(s.password) >= 12 && s.password == s.passwordConfirmation {\n\t\t\t\ts.step = \"done\"\n\t\t\t} else {\n\t\t\t\ts.step = \"new\"\n\t\t\t}\n\t\t}\n\tcase \"again\":\n\t\ts.step = \"sent\"\n\tcase \"restart\":\n\t\ts.step = \"ask\"\n\t}\n}\n\ntempl (s *signInResetFlow) view() {\n\t{{\n\t\tpwErr, confirmErr := s.fieldErrors(ctx)\n\t\tstrength := signInResetStrength(s.password)\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInReset(ui.SignInResetProps{\n\t\t\tID:                   \"example-block\",\n\t\t\tClass:                \"min-h-160 rounded-xl\",\n\t\t\tFormName:             s.formName,\n\t\t\tEmail:                ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:             ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tPasswordConfirmation: ui.SignInSimpleField{Value: s.passwordConfirmation, Errors: confirmErr},\n\t\t\tStep:                 s.step,\n\t\t\tStrength:             &strength,\n\t\t\tPasswordHint:         \"At least 12 characters.\",\n\t\t\tOnChange:             moja.Post(\"change\"),\n\t\t\tOnSubmit:             moja.Post(\"next\"),\n\t\t\tOnResend:             moja.Post(\"again\"),\n\t\t\tOnRestart:            moja.Post(\"restart\"),\n\t\t\tSignInHref:           \"#sign-in\",\n\t\t\tLogo:                 signInResetLogo(),\n\t\t})\n\t</div>\n}\n\nfunc signInResetStrength(password string) int {\n\tn := utf8.RuneCountInString(password)\n\tscore := 0\n\tif n >= 12 {\n\t\tscore++\n\t}\n\tif n >= 16 {\n\t\tscore++\n\t}\n\thasNonLower, hasUpper, hasDigit := false, false, false\n\tfor _, r := range password {\n\t\tif r < 'a' || r > 'z' {\n\t\t\thasNonLower = true\n\t\t}\n\t\tif unicode.IsUpper(r) {\n\t\t\thasUpper = true\n\t\t}\n\t\tif unicode.IsDigit(r) {\n\t\t\thasDigit = true\n\t\t}\n\t}\n\tif hasNonLower {\n\t\tscore++\n\t}\n\tif hasUpper && hasDigit {\n\t\tscore++\n\t}\n\treturn score\n}\n\ntempl signInResetLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n",
+  "new_password": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInResetNewPassword() Example { return &signInResetFlow{formName: \"chosen\", step: \"new\"} }\n\ntype signInResetFlow struct {\n\tformName             string\n\tstep                 string\n\temail                string\n\tpassword             string\n\tpasswordConfirmation string\n\tform                 url.Values\n\tsubmitted            bool\n}\n\nfunc (s *signInResetFlow) fieldErrors(ctx context.Context) (pwErr, confirmErr []string) {\n\tif s.step != \"new\" {\n\t\treturn nil, nil\n\t}\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\tif !s.submitted && !moja.Used(s.form, pwKey) && !moja.Used(s.form, confirmKey) {\n\t\treturn nil, nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 12 {\n\t\tif s.submitted || moja.Used(s.form, pwKey) {\n\t\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 12)}\n\t\t}\n\t} else if s.password != s.passwordConfirmation {\n\t\tif s.submitted || moja.Used(s.form, confirmKey) {\n\t\t\tconfirmErr = []string{\"The two are not the same.\"}\n\t\t}\n\t}\n\treturn pwErr, confirmErr\n}\n\nfunc (s *signInResetFlow) handle(e *Event) {\n\tpwKey := s.formName + \"[password]\"\n\tconfirmKey := s.formName + \"[password_confirmation]\"\n\temailKey := s.formName + \"[email]\"\n\n\tswitch e.Name {\n\tcase \"change\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\tcase \"next\":\n\t\ts.form = e.Form\n\t\tif e.has(emailKey) {\n\t\t\ts.email = e.get(emailKey)\n\t\t}\n\t\tif e.has(pwKey) {\n\t\t\ts.password = e.get(pwKey)\n\t\t}\n\t\tif e.has(confirmKey) {\n\t\t\ts.passwordConfirmation = e.get(confirmKey)\n\t\t}\n\t\tif s.step == \"ask\" {\n\t\t\ts.step = \"sent\"\n\t\t} else {\n\t\t\ts.submitted = true\n\t\t\tif utf8.RuneCountInString(s.password) >= 12 && s.password == s.passwordConfirmation {\n\t\t\t\ts.step = \"done\"\n\t\t\t} else {\n\t\t\t\ts.step = \"new\"\n\t\t\t}\n\t\t}\n\tcase \"again\":\n\t\ts.step = \"sent\"\n\tcase \"restart\":\n\t\ts.step = \"ask\"\n\t}\n}\n\ntempl (s *signInResetFlow) view() {\n\t{{\n\t\tpwErr, confirmErr := s.fieldErrors(ctx)\n\t\tstrength := signInResetStrength(s.password)\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInReset(ui.SignInResetProps{\n\t\t\tID:                   \"example-block\",\n\t\t\tClass:                \"min-h-160 rounded-xl\",\n\t\t\tFormName:             s.formName,\n\t\t\tEmail:                ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:             ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tPasswordConfirmation: ui.SignInSimpleField{Value: s.passwordConfirmation, Errors: confirmErr},\n\t\t\tStep:                 s.step,\n\t\t\tStrength:             &strength,\n\t\t\tPasswordHint:         \"At least 12 characters.\",\n\t\t\tOnChange:             moja.Post(\"change\"),\n\t\t\tOnSubmit:             moja.Post(\"next\"),\n\t\t\tOnResend:             moja.Post(\"again\"),\n\t\t\tOnRestart:            moja.Post(\"restart\"),\n\t\t\tSignInHref:           \"#sign-in\",\n\t\t\tLogo:                 signInResetLogo(),\n\t\t})\n\t</div>\n}\n\nfunc signInResetStrength(password string) int {\n\tn := utf8.RuneCountInString(password)\n\tscore := 0\n\tif n >= 12 {\n\t\tscore++\n\t}\n\tif n >= 16 {\n\t\tscore++\n\t}\n\thasNonLower, hasUpper, hasDigit := false, false, false\n\tfor _, r := range password {\n\t\tif r < 'a' || r > 'z' {\n\t\t\thasNonLower = true\n\t\t}\n\t\tif unicode.IsUpper(r) {\n\t\t\thasUpper = true\n\t\t}\n\t\tif unicode.IsDigit(r) {\n\t\t\thasDigit = true\n\t\t}\n\t}\n\tif hasNonLower {\n\t\tscore++\n\t}\n\tif hasUpper && hasDigit {\n\t\tscore++\n\t}\n\treturn score\n}\n\ntempl signInResetLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInReset",
+   "call": "SignInReset(p SignInResetProps)",
+   "doc": "SignInReset renders a password reset page inside AuthPage.",
+   "props": "SignInResetProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "PasswordConfirmation",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "string",
+     "doc": "\"ask\" (default), \"sent\", \"new\", \"done\", or \"expired\"."
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnResend",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ResendIn",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnRestart",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "SignInHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Strength",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "PasswordHint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

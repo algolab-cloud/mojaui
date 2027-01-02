@@ -1,0 +1,200 @@
+package ui
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// BarListItem is one row in a BarList.
+type BarListItem struct {
+	Label string
+	// Value is the numeric figure. Nil means missing (shown as an em dash).
+	Value *float64
+	// Display overrides the formatted Value text (e.g. "TZS 1.2M").
+	Display string
+	// Tone: chart-1 (default), chart-2, chart-3, chart-4, chart-5 or primary.
+	Tone string
+}
+
+// BarListProps configures a BarList.
+type BarListProps struct {
+	ID    string
+	Title string
+	Note  string
+	Items []BarListItem
+	// HideShare hides each row's share percentage.
+	HideShare bool
+	// Framed draws a border around the list.
+	Framed bool
+	// Empty is shown when Items is empty. Defaults to the translated "No data".
+	Empty string
+	// Animate fills the bars from zero when first shown.
+	Animate bool
+	// Hover: none (default) or dim.
+	Hover string
+	Class string
+	Attrs templ.Attributes
+}
+
+type barListRow struct {
+	label   string
+	display string
+	tone    string
+	width   string
+	share   string
+}
+
+// BarList renders a ranked list of horizontal bars with values and shares.
+func BarList(p BarListProps) templ.Component {
+	hover := or(p.Hover, "none")
+	if hover != "none" && hover != "dim" {
+		return failed(fmt.Errorf("BarList: hover %q must be none or dim", p.Hover))
+	}
+
+	var top, sum float64
+	for _, item := range p.Items {
+		if item.Value != nil && *item.Value > 0 {
+			v := *item.Value
+			if v > top {
+				top = v
+			}
+			sum += v
+		}
+	}
+
+	rows := make([]barListRow, len(p.Items))
+	for i, item := range p.Items {
+		display := item.Display
+		if display == "" {
+			display = barListFormat(item.Value)
+		}
+		width := "0"
+		if item.Value != nil && *item.Value > 0 && top > 0 {
+			width = precise(roundTo(*item.Value/top*100, 2))
+		}
+		rows[i] = barListRow{
+			label:   item.Label,
+			display: display,
+			tone:    item.Tone,
+			width:   width,
+			share:   barListShare(item.Value, sum),
+		}
+	}
+
+	return barList(p, hover, rows)
+}
+
+func barListColumns(showShare bool) string {
+	if showShare {
+		return "sm:grid-cols-[minmax(90px,1fr)_2fr_auto_auto]"
+	}
+	return "sm:grid-cols-[minmax(90px,1fr)_2fr_auto]"
+}
+
+func barListFill(tone string) string {
+	switch tone {
+	case "primary":
+		return "bg-primary"
+	case "chart-2":
+		return "bg-chart-2"
+	case "chart-3":
+		return "bg-chart-3"
+	case "chart-4":
+		return "bg-chart-4"
+	case "chart-5":
+		return "bg-chart-5"
+	default:
+		return "bg-chart-1"
+	}
+}
+
+func barListShare(v *float64, sum float64) string {
+	if v == nil || *v < 0 {
+		return "—"
+	}
+	if *v == 0 {
+		return "0%"
+	}
+	share := (*v / sum) * 100
+	if share < 1 {
+		return "<1%"
+	}
+	return strconv.Itoa(int(math.Round(share))) + "%"
+}
+
+func barListFormat(v *float64) string {
+	if v == nil {
+		return "—"
+	}
+	return grouped(rounded(*v, 1))
+}
+
+templ barList(p BarListProps, hover string, rows []barListRow) {
+	{{ showShare := !p.HideShare }}
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="bar-list"
+		if hover != "none" {
+			data-hover={ hover }
+		}
+		class={ moja.CN("min-w-0", when(p.Framed, "overflow-hidden rounded-xl border border-border p-4"), p.Class) }
+		{ p.Attrs... }
+	>
+		<div class="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+			<h3 class="me-auto text-sm font-medium text-foreground">{ p.Title }</h3>
+			if p.Note != "" {
+				<span class="text-xs text-muted-foreground">{ p.Note }</span>
+			}
+		</div>
+		if len(rows) == 0 {
+			<p data-slot="bar-list-empty" class="py-6 text-center text-sm text-muted-foreground">
+				{ or(p.Empty, moja.T(ctx, "No data")) }
+			</p>
+		} else {
+			<ul aria-label={ p.Title } class={ moja.CN("grid gap-3", barListColumns(showShare)) }>
+				for _, row := range rows {
+					<li
+						data-slot="bar-list-item"
+						class={ moja.CN(
+							"grid items-center gap-x-3 gap-y-1 text-sm sm:col-span-full",
+							when(showShare, "grid-cols-[1fr_auto_auto]"),
+							when(!showShare, "grid-cols-[1fr_auto]"),
+							barListColumns(showShare),
+							"sm:supports-[grid-template-columns:subgrid]:grid-cols-subgrid",
+						) }
+					>
+						<span class="truncate">{ row.label }</span>
+						<span
+							aria-hidden="true"
+							data-slot="bar-list-track"
+							class="relative order-last col-span-full h-2 min-w-0 overflow-hidden rounded-full bg-muted sm:order-none sm:col-span-1"
+						>
+							<i
+								data-slot="bar-list-fill"
+								class={ moja.CN(
+									"absolute inset-y-0 start-0 rounded-full duration-(--motion-slow) ease-enter",
+									when(hover == "dim", "transition-[width,opacity]"),
+									when(hover != "dim", "transition-[width]"),
+									when(p.Animate, "animate-fill"),
+									barListFill(row.tone),
+								) }
+								style={ templ.SafeCSS("width: " + row.width + "%") }
+							></i>
+						</span>
+						<span class="text-end tabular-nums">{ row.display }</span>
+						if showShare {
+							<span data-slot="bar-list-share" class="w-9 text-end text-xs tabular-nums text-muted-foreground">
+								{ row.share }
+							</span>
+						}
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}

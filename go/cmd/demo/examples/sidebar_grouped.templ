@@ -1,0 +1,198 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_grouped/basic", func() Example { return &sidebarGroupedBasic{page: "overview"} })
+	live("sidebar_grouped/counts", func() Example { return &sidebarGroupedCounts{page: "overview"} })
+	live("sidebar_grouped/server", func() Example { return &sidebarGroupedServer{page: "overview", shut: []string{"account"}} })
+}
+
+func sidebarGroupedUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarGroupedGroups(ctx context.Context, shut []string) []ui.SidebarNavGroup {
+	return []ui.SidebarNavGroup{
+		{
+			ID:     "work",
+			Label:  tr(ctx, "Work"),
+			Closed: slices.Contains(shut, "work"),
+			Items: []ui.SidebarNavItem{
+				{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+				{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+				{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+			},
+		},
+		{
+			ID:     "talk",
+			Label:  tr(ctx, "Talk"),
+			Closed: slices.Contains(shut, "talk"),
+			Items: []ui.SidebarNavItem{
+				{ID: "calls", Label: tr(ctx, "Calls"), Icon: "phone", Patch: "?page=calls"},
+				{ID: "messages", Label: tr(ctx, "Messages"), Icon: "mail", Patch: "?page=messages", Count: "5"},
+			},
+		},
+		{
+			ID:     "account",
+			Label:  tr(ctx, "Account"),
+			Closed: slices.Contains(shut, "account"),
+			Items: []ui.SidebarNavItem{
+				{ID: "team", Label: tr(ctx, "Team"), Icon: "contact", Patch: "?page=team"},
+				{ID: "billing", Label: tr(ctx, "Billing"), Icon: "credit-card", Patch: "?page=billing"},
+				{ID: "settings", Label: tr(ctx, "Settings"), Icon: "settings", Patch: "?page=settings"},
+			},
+		},
+	}
+}
+
+templ sidebarGroupedAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+templ sidebarGroupedStats() {
+	<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+
+type sidebarGroupedBasic struct{ page string }
+
+func (s *sidebarGroupedBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarGroupedBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarGroupedUser(ctx),
+			Groups:       sidebarGroupedGroups(ctx, []string{"account"}),
+			AccountMenu:  sidebarGroupedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarGroupedStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+type sidebarGroupedCounts struct{ page string }
+
+func (s *sidebarGroupedCounts) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarGroupedCounts) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarGroupedUser(ctx),
+			Groups:       sidebarGroupedGroups(ctx, []string{"talk", "account"}),
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarGroupedAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarGroupedStats()
+		}
+	</div>
+}
+
+type sidebarGroupedServer struct {
+	page string
+	shut []string
+}
+
+func (s *sidebarGroupedServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarGroupedServer) handle(e *Event) {
+	if e.Name != "group" {
+		return
+	}
+	id := strings.TrimSuffix(e.get("id"), "-mobile")
+	_, group, ok := strings.Cut(id, "-group-")
+	if !ok {
+		return
+	}
+	s.shut = slices.DeleteFunc(s.shut, func(g string) bool { return g == group })
+	if e.get("open") != "true" {
+		s.shut = append(s.shut, group)
+	}
+}
+
+templ (s *sidebarGroupedServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarGrouped(ui.SidebarGroupedProps{
+			ID:                "example-app",
+			Current:           s.page,
+			Brand:             tr(ctx, "Workspace"),
+			BrandNote:         tr(ctx, "Main branch"),
+			User:              sidebarGroupedUser(ctx),
+			Groups:            sidebarGroupedGroups(ctx, s.shut),
+			OnGroupOpenChange: moja.Post("group"),
+			NoShortcut:        true,
+			NoCookie:          true,
+			AccountMenu:       sidebarGroupedAccountMenu(),
+			Class:             "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass:      "absolute h-full",
+		}) {
+			<p class="text-sm">
+				{ tr(ctx, "Closed groups:") }
+				<span id="example-shut" class="font-medium tabular-nums">{ strconv.Itoa(len(s.shut)) }</span>
+			</p>
+			@sidebarGroupedStats()
+		}
+	</div>
+}

@@ -1,0 +1,483 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	menubarBar = "flex h-9 items-center gap-1 rounded-md border bg-background p-1 shadow-xs"
+
+	menubarTrigger = "flex items-center rounded-sm px-2 py-1 text-sm font-medium select-none " +
+		"aria-expanded:bg-accent aria-expanded:text-accent-foreground " +
+		"aria-disabled:pointer-events-none aria-disabled:opacity-50"
+
+	menubarContent = "z-50 m-0 max-h-(--available-height) min-w-[12rem] origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " +
+		"text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	menubarSubContent = "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " +
+		"text-popover-foreground shadow-lg transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	menubarItem = "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " +
+		"data-[variant=destructive]:text-destructive " +
+		"data-[variant=destructive]:data-highlighted:bg-destructive/10 " +
+		"data-[variant=destructive]:data-highlighted:text-destructive " +
+		"dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground " +
+		"data-[variant=destructive]:*:[svg]:text-destructive!"
+
+	menubarChoice = "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+	menubarIndicator = "pointer-events-none absolute start-2 flex size-3.5 items-center justify-center"
+
+	menubarSubTrigger = "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " +
+		"data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-open:bg-accent data-open:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground"
+)
+
+// MenubarProps configures a Menubar root.
+type MenubarProps struct {
+	ID string
+	// Label is the accessible name of the bar.
+	Label string
+	// OnOpenChange runs when a menu of the bar opens or closes.
+	OnOpenChange moja.JS
+	// RemountOn remounts the bar when any value in the slice changes.
+	RemountOn []any
+	// Class is applied to the bar itself, Attrs to the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+// Menubar is a horizontal bar of menus with one tab stop and arrow navigation.
+func Menubar(p MenubarProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Menubar: needs an ID"))
+	}
+	return menubar(p)
+}
+
+templ menubar(p MenubarProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Remount:      p.RemountOn,
+		Strategy:     "ignore",
+		OnOpenChange: p.OnOpenChange,
+		Attrs:        moja.Attrs(templ.Attributes{"data-slot": "menubar-root"}, p.Attrs),
+	}) {
+		<ui-menubar
+			data-moja-el
+			id={ p.ID + "-bar" }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			data-slot="menubar"
+			class={ moja.CN(menubarBar, p.Class) }
+		>
+			{ children... }
+		</ui-menubar>
+	}
+}
+
+// MenubarState returns wrapper attributes that push server-owned checkbox and
+// radio states into the bar's menus without echoing change events back.
+func MenubarState(checked map[string]bool, values map[string]string) templ.Attributes {
+	attrs := templ.Attributes{}
+	if checked != nil {
+		b, _ := json.Marshal(checked)
+		attrs["data-moja-menu-checked"] = string(b)
+	}
+	if values != nil {
+		b, _ := json.Marshal(values)
+		attrs["data-moja-menu-values"] = string(b)
+	}
+	return attrs
+}
+
+// MenubarMenu is one menu inside a Menubar, holding a trigger and content.
+templ MenubarMenu(p PartProps) {
+	<ui-menu
+		data-slot="menubar-menu"
+		class={ moja.CN("contents", p.Class) }
+		pending-announcement={ moja.T(ctx, "Loading") }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu>
+}
+
+// MenubarTriggerProps configures a menu button in the Menubar.
+type MenubarTriggerProps struct {
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarTrigger is the button in the bar that opens its menu.
+templ MenubarTrigger(p MenubarTriggerProps) {
+	<ui-menu-trigger disabled?={ p.Disabled } class="contents">
+		<button
+			type="button"
+			data-slot="menubar-trigger"
+			class={ moja.CN(menubarTrigger, p.Class) }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-menu-trigger>
+}
+
+// MenubarContentProps configures the popup panel of a MenubarMenu.
+type MenubarContentProps struct {
+	// Align: start (the default), center or end.
+	Align string
+	// Side: bottom (the default), top, right or left.
+	Side string
+	// SideOffset defaults to 8 px when nil.
+	SideOffset *int
+	// AlignOffset defaults to -4 px when nil.
+	AlignOffset *int
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// MenubarContent is the floating panel of a MenubarMenu.
+func MenubarContent(p MenubarContentProps) templ.Component {
+	p.Align = or(p.Align, "start")
+	p.Side = or(p.Side, "bottom")
+	switch {
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("MenubarContent: invalid Align %q (allowed: start, center, end)", p.Align))
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("MenubarContent: invalid Side %q (allowed: top, right, bottom, left)", p.Side))
+	}
+	sideOffset := 8
+	if p.SideOffset != nil {
+		sideOffset = *p.SideOffset
+	}
+	alignOffset := -4
+	if p.AlignOffset != nil {
+		alignOffset = *p.AlignOffset
+	}
+	return menubarContentView(p, sideOffset, alignOffset)
+}
+
+templ menubarContentView(p MenubarContentProps, sideOffset, alignOffset int) {
+	<ui-menu-content
+		hidden
+		data-slot="menubar-content"
+		side={ p.Side }
+		align={ p.Align }
+		side-offset={ strconv.Itoa(sideOffset) }
+		align-offset={ strconv.Itoa(alignOffset) }
+		class={ moja.CN(menubarContent, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-content>
+}
+
+// MenubarItemProps configures one action or link in a MenubarContent.
+type MenubarItemProps struct {
+	OnSelect moja.JS
+	Value    string
+	// Variant: default or destructive.
+	Variant  string
+	Disabled bool
+	Inset    bool
+	Href     string
+	Patch    string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarItem is one action or link inside MenubarContent.
+func MenubarItem(p MenubarItemProps) templ.Component {
+	p.Variant = or(p.Variant, "default")
+	if !slices.Contains([]string{"default", "destructive"}, p.Variant) {
+		return failed(fmt.Errorf("MenubarItem: invalid Variant %q (allowed: default, destructive)", p.Variant))
+	}
+	return menubarItemView(p)
+}
+
+templ menubarItemView(p MenubarItemProps) {
+	{{ isLink := p.Href != "" || p.Patch != "" }}
+	{{ classes := moja.CN(menubarItem, p.Class) }}
+	if isLink {
+		<ui-menu-item
+			as-child
+			if p.Value != "" {
+				value={ p.Value }
+			}
+			disabled?={ p.Disabled }
+			class="contents"
+		>
+			<a
+				if p.Patch != "" {
+					{ moja.PatchLink(p.Patch)... }
+				} else {
+					href={ p.Href }
+				}
+				data-slot="menubar-item"
+				data-variant={ p.Variant }
+				data-inset?={ p.Inset }
+				class={ classes }
+				{ moja.OnClick(p.OnSelect)... }
+				if !p.OnSelect.IsZero() && p.Value != "" {
+					phx-value-value={ p.Value }
+				}
+				{ p.Attrs... }
+			>
+				{ children... }
+			</a>
+		</ui-menu-item>
+	} else {
+		<ui-menu-item
+			data-slot="menubar-item"
+			data-variant={ p.Variant }
+			data-inset?={ p.Inset }
+			if p.Value != "" {
+				value={ p.Value }
+			}
+			disabled?={ p.Disabled }
+			class={ classes }
+			{ moja.OnClick(p.OnSelect)... }
+			if !p.OnSelect.IsZero() && p.Value != "" {
+				phx-value-value={ p.Value }
+			}
+			{ p.Attrs... }
+		>
+			{ children... }
+		</ui-menu-item>
+	}
+}
+
+// MenubarCheckboxItemProps configures a toggleable item in a MenubarContent.
+type MenubarCheckboxItemProps struct {
+	Value    string
+	Checked  bool
+	OnChange moja.JS
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarCheckboxItem toggles on click or Enter/Space and keeps the menu open.
+func MenubarCheckboxItem(p MenubarCheckboxItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("MenubarCheckboxItem: needs a Value"))
+	}
+	return menubarCheckboxItem(p)
+}
+
+templ menubarCheckboxItem(p MenubarCheckboxItemProps) {
+	<ui-menu-checkbox-item
+		data-slot="menubar-checkbox-item"
+		value={ p.Value }
+		default-checked?={ p.Checked }
+		disabled?={ p.Disabled }
+		class={ moja.CN(menubarChoice, p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		<span class={ menubarIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "check", Class: "size-4"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-checkbox-item>
+}
+
+// MenubarRadioGroupProps configures a group of MenubarRadioItem choices.
+type MenubarRadioGroupProps struct {
+	Name     string
+	Value    string
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarRadioGroup holds radio items where one is chosen at a time.
+func MenubarRadioGroup(p MenubarRadioGroupProps) templ.Component {
+	if p.Name == "" {
+		return failed(errors.New("MenubarRadioGroup: needs a Name"))
+	}
+	return menubarRadioGroup(p)
+}
+
+templ menubarRadioGroup(p MenubarRadioGroupProps) {
+	<ui-menu-radio-group
+		data-slot="menubar-radio-group"
+		data-moja-group={ p.Name }
+		if p.Value != "" {
+			default-value={ p.Value }
+		}
+		class={ moja.CN("block", p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-radio-group>
+}
+
+// MenubarRadioItemProps configures one choice in a MenubarRadioGroup.
+type MenubarRadioItemProps struct {
+	Value    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarRadioItem is one choice in a MenubarRadioGroup.
+func MenubarRadioItem(p MenubarRadioItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("MenubarRadioItem: needs a Value"))
+	}
+	return menubarRadioItem(p)
+}
+
+templ menubarRadioItem(p MenubarRadioItemProps) {
+	<ui-menu-radio-item
+		data-slot="menubar-radio-item"
+		value={ p.Value }
+		disabled?={ p.Disabled }
+		class={ moja.CN(menubarChoice, p.Class) }
+		{ p.Attrs... }
+	>
+		<span class={ menubarIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "circle", Class: "size-2 fill-current"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-radio-item>
+}
+
+// MenubarLabelProps configures a heading inside a MenubarContent.
+type MenubarLabelProps struct {
+	Inset bool
+	Class string
+	Attrs templ.Attributes
+}
+
+// MenubarLabel is a heading inside a menu of the Menubar.
+templ MenubarLabel(p MenubarLabelProps) {
+	<ui-menu-group-label
+		data-slot="menubar-label"
+		data-inset?={ p.Inset }
+		class={ moja.CN("block px-2 py-1.5 text-sm font-medium data-inset:ps-8", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-group-label>
+}
+
+// MenubarSeparator is a line between groups of items.
+templ MenubarSeparator(p PartProps) {
+	<ui-menu-separator
+		data-slot="menubar-separator"
+		class={ moja.CN("-mx-1 my-1 block h-px bg-border", p.Class) }
+		{ p.Attrs... }
+	></ui-menu-separator>
+}
+
+// MenubarShortcut is a keyboard hint at the end of an item.
+templ MenubarShortcut(p PartProps) {
+	<span
+		data-slot="menubar-shortcut"
+		class={ moja.CN("ms-auto text-xs tracking-widest text-muted-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// MenubarGroup groups related items under a MenubarLabel.
+templ MenubarGroup(p PartProps) {
+	<ui-menu-group
+		data-slot="menubar-group"
+		class={ moja.CN("block", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-group>
+}
+
+// MenubarSub wraps a MenubarSubTrigger and MenubarSubContent.
+templ MenubarSub(p PartProps) {
+	<ui-menu-sub
+		data-slot="menubar-sub"
+		class={ moja.CN("contents", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-sub>
+}
+
+// MenubarSubTriggerProps configures the item that opens a sub-menu.
+type MenubarSubTriggerProps struct {
+	Inset    bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// MenubarSubTrigger is the item that opens a MenubarSubContent.
+templ MenubarSubTrigger(p MenubarSubTriggerProps) {
+	<ui-menu-sub-trigger
+		data-slot="menubar-sub-trigger"
+		data-inset?={ p.Inset }
+		disabled?={ p.Disabled }
+		class={ moja.CN(menubarSubTrigger, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+		@Icon(IconProps{Name: "chevron-right", Class: "ms-auto size-4 rtl:rotate-180"})
+	</ui-menu-sub-trigger>
+}
+
+// MenubarSubContentProps configures the popup panel of a sub-menu.
+type MenubarSubContentProps struct {
+	SideOffset int
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// MenubarSubContent is the floating panel of a sub-menu.
+templ MenubarSubContent(p MenubarSubContentProps) {
+	<ui-menu-sub-content
+		data-slot="menubar-sub-content"
+		side-offset={ strconv.Itoa(p.SideOffset) }
+		class={ moja.CN(menubarSubContent, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-sub-content>
+}

@@ -1,0 +1,359 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("accordion/basic", accordionBasic)
+	static("accordion/borders", accordionBorders)
+	static("accordion/card", accordionCard)
+	static("accordion/disabled", accordionDisabled)
+	static("accordion/multiple", accordionMultiple)
+	static("accordion/rtl", accordionRTL)
+	static("accordion/separate", accordionSeparate)
+	live("accordion/server_value", func() Example { return &accordionServerValue{open: "delivery"} })
+	live("accordion/tick", func() Example { return &accordionTick{} })
+}
+
+templ accordionBasic() {
+	{{ props := ui.AccordionProps{ID: "accordion-basic", Type: "single", Value: "delivery", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How long does delivery take?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Can I return an item?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Yes. You can return anything you have not used within 30 days, and we refund the full price.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How do I reach support?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionMultiple() {
+	{{ props := ui.AccordionProps{ID: "accordion-multiple", Type: "multiple", Values: []string{"notifications", "privacy"}, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "notifications"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Notifications") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Choose which events send you an email or an SMS.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "privacy"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Privacy") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Decide who can see your name and your activity.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "language"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Language") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Switch the app between English and Kiswahili.") }
+				}
+			}
+		}
+	</div>
+}
+
+type accordionServerValue struct {
+	open string
+}
+
+func (a *accordionServerValue) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		a.open = e.get("item")
+	case "close-all":
+		a.open = ""
+	}
+}
+
+templ (a *accordionServerValue) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-server", Type: "single", Value: a.open, Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-returns",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "returns"}),
+			}) {
+				{ tr(ctx, "Open returns") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-open-support",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("open")), templ.Attributes{"phx-value-item": "support"}),
+			}) {
+				{ tr(ctx, "Open support") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "accordion-close-all",
+				Variant: "ghost",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("close-all")),
+			}) {
+				{ tr(ctx, "Close all") }
+			}
+		</div>
+		<p id="accordion-server-state" class="text-sm text-muted-foreground">
+			if a.open != "" {
+				{ tr(ctx, "The server opens: %{item}", "item", a.open) }
+			} else {
+				{ tr(ctx, "The server opens nothing.") }
+			}
+		</p>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "delivery"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How long does delivery take?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Orders arrive within 3 to 5 working days. You get a tracking link by SMS the day your order ships.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "returns"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Can I return an item?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Yes. You can return anything you have not used within 30 days, and we refund the full price.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "support"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How do I reach support?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Write to the support team from your account, or call us on weekdays between 8:00 and 17:00.") }
+				}
+			}
+		}
+	</div>
+}
+
+type accordionTick struct{ count int }
+
+func (a *accordionTick) tick(n int) { a.count = n }
+
+templ (a *accordionTick) view() {
+	{{ props := ui.AccordionProps{ID: "accordion-tick", Type: "single", Class: "w-full max-w-lg"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="p-6" data-tick={ strconv.Itoa(a.count) }>
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "counter"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "A counter the server updates") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					<p id="accordion-tick-count">
+						{ tr(ctx, "Server updates: %{count}", "count", a.count) }
+					</p>
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "static"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "A section that never changes") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Open this one: the first closes by itself.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionBorders() {
+	{{ props := ui.AccordionProps{ID: "accordion-borders", Value: "billing", Class: "rounded-lg border"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "billing", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How does billing work?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "You are billed on the first of each month for the seats you used.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "security", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Is my data safe?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Data is encrypted on the way and at rest, and backed up every night.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "tools", Class: "px-4"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Which tools does it connect to?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Calendars, email and mobile money, each switched on from the settings.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionCard() {
+	{{ props := ui.AccordionProps{ID: "accordion-card", Value: "plans"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Subscription and billing") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ tr(ctx, "Answers about your plan.") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Accordion(props) {
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "plans"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							{ tr(ctx, "What plans do you offer?") }
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							{ tr(ctx, "Starter for one branch, Team for up to ten and Business for more.") }
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "change"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							{ tr(ctx, "Can I change my plan?") }
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							{ tr(ctx, "At any time. The difference is added to your next bill.") }
+						}
+					}
+					@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "cancel"}) {
+						@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+							{ tr(ctx, "How do I cancel?") }
+						}
+						@ui.AccordionContent(ui.PartProps{}) {
+							{ tr(ctx, "From billing settings. You keep access until the period ends.") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionDisabled() {
+	{{ props := ui.AccordionProps{ID: "accordion-disabled"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "history"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "Can I see my past orders?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Yes. Every order from the last two years is in your account.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "premium", Attrs: templ.Attributes{"inert": true}}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{
+					Class: "pointer-events-none opacity-50",
+					Attrs: templ.Attributes{"aria-disabled": "true"},
+				}) {
+					{ tr(ctx, "Premium reports (not in your plan)") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Upgrade to read them.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "email"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How do I change my email address?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Open your profile, type the new address and confirm the message we send there.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionRTL() {
+	{{ props := ui.AccordionProps{ID: "accordion-rtl", Value: "reset"} }}
+	{{ grp := props.Group() }}
+	<div id="example" dir="rtl" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "reset"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How do I reset my password?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, `Press "Forgot password" and follow the link we email you.`) }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "pay"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{}) {
+					{ tr(ctx, "How can I pay?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "By mobile money, bank card or bank transfer.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ accordionSeparate() {
+	{{ props := ui.AccordionProps{ID: "accordion-separate", Value: "billing", Variant: "separate"} }}
+	{{ grp := props.Group() }}
+	<div id="example" class="w-full max-w-lg p-6">
+		@ui.Accordion(props) {
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "billing"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "plus"}) {
+					{ tr(ctx, "How does billing work?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "You are billed on the first of each month for the seats you used.") }
+				}
+			}
+			@ui.AccordionItem(ui.AccordionItemProps{AccordionGroup: grp, Value: "security"}) {
+				@ui.AccordionTrigger(ui.AccordionTriggerProps{Icon: "plus"}) {
+					{ tr(ctx, "Is my data safe?") }
+				}
+				@ui.AccordionContent(ui.PartProps{}) {
+					{ tr(ctx, "Data is encrypted on the way and at rest, and backed up every night.") }
+				}
+			}
+		}
+	</div>
+}

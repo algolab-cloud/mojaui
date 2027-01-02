@@ -1,0 +1,153 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_floating/basic", func() Example { return &sidebarFloatingBasic{page: "overview"} })
+	live("sidebar_floating/plain", func() Example { return &sidebarFloatingPlain{page: "overview"} })
+	live("sidebar_floating/rail", func() Example { return &sidebarFloatingRail{page: "overview"} })
+}
+
+func sidebarFloatingUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarFloatingItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: tr(ctx, "Messages"), Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: tr(ctx, "Reports"), Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+func sidebarFloatingPlainItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "calls", Label: tr(ctx, "Calls"), Icon: "phone", Patch: "?page=calls"},
+		{ID: "team", Label: tr(ctx, "Team"), Icon: "contact", Patch: "?page=team"},
+		{ID: "settings", Label: tr(ctx, "Settings"), Icon: "settings", Patch: "?page=settings"},
+	}
+}
+
+templ sidebarFloatingAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+templ sidebarFloatingStats() {
+	<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+
+type sidebarFloatingBasic struct{ page string }
+
+func (s *sidebarFloatingBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+type sidebarFloatingPlain struct{ page string }
+
+func (s *sidebarFloatingPlain) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingPlain) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Items:        sidebarFloatingPlainItems(ctx),
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}
+
+type sidebarFloatingRail struct{ page string }
+
+func (s *sidebarFloatingRail) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarFloatingRail) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFloating(ui.SidebarFloatingProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarFloatingUser(ctx),
+			Items:        sidebarFloatingItems(ctx),
+			Collapsible:  "icon",
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarFloatingAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarFloatingStats()
+		}
+	</div>
+}

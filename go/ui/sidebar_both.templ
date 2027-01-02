@@ -1,0 +1,218 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarBothEvent is one scheduled item shown in the planner sidebar.
+type SidebarBothEvent struct {
+	Time  string
+	Title string
+	Note  string
+}
+
+// SidebarBothProps configures a page between a navigation sidebar and a day planner sidebar.
+type SidebarBothProps struct {
+	ID              string
+	Items           []SidebarNavItem
+	Current         string
+	Favourites      []SidebarNavItem
+	FavouritesTitle string
+	Folders         []SidebarNavItem
+	FoldersTitle    string
+	// Day is required, as an ISO date ("2026-10-16").
+	Day                 string
+	OnDay               moja.JS
+	Events              []SidebarBothEvent
+	PlannerTitle        string
+	PlannerCollapsed    bool
+	OnPlannerOpenChange moja.JS
+	// PlannerCookie defaults to "sidebar_planner_state".
+	PlannerCookie   string
+	NoPlannerCookie bool
+	Loading         bool
+	Brand           string
+	BrandNote       string
+	BrandIcon       string
+	User            *SidebarUser
+	Breadcrumb      []PagePathItem
+	Collapsed       bool
+	OnOpenChange    moja.JS
+	Cookie          string
+	NoCookie        bool
+	Shortcut        string
+	NoShortcut      bool
+	Label           string
+	SidebarClass    string
+	AccountMenu     templ.Component
+	Actions         templ.Component
+	PlannerFoot     func(SidebarContext) templ.Component
+	Class           string
+	Attrs           templ.Attributes
+}
+
+// SidebarBoth renders a page with a start menu sidebar and an end day-planner sidebar.
+func SidebarBoth(p SidebarBothProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarBoth: needs an ID"))
+	case p.Day == "":
+		return failed(errors.New("SidebarBoth: needs a Day"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		all := slices.Concat(p.Items, p.Favourites, p.Folders)
+		crumbs = sidebarSubmenusTrail(all, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      sidebarBothActions(p),
+		Beside:       sidebarBothPlanner(p),
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarBothNav(p, sb)
+		},
+	})
+}
+
+templ sidebarBothNav(p SidebarBothProps, sb SidebarContext) {
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{Rows: 8})
+	} else {
+		@SidebarNav(SidebarNavProps{ID: p.ID, Items: p.Items, Current: p.Current, SB: sb})
+		if len(p.Favourites) > 0 {
+			@SidebarGroup(PartProps{Class: "py-0"}) {
+				@SidebarGroupLabel(PartProps{}) {
+					{ or(p.FavouritesTitle, moja.T(ctx, "Favourites")) }
+				}
+				@SidebarNav(SidebarNavProps{ID: p.ID, Items: p.Favourites, Current: p.Current, SB: sb, Grouped: true})
+			}
+		}
+		if len(p.Folders) > 0 {
+			@SidebarGroup(PartProps{}) {
+				@SidebarGroupLabel(PartProps{}) {
+					{ or(p.FoldersTitle, moja.T(ctx, "Folders")) }
+				}
+				@SidebarSubNav(SidebarSubNavProps{ID: p.ID, Items: p.Folders, Current: p.Current, SB: sb})
+			}
+		}
+	}
+}
+
+templ sidebarBothActions(p SidebarBothProps) {
+	if p.Actions != nil {
+		@p.Actions
+	}
+	@SidebarTrigger(SidebarTriggerProps{
+		For:   p.ID + "-planner",
+		Label: moja.T(ctx, "Toggle planner"),
+		Class: "-me-1 max-md:size-10 [&_svg]:-scale-x-100 rtl:[&_svg]:scale-x-100",
+	})
+}
+
+templ sidebarBothPlanner(p SidebarBothProps) {
+	{{
+		planner := or(p.PlannerTitle, moja.T(ctx, "Planner"))
+		dayText := sidebarBothFormatDate(ctx, p.Day)
+	}}
+	@Sidebar(SidebarProps{
+		ID:           p.ID + "-planner",
+		Side:         "end",
+		Collapsed:    p.PlannerCollapsed,
+		OnOpenChange: p.OnPlannerOpenChange,
+		Cookie:       or(p.PlannerCookie, "sidebar_planner_state"),
+		NoCookie:     p.NoPlannerCookie,
+		NoShortcut:   true,
+		Label:        planner,
+		Class:        p.SidebarClass,
+		Content: func(sb SidebarContext) templ.Component {
+			return sidebarBothPlannerBody(p, planner, dayText, sb)
+		},
+	})
+}
+
+templ sidebarBothPlannerBody(p SidebarBothProps, planner, dayText string, sb SidebarContext) {
+	<div class="flex min-h-14 shrink-0 items-center border-b border-sidebar-border px-4">
+		<h2 class="truncate text-sm font-medium">{ planner }</h2>
+	</div>
+	@SidebarContent(PartProps{Class: "gap-0"}) {
+		<div class="border-b border-sidebar-border p-2">
+			@Calendar(CalendarProps{
+				ID:       p.ID + "-calendar" + sb.Suffix,
+				Value:    p.Day,
+				OnChange: p.OnDay,
+				Class:    "mx-auto bg-transparent p-0",
+			})
+		</div>
+		<section aria-labelledby={ p.ID + "-day" + sb.Suffix } class="p-4 text-sm">
+			<h3 id={ p.ID + "-day" + sb.Suffix } class="mb-2 font-medium">{ dayText }</h3>
+			if p.Loading {
+				<div class="space-y-3">
+					for range 3 {
+						@Skeleton(SkeletonProps{Class: "h-9 w-full"})
+					}
+				</div>
+			} else if len(p.Events) == 0 {
+				<p class="text-muted-foreground">
+					{ moja.T(ctx, "Nothing on this day.") }
+				</p>
+			} else {
+				<ol class="space-y-3">
+					for _, event := range p.Events {
+						<li class="flex gap-3">
+							<span class="w-10 shrink-0 text-muted-foreground tabular-nums">{ event.Time }</span>
+							<span class="grid min-w-0 border-s-2 border-primary ps-3 leading-snug">
+								<span class="font-medium">{ event.Title }</span>
+								if event.Note != "" {
+									<span class="text-muted-foreground">{ event.Note }</span>
+								}
+							</span>
+						</li>
+					}
+				</ol>
+			}
+		</section>
+	}
+	if p.PlannerFoot != nil {
+		@SidebarFooter(PartProps{Class: "border-t border-sidebar-border"}) {
+			@p.PlannerFoot(sb)
+		}
+	}
+}
+
+func sidebarBothFormatDate(ctx context.Context, iso string) string {
+	t, err := time.Parse("2006-01-02", iso)
+	if err != nil {
+		return iso
+	}
+	months := calendarMonthNames(ctx)
+	pattern := moja.T(ctx, "{month} {day}, {year}")
+	r := strings.NewReplacer(
+		"{month}", months[t.Month()-1],
+		"{day}", strconv.Itoa(t.Day()),
+		"{year}", strconv.Itoa(t.Year()),
+	)
+	return r.Replace(pattern)
+}

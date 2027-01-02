@@ -1,0 +1,69 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+var cascaderParityTree = []ui.CascaderOption{
+	{Label: "Dar", Value: "dar", Children: []ui.CascaderOption{
+		{Label: "Ilala", Value: "ilala", Children: []ui.CascaderOption{
+			{Label: "Upanga", Value: "upanga"},
+		}},
+	}},
+	{Label: "Zanzibar", Value: "znz"},
+}
+
+func init() {
+	drawn["cascader"] = func(name string) templ.Component {
+		switch name {
+		case "empty":
+			return ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "c", Name: "place"},
+				Label:   "Place",
+				Options: cascaderParityTree,
+			})
+		case "path value":
+			return ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "c", Name: "place", Value: "upanga"},
+				Label:   "Place",
+				Options: cascaderParityTree,
+				Levels:  []string{"Region", "District", "Ward"},
+			})
+		case "last and columns":
+			return ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "c", Value: "upanga"},
+				View:    "columns",
+				Show:    "last",
+				Label:   "Place",
+				Options: cascaderParityTree,
+			})
+		case "any level clearable sm":
+			return ui.Cascader(ui.CascaderProps{
+				Control:       ui.Control{ID: "c", Value: "dar"},
+				AnyLevel:      true,
+				Clearable:     true,
+				NotSearchable: true,
+				Size:          "sm",
+				Placeholder:   "Pick",
+				Label:         "Place",
+				Options:       cascaderParityTree,
+				OnChange:      moja.Post("picked"),
+			})
+		case "disabled lg":
+			return ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "c", Value: "znz", Disabled: true},
+				Size:    "lg",
+				Label:   "Place",
+				Options: cascaderParityTree,
+				Class:   "w-60",
+			})
+		case "invalid and describedby":
+			return ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "c", Name: "place", DescribedBy: "c-desc", Invalid: true},
+				Options: cascaderParityTree,
+			})
+		}
+		return nil
+	}
+}

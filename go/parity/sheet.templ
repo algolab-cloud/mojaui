@@ -1,0 +1,55 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["sheet"] = func(name string) templ.Component {
+		switch name {
+		case "closed":
+			return sheetSample(false, "end")
+		case "open start":
+			return sheetSample(true, "start")
+		case "no close button":
+			return sheetBare()
+		}
+		return nil
+	}
+}
+
+templ sheetSample(open bool, side string) {
+	@ui.Sheet(ui.SheetProps{ID: "panel", Side: side, Open: open, Class: "me-2"}) {
+		@ui.SheetTrigger(ui.SheetTriggerProps{For: "panel", Variant: "outline"}) {
+			Open
+		}
+		@ui.SheetContent(ui.SheetContentProps{For: "panel", Class: "p-6"}) {
+			@ui.SheetHeader(ui.PartProps{}) {
+				@ui.SheetTitle(ui.SheetPartProps{For: "panel"}) {
+					Filters
+				}
+				@ui.SheetDescription(ui.SheetPartProps{For: "panel"}) {
+					Narrow the list.
+				}
+			}
+			@ui.SheetFooter(ui.PartProps{}) {
+				@ui.SheetClose(ui.SheetPartProps{For: "panel"}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Done
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sheetBare() {
+	@ui.Sheet(ui.SheetProps{ID: "sh", Side: "bottom"}) {
+		@ui.SheetTrigger(ui.SheetTriggerProps{For: "sh", Size: "icon", Label: "Open"}) {
+			x
+		}
+		@ui.SheetContent(ui.SheetContentProps{For: "sh", HideClose: true}) {
+			@ui.SheetTitle(ui.SheetPartProps{For: "sh"}) {
+				T
+			}
+		}
+	}
+}

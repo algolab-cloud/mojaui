@@ -1,0 +1,119 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("icon_tile/variants", iconTileVariants)
+	static("icon_tile/tones", iconTileTones)
+	static("icon_tile/sizes", iconTileSizes)
+	static("icon_tile/rows", iconTileRows)
+	static("icon_tile/hover", iconTileHover)
+	static("icon_tile/rtl", iconTileRTL)
+}
+
+templ iconTileVariants() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "raised"}) {
+			@ui.Icon(ui.IconProps{Name: "mail"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft"}) {
+			@ui.Icon(ui.IconProps{Name: "sparkles"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "layers"})
+		}
+	</div>
+}
+
+templ iconTileTones() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "primary"}) {
+			@ui.Icon(ui.IconProps{Name: "star"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+			@ui.Icon(ui.IconProps{Name: "triangle-alert"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "info"}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "success"}) {
+			@ui.Icon(ui.IconProps{Name: "check"})
+		}
+		@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "destructive"}) {
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+	</div>
+}
+
+templ iconTileSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		for _, size := range []string{"xs", "sm", "default", "lg", "xl"} {
+			@ui.IconTile(ui.IconTileProps{Size: size, Variant: "frame"}) {
+				@ui.Icon(ui.IconProps{Name: "credit-card"})
+			}
+		}
+	</div>
+}
+
+templ iconTileRows() {
+	<ul id="example" class="grid w-full max-w-sm gap-4 p-6 text-sm">
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "success"}) {
+				@ui.Icon(ui.IconProps{Name: "download"})
+			}
+			<div>
+				<p class="font-medium">{ tr(ctx, "Payment received") }</p>
+				<p class="text-muted-foreground">{ tr(ctx, "Added to the main account") }</p>
+			</div>
+		</li>
+		<li class="flex items-center gap-3">
+			@ui.IconTile(ui.IconTileProps{Variant: "soft", Tone: "warning"}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			<div>
+				<p class="font-medium">{ tr(ctx, "Invoice due soon") }</p>
+				<p class="text-muted-foreground">{ tr(ctx, "Three days left") }</p>
+			</div>
+		</li>
+	</ul>
+}
+
+templ iconTileHover() {
+	<div id="example" class="flex flex-wrap items-center justify-center gap-6 p-6">
+		@ui.IconTile(ui.IconTileProps{Hover: "grow", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "package"})
+		}
+		@ui.IconTile(ui.IconTileProps{Hover: "tilt", Variant: "soft", Size: "lg"}) {
+			@ui.Icon(ui.IconProps{Name: "bell"})
+		}
+		@ui.Card(ui.CardProps{Size: "sm", Variant: "outline"}) {
+			@ui.CardContent(ui.PartProps{Class: "flex items-center gap-3 text-sm"}) {
+				@ui.IconTile(ui.IconTileProps{Hover: "tilt"}) {
+					@ui.Icon(ui.IconProps{Name: "calendar"})
+				}
+				{ tr(ctx, "Invoice due soon") }
+			}
+		}
+	</div>
+}
+
+templ iconTileRTL() {
+	<div id="example" dir="rtl" class="flex items-center gap-3 p-6 text-sm">
+		@ui.IconTile(ui.IconTileProps{Variant: "frame"}) {
+			@ui.Icon(ui.IconProps{Name: "users"})
+		}
+		<span class="font-medium">{ tr(ctx, "Team") }</span>
+	</div>
+}

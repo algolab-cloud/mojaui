@@ -10,10 +10,11 @@ defmodule MojaUIDocsWeb.ChartsLive do
   import MojaUI.Components.Button, only: [button: 1]
   import MojaUI.Components.Separator, only: [separator: 1]
   import MojaUI.Components.Sheet
+  import MojaUIDocsWeb.DocComponents, only: [code_switch: 1]
   import MojaUIDocsWeb.PageComponents
   import MojaUIDocsWeb.PageIcons
 
-  alias MojaUIDocs.Examples
+  alias MojaUIDocs.{Examples, GoEdition}
   alias MojaUIDocsWeb.Layouts
 
   @types %{
@@ -69,10 +70,14 @@ defmodule MojaUIDocsWeb.ChartsLive do
   def charts(type) do
     prefixes = Map.fetch!(@types, type)
 
+    go = GoEdition.examples("chart")
+
     "chart"
     |> Examples.for_component()
     |> Enum.filter(&String.starts_with?(&1.name, prefixes))
-    |> Enum.map(&%{&1 | source: Examples.host_source("chart", &1.source)})
+    |> Enum.map(
+      &Map.merge(&1, %{source: Examples.host_source("chart", &1.source), go: go[&1.name] || ""})
+    )
     |> Enum.sort_by(fn %{name: name} ->
       {Enum.find_index(@first, &String.ends_with?("_" <> name, "_" <> &1)) || length(@first),
        name}
@@ -151,11 +156,16 @@ defmodule MojaUIDocsWeb.ChartsLive do
                 <span class="truncate">{@type_title}</span>
                 <span class="sr-only">{chart.module.title()}</span>
               </h2>
-              <.copy_button
-                id={"copy-" <> chart.name}
-                text={chart.source}
-                label={dgettext("pages", "Copy the code: %{title}", title: chart.module.title())}
-              />
+              <span
+                :for={{edition, text} <- [{"liveview", chart.source}, {"go", chart.go}]}
+                data-edition={edition}
+              >
+                <.copy_button
+                  id={"copy-#{edition}-#{chart.name}"}
+                  text={text}
+                  label={dgettext("pages", "Copy the code: %{title}", title: chart.module.title())}
+                />
+              </span>
               <.separator orientation="vertical" class="mx-1.5 h-4!" />
               <.button
                 id={"code-" <> chart.name}
@@ -187,12 +197,22 @@ defmodule MojaUIDocsWeb.ChartsLive do
             </.sheet_description>
           </.sheet_header>
           <div class="min-h-0 flex-1 overflow-auto px-4 pb-4">
-            <.file_code
-              :if={@shown}
-              id={"chart-source-" <> @shown.name}
-              code={@shown.source}
-              title={@shown.name <> ".ex"}
-            />
+            <.code_switch id="chart-code-switch" class="mb-3" />
+            <div :if={@shown} data-edition="liveview">
+              <.file_code
+                id={"chart-source-" <> @shown.name}
+                code={@shown.source}
+                title={@shown.name <> ".ex"}
+              />
+            </div>
+            <div :if={@shown} data-edition="go">
+              <.file_code
+                id={"chart-go-" <> @shown.name}
+                code={@shown.go}
+                title={@shown.name <> ".templ"}
+                lang="templ"
+              />
+            </div>
           </div>
         </.sheet_content>
       </.sheet>

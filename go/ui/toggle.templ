@@ -1,0 +1,112 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"io"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// ToggleProps describes a two-state button with aria-pressed.
+type ToggleProps struct {
+	ID      string
+	Pressed bool
+	Value   string
+	// OnChange makes the server own Pressed; without it, clicks toggle aria-pressed in the browser.
+	OnChange moja.JS
+	// Variant: default or outline.
+	Variant string
+	// Size: default, sm or lg.
+	Size     string
+	Disabled bool
+	// Label is the accessible name (aria-label), required when the toggle has no visible text.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+var (
+	toggleStyles = moja.Variants{
+		Base: "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap " +
+			"transition-[color,background-color,box-shadow,scale] duration-(--motion-fast) ease-enter active:scale-(--press) hover:bg-muted hover:text-muted-foreground " +
+			"disabled:pointer-events-none disabled:opacity-50 " +
+			"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+			"dark:aria-invalid:ring-destructive/40 " +
+			"aria-pressed:bg-accent aria-pressed:text-accent-foreground " +
+			"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "default", Values: map[string]string{
+				"default": "bg-transparent",
+				"outline": "border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground",
+			}},
+			{Name: "size", Default: "default", Values: map[string]string{
+				"default": "h-9 min-w-9 px-2",
+				"sm":      "h-8 min-w-8 px-1.5",
+				"lg":      "h-10 min-w-10 px-2.5",
+			}},
+		},
+	}
+
+	toggleTags = regexp.MustCompile(`<[^>]*>`)
+)
+
+// ToggleVariants returns the merged classes for a toggle variant and size.
+func ToggleVariants(variant, size string) (string, error) {
+	return toggleStyles.Classes(variant, size)
+}
+
+// Toggle is a two-state button that is on or off.
+func Toggle(p ToggleProps) templ.Component {
+	classes, err := toggleStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Toggle: %w", err))
+	}
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		if p.Label == "" {
+			var buf strings.Builder
+			if err := templ.GetChildren(ctx).Render(ctx, &buf); err != nil {
+				return err
+			}
+			if strings.TrimSpace(toggleTags.ReplaceAllString(buf.String(), "")) == "" {
+				return errors.New("Toggle: has no visible text, so it needs a Label (its accessible name)")
+			}
+		}
+		return toggleButton(p, moja.CN(classes, p.Class)).Render(ctx, w)
+	})
+}
+
+templ toggleButton(p ToggleProps, classes string) {
+	{{ serverOwned := !p.OnChange.IsZero() }}
+	<button
+		type="button"
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		aria-pressed={ strconv.FormatBool(p.Pressed) }
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		disabled?={ p.Disabled }
+		if serverOwned {
+			{ moja.OnClick(p.OnChange)... }
+			phx-value-pressed={ strconv.FormatBool(!p.Pressed) }
+		} else {
+			{ moja.OnClick(moja.ToggleAttribute("aria-pressed", []string{"true", "false"}, ""))... }
+			{ moja.On("mounted", moja.IgnoreAttributes("aria-pressed"))... }
+		}
+		if p.Value != "" {
+			value={ p.Value }
+		}
+		data-slot="toggle"
+		data-variant={ or(p.Variant, "default") }
+		data-size={ or(p.Size, "default") }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</button>
+}

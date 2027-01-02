@@ -1,0 +1,398 @@
+{
+ "examples": {
+  "capacity": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl ganttCapacity() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:        \"gantt-capacity\",\n\t\t\tLabel:     \"Work in October\",\n\t\t\tTasks:     ganttCapacityPeople(ctx),\n\t\t\tScale:     \"day\",\n\t\t\tFrom:      ganttDate(2026, 10, 5),\n\t\t\tTo:        ganttDate(2026, 10, 30),\n\t\t\tToday:     ganttDate(2026, 10, 7),\n\t\t\tHolidays:  []time.Time{ganttDate(2026, 10, 20)},\n\t\t\tScrollTo:  \"start\",\n\t\t\tNameLabel: \"Person\",\n\t\t\tNameWidth: \"15rem\",\n\t\t\tNameSlot:  ganttCapacityName,\n\t\t})\n\t</div>\n}\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc ganttCapacityPeople(ctx context.Context) []ui.GanttTask {\n\tkitchen := \"Kitchen\"\n\tstairs := \"Stairs\"\n\tgarden := \"Garden wall\"\n\tleave := \"Leave\"\n\tjob := func(id, label string, from, to time.Time, tone string, tentative bool) ui.GanttTask {\n\t\treturn ui.GanttTask{ID: id, Label: label, Start: from, End: to, Tone: tone, Tentative: tentative}\n\t}\n\treturn []ui.GanttTask{\n\t\t{\n\t\t\tID: \"p1\", Label: \"Carpenter 1\", Extra: 9,\n\t\t\tBars: []ui.GanttTask{\n\t\t\t\tjob(\"p1-a\", stairs, ganttDate(2026, 10, 5), ganttDate(2026, 10, 9), \"chart-1\", false),\n\t\t\t\tjob(\"p1-b\", kitchen, ganttDate(2026, 10, 12), ganttDate(2026, 10, 15), \"chart-3\", false),\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"p2\", Label: \"Carpenter 2\", Extra: 13,\n\t\t\tBars: []ui.GanttTask{\n\t\t\t\tjob(\"p2-a\", kitchen, ganttDate(2026, 10, 5), ganttDate(2026, 10, 13), \"chart-3\", false),\n\t\t\t\tjob(\"p2-b\", stairs, ganttDate(2026, 10, 12), ganttDate(2026, 10, 16), \"chart-1\", false),\n\t\t\t\tjob(\"p2-c\", garden, ganttDate(2026, 10, 19), ganttDate(2026, 10, 21), \"chart-2\", true),\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"p3\", Label: \"Mason\", Extra: 6,\n\t\t\tBars: []ui.GanttTask{\n\t\t\t\tjob(\"p3-a\", leave, ganttDate(2026, 10, 5), ganttDate(2026, 10, 8), \"muted\", false),\n\t\t\t\tjob(\"p3-b\", garden, ganttDate(2026, 10, 9), ganttDate(2026, 10, 16), \"chart-2\", false),\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"p4\", Label: \"Painter\", Extra: 0,\n\t\t},\n\t}\n}\n\ntempl ganttCapacityName(row ui.GanttItem) {\n\t{{\n\t\tdays, _ := row.Task.Extra.(int)\n\t\tcls := \"text-xs tabular-nums text-muted-foreground\"\n\t\tif days > 10 {\n\t\t\tcls = \"text-xs tabular-nums font-medium text-destructive\"\n\t\t}\n\t}}\n\t<span class=\"flex items-center justify-between gap-2\">\n\t\t<span class=\"truncate\">{ row.Task.Label }</span>\n\t\t<span class={ cls }>\n\t\t\t{ fmt.Sprintf(\"%v of 10 days\", days) }\n\t\t</span>\n\t</span>\n}\n",
+  "compact": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\n// -- compact ------------------------------------------------------------------\ntempl ganttCompact() {\n\t{{\n\t\ttasks := []ui.GanttTask{\n\t\t\t{ID: \"t1\", Label: \"New website\", Start: ganttDate(2026, 1, 12), End: ganttDate(2026, 4, 17), Progress: new(100), Tone: \"chart-1\"},\n\t\t\t{ID: \"t2\", Label: \"Second shop\", Start: ganttDate(2026, 3, 2), End: ganttDate(2026, 8, 28), Progress: new(60), Tone: \"chart-3\"},\n\t\t\t{ID: \"t3\", Label: \"Delivery by bicycle\", Start: ganttDate(2026, 6, 1), End: ganttDate(2026, 9, 25), Progress: new(25), Tone: \"chart-2\"},\n\t\t\t{ID: \"t4\", Label: \"Staff training\", Start: ganttDate(2026, 8, 3), End: ganttDate(2026, 11, 13), Tone: \"chart-5\"},\n\t\t\t{ID: \"t5\", Label: \"Solar roof\", Start: ganttDate(2026, 10, 5), End: ganttDate(2026, 12, 18), Tone: \"chart-4\", Tentative: true},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:        \"gantt-compact\",\n\t\t\tLabel:     \"This year\",\n\t\t\tTasks:     tasks,\n\t\t\tScale:     \"quarter\",\n\t\t\tSize:      \"sm\",\n\t\t\tVariant:   \"solid\",\n\t\t\tToday:     ganttDate(2026, 7, 8),\n\t\t\tScrollTo:  \"start\",\n\t\t\tNameWidth: \"11rem\",\n\t\t})\n\t</div>\n}\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n",
+  "construction": "package main\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl ganttConstruction() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:       \"gantt-construction\",\n\t\t\tLabel:    \"A school kitchen\",\n\t\t\tTasks:    ganttConstructionTasks(ctx),\n\t\t\tScale:    \"month\",\n\t\t\tSize:     \"lg\",\n\t\t\tToday:    ganttDate(2026, 8, 19),\n\t\t\tScrollTo: \"start\",\n\t\t\tBaseline: true,\n\t\t\tClass:    \"max-h-[30rem]\",\n\t\t\tCols: []ui.GanttCol{\n\t\t\t\t{Label: \"Who\", Width: \"5rem\", Render: ganttConstructionWho},\n\t\t\t\t{Label: \"Done\", Width: \"4rem\", Class: \"text-end\", Render: ganttConstructionDone},\n\t\t\t},\n\t\t})\n\t</div>\n}\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc ganttConstructionTasks(ctx context.Context) []ui.GanttTask {\n\tteamA := \"Team A\"\n\tteamB := \"Team B\"\n\tteamC := \"Team C\"\n\treturn []ui.GanttTask{\n\t\t{\n\t\t\tID: \"ground\", Label: \"Ground\", Extra: \"\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{\n\t\t\t\t\tID: \"clear\", Label: \"Clear the site\",\n\t\t\t\t\tStart: ganttDate(2026, 5, 4), End: ganttDate(2026, 5, 22),\n\t\t\t\t\tPlanned:  [2]time.Time{ganttDate(2026, 5, 4), ganttDate(2026, 5, 22)},\n\t\t\t\t\tProgress: new(100), Extra: teamA,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tID: \"footing\", Label: \"Foundations\",\n\t\t\t\t\tStart: ganttDate(2026, 5, 25), End: ganttDate(2026, 7, 10),\n\t\t\t\t\tPlanned:  [2]time.Time{ganttDate(2026, 5, 25), ganttDate(2026, 6, 26)},\n\t\t\t\t\tProgress: new(100), After: []string{\"clear\"}, Extra: teamA,\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"shell\", Label: \"Building\", Extra: \"\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{\n\t\t\t\t\tID: \"walls\", Label: \"Walls\",\n\t\t\t\t\tStart: ganttDate(2026, 7, 13), End: ganttDate(2026, 9, 11),\n\t\t\t\t\tPlanned:  [2]time.Time{ganttDate(2026, 6, 29), ganttDate(2026, 8, 28)},\n\t\t\t\t\tProgress: new(70), After: []string{\"footing\"}, Tone: \"chart-2\", Extra: teamB,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tID: \"roof\", Label: \"Roof\",\n\t\t\t\t\tStart: ganttDate(2026, 9, 14), End: ganttDate(2026, 10, 9),\n\t\t\t\t\tPlanned:  [2]time.Time{ganttDate(2026, 8, 31), ganttDate(2026, 10, 9)},\n\t\t\t\t\tProgress: new(0), After: []string{\"walls\"}, Tone: \"chart-2\", Extra: teamB,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tID: \"dry\", Label: \"Roof closed\",\n\t\t\t\t\tStart: ganttDate(2026, 10, 12), Milestone: true,\n\t\t\t\t\tAfter: []string{\"roof\"}, Tone: \"chart-2\", Extra: \"\",\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"inside\", Label: \"Inside\", Extra: \"\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{\n\t\t\t\t\tID: \"pipes\", Label: \"Water and power\",\n\t\t\t\t\tStart: ganttDate(2026, 10, 13), End: ganttDate(2026, 11, 20),\n\t\t\t\t\tPlanned: [2]time.Time{ganttDate(2026, 10, 12), ganttDate(2026, 11, 20)},\n\t\t\t\t\tAfter:   []string{\"dry\"}, Tone: \"chart-3\", Extra: teamC,\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tID: \"floors\", Label: \"Floors and paint\",\n\t\t\t\t\tStart: ganttDate(2026, 11, 23), End: ganttDate(2026, 12, 18),\n\t\t\t\t\tPlanned: [2]time.Time{ganttDate(2026, 11, 23), ganttDate(2026, 12, 18)},\n\t\t\t\t\tAfter:   []string{\"pipes\"}, Tentative: true, Tone: \"chart-3\", Extra: teamC,\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl ganttConstructionWho(row ui.GanttItem) {\n\t{{ who, _ := row.Task.Extra.(string) }}\n\t{ who }\n}\n\ntempl ganttConstructionDone(row ui.GanttItem) {\n\tif row.Progress != nil {\n\t\t{ strconv.Itoa(*row.Progress) + \"%\" }\n\t}\n}\n",
+  "editable": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openGanttEditable() Example { return &ganttEditable{} }\n\ntype ganttEditable struct {\n\tcount   int\n\ttasks   []ui.GanttTask\n\trefused string\n}\n\nfunc (g *ganttEditable) tick(n int) { g.count = n }\n\nfunc (g *ganttEditable) handle(e *Event) {\n\tif g.tasks == nil {\n\t\tg.tasks = ganttEditableInit(e.ctx)\n\t}\n\tswitch e.Name {\n\tcase \"change\":\n\t\tif last := e.get(\"end\"); last > \"2026-10-30\" {\n\t\t\tg.refused = e.get(\"value\")\n\t\t} else {\n\t\t\tg.tasks = ui.GanttPutChange(g.tasks, e.Form)\n\t\t\tg.refused = \"\"\n\t\t}\n\tcase \"add\":\n\t\tfor _, t := range g.tasks {\n\t\t\tif t.ID == \"extra\" {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t\tg.tasks = append(g.tasks, ui.GanttTask{\n\t\t\tID: \"extra\", Label: \"Thank the helpers\",\n\t\t\tStart: ganttDate(2026, 10, 29), End: ganttDate(2026, 10, 30),\n\t\t})\n\tcase \"reset\":\n\t\tg.tasks = nil\n\t\tg.refused = \"\"\n\t}\n}\n\nfunc (g *ganttEditable) view() templ.Component { return ganttEditableView(g) }\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc ganttEditableInit(ctx context.Context) []ui.GanttTask {\n\treturn []ui.GanttTask{\n\t\t{ID: \"menu\", Label: \"Choose the menu\", Start: ganttDate(2026, 10, 5), End: ganttDate(2026, 10, 8), Progress: new(100)},\n\t\t{ID: \"shop\", Label: \"Buy the food\", Start: ganttDate(2026, 10, 12), End: ganttDate(2026, 10, 16), Progress: new(50), After: []string{\"menu\"}, Tone: \"chart-3\"},\n\t\t{ID: \"cook\", Label: \"Cook\", Start: ganttDate(2026, 10, 19), End: ganttDate(2026, 10, 22), Progress: new(0), After: []string{\"shop\"}, Tone: \"chart-2\"},\n\t\t{ID: \"party\", Label: \"The meal\", Start: ganttDate(2026, 10, 23), Milestone: true, After: []string{\"cook\"}, Tone: \"chart-4\"},\n\t\t{ID: \"hall\", Label: \"Hall booked\", Start: ganttDate(2026, 10, 21), End: ganttDate(2026, 10, 24), Locked: true, Tone: \"muted\"},\n\t}\n}\n\ntempl ganttEditableAdd() {\n\t@ui.Button(ui.ButtonProps{\n\t\tID:    \"gantt-editable-add\",\n\t\tAttrs: moja.OnClick(moja.Post(\"add\")),\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t{ \" \" + \"Add a task\" }\n\t}\n}\n\ntempl ganttEditableView(g *ganttEditable) {\n\t{{\n\t\tif g.tasks == nil {\n\t\t\tg.tasks = ganttEditableInit(ctx)\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full gap-3\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:       \"gantt-editable\",\n\t\t\tLabel:    \"A shared meal\",\n\t\t\tTasks:    g.tasks,\n\t\t\tScale:    \"day\",\n\t\t\tFrom:     ganttDate(2026, 10, 2),\n\t\t\tTo:       ganttDate(2026, 11, 6),\n\t\t\tToday:    ganttDate(2026, 10, 14),\n\t\t\tScrollTo: \"start\",\n\t\t\tNarrow:   \"timeline\",\n\t\t\tOnChange: moja.Post(\"change\"),\n\t\t\tActions:  ganttEditableAdd(),\n\t\t})\n\t\t<div class=\"flex min-h-6 flex-wrap items-center gap-4 text-sm\">\n\t\t\t<p id=\"gantt-editable-note\" role=\"status\" class=\"me-auto text-destructive\">\n\t\t\t\tif g.refused != \"\" {\n\t\t\t\t\tAll must be done by 30 October. It went back.\n\t\t\t\t}\n\t\t\t</p>\n\t\t\t<button\n\t\t\t\ttype=\"button\"\n\t\t\t\tid=\"gantt-editable-reset\"\n\t\t\t\tclass=\"min-h-6 rounded-md underline underline-offset-4\"\n\t\t\t\t{ moja.OnClick(moja.Post(\"reset\"))... }\n\t\t\t>\n\t\t\t\tStart again\n\t\t\t</button>\n\t\t\t<span id=\"gantt-editable-tick\" class=\"sr-only\">{ strconv.Itoa(g.count) }</span>\n\t\t</div>\n\t</div>\n}\n",
+  "project": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openGanttProject() Example { return &ganttProject{scale: \"week\"} }\n\ntype ganttProject struct {\n\tscale  string\n\tchosen string\n}\n\nfunc (g *ganttProject) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"scale\":\n\t\tg.scale = e.get(\"value\")\n\tcase \"choose\":\n\t\tg.chosen = e.get(\"value\")\n\t}\n}\n\nfunc (g *ganttProject) view() templ.Component { return ganttProjectView(g) }\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc ganttProjectTasks(ctx context.Context) []ui.GanttTask {\n\treturn []ui.GanttTask{\n\t\t{\n\t\t\tID: \"plan\", Label: \"Planning\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{ID: \"ask\", Label: \"Ask the readers\", Start: ganttDate(2026, 9, 28), End: ganttDate(2026, 10, 6), Progress: new(100)},\n\t\t\t\t{ID: \"budget\", Label: \"Budget\", Start: ganttDate(2026, 10, 7), End: ganttDate(2026, 10, 9), Progress: new(100), After: []string{\"ask\"}},\n\t\t\t\t{ID: \"go\", Label: \"Go-ahead\", Start: ganttDate(2026, 10, 12), Milestone: true, After: []string{\"budget\"}},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"rooms\", Label: \"Rooms\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{ID: \"paint\", Label: \"Paint the walls\", Start: ganttDate(2026, 10, 13), End: ganttDate(2026, 10, 20), Progress: new(40), After: []string{\"go\"}, Tone: \"chart-3\"},\n\t\t\t\t{ID: \"shelves\", Label: \"Put up the shelves\", Start: ganttDate(2026, 10, 19), End: ganttDate(2026, 10, 28), Progress: new(0), After: []string{\"paint\"}, Tone: \"chart-3\"},\n\t\t\t\t{ID: \"light\", Label: \"New lamps\", Start: ganttDate(2026, 10, 26), End: ganttDate(2026, 10, 30), After: []string{\"paint\"}, Tentative: true, Tone: \"chart-3\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID: \"opening\", Label: \"Opening\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{ID: \"books\", Label: \"Bring in the books\", Start: ganttDate(2026, 11, 2), End: ganttDate(2026, 11, 10), After: []string{\"shelves\", \"light\"}, Tone: \"chart-5\"},\n\t\t\t\t{ID: \"invite\", Label: \"Invitations\", Start: ganttDate(2026, 10, 22), End: ganttDate(2026, 10, 27), After: []string{\"go\"}, Tone: \"chart-5\"},\n\t\t\t\t{ID: \"open\", Label: \"Doors open\", Start: ganttDate(2026, 11, 14), Milestone: true, After: []string{\"books\", \"invite\"}, Tone: \"chart-5\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl ganttProjectView(g *ganttProject) {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:            \"gantt-project\",\n\t\t\tLabel:         \"A new reading room\",\n\t\t\tTasks:         ganttProjectTasks(ctx),\n\t\t\tScale:         g.scale,\n\t\t\tToday:         ganttDate(2026, 10, 16),\n\t\t\tOnScaleChange: moja.Post(\"scale\"),\n\t\t\tValue:         g.chosen,\n\t\t\tOnSelect:      moja.Post(\"choose\"),\n\t\t})\n\t</div>\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openGanttRtl() Example { return &ganttRTL{} }\n\ntype ganttRTL struct {\n\ttasks []ui.GanttTask\n}\n\nfunc (g *ganttRTL) handle(e *Event) {\n\tif g.tasks == nil {\n\t\tg.tasks = ganttRTLInit(e.ctx)\n\t}\n\tif e.Name == \"change\" {\n\t\tg.tasks = ui.GanttPutChange(g.tasks, e.Form)\n\t}\n}\n\nfunc (g *ganttRTL) view() templ.Component { return ganttRTLView(g) }\n\nfunc ganttDate(y int, m time.Month, d int) time.Time {\n\treturn time.Date(y, m, d, 0, 0, 0, 0, time.UTC)\n}\n\nfunc ganttRTLInit(ctx context.Context) []ui.GanttTask {\n\treturn []ui.GanttTask{\n\t\t{\n\t\t\tID: \"garden\", Label: \"Garden\",\n\t\t\tChildren: []ui.GanttTask{\n\t\t\t\t{ID: \"dig\", Label: \"Dig the beds\", Start: ganttDate(2026, 10, 5), End: ganttDate(2026, 10, 14), Progress: new(60)},\n\t\t\t\t{ID: \"plant\", Label: \"Plant the trees\", Start: ganttDate(2026, 10, 19), End: ganttDate(2026, 10, 30), After: []string{\"dig\"}, Tone: \"chart-3\"},\n\t\t\t\t{ID: \"water\", Label: \"First watering\", Start: ganttDate(2026, 10, 31), Milestone: true, After: []string{\"plant\"}, Tone: \"chart-3\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntempl ganttRTLView(g *ganttRTL) {\n\t{{\n\t\tif g.tasks == nil {\n\t\t\tg.tasks = ganttRTLInit(ctx)\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:       \"gantt-rtl\",\n\t\t\tLabel:    \"Garden\",\n\t\t\tTasks:    g.tasks,\n\t\t\tToday:    ganttDate(2026, 10, 12),\n\t\t\tScrollTo: \"start\",\n\t\t\tOnChange: moja.Post(\"change\"),\n\t\t})\n\t</div>\n}\n",
+  "states": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl ganttStates() {\n\t<div id=\"example\" class=\"grid w-full gap-6\">\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:    \"gantt-empty\",\n\t\t\tLabel: \"An empty plan\",\n\t\t\tEmpty: ganttStatesEmpty(),\n\t\t})\n\t\t@ui.Gantt(ui.GanttProps{\n\t\t\tID:      \"gantt-loading\",\n\t\t\tLabel:   \"A plan on its way\",\n\t\t\tLoading: true,\n\t\t})\n\t</div>\n}\n\n// -- states -------------------------------------------------------------------\ntempl ganttStatesEmpty() {\n\t<div class=\"grid justify-items-center gap-3 py-8 text-center\">\n\t\t<p class=\"font-medium\">No tasks yet</p>\n\t\t<p class=\"text-muted-foreground\">\n\t\t\tAdd the first one and the time line appears.\n\t\t</p>\n\t\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t\tAdd a task\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Gantt",
+   "call": "Gantt(p GanttProps)",
+   "doc": "Gantt renders a project plan on a timeline with summaries, milestones, dependency links, progress and optional drag/keyboard editing.",
+   "props": "GanttProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tasks",
+     "type": "[]GanttTask",
+     "doc": ""
+    },
+    {
+     "name": "Scale",
+     "type": "string",
+     "doc": "day, week (default), month or quarter."
+    },
+    {
+     "name": "From",
+     "type": "time.Time",
+     "doc": "From and To bound the shown timeline. Zero values derive from Tasks."
+    },
+    {
+     "name": "To",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "Today",
+     "type": "time.Time",
+     "doc": "Today is the day of the today line. Zero uses moja.Now(ctx); set HideToday for none."
+    },
+    {
+     "name": "HideToday",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "ScrollTo",
+     "type": "string",
+     "doc": "\"\" or \"today\", \"start\", or an ISO date \"YYYY-MM-DD\"."
+    },
+    {
+     "name": "DaysOff",
+     "type": "[]int",
+     "doc": "DaysOff lists shaded ISO weekdays (1=Mon..7=Sun). Nil defaults to [6, 7]; empty slice for none."
+    },
+    {
+     "name": "Holidays",
+     "type": "[]time.Time",
+     "doc": ""
+    },
+    {
+     "name": "WeekStartsOn",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "DayWidth",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "soft (default) or solid."
+    },
+    {
+     "name": "BarLabel",
+     "type": "string",
+     "doc": "auto (default), inside, beside or none."
+    },
+    {
+     "name": "Baseline",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "HideLinks",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "HideMarks",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "HideTooltip",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Narrow",
+     "type": "string",
+     "doc": "list (default) or timeline."
+    },
+    {
+     "name": "NameLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NameWidth",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "[]string",
+     "doc": "Open holds controlled open row IDs; nil starts with all branches open."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Editable",
+     "type": "[]string",
+     "doc": "Editable lists allowed edits with OnChange: move, resize, progress. Nil allows all three."
+    },
+    {
+     "name": "Snap",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "HideControls",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Scales",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "HideShortcuts",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnScaleChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    },
+    {
+     "name": "NameSlot",
+     "type": "func(GanttItem) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "BarSlot",
+     "type": "func(GanttItem) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "TooltipSlot",
+     "type": "func(GanttItem) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Cols",
+     "type": "[]GanttCol",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Empty",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "GanttTask",
+   "doc": "GanttTask is one task, summary group, milestone or multi-bar row in a Gantt chart.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Start",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "End",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "Progress",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Milestone",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tentative",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Locked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "After",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "Planned",
+     "type": "[2]time.Time",
+     "doc": "Planned holds [start, end] as originally planned, drawn when Baseline is true."
+    },
+    {
+     "name": "Children",
+     "type": "[]GanttTask",
+     "doc": ""
+    },
+    {
+     "name": "Bars",
+     "type": "[]GanttTask",
+     "doc": ""
+    },
+    {
+     "name": "Extra",
+     "type": "any",
+     "doc": "Extra carries caller-defined data for NameSlot, BarSlot, TooltipSlot and Cols."
+    }
+   ]
+  },
+  {
+   "name": "GanttItem",
+   "doc": "GanttItem is passed to NameSlot, BarSlot, TooltipSlot and Cols.",
+   "fields": [
+    {
+     "name": "Task",
+     "type": "GanttTask",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Start",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "End",
+     "type": "time.Time",
+     "doc": ""
+    },
+    {
+     "name": "Progress",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Summary",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Milestone",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Notes",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "GanttCol",
+   "doc": "GanttCol defines an extra column beside the task names.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Width",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Render",
+     "type": "func(GanttItem) templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "GanttShow",
+   "call": "GanttShow(id, date, value string) moja.JS",
+   "doc": "GanttShow returns a JS command that scrolls the chart to a date (\"today\" or ISO) or task ID."
+  },
+  {
+   "name": "GanttPutChange",
+   "call": "GanttPutChange(tasks []GanttTask, params url.Values) []GanttTask",
+   "doc": "GanttPutChange applies an on_change event to tasks, returning a new slice."
+  }
+ ]
+}

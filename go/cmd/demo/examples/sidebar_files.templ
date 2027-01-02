@@ -1,0 +1,147 @@
+package examples
+
+import (
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_files/basic", func() Example { return &sidebarFilesBasic{file: "lib/shop/order.ex"} })
+	static("sidebar_files/empty", sidebarFilesEmpty)
+	static("sidebar_files/loading", sidebarFilesLoading)
+}
+
+func sidebarFilesFile(folder, name string) ui.TreeItem {
+	path := name
+	if folder != "" {
+		path = folder + "/" + name
+	}
+	return ui.TreeItem{Value: path, Label: name, Patch: "?file=" + path}
+}
+
+func sidebarFilesTree() []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "lib",
+			Label: "lib",
+			Children: []ui.TreeItem{
+				{
+					Value: "lib/shop",
+					Label: "shop",
+					Children: []ui.TreeItem{
+						sidebarFilesFile("lib/shop", "cart.ex"),
+						sidebarFilesFile("lib/shop", "order.ex"),
+						sidebarFilesFile("lib/shop", "price.ex"),
+					},
+				},
+				sidebarFilesFile("lib", "shop.ex"),
+			},
+		},
+		{
+			Value: "test",
+			Label: "test",
+			Children: []ui.TreeItem{
+				sidebarFilesFile("test", "order_test.exs"),
+				sidebarFilesFile("test", "price_test.exs"),
+			},
+		},
+		sidebarFilesFile("", "mix.exs"),
+		sidebarFilesFile("", "README.md"),
+	}
+}
+
+func sidebarFilesChanges() []ui.SidebarFileChange {
+	return []ui.SidebarFileChange{
+		{Value: "lib/shop/order.ex", Label: "order.ex", State: "modified", Patch: "?file=lib/shop/order.ex"},
+		{Value: "lib/shop/price.ex", Label: "price.ex", State: "added", Patch: "?file=lib/shop/price.ex"},
+		{Value: "lib/shop/tax.ex", Label: "tax.ex", State: "deleted", Patch: "?file=lib/shop.ex"},
+	}
+}
+
+func sidebarFilesText(file string) string {
+	if file == "lib/shop/order.ex" {
+		return "defmodule Shop.Order do\n  defstruct [:number, :customer, lines: []]\n\n  def total(order) do\n    order.lines\n    |> Enum.map(&(&1.price * &1.count))\n    |> Enum.sum()\n  end\n\n  def paid?(order, received), do: received >= total(order)\nend\n"
+	}
+	return "# " + file + "\n"
+}
+
+type sidebarFilesBasic struct{ file string }
+
+func (s *sidebarFilesBasic) params(query url.Values) {
+	if f := query.Get("file"); f != "" {
+		s.file = f
+	} else {
+		s.file = "lib/shop/order.ex"
+	}
+}
+
+templ (s *sidebarFilesBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFiles(ui.SidebarFilesProps{
+			ID:           "example-app",
+			Files:        sidebarFilesTree(),
+			Current:      s.file,
+			Changes:      sidebarFilesChanges(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@ui.CodeBlock(ui.CodeBlockProps{
+				ID:       "example-code",
+				Title:    s.file,
+				Code:     sidebarFilesText(s.file),
+				HideCopy: true,
+			})
+		}
+	</div>
+}
+
+templ sidebarFilesEmpty() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFiles(ui.SidebarFilesProps{
+			ID:           "example-app",
+			Breadcrumb:   []ui.PagePathItem{{Label: tr(ctx, "New project")}},
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@ui.Empty(ui.EmptyProps{Class: "m-auto"}) {
+				@ui.EmptyHeader(ui.PartProps{}) {
+					@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+						@ui.Icon(ui.IconProps{Name: "folder"})
+					}
+					@ui.EmptyTitle(ui.PartProps{}) {
+						{ tr(ctx, "No files yet") }
+					}
+					@ui.EmptyDescription(ui.PartProps{}) {
+						{ tr(ctx, "Add the first one, or bring a folder from your computer.") }
+					}
+				}
+				@ui.EmptyContent(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Size: "sm"}) {
+						{ tr(ctx, "Add a file") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ sidebarFilesLoading() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarFiles(ui.SidebarFilesProps{
+			ID:           "example-app",
+			Breadcrumb:   []ui.PagePathItem{{Label: tr(ctx, "Opening the project")}},
+			Loading:      true,
+			NoShortcut:   true,
+			NoCookie:     true,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<p role="status" class="text-sm text-muted-foreground">
+				{ tr(ctx, "One moment, please.") }
+			</p>
+		}
+	</div>
+}

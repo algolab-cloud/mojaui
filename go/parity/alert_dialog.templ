@@ -1,0 +1,60 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["alert_dialog"] = func(name string) templ.Component {
+		switch name {
+		case "closed":
+			return alertDialogSample(false, "default")
+		case "open small":
+			return alertDialogSample(true, "sm")
+		case "icon trigger":
+			return alertDialogIconTrigger()
+		}
+		return nil
+	}
+}
+
+templ alertDialogSample(open bool, size string) {
+	@ui.AlertDialog(ui.AlertDialogProps{ID: "confirm", Open: open, Class: "me-2"}) {
+		@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "confirm", Variant: "destructive"}) {
+			Delete
+		}
+		@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "confirm", Size: size, Class: "p-8"}) {
+			@ui.AlertDialogHeader(ui.PartProps{}) {
+				@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "confirm"}) {
+					Delete item?
+				}
+				@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "confirm"}) {
+					Cannot be undone.
+				}
+			}
+			@ui.AlertDialogFooter(ui.PartProps{}) {
+				@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "confirm"}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						Cancel
+					}
+				}
+				@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "confirm", ID: "confirm-yes"}) {
+					@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+						Yes
+					}
+				}
+			}
+		}
+	}
+}
+
+templ alertDialogIconTrigger() {
+	@ui.AlertDialog(ui.AlertDialogProps{ID: "ad"}) {
+		@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "ad", Size: "icon", Label: "Remove"}) {
+			x
+		}
+		@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "ad"}) {
+			@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "ad"}) {
+				Remove?
+			}
+		}
+	}
+}

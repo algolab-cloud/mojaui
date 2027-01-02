@@ -1,0 +1,225 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl selectBasic() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"basic-fruit\", Name: \"fruit\"},\n\t\t\tLabel:       \"Fruit\",\n\t\t\tPlaceholder: \"Select a fruit\",\n\t\t\tOptions:     fruits(ctx),\n\t\t\tClass:       \"w-[180px]\",\n\t\t})\n\t</div>\n}\n\nfunc fruits(ctx context.Context) []ui.SelectOption {\n\treturn []ui.SelectOption{\n\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t{Label: \"Mango\", Value: \"mango\"},\n\t\t{Label: \"Orange\", Value: \"orange\"},\n\t\t{Label: \"Pineapple\", Value: \"pineapple\"},\n\t}\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl selectDisabled() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-4\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"example-off\", Name: \"off\", Disabled: true},\n\t\t\tLabel:       \"Branch\",\n\t\t\tPlaceholder: \"Branch\",\n\t\t\tClass:       \"w-44\",\n\t\t})\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"example-one\", Name: \"one\"},\n\t\t\tLabel:       \"Delivery\",\n\t\t\tPlaceholder: \"Delivery\",\n\t\t\tClass:       \"w-44\",\n\t\t}) {\n\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"standard\"}) {\n\t\t\t\tStandard\n\t\t\t}\n\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"express\", Disabled: true}) {\n\t\t\t\tExpress, not available\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "filter": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSelectFilter() Example { return &selectFilter{status: \"paid\"} }\n\ntype selectFilter struct {\n\tstatus, method string\n\tused           url.Values\n}\n\nfunc (s *selectFilter) handle(e *Event) {\n\ts.used = e.Form\n\tswitch e.Name {\n\tcase \"change\":\n\t\ts.status, s.method = e.get(\"status\"), e.get(\"method\")\n\tcase \"reset\":\n\t\ts.status = \"\"\n\t}\n}\n\ntempl (s *selectFilter) view() {\n\t{{ byStatus := ui.FieldProps{ID: \"status\", Name: \"status\", Value: s.status, Label: \"Status\"} }}\n\t{{ byMethod := ui.FieldProps{ID: \"method\", Name: \"method\", Value: s.method, Label: \"Payment\"} }}\n\tif s.method == \"cash\" && s.status != \"paid\" && moja.Used(s.used, \"method\") {\n\t\t{{ byMethod.Errors = []string{\"Cash is only for paid orders\"} }}\n\t}\n\t<div id=\"example\" class=\"p-6\">\n\t\t<form\n\t\t\tid=\"filter-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"change\"))... }\n\t\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\t>\n\t\t\t@ui.Field(byStatus) {\n\t\t\t\t@ui.Select(ui.SelectProps{Control: byStatus.Control(), Options: []ui.SelectOption{\n\t\t\t\t\t{Label: \"All\"},\n\t\t\t\t\t{Label: \"Paid\", Value: \"paid\"},\n\t\t\t\t\t{Label: \"Not paid\", Value: \"unpaid\"},\n\t\t\t\t}})\n\t\t\t}\n\t\t\t@ui.Field(byMethod) {\n\t\t\t\t@ui.Select(ui.SelectProps{Control: byMethod.Control(), Options: []ui.SelectOption{\n\t\t\t\t\t{Label: \"Cash\", Value: \"cash\"},\n\t\t\t\t\t{Label: \"Card\", Value: \"card\"},\n\t\t\t\t}})\n\t\t\t}\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tChosen on the server:\n\t\t\t\t<span id=\"filter-chosen\" class=\"font-medium text-foreground\">{ strconv.Quote(s.status) }</span>\n\t\t\t</p>\n\t\t\t@ui.Button(ui.ButtonProps{ID: \"filter-reset\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"reset\"))}) {\n\t\t\t\tShow all\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSelectForm() Example { return &selectForm{} }\n\ntype selectForm struct{ name, fruit string }\n\nfunc (s *selectForm) handle(e *Event) {\n\ts.name, s.fruit = e.get(\"name\"), e.get(\"fruit\")\n}\n\ntempl (s *selectForm) view() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t<form\n\t\t\tid=\"fruit-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\t>\n\t\t\t<div class=\"grid gap-2\">\n\t\t\t\t@ui.Label(ui.LabelProps{ID: \"form-name-label\", For: \"form-name\"}) {\n\t\t\t\t\tName\n\t\t\t\t}\n\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\tControl: ui.Control{ID: \"form-name\", Name: \"name\", Value: s.name},\n\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t\t})\n\t\t\t</div>\n\t\t\t<div class=\"grid gap-2\">\n\t\t\t\t@ui.Label(ui.LabelProps{ID: \"form-fruit-label\", For: \"form-fruit\"}) {\n\t\t\t\t\tFavourite fruit\n\t\t\t\t}\n\t\t\t\t@ui.Select(ui.SelectProps{\n\t\t\t\t\tControl:     ui.Control{ID: \"form-fruit\", Name: \"fruit\", Value: s.fruit},\n\t\t\t\t\tPlaceholder: \"Select a fruit\",\n\t\t\t\t\tOptions:     fruits(ctx),\n\t\t\t\t})\n\t\t\t</div>\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tChosen on the server:\n\t\t\t\t<span id=\"form-chosen\" class=\"font-medium text-foreground\">{ s.fruit }</span>\n\t\t\t</p>\n\t\t</form>\n\t</div>\n}\n\nfunc fruits(ctx context.Context) []ui.SelectOption {\n\treturn []ui.SelectOption{\n\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t{Label: \"Mango\", Value: \"mango\"},\n\t\t{Label: \"Orange\", Value: \"orange\"},\n\t\t{Label: \"Pineapple\", Value: \"pineapple\"},\n\t}\n}\n",
+  "groups": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl selectGroups() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"groups-food\", Name: \"food\"},\n\t\t\tLabel:       \"Food\",\n\t\t\tPlaceholder: \"Select a food\",\n\t\t\tClass:       \"w-[200px]\",\n\t\t}) {\n\t\t\t@ui.SelectGroup(ui.PartProps{}) {\n\t\t\t\t@ui.SelectLabel(ui.PartProps{}) {\n\t\t\t\t\tFruits\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"apple\"}) {\n\t\t\t\t\tApple\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"banana\"}) {\n\t\t\t\t\tBanana\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"mango\", Disabled: true}) {\n\t\t\t\t\tMango\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.SelectSeparator(ui.PartProps{})\n\t\t\t@ui.SelectGroup(ui.PartProps{}) {\n\t\t\t\t@ui.SelectLabel(ui.PartProps{}) {\n\t\t\t\t\tVegetables\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"carrot\"}) {\n\t\t\t\t\tCarrot\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"spinach\"}) {\n\t\t\t\t\tSpinach\n\t\t\t\t}\n\t\t\t\t@ui.SelectItem(ui.SelectItemProps{Value: \"tomato\"}) {\n\t\t\t\t\tTomato\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl selectInvalid() {\n\t{{\n\t\tbranch := ui.FieldProps{\n\t\t\tID:     \"example-branch\",\n\t\t\tName:   \"branch\",\n\t\t\tLabel:  \"Branch\",\n\t\t\tErrors: []string{\"Choose a branch.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.Field(branch) {\n\t\t\t@ui.Select(ui.SelectProps{\n\t\t\t\tControl:     branch.Control(),\n\t\t\t\tPlaceholder: \"Choose a branch\",\n\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t{Label: \"Kariakoo\", Value: \"Kariakoo\"},\n\t\t\t\t\t{Label: \"Mlimani\", Value: \"Mlimani\"},\n\t\t\t\t\t{Label: \"Posta\", Value: \"Posta\"},\n\t\t\t\t},\n\t\t\t\tClass: \"w-full\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "many_options": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl selectMany() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"many-item\", Name: \"item\"},\n\t\t\tLabel:       \"Item\",\n\t\t\tPlaceholder: \"Select an item\",\n\t\t\tOptions:     manyOptions(ctx),\n\t\t\tClass:       \"w-[200px]\",\n\t\t})\n\t</div>\n}\n\nfunc manyOptions(ctx context.Context) []ui.SelectOption {\n\toptions := make([]ui.SelectOption, 200)\n\tfor i := range options {\n\t\toptions[i] = ui.SelectOption{Label: fmt.Sprintf(\"Item %v\", i+1), Value: \"item-\" + strconv.Itoa(i+1)}\n\t}\n\treturn options\n}\n",
+  "position": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl selectPosition() {\n\t{{\n\t\tzones := []ui.SelectOption{\n\t\t\t{Label: \"Dar es Salaam\", Value: \"dar\"}, {Label: \"Nairobi\", Value: \"nairobi\"}, {Label: \"Kampala\", Value: \"kampala\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-4 p-6 py-40\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl: ui.Control{ID: \"select-end\"}, Label: \"Ends together\", Placeholder: \"Ends together\",\n\t\t\tOptions: zones, Align: \"end\", Class: \"w-[180px]\", ContentClass: \"min-w-64\",\n\t\t})\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl: ui.Control{ID: \"select-top\"}, Label: \"Opens upwards\", Placeholder: \"Opens upwards\",\n\t\t\tOptions: zones, Side: \"top\", Class: \"w-[180px]\",\n\t\t})\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl selectRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"example-city\", Name: \"city_ar\"},\n\t\t\tLabel:       \"المدينة\",\n\t\t\tPlaceholder: \"اختر المدينة\",\n\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t{Label: \"دار السلام\", Value: \"dar\"},\n\t\t\t\t{Label: \"أروشا\", Value: \"arusha\"},\n\t\t\t\t{Label: \"دودوما\", Value: \"dodoma\"},\n\t\t\t},\n\t\t\tClass: \"w-48\",\n\t\t})\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSelectServerValue() Example { return &selectServerValue{} }\n\ntype selectServerValue struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (s *selectServerValue) tick(n int) { s.count = n }\n\nfunc (s *selectServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\ts.value = e.get(\"fruit\")\n\tcase \"changed\": // the person's choice\n\t\ts.value = e.get(\"value\")\n\t\ts.changes++\n\t}\n}\n\ntempl (s *selectServerValue) view() {\n\t<div id=\"example\" class=\"flex flex-col gap-4 p-6\">\n\t\t@ui.Select(ui.SelectProps{\n\t\t\tControl:     ui.Control{ID: \"server-fruit\", Name: \"fruit\", Value: s.value},\n\t\t\tLabel:       \"Fruit\",\n\t\t\tPlaceholder: \"Select a fruit\",\n\t\t\tOptions:     fruits(ctx),\n\t\t\tOnChange:    moja.Post(\"changed\"),\n\t\t\tClass:       \"w-[180px]\",\n\t\t})\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"server-set-mango\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-fruit\": \"mango\"}),\n\t\t\t}) {\n\t\t\t\tChoose mango\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"server-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-fruit\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"server-value\" class=\"font-medium text-foreground\">{ s.value }</span>\n\t\t\t<span id=\"server-changes\" class=\"sr-only\">{ strconv.Itoa(s.changes) }</span>\n\t\t\t<span id=\"server-tick\" class=\"sr-only\">{ strconv.Itoa(s.count) }</span>\n\t\t</p>\n\t</div>\n}\n\nfunc fruits(ctx context.Context) []ui.SelectOption {\n\treturn []ui.SelectOption{\n\t\t{Label: \"Apple\", Value: \"apple\"},\n\t\t{Label: \"Banana\", Value: \"banana\"},\n\t\t{Label: \"Mango\", Value: \"mango\"},\n\t\t{Label: \"Orange\", Value: \"orange\"},\n\t\t{Label: \"Pineapple\", Value: \"pineapple\"},\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Select",
+   "call": "Select(p SelectProps)",
+   "doc": "Select is a button that opens a list of options to choose one from.",
+   "props": "SelectProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the id of the select itself: a Label's For names it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": "Options are drawn before the children, which may be SelectItem and SelectGroup parts."
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": "Placeholder shows while nothing is chosen."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name when no visible Label or Field gives one."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, left or right."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default), center or end."
+    },
+    {
+     "name": "Required",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent when the person chooses, with the parameters id and value. A form does not need it."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the button, ContentClass to the list, Attrs to the wrapper."
+    },
+    {
+     "name": "ContentClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SelectItem",
+   "call": "SelectItem(p SelectItemProps)",
+   "doc": "SelectItem is one option.",
+   "props": "SelectItemProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SelectGroup",
+   "call": "SelectGroup(p PartProps)",
+   "doc": "SelectGroup is a group of options, named by a SelectLabel inside it.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SelectLabel",
+   "call": "SelectLabel(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SelectSeparator",
+   "call": "SelectSeparator(p PartProps)",
+   "doc": "SelectSeparator is a line between options or groups.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SelectOption",
+   "doc": "SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value (\"All\") is a choice like the others.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

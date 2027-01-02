@@ -1,0 +1,107 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AnimatedNumberProps configures an AnimatedNumber.
+type AnimatedNumberProps struct {
+	// ID is required; each digit's id derives from it so patches animate only
+	// the digits that changed.
+	ID string
+	// Value is an integer (grouped with commas), a string (such as "98.4%"), or
+	// nil (shown as an em dash).
+	Value any
+	Class string
+	Attrs templ.Attributes
+}
+
+type animatedNumberMark struct {
+	at      int
+	mark    string
+	isDigit bool
+	digit   int
+}
+
+// AnimatedNumber renders a number whose digits roll to their new value on change.
+func AnimatedNumber(p AnimatedNumberProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("AnimatedNumber: needs an ID"))
+	}
+	text := animatedNumberText(p.Value)
+	runes := []rune(text)
+	marks := make([]animatedNumberMark, len(runes))
+	for i := range runes {
+		r := runes[len(runes)-1-i]
+		m := animatedNumberMark{at: i, mark: string(r)}
+		if r >= '0' && r <= '9' {
+			m.isDigit = true
+			m.digit = int(r - '0')
+		}
+		marks[i] = m
+	}
+	return animatedNumber(p, text, marks)
+}
+
+func animatedNumberText(v any) string {
+	switch x := v.(type) {
+	case nil:
+		return "—"
+	case int:
+		return grouped(strconv.Itoa(x))
+	case int64:
+		return grouped(strconv.FormatInt(x, 10))
+	case int32:
+		return grouped(strconv.FormatInt(int64(x), 10))
+	case string:
+		return x
+	default:
+		return fmt.Sprint(v)
+	}
+}
+
+templ animatedNumber(p AnimatedNumberProps, text string, marks []animatedNumberMark) {
+	<span
+		id={ p.ID }
+		data-slot="animated-number"
+		class={ moja.CN("inline-block whitespace-nowrap tabular-nums", p.Class) }
+		{ p.Attrs... }
+	>
+		<span class="sr-only">{ text }</span>
+		<span
+			id={ p.ID + "-marks" }
+			aria-hidden="true"
+			dir="ltr"
+			class="inline-flex h-[1.2em] flex-row-reverse overflow-hidden align-bottom leading-[1.2] select-none"
+		>
+			for _, m := range marks {
+				<span
+					if m.isDigit {
+						id={ fmt.Sprintf("%s-%dd", p.ID, m.at) }
+					} else {
+						id={ fmt.Sprintf("%s-%dt", p.ID, m.at) }
+					}
+					class="inline-block"
+				>
+					if m.isDigit {
+						<span
+							data-digit={ strconv.Itoa(m.digit) }
+							class="flex flex-col transition-[translate] duration-(--motion-slow) ease-enter"
+							style={ templ.SafeCSS("translate: 0 -" + strconv.Itoa(m.digit*10) + "%") }
+						>
+							for n := 0; n <= 9; n++ {
+								<span class="h-[1.2em]">{ strconv.Itoa(n) }</span>
+							}
+						</span>
+					} else {
+						<span class="whitespace-pre">{ m.mark }</span>
+					}
+				</span>
+			}
+		</span>
+	</span>
+}

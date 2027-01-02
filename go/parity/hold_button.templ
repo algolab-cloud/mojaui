@@ -1,0 +1,33 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["hold_button"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return holdButtonCase(ui.HoldButtonProps{ID: "h", OnConfirm: moja.Post("delete")}, "Hold to delete")
+		case "primary tone":
+			return holdButtonCase(ui.HoldButtonProps{
+				ID: "h", OnConfirm: moja.Post("send"),
+				Tone: "primary", Variant: "secondary", Size: "sm", Duration: 800,
+			}, "Hold to send")
+		case "custom again and disabled":
+			return holdButtonCase(ui.HoldButtonProps{
+				ID: "h", OnConfirm: moja.Post("go"),
+				AgainText: "Once more", Disabled: true, Class: "w-40",
+			}, "Hold")
+		default:
+			return nil
+		}
+	}
+}
+
+templ holdButtonCase(p ui.HoldButtonProps, label string) {
+	@ui.HoldButton(p) {
+		{ label }
+	}
+}

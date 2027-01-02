@@ -1,0 +1,169 @@
+package examples
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("time_chart/calls_by_hour", timeChartCallsByHour)
+	static("time_chart/empty_days", timeChartEmptyDays)
+	static("time_chart/hover", timeChartHover)
+	static("time_chart/single_series", timeChartSingleSeries)
+	static("time_chart/totals", timeChartTotals)
+}
+
+func timeChartNums(vals ...float64) []*float64 {
+	out := make([]*float64, len(vals))
+	for i, v := range vals {
+		out[i] = new(v)
+	}
+	return out
+}
+
+templ timeChartCallsByHour() {
+	<div id="example" class="w-full max-w-3xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  tr(ctx, "Today's calls by hour"),
+			XLabel: tr(ctx, "Hour"),
+			Every:  2,
+			Note:   tr(ctx, "Calls"),
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Staff"), Color: "chart-1"},
+				{Name: tr(ctx, "AI"), Color: "chart-3"},
+				{Name: tr(ctx, "Missed"), Color: "destructive", Hatch: true},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: "08", Values: timeChartNums(2, 1, 0)},
+				{Label: "09", Values: timeChartNums(5, 3, 1)},
+				{Label: "10", Values: timeChartNums(7, 5, 2)},
+				{Label: "11", Values: timeChartNums(6, 6, 1)},
+				{Label: "12", Values: timeChartNums(4, 4, 3)},
+				{Label: "13", Values: timeChartNums(3, 5, 2)},
+				{Label: "14", Values: timeChartNums(6, 7, 1)},
+				{Label: "15", Values: timeChartNums(8, 6, 0)},
+				{Label: "16", Values: timeChartNums(5, 4, 1)},
+				{Label: "17", Values: timeChartNums(2, 3, 0)},
+			},
+			Cap: &ui.TimeChartCap{Value: 16, Label: tr(ctx, "16 channels")},
+		})
+	</div>
+}
+
+func timeChartEmptyDaysData() []ui.TimeChartColumn {
+	counts := []float64{4, 7, 3, 0, 0, 9, 6, 8, 5, 0, 0, 11, 7, 4}
+	out := make([]ui.TimeChartColumn, len(counts))
+	for i, n := range counts {
+		out[i] = ui.TimeChartColumn{Label: strconv.Itoa(i + 1), Values: timeChartNums(n)}
+	}
+	return out
+}
+
+templ timeChartEmptyDays() {
+	<div id="example" class="w-full max-w-xl">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Title:  tr(ctx, "Orders in two weeks"),
+			XLabel: tr(ctx, "Day"),
+			Every:  2,
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Orders"), Color: "chart-2"},
+			},
+			Data: timeChartEmptyDaysData(),
+		})
+	</div>
+}
+
+func timeChartHoverData() []ui.TimeChartColumn {
+	rows := [][3]int{
+		{2, 1, 8},
+		{5, 0, 9},
+		{9, 2, 10},
+		{12, 3, 11},
+		{7, 1, 12},
+		{4, 0, 13},
+		{8, 2, 14},
+		{11, 1, 15},
+		{6, 1, 16},
+		{3, 0, 17},
+	}
+	out := make([]ui.TimeChartColumn, len(rows))
+	for i, r := range rows {
+		out[i] = ui.TimeChartColumn{
+			Label:  fmt.Sprintf("%02d", r[2]),
+			Values: timeChartNums(float64(r[0]), float64(r[1])),
+		}
+	}
+	return out
+}
+
+templ timeChartHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:      "example-chart",
+			Animate: true,
+			Values:  "hover",
+			Hover:   "dim",
+			Title:   tr(ctx, "Today's calls by hour"),
+			XLabel:  tr(ctx, "Hour"),
+			Every:   2,
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Staff"), Color: "chart-1"},
+				{Name: tr(ctx, "Missed"), Color: "chart-2", Hatch: true},
+			},
+			Data: timeChartHoverData(),
+		})
+	</div>
+}
+
+templ timeChartSingleSeries() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:     "example-chart",
+			Framed: true,
+			Height: 140,
+			Title:  tr(ctx, "New customers this week"),
+			XLabel: tr(ctx, "Day"),
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Customers"), Color: "chart-1"},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: tr(ctx, "Mon"), Values: timeChartNums(12)},
+				{Label: tr(ctx, "Tue"), Values: timeChartNums(18)},
+				{Label: tr(ctx, "Wed"), Values: timeChartNums(9)},
+				{Label: tr(ctx, "Thu"), Values: timeChartNums(22)},
+				{Label: tr(ctx, "Fri"), Values: timeChartNums(27)},
+				{Label: tr(ctx, "Sat"), Values: timeChartNums(14)},
+				{Label: tr(ctx, "Sun"), Values: timeChartNums(6)},
+			},
+		})
+	</div>
+}
+
+templ timeChartTotals() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.TimeChart(ui.TimeChartProps{
+			ID:      "example-chart",
+			Animate: true,
+			Framed:  true,
+			Values:  "totals",
+			Height:  150,
+			Max:     new(32.0),
+			Title:   tr(ctx, "New customers this week"),
+			XLabel:  tr(ctx, "Day"),
+			Series: []ui.TimeChartSeries{
+				{Name: tr(ctx, "Customers"), Color: "chart-3"},
+			},
+			Data: []ui.TimeChartColumn{
+				{Label: tr(ctx, "Mon"), Values: timeChartNums(12)},
+				{Label: tr(ctx, "Tue"), Values: timeChartNums(18)},
+				{Label: tr(ctx, "Wed"), Values: timeChartNums(9)},
+				{Label: tr(ctx, "Thu"), Values: timeChartNums(22)},
+				{Label: tr(ctx, "Fri"), Values: timeChartNums(27)},
+			},
+		})
+	</div>
+}

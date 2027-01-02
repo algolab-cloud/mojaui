@@ -1,0 +1,56 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["date_picker"] = func(name string) templ.Component {
+		p := ui.DatePickerProps{Control: ui.Control{ID: "dp", Name: "due"}, Label: "Due"}
+		switch name {
+		case "single empty":
+		case "single value sm":
+			p.Value, p.Size, p.Side, p.Align = "2026-10-16", "sm", "top", "end"
+			p.Class, p.ContentClass = "w-60", "p-1"
+		case "single disabled required":
+			p.Value, p.Disabled, p.Required, p.Placeholder = "2026-10-16", true, true, "Choose"
+		case "single with presets":
+			p.Value, p.ShowToday, p.Today = "2026-10-16", true, "2026-10-16"
+			p.Presets = []ui.DatePickerPreset{{Value: "2026-10-23", Content: datePickerCaseText("Next week")}}
+		case "single with bounds and dropdown":
+			p.Min, p.Max = "2026-01-01", "2026-12-31"
+			p.Unavailable = []string{"2026-10-20"}
+			p.Caption = "dropdown"
+			p.WeekStartsOn = new(1)
+		case "single with time":
+			p.Name, p.Label, p.Value, p.Time, p.DefaultTime = "at", "When", "2026-10-16T14:30", true, "08:00"
+		case "single with time empty":
+			p.Name, p.Label, p.Time, p.DefaultTime = "at", "When", true, "08:00"
+		case "range empty":
+			p.Mode, p.Name, p.Label = "range", "stay", "Stay"
+		case "range value with periods":
+			p.Mode, p.Name, p.EndName, p.Label = "range", "stay", "stay_end", "Stay"
+			p.Values = []string{"2026-10-12", "2026-10-16"}
+			p.MinDays, p.MaxDays = new(2), new(14)
+			p.Periods = []string{"today", "yesterday", "last_7_days"}
+			p.Today = "2026-10-16"
+			p.Presets = []ui.DatePickerPreset{{Values: []string{"2026-10-01", "2026-10-31"}, Content: datePickerCaseText("October")}}
+		case "with an error":
+			return datePickerField(ui.FieldProps{
+				ID: "dp", Name: "due", Label: "Due", Value: "",
+				Description: "Required date", Errors: []string{"Required"},
+			})
+		default:
+			return nil
+		}
+		return ui.DatePicker(p)
+	}
+}
+
+templ datePickerCaseText(s string) {
+	{ s }
+}
+
+templ datePickerField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.DatePicker(ui.DatePickerProps{Control: p.Control()})
+	}
+}

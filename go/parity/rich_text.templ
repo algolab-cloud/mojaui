@@ -1,0 +1,82 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["rich_text"] = func(name string) templ.Component {
+		switch name {
+		case "no toolbar":
+			return ui.RichText(ui.RichTextProps{
+				Control: ui.Control{ID: "rt-none", Name: "body"},
+				Label:   "Note",
+				Toolbar: "none",
+				NoSlash: true,
+			})
+		case "floating with counter and no limit":
+			return ui.RichText(ui.RichTextProps{
+				Control: ui.Control{ID: "rt-float", Name: "body"},
+				Label:   "Note",
+				Toolbar: "floating",
+				Counter: true,
+				Variant: "filled",
+			})
+		case "with mentions and required form":
+			return ui.RichText(ui.RichTextProps{
+				Control:  ui.Control{ID: "rt-m", Name: "body"},
+				Label:    "Note",
+				Form:     "f1",
+				Required: true,
+				Debounce: "150",
+				Mentions: []ui.RichTextMention{
+					{ID: "1", Label: "Amina", Description: "Shop"},
+					{ID: "2", Label: "Baraka"},
+				},
+				OnMention:    moja.Post("find"),
+				Tools:        []string{"bold", "italic", "link"},
+				Class:        "mt-2",
+				ContentClass: "min-h-40",
+				Actions:      richTextPostButton(),
+			})
+		case "field with error":
+			return richTextField(ui.FieldProps{
+				ID:          "rt-err",
+				Name:        "body",
+				Label:       "Body",
+				Description: "Write here",
+				Errors:      []string{"Required"},
+			})
+		case "content empty fallback":
+			return richTextEmptyContent()
+		case "content with doc":
+			return ui.RichTextContent(ui.RichTextContentProps{
+				Value: moja.NewRichText("Hello world"),
+				Class: "mt-2",
+			})
+		}
+		return nil
+	}
+}
+
+templ richTextPostButton() {
+	@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm"}) {
+		Post
+	}
+}
+
+templ richTextField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.RichText(ui.RichTextProps{
+			Control: p.Control(),
+			Tools:   []string{"bold", "italic"},
+		})
+	}
+}
+
+templ richTextEmptyContent() {
+	@ui.RichTextContent(ui.RichTextContentProps{Class: "text-muted-foreground"}) {
+		Nothing yet
+	}
+}

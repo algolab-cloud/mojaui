@@ -1,0 +1,68 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["collapsible"] = func(name string) templ.Component {
+		switch name {
+		case "closed":
+			return collapsibleClosed()
+		case "open":
+			return collapsibleOpen()
+		case "no id":
+			return collapsibleNoID()
+		case "server owned closed":
+			return collapsibleServerOwned("c3", false)
+		case "server owned open":
+			return collapsibleServerOwned("c4", true)
+		}
+		return nil
+	}
+}
+
+templ collapsibleClosed() {
+	@ui.Collapsible(ui.CollapsibleProps{ID: "c1"}) {
+		@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{}) {
+			More
+		}
+		@ui.CollapsibleContent(ui.PartProps{}) {
+			Body
+		}
+	}
+}
+
+templ collapsibleOpen() {
+	@ui.Collapsible(ui.CollapsibleProps{ID: "c2", Open: true, Class: "gap-2"}) {
+		@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{Label: "Details", Class: "font-medium"}) {
+			More
+		}
+		@ui.CollapsibleContent(ui.PartProps{Class: "mt-2"}) {
+			Body
+		}
+	}
+}
+
+templ collapsibleNoID() {
+	@ui.Collapsible(ui.CollapsibleProps{}) {
+		@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{}) {
+			More
+		}
+		@ui.CollapsibleContent(ui.PartProps{}) {
+			Body
+		}
+	}
+}
+
+templ collapsibleServerOwned(id string, open bool) {
+	@ui.Collapsible(ui.CollapsibleProps{ID: id, Open: open, OnOpenChange: moja.Post("toggle")}) {
+		@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{For: id, Open: open, OnOpenChange: moja.Post("toggle")}) {
+			More
+		}
+		@ui.CollapsibleContent(ui.PartProps{}) {
+			Body
+		}
+	}
+}

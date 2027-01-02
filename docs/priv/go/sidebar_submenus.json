@@ -1,0 +1,329 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSubmenusBasic() Example { return &sidebarSubmenusBasic{page: \"first\"} }\n\ntype sidebarSubmenusBasic struct{ page string }\n\nfunc (s *sidebarSubmenusBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\ntempl (s *sidebarSubmenusBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSubmenus(ui.SidebarSubmenusProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tItems:        sidebarSubmenusItems(ctx),\n\t\t\tCurrent:      s.page,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSubmenusArticle()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSubmenusItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"start\",\n\t\t\tLabel: \"Getting started\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"install\", Label: \"Installation\", Patch: \"?page=install\"},\n\t\t\t\t{ID: \"first\", Label: \"First steps\", Patch: \"?page=first\"},\n\t\t\t\t{ID: \"import\", Label: \"Import data\", Patch: \"?page=import\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"sales\",\n\t\t\tLabel: \"Sales\",\n\t\t\tIcon:  \"shopping-cart\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"new_order\", Label: \"New order\", Patch: \"?page=new_order\"},\n\t\t\t\t{ID: \"returns\", Label: \"Returns\", Patch: \"?page=returns\"},\n\t\t\t\t{ID: \"delivery\", Label: \"Delivery\", Patch: \"?page=delivery\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"money\",\n\t\t\tLabel: \"Payments\",\n\t\t\tIcon:  \"credit-card\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"cash\", Label: \"Cash\", Patch: \"?page=cash\"},\n\t\t\t\t{ID: \"phone_pay\", Label: \"By phone\", Patch: \"?page=phone_pay\"},\n\t\t\t\t{ID: \"refunds\", Label: \"Refunds\", Patch: \"?page=refunds\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"roles\", Label: \"Roles\", Patch: \"?page=roles\"},\n\t\t\t\t{ID: \"invites\", Label: \"Invitations\", Patch: \"?page=invites\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"help\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=help\"},\n\t}\n}\n\ntempl sidebarSubmenusArticle() {\n\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t<p class=\"text-muted-foreground\">\n\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t<p>\n\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t<p>\n\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t</article>\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSubmenusLoading() Example { return &sidebarSubmenusLoading{page: \"first\"} }\n\ntype sidebarSubmenusLoading struct{ page string }\n\nfunc (s *sidebarSubmenusLoading) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\ntempl (s *sidebarSubmenusLoading) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSubmenus(ui.SidebarSubmenusProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tCurrent:      s.page,\n\t\t\tLoading:      true,\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSubmenusArticle()\n\t\t}\n\t</div>\n}\n\ntempl sidebarSubmenusArticle() {\n\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t<p class=\"text-muted-foreground\">\n\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t<p>\n\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t<p>\n\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t</article>\n}\n",
+  "open": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSubmenusOpen() Example { return &sidebarSubmenusOpen{page: \"first\"} }\n\ntype sidebarSubmenusOpen struct{ page string }\n\nfunc (s *sidebarSubmenusOpen) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\ntempl (s *sidebarSubmenusOpen) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSubmenus(ui.SidebarSubmenusProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tItems:        sidebarSubmenusItems(ctx),\n\t\t\tCurrent:      s.page,\n\t\t\tSubmenus:     \"open\",\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSubmenusArticle()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSubmenusItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"start\",\n\t\t\tLabel: \"Getting started\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"install\", Label: \"Installation\", Patch: \"?page=install\"},\n\t\t\t\t{ID: \"first\", Label: \"First steps\", Patch: \"?page=first\"},\n\t\t\t\t{ID: \"import\", Label: \"Import data\", Patch: \"?page=import\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"sales\",\n\t\t\tLabel: \"Sales\",\n\t\t\tIcon:  \"shopping-cart\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"new_order\", Label: \"New order\", Patch: \"?page=new_order\"},\n\t\t\t\t{ID: \"returns\", Label: \"Returns\", Patch: \"?page=returns\"},\n\t\t\t\t{ID: \"delivery\", Label: \"Delivery\", Patch: \"?page=delivery\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"money\",\n\t\t\tLabel: \"Payments\",\n\t\t\tIcon:  \"credit-card\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"cash\", Label: \"Cash\", Patch: \"?page=cash\"},\n\t\t\t\t{ID: \"phone_pay\", Label: \"By phone\", Patch: \"?page=phone_pay\"},\n\t\t\t\t{ID: \"refunds\", Label: \"Refunds\", Patch: \"?page=refunds\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"roles\", Label: \"Roles\", Patch: \"?page=roles\"},\n\t\t\t\t{ID: \"invites\", Label: \"Invitations\", Patch: \"?page=invites\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"help\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=help\"},\n\t}\n}\n\ntempl sidebarSubmenusArticle() {\n\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t<p class=\"text-muted-foreground\">\n\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t<p>\n\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t<p>\n\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t</article>\n}\n",
+  "search": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSubmenusSearch() Example { return &sidebarSubmenusSearch{page: \"first\"} }\n\ntype sidebarSubmenusSearch struct {\n\tpage string\n\tq    string\n}\n\nfunc (s *sidebarSubmenusSearch) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"first\"\n\t}\n}\n\nfunc (s *sidebarSubmenusSearch) handle(e *Event) {\n\tif e.Name == \"search\" {\n\t\ts.q = e.get(\"q\")\n\t}\n}\n\ntempl (s *sidebarSubmenusSearch) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSubmenus(ui.SidebarSubmenusProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Handbook\",\n\t\t\tBrandNote:    \"For the whole team\",\n\t\t\tBrandIcon:    \"scroll-text\",\n\t\t\tItems:        sidebarSubmenusFilter(sidebarSubmenusItems(ctx), s.q),\n\t\t\tCurrent:      s.page,\n\t\t\tSearch:       &s.q,\n\t\t\tOnSearch:     moja.Post(\"search\"),\n\t\t\tSubmenus:     \"open\",\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSubmenusArticle()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSubmenusItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"start\",\n\t\t\tLabel: \"Getting started\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"install\", Label: \"Installation\", Patch: \"?page=install\"},\n\t\t\t\t{ID: \"first\", Label: \"First steps\", Patch: \"?page=first\"},\n\t\t\t\t{ID: \"import\", Label: \"Import data\", Patch: \"?page=import\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"sales\",\n\t\t\tLabel: \"Sales\",\n\t\t\tIcon:  \"shopping-cart\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"new_order\", Label: \"New order\", Patch: \"?page=new_order\"},\n\t\t\t\t{ID: \"returns\", Label: \"Returns\", Patch: \"?page=returns\"},\n\t\t\t\t{ID: \"delivery\", Label: \"Delivery\", Patch: \"?page=delivery\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"money\",\n\t\t\tLabel: \"Payments\",\n\t\t\tIcon:  \"credit-card\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"cash\", Label: \"Cash\", Patch: \"?page=cash\"},\n\t\t\t\t{ID: \"phone_pay\", Label: \"By phone\", Patch: \"?page=phone_pay\"},\n\t\t\t\t{ID: \"refunds\", Label: \"Refunds\", Patch: \"?page=refunds\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"roles\", Label: \"Roles\", Patch: \"?page=roles\"},\n\t\t\t\t{ID: \"invites\", Label: \"Invitations\", Patch: \"?page=invites\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"help\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=help\"},\n\t}\n}\n\ntempl sidebarSubmenusArticle() {\n\t<article class=\"max-w-prose space-y-4 text-sm leading-relaxed\">\n\t\t<h1 class=\"text-xl font-semibold tracking-tight\">First steps</h1>\n\t\t<p class=\"text-muted-foreground\">\n\t\t\tThree things to do on your first day, in about ten minutes.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Add what you sell</h2>\n\t\t<p>\n\t\t\tGive each product a name and a price. You can add pictures later.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Invite the people you work with</h2>\n\t\t<p>\n\t\t\tEach person gets a sign-in of their own, so you always know who did what.\n\t\t</p>\n\t\t<h2 class=\"pt-2 font-medium\">Make a first order</h2>\n\t\t<p>Try it with a small one. A test order can be deleted.</p>\n\t</article>\n}\n\nfunc sidebarSubmenusFilter(items []ui.SidebarNavItem, q string) []ui.SidebarNavItem {\n\tq = strings.ToLower(strings.TrimSpace(q))\n\tfits := func(item ui.SidebarNavItem) bool {\n\t\treturn strings.Contains(strings.ToLower(item.Label), q)\n\t}\n\tvar out []ui.SidebarNavItem\n\tfor _, item := range items {\n\t\tvar children []ui.SidebarNavItem\n\t\tfor _, child := range item.Children {\n\t\t\tif fits(child) {\n\t\t\t\tchildren = append(children, child)\n\t\t\t}\n\t\t}\n\t\tif fits(item) {\n\t\t\tout = append(out, item)\n\t\t} else if len(children) > 0 {\n\t\t\tcopy := item\n\t\t\tcopy.Children = children\n\t\t\tout = append(out, copy)\n\t\t}\n\t}\n\treturn out\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarSubmenus",
+   "call": "SidebarSubmenus(p SidebarSubmenusProps)",
+   "doc": "SidebarSubmenus renders a page with a two-level sidebar and optional search.",
+   "props": "SidebarSubmenusProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Submenus",
+     "type": "string",
+     "doc": "\"collapsible\" (default) or \"open\"."
+    },
+    {
+     "name": "Search",
+     "type": "*string",
+     "doc": "Search is the current search text; nil hides the search box."
+    },
+    {
+     "name": "OnSearch",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "SearchLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarSubNav",
+   "call": "SidebarSubNav(p SidebarSubNavProps)",
+   "doc": "SidebarSubNav renders a two-level menu for a sidebar.",
+   "props": "SidebarSubNavProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SB",
+     "type": "SidebarContext",
+     "doc": ""
+    },
+    {
+     "name": "Submenus",
+     "type": "string",
+     "doc": "\"collapsible\" (default) or \"open\"."
+    },
+    {
+     "name": "Rail",
+     "type": "bool",
+     "doc": "Rail opens submenus as dropdown menus when the sidebar collapses to icons."
+    }
+   ]
+  },
+  {
+   "name": "SidebarSearch",
+   "call": "SidebarSearch(p SidebarSearchProps)",
+   "doc": "SidebarSearch renders a search field that hides when collapsed to icons.",
+   "props": "SidebarSearchProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSearch",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarNavSkeleton",
+   "call": "SidebarNavSkeleton(p SidebarNavSkeletonProps)",
+   "doc": "SidebarNavSkeleton renders placeholder menu rows while loading.",
+   "props": "SidebarNavSkeletonProps",
+   "fields": [
+    {
+     "name": "Rows",
+     "type": "int",
+     "doc": "Rows defaults to 6."
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarContext",
+   "doc": "SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (\"\" on desktop, \"-mobile\" in the sheet).",
+   "fields": [
+    {
+     "name": "Mobile",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

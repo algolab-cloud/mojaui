@@ -1,0 +1,102 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dateInputBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{ID: \"example-birth-label\", For: \"example-birth\"}) {\n\t\t\t\tDate of birth\n\t\t\t}\n\t\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-birth\", Name: \"birth\", Value: \"1994-03-08\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{ID: \"example-issued-label\", For: \"example-issued\"}) {\n\t\t\t\tDate of issue\n\t\t\t}\n\t\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-issued\", Name: \"issued\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "bounds": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dateInputBounds() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-2\">\n\t\t@ui.Label(ui.LabelProps{ID: \"example-delivery-label\", For: \"example-delivery\"}) {\n\t\t\tDelivery date\n\t\t}\n\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-delivery\", Name: \"delivery\"},\n\t\t\tMin:      \"2027-01-04\",\n\t\t\tMax:      \"2027-03-31\",\n\t\t\tCalendar: true,\n\t\t})\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tFrom 4 January to 31 March 2027.\n\t\t</p>\n\t</div>\n}\n",
+  "calendar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dateInputCalendar() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-2\">\n\t\t@ui.Label(ui.LabelProps{ID: \"example-travel-label\", For: \"example-travel\"}) {\n\t\t\tTravel date\n\t\t}\n\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-travel\", Name: \"travel\", Value: \"2026-12-22\"},\n\t\t\tCalendar: true,\n\t\t})\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateInputForm() Example { return &dateInputForm{} }\n\ntype dateInputForm struct {\n\ton    string\n\tsaved string\n\tused  bool\n}\n\nfunc (d *dateInputForm) handle(e *Event) {\n\td.on = e.get(\"booking[on]\")\n\tswitch e.Name {\n\tcase \"validate\":\n\t\td.used = moja.Used(e.Form, \"booking[on]\")\n\tcase \"save\":\n\t\td.used = true\n\t\tif d.on != \"\" {\n\t\t\td.saved = d.on\n\t\t} else {\n\t\t\td.saved = \"\"\n\t\t}\n\t}\n}\n\ntempl (d *dateInputForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"booking_on\",\n\t\t\tName:        \"booking[on]\",\n\t\t\tValue:       d.on,\n\t\t\tLabel:       \"Appointment date\",\n\t\t\tDescription: \"The day you would like to come.\",\n\t\t}\n\t\tif d.used && d.on == \"\" {\n\t\t\tfield.Errors = []string{\"can't be blank\"}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.DateInput(ui.DateInputProps{Control: field.Control(), Calendar: true})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\tif d.saved != \"\" {\n\t\t\t\t<p id=\"example-saved\" role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tSaved: <span dir=\"ltr\">{ d.saved }</span>\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dateInputRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"grid w-full max-w-xs gap-2 p-6\">\n\t\t@ui.Label(ui.LabelProps{For: \"date-input-rtl\"}) {\n\t\t\tDelivery date\n\t\t}\n\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\tControl: ui.Control{ID: \"date-input-rtl\", Name: \"date\", Value: \"2027-03-10\"},\n\t\t\tLabel:   \"Delivery date\",\n\t\t})\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateInputServerValue() Example { return &dateInputServerValue{} }\n\ntype dateInputServerValue struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (d *dateInputServerValue) tick(n int) { d.count = n }\n\nfunc (d *dateInputServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\td.value = e.get(\"to\")\n\tcase \"changed\":\n\t\td.value = e.get(\"date\")\n\t\td.changes++\n\t}\n}\n\ntempl (d *dateInputServerValue) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-xs flex-col gap-4\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"changed\"))... } class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{ID: \"example-date-label\", For: \"example-date\"}) {\n\t\t\t\tDue date\n\t\t\t}\n\t\t\t@ui.DateInput(ui.DateInputProps{\n\t\t\t\tControl:  ui.Control{ID: \"example-date\", Name: \"date\", Value: d.value},\n\t\t\t\tCalendar: true,\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-to\": \"2027-02-15\"}),\n\t\t\t}) {\n\t\t\t\tSet a date\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-to\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"example-value\" dir=\"ltr\" class=\"font-medium text-foreground\">{ d.value }</span>\n\t\t\t<span id=\"example-changes\" class=\"sr-only\">{ strconv.Itoa(d.changes) }</span>\n\t\t\t<span id=\"example-tick\" class=\"sr-only\">{ strconv.Itoa(d.count) }</span>\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "DateInput",
+   "call": "DateInput(p DateInputProps)",
+   "doc": "DateInput is a date field made of spin-button parts for day, month and year.",
+   "props": "DateInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the id of the first part, so a Label's For focuses it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Min",
+     "type": "string",
+     "doc": "Min and Max bound the date (\"YYYY-MM-DD\")."
+    },
+    {
+     "name": "Max",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Order",
+     "type": "string",
+     "doc": "Order sets the part order: \"dmy\", \"mdy\" or \"ymd\". Empty follows the locale."
+    },
+    {
+     "name": "Calendar",
+     "type": "bool",
+     "doc": "Calendar adds a button beside the parts that opens a calendar popover."
+    },
+    {
+     "name": "Caption",
+     "type": "string",
+     "doc": "Caption is the calendar's caption: \"dropdown\" (default) or \"label\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default (h-9) or sm (h-8)."
+    },
+    {
+     "name": "Required",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the group's name when no Field or visible Label names it."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the box, Attrs to the wrapper (except aria-describedby and aria-invalid)."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

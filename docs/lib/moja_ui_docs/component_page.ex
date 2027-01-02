@@ -5,11 +5,13 @@ defmodule MojaUIDocs.ComponentPage do
   It comes from the registry entry, the component's module (moduledoc,
   `__components__/0`), its examples, `priv/registry/docs/<name>.sw.md`
   (`MojaUIDocs.SwDoc`) and `priv/registry/docs/<name>.usage.md` (`.usage.sw.md`
-  in Kiswahili, English when that is missing).
+  in Kiswahili, English when that is missing). What it says of the Go edition
+  comes from `MojaUIDocs.GoEdition`; a part with `edition: "liveview"` or `"go"`
+  is for that edition alone.
   """
   use Gettext, backend: MojaUIDocs.Gettext
 
-  alias MojaUIDocs.{Example, Examples, Registry, SwDoc}
+  alias MojaUIDocs.{Example, Examples, GoEdition, Registry, SwDoc}
   alias MojaUIDocsWeb.DocComponents
 
   # A component with a gallery of its own shows a few examples and leads there.
@@ -48,6 +50,9 @@ defmodule MojaUIDocs.ComponentPage do
     description = Registry.description(entry)
     block? = !!(entry && entry["block"])
 
+    go = GoEdition.examples(name)
+    usage = usage(name, locale)
+
     page = %{
       name: name,
       title: Registry.title(name),
@@ -58,10 +63,13 @@ defmodule MojaUIDocs.ComponentPage do
       command: command(name, entry),
       description: description,
       intro: String.trim(if(description, do: drop_lead(intro), else: intro)),
-      usage: usage(name, locale),
+      usage: usage,
+      usage_parts: usage_parts(usage),
       keyboard: keyboard,
       functions: functions,
-      examples: Enum.map(examples, &describe(&1, name, block?)),
+      examples: Enum.map(examples, &describe(&1, name, block?, go)),
+      go?: go != %{},
+      go: GoEdition.reference(name, functions, locale),
       depends_on: (entry && entry["depends_on"]) || [],
       widgets: (entry && entry["js"]) || [],
       source: source(entry)
@@ -77,7 +85,13 @@ defmodule MojaUIDocs.ComponentPage do
 
     with %{module: module} = example when module != nil <-
            Enum.find(Examples.for_component(component), &(&1.name == name)),
-         do: describe(example, component, !!(entry && entry["block"]))
+         do:
+           describe(
+             example,
+             component,
+             !!(entry && entry["block"]),
+             GoEdition.examples(component)
+           )
   end
 
   # A pattern has nothing of its own to install: the command adds its parts.
@@ -90,14 +104,15 @@ defmodule MojaUIDocs.ComponentPage do
 
   defp command(name, _entry), do: "mix moja_ui.add " <> name
 
-  defp describe(example, component, block?) do
+  defp describe(example, component, block?, go) do
     module = example.module
 
     Map.merge(example, %{
       title: if(module, do: module.title(), else: Registry.title(example.name)),
       description: module && Example.description(module),
       full?: block? or (module != nil and Example.full?(module)),
-      code: Examples.host_source(component, example.source)
+      code: Examples.host_source(component, example.source),
+      go: go[example.name]
     })
   end
 
@@ -111,6 +126,21 @@ defmodule MojaUIDocs.ComponentPage do
         {:ok, text} -> if String.trim(text) != "", do: text
         {:error, _} -> nil
       end
+    end)
+  end
+
+  # The sections of the usage text. One with code of LiveView in it, or that
+  # speaks of its events, is for LiveView alone; the others are true of both.
+  defp usage_parts(nil), do: []
+
+  defp usage_parts(text) do
+    text
+    |> String.split(~r/^(?=\#\# )/m, trim: true)
+    |> Enum.chunk_by(&(&1 =~ ~r/```|phx-|handle_event|%\{|LiveView|`on_\w/))
+    |> Enum.map(fn [first | _] = sections ->
+      text = Enum.join(sections)
+      live? = first =~ ~r/```|phx-|handle_event|%\{|LiveView|`on_\w/
+      %{edition: if(live?, do: "liveview"), text: text}
     end)
   end
 
@@ -130,7 +160,9 @@ defmodule MojaUIDocs.ComponentPage do
   defp toc(page) do
     [
       page.install? && h2("install", dgettext("docs", "Installation")),
-      if(page.usage, do: DocComponents.toc(page.usage), else: []),
+      for part <- page.usage_parts, entry <- DocComponents.toc(part.text) do
+        Map.put(entry, :edition, if(page.go?, do: part.edition))
+      end,
       case page.examples do
         [_, _ | _] = [_ | more] ->
           [
@@ -146,9 +178,18 @@ defmodule MojaUIDocs.ComponentPage do
         [
           h2("api", dgettext("docs", "API Reference"))
           | Enum.map(page.functions, fn {fun, _} ->
-              %{level: 3, id: "api-#{fun}", title: to_string(fun)}
+              %{
+                level: 3,
+                id: "api-#{fun}",
+                title: to_string(fun),
+                edition: if(page.go?, do: "liveview")
+              }
             end)
         ]
+      end,
+      if page.go do
+        for %{name: name} <- page.go.parts ++ page.go.types ++ page.go.funcs,
+            do: %{level: 3, id: "go-#{name}", title: name, edition: "go"}
       end,
       page.keyboard && h2("keyboard", dgettext("docs", "Keyboard"))
     ]

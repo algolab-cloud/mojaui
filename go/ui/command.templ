@@ -1,0 +1,541 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+	"unicode"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	commandClass = "flex h-full w-full flex-col overflow-hidden rounded-md " +
+		"bg-popover text-popover-foreground"
+
+	commandDialogClass = "**:data-[slot=command-input-wrapper]:h-12 " +
+		"[&_[data-slot=command-input]]:h-12 " +
+		"[&_[data-slot=command-input-wrapper]_svg]:size-5 " +
+		"[&_[data-slot=command-item]]:px-2 " +
+		"[&_[data-slot=command-item]]:py-3 " +
+		"[&_[data-slot=command-item]_svg]:size-5 " +
+		"[&_[data-slot=command-group]]:px-2 " +
+		"[&_[data-slot=command-group-heading]]:px-2 " +
+		"[&_[data-slot=command-group-heading]]:font-medium " +
+		"[&_[data-slot=command-group-heading]]:text-muted-foreground " +
+		"[&_[data-slot='command-group']:not([hidden])_~_[data-slot='command-group']]:pt-0"
+
+	commandSearchRowClass = "flex h-9 shrink-0 items-center gap-2 border-b px-3 " +
+		"has-[input:focus-visible]:border-ring"
+
+	commandSearchClass = "flex h-10 w-full min-w-0 rounded-md bg-transparent py-3 text-sm " +
+		"outline-hidden placeholder:text-muted-foreground " +
+		"disabled:cursor-not-allowed disabled:opacity-50"
+
+	commandListClass       = "block max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto"
+	commandGroupClass      = "block overflow-hidden p-1 text-foreground"
+	commandGroupLabelClass = "block px-2 py-1.5 text-xs font-medium text-muted-foreground"
+	commandEmptyClass      = "hidden py-6 text-center text-sm data-empty:block"
+
+	commandItemClass = "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 " +
+		"text-sm outline-hidden select-none data-highlighted:bg-accent " +
+		"data-highlighted:text-accent-foreground data-disabled:pointer-events-none " +
+		"data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 " +
+		"[&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground"
+
+	commandSeparatorClass       = "-mx-1 block h-px bg-border"
+	commandShortcutClass        = "ms-auto text-xs tracking-widest text-muted-foreground"
+	commandTriggerShortcutClass = "ms-auto shrink-0 text-xs text-muted-foreground"
+)
+
+func commandIDPart(value string) string {
+	var b strings.Builder
+	for _, r := range value {
+		if r == '%' || unicode.IsSpace(r) {
+			for _, c := range []byte(string(r)) {
+				fmt.Fprintf(&b, "%%%02X", c)
+			}
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func commandOptionID(forID, value string) string {
+	return forID + "-command-option-" + commandIDPart(value)
+}
+
+func commandGroupID(forID, key string) string {
+	return forID + "-command-group-" + commandIDPart(key)
+}
+
+func commandGroupLabelID(forID, key string) string {
+	return forID + "-command-group-" + commandIDPart(commandGroupID(forID, key))
+}
+
+// CommandProps configures an inline Command root.
+type CommandProps struct {
+	ID string
+	// OnSelect runs when a command is chosen by click, Enter or shortcut.
+	OnSelect moja.JS
+	// Class is merged onto <ui-command>, Attrs onto the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+// Command is a search field over a filterable list of commands.
+func Command(p CommandProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Command: needs an ID"))
+	}
+	return commandView(p)
+}
+
+templ commandView(p CommandProps) {
+	<div
+		id={ p.ID }
+		data-moja-id={ p.ID }
+		data-moja-root="attrs"
+		if !p.OnSelect.IsZero() {
+			data-moja-on-select={ p.OnSelect.String() }
+		}
+		class="contents"
+		{ p.Attrs... }
+	>
+		<ui-command
+			data-moja-el
+			data-slot="command"
+			id={ p.ID + "-command" }
+			class={ moja.CN(commandClass, p.Class) }
+			{ moja.PartAttrs()... }
+		>
+			{ children... }
+		</ui-command>
+	</div>
+}
+
+// CommandDialogProps configures a command palette inside a modal dialog.
+type CommandDialogProps struct {
+	ID           string
+	Open         bool
+	OnOpenChange moja.JS
+	OnSelect     moja.JS
+	// Shortcut is a key combination such as "mod+k" that opens the dialog.
+	Shortcut string
+	// Label is the dialog's sr-only title; defaults to "Command palette".
+	Label string
+	// Description is the dialog's sr-only description.
+	Description  string
+	TriggerClass string
+	ContentClass string
+	Class        string
+	// Trigger replaces the default "Search…" label on the trigger button.
+	Trigger templ.Component
+	Attrs   templ.Attributes
+}
+
+// CommandDialog puts a Command list inside a modal dialog opened by a button or shortcut.
+func CommandDialog(p CommandDialogProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("CommandDialog: needs an ID"))
+	}
+	outline, err := ButtonClasses("outline", "")
+	if err != nil {
+		return failed(fmt.Errorf("CommandDialog: %w", err))
+	}
+	triggerClasses := moja.CN(outline, "w-full justify-between font-normal text-muted-foreground", p.TriggerClass)
+	return commandDialogView(p, triggerClasses)
+}
+
+templ commandDialogView(p CommandDialogProps, triggerClasses string) {
+	{{
+		rootAttrs := templ.Attributes{}
+		if !p.OnSelect.IsZero() {
+			rootAttrs["data-moja-on-select"] = p.OnSelect.String()
+		}
+		rootAttrs = moja.Attrs(rootAttrs, p.Attrs)
+	}}
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Strategy:     "attrs",
+		Open:         p.Open,
+		OnOpenChange: p.OnOpenChange,
+		Class:        "contents",
+		Attrs:        rootAttrs,
+	}) {
+		<ui-dialog
+			class="contents"
+			data-moja-el
+			id={ p.ID + "-dialog" }
+			pending-announcement={ moja.T(ctx, "Loading") }
+			{ moja.PartAttrs()... }
+		>
+			<ui-dialog-trigger
+				class="contents"
+				id={ p.ID + "-trigger" }
+				if p.Shortcut != "" {
+					shortcut={ p.Shortcut }
+				}
+				{ moja.PartAttrs()... }
+			>
+				<button
+					type="button"
+					id={ p.ID + "-trigger-button" }
+					class={ triggerClasses }
+					{ moja.PartAttrs()... }
+				>
+					<span class="inline-flex min-w-0 items-center gap-2">
+						@Icon(IconProps{Name: "search", Class: "size-4 shrink-0 opacity-50"})
+						<span class="truncate">
+							if p.Trigger != nil {
+								@p.Trigger
+							} else {
+								{ moja.T(ctx, "Search…") }
+							}
+						</span>
+					</span>
+					if p.Shortcut != "" {
+						<ui-dialog-shortcut
+							id={ p.ID + "-trigger-shortcut" }
+							class={ commandTriggerShortcutClass }
+							phx-update="ignore"
+							{ moja.PartAttrs()... }
+						></ui-dialog-shortcut>
+					}
+				</button>
+			</ui-dialog-trigger>
+			@DialogContent(DialogContentProps{
+				For:       p.ID,
+				HideClose: true,
+				Class:     moja.CN("overflow-hidden p-0", p.ContentClass),
+			}) {
+				@DialogTitle(DialogPartProps{For: p.ID, Class: "sr-only"}) {
+					{ or(p.Label, moja.T(ctx, "Command palette")) }
+				}
+				@DialogDescription(DialogPartProps{For: p.ID, Class: "sr-only"}) {
+					{ or(p.Description, moja.T(ctx, "Search for a command to run")) }
+				}
+				<ui-command
+					data-slot="command"
+					id={ p.ID + "-command" }
+					class={ moja.CN(commandClass, commandDialogClass) }
+					{ moja.PartAttrs()... }
+				>
+					{ children... }
+				</ui-command>
+			}
+		</ui-dialog>
+	}
+}
+
+// CommandInputProps configures the search field of a Command.
+type CommandInputProps struct {
+	For         string
+	Placeholder string
+	Label       string
+	Autofocus   bool
+	Disabled    bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// CommandInput is the search field with its search icon.
+func CommandInput(p CommandInputProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandInput: needs For"))
+	}
+	return commandInputView(p)
+}
+
+templ commandInputView(p CommandInputProps) {
+	{{ placeholder := or(p.Placeholder, moja.T(ctx, "Type a command or search…")) }}
+	{{ label := or(p.Label, placeholder) }}
+	<div data-slot="command-input-wrapper" class={ commandSearchRowClass }>
+		@Icon(IconProps{Name: "search", Class: "size-4 shrink-0 opacity-50"})
+		<ui-command-input
+			id={ p.For + "-command-input-wrap" }
+			class="contents"
+			{ moja.PartAttrs()... }
+		>
+			<input
+				id={ p.For + "-command-input" }
+				data-slot="command-input"
+				type="text"
+				autocomplete="off"
+				autocapitalize="none"
+				spellcheck="false"
+				aria-label={ label }
+				placeholder={ placeholder }
+				autofocus?={ p.Autofocus }
+				disabled?={ p.Disabled }
+				class={ moja.CN(commandSearchClass, p.Class) }
+				{ moja.PartAttrs()... }
+				{ p.Attrs... }
+			/>
+		</ui-command-input>
+	</div>
+}
+
+// CommandPartProps is for Command parts that take For, Class and Attrs.
+type CommandPartProps struct {
+	For   string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CommandList is the scrollable container for command groups and items.
+func CommandList(p CommandPartProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandList: needs For"))
+	}
+	return commandListView(p)
+}
+
+templ commandListView(p CommandPartProps) {
+	<ui-command-list
+		id={ p.For + "-command-list" }
+		data-slot="command-list"
+		class={ moja.CN(commandListClass, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-command-list>
+}
+
+// CommandEmpty shows when no command matches; defaults to "No results".
+func CommandEmpty(p CommandPartProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandEmpty: needs For"))
+	}
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		var buf strings.Builder
+		if err := templ.GetChildren(ctx).Render(ctx, &buf); err != nil {
+			return err
+		}
+		if strings.TrimSpace(buf.String()) == "" {
+			return commandEmptyDefault(p).Render(ctx, w)
+		}
+		return commandEmptyCustom(p).Render(ctx, w)
+	})
+}
+
+templ commandEmptyDefault(p CommandPartProps) {
+	<ui-command-empty
+		id={ p.For + "-command-empty" }
+		data-slot="command-empty"
+		class={ moja.CN(commandEmptyClass, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ moja.T(ctx, "No results") }
+	</ui-command-empty>
+}
+
+templ commandEmptyCustom(p CommandPartProps) {
+	<ui-command-empty
+		id={ p.For + "-command-empty" }
+		data-slot="command-empty"
+		class={ moja.CN(commandEmptyClass, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-command-empty>
+}
+
+// CommandGroupProps configures a group of related CommandItem rows.
+type CommandGroupProps struct {
+	For     string
+	Key     string
+	Heading string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// CommandGroup groups related commands with an optional heading.
+func CommandGroup(p CommandGroupProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandGroup: needs For"))
+	}
+	if p.Key == "" {
+		return failed(errors.New("CommandGroup: needs a Key"))
+	}
+	return commandGroupView(p)
+}
+
+templ commandGroupView(p CommandGroupProps) {
+	<ui-command-group
+		id={ commandGroupID(p.For, p.Key) }
+		data-slot="command-group"
+		class={ moja.CN(commandGroupClass, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		if p.Heading != "" {
+			<ui-command-group-label
+				id={ commandGroupLabelID(p.For, p.Key) }
+				data-slot="command-group-heading"
+				class={ commandGroupLabelClass }
+				{ moja.PartAttrs()... }
+			>
+				{ p.Heading }
+			</ui-command-group-label>
+		}
+		{ children... }
+	</ui-command-group>
+}
+
+// CommandItemProps configures one command row or link.
+type CommandItemProps struct {
+	For   string
+	Value string
+	// Label overrides the text matched by the filter.
+	Label string
+	// Icon is a built-in icon name drawn before the text.
+	Icon string
+	// Keywords are extra words matched by the filter.
+	Keywords string
+	// Shortcut binds a key combination that runs the command.
+	Shortcut string
+	// Hint displays a key combination without binding it.
+	Hint     string
+	Disabled bool
+	Href     string
+	Patch    string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// CommandItem is one runnable command or navigation link inside CommandList.
+func CommandItem(p CommandItemProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandItem: needs For"))
+	}
+	if p.Value == "" {
+		return failed(errors.New("CommandItem: needs a Value"))
+	}
+	return commandItemView(p)
+}
+
+templ commandItemView(p CommandItemProps) {
+	{{ itemID := commandOptionID(p.For, p.Value) }}
+	{{ classes := moja.CN(commandItemClass, p.Class) }}
+	{{ isLink := p.Href != "" || p.Patch != "" }}
+	if isLink {
+		<ui-command-item
+			as-child
+			value={ p.Value }
+			if p.Label != "" {
+				label={ p.Label }
+			}
+			if p.Keywords != "" {
+				keywords={ p.Keywords }
+			}
+			disabled?={ p.Disabled }
+			if p.Shortcut != "" {
+				shortcut={ p.Shortcut }
+			}
+			class="contents"
+			{ moja.PartAttrs()... }
+		>
+			<a
+				id={ itemID }
+				if p.Patch != "" {
+					{ moja.PatchLink(p.Patch)... }
+				} else {
+					href={ p.Href }
+				}
+				data-slot="command-item"
+				class={ classes }
+				{ moja.PartAttrs()... }
+				{ p.Attrs... }
+			>
+				@commandItemBody(itemID, p.Icon, p.Shortcut, p.Hint) {
+					{ children... }
+				}
+			</a>
+		</ui-command-item>
+	} else {
+		<ui-command-item
+			id={ itemID }
+			data-slot="command-item"
+			value={ p.Value }
+			if p.Label != "" {
+				label={ p.Label }
+			}
+			if p.Keywords != "" {
+				keywords={ p.Keywords }
+			}
+			disabled?={ p.Disabled }
+			if p.Shortcut != "" {
+				shortcut={ p.Shortcut }
+			}
+			class={ classes }
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			@commandItemBody(itemID, p.Icon, p.Shortcut, p.Hint) {
+				{ children... }
+			}
+		</ui-command-item>
+	}
+}
+
+templ commandItemBody(itemID, icon, shortcut, hint string) {
+	if icon != "" {
+		<ui-command-item-icon id={ itemID + "-icon" } { moja.PartAttrs()... }>
+			@Icon(IconProps{Name: icon})
+		</ui-command-item-icon>
+	}
+	<ui-command-item-text id={ itemID + "-text" } { moja.PartAttrs()... }>
+		{ children... }
+	</ui-command-item-text>
+	if shortcut != "" {
+		<ui-command-shortcut
+			id={ itemID + "-shortcut" }
+			class={ commandShortcutClass }
+			phx-update="ignore"
+			{ moja.PartAttrs()... }
+		></ui-command-shortcut>
+	}
+	if hint != "" {
+		<ui-command-shortcut
+			id={ itemID + "-hint" }
+			shortcut={ hint }
+			class={ commandShortcutClass }
+			phx-update="ignore"
+			{ moja.PartAttrs()... }
+		></ui-command-shortcut>
+	}
+}
+
+// CommandSeparatorProps configures a separator line inside CommandList.
+type CommandSeparatorProps struct {
+	For   string
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CommandSeparator is a line between items or groups, hidden while filtered.
+func CommandSeparator(p CommandSeparatorProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("CommandSeparator: needs For"))
+	}
+	return commandSeparatorView(p)
+}
+
+templ commandSeparatorView(p CommandSeparatorProps) {
+	<ui-command-separator
+		id={ or(p.ID, p.For+"-command-separator") }
+		data-slot="command-separator"
+		class={ moja.CN(commandSeparatorClass, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	></ui-command-separator>
+}

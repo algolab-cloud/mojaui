@@ -1,0 +1,147 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarDialogSection is one section button in a SidebarDialog.
+type SidebarDialogSection struct {
+	ID    string
+	Label string
+	Icon  string
+}
+
+// SidebarDialogProps configures a settings dialog with section navigation on the side.
+type SidebarDialogProps struct {
+	// ID and Title are required.
+	ID           string
+	Title        string
+	Description  string
+	Sections     []SidebarDialogSection
+	Section      string
+	OnSection    moja.JS
+	Open         bool
+	OnOpenChange moja.JS
+	Loading      bool
+	// Trigger renders a DialogTrigger button; TriggerVariant defaults to "outline".
+	Trigger        templ.Component
+	TriggerVariant string
+	Footer         templ.Component
+	Class          string
+	Attrs          templ.Attributes
+}
+
+// SidebarDialog renders a modal settings window with a sidebar of sections.
+func SidebarDialog(p SidebarDialogProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarDialog: needs an ID"))
+	case p.Title == "":
+		return failed(errors.New("SidebarDialog: needs a Title"))
+	}
+	return sidebarDialog(p)
+}
+
+func sidebarDialogHeading(sections []SidebarDialogSection, current string) string {
+	for _, s := range sections {
+		if s.ID == current {
+			return s.Label
+		}
+	}
+	return ""
+}
+
+templ sidebarDialog(p SidebarDialogProps) {
+	{{ heading := sidebarDialogHeading(p.Sections, p.Section) }}
+	@Dialog(DialogProps{ID: p.ID, Open: p.Open, OnOpenChange: p.OnOpenChange, Attrs: p.Attrs}) {
+		if p.Trigger != nil {
+			@DialogTrigger(DialogTriggerProps{For: p.ID, Variant: or(p.TriggerVariant, "outline")}) {
+				@p.Trigger
+			}
+		}
+		@DialogContent(DialogContentProps{
+			For:   p.ID,
+			Class: moja.CN("h-128 max-h-[calc(100svh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-2xl lg:max-w-4xl", p.Class),
+		}) {
+			<div class="flex min-h-0 min-w-0 max-md:flex-col">
+				<div class="flex shrink-0 flex-col bg-sidebar text-sidebar-foreground max-md:border-b md:w-56 md:overflow-y-auto md:border-e">
+					@DialogTitle(DialogPartProps{For: p.ID, Class: "px-4 pt-4 pb-2 text-base"}) {
+						{ p.Title }
+					}
+					if p.Description != "" {
+						@DialogDescription(DialogPartProps{For: p.ID, Class: "sr-only"}) {
+							{ p.Description }
+						}
+					}
+					<nav aria-label={ p.Title } class="p-2 max-md:overflow-x-auto max-md:pt-1">
+						@SidebarMenu(PartProps{Class: "max-md:w-max max-md:flex-row"}) {
+							for _, section := range p.Sections {
+								{{
+									attrs := moja.Attrs(
+										moja.OnClick(p.OnSection),
+										templ.Attributes{"phx-value-id": section.ID},
+									)
+									if section.ID == p.Section {
+										attrs["aria-current"] = "true"
+									}
+								}}
+								@SidebarMenuItem(PartProps{}) {
+									@SidebarMenuButton(SidebarMenuButtonProps{
+										ID:      p.ID + "-section-" + section.ID,
+										Current: section.ID == p.Section,
+										Class:   "max-md:h-10 max-md:whitespace-nowrap",
+										Attrs:   attrs,
+									}) {
+										if section.Icon != "" {
+											@Icon(IconProps{Name: section.Icon})
+										}
+										<span>{ section.Label }</span>
+									}
+								}
+							}
+						}
+					</nav>
+				</div>
+				<section
+					aria-labelledby={ p.ID + "-heading" }
+					if p.Loading {
+						aria-busy="true"
+					}
+					class="flex min-h-0 min-w-0 flex-1 flex-col"
+				>
+					<h3 id={ p.ID + "-heading" } class="px-4 pt-4 pb-2 font-medium max-md:sr-only md:px-6">
+						{ heading }
+					</h3>
+					<div
+						id={ p.ID + "-panel" }
+						tabindex="0"
+						role="group"
+						aria-labelledby={ p.ID + "-heading" }
+						class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6"
+					>
+						if p.Loading {
+							<div class="space-y-6">
+								<span role="status" class="sr-only">{ moja.T(ctx, "Loading") }</span>
+								for range 3 {
+									<div class="space-y-2">
+										@Skeleton(SkeletonProps{Class: "h-4 w-32"})
+										@Skeleton(SkeletonProps{Class: "h-9 w-full"})
+									</div>
+								}
+							</div>
+						} else {
+							{ children... }
+						}
+					</div>
+					if p.Footer != nil {
+						<div class="flex shrink-0 items-center justify-end gap-2 border-t px-4 py-3 md:px-6">
+							@p.Footer
+						</div>
+					}
+				</section>
+			</div>
+		}
+	}
+}

@@ -1,0 +1,102 @@
+package ui
+
+import "github.com/algolab-cloud/mojaui/go/moja"
+
+const (
+	typographyH1         = "scroll-m-20 text-center text-4xl font-extrabold tracking-tight text-balance"
+	typographyH2         = "scroll-m-20 border-b pb-2 text-3xl font-semibold tracking-tight first:mt-0"
+	typographyH3         = "scroll-m-20 text-2xl font-semibold tracking-tight"
+	typographyH4         = "scroll-m-20 text-xl font-semibold tracking-tight"
+	typographyP          = "leading-7 [&:not(:first-child)]:mt-6"
+	typographyBlockquote = "mt-6 border-s-2 ps-6 italic"
+	typographyList       = "my-6 ms-6 list-disc [&>li]:mt-2"
+	typographyCode       = "relative rounded-xs bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold"
+	typographyLead       = "text-xl text-muted-foreground"
+	typographyLarge      = "text-lg font-semibold"
+	typographySmall      = "text-sm leading-none font-medium"
+	typographyMuted      = "text-sm text-muted-foreground"
+)
+
+// TypographyH1 renders an h1 heading.
+templ TypographyH1(p PartProps) {
+	<h1 data-slot="typography-h1" class={ moja.CN(typographyH1, p.Class) } { p.Attrs... }>
+		{ children... }
+	</h1>
+}
+
+// TypographyH2 renders an h2 heading.
+templ TypographyH2(p PartProps) {
+	<h2 data-slot="typography-h2" class={ moja.CN(typographyH2, p.Class) } { p.Attrs... }>
+		{ children... }
+	</h2>
+}
+
+// TypographyH3 renders an h3 heading.
+templ TypographyH3(p PartProps) {
+	<h3 data-slot="typography-h3" class={ moja.CN(typographyH3, p.Class) } { p.Attrs... }>
+		{ children... }
+	</h3>
+}
+
+// TypographyH4 renders an h4 heading.
+templ TypographyH4(p PartProps) {
+	<h4 data-slot="typography-h4" class={ moja.CN(typographyH4, p.Class) } { p.Attrs... }>
+		{ children... }
+	</h4>
+}
+
+// TypographyP renders a body paragraph.
+templ TypographyP(p PartProps) {
+	<p data-slot="typography-p" class={ moja.CN(typographyP, p.Class) } { p.Attrs... }>
+		{ children... }
+	</p>
+}
+
+// TypographyBlockquote renders a quotation with a leading border.
+templ TypographyBlockquote(p PartProps) {
+	<blockquote data-slot="typography-blockquote" class={ moja.CN(typographyBlockquote, p.Class) } { p.Attrs... }>
+		{ children... }
+	</blockquote>
+}
+
+// TypographyList renders a bulleted list; pass li items as children.
+templ TypographyList(p PartProps) {
+	<ul data-slot="typography-list" class={ moja.CN(typographyList, p.Class) } { p.Attrs... }>
+		{ children... }
+	</ul>
+}
+
+// TypographyCode renders inline code.
+templ TypographyCode(p PartProps) {
+	<code data-slot="typography-code" class={ moja.CN(typographyCode, p.Class) } { p.Attrs... }>
+		{ children... }
+	</code>
+}
+
+// TypographyLead renders a larger, muted opening paragraph.
+templ TypographyLead(p PartProps) {
+	<p data-slot="typography-lead" class={ moja.CN(typographyLead, p.Class) } { p.Attrs... }>
+		{ children... }
+	</p>
+}
+
+// TypographyLarge renders a large, semibold line.
+templ TypographyLarge(p PartProps) {
+	<div data-slot="typography-large" class={ moja.CN(typographyLarge, p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// TypographySmall renders fine print.
+templ TypographySmall(p PartProps) {
+	<small data-slot="typography-small" class={ moja.CN(typographySmall, p.Class) } { p.Attrs... }>
+		{ children... }
+	</small>
+}
+
+// TypographyMuted renders dimmed help text.
+templ TypographyMuted(p PartProps) {
+	<p data-slot="typography-muted" class={ moja.CN(typographyMuted, p.Class) } { p.Attrs... }>
+		{ children... }
+	</p>
+}

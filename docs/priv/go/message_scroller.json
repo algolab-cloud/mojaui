@@ -1,0 +1,163 @@
+{
+ "examples": {
+  "chat": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMessageScrollerChat() Example {\n\treturn &messageScrollerChat{nextID: 13, seed: messageScrollerChatSeed()}\n}\n\nfunc messageScrollerChatSeed() []messageScrollerMsg {\n\traw := [][2]string{\n\t\t{\"assistant\", \"Morning! How can I help?\"},\n\t\t{\"user\", \"Can you look at the rollout notes?\"},\n\t\t{\"assistant\", \"Of course — sharing them now.\"},\n\t\t{\"user\", \"Thanks. The import section is the part I'm unsure about.\"},\n\t\t{\"assistant\", \"It got a rewrite yesterday — the checks land before the freeze.\"},\n\t\t{\"user\", \"Great, that's the last open item.\"},\n\t\t{\"assistant\", \"I'll flag anything else I find while reading.\"},\n\t\t{\"user\", \"Perfect. Do the times still hold?\"},\n\t\t{\"assistant\", \"Yes — Friday, with a quiet Monday to watch it.\"},\n\t\t{\"user\", \"And the fallback if the import slips?\"},\n\t\t{\"assistant\", \"We hold the freeze and ship Tuesday instead.\"},\n\t\t{\"user\", \"Works for me.\"},\n\t\t{\"assistant\", \"One more thing — the notes mention a dry run on Wednesday.\"},\n\t\t{\"user\", \"Right, that stays. Same room?\"},\n\t\t{\"assistant\", \"Same room, and the same checklist as last time.\"},\n\t\t{\"user\", \"Then I will send the invite once the notes are in.\"},\n\t\t{\"assistant\", \"Sounds good. I will confirm the imports on my side.\"},\n\t\t{\"user\", \"Anything else to line up before then?\"},\n\t\t{\"assistant\", \"Just the rollback note — I will draft it this afternoon.\"},\n\t\t{\"user\", \"Great. Talk soon.\"},\n\t}\n\tout := make([]messageScrollerMsg, len(raw))\n\tfor i, r := range raw {\n\t\tout[i] = messageScrollerMsg{id: fmt.Sprintf(\"m%d\", i+1), role: r[0], text: r[1]}\n\t}\n\treturn out\n}\n\ntype messageScrollerChat struct {\n\tnextID  int\n\tolder   int\n\tseed    []messageScrollerMsg\n\tdelta   []messageScrollerMsg\n\tdeleted []string\n}\n\nfunc (c *messageScrollerChat) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"send\":\n\t\tid := c.nextID\n\t\tc.nextID++\n\t\tc.delta = append(c.delta,\n\t\t\tmessageScrollerMsg{id: fmt.Sprintf(\"m%d\", id), role: \"user\", text: \"What time works for the review?\"},\n\t\t\tmessageScrollerMsg{id: \"thinking\", role: \"status\", text: \"Thinking…\"},\n\t\t)\n\tcase \"reply\":\n\t\tid := c.nextID\n\t\tc.nextID++\n\t\tc.deleted = append(c.deleted, \"messages-thinking\")\n\t\tc.delta = append(c.delta,\n\t\t\tmessageScrollerMsg{id: fmt.Sprintf(\"m%d\", id), role: \"assistant\", text: \"How about Thursday at ten?\"},\n\t\t)\n\tcase \"older\":\n\t\tc.older++\n\t\tn := c.older\n\t\tc.delta = append(c.delta,\n\t\t\tmessageScrollerMsg{id: fmt.Sprintf(\"old-%d-1\", n), role: \"assistant\", text: \"An older answer %{n}\", n: n, at: new(0)},\n\t\t\tmessageScrollerMsg{id: fmt.Sprintf(\"old-%d-2\", n), role: \"user\", text: \"An older question %{n}\", n: n, at: new(1)},\n\t\t\tmessageScrollerMsg{id: fmt.Sprintf(\"old-%d-3\", n), role: \"assistant\", text: \"An older follow-up %{n}\", n: n, at: new(2)},\n\t\t)\n\t}\n}\n\nfunc (c *messageScrollerChat) view() templ.Component {\n\tif len(c.delta) > 0 || len(c.deleted) > 0 {\n\t\titems, del := c.delta, c.deleted\n\t\tc.delta, c.deleted = nil, nil\n\t\treturn messageScrollerChatView(items, del)\n\t}\n\treturn messageScrollerChatView(c.seed, nil)\n}\n\ntype messageScrollerMsg struct {\n\tid   string\n\trole string\n\ttext string\n\tn    int\n\traw  bool\n\tat   *int\n}\n\nfunc messageScrollerMsgText(ctx context.Context, m messageScrollerMsg) string {\n\tif m.raw {\n\t\treturn m.text\n\t}\n\tif m.n > 0 {\n\t\treturn strings.ReplaceAll(m.text, \"%{n}\", fmt.Sprint(m.n))\n\t}\n\treturn m.text\n}\n\nfunc messageScrollerAtAttrs(at *int) templ.Attributes {\n\tif at != nil {\n\t\treturn moja.StreamAt(*at)\n\t}\n\treturn nil\n}\n\ntempl messageScrollerChatView(items []messageScrollerMsg, deleted []string) {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"h-140\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tHow can I help you today?\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"min-h-0 flex-1 overflow-hidden p-0\"}) {\n\t\t\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"chat-scroller\"}) {\n\t\t\t\t\t@ui.MessageScrollerViewport(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{\n\t\t\t\t\t\t\tID:    \"chat-messages\",\n\t\t\t\t\t\t\tClass: \"p-4\",\n\t\t\t\t\t\t\tAttrs: moja.Stream(moja.StreamOptions{}),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tfor _, m := range items {\n\t\t\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\t\t\tID:           \"messages-\" + m.id,\n\t\t\t\t\t\t\t\t\tScrollAnchor: m.role == \"user\",\n\t\t\t\t\t\t\t\t\tAttrs:        messageScrollerAtAttrs(m.at),\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\tif m.role == \"status\" {\n\t\t\t\t\t\t\t\t\t\t@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{\"role\": \"status\"}}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.MarkerContent(ui.MarkerContentProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t{ messageScrollerMsgText(ctx, m) }\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{Align: messageScrollerAlign(m.role == \"user\")}) {\n\t\t\t\t\t\t\t\t\t\t\tif m.role != \"user\" {\n\t\t\t\t\t\t\t\t\t\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tAJ\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: messageScrollerBubbleVariant(m.role == \"user\")}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t{ messageScrollerMsgText(ctx, m) }\n\t\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tfor _, id := range deleted {\n\t\t\t\t\t\t\t\t<div id={ id } { moja.StreamDelete()... }></div>\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{Class: \"flex-wrap gap-2\"}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{ID: \"chat-send\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"send\"))}) {\n\t\t\t\t\tSend a message\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{ID: \"chat-reply\", Variant: \"outline\", Attrs: moja.OnClick(moja.Post(\"reply\"))}) {\n\t\t\t\t\tAnswer\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{ID: \"chat-older\", Variant: \"ghost\", Attrs: moja.OnClick(moja.Post(\"older\"))}) {\n\t\t\t\t\tLoad older\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc messageScrollerAlign(isUser bool) string {\n\tif isUser {\n\t\treturn \"end\"\n\t}\n\treturn \"start\"\n}\n\nfunc messageScrollerBubbleVariant(isUser bool) string {\n\tif isUser {\n\t\treturn \"default\"\n\t}\n\treturn \"muted\"\n}\n",
+  "earlier": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMessageScrollerEarlier() Example {\n\treturn &messageScrollerEarlier{first: 21, items: messageScrollerRange(21, 30)}\n}\n\nfunc messageScrollerRange(from, to int) []int {\n\tout := make([]int, 0, to-from+1)\n\tfor i := from; i <= to; i++ {\n\t\tout = append(out, i)\n\t}\n\treturn out\n}\n\ntype messageScrollerEarlier struct {\n\tfirst int\n\titems []int\n\tadded []int\n}\n\nfunc (m *messageScrollerEarlier) handle(e *Event) {\n\tif e.Name != \"older\" || m.first <= 1 {\n\t\treturn\n\t}\n\tnextFirst := max(m.first-10, 1)\n\tvar prepended []int\n\tfor n := m.first - 1; n >= nextFirst; n-- {\n\t\tprepended = append(prepended, n)\n\t}\n\tm.first = nextFirst\n\tm.added = prepended\n}\n\nfunc (m *messageScrollerEarlier) view() templ.Component {\n\tif len(m.added) > 0 {\n\t\tadded := m.added\n\t\tm.added = nil\n\t\treturn messageScrollerEarlierView(m.first, added, true)\n\t}\n\treturn messageScrollerEarlierView(m.first, m.items, false)\n}\n\nfunc messageScrollerAlign(isUser bool) string {\n\tif isUser {\n\t\treturn \"end\"\n\t}\n\treturn \"start\"\n}\n\nfunc messageScrollerBubbleVariant(isUser bool) string {\n\tif isUser {\n\t\treturn \"default\"\n\t}\n\treturn \"muted\"\n}\n\nfunc messageScrollerEarlierAt(prepend bool) templ.Attributes {\n\tif prepend {\n\t\treturn moja.StreamAt(0)\n\t}\n\treturn nil\n}\n\ntempl messageScrollerEarlierView(first int, items []int, prepend bool) {\n\t<div id=\"example\" class=\"flex h-96 w-full max-w-md flex-col gap-3\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant:  \"outline\",\n\t\t\tSize:     \"sm\",\n\t\t\tClass:    \"self-center\",\n\t\t\tDisabled: first <= 1,\n\t\t\tAttrs:    moja.OnClick(moja.Post(\"older\")),\n\t\t}) {\n\t\t\tLoad earlier messages\n\t\t}\n\t\t<div class=\"min-h-0 flex-1 rounded-md border\">\n\t\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"example-scroller\"}) {\n\t\t\t\t@ui.MessageScrollerViewport(ui.PartProps{}) {\n\t\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{\n\t\t\t\t\t\tID:    \"example-list\",\n\t\t\t\t\t\tClass: \"p-4\",\n\t\t\t\t\t\tAttrs: moja.Stream(moja.StreamOptions{}),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tfor _, n := range items {\n\t\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\t\tID:    fmt.Sprintf(\"earlier-%d\", n),\n\t\t\t\t\t\t\t\tAttrs: messageScrollerEarlierAt(prepend),\n\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{Align: messageScrollerAlign(n%2 == 0)}) {\n\t\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: messageScrollerBubbleVariant(n%2 == 0)}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t{ fmt.Sprintf(\"Message %v\", n) }\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "jump": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl messageScrollerJump() {\n\t<div id=\"example\" class=\"h-80 w-full max-w-md rounded-md border\">\n\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"example-scroller\"}) {\n\t\t\t@ui.MessageScrollerViewport(ui.PartProps{}) {\n\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{ID: \"example-list\", Class: \"p-4\"}) {\n\t\t\t\t\tfor n := 1; n <= 16; n++ {\n\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{ID: \"example-\" + strconv.Itoa(n)}) {\n\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t\t{ fmt.Sprintf(\"Update %v: the round is on time.\", n) }\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{Label: \"Go to the latest message\"})\n\t\t}\n\t</div>\n}\n",
+  "streaming": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMessageScrollerStreaming() Example {\n\treturn &messageScrollerStreaming{seed: messageScrollerStreamingSeed()}\n}\n\nfunc messageScrollerStreamingSeed() []messageScrollerMsg {\n\traw := [][2]string{\n\t\t{\"assistant\", \"Morning! How can I help?\"},\n\t\t{\"user\", \"Can you recap where the rollout stands?\"},\n\t\t{\"assistant\", \"The notes went out Monday and the import check is queued.\"},\n\t\t{\"user\", \"Did the dry run on Wednesday clear?\"},\n\t\t{\"assistant\", \"It did — the same checklist as last time, all green.\"},\n\t\t{\"user\", \"And the freeze date?\"},\n\t\t{\"assistant\", \"Still Thursday, with shipping Friday morning.\"},\n\t\t{\"user\", \"What happens if the import slips again?\"},\n\t\t{\"assistant\", \"We hold the freeze and ship Tuesday instead.\"},\n\t\t{\"user\", \"Walk me through the rollout plan.\"},\n\t}\n\tout := make([]messageScrollerMsg, 0, len(raw)+1)\n\tfor i, r := range raw {\n\t\tout = append(out, messageScrollerMsg{id: fmt.Sprintf(\"q%d\", i+1), role: r[0], text: r[1]})\n\t}\n\tout = append(out, messageScrollerMsg{id: \"a1\", role: \"assistant\", text: \"\", raw: true})\n\treturn out\n}\n\ntype messageScrollerStreaming struct {\n\tseed    []messageScrollerMsg\n\ttickNum int\n\tticked  bool\n}\n\nfunc (s *messageScrollerStreaming) tick(n int) {\n\ts.tickNum = n\n\ts.ticked = true\n}\n\nfunc (s *messageScrollerStreaming) view() templ.Component {\n\tif s.ticked {\n\t\ts.ticked = false\n\t\treturn messageScrollerStreamingView(nil, s.tickNum, true)\n\t}\n\treturn messageScrollerStreamingView(s.seed, s.tickNum, false)\n}\n\ntype messageScrollerMsg struct {\n\tid   string\n\trole string\n\ttext string\n\tn    int\n\traw  bool\n\tat   *int\n}\n\nfunc messageScrollerMsgText(ctx context.Context, m messageScrollerMsg) string {\n\tif m.raw {\n\t\treturn m.text\n\t}\n\tif m.n > 0 {\n\t\treturn strings.ReplaceAll(m.text, \"%{n}\", fmt.Sprint(m.n))\n\t}\n\treturn m.text\n}\n\nfunc messageScrollerAlign(isUser bool) string {\n\tif isUser {\n\t\treturn \"end\"\n\t}\n\treturn \"start\"\n}\n\nfunc messageScrollerBubbleVariant(isUser bool) string {\n\tif isUser {\n\t\treturn \"default\"\n\t}\n\treturn \"muted\"\n}\n\nfunc messageScrollerStreamingChunks(ctx context.Context, count int) string {\n\tchunks := []string{\n\t\t\"Sure — the rollout has three parts. \",\n\t\t\"First, the notes go out to everyone who was on the call, \",\n\t\t\"then the import check runs against a copy of last week's data. \",\n\t\t\"If the check is clean, we freeze on Thursday \",\n\t\t\"and ship Friday morning while traffic is quiet. \",\n\t\t\"If anything slips, we hold the freeze and ship Tuesday instead. \",\n\t\t\"Either way, I'll post the result in this thread.\",\n\t}\n\tif count > len(chunks) {\n\t\tcount = len(chunks)\n\t}\n\tif count < 0 {\n\t\tcount = 0\n\t}\n\treturn strings.Join(chunks[:count], \"\")\n}\n\ntempl messageScrollerStreamingView(seed []messageScrollerMsg, tickNum int, onlyReply bool) {\n\t{{\n\t\tvar items []messageScrollerMsg\n\t\tif onlyReply {\n\t\t\titems = []messageScrollerMsg{{id: \"a1\", role: \"assistant\", text: messageScrollerStreamingChunks(ctx, tickNum), raw: true}}\n\t\t} else {\n\t\t\titems = make([]messageScrollerMsg, len(seed))\n\t\t\tcopy(items, seed)\n\t\t\tif len(items) > 0 && tickNum > 0 {\n\t\t\t\titems[len(items)-1].text = messageScrollerStreamingChunks(ctx, tickNum)\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"h-140\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tA reply that streams\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tThe answer grows once a second; the view follows it.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"min-h-0 flex-1 overflow-hidden p-0\"}) {\n\t\t\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"stream-scroller\"}) {\n\t\t\t\t\t@ui.MessageScrollerViewport(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{\n\t\t\t\t\t\t\tID:    \"stream-messages\",\n\t\t\t\t\t\t\tClass: \"p-4\",\n\t\t\t\t\t\t\tAttrs: moja.Stream(moja.StreamOptions{}),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tfor _, m := range items {\n\t\t\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\t\t\tID:           \"messages-\" + m.id,\n\t\t\t\t\t\t\t\t\tScrollAnchor: m.role == \"user\",\n\t\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{Align: messageScrollerAlign(m.role == \"user\")}) {\n\t\t\t\t\t\t\t\t\t\tif m.role != \"user\" {\n\t\t\t\t\t\t\t\t\t\t\t@ui.MessageAvatar(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tAJ\n\t\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: messageScrollerBubbleVariant(m.role == \"user\")}) {\n\t\t\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t\t{ messageScrollerMsgText(ctx, m) }\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "turns": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMessageScrollerTurns() Example {\n\treturn &messageScrollerTurns{}\n}\n\ntype messageScrollerTurns struct {\n\tturns []messageScrollerTurn\n}\n\nfunc (t *messageScrollerTurns) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"ask\":\n\t\tt.turns = append(t.turns, messageScrollerTurn{n: len(t.turns) + 1, lines: 1})\n\tcase \"more\":\n\t\tif len(t.turns) > 0 {\n\t\t\tlast := &t.turns[len(t.turns)-1]\n\t\t\tif last.lines < 12 {\n\t\t\t\tlast.lines++\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl (t *messageScrollerTurns) view() {\n\t<div id=\"example\" class=\"flex h-112 w-full max-w-md flex-col gap-3\">\n\t\t@ui.MessageScroller(ui.MessageScrollerProps{ID: \"example-scroller\", AnchorTurns: true, Class: \"min-h-0 flex-1 rounded-md border\"}) {\n\t\t\t@ui.MessageScrollerViewport(ui.PartProps{}) {\n\t\t\t\tif len(t.turns) == 0 {\n\t\t\t\t\t@ui.Empty(ui.EmptyProps{Class: \"h-full\"}) {\n\t\t\t\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t\tNo questions yet\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t} else {\n\t\t\t\t\t@ui.MessageScrollerContent(ui.MessageScrollerContentProps{Class: \"gap-6 p-4\"}) {\n\t\t\t\t\t\tfor _, turn := range t.turns {\n\t\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\t\tID:           fmt.Sprintf(\"example-question-%d\", turn.n),\n\t\t\t\t\t\t\t\tScrollAnchor: true,\n\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t\t\t\t\t\t\t{ fmt.Sprintf(\"Question %v\", turn.n) }\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MessageScrollerItem(ui.MessageScrollerItemProps{\n\t\t\t\t\t\t\t\tID: fmt.Sprintf(\"example-answer-%d\", turn.n),\n\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t@ui.Message(ui.MessageProps{}) {\n\t\t\t\t\t\t\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"ghost\"}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{Class: \"space-y-3\"}) {\n\t\t\t\t\t\t\t\t\t\t\t\tfor i := 0; i < turn.lines; i++ {\n\t\t\t\t\t\t\t\t\t\t\t\t\t<p>\n\t\t\t\t\t\t\t\t\t\t\t\t\t\tThe answer starts right under the question, so it is read from its first line.\n\t\t\t\t\t\t\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MessageScrollerButton(ui.MessageScrollerButtonProps{})\n\t\t}\n\t\t<div class=\"flex justify-center gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Attrs: moja.OnClick(moja.Post(\"ask\"))}) {\n\t\t\t\tAsk a question\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\", Disabled: len(t.turns) == 0, Attrs: moja.OnClick(moja.Post(\"more\"))}) {\n\t\t\t\tMore of the answer\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\ntype messageScrollerTurn struct {\n\tn     int\n\tlines int\n}\n"
+ },
+ "parts": [
+  {
+   "name": "MessageScroller",
+   "call": "MessageScroller(p MessageScrollerProps)",
+   "doc": "MessageScroller renders the outer frame wired to the MessageScroller hook.",
+   "props": "MessageScrollerProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required by the script."
+    },
+    {
+     "name": "NoAutoScroll",
+     "type": "bool",
+     "doc": "NoAutoScroll disables following new messages and jumping to the end on mount."
+    },
+    {
+     "name": "Threshold",
+     "type": "int",
+     "doc": "Threshold is how many pixels from the bottom still count as at the bottom. Defaults to 40."
+    },
+    {
+     "name": "AnchorTurns",
+     "type": "bool",
+     "doc": "AnchorTurns moves a new ScrollAnchor item to the top of the viewport."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageScrollerViewport",
+   "call": "MessageScrollerViewport(p PartProps)",
+   "doc": "MessageScrollerViewport renders the scrollable area inside a MessageScroller.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageScrollerContent",
+   "call": "MessageScrollerContent(p MessageScrollerContentProps)",
+   "doc": "MessageScrollerContent renders the role=\"log\" message list.",
+   "props": "MessageScrollerContentProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoAnnounce",
+     "type": "bool",
+     "doc": "NoAnnounce sets aria-live=\"off\" while text streams in."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageScrollerItem",
+   "call": "MessageScrollerItem(p MessageScrollerItemProps)",
+   "doc": "MessageScrollerItem renders one row of the list.",
+   "props": "MessageScrollerItemProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ScrollAnchor",
+     "type": "bool",
+     "doc": "ScrollAnchor marks the item the hook keeps in place while it is in view."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MessageScrollerButton",
+   "call": "MessageScrollerButton(p MessageScrollerButtonProps)",
+   "doc": "MessageScrollerButton renders the floating button that jumps to an edge.",
+   "props": "MessageScrollerButtonProps",
+   "fields": [
+    {
+     "name": "Direction",
+     "type": "string",
+     "doc": "end (default) or start."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "Variant of the underlying Button. Defaults to \"secondary\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size of the underlying Button. Defaults to \"icon-sm\"."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,212 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("radio_group/basic", radioGroupBasic)
+	static("radio_group/cards", radioGroupCards)
+	static("radio_group/choice_card", radioGroupChoiceCard)
+	static("radio_group/description", radioGroupDescription)
+	static("radio_group/disabled", radioGroupDisabled)
+	static("radio_group/fieldset", radioGroupFieldset)
+	static("radio_group/horizontal", radioGroupHorizontal)
+	static("radio_group/invalid", radioGroupInvalid)
+	static("radio_group/rtl", radioGroupRtl)
+	static("radio_group/with_field", radioGroupWithField)
+}
+
+templ radioGroupBasic() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-density", Name: "density", Value: "comfortable"},
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Density")},
+			Items: []ui.RadioGroupOption{
+				{Value: "default", Label: tr(ctx, "Default")},
+				{Value: "comfortable", Label: tr(ctx, "Comfortable")},
+				{Value: "compact", Label: tr(ctx, "Compact")},
+			},
+		})
+	</div>
+}
+
+templ radioGroupCards() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-send", Name: "send", Value: "phone"},
+			Variant:     "card",
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": tr(ctx, "Send the receipt by")},
+			Items: []ui.RadioGroupOption{
+				{Value: "phone", Icon: "phone", Label: tr(ctx, "Phone"), Description: tr(ctx, "Arrives at once.")},
+				{Value: "email", Icon: "mail", Label: tr(ctx, "Email"), Description: tr(ctx, "With the receipt attached.")},
+			},
+		})
+	</div>
+}
+
+templ radioGroupChoiceCard() {
+	{{
+		plans := []struct{ value, name, note string }{
+			{"basic", tr(ctx, "Basic"), tr(ctx, "One person answers calls.")},
+			{"team", tr(ctx, "Team"), tr(ctx, "Up to ten people.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3" role="radiogroup" aria-label={ tr(ctx, "Plan") }>
+		for _, plan := range plans {
+			@ui.Label(ui.LabelProps{
+				For:   "example-" + plan.value,
+				Class: "flex items-start gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-muted/50",
+			}) {
+				<span class="grid flex-1 gap-1">
+					<span class="text-sm font-medium">{ plan.name }</span>
+					<span class="text-sm font-normal text-muted-foreground">{ plan.note }</span>
+				</span>
+				@ui.RadioGroupItem(ui.RadioGroupItemProps{
+					ID:      "example-" + plan.value,
+					Name:    "plan",
+					Value:   plan.value,
+					Checked: plan.value == "basic",
+				})
+			}
+		}
+	</div>
+}
+
+templ radioGroupDescription() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-delivery", Name: "delivery", Value: "standard"},
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Delivery")},
+			Items: []ui.RadioGroupOption{
+				{Value: "standard", Label: tr(ctx, "Standard"), Description: tr(ctx, "Two to three days.")},
+				{Value: "same_day", Label: tr(ctx, "Same day"), Description: tr(ctx, "Order before 11:00.")},
+				{Value: "pickup", Label: tr(ctx, "Collect from the shop"), Description: tr(ctx, "Ready in one hour.")},
+			},
+		})
+	</div>
+}
+
+templ radioGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-one", Name: "one", Value: "pro"},
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Plan")},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: tr(ctx, "Free")},
+				{Value: "pro", Label: tr(ctx, "Pro")},
+				{Value: "team", Label: tr(ctx, "Team, not available yet"), Disabled: true},
+			},
+		})
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-all", Name: "all", Value: "free", Disabled: true},
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Locked plan")},
+			Items: []ui.RadioGroupOption{
+				{Value: "free", Label: tr(ctx, "Free")},
+				{Value: "pro", Label: tr(ctx, "Pro")},
+			},
+		})
+	</div>
+}
+
+templ radioGroupFieldset() {
+	<fieldset id="example" class="grid w-full max-w-sm gap-3">
+		<legend class="mb-1 text-sm font-medium">
+			{ tr(ctx, "How do you want your receipt?") }
+		</legend>
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-receipt", Name: "receipt", Value: "sms"},
+			Items: []ui.RadioGroupOption{
+				{Value: "sms", Label: tr(ctx, "Text message")},
+				{Value: "email", Label: tr(ctx, "Email")},
+				{Value: "none", Label: tr(ctx, "No receipt")},
+			},
+		})
+	</fieldset>
+}
+
+templ radioGroupHorizontal() {
+	<div id="example" class="w-full max-w-md">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control:     ui.Control{ID: "example-size", Name: "size", Value: "m"},
+			Orientation: "horizontal",
+			Attrs:       templ.Attributes{"aria-label": tr(ctx, "Size")},
+			Items: []ui.RadioGroupOption{
+				{Value: "s", Label: tr(ctx, "Small")},
+				{Value: "m", Label: tr(ctx, "Medium")},
+				{Value: "l", Label: tr(ctx, "Large")},
+			},
+		})
+	</div>
+}
+
+templ radioGroupInvalid() {
+	{{
+		pay := ui.FieldProps{
+			ID: "example-pay", Label: tr(ctx, "Payment"),
+			Errors: []string{tr(ctx, "Choose how to pay.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(pay) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: pay.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": pay.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "cash", Label: tr(ctx, "Cash on delivery")},
+					{Value: "mobile", Label: tr(ctx, "Mobile money")},
+				},
+			})
+		}
+	</div>
+}
+
+templ radioGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.RadioGroup(ui.RadioGroupProps{
+			Control: ui.Control{ID: "example-pay", Name: "pay_ar", Value: "cash"},
+			Attrs:   templ.Attributes{"aria-label": "طريقة الدفع"},
+			Items: []ui.RadioGroupOption{
+				{Value: "cash", Label: "نقدا عند الاستلام"},
+				{Value: "card", Label: "بطاقة"},
+			},
+		})
+	</div>
+}
+
+templ radioGroupWithField() {
+	{{
+		size := ui.FieldProps{
+			ID: "example-size", Value: "m",
+			Label: tr(ctx, "Size"), Description: tr(ctx, "You can change it later."),
+		}
+	}}
+	{{
+		plan := ui.FieldProps{
+			ID: "example-plan", Label: tr(ctx, "Plan"),
+			Errors: []string{tr(ctx, "Choose a plan to continue.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(size) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: size.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": size.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "s", Label: tr(ctx, "Small")},
+					{Value: "m", Label: tr(ctx, "Medium")},
+					{Value: "l", Label: tr(ctx, "Large")},
+				},
+			})
+		}
+		@ui.Field(plan) {
+			@ui.RadioGroup(ui.RadioGroupProps{
+				Control: plan.Control(),
+				Attrs:   templ.Attributes{"aria-labelledby": plan.ID + "-label"},
+				Items: []ui.RadioGroupOption{
+					{Value: "free", Label: tr(ctx, "Free")},
+					{Value: "pro", Label: tr(ctx, "Pro")},
+				},
+			})
+		}
+	</div>
+}

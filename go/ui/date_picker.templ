@@ -1,0 +1,579 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// DatePickerPreset is a shortcut button shown above (or beside, in range mode) the calendar.
+type DatePickerPreset struct {
+	// Value is an ISO date ("2026-10-23") for single mode.
+	Value string
+	// Values is two ISO dates ([from, to]) for range mode.
+	Values  []string
+	Content templ.Component
+}
+
+// DatePickerProps configures a trigger button that opens a calendar in a popover.
+type DatePickerProps struct {
+	// Control.ID is the trigger button's id. Required.
+	Control
+	// Mode: "single" (default) or "range".
+	Mode string
+	// EndName is the hidden input name for the last day of a range.
+	// When empty and Control.Name is set, names default to name+"[from]" and name+"[to]".
+	EndName string
+	// Values holds two ISO dates for range mode.
+	Values []string
+	// Placeholder is shown when no date is chosen.
+	Placeholder string
+	// Label is the visually hidden accessible name when no visible label names the field.
+	Label string
+	// Min and Max bound the selectable ISO dates.
+	Min string
+	Max string
+	// Unavailable lists ISO dates that cannot be chosen.
+	Unavailable []string
+	// Months is how many months are shown side by side (defaults to 1, or 2 in range mode).
+	Months int
+	// MinDays and MaxDays limit the length of a range, both ends counted.
+	MinDays *int
+	MaxDays *int
+	// Periods adds ready-made range buttons: today, yesterday, last_7_days,
+	// last_30_days, this_month, last_month, this_year.
+	Periods []string
+	// Time adds a time input under the calendar (not valid with mode="range").
+	Time bool
+	// DefaultTime is the time used when Time is true and no time was given (default "09:00").
+	DefaultTime string
+	// Caption: "label" (default) or "dropdown".
+	Caption string
+	// WeekStartsOn is 0 (Sunday) through 6 (Saturday); nil follows the locale.
+	WeekStartsOn *int
+	// Locale overrides the language for screen-reader day labels.
+	Locale string
+	// Today pins today's ISO date.
+	Today string
+	// ShowToday adds a "Today" preset button above the calendar.
+	ShowToday bool
+	// Size: "default" (h-9) or "sm" (h-8).
+	Size string
+	// Side: "bottom" (default), "top", "right", or "left".
+	Side string
+	// Align: "start" (default), "center", or "end".
+	Align        string
+	Required     bool
+	OnChange     moja.JS
+	OnOpenChange moja.JS
+	// Presets are custom shortcut buttons.
+	Presets []DatePickerPreset
+	// Class is merged into the trigger button; ContentClass into the popup.
+	Class        string
+	ContentClass string
+	// Attrs are spread on the wrapper, except aria-describedby and aria-invalid which go on the trigger.
+	Attrs templ.Attributes
+}
+
+var datePickerTriggerStyles = moja.Variants{
+	Base: "flex w-full items-center gap-2 rounded-md border border-input bg-transparent px-3 py-1 " +
+		"text-start text-sm font-normal whitespace-nowrap shadow-xs transition-[color,box-shadow] " +
+		"disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive " +
+		"aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground " +
+		"dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{"default": "h-9", "sm": "h-8"}},
+	},
+}
+
+const (
+	datePickerContent = "z-50 m-0 max-h-(--available-height) w-auto overflow-y-auto origin-(--transform-origin) rounded-md border bg-popover p-0 " +
+		"text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none"
+
+	datePickerTimeInput = "h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs " +
+		"outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset " +
+		"focus-visible:ring-ring dark:bg-input/30"
+
+	datePickerContentWithPresets = "flex flex-col gap-2 p-2"
+)
+
+var datePickerAllowedPeriods = []string{
+	"today", "yesterday", "last_7_days", "last_30_days",
+	"this_month", "last_month", "this_year",
+}
+
+type datePickerInput struct {
+	id, name, value string
+}
+
+type datePickerPreparedPreset struct {
+	value   string
+	content templ.Component
+}
+
+type datePickerPeriod struct {
+	name, label string
+}
+
+// DatePicker renders a button that opens a calendar popover to pick a date, range, or date and time.
+func DatePicker(p DatePickerProps) templ.Component {
+	p.Mode = or(p.Mode, "single")
+	p.Caption = or(p.Caption, "label")
+	p.Size = or(p.Size, "default")
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+	p.DefaultTime = or(p.DefaultTime, "09:00")
+
+	triggerBase, err := datePickerTriggerStyles.Classes(p.Size)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("DatePicker: %w", err))
+	case p.ID == "":
+		return failed(errors.New("DatePicker: needs an ID"))
+	case p.Mode != "single" && p.Mode != "range":
+		return failed(fmt.Errorf("DatePicker %q: invalid Mode %q (allowed: single, range)", p.ID, p.Mode))
+	case p.Mode == "range" && p.Time:
+		return failed(fmt.Errorf("DatePicker %q: Time is for a single date, not for mode=\"range\"", p.ID))
+	case p.Caption != "label" && p.Caption != "dropdown":
+		return failed(fmt.Errorf("DatePicker %q: invalid Caption %q (allowed: label, dropdown)", p.ID, p.Caption))
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("DatePicker %q: invalid Side %q (allowed: top, right, bottom, left)", p.ID, p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("DatePicker %q: invalid Align %q (allowed: start, center, end)", p.ID, p.Align))
+	case p.WeekStartsOn != nil && (*p.WeekStartsOn < 0 || *p.WeekStartsOn > 6):
+		return failed(fmt.Errorf("DatePicker %q: invalid WeekStartsOn %d (allowed: 0..6)", p.ID, *p.WeekStartsOn))
+	}
+
+	for _, name := range p.Periods {
+		if !slices.Contains(datePickerAllowedPeriods, name) {
+			return failed(fmt.Errorf("DatePicker %q: unknown period %q (allowed: %s)", p.ID, name, strings.Join(datePickerAllowedPeriods, ", ")))
+		}
+	}
+
+	isRange := p.Mode == "range"
+	if p.Months <= 0 {
+		if isRange {
+			p.Months = 2
+		} else {
+			p.Months = 1
+		}
+	}
+
+	calVal := p.Value
+	timeVal := ""
+	if p.Time {
+		d, tm, err := datePickerSplitTime(p.Value)
+		if err != nil {
+			return failed(fmt.Errorf("DatePicker %q: %w", p.ID, err))
+		}
+		calVal = d
+		timeVal = or(tm, p.DefaultTime)
+	}
+
+	calProps := CalendarProps{
+		ID:           p.ID,
+		Mode:         p.Mode,
+		Value:        calVal,
+		Values:       p.Values,
+		Months:       p.Months,
+		PageBy:       "month",
+		DayShape:     "square",
+		Min:          p.Min,
+		Max:          p.Max,
+		Unavailable:  p.Unavailable,
+		MinDays:      p.MinDays,
+		MaxDays:      p.MaxDays,
+		Caption:      p.Caption,
+		WeekStartsOn: p.WeekStartsOn,
+		Locale:       p.Locale,
+		Today:        p.Today,
+	}
+	norm, err := calendarPrepare(calProps)
+	if err != nil {
+		return failed(fmt.Errorf("DatePicker %q: %w", p.ID, err))
+	}
+
+	presets := make([]datePickerPreparedPreset, 0, len(p.Presets))
+	for _, pr := range p.Presets {
+		pv, err := datePickerPresetValue(p.Mode, pr)
+		if err != nil {
+			return failed(fmt.Errorf("DatePicker %q: preset: %w", p.ID, err))
+		}
+		presets = append(presets, datePickerPreparedPreset{value: pv, content: pr.Content})
+	}
+
+	return datePicker(p, calProps, norm, timeVal, presets, moja.CN(triggerBase, p.Class))
+}
+
+func datePickerSplitTime(s string) (string, string, error) {
+	if s == "" {
+		return "", "", nil
+	}
+	if len(s) == 10 {
+		d, err := calendarISODate(s)
+		return d, "", err
+	}
+	if len(s) >= 16 && (s[10] == 'T' || s[10] == ' ') {
+		d, err := calendarISODate(s[:10])
+		if err != nil {
+			return "", "", fmt.Errorf("with Time expects \"2026-10-16T14:30\", got %q", s)
+		}
+		rest := s[11:]
+		if len(rest) == 5 {
+			rest += ":00"
+		}
+		tm, err := time.Parse("15:04:05", rest)
+		if err != nil {
+			return "", "", fmt.Errorf("with Time expects \"2026-10-16T14:30\", got %q", s)
+		}
+		return d, tm.Format("15:04"), nil
+	}
+	return "", "", fmt.Errorf("with Time expects \"2026-10-16T14:30\", got %q", s)
+}
+
+func datePickerPresetValue(mode string, pr DatePickerPreset) (string, error) {
+	if mode == "range" {
+		if len(pr.Values) == 0 {
+			return "", nil
+		}
+		if len(pr.Values) != 2 {
+			return "", fmt.Errorf("range preset expects 2 dates, got %d", len(pr.Values))
+		}
+		from, err := calendarISODate(pr.Values[0])
+		if err != nil {
+			return "", err
+		}
+		to, err := calendarISODate(pr.Values[1])
+		if err != nil {
+			return "", err
+		}
+		if from == "" || to == "" {
+			return "", nil
+		}
+		pair := []string{from, to}
+		slices.Sort(pair)
+		return pair[0] + "," + pair[1], nil
+	}
+	return calendarISODate(pr.Value)
+}
+
+func datePickerPeriodLabel(ctx context.Context, name string) string {
+	switch name {
+	case "today":
+		return moja.T(ctx, "Today")
+	case "yesterday":
+		return moja.T(ctx, "Yesterday")
+	case "last_7_days":
+		return moja.T(ctx, "Last 7 days")
+	case "last_30_days":
+		return moja.T(ctx, "Last 30 days")
+	case "this_month":
+		return moja.T(ctx, "This month")
+	case "last_month":
+		return moja.T(ctx, "Last month")
+	case "this_year":
+		return moja.T(ctx, "This year")
+	default:
+		return name
+	}
+}
+
+func datePickerFormatDate(iso, pattern string, months []string) string {
+	if iso == "" {
+		return ""
+	}
+	t, err := time.Parse("2006-01-02", iso)
+	if err != nil {
+		return ""
+	}
+	r := strings.NewReplacer(
+		"{month}", months[t.Month()-1],
+		"{day}", strconv.Itoa(t.Day()),
+		"{year}", strconv.Itoa(t.Year()),
+	)
+	return r.Replace(pattern)
+}
+
+func datePickerShown(ctx context.Context, p DatePickerProps, norm calendarPrepared, timeVal, pattern string) string {
+	if norm.defaultValue == "" {
+		return ""
+	}
+	if p.Mode == "range" {
+		parts := strings.SplitN(norm.defaultValue, ",", 2)
+		if len(parts) != 2 {
+			return ""
+		}
+		short := calendarShortMonthNames(ctx)
+		r := strings.NewReplacer(
+			"{from}", datePickerFormatDate(parts[0], pattern, short),
+			"{to}", datePickerFormatDate(parts[1], pattern, short),
+		)
+		return r.Replace(moja.T(ctx, "{from} – {to}"))
+	}
+	formatted := datePickerFormatDate(norm.defaultValue, pattern, calendarMonthNames(ctx))
+	if p.Time {
+		r := strings.NewReplacer("{date}", formatted, "{time}", timeVal)
+		return r.Replace(moja.T(ctx, "{date}, {time}"))
+	}
+	return formatted
+}
+
+func datePickerInputs(p DatePickerProps, norm calendarPrepared, timeVal string) []datePickerInput {
+	if p.Mode == "range" {
+		var firstName, lastName string
+		if p.Name != "" {
+			if p.EndName != "" {
+				firstName, lastName = p.Name, p.EndName
+			} else {
+				firstName, lastName = p.Name+"[from]", p.Name+"[to]"
+			}
+		}
+		var from, to string
+		if norm.defaultValue != "" {
+			parts := strings.SplitN(norm.defaultValue, ",", 2)
+			if len(parts) == 2 {
+				from, to = parts[0], parts[1]
+			}
+		}
+		return []datePickerInput{
+			{id: "input", name: firstName, value: from},
+			{id: "input-end", name: lastName, value: to},
+		}
+	}
+	val := norm.defaultValue
+	if val != "" && p.Time {
+		val = val + "T" + timeVal
+	}
+	return []datePickerInput{{id: "input", name: p.Name, value: val}}
+}
+
+func datePickerSplitAttrs(p DatePickerProps) (string, bool, templ.Attributes) {
+	describedBy := p.DescribedBy
+	invalid := p.Invalid
+	rest := templ.Attributes{}
+	for k, v := range p.Attrs {
+		switch k {
+		case "aria-describedby":
+			if s, ok := v.(string); ok && s != "" {
+				describedBy = s
+			}
+		case "aria-invalid":
+			if v == "true" || v == true {
+				invalid = true
+			}
+		default:
+			rest[k] = v
+		}
+	}
+	return describedBy, invalid, rest
+}
+
+templ datePicker(p DatePickerProps, calProps CalendarProps, norm calendarPrepared, timeVal string, presets []datePickerPreparedPreset, triggerClass string) {
+	{{
+		isRange := p.Mode == "range"
+		locale := or(p.Locale, moja.Locale(ctx))
+		weekStartsOn := calendarDefaultWeekStart(locale)
+		if p.WeekStartsOn != nil {
+			weekStartsOn = *p.WeekStartsOn
+		}
+
+		placeholder := p.Placeholder
+		if placeholder == "" {
+			if isRange {
+				placeholder = moja.T(ctx, "Pick dates")
+			} else {
+				placeholder = moja.T(ctx, "Pick a date")
+			}
+		}
+
+		pattern := moja.T(ctx, "{month} {day}, {year}")
+		shown := datePickerShown(ctx, p, norm, timeVal, pattern)
+		inputs := datePickerInputs(p, norm, timeVal)
+
+		periods := make([]datePickerPeriod, 0, len(p.Periods))
+		for _, name := range p.Periods {
+			periods = append(periods, datePickerPeriod{name: name, label: datePickerPeriodLabel(ctx, name)})
+		}
+		hasPresets := p.ShowToday || len(presets) > 0 || len(periods) > 0
+
+		describedBy, invalid, rest := datePickerSplitAttrs(p)
+
+		contentClass := moja.CN(
+			datePickerContent,
+			when(hasPresets, datePickerContentWithPresets),
+			when(hasPresets && isRange, "sm:flex-row"),
+			p.ContentClass,
+		)
+		presetBase, _ := ButtonClasses("outline", "sm")
+		presetClass := moja.CN(
+			presetBase,
+			"w-full aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+			when(isRange, "sm:justify-start sm:border-transparent sm:bg-transparent sm:shadow-none"),
+		)
+		doneClass, _ := ButtonClasses("default", "sm")
+
+		remount := []any{
+			norm.month, p.Disabled, p.Caption, weekStartsOn, locale, norm.today,
+			p.Mode, p.Months, p.MinDays, p.MaxDays,
+			placeholder, p.Label, p.Name, p.EndName, p.Size, p.Required,
+			invalid, describedBy, p.ShowToday, p.ContentClass, p.Time, p.DefaultTime,
+		}
+		for _, pr := range presets {
+			remount = append(remount, pr.value)
+		}
+		for _, name := range p.Periods {
+			remount = append(remount, name)
+		}
+
+		rootAttrs := templ.Attributes{
+			"data-moja-date-picker": true,
+			"data-moja-placeholder": placeholder,
+			"data-moja-format":      pattern,
+		}
+		if norm.min != "" {
+			rootAttrs["data-moja-min"] = norm.min
+		}
+		if norm.max != "" {
+			rootAttrs["data-moja-max"] = norm.max
+		}
+		if norm.unavailable != "" {
+			rootAttrs["data-moja-unavailable"] = norm.unavailable
+		}
+		if isRange {
+			rootAttrs["data-moja-range-format"] = moja.T(ctx, "{from} – {to}")
+		}
+		if p.Time {
+			rootAttrs["data-moja-time-format"] = moja.T(ctx, "{date}, {time}")
+			rootAttrs["data-moja-time"] = timeVal
+			rootAttrs["data-moja-own-change"] = true
+		}
+		maps.Copy(rootAttrs, rest)
+	}}
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Remount:      remount,
+		Strategy:     "ignore",
+		Value:        norm.rootValue,
+		OnChange:     p.OnChange,
+		OnOpenChange: p.OnOpenChange,
+		Attrs:        rootAttrs,
+	}) {
+		for _, in := range inputs {
+			<input
+				type="text"
+				hidden
+				id={ p.ID + "-" + in.id }
+				if in.name != "" {
+					name={ in.name }
+				}
+				if in.value != "" {
+					value={ in.value }
+				}
+				required?={ p.Required }
+				disabled?={ p.Disabled }
+				data-moja-date-input
+			/>
+		}
+		if p.Label != "" {
+			<span id={ p.ID + "-label" } class="sr-only">{ p.Label }</span>
+		}
+		<ui-popover id={ p.ID + "-popover" }>
+			<ui-popover-trigger id={ p.ID + "-trigger" }>
+				<button
+					type="button"
+					id={ p.ID }
+					data-size={ p.Size }
+					data-placeholder?={ shown == "" }
+					aria-labelledby={ p.ID + "-label " + p.ID + "-text" }
+					if describedBy != "" {
+						aria-describedby={ describedBy }
+					}
+					if invalid {
+						aria-invalid="true"
+					}
+					disabled?={ p.Disabled }
+					class={ triggerClass }
+				>
+					@Icon(IconProps{Name: "calendar", Class: "size-4 text-muted-foreground"})
+					<span id={ p.ID + "-text" } data-moja-date-label class="truncate">
+						{ or(shown, placeholder) }
+					</span>
+				</button>
+			</ui-popover-trigger>
+			<ui-popover-content
+				hidden
+				id={ p.ID + "-content" }
+				side={ p.Side }
+				align={ p.Align }
+				side-offset="4"
+				initial-focus="ui-calendar-day[tabindex='0']"
+				class={ contentClass }
+			>
+				if hasPresets {
+					<div class={ "grid grid-cols-2 gap-2", templ.KV("sm:flex sm:w-36 sm:flex-col sm:gap-1", isRange) }>
+						if p.ShowToday {
+							<button
+								type="button"
+								id={ p.ID + "-preset-today" }
+								data-moja-preset="today"
+								class={ presetClass }
+							>
+								{ moja.T(ctx, "Today") }
+							</button>
+						}
+						for _, per := range periods {
+							<button
+								type="button"
+								id={ p.ID + "-period-" + per.name }
+								data-moja-preset={ per.name }
+								class={ presetClass }
+							>
+								{ per.label }
+							</button>
+						}
+						for i, pr := range presets {
+							<button
+								type="button"
+								id={ fmt.Sprintf("%s-preset-%d", p.ID, i) }
+								data-moja-preset={ pr.value }
+								class={ presetClass }
+							>
+								if pr.content != nil {
+									@pr.content
+								}
+							</button>
+						}
+					</div>
+				}
+				<div class={ templ.KV("flex justify-center rounded-md border", hasPresets) }>
+					@calendarElement(calProps, norm, locale, weekStartsOn, true)
+				</div>
+				if p.Time {
+					<div class="flex items-center gap-2 border-t p-3">
+						<input
+							type="time"
+							id={ p.ID + "-time" }
+							value={ timeVal }
+							aria-label={ moja.T(ctx, "Time") }
+							data-moja-time-input
+							class={ datePickerTimeInput }
+						/>
+						<button type="button" id={ p.ID + "-done" } data-moja-done class={ doneClass }>
+							{ moja.T(ctx, "Close") }
+						</button>
+					</div>
+				}
+			</ui-popover-content>
+		</ui-popover>
+	}
+}

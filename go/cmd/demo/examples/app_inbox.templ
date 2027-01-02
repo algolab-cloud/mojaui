@@ -1,0 +1,264 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("app_inbox/basic", func() Example { return &appInboxBasic{folder: "inbox"} })
+	static("app_inbox/empty", appInboxEmpty)
+	live("app_inbox/error", func() Example { return &appInboxError{} })
+	static("app_inbox/loading", appInboxLoading)
+}
+
+func appInboxFolders(ctx context.Context, withCount bool) []ui.AppInboxFolder {
+	count := 0
+	if withCount {
+		count = 2
+	}
+	return []ui.AppInboxFolder{
+		{ID: "inbox", Label: tr(ctx, "Inbox"), Icon: "inbox", Patch: "?folder=inbox", Count: count},
+		{ID: "starred", Label: tr(ctx, "Starred"), Icon: "star", Patch: "?folder=starred"},
+		{ID: "sent", Label: tr(ctx, "Sent"), Icon: "send", Patch: "?folder=sent"},
+		{ID: "archive", Label: tr(ctx, "Archive"), Icon: "archive", Patch: "?folder=archive"},
+		{ID: "bin", Label: tr(ctx, "Bin"), Icon: "trash-2", Patch: "?folder=bin"},
+	}
+}
+
+func appInboxMakeMessage(id, from, subject, when string, unread bool, text []string, tags []string) ui.AppInboxMessage {
+	first := strings.ToLower(strings.Fields(from)[0])
+	return ui.AppInboxMessage{
+		ID:      id,
+		From:    from,
+		Email:   first + "@example.com",
+		Subject: subject,
+		Preview: strings.Join(text, " "),
+		Time:    when,
+		Unread:  unread,
+		Tags:    tags,
+		Patch:   "?folder=inbox&message=" + id,
+		Data:    text,
+	}
+}
+
+func appInboxMessages(ctx context.Context, folder string) []ui.AppInboxMessage {
+	if folder != "inbox" {
+		return nil
+	}
+	return []ui.AppInboxMessage{
+		appInboxMakeMessage("1", "Asha K.", tr(ctx, "Order A-1041 is ready?"), "10:42", true, []string{
+			tr(ctx, "Hello, I ordered two chairs on Monday."),
+			tr(ctx, "Are they ready? I can come for them this afternoon, before five."),
+			tr(ctx, "Thank you."),
+		}, []string{tr(ctx, "Orders")}),
+		appInboxMakeMessage("2", "Neema J.", tr(ctx, "Receipt for yesterday"), "09:15", true, []string{
+			tr(ctx, "Good morning. I paid in cash yesterday and forgot the receipt."),
+			tr(ctx, "Can you send it to this address?"),
+		}, nil),
+		appInboxMakeMessage("3", "Juma R.", tr(ctx, "New delivery address"), tr(ctx, "Yesterday"), false, []string{
+			tr(ctx, "We have moved. Please bring the next order to the new shop, beside the post office."),
+			tr(ctx, "The phone number is the same."),
+		}, []string{tr(ctx, "Delivery"), tr(ctx, "Orders")}),
+		appInboxMakeMessage("4", "Rehema S.", tr(ctx, "Price for twenty chairs"), tr(ctx, "Yesterday"), false, []string{
+			tr(ctx, "We are opening a small restaurant and need twenty chairs and five tables."),
+			tr(ctx, "What is your best price, and how long does it take?"),
+		}, nil),
+		appInboxMakeMessage("5", "Daudi L.", tr(ctx, "Thank you"), tr(ctx, "Monday"), false, []string{
+			tr(ctx, "The table came on time and looks very good."),
+		}, nil),
+	}
+}
+
+type appInboxBasic struct {
+	folder    string
+	messageID string
+	q         string
+	unread    bool
+	sent      string
+	read      []string
+}
+
+func (a *appInboxBasic) params(query url.Values) {
+	if f := query.Get("folder"); f != "" {
+		a.folder = f
+	} else {
+		a.folder = "inbox"
+	}
+	a.messageID = query.Get("message")
+	if a.messageID != "" && !slices.Contains(a.read, a.messageID) {
+		a.read = append(a.read, a.messageID)
+	}
+}
+
+func (a *appInboxBasic) handle(e *Event) {
+	switch e.Name {
+	case "search":
+		a.q = e.get("q")
+	case "unread":
+		a.unread = e.get("value") == "unread"
+	case "reply":
+		a.sent = a.messageID
+	}
+}
+
+templ appInboxBasicTop() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Class: "w-full max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "plus"})
+		{ tr(ctx, "Write") }
+	}
+}
+
+templ appInboxBasicBody(m ui.AppInboxMessage) {
+	if lines, ok := m.Data.([]string); ok {
+		for _, line := range lines {
+			<p>{ line }</p>
+		}
+	}
+}
+
+templ appInboxBasicActions(ui.AppInboxMessage) {
+	@ui.Button(ui.ButtonProps{
+		Variant: "ghost",
+		Size:    "icon",
+		Label:   tr(ctx, "Archive"),
+		Attrs:   templ.Attributes{"title": tr(ctx, "Archive")},
+	}) {
+		@ui.Icon(ui.IconProps{Name: "archive"})
+	}
+	@ui.Button(ui.ButtonProps{
+		Variant: "ghost",
+		Size:    "icon",
+		Label:   tr(ctx, "Delete"),
+		Attrs:   templ.Attributes{"title": tr(ctx, "Delete")},
+	}) {
+		@ui.Icon(ui.IconProps{Name: "trash-2"})
+	}
+}
+
+templ appInboxBasicReply(m ui.AppInboxMessage, sent string) {
+	<form id={ "example-reply-" + m.ID } { moja.On("submit", moja.Post("reply"))... } class="grid gap-3">
+		@ui.Textarea(ui.TextareaProps{
+			Control: ui.Control{ID: "example-reply-text-" + m.ID, Name: "text", Value: ""},
+			Attrs: templ.Attributes{
+				"rows":        "3",
+				"required":    true,
+				"aria-label":  tr(ctx, "Your answer"),
+				"placeholder": tr(ctx, "Answer %{name}", "name", m.From),
+			},
+		})
+		<div class="flex items-center justify-between gap-4">
+			<p role="status" class="text-sm text-muted-foreground">
+				if sent == m.ID {
+					{ tr(ctx, "Sent.") }
+				}
+			</p>
+			@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm", Class: "max-sm:h-10"}) {
+				@ui.Icon(ui.IconProps{Name: "reply"})
+				{ tr(ctx, "Answer") }
+			}
+		</div>
+	</form>
+}
+
+templ (a *appInboxBasic) view() {
+	{{
+		all := appInboxMessages(ctx, a.folder)
+		qLower := strings.ToLower(a.q)
+		var found []ui.AppInboxMessage
+		var open *ui.AppInboxMessage
+		for _, m := range all {
+			if m.ID == a.messageID {
+				copyMsg := m
+				open = &copyMsg
+			}
+			m.Unread = m.Unread && !slices.Contains(a.read, m.ID)
+			if !m.Unread && a.unread {
+				continue
+			}
+			if !strings.Contains(strings.ToLower(m.From+" "+m.Subject), qLower) {
+				continue
+			}
+			found = append(found, m)
+		}
+		q := a.q
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.AppInbox(ui.AppInboxProps{
+			ID:         "example-block",
+			Folders:    appInboxFolders(ctx, true),
+			Folder:     a.folder,
+			Messages:   found,
+			Message:    open,
+			Back:       "?folder=" + a.folder,
+			Search:     &q,
+			OnSearch:   moja.Post("search"),
+			Unread:     a.unread,
+			OnUnread:   moja.Post("unread"),
+			Class:      "h-full",
+			FoldersTop: appInboxBasicTop(),
+			Body:       appInboxBasicBody,
+			Actions:    appInboxBasicActions,
+			Reply: func(m ui.AppInboxMessage) templ.Component {
+				return appInboxBasicReply(m, a.sent)
+			},
+		})
+	</div>
+}
+
+templ appInboxEmpty() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.AppInbox(ui.AppInboxProps{
+			ID:      "example-block",
+			Folders: appInboxFolders(ctx, false),
+			Folder:  "inbox",
+			Class:   "h-full",
+		})
+	</div>
+}
+
+type appInboxError struct {
+	loading bool
+}
+
+func (a *appInboxError) handle(e *Event) {
+	switch e.Name {
+	case "again":
+		a.loading = true
+		e.after(time.Second, "done_loading", nil)
+	case "done_loading":
+		a.loading = false
+	}
+}
+
+templ (a *appInboxError) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.AppInbox(ui.AppInboxProps{
+			ID:      "example-block",
+			Folders: appInboxFolders(ctx, false),
+			Folder:  "inbox",
+			Loading: a.loading,
+			Failed:  !a.loading,
+			OnRetry: moja.Post("again"),
+			Class:   "h-full",
+		})
+	</div>
+}
+
+templ appInboxLoading() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.AppInbox(ui.AppInboxProps{
+			ID:      "example-block",
+			Folders: appInboxFolders(ctx, false),
+			Folder:  "inbox",
+			Loading: true,
+			Class:   "h-full",
+		})
+	</div>
+}

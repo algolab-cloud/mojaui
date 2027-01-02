@@ -1,0 +1,419 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openContextMenuBasic() Example { return &contextMenuBasic{} }\n\ntype contextMenuBasic struct {\n\tticks  int\n\tchosen string\n\tcount  int\n}\n\nfunc (c *contextMenuBasic) tick(n int) { c.ticks = n }\n\nfunc (c *contextMenuBasic) handle(e *Event) {\n\tif e.Name == \"choose\" {\n\t\tc.chosen = e.get(\"value\")\n\t\tc.count++\n\t}\n}\n\ntempl (c *contextMenuBasic) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4\" data-tick={ strconv.Itoa(c.ticks) }>\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"page-menu\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"page-menu-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"back\", Inset: true}) {\n\t\t\t\t\tBack\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{Disabled: true, Inset: true}) {\n\t\t\t\t\tForward\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"reload\", Inset: true}) {\n\t\t\t\t\tReload\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"print\"}) {\n\t\t\t\t\tPrint\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"page-menu-chosen\" class=\"text-sm text-muted-foreground\" data-count={ strconv.Itoa(c.count) }>\n\t\t\tif c.chosen != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Chosen: %v\", c.chosen) }\n\t\t\t} else {\n\t\t\t\tNothing chosen yet\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "destructive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuDestructive() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"context-destructive\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"context-destructive-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tArchive\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-x\"})\n\t\t\t\t\tDelete\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "groups": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuGroups() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"context-groups\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"context-groups-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {\n\t\t\t\t\t\tFile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tNew\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tOpen\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {\n\t\t\t\t\t\tEdit\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tCopy\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tPaste\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuIcons() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"context-icons\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"context-icons-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t\tCopy\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\t\t\tDownload\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"upload\"})\n\t\t\t\t\tUpload\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"external-link\"})\n\t\t\t\t\tOpen in a new tab\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"context-rtl\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"context-rtl-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tBack\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tReload\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tPrint\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "submenu": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuSubmenu() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"context-submenu\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-36 w-full items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"context-submenu-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tOpen\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSub(ui.PartProps{}) {\n\t\t\t\t\t@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{}) {\n\t\t\t\t\t\tMove to\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: \"w-44\"}) {\n\t\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\t\tInbox\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\t\tArchive\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\tRename\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_options": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openContextMenuWithOptions() Example {\n\treturn &contextMenuWithOptions{bookmarks: true, person: \"amina\"}\n}\n\ntype contextMenuWithOptions struct {\n\tbookmarks bool\n\turls      bool\n\tperson    string\n\tchosen    string\n}\n\nfunc (c *contextMenuWithOptions) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"toggle\":\n\t\tchecked := e.get(\"checked\") == \"true\"\n\t\tswitch e.get(\"item\") {\n\t\tcase \"bookmarks\":\n\t\t\tc.bookmarks = checked\n\t\tcase \"urls\":\n\t\t\tc.urls = checked\n\t\t}\n\tcase \"person\":\n\t\tc.person = e.get(\"value\")\n\tcase \"choose\":\n\t\tc.chosen = e.get(\"value\")\n\tcase \"reset\":\n\t\tc.bookmarks, c.urls, c.person = false, true, \"juma\"\n\t}\n}\n\ntempl (c *contextMenuWithOptions) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{\n\t\t\tID: \"options-menu\",\n\t\t\tAttrs: ui.ContextMenuState(\n\t\t\t\tmap[string]bool{\"bookmarks\": c.bookmarks, \"urls\": c.urls},\n\t\t\t\tmap[string]string{\"person\": c.person},\n\t\t\t),\n\t\t}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"options-menu-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-64\"}) {\n\t\t\t\t@ui.ContextMenuSub(ui.PartProps{}) {\n\t\t\t\t\t@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{Inset: true}) {\n\t\t\t\t\t\tMore Tools\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{Class: \"w-48\"}) {\n\t\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"save_page\"}) {\n\t\t\t\t\t\t\tSave Page...\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"shortcut\"}) {\n\t\t\t\t\t\t\tCreate Shortcut...\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: \"destructive\", OnSelect: moja.Post(\"choose\"), Value: \"delete\"}) {\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: \"bookmarks\", Checked: c.bookmarks, OnChange: moja.Post(\"toggle\")}) {\n\t\t\t\t\tShow Bookmarks\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{Value: \"urls\", Checked: c.urls, OnChange: moja.Post(\"toggle\")}) {\n\t\t\t\t\tShow Full URLs\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuLabel(ui.ContextMenuLabelProps{Inset: true}) {\n\t\t\t\t\tPeople\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuRadioGroup(ui.ContextMenuRadioGroupProps{Name: \"person\", Value: c.person, OnChange: moja.Post(\"person\")}) {\n\t\t\t\t\t@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: \"amina\"}) {\n\t\t\t\t\t\tAmina Hassan\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: \"juma\"}) {\n\t\t\t\t\t\tJuma Mwita\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:      \"options-reset\",\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"reset\")),\n\t\t}) {\n\t\t\tReset the options\n\t\t}\n\t\t<p id=\"options-menu-state\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Bookmarks: %v, full URLs: %v, person: %v\", strconv.FormatBool(c.bookmarks), strconv.FormatBool(c.urls), c.person) }\n\t\t</p>\n\t\t<p id=\"options-menu-chosen\" class=\"text-sm text-muted-foreground\">\n\t\t\tif c.chosen != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Chosen: %v\", c.chosen) }\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "with_shortcuts": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl contextMenuWithShortcuts() {\n\t<div id=\"example\">\n\t\t@ui.ContextMenu(ui.ContextMenuProps{ID: \"shortcuts-menu\"}) {\n\t\t\t@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{\n\t\t\t\tClass: \"flex h-[150px] w-[300px] items-center justify-center rounded-md border border-dashed text-sm\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"shortcuts-menu-area\"},\n\t\t\t}) {\n\t\t\t\tRight click here\n\t\t\t}\n\t\t\t@ui.ContextMenuContent(ui.ContextMenuContentProps{Class: \"w-56\"}) {\n\t\t\t\t@ui.ContextMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.ContextMenuLabel(ui.ContextMenuLabelProps{}) {\n\t\t\t\t\t\tEdit\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tCut\n\t\t\t\t\t\t@ui.ContextMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘X\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tCopy\n\t\t\t\t\t\t@ui.ContextMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘C\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {\n\t\t\t\t\t\tPaste\n\t\t\t\t\t\t@ui.ContextMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘V\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.ContextMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.ContextMenuItem(ui.ContextMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\tDelete\n\t\t\t\t\t@ui.ContextMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t⌫\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ContextMenu",
+   "call": "ContextMenu(p ContextMenuProps)",
+   "doc": "ContextMenu is a menu opened at the pointer on a right-click or long press.",
+   "props": "ContextMenuProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange runs when the menu opens or closes, with id and open."
+    },
+    {
+     "name": "RemountOn",
+     "type": "[]any",
+     "doc": "RemountOn remounts the menu when any value in the slice changes."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuTrigger",
+   "call": "ContextMenuTrigger(p ContextMenuTriggerProps)",
+   "doc": "ContextMenuTrigger is the area that opens the menu on right-click, long press, or keyboard context-menu request.",
+   "props": "ContextMenuTriggerProps",
+   "fields": [
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": "Disabled leaves the browser's own context menu in place."
+    },
+    {
+     "name": "TabIndex",
+     "type": "string",
+     "doc": "TabIndex defaults to \"0\" so keyboard users can reach the area."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuContent",
+   "call": "ContextMenuContent(p ContextMenuContentProps)",
+   "doc": "ContextMenuContent is the floating panel that holds the menu items.",
+   "props": "ContextMenuContentProps",
+   "fields": [
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, right or left."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default), center or end."
+    },
+    {
+     "name": "SideOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "AlignOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuItem",
+   "call": "ContextMenuItem(p ContextMenuItemProps)",
+   "doc": "ContextMenuItem is one action or link inside ContextMenuContent.",
+   "props": "ContextMenuItemProps",
+   "fields": [
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or destructive."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuCheckboxItem",
+   "call": "ContextMenuCheckboxItem(p ContextMenuCheckboxItemProps)",
+   "doc": "ContextMenuCheckboxItem toggles on click or Enter/Space and keeps the menu open.",
+   "props": "ContextMenuCheckboxItemProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Checked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuRadioGroup",
+   "call": "ContextMenuRadioGroup(p ContextMenuRadioGroupProps)",
+   "doc": "ContextMenuRadioGroup holds radio items where one is chosen at a time.",
+   "props": "ContextMenuRadioGroupProps",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuRadioItem",
+   "call": "ContextMenuRadioItem(p ContextMenuRadioItemProps)",
+   "doc": "ContextMenuRadioItem is one choice in a ContextMenuRadioGroup.",
+   "props": "ContextMenuRadioItemProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuLabel",
+   "call": "ContextMenuLabel(p ContextMenuLabelProps)",
+   "doc": "ContextMenuLabel is a heading inside the menu.",
+   "props": "ContextMenuLabelProps",
+   "fields": [
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuSeparator",
+   "call": "ContextMenuSeparator(p PartProps)",
+   "doc": "ContextMenuSeparator is a line between groups of items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuShortcut",
+   "call": "ContextMenuShortcut(p PartProps)",
+   "doc": "ContextMenuShortcut is a keyboard hint at the end of an item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuGroup",
+   "call": "ContextMenuGroup(p PartProps)",
+   "doc": "ContextMenuGroup groups related items under a ContextMenuLabel.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuSub",
+   "call": "ContextMenuSub(p PartProps)",
+   "doc": "ContextMenuSub wraps a ContextMenuSubTrigger and ContextMenuSubContent.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuSubTrigger",
+   "call": "ContextMenuSubTrigger(p ContextMenuSubTriggerProps)",
+   "doc": "ContextMenuSubTrigger is the item that opens a ContextMenuSubContent.",
+   "props": "ContextMenuSubTriggerProps",
+   "fields": [
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ContextMenuSubContent",
+   "call": "ContextMenuSubContent(p ContextMenuSubContentProps)",
+   "doc": "ContextMenuSubContent is the floating panel of a sub-menu.",
+   "props": "ContextMenuSubContentProps",
+   "fields": [
+    {
+     "name": "SideOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "ContextMenuState",
+   "call": "ContextMenuState(checked map[string]bool, values map[string]string) templ.Attributes",
+   "doc": "ContextMenuState returns wrapper attributes that push server-owned checkbox and radio states into the menu without echoing change events back."
+  }
+ ]
+}

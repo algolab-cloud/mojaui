@@ -1,0 +1,772 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// Gantt renders a project plan on a timeline with summaries, milestones,
+// dependency links, progress and optional drag/keyboard editing.
+func Gantt(p GanttProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Gantt: needs an ID"))
+	}
+	if p.Label == "" && p.Attrs["aria-labelledby"] == nil {
+		return failed(fmt.Errorf("Gantt %q: needs a Label or aria-labelledby", p.ID))
+	}
+	p.Scale = or(p.Scale, "week")
+	if !slices.Contains(ganttScales, p.Scale) {
+		return failed(fmt.Errorf("Gantt %q: unknown scale %q; use one of %s", p.ID, p.Scale, strings.Join(ganttScales, ", ")))
+	}
+	p.Size = or(p.Size, "default")
+	if _, ok := ganttSizes[p.Size]; !ok {
+		return failed(fmt.Errorf("Gantt %q: unknown size %q; use one of sm, default, lg", p.ID, p.Size))
+	}
+	p.Variant = or(p.Variant, "soft")
+	if p.Variant != "soft" && p.Variant != "solid" {
+		return failed(fmt.Errorf("Gantt %q: unknown variant %q; use one of soft, solid", p.ID, p.Variant))
+	}
+	p.BarLabel = or(p.BarLabel, "auto")
+	if p.BarLabel != "auto" && p.BarLabel != "inside" && p.BarLabel != "beside" && p.BarLabel != "none" {
+		return failed(fmt.Errorf("Gantt %q: unknown bar_label %q; use one of auto, inside, beside, none", p.ID, p.BarLabel))
+	}
+	p.Narrow = or(p.Narrow, "list")
+	if p.Narrow != "list" && p.Narrow != "timeline" {
+		return failed(fmt.Errorf("Gantt %q: unknown narrow %q; use one of list, timeline", p.ID, p.Narrow))
+	}
+	if p.Editable == nil {
+		p.Editable = ganttEdits
+	}
+	for _, e := range p.Editable {
+		if !slices.Contains(ganttEdits, e) {
+			return failed(fmt.Errorf("Gantt %q: unknown %q in Editable; use any of %s", p.ID, e, strings.Join(ganttEdits, ", ")))
+		}
+	}
+	if p.DaysOff == nil {
+		p.DaysOff = []int{6, 7}
+	}
+	if p.Scales == nil {
+		p.Scales = ganttScales
+	}
+	p.NameWidth = or(p.NameWidth, "14rem")
+
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		c, err := ganttBuild(ctx, p)
+		if err != nil {
+			return err
+		}
+		return ganttChartView(c).Render(ctx, w)
+	})
+}
+
+templ ganttChartView(c ganttChart) {
+	{{
+		p := c.p
+		showControls := !p.HideControls && len(c.rows) > 0
+		gridRole := "grid"
+		if c.look.tree {
+			gridRole = "treegrid"
+		}
+	}}
+	<div
+		id={ p.ID }
+		phx-hook=".Gantt"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-moving", "data-still"))... }
+		data-slot="gantt"
+		data-from={ c.rng.first.Format("2006-01-02") }
+		data-day={ strconv.Itoa(c.look.day) }
+		data-total={ strconv.Itoa(c.rng.days()) }
+		data-snap={ strconv.Itoa(c.snap) }
+		if c.hasToday {
+			data-today={ strconv.Itoa(ganttDaysDiff(c.today, c.rng.first)) }
+		}
+		if c.scrollTo != "" {
+			data-scroll-to={ c.scrollTo }
+		}
+		if c.openJSON != "" {
+			data-open={ c.openJSON }
+		}
+		if c.pushChange != "" {
+			data-on-change={ c.pushChange }
+		}
+		if c.pushSelect != "" {
+			data-on-select={ c.pushSelect }
+		}
+		if c.pushOpen != "" {
+			data-on-open={ c.pushOpen }
+		}
+		data-text={ c.textJSON }
+		data-shortcuts?={ !p.HideShortcuts }
+		class={ moja.CN(
+			"group/gantt @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-(--gantt-surface) text-sm text-card-foreground [--gantt-surface:var(--card)]",
+			p.Class,
+		) }
+		{ c.rest... }
+	>
+		if showControls || p.Actions != nil {
+			@ganttNavBar(c, showControls)
+		}
+		if len(c.rows) == 0 {
+			<div
+				if p.Loading {
+					aria-busy="true"
+				}
+				class="p-4"
+			>
+				if p.Loading {
+					<div class="grid gap-3">
+						<span class="sr-only" role="status">{ moja.T(ctx, "Loading") }</span>
+						for _, sk := range [][2]int{{0, 40}, {10, 30}, {30, 25}, {45, 45}} {
+							<div class="flex gap-4">
+								@Skeleton(SkeletonProps{Class: "h-5 w-32 shrink-0"})
+								<div class="flex-1">
+									@Skeleton(SkeletonProps{
+										Class: "h-5",
+										Attrs: templ.Attributes{"style": fmt.Sprintf("margin-inline-start:%d%%;width:%d%%", sk[0], sk[1])},
+									})
+								</div>
+							</div>
+						}
+					</div>
+				} else if p.Empty != nil {
+					<div>
+						@p.Empty
+					</div>
+				} else {
+					<p class="py-6 text-center text-muted-foreground">
+						{ moja.T(ctx, "Nothing here.") }
+					</p>
+				}
+			</div>
+		}
+		if len(c.rows) > 0 {
+			<div
+				id={ p.ID + "-scroll" }
+				data-gantt-scroll
+				class="relative min-h-0 overflow-auto overscroll-x-contain"
+			>
+				<div
+					role={ gridRole }
+					if p.Label != "" {
+						aria-label={ p.Label }
+					}
+					if c.labelledby != "" {
+						aria-labelledby={ c.labelledby }
+					}
+					if p.Loading {
+						aria-busy="true"
+					}
+					if len(c.look.edits) == 0 {
+						aria-readonly="true"
+					}
+					style={ templ.SafeCSS(fmt.Sprintf("--names:%s;--day:%dpx;--span:calc(%d*var(--day))", c.names, c.look.day, c.rng.days())) }
+					class={ moja.CN(
+						"min-w-full w-[calc(var(--gantt-names)+var(--span))]",
+						when(c.look.list, "[--gantt-names:var(--names)] @max-lg:w-full"),
+						when(!c.look.list, "[--gantt-names:var(--names)] @max-lg:[--gantt-names:7.5rem]"),
+						when(p.Loading, "opacity-60"),
+					) }
+				>
+					<div role="rowgroup" class={ moja.CN("sticky top-0 z-30", when(c.look.list, "@max-lg:hidden")) }>
+						<div role="row" class="flex h-14 bg-(--gantt-surface)">
+							<div class="sticky start-0 z-10 flex w-(--gantt-names) shrink-0 items-end border-e border-b bg-(--gantt-surface) pb-1.5 text-xs font-medium text-muted-foreground">
+								<div role="columnheader" class="min-w-0 flex-1 truncate ps-3 pe-2">
+									{ or(p.NameLabel, moja.T(ctx, "Task")) }
+								</div>
+								for _, col := range p.Cols {
+									<div
+										role="columnheader"
+										style={ templ.SafeCSS("width:" + or(col.Width, "6rem")) }
+										class={ moja.CN("shrink-0 truncate px-2 @max-lg:hidden", col.Class) }
+									>
+										{ col.Label }
+									</div>
+								}
+							</div>
+							<div role="columnheader" class="relative w-(--span) shrink-0 border-b">
+								<span class="sr-only">
+									{ moja.T(ctx, "Time line, %{dates}", "dates", ganttBetween(ctx, c.rng.first, c.rng.last)) }
+								</span>
+								<div aria-hidden="true" class="text-xs whitespace-nowrap select-none">
+									for _, part := range c.groups {
+										<div
+											style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d", part.at, part.days)) }
+											data-first?={ part.at == 0 }
+											class="absolute top-0 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] not-data-first:border-s"
+										>
+											<span
+												data-gantt-part={ strconv.Itoa(part.at + part.days) }
+												class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 pt-1.5 font-medium data-cut:invisible"
+											>
+												{ part.label }
+											</span>
+										</div>
+									}
+									for _, part := range c.units {
+										<div
+											style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d", part.at, part.days)) }
+											data-now?={ ganttPartNow(part, c.hasToday, c.today, c.rng) }
+											data-first?={ part.at == 0 }
+											class={ moja.CN(
+												"absolute top-7 start-[calc(var(--at)*var(--day))] h-7 w-[calc(var(--days)*var(--day))] overflow-hidden not-data-first:border-s pt-1 text-muted-foreground data-now:font-semibold data-now:text-foreground",
+												when(p.Scale == "day", "text-center text-[11px]"),
+												when(p.Scale != "day", "px-2"),
+											) }
+										>
+											{ part.label }
+										</div>
+									}
+								</div>
+							</div>
+						</div>
+					</div>
+					<div role="rowgroup" data-gantt-body class="relative">
+						<div
+							aria-hidden="true"
+							class={ moja.CN(
+								"pointer-events-none absolute inset-y-0 start-(--gantt-names) w-(--span)",
+								when(c.look.list, "@max-lg:hidden"),
+							) }
+						>
+							for _, part := range c.off {
+								<div
+									data-off
+									style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d", part.at, part.days)) }
+									class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] w-[calc(var(--days)*var(--day))] bg-muted"
+								></div>
+							}
+							if len(c.units) > 1 {
+								for _, part := range c.units[1:] {
+									<div
+										style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d", part.at, part.days)) }
+										class="absolute inset-y-0 start-[calc(var(--at)*var(--day))] border-s"
+									></div>
+								}
+							}
+							if c.hasToday {
+								<div
+									data-gantt-now
+									style={ templ.SafeCSS(fmt.Sprintf("--at:%d", ganttDaysDiff(c.today, c.rng.first))) }
+									class="absolute inset-y-0 start-[calc((var(--at)+0.5)*var(--day)-1px)] w-px bg-destructive before:absolute before:-start-[3px] before:top-0 before:size-2 before:rounded-full before:bg-destructive"
+								></div>
+							}
+							if !p.HideLinks {
+								<svg
+									width={ strconv.Itoa(c.rng.days() * c.look.day) }
+									height={ strconv.Itoa(c.height) }
+									class="absolute top-0 start-0 h-full overflow-hidden rtl:-scale-x-100"
+								>
+									for _, link := range c.links {
+										<g
+											data-gantt-link
+											data-from={ link.from }
+											data-to={ link.to }
+											data-conflict?={ link.conflict }
+											style={ templ.SafeCSS(when(link.hidden, "display:none")) }
+											class="group/link text-muted-foreground data-conflict:text-destructive"
+										>
+											<path
+												d={ link.path }
+												fill="none"
+												stroke="currentColor"
+												stroke-width="1.5"
+												class="group-data-conflict/link:[stroke-dasharray:4_3]"
+											></path>
+											<path d={ link.head } fill="currentColor"></path>
+										</g>
+									}
+								</svg>
+							}
+						</div>
+						for i, row := range c.rows {
+							@ganttTaskRow(c, row, i == 0)
+						}
+					</div>
+				</div>
+			</div>
+		}
+		if len(c.look.edits) > 0 {
+			<p id={ p.ID + "-help" } hidden>
+				{ moja.T(ctx, "Press Space to pick it up. The left and right arrow keys move it, with Shift its end and with Alt its start. The up and down arrow keys change the progress. Space saves and Escape puts it back.") }
+			</p>
+			<p
+				id={ p.ID + "-status" }
+				role="status"
+				aria-live="assertive"
+				phx-update="ignore"
+				class="sr-only"
+			></p>
+			<div
+				id={ p.ID + "-dates" }
+				popover="manual"
+				phx-update="ignore"
+				aria-hidden="true"
+				class="pointer-events-none fixed inset-auto m-0 rounded-md border-0 bg-foreground px-2.5 py-1 text-xs font-medium whitespace-nowrap text-background tabular-nums"
+			></div>
+		}
+	</div>
+}
+
+templ ganttNavBar(c ganttChart, showControls bool) {
+	{{ p := c.p }}
+	<div
+		data-slot="gantt-controls"
+		class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-2 py-2 text-xs"
+	>
+		if showControls {
+			<div class="flex min-w-0 flex-wrap items-center gap-1 max-sm:contents">
+				@Button(ButtonProps{
+					ID:       p.ID + "-today",
+					Variant:  "ghost",
+					Size:     "sm",
+					Class:    moja.CN(ganttControl, when(c.look.list, "@max-lg:hidden")),
+					Disabled: !c.hasToday,
+					Attrs:    templ.Attributes{"data-gantt-today": true},
+				}) {
+					{ moja.T(ctx, "Today") }
+				}
+				if len(c.scales) > 0 {
+					<button
+						type="button"
+						data-slot="button"
+						id={ p.ID + "-scale" }
+						class={ c.scaleBtnClass }
+						popovertarget={ p.ID + "-scales" }
+						aria-haspopup="menu"
+					>
+						<span class="sr-only">{ moja.T(ctx, "Scale") }:</span>
+						{ " " + ganttScaleName(ctx, p.Scale) }
+						@Icon(IconProps{Name: "chevron-down", Class: "size-4 opacity-60"})
+					</button>
+					<div
+						id={ p.ID + "-scales" }
+						popover
+						data-popup="start"
+						role="menu"
+						aria-labelledby={ p.ID + "-scales-title" }
+						class={ moja.CN(ganttPopup, "min-w-44 p-1") }
+					>
+						<p id={ p.ID + "-scales-title" } role="presentation" class="px-2 py-1.5 text-muted-foreground">
+							{ moja.T(ctx, "Select view") }
+						</p>
+						for _, scale := range c.scales {
+							<button
+								type="button"
+								role="menuitemradio"
+								id={ p.ID + "-scale-" + scale }
+								tabindex="-1"
+								aria-checked={ strconv.FormatBool(scale == p.Scale) }
+								if !p.HideShortcuts {
+									aria-keyshortcuts={ ganttScaleKey(scale) }
+									data-key={ strings.ToLower(ganttScaleKey(scale)) }
+								}
+								class="flex h-7 w-full cursor-default items-center gap-4 rounded-sm px-2 text-start text-sm outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground aria-checked:font-medium pointer-coarse:h-9"
+								{ moja.OnClick(c.chooseScale)... }
+								value={ scale }
+							>
+								{ ganttScaleName(ctx, scale) }
+								if !p.HideShortcuts {
+									<kbd
+										aria-hidden="true"
+										class="ms-auto inline-flex size-5 items-center justify-center rounded-xs border bg-card font-sans text-xs font-normal text-muted-foreground"
+									>
+										{ ganttScaleKey(scale) }
+									</kbd>
+								}
+							</button>
+						}
+					</div>
+				}
+				<div class={ moja.CN("flex items-center", when(c.look.list, "@max-lg:hidden")) }>
+					@Button(ButtonProps{
+						ID:      p.ID + "-previous",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Class:   moja.CN(ganttSquare, "aria-disabled:opacity-50"),
+						Label:   moja.T(ctx, "Previous"),
+						Attrs: templ.Attributes{
+							"data-gantt-page": "-1",
+							"data-hint":       moja.T(ctx, "Previous"),
+						},
+					}) {
+						@Icon(IconProps{Name: "chevron-left", Class: "rtl:-scale-x-100"})
+					}
+					@Button(ButtonProps{
+						ID:      p.ID + "-next",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Class:   moja.CN(ganttSquare, "aria-disabled:opacity-50"),
+						Label:   moja.T(ctx, "Next"),
+						Attrs: templ.Attributes{
+							"data-gantt-page": "1",
+							"data-hint":       moja.T(ctx, "Next"),
+						},
+					}) {
+						@Icon(IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+					}
+				</div>
+				<p
+					id={ p.ID + "-title" }
+					data-slot="gantt-title"
+					phx-update="ignore"
+					class={ moja.CN("ms-3 py-1 text-sm font-semibold", when(c.look.list, "@max-lg:ms-2")) }
+				>
+					{ c.title }
+				</p>
+				<p id={ p.ID + "-shown" } role="status" phx-update="ignore" class="sr-only"></p>
+			</div>
+		}
+		if p.Actions != nil {
+			<div class="ms-auto flex flex-wrap items-center gap-2">
+				<span class={ moja.CN("flex flex-wrap items-center gap-2", ganttControls) }>
+					@p.Actions
+				</span>
+			</div>
+		}
+		if showControls {
+			<div
+				id={ p.ID + "-hint" }
+				popover="manual"
+				phx-update="ignore"
+				aria-hidden="true"
+				class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter"
+			></div>
+		}
+	</div>
+}
+
+templ ganttTaskRow(c ganttChart, row ganttRowView, first bool) {
+	{{
+		p := c.p
+		item := ganttRowItem(row)
+		notes := ganttRowNotes(row)
+		chosen := p.Value != "" && row.id == p.Value
+		tabindex := "-1"
+		if first {
+			tabindex = "0"
+		}
+		toggleNum := 0
+		if c.look.tree {
+			toggleNum = 1
+		}
+		alertClass := "text-warning"
+		if ganttHasConflict(notes) {
+			alertClass = "text-destructive"
+		}
+	}}
+	<div
+		id={ ganttPartID(p.ID, "row", row.id) }
+		role="row"
+		tabindex={ tabindex }
+		data-gantt-row={ row.id }
+		if c.look.tree {
+			aria-level={ strconv.Itoa(row.level) }
+			aria-posinset={ strconv.Itoa(row.position) }
+			aria-setsize={ strconv.Itoa(row.count) }
+		}
+		if row.branch {
+			aria-expanded={ strconv.FormatBool(row.open) }
+		}
+		if c.look.selects {
+			aria-selected={ strconv.FormatBool(chosen) }
+		}
+		hidden?={ row.hidden }
+		style={ templ.SafeCSS(fmt.Sprintf("--row:%dpx", row.height)) }
+		class={ moja.CN(
+			"group/row relative flex h-(--row) outline-hidden hover:bg-foreground/3 [&[hidden]]:hidden",
+			when(c.look.selects, "cursor-pointer"),
+			when(c.look.list, "@max-lg:h-auto @max-lg:min-h-12"),
+		) }
+	>
+		<div
+			data-gantt-names
+			class={ moja.CN(
+				"sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center border-e border-b bg-(--gantt-surface) group-last/row:border-b-0",
+				"group-hover/row:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--gantt-surface))] group-aria-selected/row:bg-accent",
+				"group-focus-visible/row:outline-2 group-focus-visible/row:-outline-offset-2 group-focus-visible/row:outline-ring",
+				when(c.look.list, "@max-lg:w-full @max-lg:flex-wrap @max-lg:content-center @max-lg:border-e-0 @max-lg:py-2"),
+			) }
+		>
+			<div
+				role="rowheader"
+				data-gantt-name
+				style={ templ.SafeCSS(fmt.Sprintf("--level:%d", row.level-1)) }
+				class={ moja.CN(
+					"flex min-w-0 flex-1 items-center gap-1.5 pe-2",
+					"ps-[calc(--spacing(3)+var(--level)*--spacing(4))] @max-lg:ps-[calc(--spacing(2)+var(--level)*--spacing(2))]",
+					when(c.look.list, "@max-lg:basis-full"),
+				) }
+			>
+				if row.branch {
+					<span
+						data-gantt-toggle
+						aria-hidden="true"
+						class="-ms-1.5 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+					>
+						@Icon(IconProps{
+							Name:  "chevron-right",
+							Class: "transition-transform duration-(--motion-fast) group-aria-expanded/row:rotate-90 rtl:-scale-x-100 rtl:group-aria-expanded/row:-rotate-90",
+						})
+					</span>
+				}
+				if c.look.tree && !row.branch {
+					<span aria-hidden="true" class="-ms-1.5 w-6 shrink-0"></span>
+				}
+				<span class={ moja.CN("min-w-0 flex-1 truncate", when(row.branch, "font-medium")) } title={ row.label }>
+					if p.NameSlot != nil {
+						@p.NameSlot(item)
+					} else {
+						{ row.label }
+					}
+				</span>
+				if len(notes) > 0 {
+					<span title={ ganttWords(notes) } class="flex shrink-0">
+						@Icon(IconProps{Name: "triangle-alert", Class: alertClass})
+					</span>
+				}
+			</div>
+			for _, col := range p.Cols {
+				<div
+					role="gridcell"
+					style={ templ.SafeCSS("width:" + or(col.Width, "6rem")) }
+					class={ moja.CN("shrink-0 truncate px-2 text-muted-foreground tabular-nums @max-lg:hidden", col.Class) }
+				>
+					if col.Render != nil {
+						@col.Render(item)
+					}
+				</div>
+			}
+			if c.look.list {
+				<div
+					role="gridcell"
+					style={ templ.SafeCSS(fmt.Sprintf("--level:%d;--toggle:%d", row.level-1, toggleNum)) }
+					class="hidden basis-full ps-[calc(--spacing(2)+var(--level)*--spacing(2)+var(--toggle)*--spacing(6))] pe-3 text-xs text-muted-foreground @max-lg:grid @max-lg:gap-1"
+				>
+					if len(row.bars) == 0 {
+						<span>{ moja.T(ctx, "No dates yet") }</span>
+					}
+					for _, bar := range row.bars {
+						<div class={ moja.CN("grid gap-1", ganttTones[bar.tone]) }>
+							<span>
+								if len(row.bars) > 1 || bar.label != row.label {
+									<span class="text-foreground">{ bar.label }:</span>
+									{ " " }
+								}
+								{ ganttBrief(ctx, bar) }
+							</span>
+							if bar.progress != nil && !bar.milestone {
+								<span
+									aria-hidden="true"
+									class="h-1 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_22%,var(--gantt-surface))]"
+								>
+									<span class="block h-full bg-(--tone)" style={ templ.SafeCSS(fmt.Sprintf("width:%d%%", *bar.progress)) }></span>
+								</span>
+							}
+						</div>
+					}
+					for _, note := range notes {
+						<span class={ ganttNoteClass(note.kind) }>{ note.text }</span>
+					}
+				</div>
+			}
+		</div>
+		<div
+			role="gridcell"
+			class={ moja.CN(
+				"relative w-(--span) shrink-0 overflow-x-clip border-b group-last/row:border-b-0",
+				when(c.look.list, "@max-lg:hidden"),
+			) }
+		>
+			if len(row.bars) == 0 {
+				<span class="sr-only">{ moja.T(ctx, "No dates yet") }</span>
+			}
+			for _, bar := range row.bars {
+				@ganttTaskBar(c, bar, len(row.bars) == 1, first)
+			}
+		</div>
+	</div>
+}
+
+templ ganttTaskBar(c ganttChart, bar ganttBarView, alone, first bool) {
+	{{
+		p := c.p
+		at := ganttDaysDiff(bar.start, c.rng.first)
+		days := ganttDaysDiff(bar.end, bar.start) + 1
+		var edits []string
+		if !bar.summary && !bar.locked {
+			if bar.milestone {
+				if slices.Contains(c.look.edits, "move") {
+					edits = []string{"move"}
+				}
+			} else {
+				edits = c.look.edits
+			}
+		}
+		drawn := ganttShows(bar, c.rng)
+		labelPos := ganttLabelPlace(bar, days*c.look.day, c.look, alone)
+		dom := ganttPartID(p.ID, "bar", bar.id)
+		top := bar.lane*c.look.lane + c.look.top
+		progVal := 0
+		if bar.progress != nil {
+			progVal = *bar.progress
+		}
+		barTab := "-1"
+		if first {
+			barTab = "0"
+		}
+		srPrefix := ""
+		if !alone {
+			srPrefix = bar.label + ": "
+		}
+		canMove := slices.Contains(edits, "move")
+		canResize := slices.Contains(edits, "resize")
+		canProgress := slices.Contains(edits, "progress")
+	}}
+	<span class="sr-only">{ srPrefix + ganttDescribe(ctx, bar) + "." }</span>
+	if c.look.baseline && bar.planned != nil {
+		<span
+			aria-hidden="true"
+			data-gantt-planned
+			style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d;top:%dpx", ganttDaysDiff(bar.planned.first, c.rng.first), bar.planned.days(), top+c.look.bar+3)) }
+			class="absolute start-[calc(var(--at)*var(--day)+1px)] h-[5px] w-[max(calc(var(--days)*var(--day)-2px),5px)] rounded-full bg-muted-foreground/70"
+		></span>
+	}
+	if drawn {
+		<div
+			id={ dom }
+			data-gantt-bar={ bar.id }
+			data-label={ bar.label }
+			data-at={ strconv.Itoa(at) }
+			data-days={ strconv.Itoa(days) }
+			data-start={ bar.start.Format("2006-01-02") }
+			data-end={ bar.end.Format("2006-01-02") }
+			if bar.progress != nil {
+				data-progress={ strconv.Itoa(*bar.progress) }
+			}
+			data-y={ strconv.Itoa(top + c.look.bar/2) }
+			data-lane={ strconv.Itoa(c.look.lane) }
+			data-milestone?={ bar.milestone }
+			data-summary?={ bar.summary }
+			if c.look.tooltip {
+				data-tip={ dom + "-tip" }
+			}
+			if len(edits) > 0 {
+				data-edit={ strings.Join(edits, " ") }
+				role="button"
+				tabindex={ barTab }
+				aria-label={ moja.T(ctx, "Change %{label}", "label", bar.label) }
+				aria-describedby={ p.ID + "-help" }
+			}
+			style={ templ.SafeCSS(fmt.Sprintf("--at:%d;--days:%d;--progress:%d%%;top:%dpx;height:%dpx", at, days, progVal, top, c.look.bar)) }
+			class={ moja.CN(
+				"group/bar absolute start-[calc(var(--at)*var(--day))] z-10 w-[max(calc(var(--days)*var(--day)),6px)]",
+				"transition-[inset-inline-start,width] duration-(--motion-base) ease-enter group-data-still/gantt:transition-none data-held:z-20 data-held:transition-none",
+				c.look.radius,
+				when(canMove, "cursor-grab select-none [-webkit-touch-callout:none] data-held:cursor-grabbing"),
+				ganttTones[bar.tone],
+			) }
+		>
+			if bar.milestone {
+				<span
+					class={ moja.CN(
+						"absolute start-1/2 top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rtl:translate-x-1/2",
+						"group-data-held/bar:shadow-md",
+						when(bar.tentative, "border-2 border-dashed border-(--tone) bg-(--gantt-surface)"),
+						when(!bar.tentative, "bg-(--tone)"),
+					) }
+				></span>
+			} else if bar.summary {
+				<span class="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 bg-[color-mix(in_oklab,var(--foreground)_45%,var(--gantt-surface))] [clip-path:polygon(0_0,100%_0,100%_100%,calc(100%-5px)_55%,5px_55%,0_100%)]">
+					<span class="block h-full w-(--progress) bg-foreground"></span>
+				</span>
+			} else {
+				<span
+					class={ moja.CN(
+						"absolute inset-x-px inset-y-0 overflow-hidden group-data-held/bar:shadow-md",
+						c.look.radius,
+						ganttBodyClass(c.look.variant, bar.tentative),
+					) }
+				>
+					if bar.progress != nil || canProgress {
+						<span class={ moja.CN("absolute inset-y-0 start-0 w-(--progress)", ganttFillClass(c.look.variant)) }></span>
+					}
+				</span>
+			}
+			if labelPos == "inside" {
+				<span class="absolute inset-x-px inset-y-0 flex items-center overflow-hidden px-2 text-xs font-medium">
+					<span class="min-w-0 truncate">
+						if p.BarSlot != nil {
+							@p.BarSlot(ganttBarItem(bar))
+						} else {
+							{ bar.label }
+						}
+					</span>
+				</span>
+			}
+			if labelPos == "beside" {
+				<span
+					data-gantt-beside
+					class={ moja.CN(
+						"pointer-events-none absolute top-1/2 -translate-y-1/2 text-xs whitespace-nowrap data-flip:start-auto data-flip:ms-0",
+						when(bar.milestone, "start-1/2 ms-6 data-flip:end-1/2 data-flip:me-6"),
+						when(!bar.milestone, "start-full ms-4 data-flip:end-full data-flip:me-4"),
+					) }
+				>
+					if p.BarSlot != nil {
+						@p.BarSlot(ganttBarItem(bar))
+					} else {
+						{ bar.label }
+					}
+				</span>
+			}
+			if canResize {
+				for _, grip := range []string{"start", "end"} {
+					<span
+						data-grip={ grip }
+						class={ moja.CN(
+							"absolute inset-y-0 z-10 w-2 cursor-ew-resize touch-none pointer-coarse:w-5",
+							"after:absolute after:inset-y-1 after:w-1 after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity group-hover/bar:after:opacity-100 group-focus-visible/bar:after:opacity-100 group-data-held/bar:after:opacity-100 pointer-coarse:after:opacity-100",
+							when(grip == "start", "-start-1 after:start-0 pointer-coarse:-start-4 pointer-coarse:after:start-auto pointer-coarse:after:end-1"),
+							when(grip == "end", "-end-1 after:end-0 pointer-coarse:-end-4 pointer-coarse:after:end-auto pointer-coarse:after:start-1"),
+						) }
+					></span>
+				}
+			}
+			if canProgress {
+				<span
+					data-grip="progress"
+					class="absolute -bottom-1.5 start-(--progress) z-10 flex h-3 w-4 -translate-x-1/2 cursor-ew-resize touch-none items-end justify-center opacity-0 transition-opacity group-hover/bar:opacity-100 group-focus-visible/bar:opacity-100 group-data-held/bar:opacity-100 pointer-coarse:-bottom-2.5 pointer-coarse:h-5 pointer-coarse:w-6 pointer-coarse:opacity-100 rtl:translate-x-1/2"
+				>
+					<span class="h-2 w-2.5 bg-foreground [clip-path:polygon(50%_0,100%_100%,0_100%)]"></span>
+				</span>
+			}
+		</div>
+	}
+	if drawn && c.look.tooltip {
+		<div
+			id={ dom + "-tip" }
+			data-gantt-tip
+			popover="manual"
+			role="tooltip"
+			class="fixed inset-auto m-0 w-max max-w-72 cursor-default rounded-md border bg-popover p-3 text-xs text-popover-foreground shadow-md transition-opacity duration-(--motion-fast) ease-enter starting:opacity-0"
+		>
+			if p.TooltipSlot != nil {
+				@p.TooltipSlot(ganttBarItem(bar))
+			} else {
+				<p class="text-sm font-medium">{ bar.label }</p>
+				<p class="mt-1 tabular-nums">{ ganttBetween(ctx, bar.start, bar.end) }</p>
+				<p class="mt-1 text-muted-foreground">{ strings.Join(ganttFacts(ctx, bar), ", ") }</p>
+				for _, note := range bar.notes {
+					<p class={ moja.CN("mt-1 font-medium", ganttNoteClass(note.kind)) }>{ note.text }</p>
+				}
+			}
+		</div>
+	}
+}

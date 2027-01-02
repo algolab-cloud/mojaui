@@ -1,0 +1,330 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"strconv"
+)
+
+func init() {
+	static("select/basic", selectBasic)
+	static("select/disabled", selectDisabled)
+	static("select/groups", selectGroups)
+	static("select/invalid", selectInvalid)
+	static("select/many_options", selectMany)
+	static("select/position", selectPosition)
+	static("select/rtl", selectRTL)
+	live("select/form", func() Example { return &selectForm{} })
+	live("select/filter", func() Example { return &selectFilter{status: "paid"} })
+	live("select/server_value", func() Example { return &selectServerValue{} })
+}
+
+func fruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: tr(ctx, "Apple"), Value: "apple"},
+		{Label: tr(ctx, "Banana"), Value: "banana"},
+		{Label: tr(ctx, "Mango"), Value: "mango"},
+		{Label: tr(ctx, "Orange"), Value: "orange"},
+		{Label: tr(ctx, "Pineapple"), Value: "pineapple"},
+	}
+}
+
+func manyOptions(ctx context.Context) []ui.SelectOption {
+	options := make([]ui.SelectOption, 200)
+	for i := range options {
+		options[i] = ui.SelectOption{Label: tr(ctx, "Item %{number}", "number", i+1), Value: "item-" + strconv.Itoa(i+1)}
+	}
+	return options
+}
+
+templ selectBasic() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "basic-fruit", Name: "fruit"},
+			Label:       tr(ctx, "Fruit"),
+			Placeholder: tr(ctx, "Select a fruit"),
+			Options:     fruits(ctx),
+			Class:       "w-[180px]",
+		})
+	</div>
+}
+
+templ selectMany() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "many-item", Name: "item"},
+			Label:       tr(ctx, "Item"),
+			Placeholder: tr(ctx, "Select an item"),
+			Options:     manyOptions(ctx),
+			Class:       "w-[200px]",
+		})
+	</div>
+}
+
+templ selectGroups() {
+	<div id="example" class="p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "groups-food", Name: "food"},
+			Label:       tr(ctx, "Food"),
+			Placeholder: tr(ctx, "Select a food"),
+			Class:       "w-[200px]",
+		}) {
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					{ tr(ctx, "Fruits") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "apple"}) {
+					{ tr(ctx, "Apple") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "banana"}) {
+					{ tr(ctx, "Banana") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "mango", Disabled: true}) {
+					{ tr(ctx, "Mango") }
+				}
+			}
+			@ui.SelectSeparator(ui.PartProps{})
+			@ui.SelectGroup(ui.PartProps{}) {
+				@ui.SelectLabel(ui.PartProps{}) {
+					{ tr(ctx, "Vegetables") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "carrot"}) {
+					{ tr(ctx, "Carrot") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "spinach"}) {
+					{ tr(ctx, "Spinach") }
+				}
+				@ui.SelectItem(ui.SelectItemProps{Value: "tomato"}) {
+					{ tr(ctx, "Tomato") }
+				}
+			}
+		}
+	</div>
+}
+
+templ selectPosition() {
+	{{
+		zones := []ui.SelectOption{
+			{Label: "Dar es Salaam", Value: "dar"}, {Label: "Nairobi", Value: "nairobi"}, {Label: "Kampala", Value: "kampala"},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-4 p-6 py-40">
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-end"}, Label: tr(ctx, "Ends together"), Placeholder: tr(ctx, "Ends together"),
+			Options: zones, Align: "end", Class: "w-[180px]", ContentClass: "min-w-64",
+		})
+		@ui.Select(ui.SelectProps{
+			Control: ui.Control{ID: "select-top"}, Label: tr(ctx, "Opens upwards"), Placeholder: tr(ctx, "Opens upwards"),
+			Options: zones, Side: "top", Class: "w-[180px]",
+		})
+	</div>
+}
+
+type selectForm struct{ name, fruit string }
+
+func (s *selectForm) handle(e *Event) {
+	s.name, s.fruit = e.get("name"), e.get("fruit")
+}
+
+templ (s *selectForm) view() {
+	<div id="example" class="p-6">
+		<form
+			id="fruit-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-name-label", For: "form-name"}) {
+					{ tr(ctx, "Name") }
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{ID: "form-name", Name: "name", Value: s.name},
+					Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+				})
+			</div>
+			<div class="grid gap-2">
+				@ui.Label(ui.LabelProps{ID: "form-fruit-label", For: "form-fruit"}) {
+					{ tr(ctx, "Favourite fruit") }
+				}
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "form-fruit", Name: "fruit", Value: s.fruit},
+					Placeholder: tr(ctx, "Select a fruit"),
+					Options:     fruits(ctx),
+				})
+			</div>
+			<p class="text-sm text-muted-foreground">
+				{ tr(ctx, "Chosen on the server:") }
+				<span id="form-chosen" class="font-medium text-foreground">{ s.fruit }</span>
+			</p>
+		</form>
+	</div>
+}
+
+type selectFilter struct {
+	status, method string
+	used           url.Values
+}
+
+func (s *selectFilter) handle(e *Event) {
+	s.used = e.Form
+	switch e.Name {
+	case "change":
+		s.status, s.method = e.get("status"), e.get("method")
+	case "reset":
+		s.status = ""
+	}
+}
+
+templ (s *selectFilter) view() {
+	{{ byStatus := ui.FieldProps{ID: "status", Name: "status", Value: s.status, Label: tr(ctx, "Status")} }}
+	{{ byMethod := ui.FieldProps{ID: "method", Name: "method", Value: s.method, Label: tr(ctx, "Payment")} }}
+	if s.method == "cash" && s.status != "paid" && moja.Used(s.used, "method") {
+		{{ byMethod.Errors = []string{tr(ctx, "Cash is only for paid orders")} }}
+	}
+	<div id="example" class="p-6">
+		<form
+			id="filter-form"
+			{ moja.On("change", moja.Post("change"))... }
+			class="grid w-full max-w-sm gap-6"
+		>
+			@ui.Field(byStatus) {
+				@ui.Select(ui.SelectProps{Control: byStatus.Control(), Options: []ui.SelectOption{
+					{Label: tr(ctx, "All")},
+					{Label: tr(ctx, "Paid"), Value: "paid"},
+					{Label: tr(ctx, "Not paid"), Value: "unpaid"},
+				}})
+			}
+			@ui.Field(byMethod) {
+				@ui.Select(ui.SelectProps{Control: byMethod.Control(), Options: []ui.SelectOption{
+					{Label: tr(ctx, "Cash"), Value: "cash"},
+					{Label: tr(ctx, "Card"), Value: "card"},
+				}})
+			}
+			<p class="text-sm text-muted-foreground">
+				{ tr(ctx, "Chosen on the server:") }
+				<span id="filter-chosen" class="font-medium text-foreground">{ strconv.Quote(s.status) }</span>
+			</p>
+			@ui.Button(ui.ButtonProps{ID: "filter-reset", Variant: "outline", Attrs: moja.OnClick(moja.Post("reset"))}) {
+				{ tr(ctx, "Show all") }
+			}
+		</form>
+	</div>
+}
+
+type selectServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *selectServerValue) tick(n int) { s.count = n }
+
+func (s *selectServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("fruit")
+	case "changed": // the person's choice
+		s.value = e.get("value")
+		s.changes++
+	}
+}
+
+templ (s *selectServerValue) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "server-fruit", Name: "fruit", Value: s.value},
+			Label:       tr(ctx, "Fruit"),
+			Placeholder: tr(ctx, "Select a fruit"),
+			Options:     fruits(ctx),
+			OnChange:    moja.Post("changed"),
+			Class:       "w-[180px]",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-set-mango",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": "mango"}),
+			}) {
+				{ tr(ctx, "Choose mango") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "server-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-fruit": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="server-value" class="font-medium text-foreground">{ s.value }</span>
+			<span id="server-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="server-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}
+
+templ selectDisabled() {
+	<div id="example" class="flex flex-wrap gap-4">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-off", Name: "off", Disabled: true},
+			Label:       tr(ctx, "Branch"),
+			Placeholder: tr(ctx, "Branch"),
+			Class:       "w-44",
+		})
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-one", Name: "one"},
+			Label:       tr(ctx, "Delivery"),
+			Placeholder: tr(ctx, "Delivery"),
+			Class:       "w-44",
+		}) {
+			@ui.SelectItem(ui.SelectItemProps{Value: "standard"}) {
+				{ tr(ctx, "Standard") }
+			}
+			@ui.SelectItem(ui.SelectItemProps{Value: "express", Disabled: true}) {
+				{ tr(ctx, "Express, not available") }
+			}
+		}
+	</div>
+}
+
+templ selectInvalid() {
+	{{
+		branch := ui.FieldProps{
+			ID:     "example-branch",
+			Name:   "branch",
+			Label:  tr(ctx, "Branch"),
+			Errors: []string{tr(ctx, "Choose a branch.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(branch) {
+			@ui.Select(ui.SelectProps{
+				Control:     branch.Control(),
+				Placeholder: tr(ctx, "Choose a branch"),
+				Options: []ui.SelectOption{
+					{Label: "Kariakoo", Value: "Kariakoo"},
+					{Label: "Mlimani", Value: "Mlimani"},
+					{Label: "Posta", Value: "Posta"},
+				},
+				Class: "w-full",
+			})
+		}
+	</div>
+}
+
+templ selectRTL() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "example-city", Name: "city_ar"},
+			Label:       "المدينة",
+			Placeholder: "اختر المدينة",
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+				{Label: "دودوما", Value: "dodoma"},
+			},
+			Class: "w-48",
+		})
+	</div>
+}

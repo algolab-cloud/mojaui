@@ -1,0 +1,281 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"regexp"
+	"strings"
+)
+
+// TabsProps: panels of content shown one at a time by a row or column of tabs.
+// Every part takes the tabs' ID as its For.
+type TabsProps struct {
+	ID       string
+	Value    string
+	OnChange moja.JS
+	// Orientation: horizontal (the default) or vertical.
+	Orientation string
+	// Activation: automatic (the default) or manual.
+	Activation string
+	// Class is merged onto <ui-tabs>; Attrs are spread on the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+const (
+	tabsRoot = "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col"
+
+	tabsListBase = "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] " +
+		"text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 " +
+		"group-data-[orientation=vertical]/tabs:h-fit " +
+		"group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none"
+
+	tabsTrigger = "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 " +
+		"rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap " +
+		"text-foreground/60 transition-colors duration-(--motion-base) group-data-[orientation=vertical]/tabs:w-full " +
+		"group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground " +
+		"disabled:pointer-events-none disabled:opacity-50 " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"group-data-[variant=default]/tabs-list:data-selected:shadow-sm " +
+		"group-data-[variant=line]/tabs-list:data-selected:shadow-none " +
+		"dark:text-muted-foreground dark:hover:text-foreground " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"group-data-[variant=line]/tabs-list:bg-transparent " +
+		"group-data-[variant=line]/tabs-list:data-selected:bg-transparent " +
+		"dark:group-data-[variant=line]/tabs-list:data-selected:border-transparent " +
+		"dark:group-data-[variant=line]/tabs-list:data-selected:bg-transparent " +
+		"data-selected:bg-background data-selected:text-foreground " +
+		"dark:data-selected:border-input dark:data-selected:bg-input/30 " +
+		"dark:data-selected:text-foreground " +
+		"after:absolute after:bg-foreground after:opacity-0 after:transition-opacity " +
+		"group-data-[orientation=horizontal]/tabs:after:inset-x-0 " +
+		"group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] " +
+		"group-data-[orientation=horizontal]/tabs:after:h-0.5 " +
+		"group-data-[orientation=vertical]/tabs:after:inset-y-0 " +
+		"group-data-[orientation=vertical]/tabs:after:-end-1 " +
+		"group-data-[orientation=vertical]/tabs:after:w-0.5 " +
+		"group-data-[variant=line]/tabs-list:data-selected:after:opacity-100"
+
+	tabsContent = "block flex-1"
+)
+
+var (
+	tabsListVariants = moja.Choice{
+		Name:    "variant",
+		Default: "default",
+		Values: map[string]string{
+			"default": "bg-muted",
+			"line":    "gap-1 bg-transparent",
+		},
+	}
+	tabsIDRe = regexp.MustCompile(`[^A-Za-z0-9_-]`)
+)
+
+func tabsIDPart(value string) string {
+	return tabsIDRe.ReplaceAllString(value, "-")
+}
+
+// Tabs is the root container for a tab list and its panels.
+func Tabs(p TabsProps) templ.Component {
+	p.Orientation = or(p.Orientation, "horizontal")
+	p.Activation = or(p.Activation, "automatic")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Tabs: needs an ID"))
+	case p.Orientation != "horizontal" && p.Orientation != "vertical":
+		return failed(fmt.Errorf("Tabs %q: invalid Orientation %q (allowed: horizontal, vertical)", p.ID, p.Orientation))
+	case p.Activation != "automatic" && p.Activation != "manual":
+		return failed(fmt.Errorf("Tabs %q: invalid Activation %q (allowed: automatic, manual)", p.ID, p.Activation))
+	}
+	return tabs(p)
+}
+
+templ tabs(p TabsProps) {
+	@moja.Root(moja.RootProps{
+		ID:       p.ID,
+		Strategy: "attrs",
+		Value:    p.Value,
+		OnChange: p.OnChange,
+		Class:    "contents",
+		Attrs:    p.Attrs,
+	}) {
+		<ui-tabs
+			data-moja-el
+			id={ p.ID + "-tabs" }
+			if p.Value != "" {
+				default-value={ p.Value }
+			}
+			orientation={ p.Orientation }
+			activation={ p.Activation }
+			data-orientation={ p.Orientation }
+			class={ moja.CN(tabsRoot, p.Class) }
+			{ moja.PartAttrs()... }
+		>
+			{ children... }
+		</ui-tabs>
+	}
+}
+
+// TabsListProps is the row or column of tab buttons.
+type TabsListProps struct {
+	For   string
+	Label string
+	// Variant: default or line.
+	Variant string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// TabsList holds the TabsTrigger buttons.
+func TabsList(p TabsListProps) templ.Component {
+	p.Variant = or(p.Variant, "default")
+	variantClass, err := tabsListVariants.Class(p.Variant)
+	if err != nil {
+		return failed(fmt.Errorf("TabsList %q: %w", p.For, err))
+	}
+	return tabsList(p, moja.CN(tabsListBase, variantClass, p.Class))
+}
+
+templ tabsList(p TabsListProps, classes string) {
+	<ui-tabs-list
+		id={ p.For + "-list" }
+		data-slide={ p.Variant }
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		data-variant={ p.Variant }
+		class={ classes }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-tabs-list>
+}
+
+// TabsTriggerProps is one tab button.
+type TabsTriggerProps struct {
+	For      string
+	Value    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// TabsTrigger is a tab button paired with a TabsContent of the same Value.
+templ TabsTrigger(p TabsTriggerProps) {
+	{{ part := p.For + "-trigger-" + tabsIDPart(p.Value) }}
+	<ui-tabs-tab
+		class="contents"
+		id={ part }
+		value={ p.Value }
+		disabled?={ p.Disabled }
+		{ moja.PartAttrs()... }
+	>
+		<button
+			type="button"
+			id={ part + "-button" }
+			class={ moja.CN(tabsTrigger, p.Class) }
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	</ui-tabs-tab>
+}
+
+// TabsContentProps is one tab panel.
+type TabsContentProps struct {
+	For   string
+	Value string
+	// Selected shows the panel before the script connects.
+	Selected bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// TabsContent is the panel for the tab with the same Value.
+templ TabsContent(p TabsContentProps) {
+	<ui-tabs-panel
+		id={ p.For + "-content-" + tabsIDPart(p.Value) }
+		value={ p.Value }
+		keep-mounted
+		hidden?={ !p.Selected }
+		class={ moja.CN(tabsContent, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-tabs-panel>
+}
+
+// NavTabsItem is one link in NavTabs.
+type NavTabsItem struct {
+	Value   string
+	Href    string
+	Patch   string
+	Label   string
+	Content templ.Component
+	Class   string
+}
+
+// NavTabsProps is a row of links styled like a tab list.
+type NavTabsProps struct {
+	ID      string
+	Label   string
+	Value   string
+	Variant string
+	Items   []NavTabsItem
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// NavTabs renders a <nav> of links in the shape of a tab list.
+func NavTabs(p NavTabsProps) templ.Component {
+	p.Variant = or(p.Variant, "default")
+	variantClass, err := tabsListVariants.Class(p.Variant)
+	if err != nil {
+		return failed(fmt.Errorf("NavTabs: %w", err))
+	}
+	if strings.TrimSpace(p.Label) == "" {
+		return failed(errors.New("NavTabs: needs a Label"))
+	}
+	return navTabs(p, moja.CN(tabsListBase, variantClass, p.Class))
+}
+
+templ navTabs(p NavTabsProps, listClasses string) {
+	<nav
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		aria-label={ p.Label }
+		data-orientation="horizontal"
+		class="group/tabs"
+		{ p.Attrs... }
+	>
+		<div data-variant={ p.Variant } data-slide={ p.Variant } class={ listClasses }>
+			for _, item := range p.Items {
+				{{ current := p.Value != "" && item.Value == p.Value }}
+				<a
+					if item.Patch != "" {
+						{ moja.PatchLink(item.Patch)... }
+					}
+					if item.Patch == "" && item.Href != "" {
+						href={ item.Href }
+					}
+					if current {
+						aria-current="page"
+					}
+					data-selected?={ current }
+					class={ moja.CN(tabsTrigger, item.Class) }
+				>
+					if item.Content != nil {
+						@item.Content
+					} else {
+						{ item.Label }
+					}
+				</a>
+			}
+		</div>
+	</nav>
+}

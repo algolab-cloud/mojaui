@@ -1,0 +1,62 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["navigation_menu"] = func(name string) templ.Component {
+		switch name {
+		case "default label, delays, disabled trigger and follow hover":
+			return navigationMenuFull()
+		case "viewport without remount":
+			return navigationMenuViewportPlain()
+		}
+		return nil
+	}
+}
+
+templ navigationMenuFull() {
+	@ui.NavigationMenu(ui.NavigationMenuProps{
+		ID:            "nm",
+		Value:         "docs",
+		NoOpenOnHover: true,
+		Delay:         new(100),
+		CloseDelay:    new(150),
+		Class:         "mx-auto",
+	}) {
+		@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nm"}) {
+			@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nm", Value: "docs"}) {
+				@ui.NavigationMenuTrigger(ui.NavigationMenuTriggerProps{For: "nm", Value: "docs", Disabled: true}) {
+					Docs
+				}
+				@ui.NavigationMenuContent(ui.NavigationMenuContentProps{For: "nm", Value: "docs", SideOffset: new(10), Class: "w-64"}) {
+					@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+						For:           "nm",
+						ID:            "nm-custom",
+						Href:          "/docs/start",
+						Current:       true,
+						CloseOnSelect: true,
+					}) {
+						Start
+					}
+				}
+			}
+		}
+		@ui.NavigationMenuIndicator(ui.NavigationMenuIndicatorProps{For: "nm", FollowHover: true})
+	}
+}
+
+templ navigationMenuViewportPlain() {
+	@ui.NavigationMenu(ui.NavigationMenuProps{ID: "nm-vp", Viewport: true, Label: "Main nav"}) {
+		@ui.NavigationMenuList(ui.NavigationMenuListProps{For: "nm-vp"}) {
+			@ui.NavigationMenuItem(ui.NavigationMenuItemProps{For: "nm-vp", Value: "one"}) {
+				@ui.NavigationMenuLink(ui.NavigationMenuLinkProps{
+					For:   "nm-vp",
+					Href:  "/one",
+					Class: ui.NavigationMenuTriggerStyle(),
+				}) {
+					One
+				}
+			}
+		}
+	}
+}

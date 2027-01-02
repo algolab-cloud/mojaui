@@ -1,0 +1,160 @@
+{
+ "examples": {
+  "calls_by_hour": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl timeChartCallsByHour() {\n\t<div id=\"example\" class=\"w-full max-w-3xl p-6\">\n\t\t@ui.TimeChart(ui.TimeChartProps{\n\t\t\tID:     \"example-chart\",\n\t\t\tTitle:  \"Today's calls by hour\",\n\t\t\tXLabel: \"Hour\",\n\t\t\tEvery:  2,\n\t\t\tNote:   \"Calls\",\n\t\t\tSeries: []ui.TimeChartSeries{\n\t\t\t\t{Name: \"Staff\", Color: \"chart-1\"},\n\t\t\t\t{Name: \"AI\", Color: \"chart-3\"},\n\t\t\t\t{Name: \"Missed\", Color: \"destructive\", Hatch: true},\n\t\t\t},\n\t\t\tData: []ui.TimeChartColumn{\n\t\t\t\t{Label: \"08\", Values: timeChartNums(2, 1, 0)},\n\t\t\t\t{Label: \"09\", Values: timeChartNums(5, 3, 1)},\n\t\t\t\t{Label: \"10\", Values: timeChartNums(7, 5, 2)},\n\t\t\t\t{Label: \"11\", Values: timeChartNums(6, 6, 1)},\n\t\t\t\t{Label: \"12\", Values: timeChartNums(4, 4, 3)},\n\t\t\t\t{Label: \"13\", Values: timeChartNums(3, 5, 2)},\n\t\t\t\t{Label: \"14\", Values: timeChartNums(6, 7, 1)},\n\t\t\t\t{Label: \"15\", Values: timeChartNums(8, 6, 0)},\n\t\t\t\t{Label: \"16\", Values: timeChartNums(5, 4, 1)},\n\t\t\t\t{Label: \"17\", Values: timeChartNums(2, 3, 0)},\n\t\t\t},\n\t\t\tCap: &ui.TimeChartCap{Value: 16, Label: \"16 channels\"},\n\t\t})\n\t</div>\n}\n\nfunc timeChartNums(vals ...float64) []*float64 {\n\tout := make([]*float64, len(vals))\n\tfor i, v := range vals {\n\t\tout[i] = new(v)\n\t}\n\treturn out\n}\n",
+  "empty_days": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl timeChartEmptyDays() {\n\t<div id=\"example\" class=\"w-full max-w-xl\">\n\t\t@ui.TimeChart(ui.TimeChartProps{\n\t\t\tID:     \"example-chart\",\n\t\t\tTitle:  \"Orders in two weeks\",\n\t\t\tXLabel: \"Day\",\n\t\t\tEvery:  2,\n\t\t\tSeries: []ui.TimeChartSeries{\n\t\t\t\t{Name: \"Orders\", Color: \"chart-2\"},\n\t\t\t},\n\t\t\tData: timeChartEmptyDaysData(),\n\t\t})\n\t</div>\n}\n\nfunc timeChartNums(vals ...float64) []*float64 {\n\tout := make([]*float64, len(vals))\n\tfor i, v := range vals {\n\t\tout[i] = new(v)\n\t}\n\treturn out\n}\n\nfunc timeChartEmptyDaysData() []ui.TimeChartColumn {\n\tcounts := []float64{4, 7, 3, 0, 0, 9, 6, 8, 5, 0, 0, 11, 7, 4}\n\tout := make([]ui.TimeChartColumn, len(counts))\n\tfor i, n := range counts {\n\t\tout[i] = ui.TimeChartColumn{Label: strconv.Itoa(i + 1), Values: timeChartNums(n)}\n\t}\n\treturn out\n}\n",
+  "hover": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl timeChartHover() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.TimeChart(ui.TimeChartProps{\n\t\t\tID:      \"example-chart\",\n\t\t\tAnimate: true,\n\t\t\tValues:  \"hover\",\n\t\t\tHover:   \"dim\",\n\t\t\tTitle:   \"Today's calls by hour\",\n\t\t\tXLabel:  \"Hour\",\n\t\t\tEvery:   2,\n\t\t\tSeries: []ui.TimeChartSeries{\n\t\t\t\t{Name: \"Staff\", Color: \"chart-1\"},\n\t\t\t\t{Name: \"Missed\", Color: \"chart-2\", Hatch: true},\n\t\t\t},\n\t\t\tData: timeChartHoverData(),\n\t\t})\n\t</div>\n}\n\nfunc timeChartNums(vals ...float64) []*float64 {\n\tout := make([]*float64, len(vals))\n\tfor i, v := range vals {\n\t\tout[i] = new(v)\n\t}\n\treturn out\n}\n\nfunc timeChartHoverData() []ui.TimeChartColumn {\n\trows := [][3]int{\n\t\t{2, 1, 8},\n\t\t{5, 0, 9},\n\t\t{9, 2, 10},\n\t\t{12, 3, 11},\n\t\t{7, 1, 12},\n\t\t{4, 0, 13},\n\t\t{8, 2, 14},\n\t\t{11, 1, 15},\n\t\t{6, 1, 16},\n\t\t{3, 0, 17},\n\t}\n\tout := make([]ui.TimeChartColumn, len(rows))\n\tfor i, r := range rows {\n\t\tout[i] = ui.TimeChartColumn{\n\t\t\tLabel:  fmt.Sprintf(\"%02d\", r[2]),\n\t\t\tValues: timeChartNums(float64(r[0]), float64(r[1])),\n\t\t}\n\t}\n\treturn out\n}\n",
+  "single_series": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl timeChartSingleSeries() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.TimeChart(ui.TimeChartProps{\n\t\t\tID:     \"example-chart\",\n\t\t\tFramed: true,\n\t\t\tHeight: 140,\n\t\t\tTitle:  \"New customers this week\",\n\t\t\tXLabel: \"Day\",\n\t\t\tSeries: []ui.TimeChartSeries{\n\t\t\t\t{Name: \"Customers\", Color: \"chart-1\"},\n\t\t\t},\n\t\t\tData: []ui.TimeChartColumn{\n\t\t\t\t{Label: \"Mon\", Values: timeChartNums(12)},\n\t\t\t\t{Label: \"Tue\", Values: timeChartNums(18)},\n\t\t\t\t{Label: \"Wed\", Values: timeChartNums(9)},\n\t\t\t\t{Label: \"Thu\", Values: timeChartNums(22)},\n\t\t\t\t{Label: \"Fri\", Values: timeChartNums(27)},\n\t\t\t\t{Label: \"Sat\", Values: timeChartNums(14)},\n\t\t\t\t{Label: \"Sun\", Values: timeChartNums(6)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n\nfunc timeChartNums(vals ...float64) []*float64 {\n\tout := make([]*float64, len(vals))\n\tfor i, v := range vals {\n\t\tout[i] = new(v)\n\t}\n\treturn out\n}\n",
+  "totals": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl timeChartTotals() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.TimeChart(ui.TimeChartProps{\n\t\t\tID:      \"example-chart\",\n\t\t\tAnimate: true,\n\t\t\tFramed:  true,\n\t\t\tValues:  \"totals\",\n\t\t\tHeight:  150,\n\t\t\tMax:     new(32.0),\n\t\t\tTitle:   \"New customers this week\",\n\t\t\tXLabel:  \"Day\",\n\t\t\tSeries: []ui.TimeChartSeries{\n\t\t\t\t{Name: \"Customers\", Color: \"chart-3\"},\n\t\t\t},\n\t\t\tData: []ui.TimeChartColumn{\n\t\t\t\t{Label: \"Mon\", Values: timeChartNums(12)},\n\t\t\t\t{Label: \"Tue\", Values: timeChartNums(18)},\n\t\t\t\t{Label: \"Wed\", Values: timeChartNums(9)},\n\t\t\t\t{Label: \"Thu\", Values: timeChartNums(22)},\n\t\t\t\t{Label: \"Fri\", Values: timeChartNums(27)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n\nfunc timeChartNums(vals ...float64) []*float64 {\n\tout := make([]*float64, len(vals))\n\tfor i, v := range vals {\n\t\tout[i] = new(v)\n\t}\n\treturn out\n}\n"
+ },
+ "parts": [
+  {
+   "name": "TimeChart",
+   "call": "TimeChart(p TimeChartProps)",
+   "doc": "TimeChart renders a stacked-column chart over time in HTML with a hidden accessible table carrying the same numbers.",
+   "props": "TimeChartProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": "Title is the heading and the caption of the hidden accessible table."
+    },
+    {
+     "name": "TitleTag",
+     "type": "string",
+     "doc": "TitleTag is the heading level: h2, h3 (default) or h4."
+    },
+    {
+     "name": "Series",
+     "type": "[]TimeChartSeries",
+     "doc": ""
+    },
+    {
+     "name": "Data",
+     "type": "[]TimeChartColumn",
+     "doc": ""
+    },
+    {
+     "name": "XLabel",
+     "type": "string",
+     "doc": "XLabel names the first column of the hidden table. Required."
+    },
+    {
+     "name": "Max",
+     "type": "*float64",
+     "doc": "Max raises the y axis to at least this value."
+    },
+    {
+     "name": "Cap",
+     "type": "*TimeChartCap",
+     "doc": "Cap draws a dashed limit line with its label."
+    },
+    {
+     "name": "Every",
+     "type": "int",
+     "doc": "Every shows every n-th x label (default 1)."
+    },
+    {
+     "name": "Height",
+     "type": "int",
+     "doc": "Height is the plot height in pixels (default 170)."
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": "Note is text beside the heading, such as the unit."
+    },
+    {
+     "name": "Framed",
+     "type": "bool",
+     "doc": "Framed draws a border around the chart."
+    },
+    {
+     "name": "Values",
+     "type": "string",
+     "doc": "Values controls how column numbers are read: title (default), hover or totals."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate grows the columns from the axis when the chart first shows."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or dim."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "TimeChartSeries",
+   "doc": "TimeChartSeries is one stacked series of a TimeChart.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Color",
+     "type": "string",
+     "doc": "chart-1 (default), chart-2, chart-3, chart-4, chart-5, primary, success or destructive."
+    },
+    {
+     "name": "Hatch",
+     "type": "bool",
+     "doc": "Hatch draws the series with diagonal stripes instead of a solid fill."
+    }
+   ]
+  },
+  {
+   "name": "TimeChartColumn",
+   "doc": "TimeChartColumn is one column along the horizontal axis of a TimeChart.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Values",
+     "type": "[]*float64",
+     "doc": "Values holds one number per series; nil is missing and renders as a dash."
+    }
+   ]
+  },
+  {
+   "name": "TimeChartCap",
+   "doc": "TimeChartCap is the dashed limit line drawn across a TimeChart.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "float64",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

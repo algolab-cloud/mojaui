@@ -1,0 +1,442 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"strconv"
+	"strings"
+)
+
+func init() {
+	live("tree/basic", func() Example { return &treeBasic{folder: "letters", open: []string{}} })
+	live("tree/lazy", func() Example { return &treeLazy{loaded: map[string]bool{}, failed: map[string]int{}} })
+	live("tree/links", func() Example { return &treeLinks{page: "settings"} })
+	live("tree/looks", func() Example { return &treeLooks{folder: "letters", open: []string{"office"}} })
+	live("tree/multiple", func() Example { return &treeMultiple{areas: []string{"read"}} })
+	static("tree/states", treeStates)
+}
+
+func treeFindLabel(items []ui.TreeItem, value string) string {
+	for _, item := range items {
+		if item.Value == value {
+			return item.Label
+		}
+		if found := treeFindLabel(item.Children, value); found != "" {
+			return found
+		}
+	}
+	return ""
+}
+
+// --- basic ---
+
+type treeBasic struct {
+	folder string
+	open   []string
+	count  int
+}
+
+func (t *treeBasic) tick(n int) { t.count = n }
+
+func (t *treeBasic) params(q url.Values) {
+	if open := q.Get("open"); open != "" {
+		t.open = strings.Split(open, ",")
+	}
+}
+
+func (t *treeBasic) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		t.folder = e.get("value")
+	case "reset":
+		t.folder = "letters"
+	case "open":
+		t.open = e.all("open")
+	case "all":
+		t.open = []string{"office", "staff", "field"}
+	}
+}
+
+func treeBasicItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "office",
+			Label: tr(ctx, "Office"),
+			Children: []ui.TreeItem{
+				{Value: "letters", Label: tr(ctx, "Letters")},
+				{Value: "invoices", Label: tr(ctx, "Invoices")},
+				{
+					Value: "staff",
+					Label: tr(ctx, "Staff"),
+					Children: []ui.TreeItem{
+						{Value: "leave", Label: tr(ctx, "Leave requests")},
+						{Value: "contracts", Label: tr(ctx, "Contracts")},
+					},
+				},
+			},
+		},
+		{
+			Value: "field",
+			Label: tr(ctx, "Field work"),
+			Children: []ui.TreeItem{
+				{Value: "visits", Label: tr(ctx, "Site visits")},
+			},
+		},
+		{Value: "archive", Label: tr(ctx, "Old files")},
+	}
+}
+
+templ (t *treeBasic) view() {
+	{{ items := treeBasicItems(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		@ui.Tree(ui.TreeProps{
+			Control:      ui.Control{ID: "tree-basic", Value: t.folder},
+			Label:        tr(ctx, "Folders"),
+			Items:        items,
+			Open:         t.open,
+			OnChange:     moja.Post("pick"),
+			OnOpenChange: moja.Post("open"),
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Chosen:") } <span id="tree-basic-value">{ treeFindLabel(items, t.folder) }</span>
+			<span id="tree-basic-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Open folders: %{n}", "n", len(t.open)) }
+		</p>
+		<button
+			type="button"
+			id="tree-basic-all"
+			class="min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4"
+			{ moja.OnClick(moja.Post("all"))... }
+		>
+			{ tr(ctx, "Open all folders") }
+		</button>
+		<button
+			type="button"
+			id="tree-basic-reset"
+			class="min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4"
+			{ moja.OnClick(moja.Post("reset"))... }
+		>
+			{ tr(ctx, "Back to letters") }
+		</button>
+	</div>
+}
+
+// --- lazy ---
+
+type treeLazy struct {
+	loaded map[string]bool
+	failed map[string]int
+	asked  int
+}
+
+func (t *treeLazy) handle(e *Event) {
+	if e.Name == "load" {
+		value := e.get("value")
+		t.asked++
+		if value == "west" && t.failed[value] == 0 {
+			t.failed[value] = t.asked
+		} else {
+			t.loaded[value] = true
+			delete(t.failed, value)
+		}
+	}
+}
+
+func (t *treeLazy) items(ctx context.Context) []ui.TreeItem {
+	regions := []struct{ value, label string }{
+		{"north", tr(ctx, "Northern region")},
+		{"south", tr(ctx, "Southern region")},
+		{"west", tr(ctx, "Western region")},
+	}
+	out := make([]ui.TreeItem, len(regions))
+	for i, r := range regions {
+		if t.loaded[r.value] {
+			villages := make([]ui.TreeItem, 3)
+			for n := 1; n <= 3; n++ {
+				villages[n-1] = ui.TreeItem{
+					Value: r.value + "-" + strconv.Itoa(n),
+					Label: tr(ctx, "Village %{n}", "n", n),
+				}
+			}
+			out[i] = ui.TreeItem{Value: r.value, Label: r.label, Children: villages}
+		} else {
+			failed := ""
+			if n := t.failed[r.value]; n > 0 {
+				failed = strconv.Itoa(n)
+			}
+			out[i] = ui.TreeItem{Value: r.value, Label: r.label, Lazy: true, Failed: failed}
+		}
+	}
+	return out
+}
+
+templ (t *treeLazy) view() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-lazy"},
+			Label:   tr(ctx, "Regions"),
+			Items:   t.items(ctx),
+			OnLoad:  moja.Post("load"),
+		})
+	</div>
+}
+
+// --- links ---
+
+type treeLinks struct{ page string }
+
+func (t *treeLinks) params(q url.Values) {
+	if p := q.Get("page"); p != "" {
+		t.page = p
+	}
+}
+
+func treeLinksItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "people",
+			Label: tr(ctx, "People"),
+			Icon:  "users",
+			Children: []ui.TreeItem{
+				{Value: "members", Label: tr(ctx, "Members"), Patch: "?page=members"},
+				{Value: "guests", Label: tr(ctx, "Guests"), Patch: "?page=guests"},
+			},
+		},
+		{
+			Value: "settings",
+			Label: tr(ctx, "Settings"),
+			Icon:  "settings",
+			Patch: "?page=settings",
+		},
+	}
+}
+
+templ (t *treeLinks) view() {
+	{{ items := treeLinksItems(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-links", Value: t.page},
+			Label:   tr(ctx, "Pages"),
+			Choice:  "none",
+			Items:   items,
+		})
+		<p id="tree-links-page" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Open page: %{page}", "page", treeFindLabel(items, t.page)) }
+		</p>
+	</div>
+}
+
+// --- looks ---
+
+type treeLooks struct {
+	folder string
+	open   []string
+}
+
+func (t *treeLooks) handle(e *Event) {
+	switch e.Name {
+	case "pick":
+		t.folder = e.get("value")
+	case "open":
+		t.open = e.all("open")
+	}
+}
+
+func treeLooksItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "office",
+			Label: tr(ctx, "Office"),
+			Icon:  "folder",
+			Children: []ui.TreeItem{
+				{Value: "letters", Label: tr(ctx, "Letters"), Icon: "file"},
+				{Value: "invoices", Label: tr(ctx, "Invoices"), Icon: "file"},
+				{
+					Value: "staff",
+					Label: tr(ctx, "Staff"),
+					Icon:  "folder",
+					Children: []ui.TreeItem{
+						{Value: "leave", Label: tr(ctx, "Leave requests"), Icon: "file"},
+						{Value: "contracts", Label: tr(ctx, "Contracts"), Icon: "file"},
+					},
+				},
+			},
+		},
+		{Value: "archive", Label: tr(ctx, "Old files"), Icon: "file"},
+	}
+}
+
+templ (t *treeLooks) view() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.Tree(ui.TreeProps{
+			Control:      ui.Control{ID: "tree-looks", Value: t.folder},
+			Label:        tr(ctx, "Folders"),
+			Items:        treeLooksItems(ctx),
+			Open:         t.open,
+			Guides:       true,
+			Size:         "sm",
+			Animate:      true,
+			OnChange:     moja.Post("pick"),
+			OnOpenChange: moja.Post("open"),
+		})
+	</div>
+}
+
+// --- multiple ---
+
+type treeMultiple struct {
+	areas []string
+	saved string
+	used  bool
+}
+
+func (t *treeMultiple) handle(e *Event) {
+	switch e.Name {
+	case "validate":
+		t.areas = treeChosenAreas(e.all("role[areas][]"))
+		t.used = true
+	case "save":
+		t.areas = treeChosenAreas(e.all("role[areas][]"))
+		t.used = true
+		t.saved = treeSavedLabels(e.ctx, t.areas)
+	case "all":
+		t.areas = []string{"read", "write", "money"}
+		t.used = false
+	}
+}
+
+func treeChosenAreas(raw []string) []string {
+	var out []string
+	for _, v := range raw {
+		if v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func treeMultipleItems(ctx context.Context) []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "records",
+			Label: tr(ctx, "Records"),
+			Children: []ui.TreeItem{
+				{Value: "read", Label: tr(ctx, "Read")},
+				{Value: "write", Label: tr(ctx, "Change")},
+			},
+		},
+		{Value: "money", Label: tr(ctx, "Payments")},
+	}
+}
+
+func treeSavedLabels(ctx context.Context, values []string) string {
+	if len(values) == 0 {
+		return ""
+	}
+	items := treeMultipleItems(ctx)
+	names := make([]string, len(values))
+	for i, v := range values {
+		names[i] = treeFindLabel(items, v)
+	}
+	return strings.Join(names, ", ")
+}
+
+templ (t *treeMultiple) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "tree-areas",
+			Name:  "role[areas]",
+			Label: tr(ctx, "What this role may do"),
+		}
+		if t.used && len(t.areas) == 0 {
+			field.Errors = []string{tr(ctx, "choose at least one")}
+		}
+		ctrl := field.Control()
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="tree-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.Tree(ui.TreeProps{
+					Control: ctrl,
+					Values:  t.areas,
+					Label:   tr(ctx, "What this role may do"),
+					Choice:  "multiple",
+					Items:   treeMultipleItems(ctx),
+				})
+			}
+			<div class="flex gap-2">
+				@ui.Button(ui.ButtonProps{Type: "submit"}) {
+					{ tr(ctx, "Save") }
+				}
+				@ui.Button(ui.ButtonProps{
+					Type:    "button",
+					ID:      "tree-all",
+					Variant: "outline",
+					Attrs:   moja.OnClick(moja.Post("all")),
+				}) {
+					{ tr(ctx, "Choose all") }
+				}
+			</div>
+			if t.saved != "" {
+				<p class="text-sm text-muted-foreground">
+					{ tr(ctx, "Saved:") } <span id="tree-saved">{ t.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+
+// --- states ---
+templ treeStates() {
+	{{
+		items := []ui.TreeItem{
+			{Value: "monthly", Label: tr(ctx, "Monthly")},
+			{Value: "yearly", Label: tr(ctx, "Yearly"), Disabled: true},
+			{
+				Value: "older",
+				Label: tr(ctx, "Plans"),
+				Children: []ui.TreeItem{
+					{Value: "weekly", Label: tr(ctx, "Weekly")},
+				},
+			},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-states"},
+			Label:   tr(ctx, "Plans, one not offered"),
+			Choice:  "multiple",
+			Items:   items,
+			Values:  []string{"monthly"},
+		})
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-disabled", Value: "monthly", Disabled: true},
+			Label:   tr(ctx, "Plans, closed for changes"),
+			Items:   items,
+		})
+		<div class="grid gap-1">
+			@ui.Tree(ui.TreeProps{
+				Control: ui.Control{ID: "tree-invalid", Invalid: true, DescribedBy: "tree-invalid-error"},
+				Label:   tr(ctx, "Plan to renew"),
+				Items:   items,
+				Class:   "rounded-md border border-destructive p-1",
+			})
+			<p id="tree-invalid-error" class="text-sm text-destructive">
+				{ tr(ctx, "Choose a plan.") }
+			</p>
+		</div>
+		@ui.Tree(ui.TreeProps{
+			Control: ui.Control{ID: "tree-empty"},
+			Label:   tr(ctx, "Saved searches"),
+		})
+	</div>
+}

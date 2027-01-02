@@ -1,0 +1,189 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppSettingsBasic() Example {\n\tinitial := appSettingsPrefs{\n\t\tname:     \"Asha K.\",\n\t\temail:    \"asha@example.com\",\n\t\tlanguage: \"en\",\n\t\tday:      true,\n\t\tnews:     false,\n\t}\n\treturn &appSettingsBasic{page: \"profile\", saved: initial, values: initial}\n}\n\ntype appSettingsPrefs struct {\n\tname, email, language string\n\tday, news             bool\n}\n\ntype appSettingsBasic struct {\n\tpage   string\n\tsaved  appSettingsPrefs\n\tvalues appSettingsPrefs\n}\n\nfunc (a *appSettingsBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ta.page = p\n\t} else {\n\t\ta.page = \"profile\"\n\t}\n}\n\nfunc (a *appSettingsBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tif e.has(\"prefs[name]\") {\n\t\t\ta.values.name = e.get(\"prefs[name]\")\n\t\t}\n\t\tif e.has(\"prefs[email]\") {\n\t\t\ta.values.email = e.get(\"prefs[email]\")\n\t\t}\n\t\tif e.has(\"prefs[language]\") {\n\t\t\ta.values.language = e.get(\"prefs[language]\")\n\t\t}\n\t\tif e.has(\"prefs[day]\") {\n\t\t\ta.values.day = e.get(\"prefs[day]\") == \"true\"\n\t\t}\n\t\tif e.has(\"prefs[news]\") {\n\t\t\ta.values.news = e.get(\"prefs[news]\") == \"true\"\n\t\t}\n\tcase \"save\":\n\t\ta.saved = a.values\n\tcase \"discard\":\n\t\ta.values = a.saved\n\t}\n}\n\ntempl (a *appSettingsBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.AppSettings(ui.AppSettingsProps{\n\t\t\tID:          \"example-block\",\n\t\t\tSections:    appSettingsSections(ctx),\n\t\t\tSection:     a.page,\n\t\t\tDescription: \"Your account, and how the app works for you.\",\n\t\t\tClass:       \"min-h-160\",\n\t\t}) {\n\t\t\t<form\n\t\t\t\tid=\"example-form\"\n\t\t\t\t{ moja.On(\"change\", moja.Post(\"change\"))... }\n\t\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\t\tclass=\"flex flex-1 flex-col gap-10\"\n\t\t\t>\n\t\t\t\tif a.page == \"profile\" {\n\t\t\t\t\t@ui.SettingsGroup(ui.SettingsGroupProps{\n\t\t\t\t\t\tTitle:       \"Profile\",\n\t\t\t\t\t\tDescription: \"The people you work with see this.\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{Label: \"Name\", For: \"example-form_name\", Stacked: true}) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\t\tControl: ui.Control{ID: \"example-form_name\", Name: \"prefs[name]\", Value: a.values.name},\n\t\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"autocomplete\": \"name\"},\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{\n\t\t\t\t\t\t\tLabel:       \"Email\",\n\t\t\t\t\t\t\tDescription: \"Receipts go here too.\",\n\t\t\t\t\t\t\tFor:         \"example-form_email\",\n\t\t\t\t\t\t\tStacked:     true,\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\t\tControl: ui.Control{ID: \"example-form_email\", Name: \"prefs[email]\", Value: a.values.email},\n\t\t\t\t\t\t\t\tType:    \"email\",\n\t\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"autocomplete\": \"email\"},\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{Label: \"Language\", For: \"example-form_language\", Stacked: true}) {\n\t\t\t\t\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\t\t\t\t\tControl: ui.Control{ID: \"example-form_language\", Name: \"prefs[language]\", Value: a.values.language},\n\t\t\t\t\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t\t\t\t\t{Label: \"English\", Value: \"en\"},\n\t\t\t\t\t\t\t\t\t{Label: \"Kiswahili\", Value: \"sw\"},\n\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif a.page == \"profile\" || a.page == \"alerts\" {\n\t\t\t\t\t@ui.SettingsGroup(ui.SettingsGroupProps{\n\t\t\t\t\t\tTitle:       \"Notifications\",\n\t\t\t\t\t\tDescription: \"What we tell you by email.\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{\n\t\t\t\t\t\t\tLabel:       \"Daily summary\",\n\t\t\t\t\t\t\tDescription: \"One email every evening.\",\n\t\t\t\t\t\t\tFor:         \"example-form_day\",\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\t\t\t\tControl: ui.Control{ID: \"example-form_day\", Name: \"prefs[day]\"},\n\t\t\t\t\t\t\t\tChecked: a.values.day,\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{\n\t\t\t\t\t\t\tLabel:       \"News about the app\",\n\t\t\t\t\t\t\tDescription: \"A few times a year.\",\n\t\t\t\t\t\t\tFor:         \"example-form_news\",\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\t\t\t\tControl: ui.Control{ID: \"example-form_news\", Name: \"prefs[news]\"},\n\t\t\t\t\t\t\t\tChecked: a.values.news,\n\t\t\t\t\t\t\t})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif a.page == \"profile\" {\n\t\t\t\t\t@ui.SettingsGroup(ui.SettingsGroupProps{\n\t\t\t\t\t\tTitle:  \"Close the account\",\n\t\t\t\t\t\tDanger: true,\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Setting(ui.SettingProps{\n\t\t\t\t\t\t\tLabel:       \"Delete everything\",\n\t\t\t\t\t\t\tDescription: \"Orders, customers and files. This cannot be undone.\",\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"button\", Variant: \"destructive\", Size: \"sm\", Class: \"max-sm:h-10\"}) {\n\t\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif a.page != \"profile\" && a.page != \"alerts\" {\n\t\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t\tThe fields of this section go here.\n\t\t\t\t\t</p>\n\t\t\t\t}\n\t\t\t\tif a.values != a.saved {\n\t\t\t\t\t@ui.SaveBar(ui.SaveBarProps{\n\t\t\t\t\t\tForm:      \"example-form\",\n\t\t\t\t\t\tOnDiscard: moja.Post(\"discard\"),\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t</form>\n\t\t}\n\t</div>\n}\n\nfunc appSettingsSections(ctx context.Context) []ui.AppSettingsSection {\n\treturn []ui.AppSettingsSection{\n\t\t{ID: \"profile\", Label: \"Profile\", Icon: \"user\", Patch: \"?page=profile\"},\n\t\t{ID: \"alerts\", Label: \"Notifications\", Icon: \"bell\", Patch: \"?page=alerts\"},\n\t\t{ID: \"look\", Label: \"Appearance\", Icon: \"palette\", Patch: \"?page=look\"},\n\t\t{ID: \"members\", Label: \"Members\", Icon: \"users\", Patch: \"?page=members\"},\n\t\t{ID: \"billing\", Label: \"Billing\", Icon: \"credit-card\", Patch: \"?page=billing\"},\n\t}\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAppSettingsLoading() Example { return &appSettingsLoading{page: \"profile\"} }\n\ntype appSettingsLoading struct {\n\tpage string\n}\n\nfunc (a *appSettingsLoading) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ta.page = p\n\t} else {\n\t\ta.page = \"profile\"\n\t}\n}\n\ntempl (a *appSettingsLoading) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.AppSettings(ui.AppSettingsProps{\n\t\t\tID:       \"example-block\",\n\t\t\tSections: appSettingsSections(ctx),\n\t\t\tSection:  a.page,\n\t\t\tLoading:  true,\n\t\t}) {\n\t\t\t<span></span>\n\t\t}\n\t</div>\n}\n\nfunc appSettingsSections(ctx context.Context) []ui.AppSettingsSection {\n\treturn []ui.AppSettingsSection{\n\t\t{ID: \"profile\", Label: \"Profile\", Icon: \"user\", Patch: \"?page=profile\"},\n\t\t{ID: \"alerts\", Label: \"Notifications\", Icon: \"bell\", Patch: \"?page=alerts\"},\n\t\t{ID: \"look\", Label: \"Appearance\", Icon: \"palette\", Patch: \"?page=look\"},\n\t\t{ID: \"members\", Label: \"Members\", Icon: \"users\", Patch: \"?page=members\"},\n\t\t{ID: \"billing\", Label: \"Billing\", Icon: \"credit-card\", Patch: \"?page=billing\"},\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AppSettings",
+   "call": "AppSettings(p AppSettingsProps)",
+   "doc": "AppSettings renders a settings page with side navigation and a content area.",
+   "props": "AppSettingsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "Sections",
+     "type": "[]AppSettingsSection",
+     "doc": ""
+    },
+    {
+     "name": "Section",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SettingsGroup",
+   "call": "SettingsGroup(p SettingsGroupProps)",
+   "doc": "SettingsGroup groups Setting rows under a heading.",
+   "props": "SettingsGroupProps",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Danger",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Setting",
+   "call": "Setting(p SettingProps)",
+   "doc": "Setting renders one setting row with its label, description, and control.",
+   "props": "SettingProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "For",
+     "type": "string",
+     "doc": "For is the control's id; when set, Label renders as a <label for>."
+    },
+    {
+     "name": "Stacked",
+     "type": "bool",
+     "doc": "Stacked puts the control under the label on narrow containers."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SaveBar",
+   "call": "SaveBar(p SaveBarProps)",
+   "doc": "SaveBar renders a sticky bar at the bottom of the scroll area with Discard and Save buttons.",
+   "props": "SaveBarProps",
+   "fields": [
+    {
+     "name": "Form",
+     "type": "string",
+     "doc": "Form is the id of the form that Save submits."
+    },
+    {
+     "name": "Text",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnDiscard",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "AppSettingsSection",
+   "doc": "AppSettingsSection is one link in the AppSettings navigation rail.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

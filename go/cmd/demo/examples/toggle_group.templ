@@ -1,0 +1,318 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+	"strings"
+)
+
+func init() {
+	static("toggle_group/custom", toggleGroupCustom)
+	static("toggle_group/disabled", toggleGroupDisabled)
+	static("toggle_group/icons", toggleGroupIcons)
+	live("toggle_group/multiple", func() Example { return &toggleGroupMultiple{value: []string{"bold"}} })
+	static("toggle_group/outline", toggleGroupOutline)
+	live("toggle_group/refused", func() Example { return &toggleGroupRefused{day: "friday", extras: []string{"wrapping"}} })
+	static("toggle_group/rtl", toggleGroupRtl)
+	live("toggle_group/single", func() Example { return &toggleGroupSingle{value: "week"} })
+	static("toggle_group/size", toggleGroupSize)
+	static("toggle_group/spacing", toggleGroupSpacing)
+}
+
+templ toggleGroupWeightLabel(weightClass, text string) {
+	<span class={ "text-2xl " + weightClass }>Aa</span>
+	<span class="text-xs">{ text }</span>
+}
+
+templ toggleGroupCustom() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-weight",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "light",
+			Label:   tr(ctx, "Text weight"),
+			Class:   "[&_button]:h-auto [&_button]:flex-col [&_button]:gap-1 [&_button]:px-5 [&_button]:py-3",
+			Items: []ui.ToggleGroupItem{
+				{Value: "light", Content: toggleGroupWeightLabel("font-light", tr(ctx, "Light"))},
+				{Value: "medium", Content: toggleGroupWeightLabel("font-medium", tr(ctx, "Medium"))},
+				{Value: "bold", Content: toggleGroupWeightLabel("font-bold", tr(ctx, "Bold"))},
+			},
+		})
+	</div>
+}
+
+templ toggleGroupDisabled() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-disabled-item",
+			Type:   "multiple",
+			Values: []string{"bold"},
+			Label:  tr(ctx, "Text formatting"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "bold", Text: tr(ctx, "Bold")},
+				{Value: "italic", Text: tr(ctx, "Italic"), Disabled: true},
+				{Value: "underline", Text: tr(ctx, "Underline")},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-disabled-all",
+			Disabled: true,
+			Value:    "week",
+			Label:    tr(ctx, "Period"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: tr(ctx, "Day")},
+				{Value: "week", Text: tr(ctx, "Week")},
+				{Value: "month", Text: tr(ctx, "Month")},
+			},
+		})
+	</div>
+}
+
+templ toggleGroupIcons() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "toggle-group-sort",
+			Variant: "outline",
+			Value:   "up",
+			Label:   tr(ctx, "Sort order"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "up", Icon: "arrow-up", Label: tr(ctx, "Sort ascending")},
+				{Value: "down", Icon: "arrow-down", Label: tr(ctx, "Sort descending")},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:     "toggle-group-visibility",
+			Type:   "multiple",
+			Values: []string{"shown"},
+			Label:  tr(ctx, "Show"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "shown", Icon: "eye", Text: tr(ctx, "Visible")},
+				{Value: "hidden", Icon: "eye-off", Text: tr(ctx, "Hidden")},
+			},
+		})
+	</div>
+}
+
+type toggleGroupMultiple struct{ value []string }
+
+func (t *toggleGroupMultiple) handle(e *Event) {
+	if e.Name == "changed" {
+		t.value = e.all("value")
+	}
+}
+
+templ (t *toggleGroupMultiple) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-multiple",
+			Type:     "multiple",
+			Values:   t.value,
+			OnChange: moja.Post("changed"),
+			Label:    tr(ctx, "Text formatting"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "bold", Text: tr(ctx, "Bold")},
+				{Value: "italic", Text: tr(ctx, "Italic")},
+				{Value: "underline", Text: tr(ctx, "Underline")},
+			},
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="toggle-group-multiple-value" class="font-medium text-foreground">
+				{ strings.Join(t.value, ", ") }
+			</span>
+		</p>
+	</div>
+}
+
+templ toggleGroupOutline() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "toggle-group-outline-" + size,
+				Variant: "outline",
+				Size:    size,
+				Value:   "left",
+				Label:   tr(ctx, "Alignment"),
+				Items: []ui.ToggleGroupItem{
+					{Value: "left", Text: tr(ctx, "Left")},
+					{Value: "center", Text: tr(ctx, "Centre")},
+					{Value: "right", Text: tr(ctx, "Right")},
+				},
+			})
+		}
+	</div>
+}
+
+type toggleGroupRefused struct {
+	day            string
+	extras         []string
+	answers, count int
+}
+
+func (t *toggleGroupRefused) tick(n int) { t.count = n }
+
+func (t *toggleGroupRefused) handle(e *Event) {
+	t.answers++
+	switch e.Name {
+	case "day":
+		if d := e.get("value"); d == "friday" || d == "saturday" {
+			t.day = d
+		}
+	case "extras":
+		if vals := e.all("value"); len(vals) <= 2 {
+			t.extras = vals
+		}
+	}
+}
+
+templ (t *toggleGroupRefused) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-day",
+			Type:     "single",
+			Variant:  "outline",
+			Value:    t.day,
+			OnChange: moja.Post("day"),
+			Label:    tr(ctx, "Delivery day"),
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "friday", Text: tr(ctx, "Friday")},
+				{Value: "saturday", Text: tr(ctx, "Saturday")},
+				{Value: "sunday", Text: tr(ctx, "Sunday")},
+			},
+		})
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-extras",
+			Type:     "multiple",
+			Variant:  "outline",
+			Values:   t.extras,
+			OnChange: moja.Post("extras"),
+			Label:    tr(ctx, "Extras"),
+			Attrs:    templ.Attributes{"data-moja-controlled": true},
+			Items: []ui.ToggleGroupItem{
+				{Value: "wrapping", Text: tr(ctx, "Wrapping")},
+				{Value: "card", Text: tr(ctx, "Card")},
+				{Value: "ribbon", Text: tr(ctx, "Ribbon")},
+			},
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="toggle-group-day-value" class="font-medium text-foreground">{ t.day }</span>
+			<span id="toggle-group-extras-value" class="font-medium text-foreground">
+				{ strings.Join(t.extras, ", ") }
+			</span>
+			<span id="toggle-group-refused-answers" class="sr-only">{ strconv.Itoa(t.answers) }</span>
+			<span id="toggle-group-refused-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+
+templ toggleGroupRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-align",
+			Type:    "single",
+			Variant: "outline",
+			Value:   "one",
+			Label:   "العرض",
+			Items: []ui.ToggleGroupItem{
+				{Value: "one", Text: "يوم"},
+				{Value: "two", Text: "أسبوع"},
+			},
+		})
+	</div>
+}
+
+type toggleGroupSingle struct {
+	value          string
+	changes, count int
+}
+
+func (t *toggleGroupSingle) tick(n int) { t.count = n }
+
+func (t *toggleGroupSingle) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("period")
+	case "changed":
+		t.value = e.get("value")
+		t.changes++
+	}
+}
+
+templ (t *toggleGroupSingle) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:       "toggle-group-single",
+			Type:     "single",
+			Value:    t.value,
+			OnChange: moja.Post("changed"),
+			Label:    tr(ctx, "Period"),
+			Items: []ui.ToggleGroupItem{
+				{Value: "day", Text: tr(ctx, "Day")},
+				{Value: "week", Text: tr(ctx, "Week")},
+				{Value: "month", Text: tr(ctx, "Month")},
+			},
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-set-month", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": "month"}),
+			}) {
+				{ tr(ctx, "Choose month") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "toggle-group-single-clear", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-period": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="toggle-group-single-value" class="font-medium text-foreground">{ t.value }</span>
+			<span id="toggle-group-single-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+			<span id="toggle-group-single-tick" class="sr-only">{ strconv.Itoa(t.count) }</span>
+		</p>
+	</div>
+}
+
+templ toggleGroupSize() {
+	<div id="example" class="grid justify-items-center gap-4">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:      "example-" + size,
+				Type:    "single",
+				Variant: "outline",
+				Size:    size,
+				Value:   "day",
+				Label:   tr(ctx, "Period"),
+				Items: []ui.ToggleGroupItem{
+					{Value: "day", Text: tr(ctx, "Day")},
+					{Value: "week", Text: tr(ctx, "Week")},
+					{Value: "month", Text: tr(ctx, "Month")},
+				},
+			})
+		}
+	</div>
+}
+
+templ toggleGroupSpacing() {
+	<div id="example" class="flex justify-center">
+		@ui.ToggleGroup(ui.ToggleGroupProps{
+			ID:      "example-days",
+			Type:    "multiple",
+			Variant: "outline",
+			Values:  []string{"mon", "wed"},
+			Label:   tr(ctx, "Delivery days"),
+			Class:   "gap-2 [&_button]:rounded-md! [&_button]:border!",
+			Items: []ui.ToggleGroupItem{
+				{Value: "mon", Text: tr(ctx, "Mon")},
+				{Value: "wed", Text: tr(ctx, "Wed")},
+				{Value: "fri", Text: tr(ctx, "Fri")},
+			},
+		})
+	</div>
+}

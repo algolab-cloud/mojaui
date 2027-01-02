@@ -1,0 +1,201 @@
+package examples
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func init() {
+	static("resizable/horizontal", resizableHorizontal)
+	static("resizable/nested", resizableNested)
+	static("resizable/rtl", resizableRtl)
+	live("resizable/server_sizes", func() Example { return &resizableServerSizes{} })
+	static("resizable/vertical", resizableVertical)
+	live("resizable/with_handle", func() Example { return &resizableWithHandle{} })
+}
+
+templ resizableHorizontal() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-horizontal", Class: "h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-one", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "One") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-two", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Two") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-horizontal-three", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Three") }</span>
+				</div>
+			}
+		}
+	</div>
+}
+
+templ resizableNested() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-nested", Class: "min-h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-one", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "One") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-right", DefaultSize: new(50.0)}) {
+				@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-nested-inner", Orientation: "vertical"}) {
+					@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-two", DefaultSize: new(25.0)}) {
+						<div class="flex h-full items-center justify-center p-6">
+							<span class="font-semibold">{ tr(ctx, "Two") }</span>
+						</div>
+					}
+					@ui.ResizableHandle(ui.ResizableHandleProps{})
+					@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-nested-three", DefaultSize: new(75.0)}) {
+						<div class="flex h-full items-center justify-center p-6">
+							<span class="font-semibold">{ tr(ctx, "Three") }</span>
+						</div>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ resizableRtl() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-rtl", Class: "h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-rtl-one", DefaultSize: new(30.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "One") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-rtl-two", DefaultSize: new(70.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Two") }</span>
+				</div>
+			}
+		}
+	</div>
+}
+
+type resizableServerSizes struct {
+	sizes  map[string]float64
+	pushes int
+}
+
+func (r *resizableServerSizes) handle(e *Event) {
+	if e.Name == "resized" {
+		sizes := map[string]float64{}
+		if err := e.json("value", &sizes); err == nil {
+			r.sizes = sizes
+		}
+		r.pushes++
+	}
+}
+
+func resizableFormatSizes(sizes map[string]float64) string {
+	if len(sizes) == 0 {
+		return ""
+	}
+	keys := slices.Sorted(maps.Keys(sizes))
+	parts := make([]string, len(keys))
+	for i, id := range keys {
+		name := strings.TrimPrefix(id, "resizable-server-")
+		parts[i] = fmt.Sprintf("%s: %s", name, strconv.FormatFloat(sizes[id], 'f', -1, 64))
+	}
+	return strings.Join(parts, ", ")
+}
+
+templ (r *resizableServerSizes) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{
+			ID:       "resizable-server",
+			Class:    "h-[200px] max-w-md rounded-lg border",
+			OnResize: moja.Post("resized"),
+		}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-one", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "One") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-two", DefaultSize: new(50.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Two") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-server-three", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Three") }</span>
+				</div>
+			}
+		}
+		<p id="resizable-server-sizes" class="font-mono text-xs text-muted-foreground">
+			{ resizableFormatSizes(r.sizes) }
+		</p>
+		<p id="resizable-server-pushes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "%{pushes} updates from the browser", "pushes", r.pushes) }
+		</p>
+	</div>
+}
+
+templ resizableVertical() {
+	<div id="example" class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{
+			ID:          "resizable-vertical",
+			Orientation: "vertical",
+			Class:       "h-[200px] max-w-md rounded-lg border",
+		}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-vertical-header", DefaultSize: new(25.0), MinSize: new(10.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Header") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-vertical-content", DefaultSize: new(75.0), MinSize: new(20.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Content") }</span>
+				</div>
+			}
+		}
+	</div>
+}
+
+type resizableWithHandle struct{ count int }
+
+func (r *resizableWithHandle) tick(n int) { r.count = n }
+
+templ (r *resizableWithHandle) view() {
+	<div id="example" data-tick={ strconv.Itoa(r.count) } class="p-6">
+		@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "resizable-grip", Class: "min-h-[200px] max-w-md rounded-lg border"}) {
+			@ui.ResizablePanel(ui.ResizablePanelProps{
+				ID:          "resizable-grip-sidebar",
+				DefaultSize: new(30.0),
+				MinSize:     new(20.0),
+				MaxSize:     new(60.0),
+			}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Sidebar") }</span>
+				</div>
+			}
+			@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true})
+			@ui.ResizablePanel(ui.ResizablePanelProps{ID: "resizable-grip-content", DefaultSize: new(70.0)}) {
+				<div class="flex h-full items-center justify-center p-6">
+					<span class="font-semibold">{ tr(ctx, "Content") }</span>
+				</div>
+			}
+		}
+	</div>
+}

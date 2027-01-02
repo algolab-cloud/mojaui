@@ -1,0 +1,108 @@
+package examples
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("plan/demo", func() Example { return &planDemo{step: 2} })
+}
+
+type planDemo struct {
+	step    int
+	running bool
+}
+
+func (p *planDemo) handle(e *Event) {
+	switch e.Name {
+	case "start":
+		if p.running {
+			return
+		}
+		p.step = 1
+		p.running = true
+		e.after(1100*time.Millisecond, "step", map[string]any{"step": 2})
+	case "step":
+		s := e.int("step")
+		p.step = s
+		p.running = s < 5
+		if s < 5 {
+			e.after(1100*time.Millisecond, "step", map[string]any{"step": s + 1})
+		}
+	}
+}
+
+func planDemoStatus(step, n int, running bool) string {
+	switch {
+	case n < step:
+		return "done"
+	case n == step && running:
+		return "running"
+	default:
+		return "pending"
+	}
+}
+
+templ planDemoBody(step int, running bool) {
+	{{
+		steps := []string{
+			tr(ctx, "Copy the customer list"),
+			tr(ctx, "Join the customers that are in it twice"),
+			tr(ctx, "Fill in the missing regions"),
+			tr(ctx, "Send the new list to the team"),
+		}
+	}}
+	<p class="mb-3">
+		{ tr(ctx, "The old list stays as it is until the new one has been checked.") }
+	</p>
+	@ui.Trace(ui.TraceProps{}) {
+		for i, title := range steps {
+			@ui.TraceStep(ui.TraceStepProps{Title: title, Status: planDemoStatus(step, i+1, running)})
+		}
+	}
+}
+
+func planDemoButtonAttrs(running bool) templ.Attributes {
+	if running {
+		return templ.Attributes{"aria-disabled": "true"}
+	}
+	return moja.OnClick(moja.Post("start"))
+}
+
+templ (p *planDemo) view() {
+	{{
+		status := "pending"
+		if p.step == 5 {
+			status = "done"
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-plan",
+				Icon:     "route",
+				Status:   status,
+				Title:    tr(ctx, "Plan: tidy the customer list"),
+				Duration: tr(ctx, "%{done} of %{all}", "done", p.step-1, "all", 4),
+				Open:     true,
+				Content:  planDemoBody(p.step, p.running),
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "self-start",
+			Attrs:   planDemoButtonAttrs(p.running),
+		}) {
+			{ tr(ctx, "Carry it out") }
+		}
+		<p role="status" class="sr-only">
+			if p.step == 5 {
+				{ tr(ctx, "The plan is done.") }
+			}
+		</p>
+	</div>
+}

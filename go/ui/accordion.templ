@@ -1,0 +1,212 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"regexp"
+	"slices"
+)
+
+// AccordionProps: a stack of native details elements. Call Group() and pass
+// it to each AccordionItem.
+type AccordionProps struct {
+	ID string
+	// Type: single (the default, one item open at a time) or multiple.
+	Type string
+	// Value is the open item for Type "single".
+	Value string
+	// Values are the open items for Type "multiple" (or overrides Value).
+	Values []string
+	// Variant: line (the default) or separate.
+	Variant string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// AccordionGroup is passed from Accordion to each AccordionItem.
+type AccordionGroup struct {
+	Name       string
+	Group      string
+	OpenValues []string
+	Variant    string
+}
+
+func (p AccordionProps) openValues() []string {
+	typ := or(p.Type, "single")
+	var vals []string
+	if len(p.Values) > 0 {
+		vals = p.Values
+	} else if p.Value != "" {
+		vals = []string{p.Value}
+	}
+	if typ == "single" && len(vals) > 1 {
+		return vals[:1]
+	}
+	return vals
+}
+
+// Group returns the AccordionGroup to pass to each AccordionItem.
+func (p AccordionProps) Group() AccordionGroup {
+	typ := or(p.Type, "single")
+	vals := p.openValues()
+	if vals == nil {
+		vals = []string{}
+	}
+	group := p.ID + "-" + moja.Hash(vals)
+	name := ""
+	if typ == "single" {
+		name = group
+	}
+	return AccordionGroup{
+		Name:       name,
+		Group:      group,
+		OpenValues: vals,
+		Variant:    or(p.Variant, "line"),
+	}
+}
+
+// Accordion is a stack of headings that each open and close a section of content.
+func Accordion(p AccordionProps) templ.Component {
+	typ := or(p.Type, "single")
+	variant := or(p.Variant, "line")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Accordion: needs an ID"))
+	case typ != "single" && typ != "multiple":
+		return failed(fmt.Errorf("Accordion %q: invalid Type %q (allowed: single, multiple)", p.ID, typ))
+	case variant != "line" && variant != "separate":
+		return failed(fmt.Errorf("Accordion %q: invalid Variant %q (allowed: line, separate)", p.ID, variant))
+	}
+	return accordion(p, typ)
+}
+
+templ accordion(p AccordionProps, typ string) {
+	<div
+		id={ p.ID }
+		data-slot="accordion"
+		data-type={ typ }
+		if cls := moja.CN(p.Class); cls != "" {
+			class={ cls }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AccordionItemProps is one section inside an Accordion.
+type AccordionItemProps struct {
+	AccordionGroup
+	Value string
+	// Open overrides the open state from AccordionGroup.OpenValues when non-nil.
+	Open  *bool
+	ID    string
+	Class string
+	Attrs templ.Attributes
+}
+
+var accordionSlugRe = regexp.MustCompile(`[^\p{L}\p{N}_-]+`)
+
+const (
+	accordionItemBase = "border-b last:border-b-0 [&[open]>summary>svg[data-mark=chevron]]:rotate-180 " +
+		"[&[open]>summary>svg[data-mark=plus]]:rotate-45"
+	accordionItemSeparate = "mb-2 rounded-lg border bg-card px-4 text-card-foreground shadow-xs last:mb-0 last:border-b"
+)
+
+func accordionDerivedID(group, value string) string {
+	if group == "" {
+		return ""
+	}
+	return group + "-" + accordionSlugRe.ReplaceAllString(value, "_")
+}
+
+// AccordionItem is one collapsible item inside an Accordion.
+func AccordionItem(p AccordionItemProps) templ.Component {
+	variant := or(p.Variant, "line")
+	if variant != "line" && variant != "separate" {
+		return failed(fmt.Errorf("AccordionItem %q: invalid Variant %q (allowed: line, separate)", p.Value, variant))
+	}
+	var open bool
+	if p.Open != nil {
+		open = *p.Open
+	} else {
+		open = slices.Contains(p.OpenValues, p.Value)
+	}
+	domID := or(p.ID, accordionDerivedID(p.Group, p.Value))
+	cls := moja.CN(accordionItemBase, when(variant == "separate", accordionItemSeparate), p.Class)
+	return accordionItem(p, domID, open, cls)
+}
+
+templ accordionItem(p AccordionItemProps, domID string, open bool, classes string) {
+	<details
+		if domID != "" {
+			id={ domID }
+		}
+		if p.Name != "" {
+			name={ p.Name }
+		}
+		open?={ open }
+		{ moja.On("mounted", moja.IgnoreAttributes("open"))... }
+		data-slot="accordion-item"
+		data-value={ p.Value }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</details>
+}
+
+// AccordionTriggerProps is the heading of an AccordionItem.
+type AccordionTriggerProps struct {
+	// Icon: chevron (the default), plus or none.
+	Icon  string
+	Class string
+	Attrs templ.Attributes
+}
+
+const accordionTriggerBase = "flex flex-1 cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 " +
+	"text-start text-sm font-medium transition-colors hover:underline [&::-webkit-details-marker]:hidden"
+
+// AccordionTrigger is the summary heading of an AccordionItem.
+func AccordionTrigger(p AccordionTriggerProps) templ.Component {
+	icon := or(p.Icon, "chevron")
+	if icon != "chevron" && icon != "plus" && icon != "none" {
+		return failed(fmt.Errorf("AccordionTrigger: invalid Icon %q (allowed: chevron, plus, none)", icon))
+	}
+	return accordionTrigger(p, icon)
+}
+
+templ accordionTrigger(p AccordionTriggerProps, icon string) {
+	<summary
+		data-slot="accordion-trigger"
+		class={ moja.CN(accordionTriggerBase, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+		if icon != "none" {
+			if icon == "plus" {
+				@Icon(IconProps{
+					Name:  "plus",
+					Class: "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--motion-base) ease-enter",
+					Attrs: templ.Attributes{"data-mark": icon},
+				})
+			} else {
+				@Icon(IconProps{
+					Name:  "chevron-down",
+					Class: "pointer-events-none size-4 shrink-0 translate-y-0.5 text-muted-foreground transition-transform duration-(--motion-base) ease-enter",
+					Attrs: templ.Attributes{"data-mark": icon},
+				})
+			}
+		}
+	</summary>
+}
+
+// AccordionContent is the body of an AccordionItem.
+templ AccordionContent(p PartProps) {
+	<div data-slot="accordion-content" class="overflow-hidden text-sm" { p.Attrs... }>
+		<div class={ moja.CN("pt-0 pb-4", p.Class) }>
+			{ children... }
+		</div>
+	</div>
+}

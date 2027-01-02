@@ -1,0 +1,39 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["badge"] = func(name string) templ.Component {
+		if variant, ok := strings.CutPrefix(name, "variant "); ok {
+			return badgeCase(ui.BadgeProps{Variant: variant}, "Tag")
+		}
+		if rest, ok := strings.CutPrefix(name, "dot "); ok {
+			parts := strings.Fields(rest)
+			if len(parts) == 2 {
+				return badgeCase(ui.BadgeProps{Variant: parts[0], Dot: parts[1]}, "Live")
+			}
+		}
+		switch name {
+		case "link hover":
+			return badgeCase(ui.BadgeProps{
+				Href:    "/items",
+				Variant: "outline",
+				Hover:   "grow",
+				Class:   "ms-2",
+				Attrs:   templ.Attributes{"id": "b1"},
+			}, "Go")
+		case "patch link":
+			return badgeCase(ui.BadgeProps{Patch: "/items?page=2", Variant: "secondary"}, "Next")
+		}
+		return nil
+	}
+}
+
+templ badgeCase(p ui.BadgeProps, text string) {
+	@ui.Badge(p) {
+		{ text }
+	}
+}

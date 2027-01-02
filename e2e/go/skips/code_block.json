@@ -1,0 +1,6 @@
+[
+  {
+    "title": "text that streams in: only the change is sent",
+    "why": "it reads LiveView's messages; the Go edition sends the part anew. go/code_block.spec.ts checks the rest of it"
+  }
+]

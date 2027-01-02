@@ -1,0 +1,217 @@
+package ui
+
+import (
+	"context"
+	"encoding/base64"
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarFileChange is one changed file entry shown above the file tree.
+type SidebarFileChange struct {
+	Value string
+	Label string
+	// State: "modified", "added", or "deleted".
+	State string
+	Href  string
+	Patch string
+}
+
+// SidebarFilesProps configures a page with a file tree and changed-files list in the sidebar.
+type SidebarFilesProps struct {
+	ID           string
+	Files        []TreeItem
+	Current      string
+	Expanded     []string
+	OnExpand     moja.JS
+	OnLoad       moja.JS
+	FilesTitle   string
+	Changes      []SidebarFileChange
+	ChangesTitle string
+	Loading      bool
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarFiles renders a page with a file tree and changed-files list in its sidebar.
+func SidebarFiles(p SidebarFilesProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarFiles: needs an ID"))
+	}
+	path := sidebarFilesPath(p.Files, p.Current)
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = make([]PagePathItem, len(path))
+		for i, item := range path {
+			crumbs[i] = PagePathItem{Label: item.Label}
+		}
+	}
+	opened := p.Expanded
+	if opened == nil {
+		opened = make([]string, 0, max(0, len(path)-1))
+		for i := 0; i < len(path)-1; i++ {
+			opened = append(opened, path[i].Value)
+		}
+	}
+	nodes := sidebarFilesWithIcons(p.Files)
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarFilesNav(p, nodes, opened, sb)
+		},
+	})
+}
+
+templ sidebarFilesNav(p SidebarFilesProps, nodes []TreeItem, opened []string, sb SidebarContext) {
+	{{
+		filesHeading := or(p.FilesTitle, moja.T(ctx, "Files"))
+		changesHeading := or(p.ChangesTitle, moja.T(ctx, "Changes"))
+	}}
+	if len(p.Changes) > 0 && !p.Loading {
+		@SidebarGroup(PartProps{}) {
+			@SidebarGroupLabel(PartProps{}) {
+				{ changesHeading }
+			}
+			@SidebarMenu(PartProps{Class: "gap-0.5"}) {
+				for _, change := range p.Changes {
+					@SidebarMenuItem(PartProps{}) {
+						@SidebarMenuButton(SidebarMenuButtonProps{
+							ID:    p.ID + "-change-" + sidebarFilesKey(change.Value) + sb.Suffix,
+							Href:  change.Href,
+							Patch: change.Patch,
+							Class: "max-md:h-10",
+						}) {
+							@Icon(IconProps{Name: "file", Class: "text-muted-foreground"})
+							<span class={ moja.CN("min-w-0 flex-1 truncate", when(change.State == "deleted", "line-through")) }>
+								{ change.Label }
+							</span>
+							<span class={ moja.CN("ms-auto font-mono text-xs", sidebarFilesColor(change.State)) }>
+								<span aria-hidden="true">{ sidebarFilesLetter(change.State) }</span>
+								<span class="sr-only">{ sidebarFilesWord(ctx, change.State) }</span>
+							</span>
+						}
+					}
+				}
+			}
+		}
+	}
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{Rows: 8})
+	} else {
+		@SidebarGroup(PartProps{}) {
+			@SidebarGroupLabel(PartProps{}) {
+				{ filesHeading }
+			}
+			@Tree(TreeProps{
+				Control:      Control{ID: p.ID + "-files" + sb.Suffix, Value: p.Current},
+				Label:        filesHeading,
+				Choice:       "none",
+				Items:        nodes,
+				Open:         opened,
+				OnOpenChange: p.OnExpand,
+				OnLoad:       p.OnLoad,
+			})
+		}
+	}
+}
+
+func sidebarFilesPath(items []TreeItem, current string) []TreeItem {
+	for _, item := range items {
+		if item.Value == current {
+			return []TreeItem{item}
+		}
+		if rest := sidebarFilesPath(item.Children, current); rest != nil {
+			return append([]TreeItem{item}, rest...)
+		}
+	}
+	return nil
+}
+
+func sidebarFilesWithIcons(items []TreeItem) []TreeItem {
+	out := make([]TreeItem, len(items))
+	for i, item := range items {
+		folder := item.Children != nil || item.Lazy
+		if item.Icon == "" {
+			if folder {
+				item.Icon = "folder"
+			} else {
+				item.Icon = "file"
+			}
+		}
+		if item.Children != nil {
+			item.Children = sidebarFilesWithIcons(item.Children)
+		}
+		out[i] = item
+	}
+	return out
+}
+
+func sidebarFilesKey(value string) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(value))
+}
+
+func sidebarFilesLetter(state string) string {
+	switch state {
+	case "added":
+		return "A"
+	case "deleted":
+		return "D"
+	default:
+		return "M"
+	}
+}
+
+func sidebarFilesWord(ctx context.Context, state string) string {
+	switch state {
+	case "added":
+		return moja.T(ctx, "Added")
+	case "deleted":
+		return moja.T(ctx, "Deleted")
+	default:
+		return moja.T(ctx, "Modified")
+	}
+}
+
+func sidebarFilesColor(state string) string {
+	switch state {
+	case "added":
+		return "text-success"
+	case "deleted":
+		return "text-destructive"
+	default:
+		return "text-warning"
+	}
+}

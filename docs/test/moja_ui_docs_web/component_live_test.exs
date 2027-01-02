@@ -237,4 +237,38 @@ defmodule MojaUIDocsWeb.ComponentLiveTest do
     assert html =~ "&lt;script&gt;"
     assert html =~ "<li>one</li><li>two</li>"
   end
+
+  test "a page has the code and the reference of LiveView and of Go", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/slider?locale=en")
+
+    # The stylesheet shows one of them, by the choice that the browser keeps.
+    assert has_element?(
+             view,
+             "#edition-switch [data-choice=liveview][aria-pressed=true]",
+             "LiveView"
+           )
+
+    assert has_element?(view, "#edition-switch [data-choice=go][aria-pressed=false]", "Go")
+
+    view |> element("[data-edition=go] #go-basic-toggle") |> render_click()
+    assert has_element?(view, "#go-basic-source .hl-t", "@ui.Slider")
+    assert has_element?(view, "[data-edition=liveview] #code-basic-toggle[aria-expanded=false]")
+
+    assert has_element?(view, "[data-edition=go] #install-go-command", "go get")
+    assert has_element?(view, "[data-edition=liveview] #install-tabs")
+    assert has_element?(view, "[data-edition=liveview]#api-slider #attrs-slider")
+    assert has_element?(view, "[data-edition=go]#go-Slider tr[data-field=MinDistance]", "float64")
+    assert has_element?(view, "#toc li[data-edition=go] a[href='#go-Slider']")
+
+    # What is true of both is shown to both.
+    assert has_element?(view, "#usage-text [data-edition=liveview] h2#usage")
+    refute has_element?(view, "#usage-text [data-edition] h2#accessibility")
+    assert has_element?(view, "#usage-text h2#accessibility")
+  end
+
+  test "in Kiswahili the Go reference is in Kiswahili where the other one is", %{conn: conn} do
+    {:ok, view, _html} = live(conn, "/components/slider?locale=sw")
+    assert has_element?(view, "#go-Slider th", "Sehemu")
+    assert has_element?(view, "#go-Slider tr", "Jina la sehemu kwenye fomu.")
+  end
 end

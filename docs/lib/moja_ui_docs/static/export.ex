@@ -553,6 +553,10 @@ defmodule MojaUIDocs.Static.Export do
       put(site, "r/examples/#{elem(name, 0)}/#{elem(name, 1)}.ex", source)
     end
 
+    for {component, _} <- Enum.uniq_by(MojaUIDocs.Examples.names(), &elem(&1, 0)),
+        {example, code} <- MojaUIDocs.GoEdition.examples(component),
+        do: put(site, "r/go/#{component}/#{example}.templ", code)
+
     for file <- Path.wildcard(Path.join(@docs, "../priv/registry/components/*.ex")),
         do: put(site, "r/components/" <> Path.basename(file), File.read!(file))
 

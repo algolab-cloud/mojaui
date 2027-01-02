@@ -1,0 +1,101 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_in_code/basic", func() Example { return &signInCodeBasic{seconds: 30} })
+	live("sign_in_code/error", func() Example { return &signInCodeError{} })
+}
+
+type signInCodeBasic struct {
+	code    string
+	errMsg  string
+	done    bool
+	seconds int
+}
+
+func (s *signInCodeBasic) tick(int) {
+	if s.seconds > 0 {
+		s.seconds--
+	}
+}
+
+func (s *signInCodeBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("check[code]") {
+			s.code = e.get("check[code]")
+		}
+	case "check":
+		code := e.get("check[code]")
+		if code == "123456" {
+			s.errMsg = ""
+			s.done = true
+		} else {
+			s.code = ""
+			s.errMsg = tr(e.ctx, "That code is wrong. Try again.")
+		}
+	case "send":
+		s.seconds = 30
+	}
+}
+
+templ signInCodeBasicNote(done bool) {
+	if done {
+		<span id="example-done" role="status" class="font-medium text-foreground">
+			{ tr(ctx, "That is where the host signs the person in.") }
+		</span>
+	} else {
+		<span>{ tr(ctx, "In this example the code is 123456.") }</span>
+	}
+}
+
+templ signInCodeLogo() {
+	<span class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+	{ tr(ctx, "Your app") }
+}
+
+templ (s *signInCodeBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCode(ui.SignInCodeProps{
+			ID:          "example-block",
+			Class:       "min-h-160 rounded-xl",
+			FormName:    "check",
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Groups:      []int{3, 3},
+			Destination: "+255 ••• ••• 345",
+			Error:       s.errMsg,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("check"),
+			OnResend:    moja.Post("send"),
+			ResendIn:    s.seconds,
+			Logo:        signInCodeLogo(),
+			Note:        signInCodeBasicNote(s.done),
+		})
+	</div>
+}
+
+type signInCodeError struct{}
+
+func (s *signInCodeError) handle(*Event) {}
+
+templ (s *signInCodeError) view() {
+	<div id="example" class="w-full">
+		@ui.SignInCode(ui.SignInCodeProps{
+			ID:          "example-block",
+			Class:       "min-h-160 rounded-xl",
+			FormName:    "wrong",
+			Length:      4,
+			Destination: "a•••@example.com",
+			Error:       tr(ctx, "That code is wrong. Try again."),
+			OnSubmit:    moja.Post("check"),
+			OnResend:    moja.Post("send"),
+			OnBack:      moja.Post("back"),
+		})
+	</div>
+}

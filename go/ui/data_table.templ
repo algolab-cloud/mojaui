@@ -1,0 +1,797 @@
+package ui
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+templ dataTableView(dt dataTableCtx) {
+	<div
+		id={ dt.id }
+		data-slot="data-table"
+		data-variant={ dt.variant }
+		class={ moja.CN(
+			"flex w-full min-w-0 flex-col gap-4",
+			when(dt.variant == "frame", "sm:gap-1 sm:rounded-xl sm:border sm:bg-muted/50 sm:p-1"),
+			dt.class,
+		) }
+		{ dataTableRootAttrs(dt)... }
+	>
+		if dt.selectable {
+			<p id={ dt.id + "-status" } role="status" class="sr-only">
+				if len(dt.selected) > 0 {
+					{ dataTableSelectedText(ctx, dt.selected) }
+				}
+			</p>
+		}
+		if len(dt.hookAttrs) > 0 {
+			<p id={ dt.id + "-live" } role="status" phx-update="ignore" class="sr-only"></p>
+		}
+		if dt.hasExport {
+			<p
+				id={ dt.id + "-export-status" }
+				role="status"
+				phx-update="ignore"
+				data-text={ moja.T(ctx, "{name} is saved. Rows: {rows}.") }
+				class="sr-only"
+			></p>
+		}
+		if dt.hasMore {
+			<p id={ dt.id + "-more-status" } role="status" class="sr-only">
+				{ dataTableMoreText(ctx, dt.more) }
+			</p>
+		}
+		if dt.ordered || dt.columnsMovable {
+			@dataTableMoveParts(dt.id + "-move")
+		}
+		if dt.hasFilter {
+			<form
+				id={ dt.id + "-filter" }
+				{ moja.On("change", dt.onFilter)... }
+				{ moja.On("submit", dt.onFilter)... }
+				class="hidden"
+			></form>
+		}
+		if dt.toolbar != nil || dt.hasView || dt.hasExport {
+			<div
+				data-slot="data-table-toolbar"
+				class={ moja.CN("flex flex-wrap items-center gap-2 max-sm:relative", dataTableBar(dt.variant)) }
+			>
+				if dt.toolbar != nil {
+					@dt.toolbar
+				}
+				if dt.hasExport {
+					@dataTableExportMenu(dt)
+				}
+				if dt.hasView {
+					@dataTableViewMenu(dt)
+				}
+			</div>
+		}
+		if dt.filters != nil {
+			<div data-slot="data-table-filters" class={ dataTableBar(dt.variant) }>
+				@dt.filters
+			</div>
+		}
+		<div
+			if dt.windowed {
+				id={ dt.id + "-box" }
+				style={ dataTableWindowRowH(dt.size) }
+				{ moja.On("mounted", moja.IgnoreAttributes("style"))... }
+			} else {
+				style=""
+			}
+			class={ moja.CN(
+				"overflow-hidden border",
+				when(dt.variant == "frame", "rounded-lg bg-card shadow-xs"),
+				when(dt.variant != "frame", "rounded-md"),
+				when(dt.state == dataTableStateRows, "max-sm:overflow-visible max-sm:rounded-none max-sm:border-0"),
+				when(dt.state == dataTableStateRows && dt.variant == "frame", "max-sm:bg-transparent max-sm:shadow-none"),
+			) }
+		>
+			@Table(TableProps{
+				Label:          when(dt.windowed, dt.label),
+				Class:          moja.CN("max-sm:block", when(dt.fixed, "sm:data-fixed:w-(--table-w) sm:data-fixed:table-fixed")),
+				ContainerClass: dataTableScrollContainerClass(dt),
+				Attrs:          dataTableTableAttrs(dt),
+			}) {
+				@TableHeader(PartProps{
+					Class: moja.CN(
+						"max-sm:block max-sm:[&_tr]:border-0",
+						when((dt.state != dataTableStateRows && !(dt.state == dataTableStateEmpty && dt.hasFilter)) || !dt.cardTools, "max-sm:hidden"),
+					),
+					Attrs: templ.Attributes{"role": "rowgroup"},
+				}) {
+					@TableRow(TableRowProps{
+						Class: "hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-2 max-sm:border-0 max-sm:pb-3",
+						Attrs: dataTableHeadRowAttrs(dt.windowed),
+					}) {
+						if dt.ordered {
+							@TableHead(PartProps{
+								Class: moja.CN(dataTableHeadClass(dt), "w-10 pe-0 max-sm:hidden"),
+								Attrs: dataTableSpecialHeadAttrs(dt.fixed, "_move"),
+							}) {
+								<span class="sr-only">{ moja.T(ctx, "Move") }</span>
+							}
+						}
+						if dt.selectable {
+							@TableHead(PartProps{
+								Class: moja.CN(
+									dataTableHeadClass(dt),
+									"w-10 ps-4 max-sm:flex max-sm:h-8 max-sm:w-full max-sm:items-center max-sm:gap-3",
+								),
+								Attrs: dataTableSpecialHeadAttrs(dt.fixed, "_select"),
+							}) {
+								<span class="flex items-center">
+									@Checkbox(CheckboxProps{
+										Control:       Control{ID: dt.id + "-select-all", Disabled: dt.state != dataTableStateRows},
+										Checked:       dt.chosen == "all",
+										Indeterminate: dt.chosen == "some",
+										HiddenInput:   new(false),
+										Attrs:         dataTableSelectAllAttrs(dt, dataTableSelectAllText(ctx, dt.windowed)),
+									})
+								</span>
+								<span aria-hidden="true" class="font-normal sm:hidden">
+									{ dataTableSelectAllText(ctx, dt.windowed) }
+								</span>
+							}
+						}
+						if dt.expandable {
+							@TableHead(PartProps{
+								Class: moja.CN(dataTableHeadClass(dt), "w-10 max-sm:hidden"),
+								Attrs: dataTableSpecialHeadAttrs(dt.fixed, "_detail"),
+							}) {
+								<span class="sr-only">{ moja.T(ctx, "Details") }</span>
+							}
+						}
+						for _, col := range dt.cols {
+							@TableHead(PartProps{
+								Class: moja.CN(
+									"sm:first:ps-4 sm:last:pe-4",
+									dataTableHeadClass(dt),
+									when(col.pinned, "sm:sticky sm:start-0 sm:z-20 "+dataTableSurface(dt.variant)),
+									dataTableAlignClass(col.align),
+									when(dataTableWidth(dt.query, col) > 0, "sm:w-(--w)"),
+									when(dt.resizable && !dt.sticky && !col.pinned, "sm:relative"),
+									when(col.sortable || (col.role == "title" && dt.openAll != nil), "max-sm:h-auto max-sm:p-0"),
+									when(!(col.sortable || (col.role == "title" && dt.openAll != nil)), "max-sm:hidden"),
+								),
+								Attrs: dataTableColHeadAttrs(dt, col),
+							}) {
+								if col.role == "title" && dt.openAll != nil {
+									@Button(ButtonProps{
+										ID:      dt.id + "-open-all",
+										Variant: "ghost",
+										Size:    "icon-sm",
+										Class: moja.CN(
+											"align-middle",
+											when(dt.hasBranch, "-ms-1 me-1 size-6 max-sm:size-8"),
+											when(!dt.hasBranch, "-ms-2.5 me-1"),
+										),
+										Label: dataTableOpenAllLabel(ctx, *dt.openAll),
+										Attrs: dataTableOpenAllAttrs(dt, *dt.openAll),
+									}) {
+										@Icon(IconProps{Name: "chevrons-up-down"})
+									}
+								}
+								if dt.columnsMovable && !col.pinned && (col.align == "end" || col.align == "center") {
+									@dataTableGrip(
+										dt.id+"-grip-"+col.dom,
+										"column",
+										dt.id+"-move-help",
+										false,
+										moja.CN("align-middle max-sm:hidden", when(col.sortable, "sm:me-1")),
+										templ.Attributes{"aria-label": moja.T(ctx, "Move %{label}", "label", col.label)},
+									)
+								}
+								if col.sortable {
+									@dataTableSortButton(dt, col)
+								} else {
+									<span
+										class={ moja.CN(
+											when(dt.openAll != nil && col.role == "title", "max-sm:hidden"),
+											when(dt.columnsMovable, "align-middle"),
+										) }
+									>{ col.label }</span>
+								}
+								if dt.columnsMovable && !col.pinned && col.align != "end" && col.align != "center" {
+									@dataTableGrip(
+										dt.id+"-grip-"+col.dom,
+										"column",
+										dt.id+"-move-help",
+										false,
+										"align-middle max-sm:hidden",
+										templ.Attributes{"aria-label": moja.T(ctx, "Move %{label}", "label", col.label)},
+									)
+								}
+								if dt.resizable && !col.last {
+									<span
+										id={ dt.id + "-width-" + col.dom }
+										role="separator"
+										tabindex="0"
+										aria-orientation="vertical"
+										aria-label={ moja.T(ctx, "Width of %{column}", "column", col.label) }
+										aria-valuemin="40"
+										aria-valuemax="2000"
+										aria-valuenow={ strconv.Itoa(dataTableResizeNow(dt.query, col)) }
+										data-resize={ col.key }
+										class="absolute inset-y-0 end-0 z-1 w-2 cursor-col-resize touch-none select-none before:absolute before:inset-y-2 before:end-0 before:w-px before:bg-border hover:before:w-0.5 hover:before:bg-ring data-dragging:before:w-0.5 data-dragging:before:bg-ring max-sm:hidden"
+									></span>
+								}
+							}
+						}
+						if dt.hasAction {
+							@TableHead(PartProps{
+								Class: moja.CN(dataTableHeadClass(dt), "w-0 pe-4 max-sm:hidden"),
+								Attrs: dataTableSpecialHeadAttrs(dt.fixed, "_action"),
+							}) {
+								<span class="sr-only">{ moja.T(ctx, "Actions") }</span>
+							}
+						}
+					}
+					if dt.hasFilter {
+						@dataTableFilterRow(dt)
+					}
+				}
+				if dt.state == dataTableStateLoading || dt.state == dataTableStateError || dt.state == dataTableStateEmpty {
+					@TableBody(PartProps{Class: "max-sm:block", Attrs: templ.Attributes{"role": "rowgroup"}}) {
+						@TableRow(TableRowProps{Class: "hover:bg-transparent max-sm:block", Attrs: templ.Attributes{"role": "row"}}) {
+							@TableCell(PartProps{
+								Class: "p-0 whitespace-normal max-sm:block",
+								Attrs: templ.Attributes{"role": "cell", "colspan": strconv.Itoa(dt.colspan)},
+							}) {
+								if dt.state == dataTableStateLoading {
+									@ListSkeleton(ListSkeletonProps{Rows: dataTableSkeletonRows(dt.query)})
+								}
+								if dt.state == dataTableStateError {
+									@ListError(ListErrorProps{Message: dt.errorMsg, OnRetry: dt.onRetry})
+								}
+								if dt.state == dataTableStateEmpty {
+									@dataTableEmptyState(dt.empty)
+								}
+							}
+						}
+					}
+				}
+				if dt.windowed && dt.state == dataTableStateRows && len(dt.sections) == 0 {
+					@dataTableSpace("before", dt.info.Offset, dt.colspan)
+				}
+				if dt.stream || (dt.state == dataTableStateRows && len(dt.sections) == 0) {
+					@TableBody(PartProps{
+						Class: moja.CN(
+							"max-sm:block max-sm:space-y-3",
+							when(dt.striped, "sm:[&>tr:nth-child(even_of_:not([data-detail],[data-empty])):not(:hover,[data-state=selected])]:bg-muted/50"),
+							when(dt.stream, "sm:[&>tr:has(+[data-empty]:last-child)]:border-0"),
+							when(dt.windowed && dt.info.Last < dt.info.Total, "sm:[&_tr:last-child]:border-b"),
+							when(dt.state != dataTableStateRows, "hidden"),
+						),
+						Attrs: dataTablePlainBodyAttrs(dt),
+					}) {
+						if dt.stream {
+							@TableRow(TableRowProps{
+								Class: "hidden hover:bg-transparent only:table-row max-sm:rounded-md max-sm:only:block max-sm:[[data-slot=table-body]_&:last-child]:border",
+								Attrs: templ.Attributes{"id": dt.id + "-empty", "role": "row", "data-empty": true},
+							}) {
+								@TableCell(PartProps{
+									Class: "p-0 whitespace-normal max-sm:block",
+									Attrs: templ.Attributes{"role": "cell", "colspan": strconv.Itoa(dt.colspan)},
+								}) {
+									@dataTableEmptyState(dt.empty)
+								}
+							}
+						}
+						for _, entry := range dt.entries {
+							@dataTableRow(dt, entry)
+						}
+					}
+				}
+				if dt.windowed && dt.state == dataTableStateRows && len(dt.sections) == 0 {
+					@dataTableSpace("after", dt.info.Total-dt.info.Offset-len(dt.entries), dt.colspan)
+				}
+				if dt.state == dataTableStateRows && len(dt.sections) > 0 {
+					for _, sec := range dt.sections {
+						@dataTableSection(dt, sec)
+					}
+				}
+				if dt.hasMore && dt.state == dataTableStateRows {
+					@TableBody(PartProps{
+						Class: "border-t max-sm:mt-3 max-sm:block max-sm:border-0",
+						Attrs: templ.Attributes{"role": "rowgroup"},
+					}) {
+						@TableRow(TableRowProps{Class: "hover:bg-transparent max-sm:block", Attrs: templ.Attributes{"role": "row"}}) {
+							@TableCell(PartProps{
+								Class: "h-12 text-center text-muted-foreground max-sm:flex max-sm:items-center max-sm:justify-center",
+								Attrs: templ.Attributes{"role": "cell", "colspan": strconv.Itoa(dt.colspan)},
+							}) {
+								if dt.more == "loading" {
+									<span class="inline-flex items-center gap-2">
+										@Icon(IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+										{ dataTableMoreText(ctx, dt.more) }
+									</span>
+								}
+								if dt.more == "end" {
+									<span>{ dataTableMoreText(ctx, dt.more) }</span>
+								}
+								if dt.more == "error" {
+									<span class="me-2">{ dataTableMoreText(ctx, dt.more) }</span>
+								}
+								if dt.more == "ready" || dt.more == "error" {
+									@Button(ButtonProps{
+										ID:      dt.id + "-more",
+										Variant: "ghost",
+										Size:    "sm",
+										Attrs:   moja.Attrs(templ.Attributes{"data-more": dt.more}, moja.OnClick(dt.onMore)),
+									}) {
+										if dt.more == "ready" {
+											{ moja.T(ctx, "Load more") }
+										} else {
+											{ moja.T(ctx, "Try again") }
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+				if dt.state == dataTableStateRows && dt.footed {
+					@TableFooter(PartProps{
+						Class: "max-sm:mt-3 max-sm:block max-sm:rounded-xl max-sm:border",
+						Attrs: templ.Attributes{"role": "rowgroup"},
+					}) {
+						@TableRow(TableRowProps{
+							Class: "hover:bg-transparent max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:p-4",
+							Attrs: templ.Attributes{"role": "row"},
+						}) {
+							for range dt.lead {
+								@TableCell(PartProps{
+									Class: moja.CN(dataTableCellClass(dt), "max-sm:hidden"),
+									Attrs: templ.Attributes{"role": "cell"},
+								}) {
+									{ "" }
+								}
+							}
+							for _, col := range dt.cols {
+								@TableCell(PartProps{
+									Class: moja.CN(
+										"sm:first:ps-4 sm:last:pe-4",
+										dataTableCellClass(dt),
+										when(col.pinned, "sm:sticky sm:start-0 sm:z-10 "+dataTableSurface(dt.variant)),
+										dataTableAlignClass(col.align),
+										when(col.align == "end", "tabular-nums"),
+										"max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start",
+										when(!col.hasFoot, "max-sm:hidden"),
+									),
+									Attrs: templ.Attributes{"role": "cell"},
+								}) {
+									if col.hasFoot && col.role != "title" {
+										<span class="font-normal text-muted-foreground sm:hidden">
+											{ col.label }
+										</span>
+									}
+									if col.hasFoot {
+										<span>
+											if col.footContent != nil {
+												@col.footContent
+											} else {
+												{ col.foot }
+											}
+										</span>
+									}
+								}
+							}
+							if dt.hasAction {
+								@TableCell(PartProps{
+									Class: moja.CN(dataTableCellClass(dt), "max-sm:hidden"),
+									Attrs: templ.Attributes{"role": "cell"},
+								}) {
+									{ "" }
+								}
+							}
+						}
+					}
+				}
+			}
+		</div>
+		if dt.state == dataTableStateRows && dt.selectable && len(dt.selected) > 0 {
+			<div
+				id={ dt.id + "-bulk" }
+				role="region"
+				aria-label={ moja.T(ctx, "Actions on the selected rows") }
+				data-slot="data-table-bulk"
+				class="sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-md border bg-background p-2 ps-4 text-sm shadow-md"
+			>
+				<span class="me-auto font-medium tabular-nums">{ dataTableSelectedText(ctx, dt.selected) }</span>
+				if dt.bulk != nil {
+					@dt.bulk
+				}
+				@Button(ButtonProps{
+					ID:      dt.id + "-clear",
+					Variant: "ghost",
+					Size:    "icon-sm",
+					Label:   moja.T(ctx, "Clear selection"),
+					Attrs: moja.Attrs(
+						moja.OnClick(dt.onSelect.Then(moja.Focus("#"+dt.id+"-select-all"))),
+						templ.Attributes{"phx-value-none": "true"},
+					),
+				}) {
+					@Icon(IconProps{Name: "x"})
+				}
+			</div>
+		}
+		if dt.hasSave && dt.unsaved > 0 {
+			<div
+				id={ dt.id + "-unsaved" }
+				role="region"
+				aria-label={ moja.T(ctx, "Changes that are not saved") }
+				data-slot="data-table-unsaved"
+				class={ moja.CN(
+					"sticky bottom-4 z-10 flex flex-wrap items-center gap-2 rounded-md border bg-background p-2 ps-4 text-sm shadow-md",
+					when(len(dt.selected) > 0, "bottom-20"),
+				) }
+			>
+				<p role="status" class="me-auto tabular-nums max-sm:basis-full max-sm:py-1">
+					<span class="font-medium">{ dataTableUnsavedText(ctx, dt.unsaved) }</span>
+					if dt.refused > 0 {
+						<span class="text-destructive">{ dataTableRefusedText(ctx, dt.refused) }</span>
+					}
+				</p>
+				if dt.hasDiscard {
+					@Button(ButtonProps{
+						ID:      dt.id + "-discard",
+						Variant: "outline",
+						Size:    "sm",
+						Class:   "max-sm:flex-1",
+						Attrs:   moja.OnClick(dt.onDiscard),
+					}) {
+						{ moja.T(ctx, "Discard") }
+					}
+				}
+				@Button(ButtonProps{
+					ID:    dt.id + "-save",
+					Size:  "sm",
+					Class: "max-sm:flex-1",
+					Attrs: dataTableSaveAttrs(dt.onSave, dt.refused > 0),
+				}) {
+					{ moja.T(ctx, "Save") }
+				}
+			</div>
+		}
+		if dt.windowed && dt.state == dataTableStateRows {
+			<p
+				id={ dt.id + "-seen" }
+				phx-update="ignore"
+				data-text={ moja.T(ctx, "Showing %{first}–%{last} of %{total}", "first", "{first}", "last", "{last}", "total", "{total}") }
+				class={ moja.CN("text-sm text-muted-foreground tabular-nums", dataTableBar(dt.variant)) }
+			>
+				{ moja.T(ctx, "Showing %{first}–%{last} of %{total}", "first", dt.info.First, "last", dt.info.Last, "total", dt.info.Total) }
+			</p>
+		}
+		if dt.state == dataTableStateRows && dt.paged {
+			<div
+				data-slot="data-table-pager"
+				class={ moja.CN("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", dataTableBar(dt.variant)) }
+			>
+				<p id={ dt.id + "-range" } role="status" class="text-sm text-muted-foreground tabular-nums">
+					{ moja.T(ctx, "Showing %{first}–%{last} of %{total}", "first", dt.info.First, "last", dt.info.Last, "total", dt.info.Total) }
+					if dt.pinnedCount > 0 {
+						<span>
+							· { moja.TN(ctx, "1 pinned", "%{count} pinned", dt.pinnedCount, "count", dt.pinnedCount) }
+						</span>
+					}
+				</p>
+				@Pagination(PaginationProps{
+					Label: moja.T(ctx, "Pages of %{label}", "label", dt.label),
+					Class: "mx-0 w-auto",
+				}) {
+					@PaginationContent(PartProps{Class: "gap-2"}) {
+						@PaginationItem(PartProps{}) {
+							@dataTablePageButton(dt, dt.id+"-previous", dt.info.Page-1, dt.info.Page <= 1) {
+								{ moja.T(ctx, "Previous") }
+							}
+						}
+						@PaginationItem(PartProps{Class: "px-1 text-sm tabular-nums max-sm:hidden"}) {
+							{ moja.T(ctx, "Page %{page} of %{count}", "page", dt.info.Page, "count", dt.info.PageCount) }
+						}
+						@PaginationItem(PartProps{}) {
+							@dataTablePageButton(dt, dt.id+"-next", dt.info.Page+1, dt.info.Page >= dt.info.PageCount) {
+								{ moja.T(ctx, "Next") }
+							}
+						}
+					}
+				}
+			</div>
+		}
+	</div>
+}
+
+templ dataTableSection(dt dataTableCtx, sec dataTableSectionView) {
+	{{
+		middle := sec.group == nil && sec.pinned == ""
+		below := dt.info.Total - dt.info.Offset - len(sec.entries)
+	}}
+	if dt.windowed && middle {
+		@dataTableSpace("before", dt.info.Offset, dt.colspan)
+	}
+	@TableBody(PartProps{
+		Class: moja.CN(
+			"max-sm:block max-sm:space-y-3",
+			when(!sec.last || (middle && dt.windowed && below > 0), "[&_tr:last-child]:border-b max-sm:mb-3"),
+			when(sec.group != nil && dt.striped, "sm:[&>tr:nth-child(odd_of_:not([data-detail])):not(:hover,[data-group],[data-state=selected])]:bg-muted/50"),
+			when(sec.group == nil && sec.pinned == "" && dt.striped, "sm:[&>tr:nth-child(even_of_:not([data-detail])):not(:hover,[data-state=selected])]:bg-muted/50"),
+			when(sec.pinned != "" && dt.sticky, dataTablePinnedPlace(sec.pinned, dt)),
+		),
+		Attrs: dataTableSectionAttrs(dt, sec, middle),
+	}) {
+		if sec.group != nil {
+			@dataTableGroupRow(dt, *sec.group)
+		}
+		for _, entry := range sec.entries {
+			@dataTableRow(dt, entry)
+		}
+	}
+	if dt.windowed && middle {
+		@dataTableSpace("after", below, dt.colspan)
+	}
+}
+
+templ dataTableSpace(place string, rows, colspan int) {
+	<tbody aria-hidden="true" data-space={ place } class="max-sm:block">
+		<tr class="max-sm:block">
+			<td colspan={ strconv.Itoa(colspan) } class="p-0 max-sm:block">
+				<div
+					style={ templ.SafeCSS("height:calc(" + strconv.Itoa(rows) + " * var(--row-h))") }
+					class="bg-repeat-y rtl:-scale-x-100 [--bar:linear-gradient(transparent_calc(50%-6px),var(--muted)_0_calc(50%+6px),transparent_0)] [--line:linear-gradient(transparent_calc(100%-1px),var(--border)_0)] bg-[image:var(--line),var(--bar),var(--bar),var(--bar)] bg-[length:100%_var(--row-h),24%_var(--row-h),16%_var(--row-h),10%_var(--row-h)] bg-[position:0_0,1rem_0,48%_0,92%_0]"
+				></div>
+			</td>
+		</tr>
+	</tbody>
+}
+
+templ dataTableGrip(id, kind, help string, disabled bool, class string, attrs templ.Attributes) {
+	<button
+		type="button"
+		id={ id }
+		data-move={ kind }
+		aria-describedby={ help }
+		disabled?={ disabled }
+		class={ moja.CN(
+			"inline-flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm",
+			"text-muted-foreground transition-colors select-none hover:text-foreground disabled:invisible",
+			"pointer-coarse:size-9 [&_svg]:size-4",
+			class,
+		) }
+		{ attrs... }
+	>
+		@Icon(IconProps{Name: "grip-vertical"})
+	</button>
+}
+
+templ dataTableMoveParts(id string) {
+	<p id={ id + "-help" } hidden>
+		{ moja.T(ctx, "Press Space to pick it up, the arrow keys to move it, Space to put it down and Escape to put it back.") }
+	</p>
+	<p
+		id={ id + "-status" }
+		role="status"
+		aria-live="assertive"
+		phx-update="ignore"
+		data-text={ dataTableMoveTextsJSON(ctx) }
+		class="sr-only"
+	></p>
+	<div
+		id={ id + "-layer" }
+		popover="manual"
+		phx-update="ignore"
+		class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-foreground duration-(--motion-base) ease-enter"
+	></div>
+}
+
+templ dataTableSortButton(dt dataTableCtx, col dataTableColView) {
+	if dt.patch != nil {
+		@Button(ButtonProps{
+			ID:      dt.id + "-sort-" + col.sortKey,
+			Variant: "ghost",
+			Size:    "sm",
+			Patch:   dt.patch(dt.query.SortKey(col.sortKey)),
+			Class: moja.CN(
+				"max-sm:border",
+				when(col.align == "end", "sm:-me-2.5"),
+				when(col.align != "end" && col.align != "center", "sm:-ms-2.5"),
+			),
+		}) {
+			{ col.label }
+			@Icon(IconProps{
+				Name:  dataTableSortIcon(dt.query, col.sortKey),
+				Class: when(dt.query == nil || dt.query.SortBy != col.sortKey, "text-muted-foreground"),
+			})
+		}
+	} else {
+		@Button(ButtonProps{
+			ID:      dt.id + "-sort-" + col.sortKey,
+			Variant: "ghost",
+			Size:    "sm",
+			Class: moja.CN(
+				"max-sm:border",
+				when(col.align == "end", "sm:-me-2.5"),
+				when(col.align != "end" && col.align != "center", "sm:-ms-2.5"),
+			),
+			Attrs: moja.Attrs(
+				moja.OnClick(dt.onSort),
+				templ.Attributes{"phx-value-key": col.sortKey},
+			),
+		}) {
+			{ col.label }
+			@Icon(IconProps{
+				Name:  dataTableSortIcon(dt.query, col.sortKey),
+				Class: when(dt.query == nil || dt.query.SortBy != col.sortKey, "text-muted-foreground"),
+			})
+		}
+	}
+}
+
+templ dataTablePageButton(dt dataTableCtx, id string, page int, disabled bool) {
+	if dt.patch != nil {
+		@Button(ButtonProps{
+			ID:       id,
+			Variant:  "outline",
+			Size:     "sm",
+			Disabled: disabled,
+			Patch:    dt.patch(dt.query.GoToPage(page)),
+			Attrs:    dataTablePatchPageAttrs(disabled),
+		}) {
+			{ children... }
+		}
+	} else {
+		@Button(ButtonProps{
+			ID:      id,
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   dataTableEventPageAttrs(dt.onPage, page, disabled),
+		}) {
+			{ children... }
+		}
+	}
+}
+
+templ dataTableEmptyState(e *DataTableEmpty) {
+	if e != nil {
+		@ListEmpty(ListEmptyProps{
+			Icon:        or(e.Icon, "inbox"),
+			Title:       e.Title,
+			Description: e.Description,
+			Action:      e.Action,
+		})
+	} else {
+		@ListEmpty(ListEmptyProps{Icon: "inbox"})
+	}
+}
+
+func dataTableHeadRowAttrs(windowed bool) templ.Attributes {
+	attrs := templ.Attributes{"role": "row"}
+	if windowed {
+		attrs["aria-rowindex"] = "1"
+	}
+	return attrs
+}
+
+func dataTableSpecialHeadAttrs(fixed bool, col string) templ.Attributes {
+	attrs := templ.Attributes{"role": "columnheader", "scope": "col"}
+	if fixed {
+		attrs["data-col"] = col
+	}
+	return attrs
+}
+
+func dataTableSelectAllAttrs(dt dataTableCtx, label string) templ.Attributes {
+	attrs := moja.Attrs(
+		templ.Attributes{"aria-label": label},
+		moja.OnClick(dt.onSelect),
+	)
+	if dt.windowed {
+		attrs["phx-value-all"] = "true"
+	} else {
+		attrs["phx-value-ids"] = dt.keysJSON
+	}
+	return attrs
+}
+
+func dataTableColHeadAttrs(dt dataTableCtx, col dataTableColView) templ.Attributes {
+	attrs := templ.Attributes{"role": "columnheader", "scope": "col"}
+	if dt.hasEdit || dt.hasFilter {
+		attrs["id"] = dt.id + "-col-" + col.dom
+	}
+	if dt.fixed {
+		attrs["data-col"] = col.key
+	}
+	if dt.columnsMovable && !col.pinned {
+		attrs["data-move-key"] = moja.ColumnsText([]moja.ColumnOrder{{Key: col.key, Shown: true}})
+	}
+	if style := dataTableWidthStyle(dt.query, col); style != "" {
+		attrs["style"] = style
+	}
+	if col.sortable {
+		attrs["aria-sort"] = dataTableAriaSort(dt.query, col.sortKey)
+	}
+	return attrs
+}
+
+func dataTableOpenAllLabel(ctx context.Context, open bool) string {
+	if open {
+		return moja.T(ctx, "Open all")
+	}
+	return moja.T(ctx, "Close all")
+}
+
+func dataTableOpenAllAttrs(dt dataTableCtx, open bool) templ.Attributes {
+	ev := dt.onGroup
+	if dt.hasBranch {
+		ev = dt.onBranch
+	}
+	val := "closed"
+	if open {
+		val = "open"
+	}
+	return moja.Attrs(moja.OnClick(ev), templ.Attributes{"phx-value-all": val})
+}
+
+func dataTableResizeNow(q *moja.TableQuery, col dataTableColView) int {
+	if w := dataTableWidth(q, col); w > 0 {
+		return w
+	}
+	return 40
+}
+
+func dataTablePlainBodyAttrs(dt dataTableCtx) templ.Attributes {
+	attrs := templ.Attributes{"role": "rowgroup"}
+	if dt.stream {
+		attrs["id"] = dt.id + "-body"
+		for k, v := range dt.streamAttrs {
+			attrs[k] = v
+		}
+	} else if len(dt.listAttrs) > 0 {
+		attrs["id"] = dt.id + "-rows"
+		for k, v := range dt.listAttrs {
+			attrs[k] = v
+		}
+	}
+	return attrs
+}
+
+func dataTableSectionAttrs(dt dataTableCtx, sec dataTableSectionView, middle bool) templ.Attributes {
+	attrs := templ.Attributes{"id": sec.id, "role": "rowgroup"}
+	if sec.pinned != "" {
+		attrs["data-pinned"] = sec.pinned
+	}
+	if middle {
+		for k, v := range dt.listAttrs {
+			attrs[k] = v
+		}
+	}
+	return attrs
+}
+
+func dataTableSaveAttrs(onSave moja.JS, hasRefused bool) templ.Attributes {
+	if hasRefused {
+		return templ.Attributes{"aria-disabled": "true"}
+	}
+	return moja.OnClick(onSave)
+}
+
+// A link that leads nowhere just now can still be reached.
+func dataTablePatchPageAttrs(disabled bool) templ.Attributes {
+	if disabled {
+		return templ.Attributes{"tabindex": "0"}
+	}
+	return nil
+}
+
+func dataTableEventPageAttrs(onPage moja.JS, page int, disabled bool) templ.Attributes {
+	attrs := templ.Attributes{"phx-value-page": strconv.Itoa(page)}
+	if disabled {
+		attrs["aria-disabled"] = "true"
+		return attrs
+	}
+	return moja.Attrs(attrs, moja.OnClick(onPage))
+}

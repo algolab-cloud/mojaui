@@ -1,0 +1,1 @@
+var t=["data-moja-invalid","data-moja-describedby"];function r(i,e){if(!e)return;i.getAttribute("data-moja-invalid")==="true"?e.setAttribute("aria-invalid","true"):e.removeAttribute("aria-invalid");let a=i.getAttribute("data-moja-describedby");a?e.setAttribute("aria-describedby",a):e.removeAttribute("aria-describedby")}export{t as a,r as b};

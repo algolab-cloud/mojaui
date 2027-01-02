@@ -233,7 +233,7 @@ test("requirements are met one by one, and the typed password stays", async ({
   await expect(met).toHaveCount(0);
   await input.pressSequentially("aB");
   await expect(met).toHaveCount(2);
-  await expect(line).toHaveAttribute("style", "width: 50%");
+  await expect(line).toHaveAttribute("style", /^width: 50%;?$/);
   await input.pressSequentially("345678");
   await expect(met).toHaveCount(4);
   await expect(page.getByText("4 of 4 met")).toHaveCount(1);

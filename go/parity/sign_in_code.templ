@@ -1,0 +1,59 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_in_code"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.SignInCode(ui.SignInCodeProps{
+				ID:       "sc",
+				FormName: "u",
+				Code:     ui.SignInSimpleField{Value: "12"},
+				OnSubmit: moja.Post("check"),
+				OnChange: moja.Post("keep"),
+			})
+		case "groups destination countdown error":
+			return ui.SignInCode(ui.SignInCodeProps{
+				ID:          "sc",
+				FormName:    "u",
+				Code:        ui.SignInSimpleField{Value: "12"},
+				Length:      6,
+				Groups:      []int{3, 3},
+				Destination: "+255 ••• 345",
+				OnSubmit:    moja.Post("check"),
+				OnResend:    moja.Post("send"),
+				ResendIn:    15,
+				OnBack:      moja.Post("back"),
+				Error:       "Wrong",
+				Loading:     true,
+				Disabled:    true,
+				Title:       "Code",
+				Class:       "mt-2",
+				Logo:        signInCodeCaseLogo(),
+				Note:        signInCodeCaseNote(),
+			})
+		case "resend ready":
+			return ui.SignInCode(ui.SignInCodeProps{
+				ID:       "sc",
+				FormName: "u",
+				Code:     ui.SignInSimpleField{Value: "12"},
+				Length:   4,
+				OnSubmit: moja.Post("check"),
+				OnResend: moja.Post("send"),
+			})
+		}
+		return nil
+	}
+}
+
+templ signInCodeCaseLogo() {
+	<span>L</span>
+}
+
+templ signInCodeCaseNote() {
+	Help
+}

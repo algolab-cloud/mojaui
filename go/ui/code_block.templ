@@ -1,0 +1,409 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// CodeToken is one escaped piece of text with an optional CSS class.
+type CodeToken struct {
+	Class string
+	Text  string
+}
+
+// CodeBlockProps configures a block of code with optional title, line numbers,
+// diff marks, highlighting, copy button and expand button.
+type CodeBlockProps struct {
+	// ID is required by the script.
+	ID             string
+	Code           string
+	Language       string
+	Title          string
+	Icon           string
+	LineNumbers    bool
+	StartLine      int
+	HighlightLines []int
+	Diff           bool
+	Wrap           bool
+	MaxLines       int
+	Expandable     bool
+	Streaming      bool
+	// Size: default or sm.
+	Size string
+	// Variant: default or destructive.
+	Variant   string
+	Lines     [][]CodeToken
+	Highlight func(code, language string) [][]CodeToken
+	// HideCopy hides the copy button (shown by default).
+	HideCopy   bool
+	CopyLabel  string
+	CopiedText string
+	FailedText string
+	MoreLabel  string
+	LessLabel  string
+	Actions    templ.Component
+	Footer     templ.Component
+	Class      string
+	Attrs      templ.Attributes
+}
+
+type codeBlockRow struct {
+	variant string
+	tokens  []CodeToken
+	caret   bool
+}
+
+// codeBlockRows writes the lines by hand: templ puts a space between elements,
+// and inside a pre that space would be read and copied as part of the code.
+func codeBlockRows(rows []codeBlockRow, class string) templ.Component {
+	return templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
+		var b strings.Builder
+		for _, row := range rows {
+			b.WriteString(`<span data-slot="code-block-line"`)
+			if row.variant != "" {
+				b.WriteString(` data-variant="` + templ.EscapeString(row.variant) + `"`)
+			}
+			b.WriteString(` class="` + templ.EscapeString(class) + `">`)
+			for _, token := range row.tokens {
+				b.WriteString("<span")
+				if token.Class != "" {
+					b.WriteString(` class="` + templ.EscapeString(token.Class) + `"`)
+				}
+				b.WriteString(">" + templ.EscapeString(token.Text) + "</span>")
+			}
+			if row.caret {
+				b.WriteString(`<span data-slot="code-block-caret" aria-hidden="true" class="ms-0.5 inline-block h-[1.1em] w-[0.5em] animate-pulse bg-current align-text-bottom motion-reduce:animate-none"></span>`)
+			}
+			b.WriteString("\n</span>")
+		}
+		_, err := io.WriteString(w, b.String())
+		return err
+	})
+}
+
+type codeBlockDiffLine struct {
+	variant string
+	tokens  []CodeToken
+}
+
+// CodeBlock renders escaped code with optional line numbers, diff marks,
+// server-side syntax highlighting, and a copy button.
+func CodeBlock(p CodeBlockProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("CodeBlock: needs an ID"))
+	}
+	size := or(p.Size, "default")
+	if !slices.Contains([]string{"default", "sm"}, size) {
+		return failed(fmt.Errorf("CodeBlock: invalid Size %q (allowed: default, sm)", p.Size))
+	}
+	variant := or(p.Variant, "default")
+	if !slices.Contains([]string{"default", "destructive"}, variant) {
+		return failed(fmt.Errorf("CodeBlock: invalid Variant %q (allowed: default, destructive)", p.Variant))
+	}
+	startLine := p.StartLine
+	if startLine == 0 {
+		startLine = 1
+	}
+
+	diffLines, copied, hasCopied := codeBlockLines(p)
+	header := p.Title != "" || p.Actions != nil
+	count := len(diffLines)
+	if count < 1 {
+		count = 1
+	}
+	last := startLine + count - 1
+	gutter := len(strconv.Itoa(last))
+	if gutter < 2 {
+		gutter = 2
+	}
+	capped := p.MaxLines > 0
+	maxForMore := last
+	if capped {
+		maxForMore = p.MaxLines
+	}
+	more := p.Expandable && len(diffLines) > maxForMore
+	lineCls := codeBlockLineClass(p, header)
+
+	rows := make([]codeBlockRow, len(diffLines))
+	for i, dl := range diffLines {
+		num := startLine + i
+		v := dl.variant
+		if v == "" && slices.Contains(p.HighlightLines, num) {
+			v = "highlighted"
+		}
+		rows[i] = codeBlockRow{
+			variant: v,
+			tokens:  dl.tokens,
+			caret:   p.Streaming && num == last,
+		}
+	}
+
+	return codeBlockView(p, size, variant, startLine, gutter, header, capped, more, hasCopied, copied, lineCls, rows)
+}
+
+func codeBlockSplitLines(code string) []string {
+	return strings.Split(strings.ReplaceAll(code, "\r\n", "\n"), "\n")
+}
+
+func codeBlockLines(p CodeBlockProps) ([]codeBlockDiffLine, string, bool) {
+	var raw [][]CodeToken
+	switch {
+	case p.Lines != nil:
+		raw = p.Lines
+	case p.Highlight != nil:
+		raw = p.Highlight(p.Code, p.Language)
+	default:
+		parts := codeBlockSplitLines(p.Code)
+		raw = make([][]CodeToken, len(parts))
+		for i, line := range parts {
+			raw[i] = []CodeToken{{Text: line}}
+		}
+	}
+
+	out := make([]codeBlockDiffLine, len(raw))
+	for i, line := range raw {
+		if p.Diff {
+			out[i] = codeBlockParseDiff(line)
+		} else {
+			out[i] = codeBlockDiffLine{tokens: line}
+		}
+	}
+
+	if p.Streaming {
+		return out, "", false
+	}
+	if p.Diff {
+		var kept []string
+		for _, line := range codeBlockSplitLines(p.Code) {
+			if strings.HasPrefix(line, "-") {
+				continue
+			}
+			if strings.HasPrefix(line, "+") || strings.HasPrefix(line, " ") {
+				line = line[1:]
+			}
+			kept = append(kept, line)
+		}
+		return out, strings.Join(kept, "\n"), true
+	}
+	return out, p.Code, true
+}
+
+func codeBlockParseDiff(line []CodeToken) codeBlockDiffLine {
+	for len(line) > 1 && line[0].Text == "" {
+		line = line[1:]
+	}
+	if len(line) == 0 {
+		return codeBlockDiffLine{tokens: line}
+	}
+	first := line[0]
+	rest := line[1:]
+	switch {
+	case strings.HasPrefix(first.Text, "+"):
+		out := append([]CodeToken{{Class: first.Class, Text: first.Text[1:]}}, rest...)
+		return codeBlockDiffLine{variant: "added", tokens: out}
+	case strings.HasPrefix(first.Text, "-"):
+		out := append([]CodeToken{{Class: first.Class, Text: first.Text[1:]}}, rest...)
+		return codeBlockDiffLine{variant: "removed", tokens: out}
+	case strings.HasPrefix(first.Text, " "):
+		out := append([]CodeToken{{Class: first.Class, Text: first.Text[1:]}}, rest...)
+		return codeBlockDiffLine{tokens: out}
+	default:
+		return codeBlockDiffLine{tokens: line}
+	}
+}
+
+func codeBlockLineClass(p CodeBlockProps, header bool) string {
+	var pad string
+	switch {
+	case p.LineNumbers && p.Diff:
+		pad = "ps-[calc(var(--gutter)+2.5rem)] before:start-6"
+	case p.LineNumbers:
+		pad = "ps-[calc(var(--gutter)+1.75rem)] before:start-4"
+	case p.Diff:
+		pad = "ps-7"
+	default:
+		pad = "ps-4"
+	}
+	return moja.CN(
+		"relative block min-h-lh pe-4 [counter-increment:line] "+
+			"data-[variant=highlighted]:bg-foreground/7 "+
+			"data-[variant=added]:bg-success/15 data-[variant=removed]:bg-destructive/15",
+		pad,
+		when(!p.HideCopy && !header, "pe-12"),
+		when(p.LineNumbers, "before:absolute before:w-(--gutter) before:text-end "+
+			"before:text-muted-foreground before:select-none before:content-[counter(line)]"),
+		when(p.Diff, "after:absolute after:start-2 after:top-0 after:select-none "+
+			"data-[variant=added]:after:content-['+'] "+
+			"data-[variant=removed]:after:content-['-']"),
+	)
+}
+
+func codeBlockCopyAttrs(hasCode bool, code string) templ.Attributes {
+	attrs := templ.Attributes{"data-code-block-copy": true}
+	if hasCode {
+		attrs["data-code"] = code
+	}
+	return attrs
+}
+
+templ codeBlockCopyBtn(hasCode bool, code, label, class string) {
+	@Button(ButtonProps{
+		Variant: "ghost",
+		Size:    "icon-xs",
+		Label:   label,
+		Class:   class,
+		Attrs:   codeBlockCopyAttrs(hasCode, code),
+	}) {
+		@Icon(IconProps{Name: "copy", Class: "group-data-[copied=true]/code-block:hidden"})
+		@Icon(IconProps{Name: "check", Class: "hidden group-data-[copied=true]/code-block:block"})
+	}
+}
+
+templ codeBlockView(
+	p CodeBlockProps,
+	size, variant string,
+	startLine, gutter int,
+	header, capped, more, hasCopied bool,
+	copied, lineCls string,
+	rows []codeBlockRow,
+) {
+	{{
+		copyLabel := or(p.CopyLabel, moja.T(ctx, "Copy code"))
+		copiedText := or(p.CopiedText, moja.T(ctx, "Code copied"))
+		failedText := or(p.FailedText, moja.T(ctx, "Could not copy"))
+		moreLabel := or(p.MoreLabel, moja.T(ctx, "Show more"))
+		lessLabel := or(p.LessLabel, moja.T(ctx, "Show less"))
+	}}
+	<figure
+		id={ p.ID }
+		phx-hook=".CodeBlock"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-copied", "data-expanded", "data-more-end"))... }
+		data-slot="code-block"
+		data-copied-text={ copiedText }
+		data-failed-text={ failedText }
+		if p.Streaming {
+			aria-busy="true"
+		}
+		class={ moja.CN(
+			"group/code-block relative m-0 min-w-0 overflow-hidden rounded-lg bg-muted/60 text-foreground",
+			when(variant == "destructive", "border border-destructive/25 bg-destructive/3 text-destructive"),
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		if header {
+			<figcaption
+				data-slot="code-block-header"
+				class={ moja.CN(
+					"flex items-center gap-2 ps-4 pe-2 font-medium",
+					when(size == "sm", "h-8 text-xs"),
+					when(size != "sm", "h-10 text-sm"),
+				) }
+			>
+				if p.Icon != "" {
+					@Icon(IconProps{Name: p.Icon, Class: "size-4 shrink-0"})
+				}
+				<span class="min-w-0 flex-1 truncate">{ p.Title }</span>
+				if p.Language != "" {
+					<span class="text-xs font-normal text-muted-foreground">{ p.Language }</span>
+				}
+				<div class="flex items-center gap-0.5">
+					if p.Actions != nil {
+						@p.Actions
+					}
+					if !p.HideCopy {
+						@codeBlockCopyBtn(hasCopied, copied, copyLabel, "")
+					}
+				</div>
+			</figcaption>
+		}
+		if !p.HideCopy && !header {
+			@codeBlockCopyBtn(hasCopied, copied, copyLabel, moja.CN("absolute end-2 z-10 bg-muted", when(size == "sm", "top-1.5"), when(size != "sm", "top-3")))
+		}
+		<pre
+			id={ p.ID + "-code" }
+			dir="ltr"
+			data-slot="code-block-pre"
+			tabindex="0"
+			if capped {
+				style={ templ.SafeCSS(fmt.Sprintf("--max-lines: %d", p.MaxLines)) }
+			}
+			if !capped {
+				style=""
+			}
+			class={ moja.CN(
+				"m-0 overflow-x-auto bg-transparent font-mono outline-none "+
+					"focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring",
+				when(size == "sm", "py-2.5 text-xs leading-5"),
+				when(size != "sm", "py-4 text-sm leading-6"),
+				when(header, "pt-0"),
+				when(capped, "max-h-[calc(var(--max-lines)*1lh+1rem)]"),
+				when(capped && !p.Expandable, "overflow-y-auto"),
+				when(capped && p.Expandable, "overflow-y-hidden group-data-[expanded=true]/code-block:max-h-none"),
+				"group-data-more-end/code-block:mask-r-from-[calc(100%-2.5rem)]",
+				when(more, "mask-b-from-60% group-data-[expanded=true]/code-block:mask-b-from-100%"),
+			) }
+		>
+			<code
+				data-slot="code-block-code"
+				if p.LineNumbers {
+					data-line-numbers="true"
+				}
+				if p.Language != "" {
+					data-language={ p.Language }
+				}
+				style={ templ.SafeCSS(fmt.Sprintf("--gutter: %dch; counter-reset: line %d", gutter, startLine-1)) }
+				class={ moja.CN(
+				"block min-w-full",
+				when(p.Wrap, "whitespace-pre-wrap [overflow-wrap:anywhere]"),
+				when(!p.Wrap, "w-max"),
+			) }
+			>@codeBlockRows(rows, lineCls)</code>
+		</pre>
+		if more || p.Footer != nil {
+			<div data-slot="code-block-footer" class="flex items-center justify-center gap-2 px-4 pb-2">
+				if p.Footer != nil {
+					@p.Footer
+				}
+				if more {
+					@Button(ButtonProps{
+						ID:      p.ID + "-more",
+						Variant: "ghost",
+						Size:    "xs",
+						Class:   "text-muted-foreground",
+						Attrs: moja.Attrs(
+							templ.Attributes{
+								"aria-expanded":        "false",
+								"aria-controls":        p.ID + "-code",
+								"data-code-block-more": true,
+							},
+							moja.On("mounted", moja.IgnoreAttributes("aria-expanded")),
+						),
+					}) {
+						@Icon(IconProps{
+							Name:  "chevron-down",
+							Class: "transition-transform group-data-[expanded=true]/code-block:rotate-180 motion-reduce:transition-none",
+						})
+						<span class="group-data-[expanded=true]/code-block:hidden">{ moreLabel }</span>
+						<span class="hidden group-data-[expanded=true]/code-block:inline">{ lessLabel }</span>
+					}
+				}
+			</div>
+		}
+		<span
+			data-slot="code-block-status"
+			role="status"
+			aria-live="polite"
+			class="sr-only"
+			phx-update="ignore"
+			id={ p.ID + "-status" }
+		></span>
+	</figure>
+}

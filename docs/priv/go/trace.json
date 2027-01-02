@@ -1,0 +1,91 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTraceBasic() Example { return &traceBasic{} }\n\ntype traceBasic struct{ n int }\n\nfunc (t *traceBasic) tick(n int) { t.n = n }\n\nfunc (t *traceBasic) view() templ.Component { return traceBasicView(t.n) }\n\ntempl traceBasicView(tick int) {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Trace(ui.TraceProps{Label: \"What the assistant did\"}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:       \"trace-thought\",\n\t\t\t\tTitle:    \"Thought about the question\",\n\t\t\t\tDuration: fmt.Sprintf(\"%v s\", \"4\"),\n\t\t\t\tContent:  traceText(\"The question is about opening hours, so the notes and the calendar should have the answer.\"),\n\t\t\t})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:       \"trace-search\",\n\t\t\t\tTitle:    \"Searched the workspace\",\n\t\t\t\tDuration: fmt.Sprintf(\"%v s\", \"1.2\"),\n\t\t\t\tOpen:     true,\n\t\t\t\tContent:  traceBasicNested(),\n\t\t\t})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:       \"trace-write\",\n\t\t\t\tTitle:    \"Write the answer\",\n\t\t\t\tStatus:   \"running\",\n\t\t\t\tDuration: fmt.Sprintf(\"%v s\", strconv.Itoa(tick)),\n\t\t\t})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tTitle:  \"Check the answer\",\n\t\t\t\tStatus: \"pending\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl traceBasicNested() {\n\t@ui.Trace(ui.TraceProps{}) {\n\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\tTitle:    \"Read the notes\",\n\t\t\tDuration: fmt.Sprintf(\"%v s\", \"0.3\"),\n\t\t})\n\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\tID:       \"trace-calendar\",\n\t\t\tTitle:    \"Open the calendar\",\n\t\t\tStatus:   \"error\",\n\t\t\tDuration: fmt.Sprintf(\"%v s\", \"0.9\"),\n\t\t\tContent:  traceText(\"The calendar did not answer. The assistant went on without it.\"),\n\t\t})\n\t}\n}\n\ntempl traceText(s string) {\n\t{ s }\n}\n",
+  "collapsible": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl traceCollapsible() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Trace(ui.TraceProps{Label: \"Import steps\"}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:       \"example-read\",\n\t\t\t\tTitle:    \"Read the file\",\n\t\t\t\tDuration: \"2 s\",\n\t\t\t\tContent:  traceText(\"248 rows found, 3 of them empty.\"),\n\t\t\t})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:       \"example-check\",\n\t\t\t\tTitle:    \"Checked the phone numbers\",\n\t\t\t\tDuration: \"5 s\",\n\t\t\t\tOpen:     true,\n\t\t\t\tContent:  traceText(\"5 numbers have too few digits and were set aside.\"),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl traceText(s string) {\n\t{ s }\n}\n",
+  "dialog": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl traceDialog() {\n\t<div id=\"example\">\n\t\t@ui.Dialog(ui.DialogProps{ID: \"example-dialog\"}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"example-dialog\"}) {\n\t\t\t\tSee how it was done\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"example-dialog\"}) {\n\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"example-dialog\"}) {\n\t\t\t\t\t\tSteps\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DialogDescription(ui.DialogPartProps{For: \"example-dialog\"}) {\n\t\t\t\t\t\tWhat happened to this request.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.Trace(ui.TraceProps{Label: \"Steps\"}) {\n\t\t\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Request received\"})\n\t\t\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Sent to the front desk\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl traceRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n\t\t@ui.Trace(ui.TraceProps{Label: \"خطوات الطلب\"}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"تم الدفع\", Status: \"done\"})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"قيد التجهيز\", Status: \"running\"})\n\t\t}\n\t</div>\n}\n",
+  "sheet": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl traceSheet() {\n\t<div id=\"example\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"example-sheet\"}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"example-sheet\", Variant: \"outline\"}) {\n\t\t\t\tActivity\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"example-sheet\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tActivity\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tToday, newest last.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div class=\"px-4\">\n\t\t\t\t\t@ui.Trace(ui.TraceProps{Label: \"Activity\"}) {\n\t\t\t\t\t\tfor n := 1; n <= 6; n++ {\n\t\t\t\t\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: fmt.Sprintf(\"Call %v answered\", n)})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sources": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl traceSources() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Trace(ui.TraceProps{Label: \"Research\"}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{\n\t\t\t\tID:      \"example-sources\",\n\t\t\t\tTitle:   \"Read two pages\",\n\t\t\t\tOpen:    true,\n\t\t\t\tContent: traceSourcesLinks(),\n\t\t\t})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Wrote the answer\"})\n\t\t}\n\t</div>\n}\n\ntempl traceSourcesLinks() {\n\t<ul class=\"grid gap-1\">\n\t\t<li>\n\t\t\t<a class=\"underline underline-offset-4\" href=\"#hours\">Opening hours</a>\n\t\t</li>\n\t\t<li>\n\t\t\t<a class=\"underline underline-offset-4\" href=\"#returns\">Returns</a>\n\t\t</li>\n\t</ul>\n}\n",
+  "status": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl traceStatus() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Trace(ui.TraceProps{Label: \"Order steps\"}) {\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Payment checked\", Status: \"done\", Duration: \"1 s\"})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Packing\", Status: \"running\"})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Text message failed\", Status: \"error\"})\n\t\t\t@ui.TraceStep(ui.TraceStepProps{Title: \"Delivery\", Status: \"pending\"})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Trace",
+   "call": "Trace(p TraceProps)",
+   "doc": "Trace renders the ordered list of steps.",
+   "props": "TraceProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the list."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TraceStep",
+   "call": "TraceStep(p TraceStepProps)",
+   "doc": "TraceStep is one step in a Trace. With Content, it is a native collapsible.",
+   "props": "TraceStepProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Status",
+     "type": "string",
+     "doc": "pending, running, done (the default), error or skipped."
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon overrides the status icon except while running."
+    },
+    {
+     "name": "Duration",
+     "type": "string",
+     "doc": "Duration is already formatted in the reader's language, such as \"1.2 s\"."
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": "Open is whether the content starts open."
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

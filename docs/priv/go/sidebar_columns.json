@@ -1,0 +1,249 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarColumnsBasic() Example {\n\treturn &sidebarColumnsExample{section: \"inbox\", page: \"1\", showFilters: true}\n}\n\ntype sidebarColumnsExample struct {\n\tsection     string\n\tq           string\n\tunread      bool\n\tpage        string\n\tshowFilters bool\n\tnoKeys      bool\n}\n\nfunc (s *sidebarColumnsExample) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"1\"\n\t}\n}\n\nfunc (s *sidebarColumnsExample) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"section\":\n\t\ts.section = e.get(\"id\")\n\tcase \"search\":\n\t\ts.q = e.get(\"q\")\n\tcase \"unread\":\n\t\ts.unread = !s.unread\n\t}\n}\n\ntempl (s *sidebarColumnsExample) view() {\n\t{{\n\t\tvar search *string\n\t\tvar unread *bool\n\t\tvar onSearch, onUnread moja.JS\n\t\tif s.showFilters {\n\t\t\tsearch = &s.q\n\t\t\tunread = &s.unread\n\t\t\tonSearch = moja.Post(\"search\")\n\t\t\tonUnread = moja.Post(\"unread\")\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarColumns(ui.SidebarColumnsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarColumnsUser(ctx),\n\t\t\tSections:     sidebarColumnsSections(ctx),\n\t\t\tSection:      s.section,\n\t\t\tOnSection:    moja.Post(\"section\"),\n\t\t\tEntries:      sidebarColumnsEntries(ctx, s.section, s.q, s.unread, s.page),\n\t\t\tSearch:       search,\n\t\t\tOnSearch:     onSearch,\n\t\t\tUnread:       unread,\n\t\t\tOnUnread:     onUnread,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarColumnsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t\t\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t\t\t</div>\n\t\t\t</dl>\n\t\t\tif !s.noKeys {\n\t\t\t\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\t\t\t\tfor range 3 {\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarColumnsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarColumnsSections(ctx context.Context) []ui.SidebarColumnsSection {\n\treturn []ui.SidebarColumnsSection{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"mail\"},\n\t\t{ID: \"team\", Label: \"Team\", Icon: \"users\"},\n\t}\n}\n\ntype sidebarColumnsMail struct {\n\tid, title, sub, value string\n\tunread                bool\n}\n\nfunc sidebarColumnsEntries(ctx context.Context, section, q string, unread bool, current string) []ui.SidebarColumnsEntry {\n\tvar mail []sidebarColumnsMail\n\tswitch section {\n\tcase \"inbox\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"1\", title: \"Asha K.\", sub: \"Order A-1041 is ready?\", value: \"10:42\", unread: true},\n\t\t\t{id: \"2\", title: \"Neema J.\", sub: \"Receipt for yesterday\", value: \"09:15\", unread: true},\n\t\t\t{id: \"3\", title: \"Juma R.\", sub: \"New delivery address\", value: \"Monday\", unread: false},\n\t\t}\n\tcase \"sent\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"4\", title: \"Baraka M.\", sub: \"Your order has left\", value: \"Monday\", unread: false},\n\t\t}\n\t}\n\tneedle := strings.ToLower(q)\n\tvar out []ui.SidebarColumnsEntry\n\tfor _, m := range mail {\n\t\tif !strings.Contains(strings.ToLower(m.title+\" \"+m.sub), needle) {\n\t\t\tcontinue\n\t\t}\n\t\tif unread && !m.unread {\n\t\t\tcontinue\n\t\t}\n\t\tout = append(out, ui.SidebarColumnsEntry{\n\t\t\tTitle:   m.title,\n\t\t\tSub:     m.sub,\n\t\t\tValue:   m.value,\n\t\t\tUnread:  m.unread,\n\t\t\tCurrent: m.id == current,\n\t\t\tPatch:   \"?page=\" + m.id,\n\t\t})\n\t}\n\treturn out\n}\n\ntempl sidebarColumnsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",
+  "rail": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarColumnsRail() Example {\n\treturn &sidebarColumnsExample{section: \"sent\", page: \"1\", noKeys: true}\n}\n\ntype sidebarColumnsExample struct {\n\tsection     string\n\tq           string\n\tunread      bool\n\tpage        string\n\tshowFilters bool\n\tnoKeys      bool\n}\n\nfunc (s *sidebarColumnsExample) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"1\"\n\t}\n}\n\nfunc (s *sidebarColumnsExample) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"section\":\n\t\ts.section = e.get(\"id\")\n\tcase \"search\":\n\t\ts.q = e.get(\"q\")\n\tcase \"unread\":\n\t\ts.unread = !s.unread\n\t}\n}\n\ntempl (s *sidebarColumnsExample) view() {\n\t{{\n\t\tvar search *string\n\t\tvar unread *bool\n\t\tvar onSearch, onUnread moja.JS\n\t\tif s.showFilters {\n\t\t\tsearch = &s.q\n\t\t\tunread = &s.unread\n\t\t\tonSearch = moja.Post(\"search\")\n\t\t\tonUnread = moja.Post(\"unread\")\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarColumns(ui.SidebarColumnsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarColumnsUser(ctx),\n\t\t\tSections:     sidebarColumnsSections(ctx),\n\t\t\tSection:      s.section,\n\t\t\tOnSection:    moja.Post(\"section\"),\n\t\t\tEntries:      sidebarColumnsEntries(ctx, s.section, s.q, s.unread, s.page),\n\t\t\tSearch:       search,\n\t\t\tOnSearch:     onSearch,\n\t\t\tUnread:       unread,\n\t\t\tOnUnread:     onUnread,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarColumnsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t\t\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t\t\t</div>\n\t\t\t</dl>\n\t\t\tif !s.noKeys {\n\t\t\t\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\t\t\t\tfor range 3 {\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarColumnsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarColumnsSections(ctx context.Context) []ui.SidebarColumnsSection {\n\treturn []ui.SidebarColumnsSection{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"mail\"},\n\t\t{ID: \"team\", Label: \"Team\", Icon: \"users\"},\n\t}\n}\n\ntype sidebarColumnsMail struct {\n\tid, title, sub, value string\n\tunread                bool\n}\n\nfunc sidebarColumnsEntries(ctx context.Context, section, q string, unread bool, current string) []ui.SidebarColumnsEntry {\n\tvar mail []sidebarColumnsMail\n\tswitch section {\n\tcase \"inbox\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"1\", title: \"Asha K.\", sub: \"Order A-1041 is ready?\", value: \"10:42\", unread: true},\n\t\t\t{id: \"2\", title: \"Neema J.\", sub: \"Receipt for yesterday\", value: \"09:15\", unread: true},\n\t\t\t{id: \"3\", title: \"Juma R.\", sub: \"New delivery address\", value: \"Monday\", unread: false},\n\t\t}\n\tcase \"sent\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"4\", title: \"Baraka M.\", sub: \"Your order has left\", value: \"Monday\", unread: false},\n\t\t}\n\t}\n\tneedle := strings.ToLower(q)\n\tvar out []ui.SidebarColumnsEntry\n\tfor _, m := range mail {\n\t\tif !strings.Contains(strings.ToLower(m.title+\" \"+m.sub), needle) {\n\t\t\tcontinue\n\t\t}\n\t\tif unread && !m.unread {\n\t\t\tcontinue\n\t\t}\n\t\tout = append(out, ui.SidebarColumnsEntry{\n\t\t\tTitle:   m.title,\n\t\t\tSub:     m.sub,\n\t\t\tValue:   m.value,\n\t\t\tUnread:  m.unread,\n\t\t\tCurrent: m.id == current,\n\t\t\tPatch:   \"?page=\" + m.id,\n\t\t})\n\t}\n\treturn out\n}\n\ntempl sidebarColumnsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",
+  "search": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarColumnsSearch() Example {\n\treturn &sidebarColumnsExample{section: \"inbox\", page: \"1\", unread: true, showFilters: true, noKeys: true}\n}\n\ntype sidebarColumnsExample struct {\n\tsection     string\n\tq           string\n\tunread      bool\n\tpage        string\n\tshowFilters bool\n\tnoKeys      bool\n}\n\nfunc (s *sidebarColumnsExample) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"1\"\n\t}\n}\n\nfunc (s *sidebarColumnsExample) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"section\":\n\t\ts.section = e.get(\"id\")\n\tcase \"search\":\n\t\ts.q = e.get(\"q\")\n\tcase \"unread\":\n\t\ts.unread = !s.unread\n\t}\n}\n\ntempl (s *sidebarColumnsExample) view() {\n\t{{\n\t\tvar search *string\n\t\tvar unread *bool\n\t\tvar onSearch, onUnread moja.JS\n\t\tif s.showFilters {\n\t\t\tsearch = &s.q\n\t\t\tunread = &s.unread\n\t\t\tonSearch = moja.Post(\"search\")\n\t\t\tonUnread = moja.Post(\"unread\")\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarColumns(ui.SidebarColumnsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarColumnsUser(ctx),\n\t\t\tSections:     sidebarColumnsSections(ctx),\n\t\t\tSection:      s.section,\n\t\t\tOnSection:    moja.Post(\"section\"),\n\t\t\tEntries:      sidebarColumnsEntries(ctx, s.section, s.q, s.unread, s.page),\n\t\t\tSearch:       search,\n\t\t\tOnSearch:     onSearch,\n\t\t\tUnread:       unread,\n\t\t\tOnUnread:     onUnread,\n\t\t\tNoShortcut:   s.noKeys,\n\t\t\tNoCookie:     s.noKeys,\n\t\t\tAccountMenu:  sidebarColumnsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t\t\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t\t\t</div>\n\t\t\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t\t\t</div>\n\t\t\t</dl>\n\t\t\tif !s.noKeys {\n\t\t\t\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\t\t\t\tfor range 3 {\n\t\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarColumnsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarColumnsSections(ctx context.Context) []ui.SidebarColumnsSection {\n\treturn []ui.SidebarColumnsSection{\n\t\t{ID: \"inbox\", Label: \"Inbox\", Icon: \"inbox\"},\n\t\t{ID: \"sent\", Label: \"Sent\", Icon: \"mail\"},\n\t\t{ID: \"team\", Label: \"Team\", Icon: \"users\"},\n\t}\n}\n\ntype sidebarColumnsMail struct {\n\tid, title, sub, value string\n\tunread                bool\n}\n\nfunc sidebarColumnsEntries(ctx context.Context, section, q string, unread bool, current string) []ui.SidebarColumnsEntry {\n\tvar mail []sidebarColumnsMail\n\tswitch section {\n\tcase \"inbox\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"1\", title: \"Asha K.\", sub: \"Order A-1041 is ready?\", value: \"10:42\", unread: true},\n\t\t\t{id: \"2\", title: \"Neema J.\", sub: \"Receipt for yesterday\", value: \"09:15\", unread: true},\n\t\t\t{id: \"3\", title: \"Juma R.\", sub: \"New delivery address\", value: \"Monday\", unread: false},\n\t\t}\n\tcase \"sent\":\n\t\tmail = []sidebarColumnsMail{\n\t\t\t{id: \"4\", title: \"Baraka M.\", sub: \"Your order has left\", value: \"Monday\", unread: false},\n\t\t}\n\t}\n\tneedle := strings.ToLower(q)\n\tvar out []ui.SidebarColumnsEntry\n\tfor _, m := range mail {\n\t\tif !strings.Contains(strings.ToLower(m.title+\" \"+m.sub), needle) {\n\t\t\tcontinue\n\t\t}\n\t\tif unread && !m.unread {\n\t\t\tcontinue\n\t\t}\n\t\tout = append(out, ui.SidebarColumnsEntry{\n\t\t\tTitle:   m.title,\n\t\t\tSub:     m.sub,\n\t\t\tValue:   m.value,\n\t\t\tUnread:  m.unread,\n\t\t\tCurrent: m.id == current,\n\t\t\tPatch:   \"?page=\" + m.id,\n\t\t})\n\t}\n\treturn out\n}\n\ntempl sidebarColumnsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarColumns",
+   "call": "SidebarColumns(p SidebarColumnsProps)",
+   "doc": "SidebarColumns renders a page with a two-column sidebar of sections and entries.",
+   "props": "SidebarColumnsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Sections",
+     "type": "[]SidebarColumnsSection",
+     "doc": ""
+    },
+    {
+     "name": "Section",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSection",
+     "type": "moja.JS",
+     "doc": "OnSection is required; it sends the chosen section's id."
+    },
+    {
+     "name": "Entries",
+     "type": "[]SidebarColumnsEntry",
+     "doc": ""
+    },
+    {
+     "name": "Search",
+     "type": "*string",
+     "doc": "Search is the current query; nil omits the search field."
+    },
+    {
+     "name": "OnSearch",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Unread",
+     "type": "*bool",
+     "doc": "Unread toggles unread-only filtering; nil omits the switch."
+    },
+    {
+     "name": "OnUnread",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarColumnsSection",
+   "doc": "SidebarColumnsSection is one icon section in the narrow first column.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarColumnsEntry",
+   "doc": "SidebarColumnsEntry is one row in the second column's list.",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Sub",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unread",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,146 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignInMutedProps configures a sign-in form in a card on a muted page, with providers first by default.
+type SignInMutedProps struct {
+	// ID is required; part ids derive from it.
+	ID            string
+	FormName      string
+	Email         SignInSimpleField
+	Password      SignInSimpleField
+	Remember      bool
+	RememberField SignInSimpleField
+	Code          SignInSimpleField
+	// Step: "credentials" (default) or "code".
+	Step string
+	// OnSubmit or Action is required.
+	OnSubmit      moja.JS
+	OnChange      moja.JS
+	Action        string
+	TriggerAction bool
+	Error         string
+	Loading       bool
+	Disabled      bool
+	Title         string
+	Description   string
+	SubmitLabel   string
+	HideRemember  bool
+	ForgotHref    string
+	CodeLength    int
+	OnBack        moja.JS
+	// ProvidersAfter puts Providers under the form instead of above it.
+	ProvidersAfter bool
+	Logo           templ.Component
+	Providers      templ.Component
+	Footer         templ.Component
+	Note           templ.Component
+	Class          string
+	Attrs          templ.Attributes
+}
+
+// SignInMuted renders a sign-in form in a centered card on a muted page.
+func SignInMuted(p SignInMutedProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SignInMuted: needs an ID"))
+	}
+	return signInMuted(p)
+}
+
+templ signInMuted(p SignInMutedProps) {
+	@AuthPage(AuthPageProps{
+		ID:    p.ID + "-page",
+		Logo:  p.Logo,
+		Note:  p.Note,
+		Class: p.Class,
+		Attrs: p.Attrs,
+	}) {
+		@SignInSimple(SignInSimpleProps{
+			ID:             p.ID,
+			FormName:       p.FormName,
+			Email:          p.Email,
+			Password:       p.Password,
+			Remember:       p.Remember,
+			RememberField:  p.RememberField,
+			Code:           p.Code,
+			Step:           p.Step,
+			OnSubmit:       p.OnSubmit,
+			OnChange:       p.OnChange,
+			Action:         p.Action,
+			TriggerAction:  p.TriggerAction,
+			Error:          p.Error,
+			Loading:        p.Loading,
+			Disabled:       p.Disabled,
+			Title:          p.Title,
+			Description:    p.Description,
+			SubmitLabel:    p.SubmitLabel,
+			HideRemember:   p.HideRemember,
+			ForgotHref:     p.ForgotHref,
+			CodeLength:     p.CodeLength,
+			OnBack:         p.OnBack,
+			ProvidersFirst: !p.ProvidersAfter,
+			Providers:      p.Providers,
+			Footer:         p.Footer,
+		})
+	}
+}
+
+// AuthPageProps configures a muted page with a centered card, optional logo above, and note below.
+type AuthPageProps struct {
+	ID   string
+	Logo templ.Component
+	Note templ.Component
+	// Size: "sm" (default) or "lg" (wide card for an aside picture).
+	Size      string
+	CardClass string
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// AuthPage renders a quiet full-height page with one centered card.
+func AuthPage(p AuthPageProps) templ.Component {
+	p.Size = or(p.Size, "sm")
+	if p.Size != "sm" && p.Size != "lg" {
+		return failed(fmt.Errorf("AuthPage %q: invalid Size %q (allowed: sm, lg)", p.ID, p.Size))
+	}
+	return authPage(p)
+}
+
+templ authPage(p AuthPageProps) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="auth-page"
+		class={ moja.CN("@container flex min-h-svh w-full flex-col items-center justify-center bg-muted p-4 sm:p-6", p.Class) }
+		{ p.Attrs... }
+	>
+		<div class={ "flex w-full flex-col gap-6", templ.KV("max-w-4xl", p.Size == "lg"), templ.KV("max-w-sm", p.Size != "lg") }>
+			if p.Logo != nil {
+				<div class="flex items-center gap-2 self-center text-sm font-medium">
+					@p.Logo
+				</div>
+			}
+			<div
+				data-slot="auth-card"
+				class={ moja.CN(
+					"min-w-0 rounded-xl border bg-card text-card-foreground shadow-sm",
+					when(p.Size == "sm", "p-6"),
+					p.CardClass,
+				) }
+			>
+				{ children... }
+			</div>
+			if p.Note != nil {
+				<div class="px-4 text-center text-xs text-balance text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+					@p.Note
+				</div>
+			}
+		</div>
+	</div>
+}

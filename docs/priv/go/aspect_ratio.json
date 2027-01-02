@@ -1,0 +1,35 @@
+{
+ "examples": {
+  "image": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl aspectRatioImage() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.AspectRatio(ui.AspectRatioProps{Ratio: \"16/9\", Class: \"overflow-hidden rounded-lg bg-muted\"}) {\n\t\t\t<img\n\t\t\t\tsrc={ templ.SafeURL(aspectRatioPicture) }\n\t\t\t\talt=\"Hills under a pale sun\"\n\t\t\t\tclass=\"size-full object-cover\"\n\t\t\t/>\n\t\t}\n\t</div>\n}\n\nconst aspectRatioPicture = \"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%2090%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%3Crect%20width%3D%22160%22%20height%3D%2290%22%20fill%3D%22hsl%28215%2025%25%2062%25%29%22%2F%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2225%22%20r%3D%2210%22%20fill%3D%22hsl%2845%2090%25%2085%25%29%22%2F%3E%3Cpath%20d%3D%22M0%2090%2050%2040l30%2030%2025-20%2055%2040z%22%20fill%3D%22hsl%28215%2030%25%2038%25%29%22%2F%3E%3C%2Fsvg%3E\"\n",
+  "portrait": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl aspectRatioPortrait() {\n\t<div id=\"example\" class=\"w-full max-w-48 p-6\">\n\t\t@ui.AspectRatio(ui.AspectRatioProps{Ratio: \"9/16\", Class: \"overflow-hidden rounded-lg bg-muted\"}) {\n\t\t\t<div class=\"flex size-full items-center justify-center text-muted-foreground\">\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"image\", Class: \"size-8\"})\n\t\t\t\t<span class=\"sr-only\">Portrait placeholder</span>\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl aspectRatioRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.AspectRatio(ui.AspectRatioProps{Ratio: \"16/9\", Class: \"overflow-hidden rounded-lg bg-muted\"}) {\n\t\t\t<div class=\"flex size-full items-center justify-center gap-2 text-sm text-muted-foreground\">\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"image\"})\n\t\t\t\tCover picture\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "square": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl aspectRatioSquare() {\n\t<div id=\"example\" class=\"flex flex-wrap items-start gap-6 p-6\">\n\t\t<div class=\"w-40\">\n\t\t\t@ui.AspectRatio(ui.AspectRatioProps{\n\t\t\t\tRatio: \"1/1\",\n\t\t\t\tClass: \"rounded-lg bg-muted text-sm text-foreground\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"example-square\"},\n\t\t\t}) {\n\t\t\t\t<span class=\"absolute inset-0 flex items-center justify-center\">1/1</span>\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"w-56\">\n\t\t\t@ui.AspectRatio(ui.AspectRatioProps{\n\t\t\t\tRatio: \"4/3\",\n\t\t\t\tClass: \"rounded-lg bg-muted text-sm text-foreground\",\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"example-four-three\"},\n\t\t\t}) {\n\t\t\t\t<span class=\"absolute inset-0 flex items-center justify-center\">4/3</span>\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AspectRatio",
+   "call": "AspectRatio(p AspectRatioProps)",
+   "doc": "AspectRatio renders a box that keeps a width-to-height ratio.",
+   "props": "AspectRatioProps",
+   "fields": [
+    {
+     "name": "Ratio",
+     "type": "string",
+     "doc": "Ratio is width and height as \"16/9\", \"4/3\", \"1/1\", or a single positive number such as \"1.5\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

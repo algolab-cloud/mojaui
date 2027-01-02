@@ -1,0 +1,148 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_dialog/basic", func() Example { return &sidebarDialogExample{section: "alerts"} })
+	live("sidebar_dialog/loading", func() Example { return &sidebarDialogExample{section: "alerts", loading: true} })
+}
+
+func sidebarDialogSections(ctx context.Context) []ui.SidebarDialogSection {
+	return []ui.SidebarDialogSection{
+		{ID: "alerts", Label: tr(ctx, "Notifications"), Icon: "bell"},
+		{ID: "look", Label: tr(ctx, "Appearance"), Icon: "palette"},
+		{ID: "region", Label: tr(ctx, "Language and region"), Icon: "globe"},
+		{ID: "privacy", Label: tr(ctx, "Privacy"), Icon: "lock"},
+		{ID: "audio", Label: tr(ctx, "Sound"), Icon: "play"},
+		{ID: "advanced", Label: tr(ctx, "Advanced"), Icon: "settings"},
+	}
+}
+
+type sidebarDialogExample struct {
+	open    bool
+	initSet bool
+	section string
+	loading bool
+}
+
+func (s *sidebarDialogExample) params(query url.Values) {
+	if !s.initSet {
+		s.initSet = true
+		if query.Get("open") == "1" {
+			s.open = true
+		}
+	}
+}
+
+func (s *sidebarDialogExample) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		s.open = e.get("open") == "true"
+	case "section":
+		s.section = e.get("id")
+	case "save":
+		s.open = false
+	}
+}
+
+templ sidebarDialogTriggerLabel() {
+	{ tr(ctx, "Open the settings") }
+}
+
+templ sidebarDialogFooter() {
+	@ui.Button(ui.ButtonProps{Size: "sm", Attrs: moja.OnClick(moja.Post("save"))}) {
+		{ tr(ctx, "Save") }
+	}
+}
+
+templ sidebarDialogRow(forID, text, note string) {
+	<div class="flex items-center justify-between gap-6 py-4 text-sm first:pt-0">
+		<div class="grid gap-0.5">
+			<label for={ forID } class="font-medium">{ text }</label>
+			<span class="text-muted-foreground">{ note }</span>
+		</div>
+		{ children... }
+	</div>
+}
+
+templ sidebarDialogFields(section string) {
+	if section == "alerts" {
+		{{
+			rows := []struct {
+				name, text, note string
+				on               bool
+			}{
+				{"orders", tr(ctx, "New orders"), tr(ctx, "As soon as one comes in."), true},
+				{"stock", tr(ctx, "Low stock"), tr(ctx, "When a product is nearly finished."), true},
+				{"day", tr(ctx, "Daily summary"), tr(ctx, "One email every evening."), false},
+				{"news", tr(ctx, "News about the app"), tr(ctx, "A few times a year."), false},
+			}
+		}}
+		<div class="divide-y">
+			for _, r := range rows {
+				@sidebarDialogRow("alerts-"+r.name, r.text, r.note) {
+					@ui.Switch(ui.SwitchProps{
+						Control: ui.Control{ID: "alerts-" + r.name, Name: r.name},
+						Checked: r.on,
+					})
+				}
+			}
+		</div>
+	} else if section == "look" {
+		<div class="divide-y">
+			@sidebarDialogRow("look-theme", tr(ctx, "Theme"), tr(ctx, "Dark is easier on the eyes at night.")) {
+				@ui.NativeSelect(ui.NativeSelectProps{
+					Control: ui.Control{ID: "look-theme", Name: "theme", Value: "auto"},
+					Options: []ui.SelectOption{
+						{Label: tr(ctx, "As the computer"), Value: "auto"},
+						{Label: tr(ctx, "Light"), Value: "light"},
+						{Label: tr(ctx, "Dark"), Value: "dark"},
+					},
+				})
+			}
+			@sidebarDialogRow("look-dense", tr(ctx, "Smaller rows"), tr(ctx, "More of a list fits on the screen.")) {
+				@ui.Switch(ui.SwitchProps{
+					Control: ui.Control{ID: "look-dense", Name: "dense"},
+				})
+			}
+		</div>
+	} else {
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "The fields of this section go here.") }
+		</p>
+	}
+}
+
+templ (s *sidebarDialogExample) view() {
+	{{
+		var footer templ.Component
+		if !s.loading {
+			footer = sidebarDialogFooter()
+		}
+	}}
+	<div id="example" class="flex w-full justify-center p-6">
+		@ui.SidebarDialog(ui.SidebarDialogProps{
+			ID:           "example-settings",
+			Title:        tr(ctx, "Settings"),
+			Description:  tr(ctx, "Change how the app looks and what it tells you."),
+			Sections:     sidebarDialogSections(ctx),
+			Section:      s.section,
+			OnSection:    moja.Post("section"),
+			Open:         s.open,
+			OnOpenChange: moja.Post("open"),
+			Loading:      s.loading,
+			Trigger:      sidebarDialogTriggerLabel(),
+			Footer:       footer,
+		}) {
+			if !s.loading {
+				@sidebarDialogFields(s.section)
+			}
+		}
+	</div>
+}

@@ -1,0 +1,7 @@
+mojaui for Go holds work of others, unchanged or built into its files:
+
+- htmx 2.0.11 (Zero-Clause BSD), moja/js/vendor/. https://github.com/bigskysoftware/htmx
+- The icons of ui/icons_gen.go are from Lucide 1.94.0 (ISC). Copyright (c) for portions of Lucide are held by Cole
+  Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors.
+  https://github.com/lucide-icons/lucide
+- The widgets in moja/js/widgets/ are built with UI SDK and others: see the NOTICE and LICENSE beside them.

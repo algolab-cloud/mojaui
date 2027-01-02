@@ -1,0 +1,120 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SwitchProps describes a native switch (checkbox with role="switch").
+type SwitchProps struct {
+	Control
+	// Checked sets the on/off state. When false, Value "true" or "on" also turns it on.
+	Checked bool
+	// Size: default, sm or lg.
+	Size string
+	// OnIcon and OffIcon draw Lucide icons on the thumb when on or off.
+	OnIcon  string
+	OffIcon string
+	// NoHiddenInput omits the hidden "false" input emitted by default when Name is set.
+	NoHiddenInput bool
+	Class         string
+	Attrs         templ.Attributes
+}
+
+var switchStyles = moja.Variants{
+	Base: "peer inline-flex shrink-0 appearance-none items-center rounded-full border " +
+		"border-transparent bg-muted-foreground/80 shadow-xs transition-[color,background-color,border-color,box-shadow] " +
+		"disabled:cursor-not-allowed disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"checked:bg-primary dark:bg-muted-foreground/65 dark:checked:bg-primary " +
+		"dark:aria-invalid:ring-destructive/40",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "h-[1.15rem] w-8",
+			"sm":      "h-3.5 w-6",
+			"lg":      "h-6 w-11",
+		}},
+	},
+}
+
+const (
+	switchThumbBase = "pointer-events-none absolute flex items-center justify-center top-1/2 -translate-y-1/2 rounded-full " +
+		"bg-background ring-0 transition-[translate,width] duration-(--motion-base) ease-enter " +
+		"dark:bg-foreground dark:peer-checked:bg-primary-foreground"
+
+	switchOnIconClass = "absolute size-3 scale-50 text-foreground opacity-0 transition-[opacity,scale] " +
+		"duration-(--motion-base) ease-enter in-[input:checked+*]:scale-100 in-[input:checked+*]:opacity-100 " +
+		"dark:text-background dark:in-[input:checked+*]:text-primary"
+
+	switchOffIconClass = "absolute size-3 text-muted-foreground transition-[opacity,scale] " +
+		"duration-(--motion-base) ease-enter in-[input:checked+*]:scale-50 in-[input:checked+*]:opacity-0 " +
+		"dark:text-background"
+)
+
+var switchThumbSizes = map[string]string{
+	"default": "start-px size-4 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] " +
+		"peer-enabled:peer-active:w-5 peer-enabled:peer-checked:peer-active:translate-x-[calc(60%-2px)] " +
+		"rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(60%-2px)]",
+	"sm": "start-px size-3 peer-checked:translate-x-[calc(100%-2px)] rtl:peer-checked:-translate-x-[calc(100%-2px)] " +
+		"peer-enabled:peer-active:w-4 peer-enabled:peer-checked:peer-active:translate-x-[calc(50%-2px)] " +
+		"rtl:peer-enabled:peer-checked:peer-active:-translate-x-[calc(50%-2px)]",
+	"lg": "start-0.5 size-5 peer-checked:translate-x-full rtl:peer-checked:-translate-x-full " +
+		"peer-enabled:peer-active:w-6 peer-enabled:peer-checked:peer-active:translate-x-2/3 " +
+		"rtl:peer-enabled:peer-checked:peer-active:-translate-x-2/3",
+}
+
+// Switch is a native toggle switch.
+func Switch(p SwitchProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	classes, err := switchStyles.Classes(p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Switch: %w", err))
+	}
+	checked := p.Checked || p.Value == "true" || p.Value == "on"
+	hidden := !p.NoHiddenInput && p.Name != ""
+	thumb := moja.CN(switchThumbBase, switchThumbSizes[p.Size])
+	return switchControl(p, moja.CN(classes, p.Class), thumb, checked, hidden)
+}
+
+templ switchControl(p SwitchProps, classes, thumb string, checked, hidden bool) {
+	<span
+		data-slot="switch-wrapper"
+		class="relative inline-flex shrink-0 group-data-[orientation=horizontal]/field:order-first"
+	>
+		<input
+			type="checkbox"
+			role="switch"
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value="true"
+			checked?={ checked }
+			disabled?={ p.Disabled }
+			data-slot="switch"
+			data-size={ p.Size }
+			class={ classes }
+			if p.DescribedBy != "" {
+				aria-describedby={ p.DescribedBy }
+			}
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			{ p.Attrs... }
+		/>
+		<span data-slot="switch-thumb" class={ thumb }>
+			if p.OnIcon != "" {
+				@Icon(IconProps{Name: p.OnIcon, Class: switchOnIconClass})
+			}
+			if p.OffIcon != "" {
+				@Icon(IconProps{Name: p.OffIcon, Class: switchOffIconClass})
+			}
+		</span>
+		// After the box: r.FormValue takes the first of a name.
+		if hidden {
+			<input type="hidden" name={ p.Name } value="false" disabled?={ p.Disabled }/>
+		}
+	</span>
+}

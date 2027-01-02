@@ -1,0 +1,94 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strconv"
+)
+
+// HoldButtonProps: a button that confirms only after being held to the end,
+// or after two plain clicks from assistive technology.
+type HoldButtonProps struct {
+	// ID is required by the hook.
+	ID string
+	// OnConfirm runs once when held to the end.
+	OnConfirm moja.JS
+	// Duration is how long to hold in milliseconds, 1200 when 0.
+	Duration int
+	// Variant is as on Button, outline by default.
+	Variant string
+	// Size is as on Button, default by default.
+	Size string
+	// Tone: destructive (default) or primary.
+	Tone string
+	// AgainText is announced after a plain click. Defaults to "Press again to confirm".
+	AgainText string
+	Disabled  bool
+	Class     string
+	Attrs     templ.Attributes
+}
+
+const holdButtonFill = "absolute inset-y-0 start-0 -z-10 w-0 transition-[width] duration-(--motion-base) ease-enter " +
+	"group-data-holding/hold:w-full group-data-holding/hold:duration-(--hold) group-data-holding/hold:ease-linear"
+
+// HoldButton is a button that acts only after it has been held.
+func HoldButton(p HoldButtonProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("HoldButton: needs an ID"))
+	}
+	if p.OnConfirm.IsZero() {
+		return failed(fmt.Errorf("HoldButton %q: needs OnConfirm", p.ID))
+	}
+	if p.Duration <= 0 {
+		p.Duration = 1200
+	}
+	p.Tone = or(p.Tone, "destructive")
+	if p.Tone != "destructive" && p.Tone != "primary" {
+		return failed(fmt.Errorf("HoldButton %q: Tone %q must be destructive or primary", p.ID, p.Tone))
+	}
+	classes, err := ButtonClasses(or(p.Variant, "outline"), or(p.Size, "default"))
+	if err != nil {
+		return failed(fmt.Errorf("HoldButton %q: %w", p.ID, err))
+	}
+	merged := "group/hold " + moja.CN(classes, "relative isolate touch-none overflow-hidden select-none", p.Class)
+	return holdButton(p, merged)
+}
+
+templ holdButton(p HoldButtonProps, classes string) {
+	{{
+		again := or(p.AgainText, moja.T(ctx, "Press again to confirm"))
+		toneClass := "bg-destructive/20"
+		if p.Tone == "primary" {
+			toneClass = "bg-primary/20"
+		}
+	}}
+	<button
+		type="button"
+		id={ p.ID }
+		phx-hook=".HoldButton"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-holding"))... }
+		data-slot="hold-button"
+		data-duration={ strconv.Itoa(p.Duration) }
+		data-again={ again }
+		data-on-confirm={ p.OnConfirm.String() }
+		style={ templ.SafeCSS(fmt.Sprintf("--hold: %dms", p.Duration)) }
+		disabled?={ p.Disabled }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		<span
+			aria-hidden="true"
+			data-slot="hold-button-fill"
+			class={ moja.CN(holdButtonFill, toneClass) }
+		></span>
+		{ children... }
+	</button>
+	<span
+		id={ p.ID + "-status" }
+		role="status"
+		phx-update="ignore"
+		data-slot="hold-button-status"
+		class="sr-only"
+	></span>
+}

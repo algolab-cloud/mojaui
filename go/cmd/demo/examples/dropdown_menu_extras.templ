@@ -1,0 +1,310 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("dropdown_menu_extras/checkbox_items", func() Example { return &dropdownExtrasCheckbox{} })
+	live("dropdown_menu_extras/radio_group", func() Example { return &dropdownExtrasRadio{position: "bottom"} })
+	live("dropdown_menu_extras/sub_menu", func() Example { return &dropdownExtrasSubMenu{} })
+	live("dropdown_menu_extras/server_state", func() Example { return &dropdownExtrasServerState{theme: "system"} })
+}
+
+type dropdownExtrasCheckbox struct {
+	count   int
+	last    string
+	checked bool
+	changes int
+}
+
+func (d *dropdownExtrasCheckbox) tick(n int) { d.count = n }
+
+func (d *dropdownExtrasCheckbox) handle(e *Event) {
+	if e.Name == "toggle" {
+		d.last = e.get("item")
+		d.checked = e.get("checked") == "true"
+		d.changes++
+	}
+}
+
+templ (d *dropdownExtrasCheckbox) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.count) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "view-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "view-menu-button"}) {
+					{ tr(ctx, "Open") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "Appearance") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "status_bar",
+					Checked:  true,
+					OnChange: moja.Post("toggle"),
+				}) {
+					{ tr(ctx, "Status Bar") }
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "activity_bar",
+					Disabled: true,
+				}) {
+					{ tr(ctx, "Activity Bar") }
+				}
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "panel",
+					OnChange: moja.Post("toggle"),
+				}) {
+					{ tr(ctx, "Panel") }
+				}
+			}
+		}
+		<p id="view-menu-last" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			if d.last != "" {
+				if d.checked {
+					{ tr(ctx, "%{item} is %{state}", "item", d.last, "state", tr(ctx, "on")) }
+				} else {
+					{ tr(ctx, "%{item} is %{state}", "item", d.last, "state", tr(ctx, "off")) }
+				}
+			} else {
+				{ tr(ctx, "Nothing changed yet") }
+			}
+		</p>
+	</div>
+}
+
+type dropdownExtrasRadio struct {
+	position string
+	changes  int
+}
+
+func (d *dropdownExtrasRadio) handle(e *Event) {
+	if e.Name == "position" && e.get("group") == "position" {
+		d.position = e.get("value")
+		d.changes++
+	}
+}
+
+templ (d *dropdownExtrasRadio) view() {
+	<div id="example" class="flex flex-col items-start gap-4">
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "position-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "position-menu-button"}) {
+					{ tr(ctx, "Open") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "Panel Position") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "position",
+					Value:    "bottom",
+					OnChange: moja.Post("position"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "top"}) {
+						{ tr(ctx, "Top") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "bottom"}) {
+						{ tr(ctx, "Bottom") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "right"}) {
+						{ tr(ctx, "Right") }
+					}
+				}
+			}
+		}
+		<p id="position-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ tr(ctx, "Position: %{value}", "value", d.position) }
+		</p>
+	</div>
+}
+
+type dropdownExtrasSubMenu struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (d *dropdownExtrasSubMenu) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasSubMenu) handle(e *Event) {
+	if e.Name == "choose" {
+		d.chosen = e.get("value")
+		d.count++
+	}
+}
+
+templ (d *dropdownExtrasSubMenu) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{ID: "tools-menu"}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "tools-menu-button"}) {
+					{ tr(ctx, "Open") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+					{ tr(ctx, "New Tab") }
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘T
+					}
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+					{ tr(ctx, "New Window") }
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘N
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuSub(ui.PartProps{}) {
+					@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+						{ tr(ctx, "More Tools") }
+					}
+					@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: "w-52"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "save_page"}) {
+							{ tr(ctx, "Save Page...") }
+							@ui.DropdownMenuShortcut(ui.PartProps{}) {
+								⌘S
+							}
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "shortcut"}) {
+							{ tr(ctx, "Create Shortcut...") }
+						}
+						@ui.DropdownMenuSeparator(ui.PartProps{})
+						@ui.DropdownMenuSub(ui.PartProps{}) {
+							@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {
+								{ tr(ctx, "Developer") }
+							}
+							@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{}) {
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "inspect"}) {
+									{ tr(ctx, "Inspect") }
+								}
+								@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "console"}) {
+									{ tr(ctx, "Console") }
+								}
+							}
+						}
+					}
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post("choose"), Value: "settings"}) {
+					{ tr(ctx, "Settings") }
+				}
+			}
+		}
+		<p id="tools-menu-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.count) }>
+			if d.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", d.chosen) }
+			} else {
+				{ tr(ctx, "Nothing chosen yet") }
+			}
+		</p>
+	</div>
+}
+
+type dropdownExtrasServerState struct {
+	ticks   int
+	ruler   bool
+	theme   string
+	changes int
+}
+
+func (d *dropdownExtrasServerState) tick(n int) { d.ticks = n }
+
+func (d *dropdownExtrasServerState) handle(e *Event) {
+	switch e.Name {
+	case "ruler":
+		d.ruler = e.get("checked") == "true"
+		d.changes++
+	case "theme":
+		d.theme = e.get("value")
+		d.changes++
+	case "set":
+		d.ruler = e.get("ruler") == "true"
+		d.theme = e.get("theme")
+	}
+}
+
+templ (d *dropdownExtrasServerState) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(d.ticks) }>
+		@ui.DropdownMenu(ui.DropdownMenuProps{
+			ID: "server-menu",
+			Attrs: ui.DropdownMenuState(ui.DropdownMenuStateProps{
+				Checked: map[string]bool{"ruler": d.ruler},
+				Values:  map[string]string{"theme": d.theme},
+			}),
+		}) {
+			@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", ID: "server-menu-button"}) {
+					{ tr(ctx, "View") }
+					@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+			}
+			@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-56"}) {
+				@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+					Value:    "ruler",
+					Checked:  d.ruler,
+					OnChange: moja.Post("ruler"),
+				}) {
+					{ tr(ctx, "Show Ruler") }
+				}
+				@ui.DropdownMenuSeparator(ui.PartProps{})
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+					{ tr(ctx, "Theme") }
+				}
+				@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+					Name:     "theme",
+					Value:    d.theme,
+					OnChange: moja.Post("theme"),
+				}) {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "light"}) {
+						{ tr(ctx, "Light") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "dark"}) {
+						{ tr(ctx, "Dark") }
+					}
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "system"}) {
+						{ tr(ctx, "System") }
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-on", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "true",
+					"phx-value-theme": "dark",
+				}),
+			}) {
+				{ tr(ctx, "Ruler on, theme dark") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID: "server-set-off", Variant: "outline", Size: "sm",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{
+					"phx-value-ruler": "false",
+					"phx-value-theme": "light",
+				}),
+			}) {
+				{ tr(ctx, "Ruler off, theme light") }
+			}
+		</div>
+		<p id="server-state" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Ruler: %{ruler}, theme: %{theme}", "ruler", strconv.FormatBool(d.ruler), "theme", d.theme) }
+		</p>
+		<p id="server-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(d.changes) }>
+			{ tr(ctx, "Changes made in the menu: %{count}", "count", d.changes) }
+		</p>
+	</div>
+}

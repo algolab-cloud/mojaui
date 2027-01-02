@@ -1,0 +1,286 @@
+package examples
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("emoji_picker/basic", func() Example { return &emojiPickerBasic{} })
+	live("emoji_picker/message", func() Example { return &emojiPickerMessage{} })
+	live("emoji_picker/reactions", func() Example { return emojiPickerNewReactions() })
+	live("emoji_picker/field", func() Example { return &emojiPickerField{icon: "🌱"} })
+	live("emoji_picker/custom", func() Example { return &emojiPickerCustom{} })
+	static("emoji_picker/looks", emojiPickerLooks)
+}
+
+type emojiPickerBasic struct {
+	emoji string
+	name  string
+}
+
+func (b *emojiPickerBasic) handle(e *Event) {
+	if e.Name == "chosen" {
+		b.emoji = e.get("emoji")
+		b.name = e.get("name")
+	}
+}
+
+templ (b *emojiPickerBasic) view() {
+	<div id="example" class="flex w-full flex-col items-center gap-4">
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:  ui.Control{ID: "example-picker"},
+			OnSelect: moja.Post("chosen"),
+		})
+		<p class="h-5 text-sm text-muted-foreground">
+			if b.emoji != "" {
+				<span>{ b.emoji } { b.name }</span>
+			}
+		</p>
+	</div>
+}
+
+type emojiPickerMessage struct {
+	text string
+	sent []string
+}
+
+func (m *emojiPickerMessage) handle(e *Event) {
+	switch e.Name {
+	case "write":
+		m.text = e.get("text")
+	case "send":
+		text := strings.TrimSpace(e.get("text"))
+		if text == "" {
+			return
+		}
+		m.text = ""
+		m.sent = append(m.sent, text)
+		if len(m.sent) > 3 {
+			m.sent = m.sent[len(m.sent)-3:]
+		}
+	}
+}
+
+templ (m *emojiPickerMessage) view() {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		for _, text := range m.sent {
+			<p class="max-w-[80%] justify-self-end rounded-lg bg-primary px-3 py-2 text-sm break-words text-primary-foreground">
+				{ text }
+			</p>
+		}
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("write"))... }
+			{ moja.On("submit", moja.Post("send"))... }
+			class="grid gap-2 rounded-lg border p-2"
+		>
+			@ui.Textarea(ui.TextareaProps{
+				Control: ui.Control{ID: "example-text", Name: "text", Value: m.text},
+				Attrs: templ.Attributes{
+					"rows":        "2",
+					"aria-label":  tr(ctx, "Message"),
+					"placeholder": tr(ctx, "Write a message"),
+				},
+			})
+			<div class="flex justify-between">
+				@ui.EmojiButton(ui.EmojiButtonProps{
+					ID:       "example-emoji",
+					Into:     "#example-text",
+					KeepOpen: true,
+				})
+				@ui.Button(ui.ButtonProps{
+					Type:  "submit",
+					Size:  "icon",
+					Label: tr(ctx, "Send"),
+				}) {
+					@ui.Icon(ui.IconProps{Name: "send"})
+				}
+			</div>
+		</form>
+	</div>
+}
+
+type emojiPickerReactions struct {
+	reactions []ui.EmojiReactionsItem
+}
+
+func emojiPickerNewReactions() *emojiPickerReactions {
+	return &emojiPickerReactions{
+		reactions: []ui.EmojiReactionsItem{
+			{Emoji: "👍", Count: 4, Mine: true},
+			{Emoji: "🎉", Count: 2, Mine: false},
+			{Emoji: "❤️", Count: 1, Mine: false},
+		},
+	}
+}
+
+func (r *emojiPickerReactions) handle(e *Event) {
+	if e.Name != "react" {
+		return
+	}
+	emoji := e.get("emoji")
+	if emoji == "" {
+		return
+	}
+	idx := slices.IndexFunc(r.reactions, func(one ui.EmojiReactionsItem) bool {
+		return one.Emoji == emoji
+	})
+	if idx < 0 {
+		r.reactions = append(r.reactions, ui.EmojiReactionsItem{Emoji: emoji, Count: 1, Mine: true})
+		return
+	}
+	one := r.reactions[idx]
+	if one.Mine && one.Count == 1 {
+		r.reactions = slices.Delete(r.reactions, idx, idx+1)
+		return
+	}
+	if one.Mine {
+		one.Count--
+	} else {
+		one.Count++
+	}
+	one.Mine = !one.Mine
+	r.reactions[idx] = one
+}
+
+templ (r *emojiPickerReactions) view() {
+	<div id="example" class="grid w-full max-w-md gap-2">
+		<p class="w-fit rounded-lg bg-muted px-3 py-2 text-sm">
+			{ tr(ctx, "The new kitchen opens on Monday. Breakfast is on us!") }
+		</p>
+		@ui.EmojiReactions(ui.EmojiReactionsProps{
+			ID:        "example-reactions",
+			Reactions: r.reactions,
+			OnToggle:  moja.Post("react"),
+		})
+	</div>
+}
+
+type emojiPickerField struct {
+	icon  string
+	name  string
+	saved string
+}
+
+func (f *emojiPickerField) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		f.icon = e.get("icon")
+		f.name = e.get("name")
+	case "save":
+		f.icon = e.get("icon")
+		f.name = e.get("name")
+		f.saved = f.icon + " " + f.name
+	}
+}
+
+templ (f *emojiPickerField) view() {
+	<form
+		id="example"
+		{ moja.On("change", moja.Post("change"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+		class="grid w-full max-w-sm gap-3"
+	>
+		@ui.Label(ui.LabelProps{For: "example-name"}) {
+			{ tr(ctx, "Name of the project") }
+		}
+		<div class="flex gap-2">
+			@ui.EmojiButton(ui.EmojiButtonProps{
+				ID:      "example-icon",
+				Label:   tr(ctx, "Icon of the project"),
+				Name:    "icon",
+				Value:   f.icon,
+				Variant: "outline",
+			})
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name", Name: "name", Value: f.name},
+			})
+			@ui.Button(ui.ButtonProps{Type: "submit"}) {
+				{ tr(ctx, "Save") }
+			}
+		</div>
+		if f.saved != "" {
+			<p role="status" class="text-sm text-muted-foreground">{ f.saved }</p>
+		}
+	</form>
+}
+
+type emojiPickerCustom struct {
+	chosen string
+}
+
+func (c *emojiPickerCustom) handle(e *Event) {
+	if e.Name == "chosen" {
+		if custom := e.get("custom"); custom != "" {
+			c.chosen = custom
+		} else {
+			c.chosen = e.get("emoji")
+		}
+	}
+}
+
+templ (c *emojiPickerCustom) view() {
+	<div id="example" class="flex w-full flex-col items-center gap-4">
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-picker"},
+			OnSelect:    moja.Post("chosen"),
+			Recent:      new(0),
+			CustomLabel: tr(ctx, "Our team"),
+			Custom: []ui.EmojiPickerCustom{
+				{
+					ID:    "logo",
+					Label: tr(ctx, "Our logo"),
+					Src:   "/images/logo.svg",
+					Words: []string{"mark"},
+				},
+				{
+					ID:    "balloon",
+					Label: tr(ctx, "Day out"),
+					Src:   "/images/photo.webp",
+				},
+			},
+		})
+		<p class="h-5 text-sm text-muted-foreground">{ c.chosen }</p>
+	</div>
+}
+
+templ emojiPickerLooks() {
+	<div id="example" class="flex flex-wrap items-start justify-center gap-6">
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-small"},
+			Label:       tr(ctx, "Small"),
+			Size:        "sm",
+			Columns:     7,
+			Tabs:        "bottom",
+			Groups:      []string{"nature", "food", "travel"},
+			Recent:      new(0),
+			HideTones:   true,
+			HidePreview: true,
+			GridClass:   "h-48",
+		})
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:   ui.Control{ID: "example-large"},
+			Label:     tr(ctx, "Large"),
+			Size:      "lg",
+			Columns:   6,
+			Tabs:      "none",
+			Recent:    new(0),
+			GridClass: "h-56",
+		})
+		@ui.EmojiPicker(ui.EmojiPickerProps{
+			Control:     ui.Control{ID: "example-few"},
+			Label:       tr(ctx, "How was it?"),
+			Emojis:      []string{"😍", "🙂", "😐", "🙁", "😡"},
+			Columns:     5,
+			Size:        "lg",
+			HideSearch:  true,
+			HideTones:   true,
+			HidePreview: true,
+			GridClass:   "h-auto",
+		})
+	</div>
+}

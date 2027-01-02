@@ -1,0 +1,27 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["spinner"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.Spinner(ui.SpinnerProps{})
+		case "sm":
+			return ui.Spinner(ui.SpinnerProps{Size: "sm"})
+		case "lg":
+			return ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		case "xl":
+			return ui.Spinner(ui.SpinnerProps{Size: "xl"})
+		case "label and class":
+			return ui.Spinner(ui.SpinnerProps{Label: "Saving", Class: "text-muted-foreground"})
+		case "dots":
+			return ui.Spinner(ui.SpinnerProps{Variant: "dots", Size: "lg"})
+		case "bars":
+			return ui.Spinner(ui.SpinnerProps{Variant: "bars", Size: "sm"})
+		case "grid":
+			return ui.Spinner(ui.SpinnerProps{Variant: "grid", Size: "xl", Label: "Checking"})
+		}
+		return nil
+	}
+}

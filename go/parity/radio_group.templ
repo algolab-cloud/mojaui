@@ -1,0 +1,51 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["radio_group"] = func(name string) templ.Component {
+		switch name {
+		case "custom inner block":
+			return radioGroupCustomInner()
+		case "custom item id and class":
+			return ui.RadioGroup(ui.RadioGroupProps{
+				Control: ui.Control{ID: "rg", Value: "a"},
+				Attrs:   templ.Attributes{"aria-label": "Custom"},
+				Items:   []ui.RadioGroupOption{{Value: "a", ID: "custom-a", Label: "A", Class: "mt-2"}},
+			})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 3 {
+				return nil
+			}
+			return ui.RadioGroup(ui.RadioGroupProps{
+				Control:     ui.Control{ID: "rg", Name: "rg", Value: "a"},
+				Variant:     look[0],
+				Orientation: look[1],
+				Size:        look[2],
+				Attrs:       templ.Attributes{"aria-label": "Pick"},
+				Items: []ui.RadioGroupOption{
+					{Value: "a", Label: "Alpha", Description: "First"},
+					{Value: "b", Label: "Beta", Disabled: true},
+				},
+			})
+		}
+	}
+}
+
+templ radioGroupCustomInner() {
+	@ui.RadioGroup(ui.RadioGroupProps{
+		Control: ui.Control{ID: "rg", Name: "rg", Value: "x"},
+		Attrs:   templ.Attributes{"aria-label": "Custom"},
+	}) {
+		<div class="flex items-center gap-3">
+			@ui.RadioGroupItem(ui.RadioGroupItemProps{ID: "rg-x", Name: "rg", Value: "x", Selected: "x"})
+			@ui.Label(ui.LabelProps{For: "rg-x"}) {
+				X
+			}
+		</div>
+	}
+}

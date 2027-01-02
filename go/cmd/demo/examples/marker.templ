@@ -1,0 +1,229 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("marker/status", markerStatus)
+	live("marker/shimmer", func() Example { return &markerShimmer{working: true} })
+	static("marker/variants", markerVariants)
+	static("marker/separator", markerSeparator)
+	static("marker/border", markerBorder)
+	static("marker/with_icon", markerWithIcon)
+	live("marker/links_buttons", func() Example { return &markerLinksButtons{} })
+	static("marker/rtl", markerRTL)
+}
+
+templ markerStatus() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Searching the notes…") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Notes found · %{count} matches", "count", 3) }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Href: "#results"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Show all results") }
+			}
+		}
+	</div>
+}
+
+type markerShimmer struct {
+	working bool
+}
+
+func (m *markerShimmer) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.working = !m.working
+	}
+}
+
+templ (m *markerShimmer) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col items-start gap-4 p-6">
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			if !m.working {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "check"})
+				}
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{Shimmer: m.working}) {
+				if m.working {
+					{ tr(ctx, "Reading 12 invoices…") }
+				} else {
+					{ tr(ctx, "12 invoices read") }
+				}
+			}
+		}
+		@ui.Button(ui.ButtonProps{
+			ID:      "example-toggle",
+			Variant: "outline",
+			Size:    "sm",
+			Attrs:   moja.OnClick(moja.Post("toggle")),
+		}) {
+			if m.working {
+				{ tr(ctx, "Finish") }
+			} else {
+				{ tr(ctx, "Start again") }
+			}
+		}
+	</div>
+}
+
+templ markerVariants() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "A quiet note") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "A separator") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "A row with a line under it") }
+			}
+		}
+	</div>
+}
+
+templ markerSeparator() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-6 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Today") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Unread") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Session ended") }
+			}
+		}
+	</div>
+}
+
+templ markerBorder() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Monday") }
+			}
+		}
+		<p class="text-sm">{ tr(ctx, "Order placed and paid.") }</p>
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "calendar"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Tuesday") }
+			}
+		}
+		<p class="text-sm">{ tr(ctx, "Parcel handed to the driver.") }</p>
+	</div>
+}
+
+templ markerWithIcon() {
+	{{
+		rows := []struct{ name, text string }{
+			{"user", tr(ctx, "The chat was given to the front desk")},
+			{"file-text", tr(ctx, "A receipt was attached")},
+			{"circle-check", tr(ctx, "The request was closed")},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		for _, r := range rows {
+			@ui.Marker(ui.MarkerProps{}) {
+				@ui.MarkerIcon(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: r.name})
+				}
+				@ui.MarkerContent(ui.MarkerContentProps{}) {
+					{ r.text }
+				}
+			}
+		}
+	</div>
+}
+
+type markerLinksButtons struct {
+	shown bool
+}
+
+func (m *markerLinksButtons) handle(e *Event) {
+	if e.Name == "toggle" {
+		m.shown = !m.shown
+	}
+}
+
+templ (m *markerLinksButtons) view() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Href: "#history"}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "external-link"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Open the full history") }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{
+			Type:  "button",
+			Attrs: moja.Attrs(moja.OnClick(moja.Post("toggle")), templ.Attributes{"aria-expanded": strconv.FormatBool(m.shown)}),
+		}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "What changed?") }
+			}
+		}
+		if m.shown {
+			<p class="text-sm">{ tr(ctx, "The delivery day moved to Friday.") }</p>
+		}
+	</div>
+}
+
+templ markerRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-3">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ "اليوم" }
+			}
+		}
+		@ui.Marker(ui.MarkerProps{}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "check"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ "تم تسليم الطلب" }
+			}
+		}
+	</div>
+}

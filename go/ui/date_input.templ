@@ -1,0 +1,217 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// DateInputProps configures a date typed by its parts, with an optional calendar popover.
+// Control.Value, Min and Max use ISO dates ("2026-12-22").
+type DateInputProps struct {
+	// Control.ID is the id of the first part, so a Label's For focuses it.
+	Control
+	// Min and Max bound the date ("YYYY-MM-DD").
+	Min string
+	Max string
+	// Order sets the part order: "dmy", "mdy" or "ymd". Empty follows the locale.
+	Order string
+	// Calendar adds a button beside the parts that opens a calendar popover.
+	Calendar bool
+	// Caption is the calendar's caption: "dropdown" (default) or "label".
+	Caption string
+	// Size: default (h-9) or sm (h-8).
+	Size     string
+	Required bool
+	// Label is the group's name when no Field or visible Label names it.
+	Label string
+	// Class goes to the box, Attrs to the wrapper (except aria-describedby and aria-invalid).
+	Class string
+	Attrs templ.Attributes
+}
+
+// DateInput is a date field made of spin-button parts for day, month and year.
+func DateInput(p DateInputProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	p.Caption = or(p.Caption, "dropdown")
+	classes, err := timeInputBoxStyles.Classes(p.Size)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("DateInput: %w", err))
+	case p.ID == "":
+		return failed(errors.New("DateInput: needs an ID"))
+	case p.Order != "" && !slices.Contains([]string{"dmy", "mdy", "ymd"}, p.Order):
+		return failed(fmt.Errorf("DateInput %q: Order %q must be dmy, mdy or ymd", p.ID, p.Order))
+	case p.Caption != "label" && p.Caption != "dropdown":
+		return failed(fmt.Errorf("DateInput %q: Caption %q must be label or dropdown", p.ID, p.Caption))
+	}
+	return dateInput(p, moja.CN(classes, p.Class))
+}
+
+type dateInputMessages struct {
+	High       *string `json:"high"`
+	Impossible string  `json:"impossible"`
+	Incomplete string  `json:"incomplete"`
+	Low        *string `json:"low"`
+}
+
+func dateInputParse(s string) (time.Time, string, bool) {
+	if len(s) != 10 {
+		return time.Time{}, "", false
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		return time.Time{}, "", false
+	}
+	return t, t.Format("2006-01-02"), true
+}
+
+func dateInputOrder(pattern string) string {
+	names := []string{"day", "month", "year"}
+	pos := func(name string) int {
+		if i := strings.Index(pattern, "{"+name+"}"); i >= 0 {
+			return i
+		}
+		return 99
+	}
+	slices.SortStableFunc(names, func(a, b string) int { return pos(a) - pos(b) })
+	var b strings.Builder
+	for _, n := range names {
+		b.WriteByte(n[0])
+	}
+	return b.String()
+}
+
+func dateInputShow(t time.Time, order string) string {
+	out := make([]string, 0, len(order))
+	for i := range len(order) {
+		switch order[i] {
+		case 'd':
+			out = append(out, fmt.Sprintf("%02d", t.Day()))
+		case 'm':
+			out = append(out, fmt.Sprintf("%02d", int(t.Month())))
+		case 'y':
+			out = append(out, strconv.Itoa(t.Year()))
+		}
+	}
+	return strings.Join(out, "/")
+}
+
+templ dateInput(p DateInputProps, boxClass string) {
+	{{
+		valTime, val, hasVal := dateInputParse(p.Value)
+		minTime, minStr, hasMin := dateInputParse(p.Min)
+		maxTime, maxStr, hasMax := dateInputParse(p.Max)
+		order := p.Order
+		if order == "" {
+			order = dateInputOrder(moja.T(ctx, "{day}/{month}/{year}"))
+		}
+
+		var dayNum, monthNum, yearNum *int
+		var dayText, monthText, yearText string
+		if hasVal {
+			d, m, y := valTime.Day(), int(valTime.Month()), valTime.Year()
+			dayNum, monthNum, yearNum = new(d), new(m), new(y)
+			dayText = fmt.Sprintf("%02d", d)
+			monthText = fmt.Sprintf("%02d", m)
+			yearText = strconv.Itoa(y)
+		}
+
+		all := map[byte]timeInputPart{
+			'd': {
+				part: "day", label: moja.T(ctx, "Day"), placeholder: moja.T(ctx, "dd"),
+				text: dayText, number: dayNum, min: 1, max: 31,
+			},
+			'm': {
+				part: "month", label: moja.T(ctx, "Month"), placeholder: moja.T(ctx, "mm"),
+				text: monthText, number: monthNum, min: 1, max: 12,
+			},
+			'y': {
+				part: "year", label: moja.T(ctx, "Year"), placeholder: moja.T(ctx, "yyyy"),
+				text: yearText, number: yearNum, min: 1, max: 9999,
+			},
+		}
+
+		parts := make([]timeInputPart, 0, len(order))
+		for i := range len(order) {
+			pt := all[order[i]]
+			if i > 0 {
+				pt.separator = "/"
+			}
+			parts = append(parts, pt)
+		}
+
+		msgs := dateInputMessages{
+			Incomplete: moja.T(ctx, "Finish the date."),
+			Impossible: moja.T(ctx, "That date does not exist."),
+		}
+		if hasMin {
+			msgs.Low = new(moja.T(ctx, "Choose %{date} or later.", "date", dateInputShow(minTime, order)))
+		}
+		if hasMax {
+			msgs.High = new(moja.T(ctx, "Choose %{date} or earlier.", "date", dateInputShow(maxTime, order)))
+		}
+
+		var calendar templ.Component
+		if p.Calendar {
+			calendar = dateInputCalendar(p, val, minStr, maxStr)
+		}
+	}}
+	@timeInputSegments(timeInputSegmentsProps{
+		Control:  p.Control,
+		kind:     "date",
+		value:    val,
+		min:      minStr,
+		max:      maxStr,
+		step:     1,
+		periods:  []string{},
+		messages: msgs,
+		parts:    parts,
+		required: p.Required,
+		label:    p.Label,
+		boxClass: boxClass,
+		attrs:    p.Attrs,
+		addon:    calendar,
+	})
+}
+
+// dateInputCalendar is the button beside the parts and the calendar that it opens.
+templ dateInputCalendar(p DateInputProps, value, minDate, maxDate string) {
+	@Popover(PopoverProps{
+		ID:    p.ID + "-picker",
+		Attrs: templ.Attributes{"data-segments-picker": true},
+	}) {
+		@PopoverTrigger(PopoverTriggerProps{
+			For:     p.ID + "-picker",
+			Variant: "ghost",
+			Size:    "icon-sm",
+			Label:   moja.T(ctx, "Choose a date"),
+			Class:   moja.CN("shrink-0 text-muted-foreground", when(p.Size == "sm", "size-7")),
+			Attrs:   templ.Attributes{"disabled": p.Disabled},
+		}) {
+			@Icon(IconProps{Name: "calendar"})
+		}
+		@PopoverContent(PopoverContentProps{
+			For:   p.ID + "-picker",
+			Align: "end",
+			Class: "w-auto p-0",
+			Attrs: templ.Attributes{
+				"aria-label":    moja.T(ctx, "Choose a date"),
+				"initial-focus": "ui-calendar-day[tabindex='0']",
+			},
+		}) {
+			@Calendar(CalendarProps{
+				ID:      p.ID + "-calendar",
+				Value:   value,
+				Min:     minDate,
+				Max:     maxDate,
+				Caption: p.Caption,
+			})
+		}
+	}
+}

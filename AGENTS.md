@@ -38,6 +38,8 @@ docs/                   The Phoenix app moja_ui_docs (the docs site and the
                         component render tests, docs/test/)
 docs/decisions/         Decision records, one file per decision
 e2e/                    Playwright Test: behaviour, axe, screenshots
+go/                     The Go edition (templ and htmx): moja/ (core), ui/ (components),
+                        parity/, cmd/demo/. See go/README.md and go/PORTING.md
 proofs/                 Throwaway lab apps for the phase 0 proofs
 test/                   ExUnit for the core and the installer
 scripts/                Shell scripts (name gate, install check, e2e in Docker)
@@ -54,6 +56,10 @@ Run these from the repository root unless a `cd` says otherwise.
 | Docs app and component render tests | `cd docs && mix precommit` |
 | JavaScript tests (contract, runtime, build) | `cd js && pnpm test` |
 | Browser tests, three engines | `cd e2e && npx playwright test` |
+| Go edition: core and parity with LiveView | `cd go && go test ./...` |
+| Go edition: one component, after a change to it in either edition | `cd go && go run ./internal/check <name>` |
+| Go edition on the docs site, after a change to its examples or props | `cd go && go run ./internal/site` (`-check` to check) |
+| Go edition in the browser | `cd e2e && npx playwright test -c playwright.go.config.ts` |
 | Rebuild generated files | `mix moja_ui.registry.build` and `cd js && pnpm build` |
 | Check generated files are current | `mix moja_ui.registry.build --check` and `cd js && pnpm build --check` |
 | Lint the registry sources | `mix moja_ui.lint --registry` |
@@ -78,7 +84,7 @@ Several agents may work in this checkout at once. To keep out of each other's wa
 - **Generated files** are built, never edited by hand, and do not count against
   your scope: `priv/registry/registry.json`, `priv/registry/gettext/moja_ui.pot`,
   `priv/registry/gettext/*/LC_MESSAGES/*.po`, `js/src/sdk-contract.json`, and
-  everything under `priv/static/moja_ui/`. Any card may regenerate them.
+  everything under `priv/static/moja_ui/` and `docs/priv/go/`. Any card may regenerate them.
 - **Parts, not shared files.** A component owns its own `.ex`, `.json`, `en` and
   `sw` `.po` parts, examples, render test, Playwright file and, for class C, its
   widget entry and contract part (`CONVENTIONS.md`, "Parts"). Two cards in one

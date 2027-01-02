@@ -1,0 +1,134 @@
+package examples
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("reasoning/demo", func() Example { return &reasoningDemo{open: true} })
+	static("reasoning/folded", reasoningFolded)
+}
+
+func reasoningDemoThought(ctx context.Context) string {
+	return tr(
+		ctx,
+		"The bus leaves at 06:30 and needs four hours. The meeting starts at 11:00, so there is half an hour to spare.\n\nThe road floods in April. Then the ride took six hours last year, which is too late. The bus of the evening before is safer.",
+	)
+}
+
+type reasoningDemo struct {
+	started  bool
+	text     string
+	words    []string
+	thinking bool
+	open     bool
+}
+
+func (r *reasoningDemo) handle(e *Event) {
+	switch e.Name {
+	case "think":
+		if r.thinking {
+			return
+		}
+		r.started = true
+		r.text = ""
+		r.words = strings.Split(reasoningDemoThought(e.ctx), " ")
+		r.thinking = true
+		r.open = true
+		e.after(200*time.Millisecond, "word", nil)
+	case "word":
+		if len(r.words) == 0 {
+			r.thinking = false
+			r.open = false
+			return
+		}
+		r.text += r.words[0] + " "
+		r.words = r.words[1:]
+		e.after(70*time.Millisecond, "word", nil)
+	case "open":
+		r.open = e.get("open") == "true"
+	}
+}
+
+templ (r *reasoningDemo) view() {
+	{{
+		text := r.text
+		if !r.started {
+			text = reasoningDemoThought(ctx)
+		}
+		paragraphs := strings.Split(text, "\n\n")
+		iconName := "circle-check"
+		iconClass := ""
+		if r.thinking {
+			iconName = "loader-circle"
+			iconClass = "animate-spin motion-reduce:animate-none"
+		}
+	}}
+	<div id="example" class="flex min-h-80 w-full max-w-md flex-col gap-4 text-sm leading-relaxed">
+		@ui.Collapsible(ui.CollapsibleProps{
+			ID:           "example-thought",
+			Open:         r.open,
+			OnOpenChange: moja.Post("open"),
+		}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				For:          "example-thought",
+				Open:         r.open,
+				OnOpenChange: moja.Post("open"),
+				Class:        "flex w-fit items-center gap-2 rounded-md text-muted-foreground transition-colors hover:text-foreground",
+			}) {
+				@ui.Icon(ui.IconProps{Name: iconName, Class: iconClass})
+				@ui.MarkerContent(ui.MarkerContentProps{Shimmer: r.thinking}) {
+					if r.thinking {
+						{ tr(ctx, "Thinking…") }
+					} else {
+						{ tr(ctx, "Thought for 4 seconds") }
+					}
+				}
+				@ui.Icon(ui.IconProps{
+					Name:  "chevron-right",
+					Class: "-ms-1 transition-transform in-[[open]>summary]:rotate-90 motion-reduce:transition-none rtl:-scale-x-100",
+				})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "ms-2 mt-2 space-y-3 border-s ps-4 text-muted-foreground"}) {
+				for _, p := range paragraphs {
+					<p>{ p }</p>
+				}
+			}
+		}
+		if !r.thinking {
+			<p>
+				{ tr(ctx, "Take the evening bus on the 13th. In April the morning one may come too late.") }
+			</p>
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "mt-auto self-start",
+			Attrs:   moja.OnClick(moja.Post("think")),
+		}) {
+			{ tr(ctx, "Play again") }
+		}
+	</div>
+}
+
+templ reasoningFoldedText() {
+	{ tr(ctx, "Two suppliers have the part. One is cheaper, the other delivers this week. The machine stands still, so days cost more than the part.") }
+}
+
+templ reasoningFolded() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-thought",
+				Title:    tr(ctx, "Thought"),
+				Duration: "12 s",
+				Content:  reasoningFoldedText(),
+			})
+		}
+	</div>
+}

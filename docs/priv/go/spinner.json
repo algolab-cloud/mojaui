@@ -1,0 +1,50 @@
+{
+ "examples": {
+  "badge": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerBadge() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-3\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Size: \"sm\"})\n\t\t\tSyncing\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Size: \"sm\"})\n\t\t\tChecking\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Size: \"sm\"})\n\t\t\tWaiting\n\t\t}\n\t</div>\n}\n",
+  "button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerButton() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-3\">\n\t\t@ui.Button(ui.ButtonProps{Loading: true}) {\n\t\t\tSaving\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Loading: true, Variant: \"outline\"}) {\n\t\t\tSending\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Loading: true, Variant: \"secondary\"}) {\n\t\t\tLoading\n\t\t}\n\t</div>\n}\n",
+  "custom": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerCustom() {\n\t<div id=\"example\" class=\"flex items-center gap-6\">\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"lg\"})\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"lg\", Class: \"text-muted-foreground\"})\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"lg\", Class: \"text-success [animation-duration:2s]\"})\n\t</div>\n}\n",
+  "empty": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerEmpty() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Empty(ui.EmptyProps{}) {\n\t\t\t@ui.EmptyHeader(ui.PartProps{}) {\n\t\t\t\t@ui.EmptyMedia(ui.EmptyMediaProps{Variant: \"icon\"}) {\n\t\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t\t}\n\t\t\t\t@ui.EmptyTitle(ui.PartProps{}) {\n\t\t\t\t\tPreparing your report\n\t\t\t\t}\n\t\t\t\t@ui.EmptyDescription(ui.PartProps{}) {\n\t\t\t\t\tThis can take a minute. You can leave the page.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "inline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerInline() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-6 p-6\">\n\t\t<div class=\"flex items-center gap-2 text-sm text-muted-foreground\">\n\t\t\t@ui.Spinner(ui.SpinnerProps{Label: \"Searching\"})\n\t\t\t<span aria-hidden=\"true\">Searching</span>\n\t\t</div>\n\t\t@ui.Button(ui.ButtonProps{Disabled: true, Variant: \"secondary\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Label: \"Saving\"})\n\t\t\tSaving\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Size: \"sm\", Label: \"Syncing\"})\n\t\t\tSyncing\n\t\t}\n\t</div>\n}\n",
+  "input_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerInputGroup() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"q\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerRTL() {\n\t<p id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex items-center gap-2 text-sm\">\n\t\t@ui.Spinner(ui.SpinnerProps{Label: \"جارٍ التحميل\"})\n\t\tجارٍ تجهيز الطلب\n\t</p>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerSizes() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-6 p-6\">\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"sm\"})\n\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"lg\"})\n\t\t@ui.Spinner(ui.SpinnerProps{Size: \"xl\"})\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl spinnerVariants() {\n\t<div id=\"example\" class=\"grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6\">\n\t\tfor _, size := range spinnerSizesList {\n\t\t\tfor _, variant := range spinnerVariantsList {\n\t\t\t\t@ui.Spinner(ui.SpinnerProps{Variant: variant, Size: size})\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nvar (\n\tspinnerSizesList    = []string{\"default\", \"lg\", \"xl\"}\n\tspinnerVariantsList = []string{\"ring\", \"dots\", \"bars\", \"grid\"}\n)\n"
+ },
+ "parts": [
+  {
+   "name": "Spinner",
+   "call": "Spinner(p SpinnerProps)",
+   "doc": "Spinner is a small moving sign that says something is loading.",
+   "props": "SpinnerProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "ring (the default), dots, bars or grid."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default, lg or xl."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the spoken name. Defaults to the translated word for \"Loading\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

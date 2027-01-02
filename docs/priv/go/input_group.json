@@ -1,0 +1,233 @@
+{
+ "examples": {
+  "addons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupAddons() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-link\", Value: \"https://example.com/join\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"readonly\":   true,\n\t\t\t\t\t\"aria-label\": \"Invite link\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Size: \"icon-xs\", Label: \"Copy the link\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-code\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Code\",\n\t\t\t\t\t\"placeholder\": \"Code\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"secondary\"}) {\n\t\t\t\t\tApply\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupTextarea(ui.InputGroupTextareaProps{\n\t\t\t\tControl: ui.Control{ID: \"example-message\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"rows\":        \"3\",\n\t\t\t\t\t\"aria-label\":  \"Message\",\n\t\t\t\t\t\"placeholder\": \"Ask a question\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t0 of 200\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"default\", Size: \"sm\", Class: \"ms-auto\"}) {\n\t\t\t\t\tSend\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-search\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t12 results\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\thttps://\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-site\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Website\",\n\t\t\t\t\t\"placeholder\": \"example.com\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t.com\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "block_end": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupBlockEnd() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupTextarea(ui.InputGroupTextareaProps{\n\t\t\t\tControl: ui.Control{Name: \"reply\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"rows\":        \"3\",\n\t\t\t\t\t\"aria-label\":  \"Reply\",\n\t\t\t\t\t\"placeholder\": \"Write a reply…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tUp to 160 characters\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"default\", Size: \"sm\", Class: \"ms-auto\"}) {\n\t\t\t\t\tSend\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "block_start": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupBlockStart() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-start\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tFull name\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"name\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Full name\",\n\t\t\t\t\t\"placeholder\": \"As it is on your ID\",\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-start\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tNote to the driver\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.InputGroupTextarea(ui.InputGroupTextareaProps{\n\t\t\t\tControl: ui.Control{Name: \"note\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"rows\":        \"3\",\n\t\t\t\t\t\"aria-label\":  \"Note to the driver\",\n\t\t\t\t\t\"placeholder\": \"Gate, floor or landmark\",\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupButton() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"link\", Value: \"https://example.com/r/4821\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"readonly\":   true,\n\t\t\t\t\t\"aria-label\": \"Link to share\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Size: \"icon-xs\", Label: \"Copy link\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"coupon\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Discount code\",\n\t\t\t\t\t\"placeholder\": \"Discount code\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"secondary\"}) {\n\t\t\t\t\tApply\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "custom_input": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupCustomInput() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupTextarea(ui.InputGroupTextareaProps{\n\t\t\t\tControl: ui.Control{Name: \"message\"},\n\t\t\t\tClass:   \"field-sizing-content min-h-16\",\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Message\",\n\t\t\t\t\t\"placeholder\": \"Type and watch it grow…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"default\", Size: \"sm\", Class: \"ms-auto\"}) {\n\t\t\t\t\tSend\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupDisabled() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.InputGroup(ui.InputGroupProps{Disabled: true}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-search\", Disabled: true},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Disabled: true}) {\n\t\t\t\t\tGo\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "dropdown": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupDropdown() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"find\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"example-scope\"}) {\n\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\tclass=\"inline-flex h-6 items-center gap-1 rounded-xs px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground\"\n\t\t\t\t\t\t>\n\t\t\t\t\t\t\tOrders\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-3.5\"})\n\t\t\t\t\t\t</button>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"end\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tOrders\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tCustomers\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tProducts\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupIcon() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"q\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"phone\"},\n\t\t\t\tType:    \"tel\",\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Phone number\",\n\t\t\t\t\t\"placeholder\": \"Phone number\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "inline_end": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupInlineEnd() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"weight\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"inputmode\":   \"decimal\",\n\t\t\t\t\t\"aria-label\":  \"Weight in kilograms\",\n\t\t\t\t\t\"placeholder\": \"0.0\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tkg\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "inline_start": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupInlineStart() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-start\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"email\"},\n\t\t\t\tType:    \"email\",\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Email\",\n\t\t\t\t\t\"placeholder\": \"name@example.com\",\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "kbd": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupKbd() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"docs\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search the help pages\",\n\t\t\t\t\t\"placeholder\": \"Search the help pages\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tCtrl K\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"q_ar\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"بحث\",\n\t\t\t\t\t\"placeholder\": \"ابحث في الطلبات\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"secondary\"}) {\n\t\t\t\t\tبحث\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "spinner": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupSpinner() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"check\", Value: \"corner-supplies\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"readonly\":   true,\n\t\t\t\t\t\"aria-label\": \"Page address\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.Spinner(ui.SpinnerProps{Label: \"Checking\"})\n\t\t\t}\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"save\", Disabled: true},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Note\",\n\t\t\t\t\t\"placeholder\": \"Saving your note…\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.Spinner(ui.SpinnerProps{Label: \"Saving\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "text": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupText() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-4\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tTZS\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"price\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"inputmode\":   \"numeric\",\n\t\t\t\t\t\"aria-label\":  \"Price in shillings\",\n\t\t\t\t\t\"placeholder\": \"0\",\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"address\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Page address\",\n\t\t\t\t\t\"placeholder\": \"your-shop\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"inline-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t.example.com\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "textarea": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupTextarea() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-start\", Class: \"border-b\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\tdelivery-note.txt\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Size: \"icon-xs\", Class: \"ms-auto\", Label: \"Copy\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.InputGroupTextarea(ui.InputGroupTextareaProps{\n\t\t\t\tControl: ui.Control{Name: \"doc\", Value: \"Two cartons, leave at the front desk.\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"rows\":       \"5\",\n\t\t\t\t\t\"aria-label\": \"Delivery note\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: \"block-end\"}) {\n\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\tLine 1, column 1\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: \"default\", Size: \"sm\", Class: \"ms-auto\"}) {\n\t\t\t\t\tSave\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGroupWithField() {\n\t{{\n\t\tname := ui.FieldProps{ID: \"example-name\", Name: \"name\", Label: \"Name\"}\n\t\tsite := ui.FieldProps{\n\t\t\tID:          \"example-site\",\n\t\t\tName:        \"site\",\n\t\t\tLabel:       \"Website\",\n\t\t\tDescription: \"Without the https://\",\n\t\t}\n\t\thandle := ui.FieldProps{\n\t\t\tID:     \"example-handle\",\n\t\t\tName:   \"handle\",\n\t\t\tValue:  \"amina\",\n\t\t\tLabel:  \"Handle\",\n\t\t\tErrors: []string{\"That address is taken.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(name) {\n\t\t\t@ui.Input(ui.InputProps{Control: name.Control()})\n\t\t}\n\t\t@ui.Field(site) {\n\t\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t\thttps://\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{Control: site.Control()})\n\t\t\t}\n\t\t}\n\t\t@ui.Field(handle) {\n\t\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t\t@ui.InputGroupText(ui.PartProps{}) {\n\t\t\t\t\t\t{ \"@\" }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{Control: handle.Control()})\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "InputGroup",
+   "call": "InputGroup(p InputGroupProps)",
+   "doc": "InputGroup renders the outer role=\"group\" box around an input or textarea and its addons.",
+   "props": "InputGroupProps",
+   "fields": [
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": "Disabled dims the addons (data-disabled=\"true\"). Disable the field too."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InputGroupAddon",
+   "call": "InputGroupAddon(p InputGroupAddonProps)",
+   "doc": "InputGroupAddon holds icons, text or buttons inside an InputGroup.",
+   "props": "InputGroupAddonProps",
+   "fields": [
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "inline-start (the default), inline-end, block-start or block-end."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InputGroupButton",
+   "call": "InputGroupButton(p InputGroupButtonProps)",
+   "doc": "InputGroupButton renders a Button sized to sit inside an InputGroupAddon.",
+   "props": "InputGroupButtonProps",
+   "fields": [
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "button (the default), submit or reset."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "ghost (the default), default, destructive, outline, secondary or link."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "xs (the default), sm, icon-xs or icon-sm."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name, required for icon-xs and icon-sm."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InputGroupText",
+   "call": "InputGroupText(p PartProps)",
+   "doc": "InputGroupText renders muted inline text inside an InputGroupAddon.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InputGroupInput",
+   "call": "InputGroupInput(p InputGroupInputProps)",
+   "doc": "InputGroupInput renders an Input with its own border and ring stripped.",
+   "props": "InputGroupInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "InputGroupTextarea",
+   "call": "InputGroupTextarea(p InputGroupTextareaProps)",
+   "doc": "InputGroupTextarea renders a Textarea with its own border and ring stripped.",
+   "props": "InputGroupTextareaProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

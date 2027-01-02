@@ -1,0 +1,73 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_in_email"] = func(name string) templ.Component {
+		switch name {
+		case "email default":
+			return ui.SignInEmail(ui.SignInEmailProps{
+				ID:       "se",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("send"),
+				OnChange: moja.Post("keep"),
+			})
+		case "email error loading slots":
+			return ui.SignInEmail(ui.SignInEmailProps{
+				ID:          "se",
+				FormName:    "u",
+				Email:       ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:    moja.Post("send"),
+				Error:       "Try again",
+				Loading:     true,
+				Disabled:    true,
+				Title:       "Enter email",
+				Description: "No password",
+				SubmitLabel: "Send",
+				Class:       "mt-4",
+				Logo:        signInEmailCaseLogo(),
+				Providers:   signInEmailCaseSSO(),
+				Note:        signInEmailCaseNote(),
+			})
+		case "sent countdown":
+			return ui.SignInEmail(ui.SignInEmailProps{
+				ID:       "se",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				Step:     "sent",
+				OnSubmit: moja.Post("send"),
+				OnResend: moja.Post("again"),
+				ResendIn: 12,
+				OnBack:   moja.Post("back"),
+			})
+		case "sent ready":
+			return ui.LinkSent(ui.LinkSentProps{
+				ID:       "ls",
+				Email:    "a@example.com",
+				Title:    "Check inbox",
+				OnResend: moja.Post("again"),
+				OnBack:   moja.Post("back"),
+				Loading:  true,
+			})
+		}
+		return nil
+	}
+}
+
+templ signInEmailCaseLogo() {
+	<span>L</span>
+}
+
+templ signInEmailCaseSSO() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		SSO
+	}
+}
+
+templ signInEmailCaseNote() {
+	Terms
+}

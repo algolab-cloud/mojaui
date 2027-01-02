@@ -1,0 +1,68 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_in_simple"] = func(name string) templ.Component {
+		switch name {
+		case "credentials default":
+			return ui.SignInSimple(ui.SignInSimpleProps{
+				ID:       "si",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("go"),
+				OnChange: moja.Post("keep"),
+			})
+		case "credentials error loading providers first":
+			return ui.SignInSimple(ui.SignInSimpleProps{
+				ID:             "si",
+				FormName:       "u",
+				Email:          ui.SignInSimpleField{Value: "a@example.com"},
+				Action:         "/session",
+				TriggerAction:  true,
+				Error:          "Bad password",
+				Loading:        true,
+				Disabled:       true,
+				Title:          "Welcome",
+				Description:    "Use your work email",
+				SubmitLabel:    "Continue",
+				HideRemember:   true,
+				ForgotHref:     "/forgot",
+				ProvidersFirst: true,
+				Logo:           signInSimpleCaseLogo(),
+				Providers:      signInSimpleCaseSSO(),
+				Footer:         signInSimpleCaseFooter(),
+				Class:          "mt-4",
+			})
+		case "code step":
+			return ui.SignInSimple(ui.SignInSimpleProps{
+				ID:         "si",
+				FormName:   "u",
+				Code:       ui.SignInSimpleField{Value: "12"},
+				Step:       "code",
+				CodeLength: 4,
+				OnSubmit:   moja.Post("verify"),
+				OnBack:     moja.Post("back"),
+				Error:      "Wrong code",
+			})
+		}
+		return nil
+	}
+}
+
+templ signInSimpleCaseLogo() {
+	<span>M</span>
+}
+
+templ signInSimpleCaseSSO() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		SSO
+	}
+}
+
+templ signInSimpleCaseFooter() {
+	Need help?
+}

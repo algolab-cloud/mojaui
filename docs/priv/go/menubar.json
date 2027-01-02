@@ -1,0 +1,436 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMenubarBasic() Example { return &menubarBasic{} }\n\ntype menubarBasic struct {\n\tticks  int\n\tchosen string\n\tcount  int\n}\n\nfunc (m *menubarBasic) tick(n int) { m.ticks = n }\n\nfunc (m *menubarBasic) handle(e *Event) {\n\tif e.Name == \"choose\" {\n\t\tm.chosen = e.get(\"value\")\n\t\tm.count++\n\t}\n}\n\ntempl (m *menubarBasic) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4\" data-tick={ strconv.Itoa(m.ticks) }>\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"app-bar\", Label: \"Application\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"app-bar-file\"}}) {\n\t\t\t\t\tFile\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"new_tab\"}) {\n\t\t\t\t\t\tNew Tab\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘T\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"new_window\"}) {\n\t\t\t\t\t\tNew Window\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘N\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Disabled: true}) {\n\t\t\t\t\t\tNew Incognito Window\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarSub(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {\n\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"email\"}) {\n\t\t\t\t\t\t\t\tEmail link\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"messages\"}) {\n\t\t\t\t\t\t\t\tMessages\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"notes\"}) {\n\t\t\t\t\t\t\t\tNotes\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"print\"}) {\n\t\t\t\t\t\tPrint...\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘P\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"app-bar-edit\"}}) {\n\t\t\t\t\tEdit\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"undo\"}) {\n\t\t\t\t\t\tUndo\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘Z\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"redo\"}) {\n\t\t\t\t\t\tRedo\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⇧⌘Z\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarSub(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {\n\t\t\t\t\t\t\tFind\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"search_web\"}) {\n\t\t\t\t\t\t\t\tSearch the web\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"find\"}) {\n\t\t\t\t\t\t\t\tFind...\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"find_next\"}) {\n\t\t\t\t\t\t\t\tFind Next\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"cut\"}) {\n\t\t\t\t\t\tCut\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"copy\"}) {\n\t\t\t\t\t\tCopy\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post(\"choose\"), Value: \"paste\"}) {\n\t\t\t\t\t\tPaste\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Disabled: true, Attrs: templ.Attributes{\"id\": \"app-bar-help\"}}) {\n\t\t\t\t\tHelp\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\tDocumentation\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"app-bar-chosen\" class=\"text-sm text-muted-foreground\" data-count={ strconv.Itoa(m.count) }>\n\t\t\tif m.chosen != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Chosen: %v\", m.chosen) }\n\t\t\t} else {\n\t\t\t\tNothing chosen yet\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "checkbox": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMenubarCheckbox() Example {\n\treturn &menubarCheckbox{columns: map[string]bool{\"total\": true, \"paid\": false}}\n}\n\ntype menubarCheckbox struct {\n\tcolumns map[string]bool\n}\n\nfunc (m *menubarCheckbox) handle(e *Event) {\n\tif e.Name == \"column\" {\n\t\tkey := e.get(\"value\")\n\t\tif checked := e.get(\"checked\"); checked != \"\" {\n\t\t\tm.columns[key] = checked == \"true\"\n\t\t} else {\n\t\t\tm.columns[key] = !m.columns[key]\n\t\t}\n\t}\n}\n\ntempl (m *menubarCheckbox) view() {\n\t{{\n\t\titems := []struct{ key, label string }{\n\t\t\t{\"total\", \"Show total\"},\n\t\t\t{\"paid\", \"Show paid\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex justify-center\">\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"example-bar\", Label: \"Table options\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-view\"}}) {\n\t\t\t\t\tView\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\tfor _, item := range items {\n\t\t\t\t\t\t@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{\n\t\t\t\t\t\t\tValue:    item.key,\n\t\t\t\t\t\t\tChecked:  m.columns[item.key],\n\t\t\t\t\t\t\tOnChange: moja.Post(\"column\"),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t{ item.label }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl menubarIcons() {\n\t<div id=\"example\" class=\"flex justify-center\">\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"example-bar\", Label: \"Order actions\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-order\"}}) {\n\t\t\t\t\tOrder\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t\t\tDuplicate\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\t\t\t\tDownload\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-x\"})\n\t\t\t\t\t\tCancel order\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "radio": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMenubarRadio() Example { return &menubarRadio{sort: \"new\"} }\n\ntype menubarRadio struct {\n\tsort string\n}\n\nfunc (m *menubarRadio) handle(e *Event) {\n\tif e.Name == \"sort\" {\n\t\tm.sort = e.get(\"value\")\n\t}\n}\n\ntempl (m *menubarRadio) view() {\n\t<div id=\"example\" class=\"flex justify-center\">\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"example-bar\", Label: \"List options\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-sort\"}}) {\n\t\t\t\t\tSort\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: \"sort\", Value: m.sort, OnChange: moja.Post(\"sort\")}) {\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"new\"}) {\n\t\t\t\t\t\t\tNewest first\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"old\"}) {\n\t\t\t\t\t\t\tOldest first\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"amount\"}) {\n\t\t\t\t\t\t\tLargest amount\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl menubarRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex justify-center\">\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"example-bar\", Label: \"المستند\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-file\"}}) {\n\t\t\t\t\tملف\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\tحفظ\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\tطباعة\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-edit\"}}) {\n\t\t\t\t\tتحرير\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\tنسخ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "submenu": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl menubarSubmenu() {\n\t<div id=\"example\" class=\"flex justify-center\">\n\t\t@ui.Menubar(ui.MenubarProps{ID: \"example-bar\", Label: \"Document\", Class: \"w-fit\"}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"example-file\"}}) {\n\t\t\t\t\tFile\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\tSave\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSub(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {\n\t\t\t\t\t\t\tExport as\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\t\t\tPDF\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{}) {\n\t\t\t\t\t\t\t\tCSV\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_options": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openMenubarWithOptions() Example { return &menubarWithOptions{urls: true, profile: \"benoit\"} }\n\ntype menubarWithOptions struct {\n\tticks     int\n\tbookmarks bool\n\turls      bool\n\tprofile   string\n\tchanges   int\n}\n\nfunc (m *menubarWithOptions) tick(n int) { m.ticks = n }\n\nfunc (m *menubarWithOptions) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"toggle\":\n\t\tchecked := e.get(\"checked\") == \"true\"\n\t\tswitch e.get(\"item\") {\n\t\tcase \"bookmarks\":\n\t\t\tm.bookmarks = checked\n\t\t\tm.changes++\n\t\tcase \"urls\":\n\t\t\tm.urls = checked\n\t\t\tm.changes++\n\t\t}\n\tcase \"profile\":\n\t\tm.profile = e.get(\"value\")\n\t\tm.changes++\n\tcase \"set\":\n\t\tm.bookmarks = e.get(\"bookmarks\") == \"true\"\n\t\tm.profile = e.get(\"profile\")\n\t}\n}\n\ntempl (m *menubarWithOptions) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4\" data-tick={ strconv.Itoa(m.ticks) }>\n\t\t@ui.Menubar(ui.MenubarProps{\n\t\t\tID:    \"options-bar\",\n\t\t\tLabel: \"Browser\",\n\t\t\tClass: \"w-fit\",\n\t\t\tAttrs: ui.MenubarState(\n\t\t\t\tmap[string]bool{\"bookmarks\": m.bookmarks, \"urls\": m.urls},\n\t\t\t\tmap[string]string{\"profile\": m.profile},\n\t\t\t),\n\t\t}) {\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"options-bar-view\"}}) {\n\t\t\t\t\tView\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: \"bookmarks\", Checked: m.bookmarks, OnChange: moja.Post(\"toggle\")}) {\n\t\t\t\t\t\tAlways Show Bookmarks Bar\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: \"urls\", Checked: m.urls, OnChange: moja.Post(\"toggle\")}) {\n\t\t\t\t\t\tAlways Show Full URLs\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {\n\t\t\t\t\t\tReload\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘R\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Inset: true, Disabled: true}) {\n\t\t\t\t\t\tForce Reload\n\t\t\t\t\t\t@ui.MenubarShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⇧⌘R\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.MenubarMenu(ui.PartProps{}) {\n\t\t\t\t@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{\"id\": \"options-bar-profiles\"}}) {\n\t\t\t\t\tProfiles\n\t\t\t\t}\n\t\t\t\t@ui.MenubarContent(ui.MenubarContentProps{}) {\n\t\t\t\t\t@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: \"profile\", Value: m.profile, OnChange: moja.Post(\"profile\")}) {\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"andy\"}) {\n\t\t\t\t\t\t\tAndy\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"benoit\"}) {\n\t\t\t\t\t\t\tBenoit\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: \"luis\"}) {\n\t\t\t\t\t\t\tLuis\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {\n\t\t\t\t\t\tEdit...\n\t\t\t\t\t}\n\t\t\t\t\t@ui.MenubarSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {\n\t\t\t\t\t\tAdd Profile...\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"options-set-on\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs: moja.Attrs(\n\t\t\t\t\tmoja.OnClick(moja.Post(\"set\")),\n\t\t\t\t\ttempl.Attributes{\"phx-value-bookmarks\": \"true\", \"phx-value-profile\": \"luis\"},\n\t\t\t\t),\n\t\t\t}) {\n\t\t\t\tBookmarks on, profile Luis\n\t\t\t}\n\t\t</div>\n\t\t<p id=\"options-bar-state\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Bookmarks: %v, full URLs: %v, profile: %v\", strconv.FormatBool(m.bookmarks), strconv.FormatBool(m.urls), m.profile) }\n\t\t</p>\n\t\t<p id=\"options-bar-changes\" class=\"text-sm text-muted-foreground\" data-count={ strconv.Itoa(m.changes) }>\n\t\t\t{ fmt.Sprintf(\"Changes made in the menus: %v\", m.changes) }\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Menubar",
+   "call": "Menubar(p MenubarProps)",
+   "doc": "Menubar is a horizontal bar of menus with one tab stop and arrow navigation.",
+   "props": "MenubarProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the bar."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange runs when a menu of the bar opens or closes."
+    },
+    {
+     "name": "RemountOn",
+     "type": "[]any",
+     "doc": "RemountOn remounts the bar when any value in the slice changes."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is applied to the bar itself, Attrs to the wrapper."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarMenu",
+   "call": "MenubarMenu(p PartProps)",
+   "doc": "MenubarMenu is one menu inside a Menubar, holding a trigger and content.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarTrigger",
+   "call": "MenubarTrigger(p MenubarTriggerProps)",
+   "doc": "MenubarTrigger is the button in the bar that opens its menu.",
+   "props": "MenubarTriggerProps",
+   "fields": [
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarContent",
+   "call": "MenubarContent(p MenubarContentProps)",
+   "doc": "MenubarContent is the floating panel of a MenubarMenu.",
+   "props": "MenubarContentProps",
+   "fields": [
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default), center or end."
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, right or left."
+    },
+    {
+     "name": "SideOffset",
+     "type": "*int",
+     "doc": "SideOffset defaults to 8 px when nil."
+    },
+    {
+     "name": "AlignOffset",
+     "type": "*int",
+     "doc": "AlignOffset defaults to -4 px when nil."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarItem",
+   "call": "MenubarItem(p MenubarItemProps)",
+   "doc": "MenubarItem is one action or link inside MenubarContent.",
+   "props": "MenubarItemProps",
+   "fields": [
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or destructive."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarCheckboxItem",
+   "call": "MenubarCheckboxItem(p MenubarCheckboxItemProps)",
+   "doc": "MenubarCheckboxItem toggles on click or Enter/Space and keeps the menu open.",
+   "props": "MenubarCheckboxItemProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Checked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarRadioGroup",
+   "call": "MenubarRadioGroup(p MenubarRadioGroupProps)",
+   "doc": "MenubarRadioGroup holds radio items where one is chosen at a time.",
+   "props": "MenubarRadioGroupProps",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarRadioItem",
+   "call": "MenubarRadioItem(p MenubarRadioItemProps)",
+   "doc": "MenubarRadioItem is one choice in a MenubarRadioGroup.",
+   "props": "MenubarRadioItemProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarLabel",
+   "call": "MenubarLabel(p MenubarLabelProps)",
+   "doc": "MenubarLabel is a heading inside a menu of the Menubar.",
+   "props": "MenubarLabelProps",
+   "fields": [
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarSeparator",
+   "call": "MenubarSeparator(p PartProps)",
+   "doc": "MenubarSeparator is a line between groups of items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarShortcut",
+   "call": "MenubarShortcut(p PartProps)",
+   "doc": "MenubarShortcut is a keyboard hint at the end of an item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarGroup",
+   "call": "MenubarGroup(p PartProps)",
+   "doc": "MenubarGroup groups related items under a MenubarLabel.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarSub",
+   "call": "MenubarSub(p PartProps)",
+   "doc": "MenubarSub wraps a MenubarSubTrigger and MenubarSubContent.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarSubTrigger",
+   "call": "MenubarSubTrigger(p MenubarSubTriggerProps)",
+   "doc": "MenubarSubTrigger is the item that opens a MenubarSubContent.",
+   "props": "MenubarSubTriggerProps",
+   "fields": [
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MenubarSubContent",
+   "call": "MenubarSubContent(p MenubarSubContentProps)",
+   "doc": "MenubarSubContent is the floating panel of a sub-menu.",
+   "props": "MenubarSubContentProps",
+   "fields": [
+    {
+     "name": "SideOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "MenubarState",
+   "call": "MenubarState(checked map[string]bool, values map[string]string) templ.Attributes",
+   "doc": "MenubarState returns wrapper attributes that push server-owned checkbox and radio states into the bar's menus without echoing change events back."
+  }
+ ]
+}

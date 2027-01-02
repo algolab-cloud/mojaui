@@ -1,0 +1,277 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("breadcrumb/basic", breadcrumbBasic)
+	static("breadcrumb/dropdown", breadcrumbDropdown)
+	static("breadcrumb/ellipsis", breadcrumbEllipsis)
+	static("breadcrumb/link_component", breadcrumbLinkComponent)
+	static("breadcrumb/rtl", breadcrumbRTL)
+	static("breadcrumb/separator", breadcrumbSeparator)
+	static("breadcrumb/trail", breadcrumbTrail)
+	static("breadcrumb/separators", breadcrumbSeparators)
+}
+
+templ breadcrumbBasic() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Components") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Breadcrumb") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbEllipsis() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-levels", Class: "flex items-center"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-levels-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								@ui.BreadcrumbEllipsis(ui.BreadcrumbEllipsisProps{
+									Class: "size-4",
+									Label: tr(ctx, "Show hidden levels"),
+								})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "Documentation") }
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "Themes") }
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "GitHub") }
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Components") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Breadcrumb") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbSlashIcon() {
+	@ui.Icon(ui.IconProps{Name: "slash", Class: "rtl:-scale-x-100"})
+}
+
+templ breadcrumbSeparator() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Components") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Breadcrumb") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbTrail() {
+	{{
+		items := []ui.BreadcrumbTrailItem{
+			{Label: tr(ctx, "Home"), Href: "#home"},
+			{Label: tr(ctx, "Reports"), Href: "#reports"},
+			{Label: tr(ctx, "Sales"), Href: "#sales"},
+			{Label: tr(ctx, "Northern region"), Href: "#north"},
+			{Label: tr(ctx, "Orders by month")},
+		}
+	}}
+	<div id="example" class="grid gap-6">
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:    "example-long",
+			Max:   3,
+			Items: items,
+		})
+		@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{
+			ID:        "example-short",
+			Label:     tr(ctx, "Reports"),
+			Separator: "slash",
+			Items:     items[:3],
+		})
+	</div>
+}
+
+var breadcrumbSeparatorVariants = []string{"slash", "dot", "arrow"}
+
+templ breadcrumbSeparators() {
+	<div id="example" class="grid gap-4">
+		for i, variant := range breadcrumbSeparatorVariants {
+			@ui.Breadcrumb(ui.BreadcrumbProps{Label: tr(ctx, "Path %{n}", "n", i+1)}) {
+				@ui.BreadcrumbList(ui.PartProps{}) {
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#home"}) {
+							{ tr(ctx, "Home") }
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#reports"}) {
+							{ tr(ctx, "Reports") }
+						}
+					}
+					@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})
+					@ui.BreadcrumbItem(ui.PartProps{}) {
+						@ui.BreadcrumbPage(ui.PartProps{}) {
+							{ tr(ctx, "Sales") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbDropdown() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.DropdownMenu(ui.DropdownMenuProps{ID: "breadcrumb-dropdown-menu"}) {
+						@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+							<button
+								type="button"
+								id="breadcrumb-dropdown-button"
+								class="flex items-center gap-1 rounded-md hover:text-foreground"
+							>
+								{ tr(ctx, "Components") }
+								@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+							</button>
+						}
+						@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "start"}) {
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "Guides") }
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "Blocks") }
+							}
+							@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "#"}) {
+								{ tr(ctx, "Charts") }
+							}
+						}
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Breadcrumb") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbLinkComponent() {
+	<div id="example" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{Label: tr(ctx, "Documentation path")}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "/components/button"}) {
+						{ tr(ctx, "Button") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Breadcrumb") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ breadcrumbRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Breadcrumb(ui.BreadcrumbProps{}) {
+			@ui.BreadcrumbList(ui.PartProps{}) {
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Home") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: "#"}) {
+						{ tr(ctx, "Customers") }
+					}
+				}
+				@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})
+				@ui.BreadcrumbItem(ui.PartProps{}) {
+					@ui.BreadcrumbPage(ui.PartProps{}) {
+						{ tr(ctx, "Details") }
+					}
+				}
+			}
+		}
+	</div>
+}

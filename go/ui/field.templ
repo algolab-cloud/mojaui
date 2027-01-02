@@ -1,0 +1,203 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strings"
+)
+
+// FieldProps describes a control with its label, description and errors. The
+// same value draws the field and gives the control what ties them together:
+//
+//	{{ email := ui.FieldProps{ID: "email", Name: "email", Label: "Email", Errors: errs["email"]} }}
+//	@ui.Field(email) {
+//		@ui.Input(ui.InputProps{Control: email.Control(), Type: "email"})
+//	}
+type FieldProps struct {
+	// ID is the control's id. The ids of the parts come from it.
+	ID          string
+	Name        string
+	Value       string
+	Label       string
+	Description string
+	// Errors are texts in the person's language. Show them once the control has
+	// been used, so that a form does not open covered in red.
+	Errors []string
+	// Orientation: vertical, or horizontal with the text beside the control.
+	Orientation string
+	// DescriptionAbove puts the description before the control.
+	DescriptionAbove bool
+	// Mark says beside the label that an answer is required or optional.
+	Mark string
+	// Animate opens the error over its height when it appears.
+	Animate  bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+var fieldStyles = moja.Variants{
+	Base: "group/field flex w-full data-[invalid=true]:text-destructive",
+	Choices: []moja.Choice{
+		{Name: "orientation", Default: "vertical", Values: map[string]string{
+			"vertical": "flex-col gap-2 [&>*]:w-full [&>.sr-only]:w-auto",
+			"horizontal": "flex-row items-center gap-3 [&>[data-slot=field-label]]:flex-auto " +
+				"has-[>[data-slot=field-content]]:items-start " +
+				"has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
+		}},
+	},
+}
+
+const (
+	fieldLabel = "group/field-label peer/field-label flex w-fit gap-2 leading-none " +
+		"group-data-[disabled=true]/field:opacity-50 " +
+		"has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col " +
+		"has-[>[data-slot=field]]:rounded-md has-[>[data-slot=field]]:border " +
+		"[&>*]:data-[slot=field]:p-4 " +
+		"has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 " +
+		"dark:has-data-[state=checked]:bg-primary/10"
+
+	fieldContent = "group/field-content flex flex-1 flex-col gap-1.5 leading-snug"
+
+	fieldDescription = "text-sm leading-normal font-normal text-muted-foreground " +
+		"group-has-[[data-orientation=horizontal]]/field:text-balance " +
+		"last:mt-0 nth-last-2:-mt-1 [[data-variant=legend]+&]:-mt-1.5 " +
+		"[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary"
+
+	fieldErrorAnimate = "grid grid-rows-[1fr] transition-[grid-template-rows,opacity] " +
+		"duration-(--motion-base) ease-enter starting:grid-rows-[0fr] starting:opacity-0"
+)
+
+// Control is what the control inside the field needs.
+func (p FieldProps) Control() Control {
+	var ids []string
+	if p.Description != "" {
+		ids = append(ids, p.ID+"-description")
+	}
+	if len(p.Errors) > 0 {
+		ids = append(ids, p.ID+"-error")
+	}
+	return Control{
+		ID:          p.ID,
+		Name:        p.Name,
+		Value:       p.Value,
+		DescribedBy: strings.Join(ids, " "),
+		Invalid:     len(p.Errors) > 0,
+		Disabled:    p.Disabled,
+	}
+}
+
+// The same message once.
+func (p FieldProps) messages() []string {
+	var unique []string
+	for _, message := range p.Errors {
+		if !slices.Contains(unique, message) {
+			unique = append(unique, message)
+		}
+	}
+	return unique
+}
+
+// Field is a control, its children, with its label, description and errors.
+func Field(p FieldProps) templ.Component {
+	classes, err := fieldStyles.Classes(p.Orientation)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("Field: %w", err))
+	case p.ID == "":
+		return failed(errors.New("Field: needs an ID, so it can tie its label to the control"))
+	case p.Label == "":
+		return failed(fmt.Errorf("Field %q: needs a Label", p.ID))
+	case p.Mark != "" && p.Mark != "required" && p.Mark != "optional":
+		return failed(fmt.Errorf("Field %q: Mark %q must be required or optional", p.ID, p.Mark))
+	}
+	return field(p, moja.CN(classes, p.Class))
+}
+
+templ field(p FieldProps, classes string) {
+	<div
+		role="group"
+		data-slot="field"
+		data-orientation={ or(p.Orientation, "vertical") }
+		if len(p.Errors) > 0 {
+			data-invalid="true"
+		}
+		if p.Disabled {
+			data-disabled="true"
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		if p.Orientation == "horizontal" {
+			<div data-slot="field-content" class={ fieldContent }>
+				@fieldName(p)
+				@fieldHelp(p, true)
+				@fieldError(p)
+			</div>
+			{ children... }
+		} else {
+			@fieldName(p)
+			@fieldHelp(p, p.DescriptionAbove)
+			{ children... }
+			@fieldHelp(p, !p.DescriptionAbove)
+			@fieldError(p)
+		}
+	</div>
+}
+
+templ fieldName(p FieldProps) {
+	@Label(LabelProps{ID: p.ID + "-label", For: p.ID, Slot: "field-label", Class: fieldLabel}) {
+		{ p.Label }
+		switch p.Mark {
+			case "required":
+				<span data-slot="field-mark" class="-ms-1 text-destructive">
+					<span aria-hidden="true">*</span><span class="sr-only">{ moja.T(ctx, "(required)") }</span>
+				</span>
+			case "optional":
+				<span data-slot="field-mark" class="-ms-1 font-normal text-muted-foreground">
+					{ moja.T(ctx, "(optional)") }
+				</span>
+		}
+	}
+}
+
+templ fieldHelp(p FieldProps, here bool) {
+	if here && p.Description != "" {
+		<p id={ p.ID + "-description" } data-slot="field-description" class={ fieldDescription }>
+			{ p.Description }
+		</p>
+	}
+}
+
+templ fieldError(p FieldProps) {
+	if len(p.Errors) > 0 {
+		<div
+			id={ p.ID + "-error" }
+			role="alert"
+			data-slot="field-error"
+			class={ "text-sm font-normal text-destructive", templ.KV(fieldErrorAnimate, p.Animate) }
+		>
+			if p.Animate {
+				<div class="min-h-0 overflow-hidden">
+					@fieldMessages(p.messages())
+				</div>
+			} else {
+				@fieldMessages(p.messages())
+			}
+		</div>
+	}
+}
+
+templ fieldMessages(messages []string) {
+	if len(messages) == 1 {
+		{ messages[0] }
+	} else {
+		<ul class="ms-4 flex list-disc flex-col gap-1">
+			for _, message := range messages {
+				<li>{ message }</li>
+			}
+		</ul>
+	}
+}

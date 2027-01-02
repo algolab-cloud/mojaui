@@ -1,0 +1,163 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("stat/open", statOpen)
+	static("stat/framed", statFramed)
+	static("stat/hover", statHover)
+	static("stat/sparkline", statSparkline)
+	live("stat/live", func() Example { return &statLive{calls: 128} })
+}
+
+templ statOpen() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 4}) {
+			@ui.Stat(ui.StatProps{
+				ID:         "example-calls",
+				Label:      tr(ctx, "Calls today"),
+				Value:      "128",
+				Delta:      "12%",
+				DeltaDir:   "up",
+				Spark:      []any{12, 18, 15, 22, 30, 28, 34},
+				SparkLabel: tr(ctx, "Calls, last seven days"),
+				Note:       tr(ctx, "Answered by the line"),
+			})
+			@ui.Stat(ui.StatProps{
+				ID:         "example-missed",
+				Label:      tr(ctx, "Missed"),
+				Value:      "9",
+				Delta:      "3%",
+				DeltaDir:   "down",
+				DeltaGood:  "down",
+				Spark:      []any{14, 12, 13, 10, 11, 9, 9},
+				SparkLabel: tr(ctx, "Missed calls, last seven days"),
+			})
+			@ui.Stat(ui.StatProps{
+				ID:    "example-answer",
+				Label: tr(ctx, "Answer rate"),
+				Value: "94.2",
+				Unit:  "%",
+				Tone:  "accent",
+				Spark: []any{88, 90, 91, 90, 93, 94, 94},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:       "example-busy",
+				Label:    tr(ctx, "Lines busy"),
+				Value:    "12",
+				Of:       "16",
+				Delta:    "1",
+				DeltaDir: "flat",
+			})
+		}
+	</div>
+}
+
+templ statFramed() {
+	<div id="example" class="w-full p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{
+				Label:    tr(ctx, "Revenue"),
+				Prefix:   "TZS",
+				Value:    "4,210,000",
+				Delta:    "8%",
+				DeltaDir: "up",
+			})
+			@ui.Stat(ui.StatProps{
+				Label:     tr(ctx, "Refunds"),
+				Prefix:    "TZS",
+				Value:     "120,000",
+				Delta:     "2%",
+				DeltaDir:  "up",
+				DeltaGood: "down",
+				Tone:      "alert",
+			})
+			@ui.Stat(ui.StatProps{
+				Label: tr(ctx, "Average call"),
+				Value: "3.4",
+				Unit:  tr(ctx, "min"),
+			})
+		}
+	</div>
+}
+
+templ statSparkline() {
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">{ tr(ctx, "With area") }</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points: []any{3, 5, 4, 8, 6, 9, 12},
+				Width:  160,
+				Label:  tr(ctx, "Rising, from 3 to 12"),
+				Class:  "text-chart-1",
+				Attrs:  templ.Attributes{"id": "example-area"},
+			})
+		</div>
+		<div class="flex items-center gap-4 text-sm">
+			<span class="w-32 text-muted-foreground">{ tr(ctx, "Line only") }</span>
+			@ui.Sparkline(ui.SparklineProps{
+				Points:   []any{9, 7, 8, 4, 5, 2},
+				Width:    160,
+				HideArea: true,
+				Label:    tr(ctx, "Falling, from 9 to 2"),
+				Class:    "text-destructive",
+				Attrs:    templ.Attributes{"id": "example-line"},
+			})
+		</div>
+	</div>
+}
+
+type statLive struct{ calls int }
+
+func (s *statLive) handle(e *Event) {
+	if e.Name == "call" {
+		s.calls += 17
+	}
+}
+
+func (s *statLive) view() templ.Component { return statLiveView(s.calls) }
+
+templ statLiveView(calls int) {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 2}) {
+			@ui.Stat(ui.StatProps{
+				ID:       "example-calls",
+				Animate:  true,
+				Label:    tr(ctx, "Calls today"),
+				Value:    calls,
+				Delta:    "12%",
+				DeltaDir: "up",
+				Spark:    []any{12, 18, 15, 22, 30, 28, 34},
+			})
+			@ui.Stat(ui.StatProps{
+				ID:      "example-revenue",
+				Animate: true,
+				Label:   tr(ctx, "Revenue"),
+				Prefix:  "TZS",
+				Value:   calls * 2350,
+				Spark:   []any{30, 28, 34, 31, 40, 44, 52},
+			})
+		}
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline",
+			Size:    "sm",
+			Class:   "justify-self-start",
+			Attrs:   moja.OnClick(moja.Post("call")),
+		}) {
+			{ tr(ctx, "Add calls") }
+		}
+	</div>
+}
+
+templ statHover() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.StatBand(ui.StatBandProps{ID: "example-band", Cols: 3, Framed: true}) {
+			@ui.Stat(ui.StatProps{Label: tr(ctx, "Calls today"), Value: "128", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: tr(ctx, "Missed"), Value: "9", Hover: "grow"})
+			@ui.Stat(ui.StatProps{Label: tr(ctx, "Answer rate"), Value: "94.2", Unit: "%", Tone: "accent", Hover: "grow"})
+		}
+	</div>
+}

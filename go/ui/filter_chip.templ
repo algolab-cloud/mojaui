@@ -1,0 +1,117 @@
+package ui
+
+import (
+	"errors"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strconv"
+)
+
+// FilterChipProps describes a button that shows one filter and its current value.
+type FilterChipProps struct {
+	ID       string
+	Label    string
+	Value    string
+	Active   bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const filterChipBase = "inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-sm font-medium " +
+	"transition-colors disabled:pointer-events-none disabled:opacity-50"
+
+// FilterChip renders one filter as a button.
+func FilterChip(p FilterChipProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("FilterChip: needs a Label"))
+	}
+	state := "border-input bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
+	if p.Active {
+		state = "border-foreground/20 bg-accent text-foreground"
+	}
+	return filterChip(p, moja.CN(filterChipBase, state, p.Class))
+}
+
+templ filterChip(p FilterChipProps, classes string) {
+	<button
+		type="button"
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		disabled?={ p.Disabled }
+		data-slot="filter-chip"
+		data-active={ strconv.FormatBool(p.Active) }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ p.Label }
+		if p.Value != "" {
+			<span class="text-muted-foreground">{ p.Value }</span>
+		}
+		@Icon(IconProps{Name: "chevron-down", Class: "size-3.5 opacity-50"})
+	</button>
+}
+
+// ActiveFilter is one active filter chip in ActiveFilters.
+type ActiveFilter struct {
+	Label string
+	Value string
+	Path  string
+}
+
+// ActiveFiltersProps describes the removable filter chips, result count and clear link.
+type ActiveFiltersProps struct {
+	ID        string
+	Filters   []ActiveFilter
+	ClearPath string
+	Count     *int
+	// Noun is what is counted; defaults to translated "results".
+	Noun  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// ActiveFilters renders the filters in force, or nothing when Filters is empty and Count is nil.
+func ActiveFilters(p ActiveFiltersProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("ActiveFilters: needs an ID"))
+	}
+	return activeFilters(p)
+}
+
+templ activeFilters(p ActiveFiltersProps) {
+	if len(p.Filters) > 0 || p.Count != nil {
+		<div
+			id={ p.ID }
+			data-slot="active-filters"
+			class={ moja.CN("flex flex-wrap items-center gap-2 text-xs", p.Class) }
+			{ p.Attrs... }
+		>
+			if p.Count != nil {
+				<span class="me-1 text-muted-foreground tabular-nums">
+					{ strconv.Itoa(*p.Count) } { or(p.Noun, moja.T(ctx, "results")) }
+				</span>
+			}
+			for _, f := range p.Filters {
+				<a
+					{ moja.PatchLink(f.Path)... }
+					data-filter={ f.Label }
+					aria-label={ moja.T(ctx, "Remove filter %{label}: %{value}", "label", f.Label, "value", f.Value) }
+					class="inline-flex items-center gap-1 rounded-sm border border-input bg-background py-0.5 ps-2.5 pe-1.5 text-foreground transition-colors hover:bg-accent"
+				>
+					<span class="text-muted-foreground">{ f.Label }</span> { f.Value }
+					@Icon(IconProps{Name: "x", Class: "size-3 text-muted-foreground"})
+				</a>
+			}
+			if len(p.Filters) > 0 && p.ClearPath != "" {
+				<a
+					id={ p.ID + "-clear" }
+					{ moja.PatchLink(p.ClearPath)... }
+					class="rounded-sm px-1 font-medium text-muted-foreground hover:text-foreground"
+				>
+					{ moja.T(ctx, "Clear filters") }
+				</a>
+			}
+		</div>
+	}
+}

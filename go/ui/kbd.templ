@@ -1,0 +1,76 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// KbdProps: every field may be left out. Give Label when the key shows only an
+// icon, so a screen reader has text for it.
+type KbdProps struct {
+	// Variant: default, outline or raised.
+	Variant string
+	// Size: sm, default or lg.
+	Size string
+	// Pressed shows the key held down. Only a look.
+	Pressed bool
+	// Label is hidden text read by a screen reader in place of an icon.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+var (
+	kbdStyles = moja.Variants{
+		Base: "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center gap-1 " +
+			"rounded-xs bg-muted px-1 font-sans text-xs font-medium text-muted-foreground select-none " +
+			"[&_svg:not([class*='size-'])]:size-3 " +
+			"[[data-slot=tooltip-content]_&]:bg-background/20 " +
+			"[[data-slot=tooltip-content]_&]:text-background " +
+			"dark:[[data-slot=tooltip-content]_&]:bg-background/10",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "default", Values: map[string]string{
+				"default": "",
+				"outline": "border bg-transparent",
+				"raised": "border border-b-2 bg-background transition-[translate,border-width,background-color] " +
+					"duration-(--motion-fast) ease-enter motion-reduce:transition-none",
+			}},
+			{Name: "size", Default: "default", Values: map[string]string{
+				"sm":      "h-4.5 min-w-4.5 gap-0.5 px-1 text-[11px] [&_svg:not([class*='size-'])]:size-2.5",
+				"default": "",
+				"lg":      "h-7 min-w-7 rounded-sm px-2 text-sm [&_svg:not([class*='size-'])]:size-4",
+			}},
+		},
+	}
+	kbdPressed = map[string]string{
+		"default": "bg-foreground/15 text-foreground",
+		"outline": "border-foreground/40 bg-muted text-foreground",
+		"raised":  "translate-y-px border-b bg-muted text-foreground",
+	}
+)
+
+// Kbd renders a key on the keyboard, as written in a hint or a menu.
+func Kbd(p KbdProps) templ.Component {
+	variant := or(p.Variant, "default")
+	classes, err := kbdStyles.Classes(variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Kbd: %w", err))
+	}
+	return kbd(p, moja.CN(classes, when(p.Pressed, kbdPressed[variant]), p.Class))
+}
+
+templ kbd(p KbdProps, classes string) {
+	<kbd data-slot="kbd" data-pressed?={ p.Pressed } class={ classes } { p.Attrs... }>
+		if p.Label != "" {
+			<span class="sr-only">{ p.Label }</span>
+		}
+		{ children... }
+	</kbd>
+}
+
+// KbdGroup wraps two or more Kbd keys pressed together.
+templ KbdGroup(p PartProps) {
+	<kbd data-slot="kbd-group" class={ moja.CN("inline-flex items-center gap-1", p.Class) } { p.Attrs... }>
+		{ children... }
+	</kbd>
+}

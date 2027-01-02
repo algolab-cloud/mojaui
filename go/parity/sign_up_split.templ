@@ -1,0 +1,44 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_up_split"] = func(name string) templ.Component {
+		switch name {
+		case "no aside":
+			return ui.SignUpSplit(ui.SignUpSplitProps{
+				ID:       "susp",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				OnChange: moja.Post("check"),
+			})
+		case "aside default start":
+			return ui.SignUpSplit(ui.SignUpSplitProps{
+				ID:       "susp",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				Class:    "min-h-96",
+				Aside:    signUpSplitCaseAside(),
+			})
+		case "aside end":
+			return ui.SignUpSplit(ui.SignUpSplitProps{
+				ID:        "susp",
+				FormName:  "u",
+				Email:     ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:  moja.Post("create"),
+				AsideSide: "end",
+				Aside:     signUpSplitCaseAside(),
+			})
+		}
+		return nil
+	}
+}
+
+templ signUpSplitCaseAside() {
+	<p>Side</p>
+}

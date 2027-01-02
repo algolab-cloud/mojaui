@@ -1,0 +1,83 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("icon/basic", iconBasic)
+	static("icon/buttons", iconButtons)
+	static("icon/colours", iconColours)
+	static("icon/sizes", iconSizes)
+}
+
+templ iconBasic() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@iconRow(tr(ctx, "Default size")) {
+			@ui.Icon(ui.IconProps{Name: "check"})
+			@ui.Icon(ui.IconProps{Name: "chevron-down"})
+			@ui.Icon(ui.IconProps{Name: "search"})
+			@ui.Icon(ui.IconProps{Name: "x"})
+		}
+		@iconRow(tr(ctx, "Larger")) {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+			@ui.Icon(ui.IconProps{Name: "info", Class: "size-6"})
+		}
+		@iconRow(tr(ctx, "Colour")) {
+			@ui.Icon(ui.IconProps{Name: "circle-check", Class: "text-success"})
+			@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "text-warning"})
+			@ui.Icon(ui.IconProps{Name: "circle-alert", Class: "text-destructive"})
+		}
+		@iconRow(tr(ctx, "Spinning")) {
+			@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "motion-safe:animate-spin"})
+		}
+	</div>
+}
+
+templ iconRow(name string) {
+	<div class="flex items-center gap-4">
+		<span class="w-24 text-sm text-muted-foreground">{ name }</span>
+		{ children... }
+	</div>
+}
+
+templ iconButtons() {
+	<div id="example" class="flex flex-wrap gap-2">
+		@ui.Button(ui.ButtonProps{}) {
+			@ui.Icon(ui.IconProps{Name: "upload"})
+			{ tr(ctx, "Upload") }
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			@ui.Icon(ui.IconProps{Name: "download"})
+			{ tr(ctx, "Download") }
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Settings")}) {
+			@ui.Icon(ui.IconProps{Name: "settings"})
+		}
+	</div>
+}
+
+templ iconColours() {
+	<div id="example" class="grid gap-2 text-sm">
+		<p class="flex items-center gap-2 text-success">
+			@ui.Icon(ui.IconProps{Name: "circle-check"})
+			{ tr(ctx, "Delivered") }
+		</p>
+		<p class="flex items-center gap-2 text-destructive">
+			@ui.Icon(ui.IconProps{Name: "circle-x"})
+			{ tr(ctx, "Failed") }
+		</p>
+		<p class="flex items-center gap-2 text-muted-foreground">
+			@ui.Icon(ui.IconProps{Name: "info"})
+			{ tr(ctx, "Waiting") }
+		</p>
+	</div>
+}
+
+templ iconSizes() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-3"})
+		@ui.Icon(ui.IconProps{Name: "bell"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+		@ui.Icon(ui.IconProps{Name: "bell", Class: "size-8"})
+	</div>
+}

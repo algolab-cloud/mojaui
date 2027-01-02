@@ -1,0 +1,124 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"math"
+)
+
+// ProgressProps: Label is required. Leave Value nil for an indeterminate bar;
+// Max defaults to 100 when 0.
+type ProgressProps struct {
+	// Value is between 0 and Max, or nil for an indeterminate bar.
+	Value *float64
+	// Max is the full value. Defaults to 100 when 0; must not be negative.
+	Max float64
+	// Label is the accessible name (aria-label). Required.
+	Label string
+	// Size: sm (4px), default (8px) or lg (12px).
+	Size string
+	// Tone: primary (default), neutral, success or destructive.
+	Tone string
+	// Animate fills the bar from nothing when it first shows.
+	Animate bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+var (
+	progressTrack = moja.Variants{
+		Base: "relative w-full overflow-hidden rounded-full",
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"sm":      "h-1",
+				"default": "h-2",
+				"lg":      "h-3",
+			}},
+			{Name: "tone", Default: "primary", Values: map[string]string{
+				"primary":     "bg-primary/20",
+				"neutral":     "bg-muted",
+				"success":     "bg-success/20",
+				"destructive": "bg-destructive/20",
+			}},
+		},
+	}
+	progressFill = map[string]string{
+		"primary":     "bg-primary",
+		"neutral":     "bg-muted-foreground",
+		"success":     "bg-success",
+		"destructive": "bg-destructive",
+	}
+)
+
+// Progress renders a progress bar (role="progressbar").
+func Progress(p ProgressProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("Progress: needs a Label"))
+	}
+	maxVal := p.Max
+	if maxVal == 0 {
+		maxVal = 100
+	}
+	if maxVal < 0 || math.IsNaN(maxVal) || math.IsInf(maxVal, 0) {
+		return failed(fmt.Errorf("Progress: Max %v must be above 0", p.Max))
+	}
+	tone := or(p.Tone, "primary")
+	trackClasses, err := progressTrack.Classes(p.Size, tone)
+	if err != nil {
+		return failed(fmt.Errorf("Progress: %w", err))
+	}
+	state := "indeterminate"
+	var now, width string
+	if p.Value != nil {
+		val := *p.Value
+		if math.IsNaN(val) || math.IsInf(val, 0) {
+			return failed(fmt.Errorf("Progress: Value %v must be a finite number", val))
+		}
+		if val < 0 {
+			val = 0
+		}
+		if val > maxVal {
+			val = maxVal
+		}
+		now = decimal(val)
+		pct := roundTo(val/maxVal*100, 2)
+		width = "width: " + decimal(pct) + "%"
+		if val >= maxVal {
+			state = "complete"
+		} else {
+			state = "loading"
+		}
+	}
+	indicatorClasses := moja.CN(
+		"h-full rounded-full transition-[width] duration-(--motion-slow) ease-enter",
+		progressFill[tone],
+		when(p.Animate && state != "indeterminate", "animate-fill"),
+		when(state == "indeterminate", "absolute inset-y-0 start-0 w-2/5 animate-travel motion-reduce:animate-none"),
+	)
+	return progress(p, decimal(maxVal), now, state, width, moja.CN(trackClasses, p.Class), indicatorClasses)
+}
+
+templ progress(p ProgressProps, maxAttr, now, state, width, trackClasses, indicatorClasses string) {
+	<div
+		role="progressbar"
+		aria-label={ p.Label }
+		aria-valuemin="0"
+		aria-valuemax={ maxAttr }
+		if now != "" {
+			aria-valuenow={ now }
+		}
+		data-slot="progress"
+		data-state={ state }
+		class={ trackClasses }
+		{ p.Attrs... }
+	>
+		<div
+			data-slot="progress-indicator"
+			if width != "" {
+				style={ templ.SafeCSS(width) }
+			}
+			class={ indicatorClasses }
+		></div>
+	</div>
+}

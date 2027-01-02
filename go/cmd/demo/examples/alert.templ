@@ -1,0 +1,147 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("alert/action", alertAction)
+	static("alert/basic", alertBasic)
+	static("alert/custom_colors", alertCustomColors)
+	static("alert/destructive", alertDestructive)
+	static("alert/dismissible", alertDismissible)
+	static("alert/notice", alertNotice)
+	static("alert/rtl", alertRTL)
+}
+
+templ alertBasic() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Payment received") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "The invoice was marked as paid and a receipt was sent.") }
+			}
+		}
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Heads up") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "You can change the currency of an account in its settings.") }
+			}
+		}
+	</div>
+}
+
+templ alertDestructive() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "destructive", Icon: ui.Icon(ui.IconProps{Name: "circle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Payment failed") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				<p>{ tr(ctx, "Check the card details and try again.") }</p>
+				<ul class="list-inside list-disc text-sm">
+					<li>{ tr(ctx, "The card number is correct") }</li>
+					<li>{ tr(ctx, "The card has not expired") }</li>
+				</ul>
+			}
+		}
+	</div>
+}
+
+templ alertDismissible() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Alert(ui.AlertProps{
+			ID:          "example-alert",
+			Variant:     "info",
+			Dismissible: true,
+			Animate:     true,
+			Icon:        ui.Icon(ui.IconProps{Name: "info"}),
+		}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Prices change on Monday") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "Orders you place today keep the old price.") }
+			}
+		}
+	</div>
+}
+
+templ alertNotice() {
+	<div id="example" class="grid w-full max-w-xl items-start gap-4 p-6">
+		@ui.Alert(ui.AlertProps{}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Profile saved.") }
+			}
+		}
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "triangle-alert"})}) {
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "Your changes are kept on this device until you are online.") }
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "destructive"}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "The file could not be uploaded.") }
+			}
+		}
+	</div>
+}
+
+templ alertAction() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Class: "relative pe-28", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				{ tr(ctx, "A new version is ready") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "Reload to get the latest changes.") }
+			}
+			<div class="absolute end-3 top-3">
+				@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+					{ tr(ctx, "Reload") }
+				}
+			</div>
+		}
+	</div>
+}
+
+templ alertCustomColors() {
+	<div id="example" class="grid w-full max-w-xl gap-4 p-6">
+		@ui.Alert(ui.AlertProps{Variant: "success", Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				{ tr(ctx, "Payment received") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "TZS 45,000 is now on your account.") }
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "warning", Icon: ui.Icon(ui.IconProps{Name: "triangle-alert"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				{ tr(ctx, "Your trial ends in three days") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "Add a way to pay to keep your numbers.") }
+			}
+		}
+		@ui.Alert(ui.AlertProps{Variant: "info", Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+			@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+				{ tr(ctx, "Scheduled maintenance on Sunday") }
+			}
+		}
+	</div>
+}
+
+templ alertRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: "circle-check"})}) {
+			@ui.AlertTitle(ui.PartProps{}) {
+				{ tr(ctx, "Changes saved") }
+			}
+			@ui.AlertDescription(ui.PartProps{}) {
+				{ tr(ctx, "Your profile is up to date.") }
+			}
+		}
+	</div>
+}

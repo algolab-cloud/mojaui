@@ -20,7 +20,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
   import MojaUIDocsWeb.PageComponents
   import MojaUIDocsWeb.PageIcons
 
-  alias MojaUIDocs.{Examples, Registry}
+  alias MojaUIDocs.{Examples, GoEdition, Registry}
 
   @impl true
   def mount(socket),
@@ -70,7 +70,11 @@ defmodule MojaUIDocsWeb.BlockFrame do
   defp files(entry) do
     name = entry["name"]
 
-    [{"example", "#{name}_example.ex"}, {name, "#{name}.ex"}] ++
+    [
+      {"example", "#{name}_example.ex"},
+      {"go", "#{name}_example.templ"},
+      {name, "#{name}.ex"}
+    ] ++
       for dep <- Enum.sort(entry["depends_on"] || []),
           Examples.component_source?(dep),
           do: {dep, dep <> ".ex"}
@@ -80,6 +84,8 @@ defmodule MojaUIDocsWeb.BlockFrame do
   # from the browser.
   defp read(%{"name" => name}, "example", example),
     do: Examples.host_source(name, Examples.source(name, example))
+
+  defp read(%{"name" => name}, "go", example), do: GoEdition.example(name, example) || ""
 
   defp read(_entry, file, _example),
     do: file |> Examples.component_source() |> Examples.host_module()
@@ -263,6 +269,7 @@ defmodule MojaUIDocsWeb.BlockFrame do
               id={"#{@id}-code-#{@file}"}
               title={path(@files, @file)}
               code={@code}
+              lang={if @file == "go", do: "templ", else: "elixir"}
               class="rounded-none border-0"
             />
           </div>
@@ -283,9 +290,10 @@ defmodule MojaUIDocsWeb.BlockFrame do
   defp picture(name, theme),
     do: MojaUIDocsWeb.Endpoint.static_path("/images/blocks/#{name}-#{theme}.webp")
 
-  defp grouped([example, block | rest]) do
+  defp grouped([example, go, block | rest]) do
     [
       {dgettext("pages", "How to use it"), [example]},
+      {dgettext("pages", "The same in Go"), [go]},
       {dgettext("pages", "The block"), [block]},
       {dgettext("pages", "What it is built of"), rest}
     ]
@@ -293,7 +301,9 @@ defmodule MojaUIDocsWeb.BlockFrame do
   end
 
   # Where the file is in an app. The example is the reader's own page.
-  defp path(files, "example"), do: files |> List.keyfind("example", 0) |> elem(1)
+  defp path(files, file) when file in ["example", "go"],
+    do: files |> List.keyfind(file, 0) |> elem(1)
+
   defp path(_files, file), do: "lib/my_app_web/components/ui/#{file}.ex"
 
   # A form alone stands in the middle of its frame; the others fill it.

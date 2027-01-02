@@ -44,7 +44,7 @@ test.describe("shape", () => {
     await expect(root).toHaveAttribute(
       "phx-hook",
       // The module's name in front is the host's once installed.
-      /\.MessageScroller\.MessageScroller$/,
+      /\.MessageScroller$/,
     );
 
     const viewport = page

@@ -1,0 +1,78 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_in_reset"] = func(name string) templ.Component {
+		switch name {
+		case "ask default":
+			return ui.SignInReset(ui.SignInResetProps{
+				ID:         "sr",
+				FormName:   "u",
+				Email:      ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:   moja.Post("next"),
+				OnChange:   moja.Post("keep"),
+				SignInHref: "/in",
+			})
+		case "sent":
+			return ui.SignInReset(ui.SignInResetProps{
+				ID:         "sr",
+				FormName:   "u",
+				Email:      ui.SignInSimpleField{Value: "a@example.com"},
+				Step:       "sent",
+				OnSubmit:   moja.Post("next"),
+				OnResend:   moja.Post("again"),
+				ResendIn:   20,
+				OnRestart:  moja.Post("restart"),
+				SignInHref: "/in",
+			})
+		case "new with strength and error":
+			return ui.SignInReset(ui.SignInResetProps{
+				ID:           "sr",
+				FormName:     "u",
+				Email:        ui.SignInSimpleField{Value: "a@example.com"},
+				Step:         "new",
+				Strength:     new(3),
+				PasswordHint: "Use 12 chars",
+				Error:        "Weak",
+				Loading:      true,
+				OnSubmit:     moja.Post("next"),
+				SignInHref:   "/in",
+			})
+		case "done":
+			return ui.SignInReset(ui.SignInResetProps{
+				ID:         "sr",
+				FormName:   "u",
+				Email:      ui.SignInSimpleField{Value: "a@example.com"},
+				Step:       "done",
+				OnSubmit:   moja.Post("next"),
+				SignInHref: "/in",
+			})
+		case "expired":
+			return ui.SignInReset(ui.SignInResetProps{
+				ID:         "sr",
+				FormName:   "u",
+				Email:      ui.SignInSimpleField{Value: "a@example.com"},
+				Step:       "expired",
+				OnSubmit:   moja.Post("next"),
+				OnRestart:  moja.Post("restart"),
+				SignInHref: "/in",
+				Class:      "mt-2",
+				Logo:       signInResetCaseLogo(),
+				Note:       signInResetCaseNote(),
+			})
+		}
+		return nil
+	}
+}
+
+templ signInResetCaseLogo() {
+	<span>L</span>
+}
+
+templ signInResetCaseNote() {
+	Help
+}

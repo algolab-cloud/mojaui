@@ -1,0 +1,110 @@
+{
+ "examples": {
+  "action": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertAction() {\n\t<div id=\"example\" class=\"grid w-full max-w-xl gap-4 p-6\">\n\t\t@ui.Alert(ui.AlertProps{Class: \"relative pe-28\", Icon: ui.Icon(ui.IconProps{Name: \"info\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{Class: \"line-clamp-none\"}) {\n\t\t\t\tA new version is ready\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tReload to get the latest changes.\n\t\t\t}\n\t\t\t<div class=\"absolute end-3 top-3\">\n\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\tReload\n\t\t\t\t}\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-xl items-start gap-4 p-6\">\n\t\t@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: \"circle-check\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tPayment received\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tThe invoice was marked as paid and a receipt was sent.\n\t\t\t}\n\t\t}\n\t\t@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: \"info\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tHeads up\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tYou can change the currency of an account in its settings.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "custom_colors": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertCustomColors() {\n\t<div id=\"example\" class=\"grid w-full max-w-xl gap-4 p-6\">\n\t\t@ui.Alert(ui.AlertProps{Variant: \"success\", Icon: ui.Icon(ui.IconProps{Name: \"circle-check\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{Class: \"line-clamp-none\"}) {\n\t\t\t\tPayment received\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tTZS 45,000 is now on your account.\n\t\t\t}\n\t\t}\n\t\t@ui.Alert(ui.AlertProps{Variant: \"warning\", Icon: ui.Icon(ui.IconProps{Name: \"triangle-alert\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{Class: \"line-clamp-none\"}) {\n\t\t\t\tYour trial ends in three days\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tAdd a way to pay to keep your numbers.\n\t\t\t}\n\t\t}\n\t\t@ui.Alert(ui.AlertProps{Variant: \"info\", Icon: ui.Icon(ui.IconProps{Name: \"info\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{Class: \"line-clamp-none\"}) {\n\t\t\t\tScheduled maintenance on Sunday\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "destructive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDestructive() {\n\t<div id=\"example\" class=\"grid w-full max-w-xl items-start gap-4 p-6\">\n\t\t@ui.Alert(ui.AlertProps{Variant: \"destructive\", Icon: ui.Icon(ui.IconProps{Name: \"circle-alert\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tPayment failed\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\t<p>Check the card details and try again.</p>\n\t\t\t\t<ul class=\"list-inside list-disc text-sm\">\n\t\t\t\t\t<li>The card number is correct</li>\n\t\t\t\t\t<li>The card has not expired</li>\n\t\t\t\t</ul>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "dismissible": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDismissible() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Alert(ui.AlertProps{\n\t\t\tID:          \"example-alert\",\n\t\t\tVariant:     \"info\",\n\t\t\tDismissible: true,\n\t\t\tAnimate:     true,\n\t\t\tIcon:        ui.Icon(ui.IconProps{Name: \"info\"}),\n\t\t}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tPrices change on Monday\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tOrders you place today keep the old price.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "notice": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertNotice() {\n\t<div id=\"example\" class=\"grid w-full max-w-xl items-start gap-4 p-6\">\n\t\t@ui.Alert(ui.AlertProps{}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tProfile saved.\n\t\t\t}\n\t\t}\n\t\t@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: \"triangle-alert\"})}) {\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tYour changes are kept on this device until you are online.\n\t\t\t}\n\t\t}\n\t\t@ui.Alert(ui.AlertProps{Variant: \"destructive\"}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tThe file could not be uploaded.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.Alert(ui.AlertProps{Icon: ui.Icon(ui.IconProps{Name: \"circle-check\"})}) {\n\t\t\t@ui.AlertTitle(ui.PartProps{}) {\n\t\t\t\tChanges saved\n\t\t\t}\n\t\t\t@ui.AlertDescription(ui.PartProps{}) {\n\t\t\t\tYour profile is up to date.\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Alert",
+   "call": "Alert(p AlertProps)",
+   "doc": "Alert is a short message that stands out from the page.",
+   "props": "AlertProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, destructive, success, warning or info."
+    },
+    {
+     "name": "Role",
+     "type": "string",
+     "doc": "\"alert\" for destructive, \"status\" for the others, unless given."
+    },
+    {
+     "name": "Dismissible",
+     "type": "bool",
+     "doc": "Dismissible adds a close button that fades the alert away. Needs an ID."
+    },
+    {
+     "name": "OnDismiss",
+     "type": "moja.JS",
+     "doc": "OnDismiss runs when the alert is dismissed."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate fades and rises the alert into place when it first shows."
+    },
+    {
+     "name": "Icon",
+     "type": "templ.Component",
+     "doc": "Icon is an optional decorative icon placed in its own leading column."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertTitle",
+   "call": "AlertTitle(p PartProps)",
+   "doc": "AlertTitle is the heading line of an Alert.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDescription",
+   "call": "AlertDescription(p PartProps)",
+   "doc": "AlertDescription is the body of an Alert.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "AlertClasses",
+   "call": "AlertClasses(variant string) (string, error)",
+   "doc": "AlertClasses gives an alert's classes for a variant."
+  }
+ ]
+}

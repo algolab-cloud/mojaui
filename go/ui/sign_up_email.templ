@@ -1,0 +1,56 @@
+package ui
+
+import "github.com/algolab-cloud/mojaui/go/moja"
+
+// SignUpEmailProps configures a passwordless email sign-up form and its link-sent step.
+type SignUpEmailProps struct {
+	// ID is required; part ids derive from it.
+	ID       string
+	FormName string
+	Email    SignInSimpleField
+	// Step: "email" (default) or "sent".
+	Step string
+	// OnSubmit is required.
+	OnSubmit    moja.JS
+	OnChange    moja.JS
+	OnResend    moja.JS
+	ResendIn    int
+	OnBack      moja.JS
+	Error       string
+	Loading     bool
+	Disabled    bool
+	Description string
+	Title       string
+	SubmitLabel string
+	Logo        templ.Component
+	Providers   templ.Component
+	Note        templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// SignUpEmail renders a passwordless sign-up form over SignInEmail with sign-up wording.
+templ SignUpEmail(p SignUpEmailProps) {
+	@SignInEmail(SignInEmailProps{
+		ID:          p.ID,
+		FormName:    p.FormName,
+		Email:       p.Email,
+		Step:        p.Step,
+		OnSubmit:    p.OnSubmit,
+		OnChange:    p.OnChange,
+		OnResend:    p.OnResend,
+		ResendIn:    p.ResendIn,
+		OnBack:      p.OnBack,
+		Error:       p.Error,
+		Loading:     p.Loading,
+		Disabled:    p.Disabled,
+		Description: p.Description,
+		Title:       or(p.Title, moja.T(ctx, "Create an account")),
+		SubmitLabel: p.SubmitLabel,
+		Logo:        p.Logo,
+		Providers:   p.Providers,
+		Note:        p.Note,
+		Class:       p.Class,
+		Attrs:       p.Attrs,
+	})
+}

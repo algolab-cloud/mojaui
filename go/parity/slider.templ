@@ -1,0 +1,59 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["slider"] = func(name string) templ.Component {
+		p := ui.SliderProps{
+			Control: ui.Control{ID: "s", Name: "s", Value: "40"},
+			Attrs:   templ.Attributes{"aria-label": "S"},
+		}
+		switch name {
+		case "plain":
+			p.Value = "50"
+		case "plain empty value":
+			p.Value = ""
+		case "plain disabled":
+			p.Value, p.Disabled, p.Class = "20", true, "max-w-xs"
+		case "vertical marks bubble":
+			p.Value = "50"
+			p.Orientation = "vertical"
+			p.Marks = []ui.SliderMark{{At: 0, Text: "0"}, {At: 100, Text: "100"}}
+			p.Bubble = "always"
+			p.Suffix = "%"
+		case "two handles unsorted":
+			p.Value = ""
+			p.Values = []string{"80", "20"}
+			p.MinDistance = 10
+		case "three handles default labels":
+			p.Value = ""
+			p.Values = []string{"10", "50", "90"}
+		case "with an error":
+			return sliderField(ui.FieldProps{ID: "s", Name: "s", Label: "Range", Errors: []string{"Bad"}})
+		default:
+			parts := strings.Fields(name)
+			if len(parts) != 2 {
+				return nil
+			}
+			switch parts[0] {
+			case "tone":
+				p.Tone = parts[1]
+			case "size":
+				p.Size = parts[1]
+				p.Bubble = "active"
+			default:
+				return nil
+			}
+		}
+		return ui.Slider(p)
+	}
+}
+
+templ sliderField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.Slider(ui.SliderProps{Control: p.Control(), Values: []string{"20", "60"}})
+	}
+}

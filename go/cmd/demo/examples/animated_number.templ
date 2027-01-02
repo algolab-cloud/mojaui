@@ -1,0 +1,49 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("animated_number/basic", func() Example { return &animatedNumberBasic{orders: 962} })
+}
+
+type animatedNumberBasic struct {
+	orders int
+}
+
+func (a *animatedNumberBasic) handle(e *Event) {
+	if e.Name == "add" {
+		a.orders += e.int("by")
+	}
+}
+
+templ (a *animatedNumberBasic) view() {
+	<div id="example" class="grid justify-items-start gap-4">
+		<p class="grid gap-1">
+			<span class="text-sm text-muted-foreground">{ tr(ctx, "Orders today") }</span>
+			@ui.AnimatedNumber(ui.AnimatedNumberProps{
+				ID:    "example-orders",
+				Value: a.orders,
+				Class: "text-4xl font-semibold tracking-tight",
+			})
+		</p>
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				{ tr(ctx, "Add one") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("add")), templ.Attributes{"phx-value-by": "137"}),
+			}) {
+				{ tr(ctx, "Add 137") }
+			}
+		</div>
+	</div>
+}

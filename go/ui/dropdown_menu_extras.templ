@@ -1,0 +1,210 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	dropdownMenuSubContent = "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " +
+		"text-popover-foreground shadow-lg transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	dropdownMenuChoice = "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+	dropdownMenuIndicator = "pointer-events-none absolute start-2 flex size-3.5 items-center justify-center"
+
+	dropdownMenuSubTrigger = "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " +
+		"data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-open:bg-accent data-open:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground"
+)
+
+// DropdownMenuStateProps carries server-controlled checkbox and radio states to
+// a DropdownMenu wrapper.
+type DropdownMenuStateProps struct {
+	// Checked maps checkbox item values to their checked state.
+	Checked map[string]bool
+	// Values maps radio group names to their chosen value.
+	Values map[string]string
+}
+
+// DropdownMenuState returns data attributes for DropdownMenuProps.Attrs so
+// server-side state changes reach checkbox and radio items without echo.
+func DropdownMenuState(p DropdownMenuStateProps) templ.Attributes {
+	attrs := templ.Attributes{}
+	if p.Checked != nil {
+		b, _ := json.Marshal(p.Checked)
+		attrs["data-moja-menu-checked"] = string(b)
+	}
+	if p.Values != nil {
+		b, _ := json.Marshal(p.Values)
+		attrs["data-moja-menu-values"] = string(b)
+	}
+	return attrs
+}
+
+// DropdownMenuCheckboxItemProps configures a checkbox item inside a DropdownMenu.
+type DropdownMenuCheckboxItemProps struct {
+	Value    string
+	Checked  bool
+	OnChange moja.JS
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// DropdownMenuCheckboxItem is a toggleable menu item that keeps the menu open.
+func DropdownMenuCheckboxItem(p DropdownMenuCheckboxItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("DropdownMenuCheckboxItem: needs a Value"))
+	}
+	return dropdownMenuCheckboxItemView(p)
+}
+
+templ dropdownMenuCheckboxItemView(p DropdownMenuCheckboxItemProps) {
+	<ui-menu-checkbox-item
+		data-slot="dropdown-menu-checkbox-item"
+		value={ p.Value }
+		default-checked?={ p.Checked }
+		disabled?={ p.Disabled }
+		class={ moja.CN(dropdownMenuChoice, p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		<span class={ dropdownMenuIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "check", Class: "size-4"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-checkbox-item>
+}
+
+// DropdownMenuRadioGroupProps configures a radio group inside a DropdownMenu.
+type DropdownMenuRadioGroupProps struct {
+	Name     string
+	Value    string
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// DropdownMenuRadioGroup groups DropdownMenuRadioItem choices so one is chosen.
+func DropdownMenuRadioGroup(p DropdownMenuRadioGroupProps) templ.Component {
+	if p.Name == "" {
+		return failed(errors.New("DropdownMenuRadioGroup: needs a Name"))
+	}
+	return dropdownMenuRadioGroupView(p)
+}
+
+templ dropdownMenuRadioGroupView(p DropdownMenuRadioGroupProps) {
+	<ui-menu-radio-group
+		data-slot="dropdown-menu-radio-group"
+		data-moja-group={ p.Name }
+		if p.Value != "" {
+			default-value={ p.Value }
+		}
+		class={ moja.CN("block", p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-radio-group>
+}
+
+// DropdownMenuRadioItemProps configures one choice in a DropdownMenuRadioGroup.
+type DropdownMenuRadioItemProps struct {
+	Value    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// DropdownMenuRadioItem is one choice inside a DropdownMenuRadioGroup.
+func DropdownMenuRadioItem(p DropdownMenuRadioItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("DropdownMenuRadioItem: needs a Value"))
+	}
+	return dropdownMenuRadioItemView(p)
+}
+
+templ dropdownMenuRadioItemView(p DropdownMenuRadioItemProps) {
+	<ui-menu-radio-item
+		data-slot="dropdown-menu-radio-item"
+		value={ p.Value }
+		disabled?={ p.Disabled }
+		class={ moja.CN(dropdownMenuChoice, p.Class) }
+		{ p.Attrs... }
+	>
+		<span class={ dropdownMenuIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "circle", Class: "size-2 fill-current"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-radio-item>
+}
+
+// DropdownMenuSub wraps a DropdownMenuSubTrigger and DropdownMenuSubContent.
+templ DropdownMenuSub(p PartProps) {
+	<ui-menu-sub data-slot="dropdown-menu-sub" class={ moja.CN("contents", p.Class) } { p.Attrs... }>
+		{ children... }
+	</ui-menu-sub>
+}
+
+// DropdownMenuSubTriggerProps configures the item that opens a sub-menu.
+type DropdownMenuSubTriggerProps struct {
+	Inset    bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// DropdownMenuSubTrigger opens its sibling DropdownMenuSubContent.
+templ DropdownMenuSubTrigger(p DropdownMenuSubTriggerProps) {
+	<ui-menu-sub-trigger
+		data-slot="dropdown-menu-sub-trigger"
+		data-inset?={ p.Inset }
+		disabled?={ p.Disabled }
+		class={ moja.CN(dropdownMenuSubTrigger, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+		@Icon(IconProps{Name: "chevron-right", Class: "ms-auto size-4 rtl:rotate-180"})
+	</ui-menu-sub-trigger>
+}
+
+// DropdownMenuSubContentProps configures the floating panel of a sub-menu.
+type DropdownMenuSubContentProps struct {
+	SideOffset int
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// DropdownMenuSubContent is the floating panel of a sub-menu.
+templ DropdownMenuSubContent(p DropdownMenuSubContentProps) {
+	<ui-menu-sub-content
+		data-slot="dropdown-menu-sub-content"
+		side-offset={ strconv.Itoa(p.SideOffset) }
+		class={ moja.CN(dropdownMenuSubContent, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-sub-content>
+}

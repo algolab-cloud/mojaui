@@ -1,0 +1,363 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// QuestionnaireOption is one choice in a single or multiple question.
+type QuestionnaireOption struct {
+	Label       string
+	Value       string
+	Description string
+}
+
+// QuestionnaireQuestion is one step in a Questionnaire.
+type QuestionnaireQuestion struct {
+	// Field is the form field name (e.g. "role").
+	Field       string
+	Title       string
+	Description string
+	// Type: single (default), multiple or text.
+	Type        string
+	Options     []QuestionnaireOption
+	Placeholder string
+	// Required hides the Skip button for this question.
+	Required bool
+	// Value holds the current answer for single or text questions.
+	Value string
+	// Values holds the chosen answers for multiple questions.
+	Values []string
+	// Errors holds translated error messages to show under the question.
+	Errors []string
+}
+
+// QuestionnaireProps configures a multi-step Questionnaire form.
+type QuestionnaireProps struct {
+	ID string
+	// FormName prefixes input names as FormName[field] when non-empty.
+	FormName string
+	// Step is the 1-based current question index, owned by the server.
+	Step int
+	// OnChange runs when an answer changes.
+	OnChange moja.JS
+	// OnStep is the event name for Next, Previous, Skip and form recovery.
+	OnStep string
+	// OnSubmit runs when the last step is submitted.
+	OnSubmit moja.JS
+	// Progress: text (default) or bar.
+	Progress string
+	// Animate lets each question rise into place.
+	Animate bool
+	// SubmitLabel replaces the default "Submit" on the last step.
+	SubmitLabel string
+	Questions   []QuestionnaireQuestion
+	Class       string
+	Attrs       templ.Attributes
+}
+
+const questionnaireChoiceClass = "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-md border border-input " +
+	"bg-transparent px-3 py-2.5 text-start text-sm transition-colors select-none " +
+	"hover:bg-muted/50 has-checked:border-primary/40 has-checked:bg-muted " +
+	"has-aria-invalid:border-destructive dark:bg-input/20 dark:has-checked:bg-muted"
+
+type questionnaireItem struct {
+	id          string
+	number      int
+	field       string
+	fieldName   string
+	inputName   string
+	title       string
+	description string
+	kind        string
+	placeholder string
+	required    bool
+	options     []QuestionnaireOption
+	value       string
+	chosen      []string
+	errors      []string
+}
+
+// Questionnaire renders a short series of questions, one step at a time.
+func Questionnaire(p QuestionnaireProps) templ.Component {
+	p.Progress = or(p.Progress, "text")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Questionnaire: needs an ID"))
+	case p.OnChange.IsZero():
+		return failed(fmt.Errorf("Questionnaire %q: needs OnChange", p.ID))
+	case p.OnStep == "":
+		return failed(fmt.Errorf("Questionnaire %q: needs OnStep", p.ID))
+	case p.OnSubmit.IsZero():
+		return failed(fmt.Errorf("Questionnaire %q: needs OnSubmit", p.ID))
+	case !slices.Contains([]string{"text", "bar"}, p.Progress):
+		return failed(fmt.Errorf("Questionnaire %q: invalid Progress %q (allowed: text, bar)", p.ID, p.Progress))
+	case len(p.Questions) == 0:
+		return failed(fmt.Errorf("Questionnaire %q: needs at least one question", p.ID))
+	}
+
+	items := make([]questionnaireItem, len(p.Questions))
+	for i, q := range p.Questions {
+		kind := or(q.Type, "single")
+		if !slices.Contains([]string{"single", "multiple", "text"}, kind) {
+			return failed(fmt.Errorf("Questionnaire %q question %q: invalid Type %q (allowed: single, multiple, text)", p.ID, q.Field, kind))
+		}
+		if kind != "text" && len(q.Options) == 0 {
+			return failed(fmt.Errorf("Questionnaire %q question %q: choice question needs Options", p.ID, q.Field))
+		}
+		fieldName := q.Field
+		if p.FormName != "" {
+			fieldName = p.FormName + "[" + q.Field + "]"
+		}
+		inputName := fieldName
+		if kind == "multiple" {
+			inputName = fieldName + "[]"
+		}
+		var chosen []string
+		if kind == "multiple" {
+			chosen = q.Values
+			if len(chosen) == 0 && q.Value != "" {
+				chosen = []string{q.Value}
+			}
+		} else if q.Value != "" {
+			chosen = []string{q.Value}
+		}
+		items[i] = questionnaireItem{
+			id:          p.ID + "-" + q.Field,
+			number:      i + 1,
+			field:       q.Field,
+			fieldName:   fieldName,
+			inputName:   inputName,
+			title:       q.Title,
+			description: q.Description,
+			kind:        kind,
+			placeholder: q.Placeholder,
+			required:    q.Required,
+			options:     q.Options,
+			value:       q.Value,
+			chosen:      chosen,
+			errors:      q.Errors,
+		}
+	}
+
+	total := len(items)
+	step := p.Step
+	if step < 1 {
+		step = 1
+	}
+	if step > total {
+		step = total
+	}
+	return questionnaireView(p, items, step, total)
+}
+
+func questionnaireTextareaAttrs(q questionnaireItem) templ.Attributes {
+	attrs := templ.Attributes{
+		"aria-label": q.title,
+		"data-slot":  "questionnaire-input",
+	}
+	if q.placeholder != "" {
+		attrs["placeholder"] = q.placeholder
+	}
+	return attrs
+}
+
+templ questionnaireView(p QuestionnaireProps, items []questionnaireItem, step, total int) {
+	{{
+		current := items[step-1]
+		last := step == total
+		submitJS := p.OnSubmit
+		if !last {
+			submitJS = moja.Post(p.OnStep).Value("step", strconv.Itoa(step+1))
+		}
+		progressText := moja.T(ctx, "Question %{step} of %{total}", "step", step, "total", total)
+		nextLabel := moja.T(ctx, "Next")
+		if last {
+			nextLabel = or(p.SubmitLabel, moja.T(ctx, "Submit"))
+		}
+	}}
+	<form
+		id={ p.ID }
+		phx-hook=".Questionnaire"
+		{ moja.On("change", p.OnChange)... }
+		{ moja.On("submit", submitJS)... }
+		phx-auto-recover={ p.OnStep }
+		data-slot="questionnaire"
+		data-step={ strconv.Itoa(step) }
+		class={ moja.CN("flex w-full min-w-0 flex-col gap-4", p.Class) }
+		{ p.Attrs... }
+	>
+		<input type="hidden" name="step" value={ strconv.Itoa(step) }/>
+		<p
+			id={ p.ID + "-progress" }
+			data-slot="questionnaire-progress"
+			class="min-h-[1lh] w-fit min-w-[14ch] text-xs font-medium text-muted-foreground tabular-nums"
+		>
+			{ progressText }
+		</p>
+		if p.Progress == "bar" {
+			<div aria-hidden="true" data-slot="questionnaire-bar">
+				@Progress(ProgressProps{
+					Value: new(float64(step)),
+					Max:   float64(total),
+					Size:  "sm",
+					Label: progressText,
+				})
+			</div>
+		}
+		for _, q := range items {
+			{{
+				describedBy := p.ID + "-progress"
+				if q.description != "" {
+					describedBy += " " + q.id + "-description"
+				}
+				errID := ""
+				if len(q.errors) > 0 {
+					errID = q.id + "-error"
+				}
+			}}
+			<fieldset
+				id={ q.id }
+				hidden?={ q.number != step }
+				tabindex="-1"
+				aria-describedby={ describedBy }
+				data-slot="questionnaire-item"
+				class={ moja.CN("min-w-0 border-0 p-0", when(p.Animate, "animate-enter")) }
+			>
+				<legend
+					data-slot="questionnaire-title"
+					class="text-base leading-snug font-medium text-pretty"
+				>
+					{ q.title }
+				</legend>
+				if q.description != "" {
+					<p
+						id={ q.id + "-description" }
+						data-slot="questionnaire-description"
+						class="mt-1 text-sm text-pretty text-muted-foreground"
+					>
+						{ q.description }
+					</p>
+				}
+				if q.kind == "text" {
+					@Textarea(TextareaProps{
+						Control: Control{
+							ID:          q.id + "-input",
+							Name:        q.fieldName,
+							Value:       q.value,
+							Invalid:     len(q.errors) > 0,
+							DescribedBy: errID,
+						},
+						Class: "mt-4",
+						Attrs: questionnaireTextareaAttrs(q),
+					})
+				} else {
+					<div data-slot="questionnaire-choices" class="mt-4 grid min-w-0 gap-2">
+						for index, opt := range q.options {
+							<label data-slot="questionnaire-choice" class={ questionnaireChoiceClass }>
+								if q.kind == "single" {
+									@RadioGroupItem(RadioGroupItemProps{
+										ID:      q.id + "-" + strconv.Itoa(index),
+										Name:    q.inputName,
+										Value:   opt.Value,
+										Checked: slices.Contains(q.chosen, opt.Value),
+										Invalid: len(q.errors) > 0,
+										Attrs:   questionnaireErrorAttr(errID),
+									})
+								} else {
+									@Checkbox(CheckboxProps{
+										Control: Control{
+											ID:          q.id + "-" + strconv.Itoa(index),
+											Name:        q.inputName,
+											Value:       opt.Value,
+											Invalid:     len(q.errors) > 0,
+											DescribedBy: errID,
+										},
+										Checked: slices.Contains(q.chosen, opt.Value),
+										Group:   true,
+										Class:   "mt-px",
+									})
+								}
+								<span
+									data-slot="questionnaire-choice-label"
+									class="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug"
+								>
+									{ opt.Label }
+									if opt.Description != "" {
+										<span
+											data-slot="questionnaire-choice-description"
+											class="text-muted-foreground"
+										>
+											{ opt.Description }
+										</span>
+									}
+								</span>
+							</label>
+						}
+						// After the choices: r.FormValue takes the first of a name.
+						<input type="hidden" name={ q.inputName } value=""/>
+					</div>
+				}
+				if len(q.errors) > 0 {
+					<p
+						id={ q.id + "-error" }
+						role="alert"
+						data-slot="questionnaire-error"
+						class="mt-2 text-sm text-destructive"
+					>
+						{ strings.Join(q.errors, " ") }
+					</p>
+				}
+			</fieldset>
+		}
+		<div data-slot="questionnaire-actions" class="flex w-full items-center gap-2">
+			if step > 1 {
+				@Button(ButtonProps{
+					ID:      p.ID + "-previous",
+					Variant: "outline",
+					Attrs: moja.Attrs(
+						moja.OnClick(moja.Post(p.OnStep)),
+						templ.Attributes{"phx-value-step": strconv.Itoa(step - 1)},
+					),
+				}) {
+					{ moja.T(ctx, "Previous") }
+				}
+			}
+			if !last && !current.required {
+				@Button(ButtonProps{
+					ID:      p.ID + "-skip",
+					Variant: "outline",
+					Class:   "ms-auto",
+					Attrs: moja.Attrs(
+						moja.OnClick(moja.Post(p.OnStep)),
+						templ.Attributes{
+							"phx-value-step": strconv.Itoa(step + 1),
+							"phx-value-skip": current.field,
+						},
+					),
+				}) {
+					{ moja.T(ctx, "Skip") }
+				}
+			}
+			@Button(ButtonProps{
+				ID:    p.ID + "-next",
+				Type:  "submit",
+				Class: when(last || current.required, "ms-auto"),
+			}) {
+				{ nextLabel }
+			}
+		</div>
+	</form>
+}
+
+func questionnaireErrorAttr(errID string) templ.Attributes {
+	if errID == "" {
+		return nil
+	}
+	return templ.Attributes{"aria-describedby": errID}
+}

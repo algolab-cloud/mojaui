@@ -1,0 +1,209 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("app_settings/basic", func() Example {
+		initial := appSettingsPrefs{
+			name:     "Asha K.",
+			email:    "asha@example.com",
+			language: "en",
+			day:      true,
+			news:     false,
+		}
+		return &appSettingsBasic{page: "profile", saved: initial, values: initial}
+	})
+	live("app_settings/loading", func() Example { return &appSettingsLoading{page: "profile"} })
+}
+
+func appSettingsSections(ctx context.Context) []ui.AppSettingsSection {
+	return []ui.AppSettingsSection{
+		{ID: "profile", Label: tr(ctx, "Profile"), Icon: "user", Patch: "?page=profile"},
+		{ID: "alerts", Label: tr(ctx, "Notifications"), Icon: "bell", Patch: "?page=alerts"},
+		{ID: "look", Label: tr(ctx, "Appearance"), Icon: "palette", Patch: "?page=look"},
+		{ID: "members", Label: tr(ctx, "Members"), Icon: "users", Patch: "?page=members"},
+		{ID: "billing", Label: tr(ctx, "Billing"), Icon: "credit-card", Patch: "?page=billing"},
+	}
+}
+
+type appSettingsPrefs struct {
+	name, email, language string
+	day, news             bool
+}
+
+type appSettingsBasic struct {
+	page   string
+	saved  appSettingsPrefs
+	values appSettingsPrefs
+}
+
+func (a *appSettingsBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+func (a *appSettingsBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("prefs[name]") {
+			a.values.name = e.get("prefs[name]")
+		}
+		if e.has("prefs[email]") {
+			a.values.email = e.get("prefs[email]")
+		}
+		if e.has("prefs[language]") {
+			a.values.language = e.get("prefs[language]")
+		}
+		if e.has("prefs[day]") {
+			a.values.day = e.get("prefs[day]") == "true"
+		}
+		if e.has("prefs[news]") {
+			a.values.news = e.get("prefs[news]") == "true"
+		}
+	case "save":
+		a.saved = a.values
+	case "discard":
+		a.values = a.saved
+	}
+}
+
+templ (a *appSettingsBasic) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:          "example-block",
+			Sections:    appSettingsSections(ctx),
+			Section:     a.page,
+			Description: tr(ctx, "Your account, and how the app works for you."),
+			Class:       "min-h-160",
+		}) {
+			<form
+				id="example-form"
+				{ moja.On("change", moja.Post("change"))... }
+				{ moja.On("submit", moja.Post("save"))... }
+				class="flex flex-1 flex-col gap-10"
+			>
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       tr(ctx, "Profile"),
+						Description: tr(ctx, "The people you work with see this."),
+					}) {
+						@ui.Setting(ui.SettingProps{Label: tr(ctx, "Name"), For: "example-form_name", Stacked: true}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_name", Name: "prefs[name]", Value: a.values.name},
+								Attrs:   templ.Attributes{"autocomplete": "name"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       tr(ctx, "Email"),
+							Description: tr(ctx, "Receipts go here too."),
+							For:         "example-form_email",
+							Stacked:     true,
+						}) {
+							@ui.Input(ui.InputProps{
+								Control: ui.Control{ID: "example-form_email", Name: "prefs[email]", Value: a.values.email},
+								Type:    "email",
+								Attrs:   templ.Attributes{"autocomplete": "email"},
+							})
+						}
+						@ui.Setting(ui.SettingProps{Label: tr(ctx, "Language"), For: "example-form_language", Stacked: true}) {
+							@ui.NativeSelect(ui.NativeSelectProps{
+								Control: ui.Control{ID: "example-form_language", Name: "prefs[language]", Value: a.values.language},
+								Options: []ui.SelectOption{
+									{Label: "English", Value: "en"},
+									{Label: "Kiswahili", Value: "sw"},
+								},
+							})
+						}
+					}
+				}
+				if a.page == "profile" || a.page == "alerts" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:       tr(ctx, "Notifications"),
+						Description: tr(ctx, "What we tell you by email."),
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       tr(ctx, "Daily summary"),
+							Description: tr(ctx, "One email every evening."),
+							For:         "example-form_day",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_day", Name: "prefs[day]"},
+								Checked: a.values.day,
+							})
+						}
+						@ui.Setting(ui.SettingProps{
+							Label:       tr(ctx, "News about the app"),
+							Description: tr(ctx, "A few times a year."),
+							For:         "example-form_news",
+						}) {
+							@ui.Switch(ui.SwitchProps{
+								Control: ui.Control{ID: "example-form_news", Name: "prefs[news]"},
+								Checked: a.values.news,
+							})
+						}
+					}
+				}
+				if a.page == "profile" {
+					@ui.SettingsGroup(ui.SettingsGroupProps{
+						Title:  tr(ctx, "Close the account"),
+						Danger: true,
+					}) {
+						@ui.Setting(ui.SettingProps{
+							Label:       tr(ctx, "Delete everything"),
+							Description: tr(ctx, "Orders, customers and files. This cannot be undone."),
+						}) {
+							@ui.Button(ui.ButtonProps{Type: "button", Variant: "destructive", Size: "sm", Class: "max-sm:h-10"}) {
+								{ tr(ctx, "Delete") }
+							}
+						}
+					}
+				}
+				if a.page != "profile" && a.page != "alerts" {
+					<p class="text-sm text-muted-foreground">
+						{ tr(ctx, "The fields of this section go here.") }
+					</p>
+				}
+				if a.values != a.saved {
+					@ui.SaveBar(ui.SaveBarProps{
+						Form:      "example-form",
+						OnDiscard: moja.Post("discard"),
+					})
+				}
+			</form>
+		}
+	</div>
+}
+
+type appSettingsLoading struct {
+	page string
+}
+
+func (a *appSettingsLoading) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		a.page = p
+	} else {
+		a.page = "profile"
+	}
+}
+
+templ (a *appSettingsLoading) view() {
+	<div id="example" class="w-full">
+		@ui.AppSettings(ui.AppSettingsProps{
+			ID:       "example-block",
+			Sections: appSettingsSections(ctx),
+			Section:  a.page,
+			Loading:  true,
+		}) {
+			<span></span>
+		}
+	</div>
+}

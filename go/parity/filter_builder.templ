@@ -1,0 +1,78 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+var filterBuilderParityFields = []ui.FilterField{
+	{ID: "name", Label: "Name", Type: "text", Icon: "user"},
+	{ID: "status", Label: "Status", Type: "select", Options: []ui.FilterOption{
+		{Label: "Paid", Value: "paid"},
+		{Label: "Open", Value: "open"},
+		{Label: "Late", Value: "late"},
+	}},
+	{ID: "amount", Label: "Amount", Type: "number", Unit: "TZS"},
+	{ID: "due", Label: "Due", Type: "date"},
+	{ID: "active", Label: "Active", Type: "boolean"},
+}
+
+var filterBuilderParityTwo = ui.FilterState{
+	Match: "any",
+	Filters: []ui.FilterRule{
+		{ID: "a", Field: "status", Operator: "any_of", Value: []string{"paid", "open", "late"}},
+		{ID: "b", Field: "amount", Operator: "between", Value: []string{"100", "500"}},
+	},
+}
+
+func init() {
+	drawn["filter_builder"] = func(name string) templ.Component {
+		switch name {
+		case "empty":
+			return ui.FilterBuilder(ui.FilterBuilderProps{
+				ID:       "fb",
+				Fields:   filterBuilderParityFields,
+				OnChange: moja.Post("f"),
+			})
+		case "two filters any":
+			return ui.FilterBuilder(ui.FilterBuilderProps{
+				ID:       "fb",
+				Fields:   filterBuilderParityFields,
+				Value:    filterBuilderParityTwo,
+				OnChange: moja.Post("f"),
+			})
+		case "empty operator":
+			return ui.FilterBuilder(ui.FilterBuilderProps{
+				ID:     "fb",
+				Fields: filterBuilderParityFields,
+				Value: ui.FilterState{
+					Match:   "all",
+					Filters: []ui.FilterRule{{ID: "c", Field: "name", Operator: "empty"}},
+				},
+				OnChange: moja.Post("f"),
+			})
+		case "sm no match no clear":
+			return ui.FilterBuilder(ui.FilterBuilderProps{
+				ID:           "fb",
+				Fields:       filterBuilderParityFields,
+				Value:        filterBuilderParityTwo,
+				Size:         "sm",
+				HideMatch:    true,
+				NotClearable: true,
+				AddText:      "Add",
+				Label:        "Narrow",
+				OnChange:     moja.Post("f"),
+				Class:        "gap-1",
+			})
+		case "disabled":
+			return ui.FilterBuilder(ui.FilterBuilderProps{
+				ID:       "fb",
+				Fields:   filterBuilderParityFields,
+				Value:    filterBuilderParityTwo,
+				Disabled: true,
+				OnChange: moja.Post("f"),
+			})
+		}
+		return nil
+	}
+}

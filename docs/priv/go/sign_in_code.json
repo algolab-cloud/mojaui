@@ -1,0 +1,140 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInCodeBasic() Example { return &signInCodeBasic{seconds: 30} }\n\ntype signInCodeBasic struct {\n\tcode    string\n\terrMsg  string\n\tdone    bool\n\tseconds int\n}\n\nfunc (s *signInCodeBasic) tick(int) {\n\tif s.seconds > 0 {\n\t\ts.seconds--\n\t}\n}\n\nfunc (s *signInCodeBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tif e.has(\"check[code]\") {\n\t\t\ts.code = e.get(\"check[code]\")\n\t\t}\n\tcase \"check\":\n\t\tcode := e.get(\"check[code]\")\n\t\tif code == \"123456\" {\n\t\t\ts.errMsg = \"\"\n\t\t\ts.done = true\n\t\t} else {\n\t\t\ts.code = \"\"\n\t\t\ts.errMsg = \"That code is wrong. Try again.\"\n\t\t}\n\tcase \"send\":\n\t\ts.seconds = 30\n\t}\n}\n\ntempl (s *signInCodeBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInCode(ui.SignInCodeProps{\n\t\t\tID:          \"example-block\",\n\t\t\tClass:       \"min-h-160 rounded-xl\",\n\t\t\tFormName:    \"check\",\n\t\t\tCode:        ui.SignInSimpleField{Value: s.code},\n\t\t\tGroups:      []int{3, 3},\n\t\t\tDestination: \"+255 ••• ••• 345\",\n\t\t\tError:       s.errMsg,\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tOnSubmit:    moja.Post(\"check\"),\n\t\t\tOnResend:    moja.Post(\"send\"),\n\t\t\tResendIn:    s.seconds,\n\t\t\tLogo:        signInCodeLogo(),\n\t\t\tNote:        signInCodeBasicNote(s.done),\n\t\t})\n\t</div>\n}\n\ntempl signInCodeBasicNote(done bool) {\n\tif done {\n\t\t<span id=\"example-done\" role=\"status\" class=\"font-medium text-foreground\">\n\t\t\tThat is where the host signs the person in.\n\t\t</span>\n\t} else {\n\t\t<span>In this example the code is 123456.</span>\n\t}\n}\n\ntempl signInCodeLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n",
+  "error": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInCodeError() Example { return &signInCodeError{} }\n\ntype signInCodeError struct{}\n\nfunc (s *signInCodeError) handle(*Event) {}\n\ntempl (s *signInCodeError) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInCode(ui.SignInCodeProps{\n\t\t\tID:          \"example-block\",\n\t\t\tClass:       \"min-h-160 rounded-xl\",\n\t\t\tFormName:    \"wrong\",\n\t\t\tLength:      4,\n\t\t\tDestination: \"a•••@example.com\",\n\t\t\tError:       \"That code is wrong. Try again.\",\n\t\t\tOnSubmit:    moja.Post(\"check\"),\n\t\t\tOnResend:    moja.Post(\"send\"),\n\t\t\tOnBack:      moja.Post(\"back\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInCode",
+   "call": "SignInCode(p SignInCodeProps)",
+   "doc": "SignInCode renders a verification code page over InputOtp inside AuthPage.",
+   "props": "SignInCodeProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Code",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Length",
+     "type": "int",
+     "doc": "Length is the number of digits (default 6)."
+    },
+    {
+     "name": "Groups",
+     "type": "[]int",
+     "doc": "Groups splits the digits into groups, e.g. []int{3, 3}. Defaults to []int{Length}."
+    },
+    {
+     "name": "Destination",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnResend",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ResendIn",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,170 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// EmptyProps configures an empty state container.
+type EmptyProps struct {
+	// Variant: default (none), outline (dashed border) or muted (quiet fill).
+	Variant string
+	// Size: default, or sm for a card or narrow column.
+	Size string
+	// Animate staggers the parts in when it first shows.
+	Animate bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+var emptyStyles = moja.Variants{
+	Base: "flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-lg border-dashed p-6 text-center text-balance md:p-12",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "default", Values: map[string]string{
+			"default": "",
+			"outline": "border border-dashed",
+			"muted":   "bg-muted/50",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "",
+			"sm": "gap-4 p-4 md:p-6 [&_[data-slot=empty-description]]:text-xs/relaxed " +
+				"[&_[data-slot=empty-title]]:text-base",
+		}},
+	},
+}
+
+const emptyStagger = "[&>[data-slot=empty-content]]:animate-enter " +
+	"[&>[data-slot=empty-header]>*]:animate-enter " +
+	"[&>[data-slot=empty-header]>*:nth-child(2)]:[animation-delay:calc(60ms*var(--motion))] " +
+	"[&>[data-slot=empty-header]>*:nth-child(3)]:[animation-delay:calc(120ms*var(--motion))] " +
+	"[&>[data-slot=empty-content]]:[animation-delay:calc(180ms*var(--motion))]"
+
+// Empty shows what a list, table or page displays when there is nothing yet.
+func Empty(p EmptyProps) templ.Component {
+	classes, err := emptyStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Empty: %w", err))
+	}
+	return emptyView(p, moja.CN(classes, when(p.Animate, emptyStagger), p.Class))
+}
+
+templ emptyView(p EmptyProps, classes string) {
+	<div data-slot="empty" class={ classes } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// EmptyHeader groups the media, title and description.
+templ EmptyHeader(p PartProps) {
+	<div
+		data-slot="empty-header"
+		class={ moja.CN("flex max-w-sm flex-col items-center gap-2 text-center", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// EmptyMediaProps configures the icon, image or avatar slot of an Empty state.
+type EmptyMediaProps struct {
+	// Variant: default (plain), icon (muted tile) or stack (three fanned tiles).
+	Variant string
+	// Hover: none (default) or spread (only valid with Variant "stack").
+	Hover string
+	Class string
+	Attrs templ.Attributes
+}
+
+var emptyMediaStyles = moja.Variants{
+	Base: "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "default", Values: map[string]string{
+			"default": "bg-transparent",
+			"icon": "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground " +
+				"[&_svg:not([class*='size-'])]:size-6",
+			"stack": "relative isolate mx-8 my-2 size-12 text-foreground",
+		}},
+		{Name: "hover", Default: "none", Values: map[string]string{
+			"none":   "",
+			"spread": "",
+		}},
+	},
+}
+
+// EmptyMedia renders an icon tile, a stack of tiles, or plain media.
+func EmptyMedia(p EmptyMediaProps) templ.Component {
+	variant := or(p.Variant, "default")
+	hover := or(p.Hover, "none")
+	if hover == "spread" && variant != "stack" {
+		return failed(errors.New(`EmptyMedia: Hover "spread" moves the tiles of Variant "stack"`))
+	}
+	classes, err := emptyMediaStyles.Classes(variant, hover)
+	if err != nil {
+		return failed(fmt.Errorf("EmptyMedia: %w", err))
+	}
+	return emptyMedia(p, variant, hover, moja.CN(classes, p.Class))
+}
+
+templ emptyMedia(p EmptyMediaProps, variant, hover, classes string) {
+	<div
+		data-slot="empty-icon"
+		data-variant={ variant }
+		if hover != "none" {
+			data-hover={ hover }
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		if variant == "stack" {
+			<span
+				aria-hidden="true"
+				class="absolute inset-1 -z-10 -translate-x-6 -rotate-12 rounded-md border bg-muted"
+			></span>
+			<span
+				aria-hidden="true"
+				class="absolute inset-1 -z-10 translate-x-6 rotate-12 rounded-md border bg-muted"
+			></span>
+			<span class="flex size-full items-center justify-center rounded-lg border bg-background shadow-sm [&_svg:not([class*='size-'])]:size-6">
+				{ children... }
+			</span>
+		} else {
+			{ children... }
+		}
+	</div>
+}
+
+// EmptyTitle is the title of an Empty state.
+templ EmptyTitle(p PartProps) {
+	<div data-slot="empty-title" class={ moja.CN("text-lg font-medium tracking-tight", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// EmptyDescription is the line under the title; links inside are underlined.
+templ EmptyDescription(p PartProps) {
+	<div
+		data-slot="empty-description"
+		class={ moja.CN(
+			"text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// EmptyContent holds the actions of an Empty state.
+templ EmptyContent(p PartProps) {
+	<div
+		data-slot="empty-content"
+		class={ moja.CN(
+			"flex w-full max-w-sm min-w-0 flex-col items-center gap-4 text-sm text-balance",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}

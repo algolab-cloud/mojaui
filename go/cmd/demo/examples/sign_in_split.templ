@@ -1,0 +1,195 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_in_split/basic", func() Example { return &signInSplitBasic{} })
+	live("sign_in_split/picture", func() Example { return &signInSplitPicture{} })
+	live("sign_in_split/second_step", func() Example { return &signInSplitSecondStep{step: "credentials"} })
+}
+
+templ signInSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		{ tr(ctx, "Invoices, quotes and receipts in one place.") }
+	</p>
+	<p class="text-sm text-muted-foreground">
+		{ tr(ctx, "See what is paid and what is still owed.") }
+	</p>
+}
+
+type signInSplitBasic struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitBasic) handle(e *Event) {
+	s.email = e.get("split[email]")
+	s.password = e.get("split[password]")
+	s.remember = e.get("split[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = tr(e.ctx, "Wrong email or password.")
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ (s *signInSplitBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:         "example-block",
+			Class:      "min-h-144",
+			FormName:   "split",
+			Email:      ui.SignInSimpleField{Value: s.email},
+			Password:   ui.SignInSimpleField{Value: s.password},
+			Remember:   s.remember,
+			Error:      s.errMsg,
+			OnChange:   moja.Post("change"),
+			OnSubmit:   moja.Post("sign_in"),
+			ForgotHref: "#forgot",
+			Aside:      signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host signs the person in.") }
+			</p>
+		}
+	</div>
+}
+
+type signInSplitPicture struct {
+	email    string
+	password string
+	remember bool
+	errMsg   string
+	done     bool
+}
+
+func (s *signInSplitPicture) handle(e *Event) {
+	s.email = e.get("picture[email]")
+	s.password = e.get("picture[password]")
+	s.remember = e.get("picture[remember]") == "true"
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = tr(e.ctx, "Wrong email or password.")
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ signInSplitPictureSVG() {
+	<svg
+		viewBox="0 0 400 600"
+		preserveAspectRatio="xMidYMid slice"
+		aria-hidden="true"
+		class="absolute inset-0 size-full"
+	>
+		<circle cx="290" cy="150" r="60" class="fill-chart-4"></circle>
+		<path d="M0 420 L120 260 L230 420 Z" class="fill-chart-2"></path>
+		<path d="M80 440 L250 230 L420 440 Z" class="fill-chart-3"></path>
+		<path d="M0 400 Q100 370 200 410 T400 390 V600 H0 Z" class="fill-chart-1"></path>
+	</svg>
+}
+
+templ (s *signInSplitPicture) view() {
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:        "example-block",
+			Class:     "min-h-144",
+			AsideSide: "start",
+			FormName:  "picture",
+			Email:     ui.SignInSimpleField{Value: s.email},
+			Password:  ui.SignInSimpleField{Value: s.password},
+			Remember:  s.remember,
+			Error:     s.errMsg,
+			OnChange:  moja.Post("change"),
+			OnSubmit:  moja.Post("sign_in"),
+			Aside:     signInSplitPictureSVG(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host signs the person in.") }
+			</p>
+		}
+	</div>
+}
+
+type signInSplitSecondStep struct {
+	step     string
+	email    string
+	password string
+	remember bool
+	code     string
+	done     bool
+}
+
+func (s *signInSplitSecondStep) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("step[email]") {
+			s.email = e.get("step[email]")
+		}
+		if e.has("step[password]") {
+			s.password = e.get("step[password]")
+		}
+		if e.has("step[remember]") {
+			s.remember = e.get("step[remember]") == "true"
+		}
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+		}
+	case "sign_in":
+		if e.has("step[code]") {
+			s.code = e.get("step[code]")
+			s.done = true
+		} else {
+			s.step = "code"
+			s.email = ""
+			s.password = ""
+			s.remember = false
+			s.code = ""
+		}
+	}
+}
+
+templ (s *signInSplitSecondStep) view() {
+	{{
+		desc := ""
+		if s.step == "code" {
+			desc = tr(ctx, "The code is in your authenticator app.")
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.SignInSplit(ui.SignInSplitProps{
+			ID:          "example-block",
+			Class:       "min-h-144",
+			FormName:    "step",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			Remember:    s.remember,
+			Code:        ui.SignInSimpleField{Value: s.code},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("sign_in"),
+			Description: desc,
+			Aside:       signInSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host signs the person in.") }
+			</p>
+		}
+	</div>
+}

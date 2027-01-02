@@ -1,0 +1,66 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["native_select"] = func(name string) templ.Component {
+		opts := []ui.SelectOption{{Label: "One", Value: "1"}, {Label: "Two", Value: "2"}}
+		switch name {
+		case "multiple":
+			return ui.NativeSelect(ui.NativeSelectProps{
+				Control:  ui.Control{ID: "s", Name: "s[]"},
+				Multiple: true,
+				Values:   []string{"a", "c"},
+				Options:  []ui.SelectOption{{Label: "A", Value: "a"}, {Label: "B", Value: "b"}, {Label: "C", Value: "c"}},
+			})
+		case "wrapper and class":
+			return ui.NativeSelect(ui.NativeSelectProps{
+				Control:      ui.Control{ID: "s"},
+				WrapperClass: "w-48",
+				Class:        "font-medium",
+				Prompt:       "Pick",
+				Options:      []ui.SelectOption{{Label: "One", Value: "1"}},
+			})
+		case "disabled with field error":
+			return nativeSelectField(ui.FieldProps{ID: "s", Name: "s", Label: "Choice", Errors: []string{"Required"}})
+		case "parts with selected":
+			return nativeSelectParts()
+		default:
+			look := strings.Fields(name)
+			if len(look) != 2 {
+				return nil
+			}
+			return ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "s", Name: "s"},
+				Variant: look[0],
+				Size:    look[1],
+				Options: opts,
+			})
+		}
+	}
+}
+
+templ nativeSelectField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: p.Control().ID, Name: p.Control().Name, DescribedBy: p.Control().DescribedBy, Invalid: p.Control().Invalid, Disabled: true},
+			Options: []ui.SelectOption{{Label: "One", Value: "1"}},
+		})
+	}
+}
+
+templ nativeSelectParts() {
+	@ui.NativeSelect(ui.NativeSelectProps{Control: ui.Control{ID: "s", Name: "s"}}) {
+		@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: "Group"}) {
+			@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "a", Selected: true}) {
+				Alpha
+			}
+			@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "b", Disabled: true}) {
+				Beta
+			}
+		}
+	}
+}

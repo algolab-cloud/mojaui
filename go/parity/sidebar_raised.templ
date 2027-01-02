@@ -1,0 +1,56 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["sidebar_raised"] = func(name string) templ.Component {
+		groups := []ui.SidebarNavGroup{
+			{
+				ID:    "work",
+				Label: "Work",
+				Items: []ui.SidebarNavItem{
+					{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders"},
+				},
+			},
+			{
+				ID: "misc",
+				Items: []ui.SidebarNavItem{
+					{ID: "other", Label: "Other", Href: "/other"},
+				},
+			},
+		}
+		secondary := []ui.SidebarNavItem{
+			{ID: "help", Label: "Help", Icon: "life-buoy", Href: "/help"},
+		}
+		switch name {
+		case "groups with secondary and unlabeled group":
+			return sidebarRaisedCaseDefault(groups, secondary)
+		case "loading state":
+			return sidebarRaisedCaseLoading()
+		}
+		return nil
+	}
+}
+
+templ sidebarRaisedCaseDefault(groups []ui.SidebarNavGroup, secondary []ui.SidebarNavItem) {
+	@ui.SidebarRaised(ui.SidebarRaisedProps{
+		ID:        "sr",
+		Brand:     "Shop",
+		Groups:    groups,
+		Secondary: secondary,
+		Current:   "orders",
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarRaisedCaseLoading() {
+	@ui.SidebarRaised(ui.SidebarRaisedProps{
+		ID:         "sr2",
+		Loading:    true,
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Wait</p>
+	}
+}

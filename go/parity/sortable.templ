@@ -1,0 +1,52 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["sortable"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.Sortable(ui.SortableProps{
+				ID:    "s",
+				Label: "Items",
+				Items: []ui.SortableItem{
+					{Value: "a", Label: "First", Content: sortableCaseText("First")},
+					{Value: "b c", Label: "Second", Disabled: true, Content: sortableCaseText("Second")},
+				},
+			})
+		case "empty":
+			return ui.Sortable(ui.SortableProps{
+				ID:    "s",
+				Label: "Items",
+				Empty: sortableCaseText("None"),
+			})
+		case "plain disabled":
+			return ui.Sortable(ui.SortableProps{
+				ID:       "s",
+				Variant:  "plain",
+				Size:     "sm",
+				Disabled: true,
+				Attrs:    templ.Attributes{"aria-labelledby": "heading"},
+				Items:    []ui.SortableItem{{Value: "a", Label: "A", Content: sortableCaseText("A")}},
+			})
+		case "custom handle":
+			return ui.Sortable(ui.SortableProps{
+				ID:        "s",
+				Label:     "Items",
+				Handle:    "custom",
+				Indicator: "line",
+				Items:     []ui.SortableItem{{Value: "a", Label: "A", Content: sortableCaseCustomItem()}},
+			})
+		}
+		return nil
+	}
+}
+
+templ sortableCaseText(s string) {
+	{ s }
+}
+
+templ sortableCaseCustomItem() {
+	@ui.SortableHandle(ui.SortableHandleProps{For: "s", Label: "A", Content: sortableCaseText("::")})
+	A
+}

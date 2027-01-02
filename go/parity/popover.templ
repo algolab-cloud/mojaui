@@ -1,0 +1,64 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["popover"] = func(name string) templ.Component {
+		switch name {
+		case "closed", "open":
+			return popoverSample(name == "open")
+		case "anchor and offsets":
+			return popoverAnchored()
+		}
+		return nil
+	}
+}
+
+templ popoverSample(open bool) {
+	@ui.Popover(ui.PopoverProps{ID: "pop", Open: open}) {
+		@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "pop", Variant: "secondary"}) {
+			Open
+		}
+		@ui.PopoverContent(ui.PopoverContentProps{For: "pop", Class: "w-64"}) {
+			@ui.PopoverHeader(ui.PartProps{}) {
+				@ui.PopoverTitle(ui.PopoverPartProps{For: "pop"}) {
+					Title
+				}
+				@ui.PopoverDescription(ui.PopoverPartProps{For: "pop"}) {
+					Details
+				}
+			}
+			@ui.PopoverClose(ui.PopoverPartProps{For: "pop"}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					Close
+				}
+			}
+		}
+	}
+}
+
+templ popoverAnchored() {
+	@ui.Popover(ui.PopoverProps{ID: "pa", Class: "me-2"}) {
+		@ui.PopoverAnchor(ui.PopoverPartProps{For: "pa", Class: "inline-block"}) {
+			Anchor
+		}
+		@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "pa", Size: "icon", Label: "Info"}) {
+			i
+		}
+		@ui.PopoverContent(ui.PopoverContentProps{
+			For:         "pa",
+			Side:        "top",
+			Align:       "end",
+			SideOffset:  new(8),
+			AlignOffset: -4,
+			Anchor:      true,
+		}) {
+			<p>Anchored</p>
+			@ui.PopoverClose(ui.PopoverPartProps{For: "pa", ID: "pa-done"}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					Done
+				}
+			}
+		}
+	}
+}

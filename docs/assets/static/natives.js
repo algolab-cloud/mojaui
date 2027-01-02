@@ -864,6 +864,13 @@ export const fromJS = (x) => {
 }
 const encode = (x) => utf8.from(JSON.stringify(toJS(x)))
 const decode = (s) => fromJS(JSON.parse(utf8.to(flat(s))))
+// Both are written as two functions that call each other at every sign, which fills the stack
+// of a browser when a text is long, such as the code of an example.
+const signs = { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }
+const escape = (s) => s.replace(/[<>&"']/g, (sign) => signs[sign])
+native("Elixir.Phoenix.HTML.Engine", { "html_escape/1": escape })
+native("Elixir.Plug.HTML", { "html_escape_to_iodata/1": escape })
+
 native("Elixir.Jason", {
   "encode!/1": encode,
   "encode!/2": encode,

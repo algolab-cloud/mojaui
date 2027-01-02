@@ -1,0 +1,48 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["toggle_group"] = func(name string) templ.Component {
+		switch name {
+		case "empty single":
+			return ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:    "tg",
+				Label: "Empty",
+				Items: []ui.ToggleGroupItem{{Value: "a", Text: "Alpha"}},
+			})
+		case "empty multiple":
+			return ui.ToggleGroup(ui.ToggleGroupProps{
+				ID:    "tg",
+				Type:  "multiple",
+				Label: "Empty",
+				Items: []ui.ToggleGroupItem{{Value: "a", Text: "Alpha"}},
+			})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 3 {
+				return nil
+			}
+			p := ui.ToggleGroupProps{
+				ID:      "tg",
+				Type:    look[0],
+				Variant: look[1],
+				Size:    look[2],
+				Label:   "Pick",
+				Items: []ui.ToggleGroupItem{
+					{Value: "a", Text: "Alpha"},
+					{Value: "b", Text: "Beta", Class: "px-4"},
+				},
+			}
+			if p.Type == "multiple" {
+				p.Values = []string{"a", "b"}
+			} else {
+				p.Value = "a"
+			}
+			return ui.ToggleGroup(p)
+		}
+	}
+}

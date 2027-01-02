@@ -1,0 +1,57 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["hover_card"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return hoverCardDefault()
+		case "open with delays and offsets":
+			return hoverCardOpenDelays()
+		case "small size":
+			return hoverCardSmall()
+		}
+		return nil
+	}
+}
+
+templ hoverCardDefault() {
+	@ui.HoverCard(ui.HoverCardProps{ID: "hc1"}) {
+		@ui.HoverCardTrigger(ui.PartProps{}) {
+			<a href="#a">{ "@user" }</a>
+		}
+		@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+			Preview
+		}
+	}
+}
+
+templ hoverCardOpenDelays() {
+	@ui.HoverCard(ui.HoverCardProps{ID: "hc2", Open: true, Delay: new(200), CloseDelay: new(100), Class: "me-2"}) {
+		@ui.HoverCardTrigger(ui.PartProps{Class: "inline-block"}) {
+			<a href="#b">{ "@user" }</a>
+		}
+		@ui.HoverCardContent(ui.HoverCardContentProps{
+			Side:        "top",
+			Align:       "end",
+			SideOffset:  new(8),
+			AlignOffset: -4,
+			Size:        "lg",
+			Class:       "text-start",
+		}) {
+			Details
+		}
+	}
+}
+
+templ hoverCardSmall() {
+	@ui.HoverCard(ui.HoverCardProps{ID: "hc3", Delay: new(0), CloseDelay: new(0)}) {
+		@ui.HoverCardTrigger(ui.PartProps{}) {
+			<a href="#c">{ "@user" }</a>
+		}
+		@ui.HoverCardContent(ui.HoverCardContentProps{Size: "sm"}) {
+			Short
+		}
+	}
+}

@@ -1,0 +1,77 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_teams"] = func(name string) templ.Component {
+		teams := []ui.SidebarTeam{
+			{ID: "a", Name: "Alpha", Note: "4 people", Icon: "building-2"},
+			{ID: "b", Name: "Beta", Icon: "shopping-cart"},
+		}
+		items := []ui.SidebarNavItem{
+			{
+				ID:    "work",
+				Label: "Work",
+				Icon:  "layout-dashboard",
+				Children: []ui.SidebarNavItem{
+					{ID: "orders", Label: "Orders", Patch: "?page=orders"},
+				},
+			},
+		}
+		projects := []ui.SidebarNavItem{
+			{ID: "p1", Label: "Shop", Patch: "?page=p1"},
+		}
+		switch name {
+		case "multiple teams with actions and project menu":
+			return sidebarTeamsCaseFull(teams, items, projects)
+		case "single team without projects and loading":
+			return sidebarTeamsCaseSingle()
+		}
+		return nil
+	}
+}
+
+templ sidebarTeamsCaseTeamActions() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		Add
+	}
+}
+
+templ sidebarTeamsCaseProjectMenu(p ui.SidebarNavItem) {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Value: p.ID}) {
+		Open
+	}
+}
+
+templ sidebarTeamsCaseFull(teams []ui.SidebarTeam, items, projects []ui.SidebarNavItem) {
+	@ui.SidebarTeams(ui.SidebarTeamsProps{
+		ID:            "st",
+		Teams:         teams,
+		Team:          "b",
+		OnTeam:        moja.Post("pick"),
+		Items:         items,
+		ItemsTitle:    "Main",
+		Current:       "orders",
+		Projects:      projects,
+		ProjectsTitle: "Work",
+		TeamActions:   sidebarTeamsCaseTeamActions(),
+		ProjectMenu:   sidebarTeamsCaseProjectMenu,
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarTeamsCaseSingle() {
+	@ui.SidebarTeams(ui.SidebarTeamsProps{
+		ID:         "st2",
+		Teams:      []ui.SidebarTeam{{ID: "a", Name: "Solo"}},
+		Loading:    true,
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Wait</p>
+	}
+}

@@ -1,0 +1,267 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+)
+
+// SelectProps: the select is a form control. A form sends its value under
+// Name, and htmx's "change" trigger hears it.
+type SelectProps struct {
+	// Control.ID is the id of the select itself: a Label's For names it.
+	Control
+	// Options are drawn before the children, which may be SelectItem and
+	// SelectGroup parts.
+	Options []SelectOption
+	// Placeholder shows while nothing is chosen.
+	Placeholder string
+	// Label is the accessible name when no visible Label or Field gives one.
+	Label string
+	// Size: default or sm.
+	Size string
+	// Side: bottom (the default), top, left or right.
+	Side string
+	// Align: start (the default), center or end.
+	Align    string
+	Required bool
+	// OnChange is sent when the person chooses, with the parameters id and
+	// value. A form does not need it.
+	OnChange moja.JS
+	// Class goes to the button, ContentClass to the list, Attrs to the wrapper.
+	Class        string
+	ContentClass string
+	Attrs        templ.Attributes
+}
+
+// SelectOption is one choice, or with Options a group of them named by Label.
+// An option with an empty Value ("All") is a choice like the others.
+type SelectOption struct {
+	Label    string
+	Value    string
+	Disabled bool
+	Options  []SelectOption
+}
+
+var selectTrigger = moja.Variants{
+	Base: "flex w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-1 " +
+		"text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground " +
+		"dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{"default": "h-9", "sm": "h-8"}},
+	},
+}
+
+const (
+	selectValue = "line-clamp-1 flex items-center gap-2 data-placeholder:text-muted-foreground " +
+		"in-[ui-select:not(:defined)]:hidden"
+
+	selectContent = "relative z-50 m-0 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md " +
+		"transition-[opacity,scale] duration-(--motion-fast) ease-enter data-starting-style:scale-95 " +
+		"data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0"
+
+	selectItem = "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 " +
+		"[&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground"
+)
+
+// Select is a button that opens a list of options to choose one from.
+func Select(p SelectProps) templ.Component {
+	classes, err := selectTrigger.Classes(p.Size)
+	p.Side, p.Align = or(p.Side, "bottom"), or(p.Align, "start")
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("Select: %w", err))
+	case p.ID == "":
+		return failed(errors.New("Select: needs an ID"))
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("Select %q: invalid Side %q", p.ID, p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("Select %q: invalid Align %q", p.ID, p.Align))
+	}
+	return selectRoot(p, moja.CN(classes, p.Class))
+}
+
+// chosen is the label of the value, and whether an option has that value. With
+// an empty value it is the "All" option, when there is one.
+func (p SelectProps) chosen() (string, bool) {
+	return find(p.Options, p.Value)
+}
+
+func find(options []SelectOption, value string) (string, bool) {
+	for _, option := range options {
+		if option.Options != nil {
+			if label, ok := find(option.Options, value); ok {
+				return label, true
+			}
+		} else if option.Value == value {
+			return option.Label, true
+		}
+	}
+	return "", false
+}
+
+func (p SelectProps) rootAttrs() templ.Attributes {
+	attrs := templ.Attributes{
+		"data-moja-select":      true,
+		"data-moja-invalid":     fmt.Sprint(p.Invalid),
+		"data-moja-describedby": p.DescribedBy,
+	}
+	for name, value := range p.Attrs {
+		attrs[name] = value
+	}
+	return attrs
+}
+
+templ selectRoot(p SelectProps, classes string) {
+	{{ label, chosen := p.chosen() }}
+	{{ placeholder := or(p.Placeholder, moja.T(ctx, "Select an option")) }}
+	@moja.Root(moja.RootProps{
+		ID: p.ID,
+		// Not in it: what reaches the button through an attribute of the wrapper, so
+		// that a check of the form keeps the focus where it is.
+		Remount:  []any{p.Options, placeholder, p.Label, p.Name, p.Size, p.Disabled, p.Required, p.Class, p.ContentClass},
+		Strategy: "ignore",
+		Value:    p.Value,
+		OnChange: p.OnChange,
+		Attrs:    p.rootAttrs(),
+	}) {
+		<ui-select
+			data-moja-el
+			id={ p.ID }
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			if p.Value != "" || chosen {
+				default-value={ p.Value }
+			}
+			placeholder={ placeholder }
+			disabled?={ p.Disabled }
+			required?={ p.Required }
+		>
+			if p.Label != "" {
+				<ui-select-label id={ p.ID + "-label" } class="sr-only">{ p.Label }</ui-select-label>
+			}
+			<ui-select-trigger>
+				<button
+					type="button"
+					id={ p.ID + "-trigger" }
+					data-size={ or(p.Size, "default") }
+					data-placeholder?={ !chosen }
+					if p.Label != "" {
+						aria-labelledby={ p.ID + "-label" }
+					}
+					if p.Invalid {
+						aria-invalid="true"
+					}
+					if p.DescribedBy != "" {
+						aria-describedby={ p.DescribedBy }
+					}
+					disabled?={ p.Disabled }
+					class={ classes }
+				>
+					<ui-select-value class={ selectValue }></ui-select-value>
+					// Shown, and the name of a button without a label, until the script arrives.
+					<span class="hidden truncate in-[ui-select:not(:defined)]:block">
+						if chosen {
+							{ label }
+						} else {
+							{ placeholder }
+						}
+					</span>
+					@Icon(IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				</button>
+			</ui-select-trigger>
+			<ui-select-content
+				id={ p.ID + "-content" }
+				side={ p.Side }
+				align={ p.Align }
+				side-offset="4"
+				hidden
+				class={ moja.CN(selectContent, p.ContentClass) }
+			>
+				for _, option := range p.Options {
+					if option.Options != nil {
+						@SelectGroup(PartProps{}) {
+							@SelectLabel(PartProps{}) {
+								{ option.Label }
+							}
+							for _, inner := range option.Options {
+								@selectOption(inner)
+							}
+						}
+					} else {
+						@selectOption(option)
+					}
+				}
+				{ children... }
+			</ui-select-content>
+		</ui-select>
+	}
+}
+
+templ selectOption(option SelectOption) {
+	@SelectItem(SelectItemProps{Value: option.Value, Disabled: option.Disabled}) {
+		{ option.Label }
+	}
+}
+
+// SelectItemProps: Label is the text for the button and for typing, when the
+// content is not plain text.
+type SelectItemProps struct {
+	Value    string
+	Label    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// SelectItem is one option.
+templ SelectItem(p SelectItemProps) {
+	<ui-select-item
+		value={ p.Value }
+		if p.Label != "" {
+			label={ p.Label }
+		}
+		disabled?={ p.Disabled }
+		class={ moja.CN(selectItem, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+		<ui-select-item-indicator class="absolute end-2 flex size-3.5 items-center justify-center">
+			@Icon(IconProps{Name: "check", Class: "size-4"})
+		</ui-select-item-indicator>
+	</ui-select-item>
+}
+
+// SelectGroup is a group of options, named by a SelectLabel inside it.
+templ SelectGroup(p PartProps) {
+	<ui-select-group
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-select-group>
+}
+
+templ SelectLabel(p PartProps) {
+	<ui-select-group-label class={ moja.CN("px-2 py-1.5 text-xs text-muted-foreground", p.Class) } { p.Attrs... }>
+		{ children... }
+	</ui-select-group-label>
+}
+
+// SelectSeparator is a line between options or groups.
+templ SelectSeparator(p PartProps) {
+	<ui-select-separator
+		class={ moja.CN("pointer-events-none -mx-1 my-1 h-px bg-border", p.Class) }
+		{ p.Attrs... }
+	></ui-select-separator>
+}

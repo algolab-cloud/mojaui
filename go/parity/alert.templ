@@ -1,0 +1,63 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["alert"] = func(name string) templ.Component {
+		if variant, ok := strings.CutPrefix(name, "variant "); ok {
+			return alertVariant(variant)
+		}
+		switch name {
+		case "no icon and custom role":
+			return alertNoIconCustomRole()
+		case "dismissible with event":
+			return alertDismissibleEvent()
+		}
+		return nil
+	}
+}
+
+templ alertVariant(variant string) {
+	@ui.Alert(ui.AlertProps{Variant: variant, Icon: ui.Icon(ui.IconProps{Name: "info"})}) {
+		@ui.AlertTitle(ui.PartProps{}) {
+			Title
+		}
+		@ui.AlertDescription(ui.PartProps{}) {
+			Description
+		}
+	}
+}
+
+templ alertNoIconCustomRole() {
+	@ui.Alert(ui.AlertProps{
+		ID:    "a1",
+		Role:  "region",
+		Class: "mt-4",
+		Attrs: templ.Attributes{"data-test": "ok"},
+	}) {
+		@ui.AlertTitle(ui.PartProps{Class: "line-clamp-none"}) {
+			Saved
+		}
+		@ui.AlertDescription(ui.PartProps{Class: "text-xs"}) {
+			All done.
+		}
+	}
+}
+
+templ alertDismissibleEvent() {
+	@ui.Alert(ui.AlertProps{
+		ID:          "a2",
+		Variant:     "warning",
+		Dismissible: true,
+		OnDismiss:   moja.Post("dismiss_alert"),
+		Animate:     true,
+	}) {
+		@ui.AlertTitle(ui.PartProps{}) {
+			Watch out
+		}
+	}
+}

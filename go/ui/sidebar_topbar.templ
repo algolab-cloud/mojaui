@@ -1,0 +1,141 @@
+package ui
+
+import (
+	"errors"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarTopbarProps configures a page with a full-width sticky header above sidebar and content.
+type SidebarTopbarProps struct {
+	ID        string
+	Items     []SidebarNavItem
+	Current   string
+	Secondary []SidebarNavItem
+	// Search is the current query; nil omits the search box.
+	Search       *string
+	OnSearch     moja.JS
+	SearchLabel  string
+	Loading      bool
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarTopbar renders a page with one sticky bar across the top and a sidebar beneath it.
+func SidebarTopbar(p SidebarTopbarProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarTopbar: needs an ID"))
+	}
+	p.BrandIcon = or(p.BrandIcon, "layout-dashboard")
+	return sidebarTopbar(p)
+}
+
+templ sidebarTopbar(p SidebarTopbarProps) {
+	{{
+		crumbs := p.Breadcrumb
+		if crumbs == nil {
+			crumbs = sidebarSubmenusTrail(slices.Concat(p.Items, p.Secondary), p.Current)
+		}
+		name := or(p.Label, moja.T(ctx, "Main menu"))
+	}}
+	@SidebarProvider(SidebarProviderProps{
+		Class: moja.CN("flex-col [--header-height:3.5rem]", p.Class),
+		Attrs: p.Attrs,
+	}) {
+		<header
+			data-slot="topbar"
+			class="sticky top-0 z-30 flex h-(--header-height) w-full shrink-0 items-center gap-2 border-b bg-background px-4"
+		>
+			@SidebarTrigger(SidebarTriggerProps{For: p.ID + "-sidebar", Class: "-ms-1 max-md:size-10"})
+			if p.Brand != "" {
+				<div class="flex min-w-0 items-center gap-2 max-sm:hidden">
+					@Icon(IconProps{Name: p.BrandIcon})
+					<span class="truncate text-sm font-semibold">{ p.Brand }</span>
+				</div>
+			}
+			if len(crumbs) > 0 {
+				@Separator(SeparatorProps{Orientation: "vertical", Class: "mx-2 max-h-4 max-sm:hidden"})
+				@PagePath(PagePathProps{Items: crumbs})
+			}
+			<div class="ms-auto flex shrink-0 items-center gap-2">
+				if p.Search != nil {
+					@SidebarSearch(SidebarSearchProps{
+						ID:       p.ID + "-search",
+						Value:    *p.Search,
+						OnSearch: p.OnSearch,
+						Label:    p.SearchLabel,
+						Class:    "w-36 sm:w-56",
+					})
+				}
+				if p.Actions != nil {
+					@p.Actions
+				}
+			</div>
+		</header>
+		<div class="flex min-h-0 flex-1">
+			@Sidebar(SidebarProps{
+				ID:           p.ID + "-sidebar",
+				Collapsed:    p.Collapsed,
+				OnOpenChange: p.OnOpenChange,
+				Cookie:       p.Cookie,
+				NoCookie:     p.NoCookie,
+				Shortcut:     p.Shortcut,
+				NoShortcut:   p.NoShortcut,
+				Label:        name,
+				Class:        moja.CN("top-(--header-height) h-[calc(100svh-var(--header-height))]", p.SidebarClass),
+				Content: func(sb SidebarContext) templ.Component {
+					return sidebarTopbarBody(p, sb, name)
+				},
+			})
+			@SidebarInset(SidebarInsetProps{Class: "min-w-0"}) {
+				<div data-slot="page" class="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">
+					{ children... }
+				</div>
+			}
+		</div>
+	}
+}
+
+templ sidebarTopbarBody(p SidebarTopbarProps, sb SidebarContext, name string) {
+	@SidebarContent(PartProps{}) {
+		<nav aria-label={ name } class="contents">
+			if p.Loading {
+				@SidebarNavSkeleton(SidebarNavSkeletonProps{})
+			} else {
+				@SidebarGroup(PartProps{}) {
+					@SidebarSubNav(SidebarSubNavProps{ID: p.ID, Items: p.Items, Current: p.Current, SB: sb})
+				}
+			}
+			if len(p.Secondary) > 0 {
+				<div class="mt-auto">
+					@SidebarNav(SidebarNavProps{ID: p.ID, Items: p.Secondary, Current: p.Current, SB: sb})
+				</div>
+			}
+		</nav>
+	}
+	if p.User != nil {
+		@SidebarFooter(PartProps{}) {
+			@AccountMenu(AccountMenuProps{ID: p.ID + "-account" + sb.Suffix, User: *p.User}) {
+				if p.AccountMenu != nil {
+					@p.AccountMenu
+				}
+			}
+		}
+	}
+}

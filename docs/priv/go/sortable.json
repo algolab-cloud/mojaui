@@ -1,0 +1,299 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableBasic() Example { return &sortableBasic{} }\n\ntype sortableBasic struct{ steps []sortableStep }\n\nfunc (s *sortableBasic) init(ctx context.Context) {\n\tif s.steps != nil {\n\t\treturn\n\t}\n\ts.steps = []sortableStep{\n\t\t{id: \"welcome\", name: \"Welcome message\", note: \"Sent at once\"},\n\t\t{id: \"papers\", name: \"Ask for the papers\", note: \"After one day\"},\n\t\t{id: \"call\", name: \"Call the customer\", note: \"After three days\"},\n\t\t{id: \"contract\", name: \"Send the contract\", note: \"When the papers are in\"},\n\t}\n}\n\nfunc (s *sortableBasic) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.steps = ui.SortableReorder(s.steps, e.all(\"value\"), func(st sortableStep) string { return st.id })\n\t}\n}\n\ntempl (s *sortableBasic) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.steps))\n\t\tfor i, step := range s.steps {\n\t\t\titems[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableStepContent(step.name, step.note)}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto w-full max-w-md\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"steps\",\n\t\t\tLabel:    \"Steps\",\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t</div>\n}\n\ntype sortableStep struct {\n\tid, name, note string\n\tdepth          int\n}\n\ntempl sortableStepContent(name, note string) {\n\t<p class=\"truncate font-medium\">{ name }</p>\n\t<p class=\"truncate text-xs text-muted-foreground\">{ note }</p>\n}\n",
+  "grid": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableGrid() Example { return &sortableGrid{} }\n\ntype sortableGrid struct{ tiles []sortableTile }\n\nfunc (s *sortableGrid) init(ctx context.Context) {\n\tif s.tiles != nil {\n\t\treturn\n\t}\n\ts.tiles = []sortableTile{\n\t\t{id: \"sales\", icon: \"chart-column\", name: \"Sales\", wide: true},\n\t\t{id: \"orders\", icon: \"shopping-cart\", name: \"Orders\"},\n\t\t{id: \"people\", icon: \"users\", name: \"People\"},\n\t\t{id: \"files\", icon: \"folder\", name: \"Files\"},\n\t\t{id: \"messages\", icon: \"mail\", name: \"Messages\"},\n\t\t{id: \"stock\", icon: \"package\", name: \"Stock\", wide: true},\n\t}\n}\n\nfunc (s *sortableGrid) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.tiles = ui.SortableReorder(s.tiles, e.all(\"value\"), func(t sortableTile) string { return t.id })\n\t}\n}\n\ntempl (s *sortableGrid) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.tiles))\n\t\tfor i, tile := range s.tiles {\n\t\t\tcls := \"min-h-24 items-start\"\n\t\t\tif tile.wide {\n\t\t\t\tcls += \" col-span-2\"\n\t\t\t}\n\t\t\titems[i] = ui.SortableItem{\n\t\t\t\tValue:   tile.id,\n\t\t\t\tLabel:   tile.name,\n\t\t\t\tClass:   cls,\n\t\t\t\tContent: sortableTileContent(tile.icon, tile.name),\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto w-full max-w-xl\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:        \"tiles\",\n\t\t\tLabel:     \"Tiles\",\n\t\t\tLayout:    \"grid\",\n\t\t\tHandle:    \"item\",\n\t\t\tIndicator: \"gap\",\n\t\t\tListClass: \"grid-cols-2 gap-3 sm:grid-cols-4\",\n\t\t\tOnChange:  moja.Post(\"reorder\"),\n\t\t\tItems:     items,\n\t\t})\n\t</div>\n}\n\ntype sortableTile struct {\n\tid, icon, name string\n\twide           bool\n}\n\ntempl sortableTileContent(icon, name string) {\n\t@ui.Icon(ui.IconProps{Name: icon, Class: \"mb-3 text-muted-foreground\"})\n\t<p class=\"truncate font-medium\">{ name }</p>\n}\n",
+  "live": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableLive() Example { return &sortableLive{} }\n\ntype sortableLive struct {\n\tqueue []sortableTicket\n\tcount int\n}\n\nfunc (s *sortableLive) tick(n int) { s.count = n }\n\nfunc (s *sortableLive) init(ctx context.Context) {\n\tif s.queue != nil {\n\t\treturn\n\t}\n\ts.queue = make([]sortableTicket, 5)\n\tfor i := range 5 {\n\t\tn := i + 1\n\t\ts.queue[i] = sortableTicket{id: n, name: fmt.Sprintf(\"Ticket %v\", n)}\n\t}\n}\n\nfunc (s *sortableLive) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.queue = ui.SortableReorder(s.queue, e.all(\"value\"), func(t sortableTicket) string { return strconv.Itoa(t.id) })\n\t}\n}\n\ntempl (s *sortableLive) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.queue))\n\t\tfor i, ticket := range s.queue {\n\t\t\titems[i] = ui.SortableItem{\n\t\t\t\tValue:   strconv.Itoa(ticket.id),\n\t\t\t\tLabel:   ticket.name,\n\t\t\t\tContent: sortableTicketContent(ticket.name, s.count+ticket.id),\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto w-full max-w-md\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"queue\",\n\t\t\tLabel:    \"Queue\",\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t</div>\n}\n\ntype sortableTicket struct {\n\tid   int\n\tname string\n}\n\ntempl sortableTicketContent(name string, seconds int) {\n\t<span class=\"flex justify-between gap-2\">\n\t\t{ name }\n\t\t<span class=\"text-muted-foreground tabular-nums\">\n\t\t\t{ fmt.Sprintf(\"%v s\", seconds) }\n\t\t</span>\n\t</span>\n}\n",
+  "looks": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableLooks() Example { return &sortableLooks{} }\n\ntype sortableLooks struct{ columns []sortableColumn }\n\nfunc (s *sortableLooks) init(ctx context.Context) {\n\tif s.columns != nil {\n\t\treturn\n\t}\n\ts.columns = []sortableColumn{\n\t\t{id: \"name\", name: \"Name\"},\n\t\t{id: \"phone\", name: \"Phone\"},\n\t\t{id: \"town\", name: \"Town\"},\n\t\t{id: \"balance\", name: \"Balance\"},\n\t}\n}\n\nfunc (s *sortableLooks) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.columns = ui.SortableReorder(s.columns, e.all(\"value\"), func(c sortableColumn) string { return c.id })\n\t}\n}\n\ntempl (s *sortableLooks) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.columns))\n\t\tfor i, col := range s.columns {\n\t\t\titems[i] = ui.SortableItem{Value: col.id, Label: col.name, Content: sortableTextContent(col.name)}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto grid w-full max-w-md gap-6\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:        \"lines\",\n\t\t\tLabel:     \"Columns\",\n\t\t\tVariant:   \"lines\",\n\t\t\tHandle:    \"end\",\n\t\t\tIndicator: \"line\",\n\t\t\tOnChange:  moja.Post(\"reorder\"),\n\t\t\tItems:     items,\n\t\t})\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"row\",\n\t\t\tLabel:    \"Columns, side by side\",\n\t\t\tLayout:   \"row\",\n\t\t\tSize:     \"sm\",\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t</div>\n}\n\ntype sortableColumn struct{ id, name string }\n\ntempl sortableTextContent(text string) {\n\t{ text }\n}\n",
+  "nested": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableNested() Example { return &sortableNested{} }\n\ntype sortableNested struct{ pages []sortablePage }\n\nfunc (s *sortableNested) init(ctx context.Context) {\n\tif s.pages != nil {\n\t\treturn\n\t}\n\ts.pages = []sortablePage{\n\t\t{id: \"home\", depth: 0, name: \"Home\"},\n\t\t{id: \"products\", depth: 0, name: \"Products\"},\n\t\t{id: \"solar\", depth: 1, name: \"Solar panels\"},\n\t\t{id: \"batteries\", depth: 1, name: \"Batteries\"},\n\t\t{id: \"help\", depth: 0, name: \"Help\"},\n\t\t{id: \"contact\", depth: 1, name: \"Contact\"},\n\t}\n}\n\nfunc (s *sortableNested) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.pages = ui.SortableReorderNested(\n\t\t\ts.pages,\n\t\t\te.all(\"value\"),\n\t\t\te.get(\"item\"),\n\t\t\te.int(\"depth\"),\n\t\t\tfunc(p sortablePage) string { return p.id },\n\t\t\tfunc(p sortablePage) int { return p.depth },\n\t\t\tfunc(p sortablePage, d int) sortablePage { p.depth = d; return p },\n\t\t)\n\t}\n}\n\ntempl (s *sortableNested) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.pages))\n\t\tfor i, page := range s.pages {\n\t\t\titems[i] = ui.SortableItem{\n\t\t\t\tValue:   page.id,\n\t\t\t\tLabel:   page.name,\n\t\t\t\tDepth:   new(page.depth),\n\t\t\t\tContent: sortablePageContent(page.name),\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto w-full max-w-md\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"pages\",\n\t\t\tLabel:    \"Pages\",\n\t\t\tSize:     \"sm\",\n\t\t\tMaxDepth: 2,\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t</div>\n}\n\ntype sortablePage struct {\n\tid, name string\n\tdepth    int\n}\n\ntempl sortablePageContent(name string) {\n\t<span class=\"flex items-center gap-2\">\n\t\t@ui.Icon(ui.IconProps{Name: \"file-text\", Class: \"text-muted-foreground\"})\n\t\t<span class=\"truncate\">{ name }</span>\n\t</span>\n}\n",
+  "refused": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableRefused() Example { return &sortableRefused{} }\n\ntype sortableRefused struct {\n\tsteps   []sortableColumn\n\trefused bool\n}\n\nfunc (s *sortableRefused) init(ctx context.Context) {\n\tif s.steps != nil {\n\t\treturn\n\t}\n\ts.steps = []sortableColumn{\n\t\t{id: \"order\", name: \"Order placed\"},\n\t\t{id: \"payment\", name: \"Payment\"},\n\t\t{id: \"delivery\", name: \"Delivery\"},\n\t}\n}\n\nfunc (s *sortableRefused) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\tnext := ui.SortableReorder(s.steps, e.all(\"value\"), func(c sortableColumn) string { return c.id })\n\t\tpay := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == \"payment\" })\n\t\tdel := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == \"delivery\" })\n\t\tif pay < del {\n\t\t\ts.steps = next\n\t\t\ts.refused = false\n\t\t} else {\n\t\t\ts.refused = true\n\t\t}\n\t}\n}\n\ntempl (s *sortableRefused) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.steps))\n\t\tfor i, step := range s.steps {\n\t\t\titems[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableTextContent(step.name)}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto grid w-full max-w-md gap-3\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"rules\",\n\t\t\tLabel:    \"Steps\",\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t\t<p role=\"status\" class=\"min-h-5 text-sm text-destructive\">\n\t\t\tif s.refused {\n\t\t\t\tPayment comes before delivery.\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n\ntype sortableColumn struct{ id, name string }\n\ntempl sortableTextContent(text string) {\n\t{ text }\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableRtl() Example { return &sortableRtl{} }\n\ntype sortableRtl struct{ steps []sortableStep }\n\nfunc (s *sortableRtl) init(ctx context.Context) {\n\tif s.steps != nil {\n\t\treturn\n\t}\n\ts.steps = []sortableStep{\n\t\t{depth: 0, id: \"welcome\", name: \"Welcome message\", note: \"Sent at once\"},\n\t\t{depth: 0, id: \"papers\", name: \"Ask for the papers\", note: \"After one day\"},\n\t\t{depth: 0, id: \"call\", name: \"Call the customer\", note: \"After three days\"},\n\t\t{depth: 0, id: \"contract\", name: \"Send the contract\", note: \"When the papers are in\"},\n\t}\n}\n\nfunc (s *sortableRtl) handle(e *Event) {\n\ts.init(e.ctx)\n\tif e.Name == \"reorder\" {\n\t\ts.steps = ui.SortableReorderNested(\n\t\t\ts.steps,\n\t\t\te.all(\"value\"),\n\t\t\te.get(\"item\"),\n\t\t\te.int(\"depth\"),\n\t\t\tfunc(st sortableStep) string { return st.id },\n\t\t\tfunc(st sortableStep) int { return st.depth },\n\t\t\tfunc(st sortableStep, d int) sortableStep { st.depth = d; return st },\n\t\t)\n\t}\n}\n\ntempl (s *sortableRtl) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.steps))\n\t\tfor i, step := range s.steps {\n\t\t\titems[i] = ui.SortableItem{\n\t\t\t\tValue:   step.id,\n\t\t\t\tLabel:   step.name,\n\t\t\t\tDepth:   new(step.depth),\n\t\t\t\tContent: sortableStepContent(step.name, step.note),\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" class=\"mx-auto w-full max-w-md\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"steps-rtl\",\n\t\t\tLabel:    \"Steps\",\n\t\t\tMaxDepth: 1,\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t})\n\t</div>\n}\n\ntype sortableStep struct {\n\tid, name, note string\n\tdepth          int\n}\n\ntempl sortableStepContent(name, note string) {\n\t<p class=\"truncate font-medium\">{ name }</p>\n\t<p class=\"truncate text-xs text-muted-foreground\">{ note }</p>\n}\n",
+  "whole_item": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSortableWholeItem() Example { return &sortableWholeItem{} }\n\ntype sortableWholeItem struct{ songs []sortableSong }\n\nfunc (s *sortableWholeItem) init(ctx context.Context) {\n\tif s.songs != nil {\n\t\treturn\n\t}\n\ts.songs = []sortableSong{\n\t\t{id: 1, name: \"Opening words\", fixed: true},\n\t\t{id: 2, name: \"Morning song\"},\n\t\t{id: 3, name: \"News in brief\"},\n\t\t{id: 4, name: \"Listeners call in\"},\n\t}\n}\n\nfunc (s *sortableWholeItem) handle(e *Event) {\n\ts.init(e.ctx)\n\tswitch e.Name {\n\tcase \"reorder\":\n\t\ts.songs = ui.SortableReorder(s.songs, e.all(\"value\"), func(sg sortableSong) string { return strconv.Itoa(sg.id) })\n\tcase \"remove\":\n\t\tid := e.get(\"id\")\n\t\ts.songs = slices.DeleteFunc(s.songs, func(sg sortableSong) bool { return strconv.Itoa(sg.id) == id })\n\t}\n}\n\ntempl (s *sortableWholeItem) view() {\n\t{{\n\t\ts.init(ctx)\n\t\titems := make([]ui.SortableItem, len(s.songs))\n\t\tfor i, song := range s.songs {\n\t\t\titems[i] = ui.SortableItem{\n\t\t\t\tValue:    strconv.Itoa(song.id),\n\t\t\t\tLabel:    song.name,\n\t\t\t\tDisabled: song.fixed,\n\t\t\t\tContent:  sortableSongContent(song),\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto w-full max-w-md\">\n\t\t@ui.Sortable(ui.SortableProps{\n\t\t\tID:       \"songs\",\n\t\t\tLabel:    \"Programme\",\n\t\t\tHandle:   \"item\",\n\t\t\tOnChange: moja.Post(\"reorder\"),\n\t\t\tItems:    items,\n\t\t\tEmpty:    sortableEmpty(\"Nothing planned.\"),\n\t\t})\n\t</div>\n}\n\ntype sortableSong struct {\n\tid    int\n\tname  string\n\tfixed bool\n}\n\ntempl sortableSongContent(song sortableSong) {\n\t<span class=\"flex items-center gap-2\">\n\t\t<span class=\"flex-1 truncate\">{ song.name }</span>\n\t\tif song.fixed {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"lock\", Class: \"text-muted-foreground\"})\n\t\t} else {\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tSize:    \"icon-sm\",\n\t\t\t\tLabel:   fmt.Sprintf(\"Remove %v\", song.name),\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"remove\")), templ.Attributes{\"phx-value-id\": strconv.Itoa(song.id)}),\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t}\n\t\t}\n\t</span>\n}\n\ntempl sortableEmpty(text string) {\n\t{ text }\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Sortable",
+   "call": "Sortable(p SortableProps)",
+   "doc": "Sortable renders a list, row, or grid whose items can be reordered by pointer or keyboard.",
+   "props": "SortableProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; item ids derive from it."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the list for assistive technology. Required unless aria-labelledby is in Attrs."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent once on drop with id, value (ordered list), item, index (and depth/parent when nested)."
+    },
+    {
+     "name": "Layout",
+     "type": "string",
+     "doc": "list (default), row, or grid."
+    },
+    {
+     "name": "Handle",
+     "type": "string",
+     "doc": "start (default), end, item, or custom."
+    },
+    {
+     "name": "Indicator",
+     "type": "string",
+     "doc": "placeholder (default), gap, or line."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "cards (default), lines, or plain."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "MaxDepth",
+     "type": "int",
+     "doc": "MaxDepth enables nested items when > 0 (requires Layout \"list\")."
+    },
+    {
+     "name": "Indent",
+     "type": "int",
+     "doc": "Indent is pixels per nesting level (default 24 when 0)."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ListClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ItemClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SortableItem",
+     "doc": ""
+    },
+    {
+     "name": "Empty",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SortableHandle",
+   "call": "SortableHandle(p SortableHandleProps)",
+   "doc": "SortableHandle renders the drag grip button for one item.",
+   "props": "SortableHandleProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": "For is the ID of the Sortable or MoveArea."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnFocus",
+     "type": "bool",
+     "doc": "OnFocus hides the grip until it receives keyboard focus."
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content replaces the default grip-vertical icon when non-nil."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MoveArea",
+   "call": "MoveArea(p MoveAreaProps)",
+   "doc": "MoveArea wraps one or more move lists with the .Move hook, live region, and drag layer.",
+   "props": "MoveAreaProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Indicator",
+     "type": "string",
+     "doc": "placeholder (default), gap, or line."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SortableItem",
+   "doc": "SortableItem is one item in a Sortable list.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Depth",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "MoveListOptions",
+   "doc": "MoveListOptions configures attributes for a list inside MoveArea.",
+   "fields": [
+    {
+     "name": "Kind",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Axis",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Grab",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnMove",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Full",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Folded",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "MaxDepth",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Indent",
+     "type": "int",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "MoveListAttrs",
+   "call": "MoveListAttrs(value string, opts MoveListOptions) templ.Attributes",
+   "doc": "MoveListAttrs builds the data-move-* attributes for a list inside MoveArea."
+  },
+  {
+   "name": "MoveItemAttrs",
+   "call": "MoveItemAttrs(value, label string, depth *int, disabled bool) templ.Attributes",
+   "doc": "MoveItemAttrs builds the data-move-* attributes for an item inside MoveArea."
+  },
+  {
+   "name": "SortableItemID",
+   "call": "SortableItemID(id, value string) string",
+   "doc": "SortableItemID returns the DOM id for an item inside a Sortable list."
+  },
+  {
+   "name": "SortableReorder",
+   "call": "SortableReorder[T any](items []T, order []string, key func(T) string) []T",
+   "doc": "SortableReorder reorders items according to the ordered IDs from an on_change event."
+  },
+  {
+   "name": "SortableReorderNested",
+   "call": "SortableReorderNested[T any](items []T, order []string, movedID string, newDepth int, key func(T) string, depthOf func(T) int, setDepth func(T, int) T) []T",
+   "doc": "SortableReorderNested reorders nested items and updates the depth of the moved subtree."
+  }
+ ]
+}

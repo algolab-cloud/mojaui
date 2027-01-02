@@ -1,0 +1,111 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("data_list/basic", dataListBasic)
+	static("data_list/calls", dataListCalls)
+	static("data_list/open", dataListOpen)
+	static("data_list/rtl", dataListRTL)
+}
+
+templ dataListText(s string) {
+	{ s }
+}
+
+templ dataListBasic() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-boxed"}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title:   "INV-1042",
+				Value:   "TZS 120,000",
+				Sub:     tr(ctx, "2 Dec"),
+				Patch:   "?id=1042",
+				Current: true,
+				Meta: []ui.DataListMeta{
+					{Label: tr(ctx, "Customer"), Value: "Asha"},
+					{Label: tr(ctx, "Channel"), Value: "M-Pesa"},
+				},
+				FooterStart: dataListText(tr(ctx, "Paid")),
+				FooterEnd:   dataListText("10:42"),
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   tr(ctx, "1 Dec"),
+				Patch: "?id=1041",
+				Meta: []ui.DataListMeta{
+					{Label: tr(ctx, "Customer"), Value: "Juma"},
+				},
+				FooterEnd: dataListText("16:05"),
+			})
+		}
+	</div>
+}
+
+templ dataListOpen() {
+	<div id="example" class="max-w-md p-6">
+		@ui.DataList(ui.DataListProps{ID: "list-open", Unframed: true}) {
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1042",
+				Value: "TZS 120,000",
+				Sub:   tr(ctx, "2 Dec"),
+				Patch: "?id=1042",
+				Meta: []ui.DataListMeta{
+					{Label: tr(ctx, "Customer"), Value: "Asha"},
+				},
+			})
+			@ui.DataListItem(ui.DataListItemProps{
+				Title: "INV-1041",
+				Value: "TZS 45,000",
+				Sub:   tr(ctx, "1 Dec"),
+				Meta: []ui.DataListMeta{
+					{Label: tr(ctx, "Customer"), Value: "Juma"},
+				},
+			})
+		}
+	</div>
+}
+
+templ dataListBadge(variant, label string) {
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ label }
+	}
+}
+
+templ dataListCallItems(id string) {
+	@ui.DataList(ui.DataListProps{ID: id}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: tr(ctx, "Neema Kileo"),
+			Value: "2:14",
+			Sub:   tr(ctx, "10 minutes ago"),
+			Meta: []ui.DataListMeta{
+				{Label: tr(ctx, "Branch"), Value: tr(ctx, "Central")},
+			},
+			FooterStart: dataListBadge("secondary", tr(ctx, "Answered")),
+			FooterEnd:   dataListText("09:12"),
+		})
+		@ui.DataListItem(ui.DataListItemProps{
+			Title: "+255 700 000 000",
+			Value: "0:00",
+			Sub:   tr(ctx, "1 hour ago"),
+			Meta: []ui.DataListMeta{
+				{Label: tr(ctx, "Branch"), Value: tr(ctx, "North")},
+			},
+			FooterStart: dataListBadge("destructive", tr(ctx, "Missed")),
+			FooterEnd:   dataListText("08:20"),
+		})
+	}
+}
+
+templ dataListCalls() {
+	<div id="example" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-calls")
+	</div>
+}
+
+templ dataListRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		@dataListCallItems("data-list-rtl")
+	</div>
+}

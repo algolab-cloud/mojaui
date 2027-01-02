@@ -1,0 +1,35 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["button"] = func(name string) templ.Component {
+		first, last, _ := strings.Cut(name, " ")
+		switch {
+		case name == "loading":
+			return text("Save", ui.Button(ui.ButtonProps{Loading: true}))
+		case name == "disabled submit":
+			return text("Save", ui.Button(ui.ButtonProps{Type: "submit", Disabled: true}))
+		case name == "link to":
+			return text("View", ui.Button(ui.ButtonProps{Href: "/payments", Hover: "nudge"}))
+		case name == "link disabled":
+			return text("View", ui.Button(ui.ButtonProps{Href: "/payments", Disabled: true}))
+		case name == "class wins":
+			return text("Save", ui.Button(ui.ButtonProps{Class: "h-12 w-(--anchor-width) px-1 bg-muted"}))
+		case first == "state":
+			return text("Save", ui.Button(ui.ButtonProps{State: last}))
+		case strings.HasPrefix(name, "icon"):
+			return square(name)
+		}
+		return text("Save", ui.Button(ui.ButtonProps{Variant: first, Size: last}))
+	}
+}
+
+templ square(size string) {
+	@ui.Button(ui.ButtonProps{Size: size, Label: "Close"}) {
+		@ui.Icon(ui.IconProps{Name: "x"})
+	}
+}

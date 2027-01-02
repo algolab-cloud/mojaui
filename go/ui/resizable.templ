@@ -1,0 +1,141 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"strconv"
+)
+
+// ResizablePanelGroupProps configures a horizontal or vertical group of resizable panels.
+type ResizablePanelGroupProps struct {
+	// ID is required by the hook.
+	ID string
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	// Step is the percentage moved per arrow key press (default 10 when 0).
+	Step int
+	// OnResize is sent once when a drag or key step ends, with id and value (map of panel id to percent).
+	OnResize moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ResizablePanelGroup lays its panels and handles in a row or column.
+func ResizablePanelGroup(p ResizablePanelGroupProps) templ.Component {
+	p.Orientation = or(p.Orientation, "horizontal")
+	if p.Step == 0 {
+		p.Step = 10
+	}
+	switch {
+	case p.ID == "":
+		return failed(errors.New("ResizablePanelGroup: needs an ID"))
+	case p.Orientation != "horizontal" && p.Orientation != "vertical":
+		return failed(fmt.Errorf("ResizablePanelGroup %q: invalid Orientation %q (allowed: horizontal, vertical)", p.ID, p.Orientation))
+	}
+	return resizablePanelGroup(p)
+}
+
+templ resizablePanelGroup(p ResizablePanelGroupProps) {
+	<div
+		id={ p.ID }
+		data-slot="resizable-panel-group"
+		data-orientation={ p.Orientation }
+		data-step={ strconv.Itoa(p.Step) }
+		if !p.OnResize.IsZero() {
+			data-on-resize={ p.OnResize.String() }
+		}
+		phx-hook=".Resizable"
+		class={ moja.CN("flex h-full w-full data-[orientation=vertical]:flex-col", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ResizablePanelProps configures one panel inside a ResizablePanelGroup.
+type ResizablePanelProps struct {
+	// ID is required so the handle before the next panel can reference it with aria-controls.
+	ID string
+	// DefaultSize is the starting size in percent. Nil splits remaining space equally.
+	DefaultSize *float64
+	// MinSize is the smallest size in percent (default 0).
+	MinSize *float64
+	// MaxSize is the largest size in percent (default 100).
+	MaxSize *float64
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// ResizablePanel is one resizable panel inside a ResizablePanelGroup.
+func ResizablePanel(p ResizablePanelProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("ResizablePanel: needs an ID"))
+	}
+	minSize := 0.0
+	if p.MinSize != nil {
+		minSize = *p.MinSize
+	}
+	maxSize := 100.0
+	if p.MaxSize != nil {
+		maxSize = *p.MaxSize
+	}
+	return resizablePanel(p, decimal(minSize), decimal(maxSize))
+}
+
+templ resizablePanel(p ResizablePanelProps, minSize, maxSize string) {
+	<div
+		id={ p.ID }
+		data-slot="resizable-panel"
+		if p.DefaultSize != nil {
+			data-default-size={ decimal(*p.DefaultSize) }
+			style={ templ.SafeCSS("flex: " + decimal(*p.DefaultSize) + " 1 0px") }
+		} else {
+			style=""
+		}
+		data-min-size={ minSize }
+		data-max-size={ maxSize }
+		class={ moja.CN("min-h-0 min-w-0 overflow-hidden", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ResizableHandleProps configures the separator handle between two panels.
+type ResizableHandleProps struct {
+	// WithHandle draws a visible grip icon on the separator.
+	WithHandle bool
+	// Label is aria-label; defaults to translated "Resize".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// ResizableHandle is the focusable separator between two panels.
+templ ResizableHandle(p ResizableHandleProps) {
+	<div
+		role="separator"
+		tabindex="0"
+		aria-label={ or(p.Label, moja.T(ctx, "Resize")) }
+		data-slot="resizable-handle"
+		class={
+			moja.CN(
+				"relative flex shrink-0 touch-none items-center justify-center bg-border",
+				"after:absolute after:content-['']",
+				"[[data-orientation=horizontal]>&]:w-px [[data-orientation=horizontal]>&]:cursor-col-resize",
+				"[[data-orientation=horizontal]>&]:after:inset-y-0 [[data-orientation=horizontal]>&]:after:start-1/2 [[data-orientation=horizontal]>&]:after:w-1 [[data-orientation=horizontal]>&]:after:-translate-x-1/2 [[data-orientation=horizontal]>&]:after:rtl:translate-x-1/2",
+				"[[data-orientation=vertical]>&]:h-px [[data-orientation=vertical]>&]:w-full [[data-orientation=vertical]>&]:cursor-row-resize",
+				"[[data-orientation=vertical]>&]:after:inset-x-0 [[data-orientation=vertical]>&]:after:top-1/2 [[data-orientation=vertical]>&]:after:h-1 [[data-orientation=vertical]>&]:after:-translate-y-1/2",
+				p.Class,
+			),
+		}
+		{ p.Attrs... }
+	>
+		if p.WithHandle {
+			<div class="z-10 flex h-4 w-3 items-center justify-center rounded-xs border bg-border [[data-orientation=vertical]>*>&]:rotate-90">
+				@Icon(IconProps{Name: "grip-vertical", Class: "size-2.5"})
+			</div>
+		}
+	</div>
+}

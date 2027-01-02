@@ -1,0 +1,189 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("trace/basic", func() Example { return &traceBasic{} })
+	static("trace/collapsible", traceCollapsible)
+	static("trace/dialog", traceDialog)
+	static("trace/rtl", traceRTL)
+	static("trace/sheet", traceSheet)
+	static("trace/sources", traceSources)
+	static("trace/status", traceStatus)
+}
+
+type traceBasic struct{ n int }
+
+func (t *traceBasic) tick(n int) { t.n = n }
+
+func (t *traceBasic) view() templ.Component { return traceBasicView(t.n) }
+
+templ traceBasicView(tick int) {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "What the assistant did")}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-thought",
+				Title:    tr(ctx, "Thought about the question"),
+				Duration: tr(ctx, "%{number} s", "number", "4"),
+				Content:  traceText(tr(ctx, "The question is about opening hours, so the notes and the calendar should have the answer.")),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-search",
+				Title:    tr(ctx, "Searched the workspace"),
+				Duration: tr(ctx, "%{number} s", "number", "1.2"),
+				Open:     true,
+				Content:  traceBasicNested(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "trace-write",
+				Title:    tr(ctx, "Write the answer"),
+				Status:   "running",
+				Duration: tr(ctx, "%{number} s", "number", strconv.Itoa(tick)),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Title:  tr(ctx, "Check the answer"),
+				Status: "pending",
+			})
+		}
+	</div>
+}
+
+templ traceBasicNested() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{
+			Title:    tr(ctx, "Read the notes"),
+			Duration: tr(ctx, "%{number} s", "number", "0.3"),
+		})
+		@ui.TraceStep(ui.TraceStepProps{
+			ID:       "trace-calendar",
+			Title:    tr(ctx, "Open the calendar"),
+			Status:   "error",
+			Duration: tr(ctx, "%{number} s", "number", "0.9"),
+			Content:  traceText(tr(ctx, "The calendar did not answer. The assistant went on without it.")),
+		})
+	}
+}
+
+templ traceText(s string) {
+	{ s }
+}
+
+templ traceCollapsible() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "Import steps")}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-read",
+				Title:    tr(ctx, "Read the file"),
+				Duration: "2 s",
+				Content:  traceText(tr(ctx, "248 rows found, 3 of them empty.")),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-check",
+				Title:    tr(ctx, "Checked the phone numbers"),
+				Duration: "5 s",
+				Open:     true,
+				Content:  traceText(tr(ctx, "5 numbers have too few digits and were set aside.")),
+			})
+		}
+	</div>
+}
+
+templ traceDialog() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "example-dialog"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "example-dialog"}) {
+				{ tr(ctx, "See how it was done") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "example-dialog"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "example-dialog"}) {
+						{ tr(ctx, "Steps") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "example-dialog"}) {
+						{ tr(ctx, "What happened to this request.") }
+					}
+				}
+				@ui.Trace(ui.TraceProps{Label: tr(ctx, "Steps")}) {
+					@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Request received")})
+					@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Sent to the front desk")})
+				}
+			}
+		}
+	</div>
+}
+
+templ traceRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: "خطوات الطلب"}) {
+			@ui.TraceStep(ui.TraceStepProps{Title: "تم الدفع", Status: "done"})
+			@ui.TraceStep(ui.TraceStepProps{Title: "قيد التجهيز", Status: "running"})
+		}
+	</div>
+}
+
+templ traceSheet() {
+	<div id="example">
+		@ui.Sheet(ui.SheetProps{ID: "example-sheet"}) {
+			@ui.SheetTrigger(ui.SheetTriggerProps{For: "example-sheet", Variant: "outline"}) {
+				{ tr(ctx, "Activity") }
+			}
+			@ui.SheetContent(ui.SheetContentProps{For: "example-sheet"}) {
+				@ui.SheetHeader(ui.PartProps{}) {
+					@ui.SheetTitle(ui.SheetPartProps{For: "example-sheet"}) {
+						{ tr(ctx, "Activity") }
+					}
+					@ui.SheetDescription(ui.SheetPartProps{For: "example-sheet"}) {
+						{ tr(ctx, "Today, newest last.") }
+					}
+				}
+				<div class="px-4">
+					@ui.Trace(ui.TraceProps{Label: tr(ctx, "Activity")}) {
+						for n := 1; n <= 6; n++ {
+							@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Call %{n} answered", "n", n)})
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ traceSources() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "Research")}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-sources",
+				Title:   tr(ctx, "Read two pages"),
+				Open:    true,
+				Content: traceSourcesLinks(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Wrote the answer")})
+		}
+	</div>
+}
+
+templ traceSourcesLinks() {
+	<ul class="grid gap-1">
+		<li>
+			<a class="underline underline-offset-4" href="#hours">{ tr(ctx, "Opening hours") }</a>
+		</li>
+		<li>
+			<a class="underline underline-offset-4" href="#returns">{ tr(ctx, "Returns") }</a>
+		</li>
+	</ul>
+}
+
+templ traceStatus() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "Order steps")}) {
+			@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Payment checked"), Status: "done", Duration: "1 s"})
+			@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Packing"), Status: "running"})
+			@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Text message failed"), Status: "error"})
+			@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Delivery"), Status: "pending"})
+		}
+	</div>
+}

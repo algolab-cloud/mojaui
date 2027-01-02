@@ -1,0 +1,52 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["data_list"] = func(name string) templ.Component {
+		switch name {
+		case "plain item":
+			return dataListPlain()
+		case "href and body":
+			return dataListHrefBody()
+		case "unframed current":
+			return dataListUnframedCurrent()
+		}
+		return nil
+	}
+}
+
+templ dataListPlain() {
+	@ui.DataList(ui.DataListProps{}) {
+		@ui.DataListItem(ui.DataListItemProps{Title: "Order 1"})
+	}
+}
+
+templ dataListFooterText(s string) {
+	{ s }
+}
+
+templ dataListBodyNote() {
+	<p>Inline note</p>
+}
+
+templ dataListHrefBody() {
+	@ui.DataList(ui.DataListProps{Class: "max-w-sm"}) {
+		@ui.DataListItem(ui.DataListItemProps{
+			Title:       "Order 2",
+			Value:       "$12",
+			Sub:         "Today",
+			Href:        "/orders/2",
+			Class:       "bg-card",
+			Meta:        []ui.DataListMeta{{Label: "Region", Value: "North"}},
+			FooterStart: dataListFooterText("Open"),
+			Body:        dataListBodyNote(),
+		})
+	}
+}
+
+templ dataListUnframedCurrent() {
+	@ui.DataList(ui.DataListProps{Unframed: true}) {
+		@ui.DataListItem(ui.DataListItemProps{Title: "Order 3", Current: true})
+	}
+}

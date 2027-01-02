@@ -1,0 +1,328 @@
+{
+ "examples": {
+  "dialog": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCommandDialog() Example { return &commandDialog{} }\n\ntype commandDialog struct {\n\tticks      int\n\topen       bool\n\tlast       string\n\truns       int\n\topenEvents int\n}\n\nfunc (c *commandDialog) tick(n int) { c.ticks = n }\n\nfunc (c *commandDialog) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"palette-open\":\n\t\tc.open = e.get(\"open\") == \"true\"\n\t\tc.openEvents++\n\tcase \"run\":\n\t\tc.last = e.get(\"value\")\n\t\tc.runs++\n\t\tc.open = false\n\t}\n}\n\ntempl (c *commandDialog) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.Input(ui.InputProps{\n\t\t\tControl: ui.Control{ID: \"palette-other-field\"},\n\t\t\tType:    \"text\",\n\t\t\tClass:   \"w-full max-w-80\",\n\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Focus me, then press the shortcut\"},\n\t\t})\n\t\t@ui.CommandDialog(ui.CommandDialogProps{\n\t\t\tID:           \"palette\",\n\t\t\tShortcut:     \"mod+k\",\n\t\t\tOpen:         c.open,\n\t\t\tOnOpenChange: moja.Post(\"palette-open\"),\n\t\t\tOnSelect:     moja.Post(\"run\"),\n\t\t\tContentClass: \"sm:max-w-[425px]\",\n\t\t\tTrigger:      commandDialogTriggerLabel(),\n\t\t}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"palette\", Autofocus: true})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"palette\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"palette\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"palette\", Key: \"suggestions\", Heading: \"Suggestions\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"calendar\", Icon: \"calendar\"}) {\n\t\t\t\t\t\tCalendar\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"search-emoji\", Icon: \"smile\"}) {\n\t\t\t\t\t\tSearch Emoji\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"calculator\", Icon: \"calculator\"}) {\n\t\t\t\t\t\tCalculator\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.CommandSeparator(ui.CommandSeparatorProps{For: \"palette\"})\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"palette\", Key: \"settings\", Heading: \"Settings\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"profile\", Icon: \"user\", Hint: \"mod+p\"}) {\n\t\t\t\t\t\tProfile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"billing\", Icon: \"credit-card\", Hint: \"mod+b\"}) {\n\t\t\t\t\t\tBilling\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"settings\", Icon: \"settings\", Hint: \"mod+s\"}) {\n\t\t\t\t\t\tSettings\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"palette\", Value: \"tick\", Icon: \"bell\"}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", c.ticks) }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tLast command:\n\t\t\t<span id=\"palette-last\" class=\"font-medium text-foreground\">{ c.last }</span>\n\t\t\t<span id=\"palette-runs\" class=\"sr-only\">{ strconv.Itoa(c.runs) }</span>\n\t\t</p>\n\t\t<p id=\"palette-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif c.open {\n\t\t\t\tThe server sees the dialog open.\n\t\t\t} else {\n\t\t\t\tThe server sees the dialog closed.\n\t\t\t}\n\t\t</p>\n\t\t<span id=\"palette-open-events\" class=\"sr-only\">{ strconv.Itoa(c.openEvents) }</span>\n\t</div>\n}\n\ntempl commandDialogTriggerLabel() {\n\tSearch commands…\n}\n",
+  "groups": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl commandGroups() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Command(ui.CommandProps{ID: \"command-groups\", Class: \"rounded-lg border shadow-md\"}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"command-groups\"})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"command-groups\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"command-groups\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"command-groups\", Key: \"pages\", Heading: \"Pages\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-groups\", Value: \"home\", Icon: \"layout-dashboard\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-groups\", Value: \"calls\", Icon: \"phone\"}) {\n\t\t\t\t\t\tCalls\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.CommandSeparator(ui.CommandSeparatorProps{For: \"command-groups\"})\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"command-groups\", Key: \"people\", Heading: \"People\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-groups\", Value: \"contacts\", Icon: \"contact\"}) {\n\t\t\t\t\t\tContacts\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-groups\", Value: \"team\", Icon: \"users\"}) {\n\t\t\t\t\t\tTeam\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "inline": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCommandInline() Example { return &commandInline{} }\n\ntype commandInline struct {\n\tlast string\n\truns int\n}\n\nfunc (c *commandInline) handle(e *Event) {\n\tif e.Name == \"run\" {\n\t\tc.last = e.get(\"value\")\n\t\tc.runs++\n\t}\n}\n\ntempl (c *commandInline) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.Command(ui.CommandProps{\n\t\t\tID:       \"inline\",\n\t\t\tOnSelect: moja.Post(\"run\"),\n\t\t\tClass:    \"max-w-[450px] rounded-lg border shadow-md\",\n\t\t}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"inline\"})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"inline\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"inline\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"inline\", Key: \"suggestions\", Heading: \"Suggestions\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"calendar\", Icon: \"calendar\"}) {\n\t\t\t\t\t\tCalendar\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"search-emoji\", Icon: \"smile\"}) {\n\t\t\t\t\t\tSearch Emoji\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"calculator\", Icon: \"calculator\"}) {\n\t\t\t\t\t\tCalculator\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.CommandSeparator(ui.CommandSeparatorProps{For: \"inline\"})\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"inline\", Key: \"settings\", Heading: \"Settings\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"profile\", Icon: \"user\", Shortcut: \"mod+p\"}) {\n\t\t\t\t\t\tProfile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"billing\", Icon: \"credit-card\", Hint: \"mod+b\"}) {\n\t\t\t\t\t\tBilling\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"inline\", Value: \"settings\", Icon: \"settings\", Hint: \"mod+s\"}) {\n\t\t\t\t\t\tSettings\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tLast command:\n\t\t\t<span id=\"inline-last\" class=\"font-medium text-foreground\">{ c.last }</span>\n\t\t\t<span id=\"inline-runs\" class=\"sr-only\">{ strconv.Itoa(c.runs) }</span>\n\t\t</p>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl commandRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Command(ui.CommandProps{ID: \"command-rtl\", Class: \"rounded-lg border shadow-md\"}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"command-rtl\"})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"command-rtl\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"command-rtl\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"command-rtl\", Key: \"suggestions\", Heading: \"Suggestions\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-rtl\", Value: \"calendar\", Icon: \"calendar\"}) {\n\t\t\t\t\t\tCalendar\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-rtl\", Value: \"billing\", Icon: \"credit-card\"}) {\n\t\t\t\t\t\tBilling\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "scrollable": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl commandScrollable() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Command(ui.CommandProps{ID: \"command-scrollable\", Class: \"rounded-lg border shadow-md\"}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"command-scrollable\"})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"command-scrollable\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"command-scrollable\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"command-scrollable\", Key: \"branches\", Heading: \"Branches\"}) {\n\t\t\t\t\tfor n := 1; n <= 20; n++ {\n\t\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-scrollable\", Value: \"branch-\" + strconv.Itoa(n)}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Branch %v\", n) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "shortcuts": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl commandShortcuts() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Command(ui.CommandProps{ID: \"command-shortcuts\", Class: \"rounded-lg border shadow-md\"}) {\n\t\t\t@ui.CommandInput(ui.CommandInputProps{For: \"command-shortcuts\"})\n\t\t\t@ui.CommandEmpty(ui.CommandPartProps{For: \"command-shortcuts\"})\n\t\t\t@ui.CommandList(ui.CommandPartProps{For: \"command-shortcuts\"}) {\n\t\t\t\t@ui.CommandGroup(ui.CommandGroupProps{For: \"command-shortcuts\", Key: \"actions\", Heading: \"Actions\"}) {\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-shortcuts\", Value: \"new\", Icon: \"plus\", Hint: \"mod+n\"}) {\n\t\t\t\t\t\tNew contact\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-shortcuts\", Value: \"search\", Icon: \"search\", Hint: \"mod+f\"}) {\n\t\t\t\t\t\tSearch calls\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CommandItem(ui.CommandItemProps{For: \"command-shortcuts\", Value: \"settings\", Icon: \"settings\", Hint: \"mod+s\"}) {\n\t\t\t\t\t\tOpen settings\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Command",
+   "call": "Command(p CommandProps)",
+   "doc": "Command is a search field over a filterable list of commands.",
+   "props": "CommandProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": "OnSelect runs when a command is chosen by click, Enter or shortcut."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged onto <ui-command>, Attrs onto the wrapper."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandDialog",
+   "call": "CommandDialog(p CommandDialogProps)",
+   "doc": "CommandDialog puts a Command list inside a modal dialog opened by a button or shortcut.",
+   "props": "CommandDialogProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": "Shortcut is a key combination such as \"mod+k\" that opens the dialog."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the dialog's sr-only title; defaults to \"Command palette\"."
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": "Description is the dialog's sr-only description."
+    },
+    {
+     "name": "TriggerClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ContentClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Trigger",
+     "type": "templ.Component",
+     "doc": "Trigger replaces the default \"Search…\" label on the trigger button."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandInput",
+   "call": "CommandInput(p CommandInputProps)",
+   "doc": "CommandInput is the search field with its search icon.",
+   "props": "CommandInputProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Autofocus",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandList",
+   "call": "CommandList(p CommandPartProps)",
+   "doc": "CommandList is the scrollable container for command groups and items.",
+   "props": "CommandPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandEmpty",
+   "call": "CommandEmpty(p CommandPartProps)",
+   "doc": "CommandEmpty shows when no command matches; defaults to \"No results\".",
+   "props": "CommandPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandGroup",
+   "call": "CommandGroup(p CommandGroupProps)",
+   "doc": "CommandGroup groups related commands with an optional heading.",
+   "props": "CommandGroupProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Key",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Heading",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandItem",
+   "call": "CommandItem(p CommandItemProps)",
+   "doc": "CommandItem is one runnable command or navigation link inside CommandList.",
+   "props": "CommandItemProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label overrides the text matched by the filter."
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is a built-in icon name drawn before the text."
+    },
+    {
+     "name": "Keywords",
+     "type": "string",
+     "doc": "Keywords are extra words matched by the filter."
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": "Shortcut binds a key combination that runs the command."
+    },
+    {
+     "name": "Hint",
+     "type": "string",
+     "doc": "Hint displays a key combination without binding it."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CommandSeparator",
+   "call": "CommandSeparator(p CommandSeparatorProps)",
+   "doc": "CommandSeparator is a line between items or groups, hidden while filtered.",
+   "props": "CommandSeparatorProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

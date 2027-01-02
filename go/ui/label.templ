@@ -1,0 +1,40 @@
+package ui
+
+import "github.com/algolab-cloud/mojaui/go/moja"
+
+// LabelProps: For is the id of the control that the label names.
+type LabelProps struct {
+	ID    string
+	For   string
+	Slot  string
+	Class string
+	Attrs templ.Attributes
+}
+
+const labelBase = "flex items-center gap-2 text-sm leading-none font-medium select-none " +
+	"group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 " +
+	"peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+
+func (p LabelProps) slot() string {
+	if p.Slot != "" {
+		return p.Slot
+	}
+	return "label"
+}
+
+// Label is the text that names a form control.
+templ Label(p LabelProps) {
+	<label
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.For != "" {
+			for={ p.For }
+		}
+		class={ moja.CN(labelBase, p.Class) }
+		data-slot={ p.slot() }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</label>
+}

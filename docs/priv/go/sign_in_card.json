@@ -1,0 +1,214 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInCardBasic() Example { return &signInCardBasic{} }\n\ntype signInCardBasic struct {\n\temail    string\n\tpassword string\n\tremember bool\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInCardBasic) handle(e *Event) {\n\ts.email = e.get(\"card[email]\")\n\ts.password = e.get(\"card[password]\")\n\ts.remember = e.get(\"card[remember]\") == \"true\"\n\tif e.Name == \"sign_in\" {\n\t\tif len([]rune(s.password)) < 8 {\n\t\t\ts.done = false\n\t\t\ts.errMsg = \"Wrong email or password.\"\n\t\t} else {\n\t\t\ts.done = true\n\t\t\ts.errMsg = \"\"\n\t\t}\n\t}\n}\n\ntempl (s *signInCardBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInCard(ui.SignInCardProps{\n\t\t\tID:          \"example-block\",\n\t\t\tClass:       \"min-h-160 rounded-xl\",\n\t\t\tFormName:    \"card\",\n\t\t\tEmail:       ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:    ui.SignInSimpleField{Value: s.password},\n\t\t\tRemember:    s.remember,\n\t\t\tError:       s.errMsg,\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tOnSubmit:    moja.Post(\"sign_in\"),\n\t\t\tForgotHref:  \"#forgot\",\n\t\t\tDescription: \"Good to see you again.\",\n\t\t\tAside:       signInCardPicture(),\n\t\t\tFooter:      signInCardFooter(s.done),\n\t\t\tNote:        signInCardNote(),\n\t\t})\n\t</div>\n}\n\ntempl signInCardPicture() {\n\t<svg\n\t\tviewBox=\"0 0 400 560\"\n\t\tpreserveAspectRatio=\"xMidYMax slice\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<circle cx=\"285\" cy=\"170\" r=\"58\" class=\"fill-primary/25\"></circle>\n\t\t<path d=\"M0 330 Q90 250 190 310 T400 270 V560 H0Z\" class=\"fill-primary/15\"></path>\n\t\t<path d=\"M0 400 Q120 320 230 390 T400 350 V560 H0Z\" class=\"fill-primary/30\"></path>\n\t\t<path d=\"M0 480 Q140 410 260 465 T400 440 V560 H0Z\" class=\"fill-primary/60\"></path>\n\t\t<path\n\t\t\td=\"M92 452 V398 M92 398 q-26 -16 -44 2 M92 398 q26 -16 44 2 M92 398 q-14 -30 -34 -28 M92 398 q14 -30 34 -28\"\n\t\t\tclass=\"fill-none stroke-primary/70\"\n\t\t\tstroke-width=\"5\"\n\t\t\tstroke-linecap=\"round\"\n\t\t></path>\n\t</svg>\n}\n\ntempl signInCardFooter(done bool) {\n\tif done {\n\t\t<span id=\"example-done\" role=\"status\" class=\"font-medium text-foreground\">\n\t\t\tThat is where the host signs the person in.\n\t\t</span>\n\t} else {\n\t\t<span>\n\t\t\tNo account yet?\n\t\t\t<a href=\"#sign-up\" class=\"rounded-md font-medium text-link underline-offset-4 hover:underline\">\n\t\t\t\tCreate one\n\t\t\t</a>\n\t\t</span>\n\t}\n}\n\ntempl signInCardNote() {\n\tBy going on you accept the\n\t<a href=\"#terms\">terms of use</a>.\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInCardLoading() Example { return &signInCardLoading{} }\n\ntype signInCardLoading struct{}\n\nfunc (s *signInCardLoading) handle(*Event) {}\n\ntempl (s *signInCardLoading) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInCard(ui.SignInCardProps{\n\t\t\tID:       \"example-block\",\n\t\t\tClass:    \"min-h-160 rounded-xl\",\n\t\t\tFormName: \"checking\",\n\t\t\tEmail:    ui.SignInSimpleField{Value: \"asha@example.com\"},\n\t\t\tOnSubmit: moja.Post(\"sign_in\"),\n\t\t\tLoading:  true,\n\t\t\tDisabled: true,\n\t\t\tAside:    signInCardPicture(),\n\t\t})\n\t</div>\n}\n\ntempl signInCardPicture() {\n\t<svg\n\t\tviewBox=\"0 0 400 560\"\n\t\tpreserveAspectRatio=\"xMidYMax slice\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<circle cx=\"285\" cy=\"170\" r=\"58\" class=\"fill-primary/25\"></circle>\n\t\t<path d=\"M0 330 Q90 250 190 310 T400 270 V560 H0Z\" class=\"fill-primary/15\"></path>\n\t\t<path d=\"M0 400 Q120 320 230 390 T400 350 V560 H0Z\" class=\"fill-primary/30\"></path>\n\t\t<path d=\"M0 480 Q140 410 260 465 T400 440 V560 H0Z\" class=\"fill-primary/60\"></path>\n\t\t<path\n\t\t\td=\"M92 452 V398 M92 398 q-26 -16 -44 2 M92 398 q26 -16 44 2 M92 398 q-14 -30 -34 -28 M92 398 q14 -30 34 -28\"\n\t\t\tclass=\"fill-none stroke-primary/70\"\n\t\t\tstroke-width=\"5\"\n\t\t\tstroke-linecap=\"round\"\n\t\t></path>\n\t</svg>\n}\n",
+  "words": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInCardWords() Example { return &signInCardWords{} }\n\ntype signInCardWords struct {\n\temail    string\n\tpassword string\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInCardWords) handle(e *Event) {\n\ts.email = e.get(\"words[email]\")\n\ts.password = e.get(\"words[password]\")\n\tif e.Name == \"sign_in\" {\n\t\tif len([]rune(s.password)) < 8 {\n\t\t\ts.done = false\n\t\t\ts.errMsg = \"Wrong email or password.\"\n\t\t} else {\n\t\t\ts.done = true\n\t\t\ts.errMsg = \"\"\n\t\t}\n\t}\n}\n\ntempl (s *signInCardWords) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInCard(ui.SignInCardProps{\n\t\t\tID:           \"example-block\",\n\t\t\tClass:        \"min-h-160 rounded-xl\",\n\t\t\tFormName:     \"words\",\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password},\n\t\t\tError:        s.errMsg,\n\t\t\tOnChange:     moja.Post(\"change\"),\n\t\t\tOnSubmit:     moja.Post(\"sign_in\"),\n\t\t\tForgotHref:   \"#forgot\",\n\t\t\tAsideSide:    \"start\",\n\t\t\tHideRemember: true,\n\t\t\tAside:        signInCardWordsAside(),\n\t\t\tFooter:       signInCardFooter(s.done),\n\t\t})\n\t</div>\n}\n\ntempl signInCardFooter(done bool) {\n\tif done {\n\t\t<span id=\"example-done\" role=\"status\" class=\"font-medium text-foreground\">\n\t\t\tThat is where the host signs the person in.\n\t\t</span>\n\t} else {\n\t\t<span>\n\t\t\tNo account yet?\n\t\t\t<a href=\"#sign-up\" class=\"rounded-md font-medium text-link underline-offset-4 hover:underline\">\n\t\t\t\tCreate one\n\t\t\t</a>\n\t\t</span>\n\t}\n}\n\ntempl signInCardWordsAside() {\n\t<p class=\"text-xl font-semibold tracking-tight text-balance\">\n\t\tInvoices, quotes and receipts in one place.\n\t</p>\n\t<p class=\"text-sm text-muted-foreground\">\n\t\tSee what is paid and what is still owed.\n\t</p>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInCard",
+   "call": "SignInCard(p SignInCardProps)",
+   "doc": "SignInCard renders a sign-in form and an optional aside together inside a wide card on AuthPage.",
+   "props": "SignInCardProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Remember",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "RememberField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Code",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "string",
+     "doc": "\"credentials\" (default) or \"code\"."
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideRemember",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "ForgotHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "CodeLength",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "AsideSide",
+     "type": "string",
+     "doc": "\"end\" (default) or \"start\"."
+    },
+    {
+     "name": "Aside",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardHalves",
+   "call": "CardHalves(p CardHalvesProps)",
+   "doc": "CardHalves renders a form half and an optional aside half inside a rounded card.",
+   "props": "CardHalvesProps",
+   "fields": [
+    {
+     "name": "Aside",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "AsideSide",
+     "type": "string",
+     "doc": "\"end\" (default) or \"start\"."
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

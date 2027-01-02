@@ -1,0 +1,86 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl phoneInputBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-phone\"}) {\n\t\t\t\tPhone number\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-phone\", Name: \"phone\", Value: \"+255712345678\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-other\"}) {\n\t\t\t\tAnother number\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-other\", Name: \"other\"},\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"712 345 678\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "countries": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl phoneInputCountries() {\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-2\">\n\t\t@ui.Label(ui.LabelProps{For: \"example-mobile\"}) {\n\t\t\tMobile money number\n\t\t}\n\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\tControl:        ui.Control{ID: \"example-mobile\", Name: \"mobile\"},\n\t\t\tDefaultCountry: \"KE\",\n\t\t\tCountries:      []string{\"KE\", \"TZ\", \"UG\", \"RW\"},\n\t\t})\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPhoneInputForm() Example { return &phoneInputForm{} }\n\ntype phoneInputForm struct {\n\tphone, saved string\n\tsubmitted    bool\n\tused         url.Values\n}\n\nfunc (f *phoneInputForm) handle(e *Event) {\n\tf.used = e.Form\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tf.phone = e.get(\"booking[phone]\")\n\tcase \"save\":\n\t\tf.phone = e.get(\"booking[phone]\")\n\t\tf.submitted = true\n\t\tif f.phone != \"\" {\n\t\t\tf.saved = f.phone\n\t\t} else {\n\t\t\tf.saved = \"\"\n\t\t}\n\t}\n}\n\ntempl (f *phoneInputForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"booking_phone\",\n\t\t\tName:        \"booking[phone]\",\n\t\t\tValue:       f.phone,\n\t\t\tLabel:       \"Phone number\",\n\t\t\tDescription: \"We send the receipt to it.\",\n\t\t}\n\t\tif f.phone == \"\" && (f.submitted || moja.Used(f.used, \"booking[phone]\")) {\n\t\t\tfield.Errors = []string{\"can't be blank\"}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-6\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.PhoneInput(ui.PhoneInputProps{Control: field.Control()})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\tif f.saved != \"\" {\n\t\t\t\t<p id=\"example-saved\" role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tSaved: <span dir=\"ltr\">{ f.saved }</span>\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl phoneInputLooks() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-outline\"}) {\n\t\t\t\tOutline\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-outline\", Name: \"outline\"},\n\t\t\t\tVariant: \"outline\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-filled\"}) {\n\t\t\t\tFilled\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-filled\", Name: \"filled\"},\n\t\t\t\tVariant: \"filled\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-underline\"}) {\n\t\t\t\tUnderline\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-underline\", Name: \"underline\"},\n\t\t\t\tVariant: \"underline\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPhoneInputServerValue() Example { return &phoneInputServerValue{} }\n\ntype phoneInputServerValue struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (s *phoneInputServerValue) tick(n int) { s.count = n }\n\nfunc (s *phoneInputServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\ts.value = e.get(\"to\")\n\tcase \"changed\":\n\t\ts.value = e.get(\"number\")\n\t\ts.changes++\n\t}\n}\n\ntempl (s *phoneInputServerValue) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-xs flex-col gap-4\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"changed\"))... } class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{ID: \"example-number-label\", For: \"example-number\"}) {\n\t\t\t\tContact number\n\t\t\t}\n\t\t\t@ui.PhoneInput(ui.PhoneInputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-number\", Name: \"number\", Value: s.value},\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-to\": \"+254712000111\"}),\n\t\t\t}) {\n\t\t\t\tSet a Kenyan number\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"example-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-to\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"example-value\" dir=\"ltr\" class=\"font-medium text-foreground\">{ s.value }</span>\n\t\t\t<span id=\"example-changes\" class=\"sr-only\">{ strconv.Itoa(s.changes) }</span>\n\t\t\t<span id=\"example-tick\" class=\"sr-only\">{ strconv.Itoa(s.count) }</span>\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "PhoneInput",
+   "call": "PhoneInput(p PhoneInputProps)",
+   "doc": "PhoneInput is a phone number field with a searchable country list, shown in groups and submitted in E.164 international form.",
+   "props": "PhoneInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the number field's id: a Label's For names it."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "DefaultCountry",
+     "type": "string",
+     "doc": "DefaultCountry is the two-letter ISO code chosen while empty and listed first (\"TZ\" when empty)."
+    },
+    {
+     "name": "Countries",
+     "type": "[]string",
+     "doc": "Countries limits the list to these two-letter ISO codes, in order."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline (default), filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "Required",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class goes to the box, Attrs to the number input."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

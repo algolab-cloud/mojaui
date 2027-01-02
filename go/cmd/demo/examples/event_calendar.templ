@@ -1,0 +1,464 @@
+package examples
+
+import (
+	"context"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("event_calendar/basic", func() Example {
+		return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "month", kind: "basic"}
+	})
+	live("event_calendar/week", func() Example {
+		return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "week", kind: "week"}
+	})
+	live("event_calendar/agenda", func() Example {
+		return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "agenda", kind: "agenda"}
+	})
+	live("event_calendar/dots", func() Example {
+		return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "month", kind: "dots"}
+	})
+	live("event_calendar/work_hours", func() Example {
+		return &eventCalendarNav{date: ecDay(2027, 3, 10), shown: "week", kind: "work_hours"}
+	})
+	live("event_calendar/choose", func() Example {
+		return &eventCalendarChoose{date: ecDay(2027, 3, 10), shown: "day"}
+	})
+	live("event_calendar/move", func() Example {
+		return &eventCalendarMove{date: ecDay(2027, 3, 10), shown: "week"}
+	})
+	live("event_calendar/refused", func() Example {
+		return &eventCalendarRefused{date: ecDay(2027, 3, 10), shown: "month"}
+	})
+	live("event_calendar/live", func() Example {
+		return &eventCalendarLive{date: ecDay(2027, 3, 10), shown: "week"}
+	})
+	live("event_calendar/rtl", func() Example {
+		return &eventCalendarRTL{date: ecDay(2027, 3, 10), shown: "month"}
+	})
+}
+
+func ecDay(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+func ecDT(y int, m time.Month, d, hh, mm int) time.Time {
+	return time.Date(y, m, d, hh, mm, 0, 0, time.UTC)
+}
+
+func ecParseDateOr(s string, fallback time.Time) time.Time {
+	if len(s) >= 10 {
+		if t, err := time.Parse("2006-01-02", s[:10]); err == nil {
+			return t
+		}
+	}
+	return fallback
+}
+
+func ecSharedEvents(ctx context.Context) []ui.EventCalendarEvent {
+	return []ui.EventCalendarEvent{
+		{Value: "fair", Label: tr(ctx, "Farm fair"), Category: "field", Start: ecDay(2027, 3, 9), End: ecDay(2027, 3, 11), AllDay: true, Note: tr(ctx, "Show ground")},
+		{Value: "leave", Label: tr(ctx, "One of us on leave"), Category: "away", Start: ecDay(2027, 3, 12), End: ecDay(2027, 3, 16), AllDay: true},
+		{Value: "standup", Label: tr(ctx, "Morning meeting"), Category: "office", Start: ecDT(2027, 3, 10, 8, 30), End: ecDT(2027, 3, 10, 9, 0)},
+		{Value: "visit", Label: tr(ctx, "Visit the north farm"), Category: "field", Start: ecDT(2027, 3, 10, 9, 30), End: ecDT(2027, 3, 10, 12, 0), Note: tr(ctx, "Two hours by road")},
+		{Value: "call", Label: tr(ctx, "Call the bank"), Category: "office", Start: ecDT(2027, 3, 10, 10, 0), End: ecDT(2027, 3, 10, 11, 0)},
+		{Value: "stock", Label: tr(ctx, "Count the stock"), Category: "office", Start: ecDT(2027, 3, 10, 10, 30), End: ecDT(2027, 3, 10, 13, 0)},
+		{Value: "pay", Label: tr(ctx, "Pay day"), Category: "office", Start: ecDay(2027, 3, 8), AllDay: true},
+		{Value: "order", Label: tr(ctx, "Order the seed"), Category: "office", Start: ecDT(2027, 3, 8, 10, 0), End: ecDT(2027, 3, 8, 11, 30)},
+		{Value: "training", Label: tr(ctx, "Training"), Category: "field", Start: ecDT(2027, 3, 12, 9, 0), End: ecDT(2027, 3, 12, 12, 0)},
+		{Value: "delivery", Label: tr(ctx, "Seed delivery"), Category: "field", Start: ecDT(2027, 3, 23, 7, 0), End: ecDT(2027, 3, 23, 8, 0)},
+	}
+}
+
+func ecSharedCategories(ctx context.Context) []ui.EventCalendarCategory {
+	return []ui.EventCalendarCategory{
+		{Value: "office", Label: tr(ctx, "Office"), Tone: "chart-1"},
+		{Value: "field", Label: tr(ctx, "In the field"), Tone: "chart-3"},
+		{Value: "away", Label: tr(ctx, "Away"), Tone: "chart-2"},
+	}
+}
+
+// -- basic, week, agenda, dots, work_hours ------------------------------------
+
+type eventCalendarNav struct {
+	date  time.Time
+	shown string
+	kind  string
+}
+
+func (n *eventCalendarNav) handle(e *Event) {
+	if e.Name == "show" {
+		n.date = ecParseDateOr(e.get("date"), n.date)
+		if v := e.get("view"); v != "" {
+			n.shown = v
+		}
+	}
+}
+
+func (n *eventCalendarNav) view() templ.Component { return eventCalendarNavView(n) }
+
+templ eventCalendarAgendaSlot(ev ui.EventCalendarEvent) {
+	<span class="font-medium">{ ev.Label }</span>
+	if ev.Note != "" {
+		<span class="block text-xs text-muted-foreground">{ ev.Note }</span>
+	}
+}
+
+templ eventCalendarNavView(n *eventCalendarNav) {
+	<div id="example" class="w-full">
+		switch n.kind {
+			case "basic":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-basic",
+					Label:      tr(ctx, "Diary"),
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 10, 20),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+				})
+			case "week":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-week",
+					Label:      tr(ctx, "Diary"),
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 11, 45),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+				})
+			case "agenda":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:         "diary-agenda",
+					Label:      tr(ctx, "Diary"),
+					Events:     ecSharedEvents(ctx),
+					Date:       n.date,
+					View:       n.shown,
+					Now:        ecDT(2027, 3, 10, 10, 20),
+					OnNavigate: moja.Post("show"),
+					Categories: ecSharedCategories(ctx),
+					AgendaDays: 14,
+					Views:      []string{"agenda", "month"},
+					EventSlot:  eventCalendarAgendaSlot,
+				})
+			case "dots":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:           "diary-dots",
+					Label:        tr(ctx, "Diary"),
+					Events:       ecSharedEvents(ctx),
+					Date:         n.date,
+					View:         n.shown,
+					Now:          ecDT(2027, 3, 10, 10, 20),
+					OnNavigate:   moja.Post("show"),
+					Categories:   ecSharedCategories(ctx),
+					Marker:       "dot",
+					MaxEvents:    2,
+					WeekStartsOn: new(6),
+					Views:        []string{"month"},
+				})
+			case "work_hours":
+				@ui.EventCalendar(ui.EventCalendarProps{
+					ID:           "diary-work-hours",
+					Label:        tr(ctx, "Diary"),
+					Events:       ecSharedEvents(ctx),
+					Date:         n.date,
+					View:         n.shown,
+					Now:          ecDT(2027, 3, 10, 10, 20),
+					OnNavigate:   moja.Post("show"),
+					Categories:   ecSharedCategories(ctx),
+					HideWeekends: true,
+					FirstHour:    new(7),
+					LastHour:     18,
+					HourHeight:   40,
+					TimeFormat:   "12",
+					Class:        "h-auto",
+				})
+		}
+	</div>
+}
+
+// -- choose -------------------------------------------------------------------
+
+type eventCalendarChoose struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	said   string
+}
+
+func (c *eventCalendarChoose) handle(e *Event) {
+	if c.events == nil {
+		c.events = ecSharedEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		c.date = ecParseDateOr(e.get("date"), c.date)
+		if v := e.get("view"); v != "" {
+			c.shown = v
+		}
+	case "choose":
+		item := e.get("item")
+		for _, ev := range c.events {
+			if ev.Value == item {
+				c.said = tr(e.ctx, "Chosen: %{name}", "name", ev.Label)
+				break
+			}
+		}
+	case "begin":
+		whole := e.get("all_day") == "true"
+		var start time.Time
+		if whole {
+			start, _ = time.Parse("2006-01-02", e.get("start"))
+		} else {
+			start, _ = time.Parse("2006-01-02T15:04:05", e.get("start"))
+		}
+		if !start.IsZero() {
+			c.events = append(c.events, ui.EventCalendarEvent{
+				Value:    "new-" + strconv.Itoa(len(c.events)),
+				Label:    tr(e.ctx, "New event"),
+				Category: "away",
+				AllDay:   whole,
+				Start:    start,
+			})
+			c.said = tr(e.ctx, "A new event was added.")
+		}
+	}
+}
+
+func (c *eventCalendarChoose) view() templ.Component { return eventCalendarChooseView(c) }
+
+templ eventCalendarChooseView(c *eventCalendarChoose) {
+	{{
+		if c.events == nil {
+			c.events = ecSharedEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-choose",
+			Label:        tr(ctx, "Diary"),
+			Events:       c.events,
+			Date:         c.date,
+			View:         c.shown,
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			OnNavigate:   moja.Post("show"),
+			Categories:   ecSharedCategories(ctx),
+			OnSelect:     moja.Post("choose"),
+			OnSlotSelect: moja.Post("begin"),
+			Class:        "h-112",
+		})
+		<p role="status" class="mt-3 min-h-5 text-sm text-muted-foreground">{ c.said }</p>
+	</div>
+}
+
+// -- move ---------------------------------------------------------------------
+
+type eventCalendarMove struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+}
+
+func (m *eventCalendarMove) handle(e *Event) {
+	if m.events == nil {
+		m.events = ecSharedEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		m.date = ecParseDateOr(e.get("date"), m.date)
+		if v := e.get("view"); v != "" {
+			m.shown = v
+		}
+	case "move":
+		m.events = ui.EventCalendarMove(m.events, e.Form, false)
+	}
+}
+
+func (m *eventCalendarMove) view() templ.Component { return eventCalendarMoveView(m) }
+
+templ eventCalendarMoveView(m *eventCalendarMove) {
+	{{
+		if m.events == nil {
+			m.events = ecSharedEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-move",
+			Label:      tr(ctx, "Diary"),
+			Events:     m.events,
+			Date:       m.date,
+			View:       m.shown,
+			Now:        ecDT(2027, 3, 10, 11, 45),
+			OnNavigate: moja.Post("show"),
+			Categories: ecSharedCategories(ctx),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}
+
+// -- refused ------------------------------------------------------------------
+
+type eventCalendarRefused struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	said   string
+}
+
+func (r *eventCalendarRefused) handle(e *Event) {
+	if r.events == nil {
+		r.events = ecSharedEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		r.date = ecParseDateOr(e.get("date"), r.date)
+		if v := e.get("view"); v != "" {
+			r.shown = v
+		}
+	case "move":
+		d := ecParseDateOr(e.get("start"), time.Time{})
+		if !d.IsZero() && d.Weekday() == time.Sunday {
+			r.said = tr(e.ctx, "The office is closed on Sunday.")
+		} else {
+			r.said = ""
+			r.events = ui.EventCalendarMove(r.events, e.Form, false)
+		}
+	}
+}
+
+func (r *eventCalendarRefused) view() templ.Component { return eventCalendarRefusedView(r) }
+
+templ eventCalendarRefusedView(r *eventCalendarRefused) {
+	{{
+		if r.events == nil {
+			r.events = ecSharedEvents(ctx)
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-refused",
+			Label:        tr(ctx, "Diary"),
+			Events:       r.events,
+			Date:         r.date,
+			View:         r.shown,
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			OnNavigate:   moja.Post("show"),
+			Categories:   ecSharedCategories(ctx),
+			OnMove:       moja.Post("move"),
+			WeekStartsOn: new(1),
+		})
+		<p role="status" class="mt-3 min-h-5 text-sm text-destructive">{ r.said }</p>
+	</div>
+}
+
+// -- live ---------------------------------------------------------------------
+
+type eventCalendarLive struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+	count  int
+}
+
+func (l *eventCalendarLive) tick(n int) { l.count = n }
+
+func (l *eventCalendarLive) initEvents() {
+	if l.events == nil {
+		l.events = []ui.EventCalendarEvent{
+			{Value: "a", Label: "a", Tone: "chart-1", Start: ecDT(2027, 3, 9, 9, 0), End: ecDT(2027, 3, 9, 10, 0)},
+			{Value: "b", Label: "b", Tone: "chart-3", Start: ecDT(2027, 3, 10, 9, 0), End: ecDT(2027, 3, 10, 11, 0)},
+		}
+	}
+}
+
+func (l *eventCalendarLive) handle(e *Event) {
+	l.initEvents()
+	switch e.Name {
+	case "show":
+		l.date = ecParseDateOr(e.get("date"), l.date)
+		if v := e.get("view"); v != "" {
+			l.shown = v
+		}
+	case "move":
+		l.events = ui.EventCalendarMove(l.events, e.Form, false)
+	}
+}
+
+func (l *eventCalendarLive) view() templ.Component { return eventCalendarLiveView(l) }
+
+templ eventCalendarLiveView(l *eventCalendarLive) {
+	{{
+		l.initEvents()
+		named := make([]ui.EventCalendarEvent, len(l.events))
+		for i, ev := range l.events {
+			ev.Label = tr(ctx, "Meeting %{name}", "name", ev.Value+" "+strconv.Itoa(l.count))
+			named[i] = ev
+		}
+	}}
+	<div id="example" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:         "diary-live",
+			Label:      tr(ctx, "Diary"),
+			Events:     named,
+			Date:       l.date,
+			View:       l.shown,
+			Now:        ecDT(2027, 3, 10, 10, 20),
+			OnNavigate: moja.Post("show"),
+			OnMove:     moja.Post("move"),
+		})
+	</div>
+}
+
+// -- rtl ----------------------------------------------------------------------
+
+type eventCalendarRTL struct {
+	events []ui.EventCalendarEvent
+	date   time.Time
+	shown  string
+}
+
+func (r *eventCalendarRTL) handle(e *Event) {
+	if r.events == nil {
+		r.events = ecSharedEvents(e.ctx)
+	}
+	switch e.Name {
+	case "show":
+		r.date = ecParseDateOr(e.get("date"), r.date)
+		if v := e.get("view"); v != "" {
+			r.shown = v
+		}
+	case "move":
+		r.events = ui.EventCalendarMove(r.events, e.Form, false)
+	}
+}
+
+func (r *eventCalendarRTL) view() templ.Component { return eventCalendarRTLView(r) }
+
+templ eventCalendarRTLView(r *eventCalendarRTL) {
+	{{
+		if r.events == nil {
+			r.events = ecSharedEvents(ctx)
+		}
+	}}
+	<div id="example" dir="rtl" class="w-full">
+		@ui.EventCalendar(ui.EventCalendarProps{
+			ID:           "diary-rtl",
+			Label:        tr(ctx, "Diary"),
+			Events:       r.events,
+			Date:         r.date,
+			View:         r.shown,
+			Now:          ecDT(2027, 3, 10, 10, 20),
+			OnNavigate:   moja.Post("show"),
+			Categories:   ecSharedCategories(ctx),
+			OnSlotSelect: moja.Post("begin"),
+			OnMove:       moja.Post("move"),
+		})
+	</div>
+}

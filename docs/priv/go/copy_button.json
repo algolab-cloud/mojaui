@@ -1,0 +1,72 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl copyButtonBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm justify-items-start gap-4\">\n\t\t<div class=\"flex w-full items-center gap-2 rounded-md border py-1 ps-3 pe-1 text-sm\">\n\t\t\t<span id=\"example-number\" class=\"min-w-0 flex-1 truncate tabular-nums\">0712 345 678</span>\n\t\t\t@ui.CopyButton(ui.CopyButtonProps{\n\t\t\t\tID: \"example-copy\", Value: \"0712 345 678\", Label: \"Copy the number\",\n\t\t\t})\n\t\t</div>\n\t\t@ui.CopyButton(ui.CopyButtonProps{\n\t\t\tID: \"example-link\", Value: \"https://example.com/orders/1042\",\n\t\t\tLabel: \"Copy link\", Variant: \"outline\", ShowLabel: true,\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "CopyButton",
+   "call": "CopyButton(p CopyButtonProps)",
+   "doc": "CopyButton copies a text and shows that it did: the icon turns into a tick for two seconds, and a screen reader hears \"Copied\".",
+   "props": "CopyButtonProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is needed by the script."
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is the text to copy."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is what it copies, such as \"Copy the link\". \"Copy\" by default."
+    },
+    {
+     "name": "CopiedLabel",
+     "type": "string",
+     "doc": "CopiedLabel is said and shown after, \"Copied\" by default."
+    },
+    {
+     "name": "FailedLabel",
+     "type": "string",
+     "doc": "FailedLabel is said when the browser refuses, \"Could not copy\" by default."
+    },
+    {
+     "name": "ShowLabel",
+     "type": "bool",
+     "doc": "ShowLabel shows the words beside the icon."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "Variant is as on Button, ghost by default."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size is as on Button: icon-sm by default, and sm with ShowLabel."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

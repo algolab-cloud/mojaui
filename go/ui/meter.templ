@@ -1,0 +1,138 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"math"
+)
+
+// MeterProps: Label and a positive Max are required.
+type MeterProps struct {
+	ID string
+	// Value is the current level, normally from 0 to Max.
+	Value float64
+	// Max is the limit. Must be above 0.
+	Max float64
+	// Tone: neutral (default) or primary while below 80%.
+	Tone string
+	// Label is the accessible name (aria-label). Required.
+	Label string
+	// ValueText overrides aria-valuetext; defaults to "value / max".
+	ValueText string
+	// ShowText writes "value / max" beside the track.
+	ShowText bool
+	// Size: sm (4px), default (8px) or lg (12px).
+	Size string
+	// Animate fills the bar from nothing when it first shows.
+	Animate bool
+	Class   string
+	Attrs   templ.Attributes
+}
+
+var (
+	meterHeights = moja.Choice{Name: "size", Default: "default", Values: map[string]string{
+		"sm":      "h-1",
+		"default": "h-2",
+		"lg":      "h-3",
+	}}
+	meterTones = moja.Choice{Name: "tone", Default: "neutral", Values: map[string]string{
+		"neutral": "bg-muted-foreground",
+		"primary": "bg-primary",
+	}}
+)
+
+// Meter renders a gauge for a value inside a known range (role="meter").
+func Meter(p MeterProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("Meter: needs a Label"))
+	}
+	if p.Max <= 0 || math.IsNaN(p.Max) || math.IsInf(p.Max, 0) {
+		return failed(fmt.Errorf("Meter: Max %v must be above 0", p.Max))
+	}
+	if math.IsNaN(p.Value) || math.IsInf(p.Value, 0) {
+		return failed(fmt.Errorf("Meter: Value %v must be a finite number", p.Value))
+	}
+	height, err := meterHeights.Class(p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Meter: %w", err))
+	}
+	toneFill, err := meterTones.Class(p.Tone)
+	if err != nil {
+		return failed(fmt.Errorf("Meter: %w", err))
+	}
+	level := p.Value
+	if level < 0 {
+		level = 0
+	}
+	if level > p.Max {
+		level = p.Max
+	}
+	ratio := level / p.Max
+	state := "ok"
+	fill := toneFill
+	switch {
+	case ratio >= 1:
+		state = "bad"
+		fill = "bg-destructive"
+	case ratio >= 0.8:
+		state = "warn"
+		fill = "bg-destructive/60"
+	}
+	pct := roundTo(ratio*100, 1)
+	valueText := grouped(rounded(p.Value, 2))
+	maxText := grouped(rounded(p.Max, 2))
+	ariaValueText := or(p.ValueText, valueText+" / "+maxText)
+	fillClasses := moja.CN(
+		"absolute inset-y-0 start-0 rounded-full transition-[width,background-color] duration-(--motion-slow) ease-enter",
+		when(p.Animate, "animate-fill"),
+		fill,
+	)
+	trackClasses := moja.CN("relative min-w-0 flex-1 overflow-hidden rounded-full bg-muted", height)
+	return meter(
+		p,
+		state,
+		decimal(p.Max),
+		decimal(level),
+		ariaValueText,
+		valueText,
+		maxText,
+		fmt.Sprintf("width: %.1f%%", pct),
+		moja.CN("flex items-center gap-3", p.Class),
+		trackClasses,
+		fillClasses,
+	)
+}
+
+templ meter(p MeterProps, state, maxAttr, nowAttr, ariaValueText, valueText, maxText, width, rootClasses, trackClasses, fillClasses string) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="meter"
+		data-state={ state }
+		class={ rootClasses }
+		{ p.Attrs... }
+	>
+		<div
+			role="meter"
+			aria-label={ p.Label }
+			aria-valuemin="0"
+			aria-valuemax={ maxAttr }
+			aria-valuenow={ nowAttr }
+			aria-valuetext={ ariaValueText }
+			class={ trackClasses }
+		>
+			<div
+				data-slot="meter-fill"
+				class={ fillClasses }
+				style={ templ.SafeCSS(width) }
+			></div>
+		</div>
+		if p.ShowText {
+			<span class="shrink-0 text-sm tabular-nums text-muted-foreground">
+				<span class="text-foreground">{ valueText }</span> / { maxText }
+			</span>
+		}
+	</div>
+}

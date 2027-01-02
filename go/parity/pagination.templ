@@ -1,0 +1,50 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	drawn["pagination"] = func(name string) templ.Component {
+		path := func(p int) string { return "?p=" + strconv.Itoa(p) }
+		switch name {
+		case "pages path middle":
+			return paginationCasePages(ui.PaginationPagesProps{Page: 6, Count: 12, Path: path})
+		case "pages path end":
+			return paginationCasePages(ui.PaginationPagesProps{Page: 12, Count: 12, Path: path})
+		case "pages short count":
+			return paginationCasePages(ui.PaginationPagesProps{Page: 1, Count: 3, Path: path, Siblings: new(0)})
+		case "custom prev next text and ellipsis label":
+			return paginationCaseCustom()
+		default:
+			return nil
+		}
+	}
+}
+
+templ paginationCasePages(p ui.PaginationPagesProps) {
+	@ui.Pagination(ui.PaginationProps{}) {
+		@ui.PaginationPages(p)
+	}
+}
+
+templ paginationCaseCustom() {
+	@ui.Pagination(ui.PaginationProps{Label: "Results"}) {
+		@ui.PaginationContent(ui.PartProps{}) {
+			@ui.PaginationItem(ui.PartProps{}) {
+				@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#prev", Content: paginationWord("Back")})
+			}
+			@ui.PaginationItem(ui.PartProps{}) {
+				@ui.PaginationEllipsis(ui.PaginationEllipsisProps{Label: "Hidden"})
+			}
+			@ui.PaginationItem(ui.PartProps{}) {
+				@ui.PaginationNext(ui.PaginationNavProps{Href: "#next", Content: paginationWord("Forward")})
+			}
+		}
+	}
+}
+
+templ paginationWord(text string) {
+	{ text }
+}

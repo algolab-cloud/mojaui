@@ -1,0 +1,48 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["phone_input"] = func(name string) templ.Component {
+		switch name {
+		case "empty":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "p", Name: "phone"},
+			})
+		case "value tz":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "p", Name: "phone", Value: "+255712345678"},
+			})
+		case "value us":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "p", Name: "phone", Value: "+12025550199"},
+			})
+		case "countries":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control:        ui.Control{ID: "p", Name: "phone"},
+				DefaultCountry: "KE",
+				Countries:      []string{"KE", "TZ", "UG"},
+			})
+		case "filled sm":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "p", Name: "phone"},
+				Variant: "filled",
+				Size:    "sm",
+				Attrs:   templ.Attributes{"placeholder": "712 345 678"},
+			})
+		case "underline lg disabled":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control:  ui.Control{ID: "p", Name: "phone", Disabled: true},
+				Variant:  "underline",
+				Size:     "lg",
+				Required: true,
+				Class:    "w-60",
+			})
+		case "invalid":
+			return ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "p", Name: "phone", Invalid: true, DescribedBy: "p-err"},
+			})
+		}
+		return nil
+	}
+}

@@ -1,0 +1,383 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// EventCalendar renders events across month, week, days, day, agenda or lanes views.
+func EventCalendar(p EventCalendarProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("EventCalendar: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("EventCalendar %q: needs a Label", p.ID))
+	}
+	p.View = or(p.View, "month")
+	if !slices.Contains(ecViews, p.View) {
+		return failed(fmt.Errorf("EventCalendar %q: View %q must be month, week, day, days, agenda or lanes", p.ID, p.View))
+	}
+	p.Marker = or(p.Marker, "box")
+	if p.Marker != "box" && p.Marker != "dot" {
+		return failed(fmt.Errorf("EventCalendar %q: Marker %q must be box or dot", p.ID, p.Marker))
+	}
+	p.TimeFormat = or(p.TimeFormat, "24")
+	if p.TimeFormat != "24" && p.TimeFormat != "12" {
+		return failed(fmt.Errorf("EventCalendar %q: TimeFormat %q must be 24 or 12", p.ID, p.TimeFormat))
+	}
+	if p.WeekStartsOn != nil && (*p.WeekStartsOn < 0 || *p.WeekStartsOn > 6) {
+		return failed(fmt.Errorf("EventCalendar %q: WeekStartsOn %d must be 0..6", p.ID, *p.WeekStartsOn))
+	}
+	if p.DaysOff == nil {
+		p.DaysOff = []int{6, 7}
+	}
+	if p.HourHeight <= 0 {
+		p.HourHeight = 64
+	}
+	if p.Interval <= 0 {
+		p.Interval = 60
+	}
+	if p.Interval != 15 && p.Interval != 30 && p.Interval != 60 {
+		return failed(fmt.Errorf("EventCalendar %q: Interval %d must be 15, 30 or 60", p.ID, p.Interval))
+	}
+	if p.SlotMinutes <= 0 {
+		p.SlotMinutes = 30
+	}
+	if p.SlotMinutes != 15 && p.SlotMinutes != 30 && p.SlotMinutes != 60 {
+		return failed(fmt.Errorf("EventCalendar %q: SlotMinutes %d must be 15, 30 or 60", p.ID, p.SlotMinutes))
+	}
+	if p.Step <= 0 {
+		p.Step = 15
+	}
+	if p.DayCount <= 0 {
+		p.DayCount = 5
+	}
+	if p.AgendaDays <= 0 {
+		p.AgendaDays = 30
+	}
+	if p.LanesIn == nil {
+		p.LanesIn = []string{"lanes"}
+	}
+	if p.LaneWidth <= 0 {
+		p.LaneWidth = 144
+	}
+
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		c, err := ecBuild(ctx, p)
+		if err != nil {
+			return err
+		}
+		return eventCalendarView(c).Render(ctx, w)
+	})
+}
+
+templ eventCalendarView(c ecCalendar) {
+	{{ p := c.p }}
+	<section
+		id={ p.ID }
+		phx-hook=".EventCalendar"
+		aria-label={ p.Label }
+		if p.Loading {
+			aria-busy="true"
+		}
+		data-slot="event-calendar"
+		data-view={ p.View }
+		data-now={ ecISO(c.now, false) }
+		data-step={ strconv.Itoa(p.Step) }
+		data-slot-minutes={ strconv.Itoa(p.SlotMinutes) }
+		if p.TimeZone != "" {
+			data-time-zone={ p.TimeZone }
+		}
+		data-shortcuts?={ !p.HideShortcuts }
+		data-no-overlap?={ p.NoOverlap }
+		data-twelve?={ p.TimeFormat == "12" }
+		if c.pushGo != "" {
+			data-on-go={ c.pushGo }
+		}
+		if c.pushMove != "" {
+			data-on-move={ c.pushMove }
+		}
+		if c.pushSlot != "" {
+			data-on-slot={ c.pushSlot }
+		}
+		data-text={ c.textJSON }
+		class={ moja.CN(
+			"relative flex h-160 min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-xs text-card-foreground",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		@eventCalendarBar(c)
+		if p.View == "month" {
+			@eventCalendarMonth(c)
+		} else if p.View == "agenda" {
+			@eventCalendarAgenda(c)
+		} else {
+			@eventCalendarHours(c)
+		}
+		if len(c.legend) > 0 || p.Footer != nil {
+			<div
+				data-slot="event-calendar-footer"
+				class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-4 py-3 text-muted-foreground"
+			>
+				if len(c.legend) > 0 {
+					<ul class="flex flex-wrap gap-x-4 gap-y-2">
+						for _, item := range c.legend {
+							<li class="flex items-center gap-1.5">
+								<span aria-hidden="true" class={ moja.CN("size-2 rounded-full", item.dot) }></span>
+								{ item.label }
+							</li>
+						}
+					</ul>
+				}
+				if p.Footer != nil {
+					@p.Footer
+				}
+			</div>
+		}
+		if c.ui.moves || c.ui.stretches {
+			<p id={ p.ID + "-help" } hidden>
+				if c.ui.moves {
+					{ moja.T(ctx, "Hold Shift and press the arrow keys to move it.") }
+				}
+				if c.ui.stretches {
+					if c.ui.moves {
+						{ " " }
+					}
+					{ moja.T(ctx, "With Alt and Shift they move its end, with Ctrl and Shift its start.") }
+				}
+			</p>
+		}
+		<p id={ p.ID + "-status" } role="status" phx-update="ignore" class="sr-only"></p>
+		<p id={ p.ID + "-loading" } role="status" class="sr-only">
+			if p.Loading {
+				{ moja.T(ctx, "Loading") }
+			}
+		</p>
+		<div
+			id={ p.ID + "-hint" }
+			popover="manual"
+			phx-update="ignore"
+			aria-hidden="true"
+			class="fixed inset-auto m-0 max-w-72 rounded-md border-0 bg-foreground px-3 py-1.5 text-xs text-background open:animate-enter"
+		></div>
+		if p.View == "month" {
+			<div
+				id={ p.ID + "-more" }
+				popover
+				data-popup="start"
+				role="dialog"
+				tabindex="-1"
+				aria-labelledby={ p.ID + "-more-title" }
+				phx-update="ignore"
+				class={ moja.CN(ecPopup, "w-64 p-2") }
+			>
+				<p id={ p.ID + "-more-title" } class="px-1 pb-1.5 font-medium"></p>
+				<div role="list" class="grid gap-1"></div>
+			</div>
+		}
+		<div
+			id={ p.ID + "-layer" }
+			popover="manual"
+			phx-update="ignore"
+			class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none list-none overflow-visible border-0 bg-transparent p-0 text-xs text-foreground duration-(--motion-base) ease-enter"
+		></div>
+	</section>
+}
+
+// -- Shared event markup ------------------------------------------------------
+templ eventCalendarChip(id string, ui ecUI, ev ecEventView, first, last bool, marker string) {
+	{{
+		stretch := ""
+		if ev.bar {
+			stretch = "side"
+		}
+		chipClass := moja.CN(
+			"flex h-6.5 w-full items-center gap-1.5 px-1.5",
+			when(marker == "box", ecBox),
+			when(marker == "box" && first, "rounded-s-xs"),
+			when(marker == "box" && last, "rounded-e-xs"),
+			when(marker != "box", "rounded-xs transition-colors duration-(--motion-fast) hover:bg-accent"),
+		)
+	}}
+	@eventCalendarPress(id, ui, ev, true, stretch, first, last, chipClass) {
+		@eventCalendarSign(ev, "size-1.5", "")
+		<span class="truncate font-medium">{ ev.label }</span>
+		if ev.repeats {
+			@eventCalendarAgain("")
+		}
+		if ev.badge != "" {
+			@eventCalendarBadge(ev.badge)
+		}
+		if !ev.whole && ev.badge == "" && len(ev.avatars) == 0 {
+			<span class="ms-auto shrink-0 text-foreground/70 tabular-nums max-lg:hidden">
+				{ ecClock(ctx, ecMinutes(ev.start), ui.format) }
+			</span>
+		}
+	}
+}
+
+templ eventCalendarSign(ev ecEventView, dot, class string) {
+	if len(ev.avatars) > 0 {
+		<span aria-hidden="true" class={ moja.CN("flex shrink-0 -space-x-1", class) }>
+			for i, one := range ev.avatars {
+				if i < 3 {
+					<span
+						style={ templ.SafeCSS("--tone: var(--" + one.token + ")") }
+						class="flex size-4 items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--tone)_65%,var(--foreground))] text-[0.5rem] leading-none font-semibold text-background ring-1 ring-card"
+					>
+						if one.src != "" {
+							<img src={ picture(one.src) } alt="" class="size-full object-cover"/>
+						} else {
+							<span>{ one.initials }</span>
+						}
+					</span>
+				}
+			}
+		</span>
+	} else if ev.icon != "" {
+		@Icon(IconProps{Name: ev.icon, Class: moja.CN("size-3.5 shrink-0 text-(--tone)", class)})
+	} else {
+		<span
+			aria-hidden="true"
+			class={ moja.CN("shrink-0 rounded-full", when(dot == "size-1.5", "-me-0.5"), dot, ev.tone.dot, class) }
+		></span>
+	}
+}
+
+templ eventCalendarBadge(text string) {
+	<span class="ms-auto shrink-0 rounded-xs bg-(color:--tone)/20 px-1 text-[0.625rem] leading-4 font-semibold">
+		{ text }
+	</span>
+}
+
+templ eventCalendarAgain(class string) {
+	<svg
+		data-slot="event-calendar-repeat"
+		aria-hidden="true"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		class={ moja.CN("size-3 shrink-0 text-foreground/70", class) }
+	>
+		<path d="m17 2 4 4-4 4"></path>
+		<path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+		<path d="m7 22-4-4 4-4"></path>
+		<path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+	</svg>
+}
+
+templ eventCalendarPress(id string, ui ecUI, ev ecEventView, canMove bool, stretchArg string, first, last bool, class string) {
+	{{
+		free := canMove && !ev.disabled
+		movable := ui.moves && free
+		stretch := ""
+		if ui.stretches && free {
+			stretch = stretchArg
+		}
+		moves := movable || stretch != ""
+		isButton := !ui.onSelect.IsZero() || moves
+		more := ecMoreWords(ctx, ev, ui.format)
+		style := templ.SafeCSS("--tone: var(--" + ev.tone.token + ")")
+		classes := moja.CN(
+			"group/event relative min-w-0 overflow-hidden text-start text-foreground",
+			when(movable, "cursor-grab select-none"),
+			class,
+		)
+	}}
+	if isButton {
+		<button
+			type="button"
+			id={ id }
+			data-slot="event-calendar-event"
+			data-event={ ev.value }
+			data-label={ ev.label }
+			data-start={ ecISO(ev.start, ev.whole) }
+			data-end={ ecISO(ev.finish, ev.whole) }
+			data-all-day?={ ev.whole }
+			if ev.hasLane {
+				data-lane={ ev.lane }
+			}
+			if ev.repeatDay != "" {
+				data-repeat-day={ ev.repeatDay }
+			}
+			if moves {
+				data-when={ ecPlace(ctx, ev, ui.format) }
+			}
+			data-movable?={ movable }
+			if stretch != "" {
+				data-stretch={ stretch }
+			}
+			if moves {
+				aria-describedby={ ui.id + "-help" }
+			}
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			if ev.repeatDay != "" {
+				phx-value-repeat_day={ ev.repeatDay }
+			}
+			style={ style }
+			class={ classes }
+		>
+			{ children... }
+			<span class="sr-only">{ ", " + more }</span>
+			if stretch != "" && first {
+				<span aria-hidden="true" data-resize="start" class={ ecGrip(stretch, "start") }></span>
+			}
+			if stretch != "" && last {
+				<span aria-hidden="true" data-resize="end" class={ ecGrip(stretch, "end") }></span>
+			}
+		</button>
+	} else {
+		<div
+			id={ id }
+			data-slot="event-calendar-event"
+			data-event={ ev.value }
+			data-label={ ev.label }
+			data-start={ ecISO(ev.start, ev.whole) }
+			data-end={ ecISO(ev.finish, ev.whole) }
+			data-all-day?={ ev.whole }
+			if ev.hasLane {
+				data-lane={ ev.lane }
+			}
+			if ev.repeatDay != "" {
+				data-repeat-day={ ev.repeatDay }
+			}
+			if moves {
+				data-when={ ecPlace(ctx, ev, ui.format) }
+			}
+			data-movable?={ movable }
+			if stretch != "" {
+				data-stretch={ stretch }
+			}
+			if moves {
+				aria-describedby={ ui.id + "-help" }
+			}
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			if ev.repeatDay != "" {
+				phx-value-repeat_day={ ev.repeatDay }
+			}
+			style={ style }
+			class={ classes }
+		>
+			{ children... }
+			<span class="sr-only">{ ", " + more }</span>
+			if stretch != "" && first {
+				<span aria-hidden="true" data-resize="start" class={ ecGrip(stretch, "start") }></span>
+			}
+			if stretch != "" && last {
+				<span aria-hidden="true" data-resize="end" class={ ecGrip(stretch, "end") }></span>
+			}
+		</div>
+	}
+}

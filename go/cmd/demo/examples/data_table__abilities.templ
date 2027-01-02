@@ -1,0 +1,1067 @@
+package examples
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("data_table/campaigns", func() Example {
+		return &dataTableCampaigns{
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				SortBy:   "sales",
+				SortDir:  "desc",
+				SortKeys: []string{"name", "sales", "change"},
+			}),
+		}
+	})
+	live("data_table/edit", func() Example {
+		return &dataTableEdit{
+			table: moja.NewTableQuery(moja.TableQueryOptions{}),
+		}
+	})
+	live("data_table/export", func() Example {
+		return &dataTableExport{
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				PageSize: 6,
+				SortBy:   "date",
+				SortDir:  "desc",
+				SortKeys: []string{"date", "amount"},
+			}),
+			invoices: dataTableExportInvoices(),
+		}
+	})
+	live("data_table/groups", func() Example {
+		return &dataTableGroups{
+			table: moja.NewTableQuery(moja.TableQueryOptions{SortKeys: []string{"shop", "orders", "income"}}),
+		}
+	})
+	live("data_table/late", func() Example {
+		return &dataTableLate{
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				PageSize: 4,
+				SortBy:   "due",
+				SortKeys: []string{"number", "due", "amount"},
+				Pins:     map[string]string{"1": "top", "2": "top"},
+			}),
+		}
+	})
+	live("data_table/log", func() Example {
+		return &dataTableLog{
+			last:  20,
+			more:  "ready",
+			delta: dataTableLogRows(1, 20),
+		}
+	})
+	live("data_table/plan", func() Example {
+		return &dataTablePlan{
+			table: moja.NewTableQuery(moja.TableQueryOptions{OpenBranches: []string{"build", "walls"}}),
+		}
+	})
+	live("data_table/queue", func() Example {
+		return &dataTableQueue{
+			table: moja.NewTableQuery(moja.TableQueryOptions{
+				SortBy:     "left",
+				SortKeys:   []string{"subject", "left"},
+				FilterKeys: []string{"subject", "priority"},
+			}),
+		}
+	})
+	live("data_table/rights", func() Example {
+		return &dataTableRights{
+			table: moja.NewTableQuery(moja.TableQueryOptions{}),
+			rights: []dataTableRight{
+				{id: "see_orders", area: "orders", manager: true, cashier: true, viewer: true},
+				{id: "edit_orders", area: "orders", manager: true, cashier: true, viewer: false},
+				{id: "see_payments", area: "money", manager: true, cashier: true, viewer: false},
+				{id: "refund", area: "money", manager: true, cashier: false, viewer: false},
+			},
+		}
+	})
+}
+
+// --- campaigns ---
+
+type dataTableCampaign struct {
+	id     int
+	name   string
+	visits []any
+	spent  int
+	sales  int
+	change float64
+	score  int
+}
+
+type dataTableCampaigns struct {
+	table moja.TableQuery
+}
+
+func (c *dataTableCampaigns) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		c.table = c.table.Sort(e.Form)
+	case "view":
+		c.table = c.table.View(e.Form)
+	}
+}
+
+templ dataTableHeading(title string) {
+	<h3 class="text-sm font-medium">{ title }</h3>
+}
+
+templ (c *dataTableCampaigns) view() {
+	{{
+		rows := []dataTableCampaign{
+			{id: 1, name: tr(ctx, "School start"), visits: []any{310, 420, 380, 560, 610, 740, 820}, spent: 640, sales: 412, change: 18.4, score: 5},
+			{id: 2, name: tr(ctx, "Rainy season"), visits: []any{520, 480, 510, 430, 390, 350, 330}, spent: 910, sales: 268, change: -9.2, score: 3},
+			{id: 3, name: tr(ctx, "New neighbours"), visits: []any{90, 110, nil, 160, 150, 190, 240}, spent: 180, sales: 97, change: 31, score: 4},
+			{id: 4, name: tr(ctx, "Weekend offer"), visits: []any{260, 255, 270, 262, 258, 266, 261}, spent: 455, sales: 154, change: 0, score: 2},
+		}
+		q := c.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableCampaign]{
+			ID:        "campaigns",
+			Label:     tr(ctx, "Campaigns"),
+			Rows:      rows,
+			Query:     &q,
+			RowKey:    func(r dataTableCampaign) string { return strconv.Itoa(r.id) },
+			Resizable: true,
+			OnSort:    moja.Post("sort"),
+			OnView:    moja.Post("view"),
+			Toolbar:   dataTableHeading(tr(ctx, "Campaigns")),
+			Columns: []ui.DataTableCol[dataTableCampaign]{
+				{Label: tr(ctx, "Campaign"), SortKey: "name", Always: true, Field: func(r dataTableCampaign) any { return r.name }, Class: "font-medium", Cell: func(r dataTableCampaign) templ.Component { return dataTableText(r.name) }},
+				{Label: tr(ctx, "Visits"), Key: "visits", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellLine(ui.CellLineProps{Points: r.visits, Label: tr(ctx, "Visits, last 7 days")})
+				}},
+				{Label: tr(ctx, "Budget used"), Key: "spent", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellBar(ui.CellBarProps{Value: r.spent, Max: 1000, Target: 700, Good: "under"})
+				}},
+				{Label: tr(ctx, "Sales"), SortKey: "sales", Field: func(r dataTableCampaign) any { return r.sales }, Align: "end", Cell: func(r dataTableCampaign) templ.Component {
+					return ui.CellHeat(ui.CellHeatProps{Value: r.sales, Max: 412})
+				}},
+				{Label: tr(ctx, "Change"), SortKey: "change", Field: func(r dataTableCampaign) any { return r.change }, Align: "end", Cell: func(r dataTableCampaign) templ.Component { return ui.CellChange(ui.CellChangeProps{Value: r.change}) }},
+				{Label: tr(ctx, "Quality"), Key: "score", Cell: func(r dataTableCampaign) templ.Component { return ui.CellScore(ui.CellScoreProps{Value: r.score}) }},
+			},
+		})
+	</div>
+}
+
+// --- edit ---
+
+type dataTableGood struct {
+	id    int
+	name  string
+	stock int
+	price int
+	shelf string
+	sold  bool
+}
+
+type dataTableEdit struct {
+	count int
+	table moja.TableQuery
+	goods []dataTableGood
+}
+
+func (g *dataTableEdit) tick(n int) { g.count = n }
+
+func (g *dataTableEdit) items(ctx context.Context) []dataTableGood {
+	if g.goods != nil {
+		return g.goods
+	}
+	return []dataTableGood{
+		{id: 1, name: tr(ctx, "Rice, 5 kg"), stock: 42, price: 18_000, shelf: "A", sold: true},
+		{id: 2, name: tr(ctx, "Beans, 1 kg"), stock: 8, price: 3_500, shelf: "A", sold: true},
+		{id: 3, name: tr(ctx, "Cooking oil, 3 l"), stock: 0, price: 16_500, shelf: "B", sold: false},
+		{id: 4, name: tr(ctx, "Tea, 250 g"), stock: 65, price: 4_200, shelf: "C", sold: true},
+	}
+}
+
+func (g *dataTableEdit) handle(e *Event) {
+	if g.goods == nil {
+		g.goods = g.items(e.ctx)
+	}
+	switch e.Name {
+	case "edit":
+		g.table = g.table.Edit(e.Form, func(_id, column, text string) (any, error) {
+			switch column {
+			case "name":
+				name := strings.TrimSpace(text)
+				if name == "" {
+					return nil, errors.New(tr(e.ctx, "Write a name."))
+				}
+				return name, nil
+			case "stock", "price":
+				clean := strings.NewReplacer(",", "", " ", "").Replace(text)
+				n, err := strconv.Atoi(clean)
+				if err != nil {
+					return nil, errors.New(tr(e.ctx, "Write a whole number."))
+				}
+				if n < 0 {
+					return nil, errors.New(tr(e.ctx, "Not below zero."))
+				}
+				return n, nil
+			case "shelf":
+				if text == "A" || text == "B" || text == "C" {
+					return text, nil
+				}
+				return nil, errors.New(tr(e.ctx, "This cannot be changed."))
+			case "sold":
+				if text == "true" || text == "false" {
+					return text == "true", nil
+				}
+				return nil, errors.New(tr(e.ctx, "This cannot be changed."))
+			default:
+				return nil, errors.New(tr(e.ctx, "This cannot be changed."))
+			}
+		})
+	case "discard":
+		g.table = g.table.Discard()
+	case "save":
+		changes := g.table.Changes()
+		for i, item := range g.goods {
+			if rowChanges := changes[strconv.Itoa(item.id)]; len(rowChanges) > 0 {
+				g.goods[i] = dataTableApplyGoodDrafts(item, rowChanges)
+			}
+		}
+		g.table = g.table.Discard()
+	}
+}
+
+func dataTableApplyGoodDrafts(item dataTableGood, drafts map[string]any) dataTableGood {
+	for col, val := range drafts {
+		switch col {
+		case "name":
+			if s, ok := val.(string); ok {
+				item.name = s
+			}
+		case "stock":
+			if n, ok := val.(int); ok {
+				item.stock = n
+			}
+		case "price":
+			if n, ok := val.(int); ok {
+				item.price = n
+			}
+		case "shelf":
+			if s, ok := val.(string); ok {
+				item.shelf = s
+			}
+		case "sold":
+			if b, ok := val.(bool); ok {
+				item.sold = b
+			}
+		}
+	}
+	return item
+}
+
+templ dataTableStockBadge(stock int) {
+	if stock == 0 {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			{ tr(ctx, "Sold out") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "In stock") }
+		}
+	}
+}
+
+templ (g *dataTableEdit) view() {
+	{{
+		rows := g.items(ctx)
+		q := g.table
+		shelves := []ui.SelectOption{{Label: "A", Value: "A"}, {Label: "B", Value: "B"}, {Label: "C", Value: "C"}}
+	}}
+	<div id="example" data-tick={ strconv.Itoa(g.count) } class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableGood]{
+			ID:          "stock",
+			Label:       tr(ctx, "Stock"),
+			Rows:        rows,
+			Query:       &q,
+			RowKey:      func(item dataTableGood) string { return strconv.Itoa(item.id) },
+			ApplyDrafts: dataTableApplyGoodDrafts,
+			OnEdit:      moja.Post("edit"),
+			OnSave:      moja.Post("save"),
+			OnDiscard:   moja.Post("discard"),
+			Columns: []ui.DataTableCol[dataTableGood]{
+				{Label: tr(ctx, "Item"), Key: "name", Editable: "text", Field: func(item dataTableGood) any { return item.name }, Class: "font-medium", Cell: func(item dataTableGood) templ.Component { return dataTableText(item.name) }},
+				{Label: tr(ctx, "In stock"), Key: "stock", Editable: "number", Field: func(item dataTableGood) any { return item.stock }, Align: "end", Cell: func(item dataTableGood) templ.Component { return dataTableText(strconv.Itoa(item.stock)) }},
+				{Label: tr(ctx, "Price in TZS"), Key: "price", Editable: "number", Field: func(item dataTableGood) any { return item.price }, Align: "end", Cell: func(item dataTableGood) templ.Component { return dataTableText(dataTableGroupedInt(item.price)) }},
+				{Label: tr(ctx, "Shelf"), Key: "shelf", Editable: "select", Options: shelves, Field: func(item dataTableGood) any { return item.shelf }, Cell: func(item dataTableGood) templ.Component { return dataTableText(item.shelf) }},
+				{Label: tr(ctx, "On sale"), Key: "sold", Editable: "switch", Field: func(item dataTableGood) any { return item.sold }},
+				{Label: tr(ctx, "Status"), Cell: func(item dataTableGood) templ.Component { return dataTableStockBadge(item.stock) }},
+			},
+		})
+	</div>
+}
+
+// --- export ---
+
+type dataTableExportInvoice struct {
+	id       int
+	number   string
+	customer string
+	date     time.Time
+	paid     bool
+	amount   int
+}
+
+func dataTableExportInvoices() []dataTableExportInvoice {
+	customers := []string{"Amina", "Baraka", "Chausiku", "Daudi", "Eshe", "Faraji", "Goma", "Hadija"}
+	base := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableExportInvoice, 32)
+	for n := 1; n <= 32; n++ {
+		out[n-1] = dataTableExportInvoice{
+			id:       n,
+			number:   fmt.Sprintf("INV-%d", 1000+n),
+			customer: customers[(n*3)%8],
+			date:     base.AddDate(0, 0, n),
+			paid:     (n*7)%4 != 0,
+			amount:   ((n*7919)%90)*2_500 + 15_000,
+		}
+	}
+	return out
+}
+
+type dataTableExport struct {
+	table    moja.TableQuery
+	invoices []dataTableExportInvoice
+}
+
+func (x *dataTableExport) exportCols(ctx context.Context) []moja.ExportColumn[dataTableExportInvoice] {
+	return []moja.ExportColumn[dataTableExportInvoice]{
+		{Key: "number", Label: tr(ctx, "Invoice"), Value: func(i dataTableExportInvoice) any { return i.number }},
+		{Key: "customer", Label: tr(ctx, "Customer"), Value: func(i dataTableExportInvoice) any { return i.customer }},
+		{Key: "date", Label: tr(ctx, "Date"), Value: func(i dataTableExportInvoice) any { return i.date }},
+		{Key: "paid", Label: tr(ctx, "Status"), Value: func(i dataTableExportInvoice) any {
+			if i.paid {
+				return tr(ctx, "Paid")
+			}
+			return tr(ctx, "Waiting")
+		}},
+		{Key: "amount", Label: tr(ctx, "Amount"), Value: func(i dataTableExportInvoice) any { return i.amount }},
+	}
+}
+
+func (x *dataTableExport) handle(e *Event) {
+	switch e.Name {
+	case "export":
+		cols := x.exportCols(e.ctx)
+		rows := moja.TableExportRows(x.invoices, x.table, e.Form, cols, moja.ExportRowsOptions[dataTableExportInvoice]{
+			RowKey: func(i dataTableExportInvoice) string { return strconv.Itoa(i.id) },
+		})
+		visCols := moja.TableExportColumns(cols, x.table)
+		if js, err := moja.TableExportPush(e.Form, rows, visCols, moja.ExportPushOptions{Name: "invoices"}); err == nil {
+			e.then(js)
+		}
+	case "sort":
+		x.table = x.table.Sort(e.Form)
+	case "page":
+		x.table = x.table.Paginate(e.Form)
+	case "select":
+		x.table = x.table.Select(e.Form)
+	case "filter":
+		x.table = x.table.Filter(e.Form)
+	case "view":
+		x.table = x.table.View(e.Form)
+	}
+}
+
+templ dataTableExportDate(d time.Time) {
+	<span class="tabular-nums">{ d.Format("2006-01-02") }</span>
+}
+
+templ dataTableExportStatus(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Paid") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Waiting") }
+		}
+	}
+}
+
+templ (x *dataTableExport) view() {
+	{{ q := x.table }}
+	<div id="example" class="min-h-110 w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableExportInvoice]{
+			ID:       "invoices-file",
+			Label:    tr(ctx, "Invoices"),
+			Rows:     x.invoices,
+			Query:    &q,
+			RowKey:   func(i dataTableExportInvoice) string { return strconv.Itoa(i.id) },
+			OnExport: moja.Post("export"),
+			OnView:   moja.Post("view"),
+			OnFilter: moja.Post("filter"),
+			OnSort:   moja.Post("sort"),
+			OnPage:   moja.Post("page"),
+			OnSelect: moja.Post("select"),
+			Columns: []ui.DataTableCol[dataTableExportInvoice]{
+				{Label: tr(ctx, "Invoice"), Key: "number", Always: true, Field: func(i dataTableExportInvoice) any { return i.number }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(i.number) }},
+				{Label: tr(ctx, "Customer"), Key: "customer", FilterText: true, Field: func(i dataTableExportInvoice) any { return i.customer }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(i.customer) }},
+				{Label: tr(ctx, "Date"), SortKey: "date", Field: func(i dataTableExportInvoice) any { return i.date }, Cell: func(i dataTableExportInvoice) templ.Component { return dataTableExportDate(i.date) }},
+				{Label: tr(ctx, "Status"), Key: "paid", Cell: func(i dataTableExportInvoice) templ.Component { return dataTableExportStatus(i.paid) }},
+				{Label: tr(ctx, "Amount"), SortKey: "amount", Field: func(i dataTableExportInvoice) any { return i.amount }, Align: "end", Cell: func(i dataTableExportInvoice) templ.Component { return dataTableText(dataTableMoney(i.amount)) }},
+			},
+		})
+	</div>
+}
+
+// --- groups ---
+
+type dataTableShop struct {
+	id     int
+	region string
+	shop   string
+	orders int
+	income int
+}
+
+func dataTableShops() []dataTableShop {
+	raw := []struct {
+		region, shop   string
+		orders, income int
+	}{
+		{"coast", "Kariakoo", 412, 18_400},
+		{"coast", "Tanga", 188, 7_250},
+		{"coast", "Bagamoyo", 96, 3_100},
+		{"north", "Arusha", 301, 14_900},
+		{"north", "Moshi", 154, 6_800},
+		{"lake", "Mwanza", 267, 11_300},
+		{"lake", "Bukoba", 73, 2_450},
+		{"south", "Mbeya", 205, 8_900},
+		{"south", "Songea", 61, 1_980},
+	}
+	out := make([]dataTableShop, len(raw))
+	for i, r := range raw {
+		out[i] = dataTableShop{id: i + 1, region: r.region, shop: r.shop, orders: r.orders, income: r.income * 1000}
+	}
+	return out
+}
+
+type dataTableGroups struct {
+	table   moja.TableQuery
+	printed *int
+}
+
+func (g *dataTableGroups) handle(e *Event) {
+	switch e.Name {
+	case "group":
+		g.table = g.table.ToggleGroup(e.Form)
+	case "sort":
+		g.table = g.table.Sort(e.Form)
+	case "select":
+		g.table = g.table.Select(e.Form)
+	case "print":
+		shops := dataTableShops()
+		keys := make([]string, len(shops))
+		for i, s := range shops {
+			keys[i] = strconv.Itoa(s.id)
+		}
+		count := len(g.table.Keep(keys).Selected())
+		g.printed = &count
+		g.table = g.table.Select(url.Values{"none": {""}})
+	}
+}
+
+func dataTableRegionLabel(ctx context.Context, r string) string {
+	switch r {
+	case "coast":
+		return tr(ctx, "Coast")
+	case "north":
+		return tr(ctx, "North")
+	case "lake":
+		return tr(ctx, "Lake")
+	default:
+		return tr(ctx, "South")
+	}
+}
+
+func dataTableSumOrders(rows []dataTableShop) string {
+	total := 0
+	for _, s := range rows {
+		total += s.orders
+	}
+	return dataTableGroupedInt(total)
+}
+
+func dataTableSumIncome(rows []dataTableShop) string {
+	total := 0
+	for _, s := range rows {
+		total += s.income
+	}
+	return dataTableGroupedInt(total)
+}
+
+templ dataTableGroupsBulk() {
+	@ui.Button(ui.ButtonProps{
+		Size:    "sm",
+		Variant: "outline",
+		Attrs:   moja.OnClick(moja.Post("print").Then(moja.Focus("#regions-select-all"))),
+	}) {
+		{ tr(ctx, "Print") }
+	}
+}
+
+templ (g *dataTableGroups) view() {
+	{{
+		shops := dataTableShops()
+		q := g.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableShop]{
+			ID:          "regions",
+			Label:       tr(ctx, "Income by region"),
+			Rows:        shops,
+			Query:       &q,
+			RowKey:      func(s dataTableShop) string { return strconv.Itoa(s.id) },
+			GroupBy:     func(s dataTableShop) string { return s.region },
+			GroupSticky: true,
+			ScrollClass: "max-h-96",
+			OnGroup:     moja.Post("group"),
+			OnSort:      moja.Post("sort"),
+			OnSelect:    moja.Post("select"),
+			Group: func(gr ui.DataTableGroup[dataTableShop]) templ.Component {
+				return dataTableText(dataTableRegionLabel(ctx, gr.Key))
+			},
+			Columns: []ui.DataTableCol[dataTableShop]{
+				{Label: tr(ctx, "Shop"), SortKey: "shop", Field: func(s dataTableShop) any { return s.shop }, Foot: tr(ctx, "Total"), Cell: func(s dataTableShop) templ.Component { return dataTableText(s.shop) }},
+				{Label: tr(ctx, "Orders"), SortKey: "orders", Field: func(s dataTableShop) any { return s.orders }, Align: "end", Subtotal: dataTableSumOrders, Foot: dataTableSumOrders(shops), Cell: func(s dataTableShop) templ.Component { return dataTableText(strconv.Itoa(s.orders)) }},
+				{Label: tr(ctx, "Income in TZS"), SortKey: "income", Field: func(s dataTableShop) any { return s.income }, Align: "end", Subtotal: dataTableSumIncome, Foot: dataTableSumIncome(shops), Cell: func(s dataTableShop) templ.Component { return dataTableText(dataTableGroupedInt(s.income)) }},
+			},
+			Bulk: func([]string) templ.Component { return dataTableGroupsBulk() },
+		})
+		<p id="regions-printed" role="status" class="text-sm text-muted-foreground">
+			if g.printed != nil {
+				{ tr(ctx, "Shops to print: %{count}", "count", *g.printed) }
+			}
+		</p>
+	</div>
+}
+
+// --- late ---
+
+type dataTableLateInvoice struct {
+	id     int
+	number string
+	due    time.Time
+	amount int
+	late   bool
+}
+
+func dataTableLateInvoices() []dataTableLateInvoice {
+	amounts := []int{84, 260, 145, 90, 320, 75, 410, 130, 55, 220}
+	base := time.Date(2026, 3, 2, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableLateInvoice, len(amounts))
+	for i, amt := range amounts {
+		n := i + 1
+		out[i] = dataTableLateInvoice{
+			id:     n,
+			number: fmt.Sprintf("INV-%d", 200+n),
+			due:    base.AddDate(0, 0, n*3),
+			amount: amt * 1000,
+			late:   n == 1 || n == 2,
+		}
+	}
+	return out
+}
+
+type dataTableLate struct {
+	table moja.TableQuery
+}
+
+func (l *dataTableLate) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		l.table = l.table.Sort(e.Form)
+	case "page":
+		l.table = l.table.Paginate(e.Form)
+	case "pin":
+		l.table = l.table.Pin(e.Form)
+	}
+}
+
+templ dataTableLateBadge(late bool) {
+	if late {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			{ tr(ctx, "Overdue") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Pending") }
+		}
+	}
+}
+
+templ dataTableLatePinBtn(id int, pinned bool) {
+	{{
+		idStr := strconv.Itoa(id)
+		to := "top"
+		if pinned {
+			to = "none"
+		}
+	}}
+	@ui.Button(ui.ButtonProps{
+		ID:      "late-pin-" + idStr,
+		Variant: "ghost",
+		Size:    "xs",
+		Attrs: moja.Attrs(
+			moja.OnClick(moja.Post("pin")),
+			templ.Attributes{
+				"phx-value-id":    idStr,
+				"phx-value-to":    to,
+				"aria-labelledby": "late-pin-" + idStr + " late-row-" + idStr + "-title",
+			},
+		),
+	}) {
+		if pinned {
+			{ tr(ctx, "Unpin") }
+		} else {
+			{ tr(ctx, "Pin") }
+		}
+	}
+}
+
+templ (l *dataTableLate) view() {
+	{{ q := l.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableLateInvoice]{
+			ID:     "late",
+			Label:  tr(ctx, "Late invoices"),
+			Rows:   dataTableLateInvoices(),
+			Query:  &q,
+			RowKey: func(i dataTableLateInvoice) string { return strconv.Itoa(i.id) },
+			OnSort: moja.Post("sort"),
+			OnPage: moja.Post("page"),
+			Columns: []ui.DataTableCol[dataTableLateInvoice]{
+				{Label: tr(ctx, "Invoice"), SortKey: "number", Field: func(i dataTableLateInvoice) any { return i.number }, Class: "font-medium", Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(i.number) }},
+				{Label: tr(ctx, "Status"), Cell: func(i dataTableLateInvoice) templ.Component { return dataTableLateBadge(i.late) }},
+				{Label: tr(ctx, "Due"), SortKey: "due", Field: func(i dataTableLateInvoice) any { return i.due }, Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(i.due.Format("02/01/2006")) }},
+				{Label: tr(ctx, "Amount"), SortKey: "amount", Field: func(i dataTableLateInvoice) any { return i.amount }, Align: "end", Cell: func(i dataTableLateInvoice) templ.Component { return dataTableText(dataTableMoney(i.amount)) }},
+			},
+			Action: func(i dataTableLateInvoice) templ.Component {
+				return dataTableLatePinBtn(i.id, l.table.Pinned(strconv.Itoa(i.id)) != "")
+			},
+		})
+	</div>
+}
+
+// --- log ---
+
+type dataTableLogRow struct {
+	id     int
+	time   string
+	method string
+	path   string
+	status int
+	ms     int
+}
+
+func dataTableLogRows(from, to int) []ui.DataTableStreamRow[dataTableLogRow] {
+	statuses := []int{200, 200, 201, 200, 404, 200, 200, 500, 200}
+	paths := []string{"/orders", "/orders/14", "/prices", "/customers", "/login"}
+	base := time.Date(2026, 1, 1, 14, 30, 0, 0, time.UTC)
+	out := make([]ui.DataTableStreamRow[dataTableLogRow], 0, to-from+1)
+	for n := from; n <= to; n++ {
+		st := statuses[n%9]
+		method := "GET"
+		if st == 201 {
+			method = "POST"
+		}
+		t := base.Add(-time.Duration(n*7) * time.Second)
+		row := dataTableLogRow{
+			id:     n,
+			time:   t.Format("15:04:05"),
+			method: method,
+			path:   paths[(n*3)%5],
+			status: st,
+			ms:     (n*37)%180 + 12,
+		}
+		out = append(out, ui.DataTableStreamRow[dataTableLogRow]{
+			ID:  fmt.Sprintf("log-%d", n),
+			Row: row,
+		})
+	}
+	return out
+}
+
+type dataTableLog struct {
+	last  int
+	more  string
+	delta []ui.DataTableStreamRow[dataTableLogRow]
+}
+
+func (l *dataTableLog) handle(e *Event) {
+	if e.Name == "more" && l.last < 70 {
+		to := min(l.last+20, 70)
+		l.delta = dataTableLogRows(l.last+1, to)
+		l.last = to
+		if to == 70 {
+			l.more = "end"
+		} else {
+			l.more = "ready"
+		}
+	}
+}
+
+templ dataTableLogBadge(status int) {
+	{{
+		variant := "secondary"
+		if status >= 500 {
+			variant = "destructive-soft"
+		} else if status >= 400 {
+			variant = "warning"
+		}
+	}}
+	@ui.Badge(ui.BadgeProps{Variant: variant}) {
+		{ strconv.Itoa(status) }
+	}
+}
+
+templ (l *dataTableLog) view() {
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableLogRow]{
+			ID:          "log",
+			Label:       tr(ctx, "Requests to the server"),
+			Stream:      true,
+			StreamRows:  l.delta,
+			Size:        "sm",
+			ScrollClass: "max-h-80",
+			More:        l.more,
+			OnMore:      moja.Post("more"),
+			Columns: []ui.DataTableCol[dataTableLogRow]{
+				{Label: tr(ctx, "Path"), Mobile: "title", Class: "font-mono text-xs", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(r.method + " " + r.path) }},
+				{Label: tr(ctx, "Time"), Class: "tabular-nums", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(r.time) }},
+				{Label: tr(ctx, "Status"), Cell: func(r dataTableLogRow) templ.Component { return dataTableLogBadge(r.status) }},
+				{Label: tr(ctx, "Milliseconds"), Align: "end", Cell: func(r dataTableLogRow) templ.Component { return dataTableText(strconv.Itoa(r.ms)) }},
+			},
+		})
+	</div>
+}
+
+// --- plan ---
+
+type dataTablePlanTask struct {
+	id    string
+	name  string
+	who   string
+	from  time.Time
+	to    time.Time
+	done  int
+	tasks []dataTablePlanTask
+}
+
+type dataTablePlan struct {
+	table moja.TableQuery
+	moved *int
+}
+
+func (p *dataTablePlan) handle(e *Event) {
+	switch e.Name {
+	case "branch":
+		p.table = p.table.ToggleBranch(e.Form)
+	case "select":
+		p.table = p.table.Select(e.Form)
+	case "move":
+		count := len(p.table.Selected())
+		p.moved = &count
+		p.table = p.table.Select(url.Values{"none": {""}})
+	}
+}
+
+templ dataTablePlanBulk() {
+	@ui.Button(ui.ButtonProps{
+		Size:    "sm",
+		Variant: "outline",
+		Attrs:   moja.OnClick(moja.Post("move").Then(moja.Focus("#plan-select-all"))),
+	}) {
+		{ tr(ctx, "One week later") }
+	}
+}
+
+templ (p *dataTablePlan) view() {
+	{{
+		d := func(m time.Month, day int) time.Time { return time.Date(2026, m, day, 0, 0, 0, 0, time.UTC) }
+		tasks := []dataTablePlanTask{
+			{
+				id: "prepare", name: tr(ctx, "Prepare"), who: "Amina", from: d(2, 2), to: d(2, 13), done: 100,
+				tasks: []dataTablePlanTask{
+					{id: "measure", name: tr(ctx, "Measure the plot"), who: "Amina", from: d(2, 2), to: d(2, 4), done: 100},
+					{id: "permit", name: tr(ctx, "Get the permit"), who: "Baraka", from: d(2, 5), to: d(2, 13), done: 100},
+				},
+			},
+			{
+				id: "build", name: tr(ctx, "Build"), who: "Baraka", from: d(2, 16), to: d(4, 24), done: 45,
+				tasks: []dataTablePlanTask{
+					{id: "base", name: tr(ctx, "Lay the base"), who: "Juma", from: d(2, 16), to: d(2, 27), done: 100},
+					{
+						id: "walls", name: tr(ctx, "Walls"), who: "Juma", from: d(3, 2), to: d(3, 27), done: 50,
+						tasks: []dataTablePlanTask{
+							{id: "bricks", name: tr(ctx, "Order bricks"), who: "Neema", from: d(3, 2), to: d(3, 4), done: 100},
+							{id: "lay", name: tr(ctx, "Lay bricks"), who: "Juma", from: d(3, 5), to: d(3, 27), done: 25},
+						},
+					},
+					{id: "roof", name: tr(ctx, "Roof"), who: "Baraka", from: d(3, 30), to: d(4, 24), done: 0},
+				},
+			},
+			{id: "open", name: tr(ctx, "Open the shop"), who: "Neema", from: d(5, 4), to: d(5, 4), done: 0},
+		}
+		q := p.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePlanTask]{
+			ID:       "plan",
+			Label:    tr(ctx, "Plan"),
+			Rows:     tasks,
+			Query:    &q,
+			RowKey:   func(t dataTablePlanTask) string { return t.id },
+			Children: func(t dataTablePlanTask) []dataTablePlanTask { return t.tasks },
+			OnBranch: moja.Post("branch"),
+			OnSelect: moja.Post("select"),
+			Columns: []ui.DataTableCol[dataTablePlanTask]{
+				{Label: tr(ctx, "Task"), Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.name) }},
+				{Label: tr(ctx, "Who"), Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.who) }},
+				{Label: tr(ctx, "Start"), Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.from.Format("02/01")) }},
+				{Label: tr(ctx, "End"), Cell: func(t dataTablePlanTask) templ.Component { return dataTableText(t.to.Format("02/01")) }},
+				{Label: tr(ctx, "Done"), Cell: func(t dataTablePlanTask) templ.Component { return ui.CellRing(ui.CellRingProps{Value: t.done}) }},
+			},
+			Bulk: func([]string) templ.Component { return dataTablePlanBulk() },
+		})
+		<p id="plan-moved" role="status" class="text-sm text-muted-foreground">
+			if p.moved != nil {
+				{ tr(ctx, "Tasks moved: %{count}", "count", *p.moved) }
+			}
+		</p>
+	</div>
+}
+
+// --- queue ---
+
+type dataTableQueueReq struct {
+	id       int
+	subject  string
+	from     string
+	priority string
+	left     int
+}
+
+type dataTableQueue struct {
+	count int
+	table moja.TableQuery
+}
+
+func (q *dataTableQueue) tick(n int) { q.count = n }
+
+func (q *dataTableQueue) handle(e *Event) {
+	switch e.Name {
+	case "sort":
+		q.table = q.table.Sort(e.Form)
+	case "filter":
+		q.table = q.table.Filter(e.Form)
+	case "view":
+		q.table = q.table.View(e.Form)
+	}
+}
+
+func dataTableClock(seconds int) string {
+	return fmt.Sprintf("%02d:%02d:%02d", seconds/3600, (seconds%3600)/60, seconds%60)
+}
+
+templ dataTableTimeLeft(seconds int) {
+	<span class={ "tabular-nums", templ.KV("font-medium text-destructive", seconds < 0), templ.KV("font-medium text-warning", seconds >= 0 && seconds <= 900) }>
+		if seconds < 0 {
+			{ tr(ctx, "%{time} late", "time", dataTableClock(-seconds)) }
+		} else {
+			{ dataTableClock(seconds) }
+		}
+	</span>
+}
+
+templ dataTablePriorityBadge(priority, label string) {
+	if priority == "high" {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			{ label }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ label }
+		}
+	}
+}
+
+templ (q *dataTableQueue) view() {
+	{{
+		reqs := []dataTableQueueReq{
+			{id: 31, subject: tr(ctx, "The invoice shows the wrong month"), from: "Amina Juma", priority: "high", left: 254 - q.count},
+			{id: 28, subject: tr(ctx, "A parcel did not arrive"), from: "Baraka Mushi", priority: "high", left: -340 - q.count},
+			{id: 35, subject: tr(ctx, "How do I add a second branch?"), from: "Neema Kileo", priority: "low", left: 13_500 - q.count},
+			{id: 33, subject: tr(ctx, "The app closes when I print"), from: "Juma Salim", priority: "normal", left: 2_780 - q.count},
+			{id: 30, subject: tr(ctx, "Change the name on my account"), from: "Eshe Omari", priority: "normal", left: 5_460 - q.count},
+		}
+		priorities := []ui.SelectOption{
+			{Label: tr(ctx, "High"), Value: "high"},
+			{Label: tr(ctx, "Normal"), Value: "normal"},
+			{Label: tr(ctx, "Low priority"), Value: "low"},
+		}
+		priorityName := func(p string) string {
+			for _, o := range priorities {
+				if o.Value == p {
+					return o.Label
+				}
+			}
+			return p
+		}
+		tq := q.table
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableQueueReq]{
+			ID:       "queue",
+			Label:    tr(ctx, "Requests"),
+			Rows:     reqs,
+			Query:    &tq,
+			RowKey:   func(r dataTableQueueReq) string { return strconv.Itoa(r.id) },
+			Variant:  "frame",
+			OnSort:   moja.Post("sort"),
+			OnFilter: moja.Post("filter"),
+			OnView:   moja.Post("view"),
+			Toolbar:  dataTableHeading(tr(ctx, "Requests")),
+			Columns: []ui.DataTableCol[dataTableQueueReq]{
+				{Label: tr(ctx, "Subject"), SortKey: "subject", FilterText: true, Always: true, Field: func(r dataTableQueueReq) any { return r.subject }, Class: "font-medium", Cell: func(r dataTableQueueReq) templ.Component { return dataTableText(r.subject) }},
+				{Label: tr(ctx, "From"), Key: "from", Cell: func(r dataTableQueueReq) templ.Component { return dataTableText(r.from) }},
+				{Label: tr(ctx, "Priority"), Key: "priority", FilterOptions: priorities, Field: func(r dataTableQueueReq) any { return r.priority }, Cell: func(r dataTableQueueReq) templ.Component {
+					return dataTablePriorityBadge(r.priority, priorityName(r.priority))
+				}},
+				{Label: tr(ctx, "Time left"), SortKey: "left", Field: func(r dataTableQueueReq) any { return r.left }, Align: "end", Cell: func(r dataTableQueueReq) templ.Component { return dataTableTimeLeft(r.left) }},
+			},
+			Empty: &ui.DataTableEmpty{Title: tr(ctx, "No request matches")},
+		})
+	</div>
+}
+
+// --- rights ---
+
+type dataTableRight struct {
+	id      string
+	area    string
+	manager bool
+	cashier bool
+	viewer  bool
+}
+
+type dataTableRights struct {
+	table  moja.TableQuery
+	rights []dataTableRight
+}
+
+func (r *dataTableRights) isOn(id, role string) bool {
+	if row := r.table.Changes()[id]; row != nil {
+		if v, ok := row[role]; ok {
+			if b, ok := v.(bool); ok {
+				return b
+			}
+		}
+	}
+	for _, item := range r.rights {
+		if item.id == id {
+			switch role {
+			case "manager":
+				return item.manager
+			case "cashier":
+				return item.cashier
+			case "viewer":
+				return item.viewer
+			}
+		}
+	}
+	return false
+}
+
+func (r *dataTableRights) handle(e *Event) {
+	switch e.Name {
+	case "edit":
+		r.table = r.table.Edit(e.Form, func(id, role, text string) (any, error) {
+			if role != "manager" && role != "cashier" && role != "viewer" {
+				return nil, errors.New(tr(e.ctx, "This cannot be changed."))
+			}
+			if id == "refund" && text == "true" {
+				if r.isOn("see_payments", role) {
+					return true, nil
+				}
+				return nil, errors.New(tr(e.ctx, "First let this role see payments."))
+			}
+			if text == "true" || text == "false" {
+				return text == "true", nil
+			}
+			return nil, errors.New(tr(e.ctx, "This cannot be changed."))
+		})
+	case "discard":
+		r.table = r.table.Discard()
+	case "save":
+		for i, item := range r.rights {
+			r.rights[i].manager = r.isOn(item.id, "manager")
+			r.rights[i].cashier = r.isOn(item.id, "cashier")
+			r.rights[i].viewer = r.isOn(item.id, "viewer")
+		}
+		r.table = r.table.Discard()
+	}
+}
+
+func dataTableRightName(ctx context.Context, id string) string {
+	switch id {
+	case "see_orders":
+		return tr(ctx, "See orders")
+	case "edit_orders":
+		return tr(ctx, "Change orders")
+	case "see_payments":
+		return tr(ctx, "See payments")
+	default:
+		return tr(ctx, "Give money back")
+	}
+}
+
+func dataTableRightArea(ctx context.Context, area string) string {
+	if area == "orders" {
+		return tr(ctx, "Orders")
+	}
+	return tr(ctx, "Money")
+}
+
+templ (r *dataTableRights) view() {
+	{{ q := r.table }}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableRight]{
+			ID:        "rights",
+			Label:     tr(ctx, "Rights by role"),
+			Rows:      r.rights,
+			Query:     &q,
+			RowKey:    func(rt dataTableRight) string { return rt.id },
+			GroupBy:   func(rt dataTableRight) string { return rt.area },
+			OnEdit:    moja.Post("edit"),
+			OnSave:    moja.Post("save"),
+			OnDiscard: moja.Post("discard"),
+			Group: func(g ui.DataTableGroup[dataTableRight]) templ.Component {
+				return dataTableText(dataTableRightArea(ctx, g.Key))
+			},
+			Columns: []ui.DataTableCol[dataTableRight]{
+				{Label: tr(ctx, "Right"), Cell: func(rt dataTableRight) templ.Component { return dataTableText(dataTableRightName(ctx, rt.id)) }},
+				{Label: tr(ctx, "Manager"), Key: "manager", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.manager }},
+				{Label: tr(ctx, "Cashier"), Key: "cashier", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.cashier }},
+				{Label: tr(ctx, "Viewer"), Key: "viewer", Editable: "switch", Align: "center", Field: func(rt dataTableRight) any { return rt.viewer }},
+			},
+		})
+	</div>
+}

@@ -1,0 +1,150 @@
+package ui
+
+import (
+	"errors"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarGroupedProps configures a page with a sidebar of collapsible groups with counts.
+type SidebarGroupedProps struct {
+	ID                string
+	Current           string
+	Groups            []SidebarNavGroup
+	OnGroupOpenChange moja.JS
+	Brand             string
+	BrandNote         string
+	BrandIcon         string
+	User              *SidebarUser
+	Breadcrumb        []PagePathItem
+	Collapsed         bool
+	OnOpenChange      moja.JS
+	Cookie            string
+	NoCookie          bool
+	Shortcut          string
+	NoShortcut        bool
+	Label             string
+	SidebarClass      string
+	AccountMenu       templ.Component
+	Actions           templ.Component
+	Class             string
+	Attrs             templ.Attributes
+}
+
+// SidebarGrouped renders an app page whose sidebar groups open and close with item count totals.
+func SidebarGrouped(p SidebarGroupedProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarGrouped: needs an ID"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		var all []SidebarNavItem
+		for _, g := range p.Groups {
+			all = append(all, g.Items...)
+		}
+		crumbs = sidebarSimplePath(all, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarGroupedNav(p, sb)
+		},
+	})
+}
+
+templ sidebarGroupedNav(p SidebarGroupedProps, sb SidebarContext) {
+	for _, group := range p.Groups {
+		@sidebarGroupedGroup(p.ID+"-group-"+group.ID+sb.Suffix, p.ID, group, p.Current, sb, p.OnGroupOpenChange)
+	}
+}
+
+func sidebarGroupedTotal(items []SidebarNavItem) (string, bool) {
+	total := 0
+	found := false
+	for _, item := range items {
+		if item.Count == "" {
+			continue
+		}
+		n, err := strconv.Atoi(item.Count)
+		if err == nil {
+			total += n
+			found = true
+		}
+	}
+	if !found {
+		return "", false
+	}
+	return strconv.Itoa(total), true
+}
+
+func sidebarGroupedContains(items []SidebarNavItem, current string) bool {
+	for _, item := range items {
+		if item.ID == current {
+			return true
+		}
+	}
+	return false
+}
+
+templ sidebarGroupedGroup(id, root string, group SidebarNavGroup, current string, sb SidebarContext, onOpenChange moja.JS) {
+	{{
+		total, hasTotal := sidebarGroupedTotal(group.Items)
+		open := !group.Closed
+		if onOpenChange.IsZero() && sidebarGroupedContains(group.Items, current) {
+			open = true
+		}
+	}}
+	@SidebarGroup(PartProps{Class: "py-1"}) {
+		@Collapsible(CollapsibleProps{
+			ID:           id,
+			Open:         open,
+			OnOpenChange: onOpenChange,
+			Class:        "group/nav",
+		}) {
+			@CollapsibleTrigger(CollapsibleTriggerProps{
+				For:          id,
+				Open:         open,
+				OnOpenChange: onOpenChange,
+				Class:        "flex h-8 items-center gap-2 rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground max-md:h-10",
+			}) {
+				@Icon(IconProps{
+					Name:  "chevron-right",
+					Class: "size-3.5 transition-transform motion-reduce:transition-none group-open/nav:rotate-90 rtl:-scale-x-100 rtl:group-open/nav:-rotate-90",
+				})
+				<span class="min-w-0 truncate">{ group.Label }</span>
+				if hasTotal {
+					<span data-slot="group-count" class="ms-auto tabular-nums group-open/nav:hidden">
+						{ total }
+					</span>
+				}
+			}
+			@CollapsibleContent(PartProps{Class: "pt-1"}) {
+				@SidebarNav(SidebarNavProps{
+					ID:      root,
+					Items:   group.Items,
+					Current: current,
+					SB:      sb,
+					Grouped: true,
+				})
+			}
+		}
+	}
+}

@@ -1,0 +1,82 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("subagent/demo", subagentDemo)
+	static("subagent/several", subagentSeveral)
+}
+
+templ subagentDemoBody() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Counted the boxes in the store room")})
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Compared them with the orders")})
+	}
+	<p class="mt-3 text-foreground">
+		{ tr(ctx, "Six boxes of soap are missing. They were sold on Friday and not written down.") }
+	</p>
+}
+
+templ subagentDemo() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-helper",
+				Icon:     "bot",
+				Title:    tr(ctx, "The stock helper finished"),
+				Duration: "48 s",
+				Open:     true,
+				Content:  subagentDemoBody(),
+			})
+		}
+	</div>
+}
+
+templ subagentSeveralPrices() {
+	{ tr(ctx, "Two of the eleven prices are below cost.") }
+}
+
+templ subagentSeveralText() {
+	<div class="mb-3 flex flex-wrap gap-1.5">
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Reads files") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Cannot send") }
+		}
+	</div>
+	<p class="mb-3">
+		{ tr(ctx, "Write a short text about each product, in both languages.") }
+	</p>
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Read the product list")})
+		@ui.TraceStep(ui.TraceStepProps{Title: tr(ctx, "Writing text 4 of 11"), Status: "running"})
+	}
+}
+
+templ subagentSeveral() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Trace(ui.TraceProps{Label: tr(ctx, "Helpers")}) {
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:       "example-prices",
+				Icon:     "bot",
+				Title:    tr(ctx, "Price helper"),
+				Duration: "21 s",
+				Content:  subagentSeveralPrices(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				ID:      "example-text",
+				Icon:    "bot",
+				Status:  "running",
+				Title:   tr(ctx, "Text helper"),
+				Open:    true,
+				Content: subagentSeveralText(),
+			})
+			@ui.TraceStep(ui.TraceStepProps{
+				Icon:   "bot",
+				Status: "pending",
+				Title:  tr(ctx, "Picture helper"),
+			})
+		}
+	</div>
+}

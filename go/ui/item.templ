@@ -1,0 +1,216 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// ItemProps configures a flexible row for a file, person, setting or message.
+type ItemProps struct {
+	// Variant: default, outline or muted.
+	Variant string
+	// Size: default or sm.
+	Size string
+	// Hover: none, lift or nudge.
+	Hover string
+	// Href renders the item as a link.
+	Href string
+	// Patch renders the item as an htmx patch link.
+	Patch string
+	Class string
+	Attrs templ.Attributes
+}
+
+var (
+	itemStyles = moja.Variants{
+		Base: "group/item flex flex-wrap items-center rounded-md border border-transparent text-sm " +
+			"transition-colors duration-(--motion-fast)",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "default", Values: map[string]string{
+				"default": "bg-transparent",
+				"outline": "border-border",
+				"muted":   "bg-muted/50",
+			}},
+			{Name: "size", Default: "default", Values: map[string]string{
+				"default": "gap-4 p-4",
+				"sm":      "gap-2.5 px-4 py-3",
+			}},
+			{Name: "hover", Default: "none", Values: map[string]string{
+				"none": "",
+				"lift": "[--lift:2px] transition-[translate,box-shadow,color,background-color] " +
+					"duration-(--motion-base) ease-enter hover:shadow-sm focus-visible:shadow-sm " +
+					"has-[:focus-visible]:shadow-sm",
+				"nudge": "",
+			}},
+		},
+	}
+
+	itemMediaStyles = moja.Variants{
+		Base: "flex shrink-0 items-center justify-center gap-2 " +
+			"group-has-[[data-slot=item-description]]/item:translate-y-0.5 " +
+			"group-has-[[data-slot=item-description]]/item:self-start [&_svg]:pointer-events-none",
+		Choices: []moja.Choice{
+			{Name: "variant", Default: "default", Values: map[string]string{
+				"default": "bg-transparent",
+				"icon":    "size-8 rounded-sm border bg-muted [&_svg:not([class*='size-'])]:size-4",
+				"image":   "size-10 overflow-hidden rounded-sm [&_img]:size-full [&_img]:object-cover",
+			}},
+		},
+	}
+)
+
+// Item renders a row, or a link when Href or Patch is given.
+func Item(p ItemProps) templ.Component {
+	variant := or(p.Variant, "default")
+	size := or(p.Size, "default")
+	hover := or(p.Hover, "none")
+	classes, err := itemStyles.Classes(variant, size, hover)
+	if err != nil {
+		return failed(fmt.Errorf("Item: %w", err))
+	}
+	isLink := p.Href != "" || p.Patch != ""
+	return itemView(p, variant, size, hover, isLink, moja.CN(classes, when(isLink, "hover:bg-accent/50"), p.Class))
+}
+
+templ itemView(p ItemProps, variant, size, hover string, isLink bool, classes string) {
+	if isLink {
+		<a
+			if p.Patch != "" {
+				{ moja.PatchLink(p.Patch)... }
+			} else {
+				href={ p.Href }
+			}
+			class={ classes }
+			data-slot="item"
+			data-variant={ variant }
+			data-size={ size }
+			if hover != "none" {
+				data-hover={ hover }
+			}
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	} else {
+		<div
+			class={ classes }
+			data-slot="item"
+			data-variant={ variant }
+			data-size={ size }
+			if hover != "none" {
+				data-hover={ hover }
+			}
+			{ p.Attrs... }
+		>
+			{ children... }
+		</div>
+	}
+}
+
+// ItemMediaProps configures the media slot of an Item.
+type ItemMediaProps struct {
+	// Variant: default, icon or image.
+	Variant string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// ItemMedia holds an icon, avatar or image at the start of an Item.
+func ItemMedia(p ItemMediaProps) templ.Component {
+	variant := or(p.Variant, "default")
+	classes, err := itemMediaStyles.Classes(variant)
+	if err != nil {
+		return failed(fmt.Errorf("ItemMedia: %w", err))
+	}
+	return itemMedia(p, variant, moja.CN(classes, p.Class))
+}
+
+templ itemMedia(p ItemMediaProps, variant, classes string) {
+	<div data-slot="item-media" data-variant={ variant } class={ classes } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// ItemContent holds the ItemTitle and ItemDescription.
+templ ItemContent(p PartProps) {
+	<div
+		data-slot="item-content"
+		class={ moja.CN("flex flex-1 flex-col gap-1 [&+[data-slot=item-content]]:flex-none", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ItemTitle is the primary line of an Item.
+templ ItemTitle(p PartProps) {
+	<div
+		data-slot="item-title"
+		class={ moja.CN("flex w-fit items-center gap-2 text-sm leading-snug font-medium", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ItemDescription is the secondary line under ItemTitle.
+templ ItemDescription(p PartProps) {
+	<p
+		data-slot="item-description"
+		class={ moja.CN(
+			"line-clamp-2 text-sm leading-normal font-normal text-balance text-muted-foreground "+
+				"[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</p>
+}
+
+// ItemActions holds buttons or links at the end of an Item.
+templ ItemActions(p PartProps) {
+	<div data-slot="item-actions" class={ moja.CN("flex items-center gap-2", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// ItemHeader spans the full width above the row content.
+templ ItemHeader(p PartProps) {
+	<div
+		data-slot="item-header"
+		class={ moja.CN("flex basis-full items-center justify-between gap-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ItemFooter spans the full width below the row content.
+templ ItemFooter(p PartProps) {
+	<div
+		data-slot="item-footer"
+		class={ moja.CN("flex basis-full items-center justify-between gap-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// ItemGroup stacks items and separators vertically.
+templ ItemGroup(p PartProps) {
+	<div data-slot="item-group" class={ moja.CN("group/item-group flex flex-col", p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}
+
+// ItemSeparator draws a decorative line between two items.
+templ ItemSeparator(p PartProps) {
+	<div
+		role="none"
+		data-slot="item-separator"
+		data-orientation="horizontal"
+		class={ moja.CN("my-0 h-px w-full shrink-0 bg-border", p.Class) }
+		{ p.Attrs... }
+	></div>
+}

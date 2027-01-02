@@ -1,0 +1,38 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["time_input"] = func(name string) templ.Component {
+		p := ui.TimeInputProps{Control: ui.Control{ID: "t", Name: "t"}, Label: "Time"}
+		switch name {
+		case "24h empty":
+		case "24h value sm":
+			p.Value, p.Size = "09:05", "sm"
+		case "12h morning":
+			p.Value, p.HourCycle, p.Min, p.Max, p.MinuteStep = "00:15", "12", "08:00", "20:30", 15
+		case "12h afternoon":
+			p.Value, p.HourCycle = "14:45", "12"
+		case "12h empty":
+			p.HourCycle = "12"
+		case "disabled required":
+			p.Value, p.Disabled, p.Required, p.Class = "12:00", true, true, "w-40"
+		case "invalid value":
+			p.Value = "99:99"
+		case "with an error":
+			return timeInputField(ui.FieldProps{
+				ID: "t", Name: "t", Label: "Opens", Value: "",
+				Description: "24 hour", Errors: []string{"Required"},
+			})
+		default:
+			return nil
+		}
+		return ui.TimeInput(p)
+	}
+}
+
+templ timeInputField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.TimeInput(ui.TimeInputProps{Control: p.Control()})
+	}
+}

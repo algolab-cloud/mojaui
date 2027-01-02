@@ -1,0 +1,173 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// CheckboxProps describes a native checkbox in shadcn's box.
+type CheckboxProps struct {
+	Control
+	// Checked sets the checked state. When false, Value "true" or "on" also checks a single box.
+	Checked bool
+	// Group says that the box is one of several that share a name: Value is what
+	// it sends, only Checked ticks it, and no hidden "false" goes with it.
+	Group bool
+	// Indeterminate shows a dash instead of a tick and describes the box as "Partly selected". Needs an ID.
+	Indeterminate bool
+	// HiddenInput overrides whether a hidden "false" input is emitted when Name is set.
+	// By default it is emitted for a single boolean box with a Name, and omitted for a group box.
+	HiddenInput *bool
+	// Size: default (16px), sm (14px) or lg (20px).
+	Size string
+	// Mark: check or x.
+	Mark string
+	// Tone: primary, success or destructive.
+	Tone  string
+	Class string
+	Attrs templ.Attributes
+}
+
+var checkboxStyles = moja.Variants{
+	Base: "peer size-4 shrink-0 appearance-none rounded-xs border border-muted-foreground shadow-xs " +
+		"transition-[background-color,border-color,box-shadow] duration-(--motion-fast) " +
+		"disabled:cursor-not-allowed disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"checked:border-primary checked:bg-primary " +
+		"data-[indeterminate=true]:border-primary data-[indeterminate=true]:bg-primary " +
+		"dark:bg-input/30 dark:aria-invalid:ring-destructive/40 " +
+		"dark:checked:bg-primary dark:data-[indeterminate=true]:bg-primary",
+	Choices: []moja.Choice{
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "",
+			"sm":      "size-3.5",
+			"lg":      "size-5",
+		}},
+		{Name: "tone", Default: "primary", Values: map[string]string{
+			"primary": "",
+			"success": "checked:border-success checked:bg-success dark:checked:bg-success " +
+				"data-[indeterminate=true]:border-success data-[indeterminate=true]:bg-success " +
+				"dark:data-[indeterminate=true]:bg-success",
+			"destructive": "checked:border-destructive checked:bg-destructive dark:checked:bg-destructive " +
+				"data-[indeterminate=true]:border-destructive " +
+				"data-[indeterminate=true]:bg-destructive " +
+				"dark:data-[indeterminate=true]:bg-destructive",
+		}},
+	},
+}
+
+var (
+	checkboxWrapperSizes = map[string]string{"default": "", "sm": "size-3.5", "lg": "size-5"}
+	checkboxMarkSizes    = map[string]string{"default": "", "sm": "size-3", "lg": "size-4"}
+	checkboxMarkTones    = map[string]string{
+		"primary":     "",
+		"success":     "text-success-foreground",
+		"destructive": "text-white dark:text-background",
+	}
+)
+
+const (
+	checkboxWrapper = "relative inline-flex size-4 shrink-0 " +
+		"group-data-[orientation=horizontal]/field:order-first"
+
+	checkboxTick = "pointer-events-none invisible absolute inset-0 m-auto size-3.5 text-primary-foreground " +
+		"opacity-0 [stroke-dasharray:24] [stroke-dashoffset:-24] " +
+		"transition-[stroke-dashoffset,opacity,visibility] duration-(--motion-base) ease-enter " +
+		"peer-checked:visible peer-checked:opacity-100 peer-checked:[stroke-dashoffset:0]"
+
+	checkboxDash = "pointer-events-none absolute inset-0 m-auto hidden size-3.5 text-primary-foreground " +
+		"peer-data-[indeterminate=true]:block"
+)
+
+// Checkbox is a native checkbox with optional indeterminate state and hidden false input.
+func Checkbox(p CheckboxProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	p.Tone = or(p.Tone, "primary")
+	p.Mark = or(p.Mark, "check")
+	classes, err := checkboxStyles.Classes(p.Size, p.Tone)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("Checkbox: %w", err))
+	case p.Mark != "check" && p.Mark != "x":
+		return failed(fmt.Errorf("Checkbox: Mark %q must be check or x", p.Mark))
+	case p.Indeterminate && p.ID == "":
+		return failed(errors.New("Checkbox: Indeterminate needs an ID, so the box can be described as \"Partly selected\""))
+	}
+
+	single := !p.Group && (p.Value == "" || p.Value == "true" || p.Value == "false" || p.Value == "on")
+	submitted := "true"
+	if !single {
+		submitted = p.Value
+	}
+	checked := false
+	if !p.Indeterminate {
+		if p.Checked {
+			checked = true
+		} else if single && (p.Value == "true" || p.Value == "on") {
+			checked = true
+		}
+	}
+	hidden := single && p.Name != ""
+	if p.HiddenInput != nil {
+		hidden = *p.HiddenInput && p.Name != ""
+	}
+	describedBy := p.DescribedBy
+	if p.Indeterminate {
+		mixedID := p.ID + "-mixed"
+		if describedBy == "" {
+			describedBy = mixedID
+		} else {
+			describedBy = describedBy + " " + mixedID
+		}
+	}
+
+	wrapper := moja.CN(checkboxWrapper, checkboxWrapperSizes[p.Size])
+	tick := moja.CN(checkboxTick, checkboxMarkSizes[p.Size], checkboxMarkTones[p.Tone])
+	dash := moja.CN(checkboxDash, checkboxMarkSizes[p.Size], checkboxMarkTones[p.Tone])
+
+	return checkbox(p, moja.CN(classes, p.Class), wrapper, tick, dash, submitted, describedBy, checked, hidden)
+}
+
+templ checkbox(p CheckboxProps, classes, wrapper, tick, dash, submitted, describedBy string, checked, hidden bool) {
+	<span data-slot="checkbox-wrapper" class={ wrapper }>
+		<input
+			type="checkbox"
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value={ submitted }
+			checked?={ checked }
+			disabled?={ p.Disabled }
+			data-slot="checkbox"
+			if p.Indeterminate {
+				data-indeterminate="true"
+			}
+			class={ classes }
+			if describedBy != "" {
+				aria-describedby={ describedBy }
+			}
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			{ p.Attrs... }
+		/>
+		if p.Indeterminate {
+			@Icon(IconProps{Name: "minus", Class: dash})
+		} else {
+			@Icon(IconProps{Name: p.Mark, Class: tick})
+		}
+		if p.Indeterminate {
+			<span id={ p.ID + "-mixed" } class="sr-only">
+				{ moja.T(ctx, "Partly selected") }
+			</span>
+		}
+		// After the box: r.FormValue takes the first of a name.
+		if hidden {
+			<input type="hidden" name={ p.Name } value="false" disabled?={ p.Disabled }/>
+		}
+	</span>
+}

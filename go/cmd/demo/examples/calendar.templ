@@ -1,0 +1,366 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+	"time"
+)
+
+func init() {
+	live("calendar/basic", func() Example { return &calendarBasic{value: "2026-10-16"} })
+	static("calendar/booked", calendarBooked)
+	static("calendar/cell_size", calendarCellSize)
+	static("calendar/date_time", calendarDateTime)
+	static("calendar/min_max", calendarMinMax)
+	static("calendar/month_year", calendarMonthYear)
+	live("calendar/multiple", func() Example {
+		return &calendarMultiple{days: []string{"2026-10-06", "2026-10-08", "2026-10-13"}}
+	})
+	live("calendar/presets", func() Example { return &calendarPresets{} })
+	live("calendar/range", func() Example {
+		return &calendarRange{value: []string{"2026-10-12", "2026-11-06"}}
+	})
+	static("calendar/range_limits", calendarRangeLimits)
+	static("calendar/round", calendarRound)
+	static("calendar/rtl", calendarRtl)
+	live("calendar/server_value", func() Example { return &calendarServer{value: "2026-10-16"} })
+	static("calendar/week_numbers", calendarWeekNumbers)
+}
+
+type calendarBasic struct{ value string }
+
+func (c *calendarBasic) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *calendarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-basic",
+			Value:    c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Due date") }:
+			<span id="calendar-basic-value" class="font-medium text-foreground">{ c.value }</span>
+		</p>
+	</div>
+}
+
+templ calendarBooked() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-booked",
+			Month:       "2027-03",
+			Value:       "2027-03-10",
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-22", "2027-03-23"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+templ calendarCellSize() {
+	<div id="example" class="flex justify-center-safe overflow-x-auto p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-cell-size",
+			Class: "rounded-md border shadow-sm [--cell-size:--spacing(9)] sm:[--cell-size:--spacing(10)]",
+		})
+	</div>
+}
+
+templ calendarDateTime() {
+	{{
+		start := ui.FieldProps{ID: "calendar-date-time-start", Name: "start", Label: tr(ctx, "Starts at")}
+		end := ui.FieldProps{ID: "calendar-date-time-end", Name: "end", Label: tr(ctx, "Ends at")}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{ID: "calendar-date-time"})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "grid gap-3 border-t px-3 pt-3"}) {
+				@ui.Field(start) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: start.ID, Name: start.Name, Value: "09:00"}, Type: "time"})
+				}
+				@ui.Field(end) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: end.ID, Name: end.Name, Value: "11:00"}, Type: "time"})
+				}
+			}
+		}
+	</div>
+}
+
+templ calendarMinMax() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		<p id="calendar-bounds-hint" class="max-w-sm text-sm text-muted-foreground">
+			{ tr(ctx, "Only dates from October 5 to November 20 can be chosen; weekend bookings on October 17 and 18 are full.") }
+		</p>
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-bounds",
+			Value:       "2026-10-16",
+			Min:         "2026-10-05",
+			Max:         "2026-11-20",
+			Unavailable: []string{"2026-10-17", "2026-10-18"},
+			Attrs:       templ.Attributes{"aria-describedby": "calendar-bounds-hint"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+templ calendarMonthYear() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:      "calendar-month-year",
+			Value:   "1994-06-14",
+			Caption: "dropdown",
+			Min:     "1930-01-01",
+			Max:     "2012-12-31",
+			Class:   "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+type calendarMultiple struct{ days []string }
+
+func (c *calendarMultiple) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.days = e.all("value")
+	case "clear":
+		c.days = nil
+	}
+}
+
+templ (c *calendarMultiple) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-multiple",
+			Mode:     "multiple",
+			Month:    "2026-10",
+			Values:   c.days,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex items-center gap-4 text-sm text-muted-foreground">
+			<p>
+				{ tr(ctx, "Shifts this month") }:
+				<span id="calendar-multiple-count" class="font-medium text-foreground tabular-nums">
+					{ strconv.Itoa(len(c.days)) }
+				</span>
+			</p>
+			@ui.Button(ui.ButtonProps{
+				ID:      "calendar-multiple-clear",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("clear")),
+			}) {
+				{ tr(ctx, "Clear all") }
+			}
+		</div>
+	</div>
+}
+
+type calendarPresets struct{ value string }
+
+func (c *calendarPresets) handle(e *Event) {
+	switch e.Name {
+	case "changed":
+		c.value = e.get("value")
+	case "jump":
+		date := moja.Now(e.ctx).AddDate(0, 0, e.int("days"))
+		c.value = date.Format("2006-01-02")
+	}
+}
+
+templ (c *calendarPresets) view() {
+	{{
+		presets := []struct {
+			label string
+			days  int
+		}{
+			{tr(ctx, "Today"), 0},
+			{tr(ctx, "Tomorrow"), 1},
+			{tr(ctx, "In a week"), 7},
+		}
+	}}
+	<div id="example" class="flex justify-center p-6">
+		@ui.Card(ui.CardProps{Class: "w-fit gap-3 py-3"}) {
+			@ui.CardContent(ui.PartProps{Class: "px-3"}) {
+				@ui.Calendar(ui.CalendarProps{
+					ID:       "calendar-presets",
+					Value:    c.value,
+					OnChange: moja.Post("changed"),
+				})
+			}
+			@ui.CardFooter(ui.PartProps{Class: "flex max-w-64 flex-wrap gap-2 border-t px-3 pt-3"}) {
+				for _, preset := range presets {
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("jump")), templ.Attributes{"phx-value-days": strconv.Itoa(preset.days)}),
+					}) {
+						{ preset.label }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type calendarRange struct {
+	value []string
+	count int
+}
+
+func (c *calendarRange) tick(n int) { c.count = n }
+
+func (c *calendarRange) handle(e *Event) {
+	if e.Name == "changed" {
+		c.value = e.all("value")
+	}
+}
+
+func calendarNights(value []string) int {
+	if len(value) != 2 {
+		return 0
+	}
+	from, err1 := time.Parse("2006-01-02", value[0])
+	to, err2 := time.Parse("2006-01-02", value[1])
+	if err1 != nil || err2 != nil {
+		return 0
+	}
+	return int(to.Sub(from).Hours() / 24)
+}
+
+templ (c *calendarRange) view() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-range",
+			Mode:     "range",
+			Months:   2,
+			Values:   c.value,
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<p class="text-sm text-muted-foreground" data-tick={ strconv.Itoa(c.count) }>
+			{ tr(ctx, "Nights") }:
+			<span id="calendar-range-value" class="font-medium text-foreground tabular-nums">
+				{ strconv.Itoa(calendarNights(c.value)) }
+			</span>
+		</p>
+	</div>
+}
+
+templ calendarRangeLimits() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:          "calendar-limits",
+			Mode:        "range",
+			Month:       "2027-03",
+			Values:      []string{"2027-03-09", "2027-03-12"},
+			MinDays:     new(2),
+			MaxDays:     new(7),
+			Unavailable: []string{"2027-03-15", "2027-03-16", "2027-03-17", "2027-03-26"},
+			Class:       "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+templ calendarRound() {
+	<div id="example" class="flex flex-wrap items-start gap-6 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round",
+			Value:    "2026-10-16",
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-round-range",
+			Mode:     "range",
+			Values:   []string{"2026-10-13", "2026-10-22"},
+			DayShape: "round",
+			Class:    "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+templ calendarRtl() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:    "calendar-rtl",
+			Month: "2027-03",
+			Value: "2027-03-10",
+			Class: "rounded-md border shadow-sm",
+		})
+	</div>
+}
+
+type calendarServer struct {
+	value          string
+	changes, count int
+}
+
+func (c *calendarServer) tick(n int) { c.count = n }
+
+func (c *calendarServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		c.value = e.get("date")
+	case "changed":
+		c.value = e.get("value")
+		c.changes++
+	}
+}
+
+templ (c *calendarServer) view() {
+	<div id="example" class="flex flex-col items-start gap-4 p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:       "calendar-server",
+			Value:    c.value,
+			Month:    "2026-10",
+			OnChange: moja.Post("changed"),
+			Class:    "rounded-md border shadow-sm",
+		})
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-set",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": "2026-10-31"}),
+			}) {
+				{ tr(ctx, "Choose October 31") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Size:    "sm",
+				ID:      "calendar-server-clear",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-date": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="calendar-server-value" class="font-medium text-foreground">{ c.value }</span>
+			<span id="calendar-server-changes" class="sr-only">{ strconv.Itoa(c.changes) }</span>
+			<span id="calendar-server-tick" class="sr-only">{ strconv.Itoa(c.count) }</span>
+		</p>
+	</div>
+}
+
+templ calendarWeekNumbers() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.Calendar(ui.CalendarProps{
+			ID:              "calendar-weeks",
+			Month:           "2026-12",
+			Value:           "2026-12-16",
+			WeekStartsOn:    new(1),
+			ShowWeekNumbers: true,
+			Class:           "rounded-md border shadow-sm",
+		})
+	</div>
+}

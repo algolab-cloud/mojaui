@@ -1,0 +1,453 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	contextMenuContent = "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " +
+		"text-popover-foreground shadow-md transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	contextMenuSubContent = "z-50 m-0 max-h-(--available-height) min-w-[8rem] origin-(--transform-origin) " +
+		"overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 " +
+		"text-popover-foreground shadow-lg transition-[opacity,scale] duration-(--motion-fast) ease-enter " +
+		"data-starting-style:scale-95 data-starting-style:opacity-0 " +
+		"data-ending-style:scale-95 data-ending-style:opacity-0 " +
+		"motion-reduce:transition-none"
+
+	contextMenuItem = "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " +
+		"data-[variant=destructive]:text-destructive " +
+		"data-[variant=destructive]:data-highlighted:bg-destructive/10 " +
+		"data-[variant=destructive]:data-highlighted:text-destructive " +
+		"dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground " +
+		"data-[variant=destructive]:*:[svg]:text-destructive!"
+
+	contextMenuChoice = "relative flex cursor-default items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm " +
+		"outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+	contextMenuIndicator = "pointer-events-none absolute start-2 flex size-3.5 items-center justify-center"
+
+	contextMenuSubTrigger = "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none " +
+		"data-highlighted:bg-accent data-highlighted:text-accent-foreground " +
+		"data-open:bg-accent data-open:text-accent-foreground " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-8 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"[&_svg:not([class*='text-'])]:text-muted-foreground"
+)
+
+// ContextMenuProps configures a ContextMenu root.
+type ContextMenuProps struct {
+	ID string
+	// OnOpenChange runs when the menu opens or closes, with id and open.
+	OnOpenChange moja.JS
+	// RemountOn remounts the menu when any value in the slice changes.
+	RemountOn []any
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// ContextMenu is a menu opened at the pointer on a right-click or long press.
+func ContextMenu(p ContextMenuProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("ContextMenu: needs an ID"))
+	}
+	return contextMenu(p)
+}
+
+templ contextMenu(p ContextMenuProps) {
+	@moja.Root(moja.RootProps{
+		ID:           p.ID,
+		Remount:      p.RemountOn,
+		Strategy:     "ignore",
+		OnOpenChange: p.OnOpenChange,
+		Class:        p.Class,
+		Attrs:        moja.Attrs(templ.Attributes{"data-slot": "context-menu"}, p.Attrs),
+	}) {
+		<ui-menu
+			data-moja-el
+			id={ p.ID + "-menu" }
+			class="contents"
+			pending-announcement={ moja.T(ctx, "Loading") }
+		>
+			{ children... }
+		</ui-menu>
+	}
+}
+
+// ContextMenuState returns wrapper attributes that push server-owned checkbox
+// and radio states into the menu without echoing change events back.
+func ContextMenuState(checked map[string]bool, values map[string]string) templ.Attributes {
+	attrs := templ.Attributes{}
+	if checked != nil {
+		b, _ := json.Marshal(checked)
+		attrs["data-moja-menu-checked"] = string(b)
+	}
+	if values != nil {
+		b, _ := json.Marshal(values)
+		attrs["data-moja-menu-values"] = string(b)
+	}
+	return attrs
+}
+
+// ContextMenuTriggerProps configures the area that opens the ContextMenu.
+type ContextMenuTriggerProps struct {
+	// Disabled leaves the browser's own context menu in place.
+	Disabled bool
+	// TabIndex defaults to "0" so keyboard users can reach the area.
+	TabIndex string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuTrigger is the area that opens the menu on right-click, long press,
+// or keyboard context-menu request.
+templ ContextMenuTrigger(p ContextMenuTriggerProps) {
+	<ui-menu-context-trigger
+		data-slot="context-menu-trigger"
+		disabled?={ p.Disabled }
+		tabindex={ or(p.TabIndex, "0") }
+		class={ moja.CN("block", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-context-trigger>
+}
+
+// ContextMenuContentProps configures the popup menu panel.
+type ContextMenuContentProps struct {
+	// Side: bottom (the default), top, right or left.
+	Side string
+	// Align: start (the default), center or end.
+	Align       string
+	SideOffset  int
+	AlignOffset int
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// ContextMenuContent is the floating panel that holds the menu items.
+func ContextMenuContent(p ContextMenuContentProps) templ.Component {
+	p.Side = or(p.Side, "bottom")
+	p.Align = or(p.Align, "start")
+	switch {
+	case !slices.Contains([]string{"top", "right", "bottom", "left"}, p.Side):
+		return failed(fmt.Errorf("ContextMenuContent: invalid Side %q (allowed: top, right, bottom, left)", p.Side))
+	case !slices.Contains([]string{"start", "center", "end"}, p.Align):
+		return failed(fmt.Errorf("ContextMenuContent: invalid Align %q (allowed: start, center, end)", p.Align))
+	}
+	return contextMenuContentView(p)
+}
+
+templ contextMenuContentView(p ContextMenuContentProps) {
+	<ui-menu-content
+		hidden
+		data-slot="context-menu-content"
+		side={ p.Side }
+		align={ p.Align }
+		align-offset={ strconv.Itoa(p.AlignOffset) }
+		side-offset={ strconv.Itoa(p.SideOffset) }
+		class={ moja.CN(contextMenuContent, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-content>
+}
+
+// ContextMenuItemProps configures one action or link in a ContextMenu.
+type ContextMenuItemProps struct {
+	OnSelect moja.JS
+	Value    string
+	// Variant: default or destructive.
+	Variant  string
+	Disabled bool
+	Inset    bool
+	Href     string
+	Patch    string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuItem is one action or link inside ContextMenuContent.
+func ContextMenuItem(p ContextMenuItemProps) templ.Component {
+	p.Variant = or(p.Variant, "default")
+	if !slices.Contains([]string{"default", "destructive"}, p.Variant) {
+		return failed(fmt.Errorf("ContextMenuItem: invalid Variant %q (allowed: default, destructive)", p.Variant))
+	}
+	return contextMenuItemView(p)
+}
+
+templ contextMenuItemView(p ContextMenuItemProps) {
+	{{ isLink := p.Href != "" || p.Patch != "" }}
+	{{ classes := moja.CN(contextMenuItem, p.Class) }}
+	if isLink {
+		<ui-menu-item
+			as-child
+			if p.Value != "" {
+				value={ p.Value }
+			}
+			disabled?={ p.Disabled }
+			class="contents"
+		>
+			<a
+				if p.Patch != "" {
+					{ moja.PatchLink(p.Patch)... }
+				} else {
+					href={ p.Href }
+				}
+				data-slot="context-menu-item"
+				data-variant={ p.Variant }
+				data-inset?={ p.Inset }
+				class={ classes }
+				{ moja.OnClick(p.OnSelect)... }
+				if !p.OnSelect.IsZero() && p.Value != "" {
+					phx-value-value={ p.Value }
+				}
+				{ p.Attrs... }
+			>
+				{ children... }
+			</a>
+		</ui-menu-item>
+	} else {
+		<ui-menu-item
+			data-slot="context-menu-item"
+			data-variant={ p.Variant }
+			data-inset?={ p.Inset }
+			if p.Value != "" {
+				value={ p.Value }
+			}
+			disabled?={ p.Disabled }
+			class={ classes }
+			{ moja.OnClick(p.OnSelect)... }
+			if !p.OnSelect.IsZero() && p.Value != "" {
+				phx-value-value={ p.Value }
+			}
+			{ p.Attrs... }
+		>
+			{ children... }
+		</ui-menu-item>
+	}
+}
+
+// ContextMenuCheckboxItemProps configures a toggleable item in a ContextMenu.
+type ContextMenuCheckboxItemProps struct {
+	Value    string
+	Checked  bool
+	OnChange moja.JS
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuCheckboxItem toggles on click or Enter/Space and keeps the menu open.
+func ContextMenuCheckboxItem(p ContextMenuCheckboxItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("ContextMenuCheckboxItem: needs a Value"))
+	}
+	return contextMenuCheckboxItem(p)
+}
+
+templ contextMenuCheckboxItem(p ContextMenuCheckboxItemProps) {
+	<ui-menu-checkbox-item
+		data-slot="context-menu-checkbox-item"
+		value={ p.Value }
+		default-checked?={ p.Checked }
+		disabled?={ p.Disabled }
+		class={ moja.CN(contextMenuChoice, p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		<span class={ contextMenuIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "check", Class: "size-4"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-checkbox-item>
+}
+
+// ContextMenuRadioGroupProps configures a group of ContextMenuRadioItem choices.
+type ContextMenuRadioGroupProps struct {
+	Name     string
+	Value    string
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuRadioGroup holds radio items where one is chosen at a time.
+func ContextMenuRadioGroup(p ContextMenuRadioGroupProps) templ.Component {
+	if p.Name == "" {
+		return failed(errors.New("ContextMenuRadioGroup: needs a Name"))
+	}
+	return contextMenuRadioGroup(p)
+}
+
+templ contextMenuRadioGroup(p ContextMenuRadioGroupProps) {
+	<ui-menu-radio-group
+		data-slot="context-menu-radio-group"
+		data-moja-group={ p.Name }
+		if p.Value != "" {
+			default-value={ p.Value }
+		}
+		class={ moja.CN("block", p.Class) }
+		if !p.OnChange.IsZero() {
+			data-moja-on-change={ p.OnChange.String() }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-radio-group>
+}
+
+// ContextMenuRadioItemProps configures one choice in a ContextMenuRadioGroup.
+type ContextMenuRadioItemProps struct {
+	Value    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuRadioItem is one choice in a ContextMenuRadioGroup.
+func ContextMenuRadioItem(p ContextMenuRadioItemProps) templ.Component {
+	if p.Value == "" {
+		return failed(errors.New("ContextMenuRadioItem: needs a Value"))
+	}
+	return contextMenuRadioItem(p)
+}
+
+templ contextMenuRadioItem(p ContextMenuRadioItemProps) {
+	<ui-menu-radio-item
+		data-slot="context-menu-radio-item"
+		value={ p.Value }
+		disabled?={ p.Disabled }
+		class={ moja.CN(contextMenuChoice, p.Class) }
+		{ p.Attrs... }
+	>
+		<span class={ contextMenuIndicator }>
+			<ui-menu-item-indicator>
+				@Icon(IconProps{Name: "circle", Class: "size-2 fill-current"})
+			</ui-menu-item-indicator>
+		</span>
+		{ children... }
+	</ui-menu-radio-item>
+}
+
+// ContextMenuLabelProps configures a heading inside a ContextMenu.
+type ContextMenuLabelProps struct {
+	Inset bool
+	Class string
+	Attrs templ.Attributes
+}
+
+// ContextMenuLabel is a heading inside the menu.
+templ ContextMenuLabel(p ContextMenuLabelProps) {
+	<ui-menu-group-label
+		data-slot="context-menu-label"
+		data-inset?={ p.Inset }
+		class={ moja.CN("block px-2 py-1.5 text-sm font-medium text-foreground data-inset:ps-8", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-group-label>
+}
+
+// ContextMenuSeparator is a line between groups of items.
+templ ContextMenuSeparator(p PartProps) {
+	<ui-menu-separator
+		data-slot="context-menu-separator"
+		class={ moja.CN("-mx-1 my-1 block h-px bg-border", p.Class) }
+		{ p.Attrs... }
+	></ui-menu-separator>
+}
+
+// ContextMenuShortcut is a keyboard hint at the end of an item.
+templ ContextMenuShortcut(p PartProps) {
+	<span
+		data-slot="context-menu-shortcut"
+		class={ moja.CN("ms-auto text-xs tracking-widest text-muted-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</span>
+}
+
+// ContextMenuGroup groups related items under a ContextMenuLabel.
+templ ContextMenuGroup(p PartProps) {
+	<ui-menu-group
+		data-slot="context-menu-group"
+		class={ moja.CN("block", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-group>
+}
+
+// ContextMenuSub wraps a ContextMenuSubTrigger and ContextMenuSubContent.
+templ ContextMenuSub(p PartProps) {
+	<ui-menu-sub
+		data-slot="context-menu-sub"
+		class={ moja.CN("contents", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-sub>
+}
+
+// ContextMenuSubTriggerProps configures the item that opens a sub-menu.
+type ContextMenuSubTriggerProps struct {
+	Inset    bool
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// ContextMenuSubTrigger is the item that opens a ContextMenuSubContent.
+templ ContextMenuSubTrigger(p ContextMenuSubTriggerProps) {
+	<ui-menu-sub-trigger
+		data-slot="context-menu-sub-trigger"
+		data-inset?={ p.Inset }
+		disabled?={ p.Disabled }
+		class={ moja.CN(contextMenuSubTrigger, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+		@Icon(IconProps{Name: "chevron-right", Class: "ms-auto size-4 rtl:rotate-180"})
+	</ui-menu-sub-trigger>
+}
+
+// ContextMenuSubContentProps configures the popup panel of a sub-menu.
+type ContextMenuSubContentProps struct {
+	SideOffset int
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// ContextMenuSubContent is the floating panel of a sub-menu.
+templ ContextMenuSubContent(p ContextMenuSubContentProps) {
+	<ui-menu-sub-content
+		data-slot="context-menu-sub-content"
+		side-offset={ strconv.Itoa(p.SideOffset) }
+		class={ moja.CN(contextMenuSubContent, p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-menu-sub-content>
+}

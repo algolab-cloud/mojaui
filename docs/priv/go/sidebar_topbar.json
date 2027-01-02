@@ -1,0 +1,227 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarTopbarBasic() Example { return &sidebarTopbarBasic{page: \"overview\"} }\n\ntype sidebarTopbarBasic struct {\n\tpage string\n\tq    string\n}\n\nfunc (s *sidebarTopbarBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarTopbarBasic) handle(e *Event) {\n\tif e.Name == \"search\" {\n\t\ts.q = e.get(\"q\")\n\t}\n}\n\ntempl (s *sidebarTopbarBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarTopbar(ui.SidebarTopbarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tItems:        sidebarTopbarFound(sidebarTopbarItems(ctx), s.q),\n\t\t\tSecondary:    sidebarTopbarSecondary(ctx),\n\t\t\tCurrent:      s.page,\n\t\t\tUser:         sidebarTopbarUser(ctx),\n\t\t\tSearch:       &s.q,\n\t\t\tOnSearch:     moja.Post(\"search\"),\n\t\t\tAccountMenu:  sidebarTopbarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>div]:overflow-hidden [&_[data-slot=sidebar-inset]]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-[calc(100%-var(--header-height))]!\",\n\t\t}) {\n\t\t\t<h1 class=\"text-xl font-semibold tracking-tight\">Overview</h1>\n\t\t\t@ui.StatBand(ui.StatBandProps{Cols: 3}) {\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Orders today\", Value: 48, Delta: \"12%\", DeltaDir: \"up\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Waiting\", Value: 7, Delta: \"3%\", DeltaDir: \"down\", DeltaGood: \"down\"})\n\t\t\t\t@ui.Stat(ui.StatProps{Label: \"Sales\", Prefix: \"TZS\", Value: \"1,284,000\"})\n\t\t\t}\n\t\t\t<section class=\"space-y-1\">\n\t\t\t\t<div class=\"flex items-center justify-between gap-4\">\n\t\t\t\t\t<h2 class=\"text-sm font-medium\">Recent</h2>\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Size: \"sm\", Class: \"max-sm:h-10\", Patch: \"?page=orders\"}) {\n\t\t\t\t\t\tSee all\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.DataList(ui.DataListProps{ID: \"example-recent\", Unframed: true}) {\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Asha K.\", Value: \"42,000\", Sub: \"Paid by phone, 10:42\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Neema J.\", Value: \"96,000\", Sub: \"Paid in cash, 10:05\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Juma R.\", Value: \"27,000\", Sub: \"Waiting for payment\"})\n\t\t\t\t\t@ui.DataListItem(ui.DataListItemProps{Class: \"px-0\", Title: \"Rehema S.\", Value: \"64,500\", Sub: \"Paid in cash, 09:20\"})\n\t\t\t\t}\n\t\t\t</section>\n\t\t}\n\t</div>\n}\n\nfunc sidebarTopbarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarTopbarSecondary(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"support\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=support\"},\n\t\t{ID: \"feedback\", Label: \"Send feedback\", Icon: \"send\", Patch: \"?page=feedback\"},\n\t}\n}\n\nfunc sidebarTopbarItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{\n\t\t\tID:    \"work\",\n\t\t\tLabel: \"Work\",\n\t\t\tIcon:  \"layout-dashboard\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"overview\", Label: \"Overview\", Patch: \"?page=overview\"},\n\t\t\t\t{ID: \"orders\", Label: \"Orders\", Patch: \"?page=orders\"},\n\t\t\t\t{ID: \"reports\", Label: \"Reports\", Patch: \"?page=reports\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:    \"stock\",\n\t\t\tLabel: \"Store room\",\n\t\t\tIcon:  \"package\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"products\", Label: \"Products\", Patch: \"?page=products\"},\n\t\t\t\t{ID: \"suppliers\", Label: \"Suppliers\", Patch: \"?page=suppliers\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{\n\t\t\tID:    \"setup\",\n\t\t\tLabel: \"Settings\",\n\t\t\tIcon:  \"settings\",\n\t\t\tChildren: []ui.SidebarNavItem{\n\t\t\t\t{ID: \"general\", Label: \"General\", Patch: \"?page=general\"},\n\t\t\t\t{ID: \"members\", Label: \"Members\", Patch: \"?page=members\"},\n\t\t\t\t{ID: \"billing\", Label: \"Billing\", Patch: \"?page=billing\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\nfunc sidebarTopbarFound(items []ui.SidebarNavItem, q string) []ui.SidebarNavItem {\n\tq = strings.ToLower(q)\n\tvar out []ui.SidebarNavItem\n\tfor _, item := range items {\n\t\tmatched := strings.Contains(strings.ToLower(item.Label), q)\n\t\tfor _, child := range item.Children {\n\t\t\tif strings.Contains(strings.ToLower(child.Label), q) {\n\t\t\t\tmatched = true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif matched {\n\t\t\tout = append(out, item)\n\t\t}\n\t}\n\treturn out\n}\n\ntempl sidebarTopbarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarTopbarLoading() Example { return &sidebarTopbarLoading{page: \"overview\"} }\n\ntype sidebarTopbarLoading struct{ page string }\n\nfunc (s *sidebarTopbarLoading) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarTopbarLoading) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarTopbar(ui.SidebarTopbarProps{\n\t\t\tID:           \"example-app\",\n\t\t\tBrand:        \"Workspace\",\n\t\t\tSecondary:    sidebarTopbarSecondary(ctx),\n\t\t\tCurrent:      s.page,\n\t\t\tUser:         sidebarTopbarUser(ctx),\n\t\t\tLoading:      true,\n\t\t\tBreadcrumb:   []ui.PagePathItem{{Label: \"Overview\"}},\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarTopbarAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>div]:overflow-hidden [&_[data-slot=sidebar-inset]]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-[calc(100%-var(--header-height))]!\",\n\t\t}) {\n\t\t\t<div aria-hidden=\"true\" class=\"grid gap-6\">\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-7 w-40\"})\n\t\t\t\t<div class=\"grid gap-6 md:grid-cols-3\">\n\t\t\t\t\tfor range 3 {\n\t\t\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-16\"})\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.Skeleton(ui.SkeletonProps{Class: \"h-64\"})\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n\nfunc sidebarTopbarUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarTopbarSecondary(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"support\", Label: \"Help\", Icon: \"life-buoy\", Patch: \"?page=support\"},\n\t\t{ID: \"feedback\", Label: \"Send feedback\", Icon: \"send\", Patch: \"?page=feedback\"},\n\t}\n}\n\ntempl sidebarTopbarAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarTopbar",
+   "call": "SidebarTopbar(p SidebarTopbarProps)",
+   "doc": "SidebarTopbar renders a page with one sticky bar across the top and a sidebar beneath it.",
+   "props": "SidebarTopbarProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Secondary",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Search",
+     "type": "*string",
+     "doc": "Search is the current query; nil omits the search box."
+    },
+    {
+     "name": "OnSearch",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "SearchLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

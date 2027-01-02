@@ -1,0 +1,826 @@
+package ui
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// -- Month --------------------------------------------------------------------
+templ eventCalendarMonth(c ecCalendar) {
+	{{
+		p := c.p
+		rawWeeks := ecWeeks(c.date, c.starts, !p.HideWeekends, !p.VariableWeeks)
+		weeks := make([]ecWeekView, len(rawWeeks))
+		for i, days := range rawWeeks {
+			weeks[i] = ecWeekView{days: days, spots: ecLanes(c.list, days)}
+		}
+		lines := 2
+		if p.MaxEvents > 0 {
+			lines = p.MaxEvents
+		}
+		wnPrefix := ""
+		if p.WeekNumbers {
+			wnPrefix = "2.75rem "
+		}
+		template := fmt.Sprintf("grid-template-columns: %srepeat(%d, minmax(0, 1fr))", wnPrefix, len(weeks[0].days))
+		least := 15
+		if p.MaxEvents > 0 {
+			least = 8 + lines*7
+		}
+		rowsStyle := fmt.Sprintf("--weeks: %d; --least: calc(var(--spacing) * %d)", len(weeks), least)
+		still := p.OnNavigate.IsZero() && p.OnSlotSelect.IsZero() && p.OnSelect.IsZero() && !c.ui.moves
+	}}
+	<div
+		id={ p.ID + "-month" }
+		data-slot="event-calendar-month"
+		class="flex min-h-0 flex-1 animate-enter flex-col"
+	>
+		<div
+			aria-hidden="true"
+			class="grid shrink-0 border-b font-medium text-muted-foreground"
+			style={ templ.SafeCSS(template) }
+		>
+			if p.WeekNumbers {
+				<span class="border-e"></span>
+			}
+			for _, day := range weeks[0].days {
+				<span class="truncate px-2 py-1.5 max-sm:px-0 max-sm:text-center">
+					{ ecShortDayName(ctx, ecISOWeekday(day)) }
+				</span>
+			}
+		</div>
+		<div
+			id={ p.ID + "-weeks" }
+			data-weeks
+			if p.MaxEvents > 0 {
+				data-lines={ strconv.Itoa(p.MaxEvents) }
+			}
+			style={ templ.SafeCSS(rowsStyle) }
+			if still {
+				tabindex="0"
+				role="group"
+				aria-labelledby={ p.ID + "-title" }
+			}
+			class={ moja.CN(
+				"grid min-h-0 flex-1 grid-rows-[repeat(var(--weeks),minmax(var(--min),1fr))] overflow-y-auto transition-opacity duration-(--motion-base) [--min:var(--least)] [scrollbar-width:thin] max-sm:[--min:calc(var(--spacing)*14)]",
+				when(p.Loading && len(c.list) > 0, "opacity-60"),
+			) }
+		>
+			for row, wk := range weeks {
+				<div
+					data-week
+					class="grid min-h-0 not-last:border-b"
+					style={ templ.SafeCSS(template) }
+				>
+					if p.WeekNumbers {
+						<span
+							data-slot="event-calendar-week-number"
+							class="border-e px-2 pt-2 text-muted-foreground tabular-nums"
+						>
+							@eventCalendarWeekNumber(wk.days)
+						</span>
+					}
+					for col, day := range wk.days {
+						{{
+							dayISO := day.Format("2006-01-02")
+							isToday := day.Equal(c.today)
+							isOff := ecOff(c, day)
+							dayEvs := ecDayEvents(c.list, day)
+							bgClass := ""
+							if isToday {
+								bgClass = "bg-primary/3"
+							} else if isOff {
+								bgClass = "bg-muted/60"
+							}
+						}}
+						<div
+							id={ p.ID + "-day-" + dayISO }
+							data-day={ dayISO }
+							data-column={ strconv.Itoa(col) }
+							data-name={ ecLongDay(ctx, day) }
+							data-off?={ isOff }
+							class={ moja.CN(
+								"group/day relative flex min-w-0 flex-col",
+								when(col > 0, "border-s"),
+								bgClass,
+							) }
+						>
+							if ecHasSpotInCol(wk.spots, col) {
+								<ul
+									role="list"
+									class="grid auto-rows-[calc(var(--spacing)*6.5)] gap-y-0.5 pt-1.5 max-sm:hidden"
+									aria-label={ ecLongDay(ctx, day) }
+								>
+									for _, spot := range wk.spots {
+										if spot.column == col {
+											{{
+												marker := c.ui.marker
+												if spot.event.bar {
+													marker = "box"
+												}
+											}}
+											<li
+												data-line={ strconv.Itoa(spot.lane) }
+												data-first={ strconv.Itoa(col) }
+												data-last={ strconv.Itoa(col + spot.span - 1) }
+												hidden?={ spot.lane >= lines }
+												class="relative z-10 min-w-0 px-1"
+												style={ templ.SafeCSS(fmt.Sprintf("grid-row: %d; width: calc(%d%% + %d * var(--border-width))", spot.lane+1, spot.span*100, spot.span-1)) }
+											>
+												@eventCalendarChip(
+													fmt.Sprintf("%s-event-%s-%d", p.ID, spot.event.key, ecPart(spot.event, wk.days[0])),
+													c.ui,
+													spot.event,
+													spot.first,
+													spot.last,
+													marker,
+												)
+											</li>
+										}
+									}
+								</ul>
+							}
+							if p.Loading && len(c.list) == 0 && (row*3+col*5)%4 == 0 {
+								@Skeleton(SkeletonProps{
+									Class: "mx-1 mt-1.5 h-5.5 rounded-xs max-sm:mx-auto max-sm:mt-2 max-sm:h-1.5 max-sm:w-4",
+								})
+							}
+							<span
+								aria-hidden="true"
+								class="flex flex-wrap justify-center gap-1 px-1 pt-2 sm:hidden"
+							>
+								for i, ev := range dayEvs {
+									if i < 4 {
+										<span class={ moja.CN("size-1.5 rounded-full", ev.tone.dot) }></span>
+									}
+								}
+							</span>
+							<div data-foot class="mt-auto flex h-6.5 items-center gap-1 pe-1.5 pb-0.5 ps-1">
+								@eventCalendarMore(p.ID+"-more-"+dayISO, p.ID+"-more", ecHiddenCount(wk.spots, col, lines), day)
+								if p.AddButton && !p.OnSlotSelect.IsZero() {
+									<button
+										type="button"
+										id={ p.ID + "-add-" + dayISO }
+										tabindex="-1"
+										aria-label={ moja.T(ctx, "Add an event on %{day}", "day", ecLongDay(ctx, day)) }
+										class="relative z-10 flex size-5 items-center justify-center rounded-xs bg-primary text-primary-foreground opacity-0 transition-opacity duration-(--motion-fast) group-hover/day:opacity-100 after:absolute after:-inset-0.5 focus-visible:opacity-100 max-sm:hidden pointer-coarse:opacity-100"
+										{ ecFreeDayAttrs(p.OnSlotSelect, day)... }
+									>
+										@Icon(IconProps{Name: "plus", Class: "size-3.5"})
+									</button>
+								}
+								@eventCalendarDayNumber(
+									p.ID+"-cell-"+dayISO,
+									day,
+									c.date.Month(),
+									c.today,
+									row,
+									col,
+									day.Equal(c.date),
+									len(dayEvs),
+									p.OnSlotSelect,
+									p.OnNavigate,
+								)
+							</div>
+							if isToday {
+								<span
+									aria-hidden="true"
+									class="pointer-events-none absolute inset-x-0 -bottom-px z-1 h-0.5 bg-primary/40"
+								></span>
+							}
+						</div>
+					}
+				</div>
+			}
+		</div>
+	</div>
+}
+
+templ eventCalendarWeekNumber(days []time.Time) {
+	{{ week := ecISOWeek(days) }}
+	<span aria-hidden="true">{ moja.T(ctx, "W%{week}", "week", week) }</span>
+	<span class="sr-only">{ moja.T(ctx, "Week %{week}", "week", week) }</span>
+}
+
+templ eventCalendarDayNumber(id string, day time.Time, month time.Month, today time.Time, row, col int, tab bool, count int, slot, nav moja.JS) {
+	{{
+		name := ecDayNumberName(ctx, day, count)
+		look := "ms-auto flex size-6 shrink-0 items-center justify-center"
+		isToday := day.Equal(today)
+		numTone := ""
+		if isToday {
+			numTone = "bg-primary text-primary-foreground"
+		} else if day.Month() != month {
+			numTone = "text-muted-foreground"
+		}
+		numClass := moja.CN("relative z-1 flex size-5 items-center justify-center rounded-full tabular-nums", numTone)
+		hasSlot := !slot.IsZero()
+		hasNav := !nav.IsZero()
+		tabStr := "-1"
+		if tab {
+			tabStr = "0"
+		}
+	}}
+	if !hasSlot && !hasNav {
+		<span
+			class={ look }
+			if isToday {
+				aria-current="date"
+			}
+		>
+			<span class={ numClass }>{ strconv.Itoa(day.Day()) }</span>
+		</span>
+	}
+	if hasSlot {
+		<button
+			type="button"
+			id={ id }
+			data-cell
+			data-row={ strconv.Itoa(row) }
+			data-column={ strconv.Itoa(col) }
+			tabindex={ tabStr }
+			aria-label={ name }
+			if isToday {
+				aria-current="date"
+			}
+			class={ moja.CN(
+				look,
+				"after:absolute after:inset-0 after:transition-colors after:duration-(--motion-fast) hover:after:bg-accent/40",
+				when(hasNav, "max-sm:hidden"),
+			) }
+			{ ecFreeDayAttrs(slot, day)... }
+		>
+			<span class={ numClass }>{ strconv.Itoa(day.Day()) }</span>
+		</button>
+	}
+	if hasNav {
+		<button
+			type="button"
+			id={ id + "-open" }
+			aria-label={ name }
+			if isToday {
+				aria-current="date"
+			}
+			class={ moja.CN(
+				look,
+				"relative z-10 hover:underline max-sm:static max-sm:after:absolute max-sm:after:inset-0",
+				when(hasSlot, "sm:hidden"),
+			) }
+			{ ecGoAttrs(nav, day, "day")... }
+		>
+			<span class={ numClass }>{ strconv.Itoa(day.Day()) }</span>
+		</button>
+	}
+}
+
+templ eventCalendarMore(id, panel string, count int, day time.Time) {
+	<button
+		type="button"
+		id={ id }
+		data-more
+		hidden?={ count == 0 }
+		popovertarget={ panel }
+		aria-haspopup="dialog"
+		aria-label={ moja.T(ctx, "%{count} more on %{day}", "count", count, "day", ecLongDay(ctx, day)) }
+		class="relative z-10 h-6 min-w-6 truncate rounded-xs px-1.5 text-start text-muted-foreground transition-colors duration-(--motion-fast) hover:bg-accent hover:text-accent-foreground max-sm:hidden"
+	>
+		<bdi>{ moja.T(ctx, "+%{count} more", "count", count) }</bdi>
+	</button>
+}
+
+// -- Hours --------------------------------------------------------------------
+templ eventCalendarHours(c ecCalendar) {
+	{{
+		p := c.p
+		days := ecShownDays(c)
+		var whole, timed []ecEventView
+		for _, ev := range c.list {
+			if ev.long {
+				whole = append(whole, ev)
+			} else {
+				timed = append(timed, ev)
+			}
+		}
+		from := c.firstHour * 60
+		until := c.lastHour * 60
+
+		var lanes []ecLaneView
+		if slices.Contains(p.LanesIn, p.View) {
+			lanes = ecShownLanes(ctx, c.lanes, c.list, days)
+		}
+		columns := ecDayColumns(days, lanes)
+
+		var spots []ecSpot
+		if len(lanes) == 0 {
+			spots = ecLanes(whole, days)
+		} else {
+			for _, col := range columns {
+				for _, sp := range ecLanes(ecInLane(whole, col), []time.Time{col.day}) {
+					sp.column = col.index
+					spots = append(spots, sp)
+				}
+			}
+		}
+		rows := 0
+		for _, sp := range spots {
+			if sp.lane+1 > rows {
+				rows = sp.lane + 1
+			}
+		}
+
+		var slots []int
+		if !p.OnSlotSelect.IsZero() {
+			for m := from; m < until; m += p.SlotMinutes {
+				slots = append(slots, m)
+			}
+		}
+
+		least := 88
+		if len(lanes) > 0 {
+			least = p.LaneWidth
+		}
+
+		blocks := make(map[int][]ecBlockView, len(columns))
+		for _, col := range columns {
+			blocks[col.index] = ecBlocks(ecInLane(timed, col), col.day, from, until, p.HourHeight)
+		}
+
+		scrollToHour := 7
+		if p.ScrollTo != nil {
+			scrollToHour = *p.ScrollTo
+		}
+		height := (until - from) * p.HourHeight / 60
+		linePx := p.Interval * p.HourHeight / 60
+		nowIn := !p.HideNowLine && slices.ContainsFunc(days, func(d time.Time) bool { return d.Equal(c.today) })
+		stopMin := ecFirstFree(slots, blocks, columns, c.date, scrollToHour, p.SlotMinutes, from, until)
+		template := fmt.Sprintf("grid-template-columns: 4.5rem repeat(%d, minmax(0, 1fr))", len(columns))
+		widthStyle := ""
+		if len(columns) > 1 {
+			widthStyle = fmt.Sprintf("min-width: calc(4.5rem + %dpx)", len(columns)*least)
+		}
+		scrollTop := max(0, (scrollToHour*60-from)*p.HourHeight/60-12)
+	}}
+	<div
+		id={ p.ID + "-hours-" + p.View }
+		data-slot="event-calendar-hours"
+		data-scroll-to={ strconv.Itoa(scrollTop) }
+		role="group"
+		aria-label={ moja.T(ctx, "Hours") }
+		if len(slots) == 0 {
+			tabindex="0"
+		}
+		class={ moja.CN(
+			"relative min-h-0 flex-1 animate-enter overflow-auto transition-opacity duration-(--motion-base) [scrollbar-width:thin]",
+			when(p.Loading && len(c.list) > 0, "opacity-60"),
+		) }
+	>
+		<div class="relative" style={ templ.SafeCSS(widthStyle) }>
+			<div data-head class="sticky top-0 z-30 border-b bg-card">
+				if len(lanes) == 0 || len(days) > 1 {
+					<div class="grid" style={ templ.SafeCSS(template) }>
+						{{
+							var wnDays []time.Time
+							if p.WeekNumbers && p.View == "week" {
+								wnDays = days
+							}
+						}}
+						@eventCalendarCorner(c.zoneName, c.zoneLoc, c.date, wnDays)
+						for i, day := range days {
+							{{
+								spanStyle := ""
+								if len(lanes) > 0 {
+									spanStyle = fmt.Sprintf("grid-column: span %d", len(lanes))
+								}
+							}}
+							<div
+								class={ moja.CN(
+									"min-w-0 px-2 py-1.5",
+									when(i > 0, "border-s"),
+									when(ecOff(c, day), "bg-muted/60"),
+								) }
+								style={ templ.SafeCSS(spanStyle) }
+							>
+								<p
+									if day.Equal(c.today) {
+										aria-current="date"
+									}
+									class={ moja.CN(
+										"truncate font-medium",
+										when(day.Equal(c.today), "text-primary"),
+										when(len(lanes) > 0, "sticky start-20 w-fit"),
+									) }
+								>
+									<span aria-hidden="true">{ ecDayHeading(ctx, day) }</span>
+									<span class="sr-only">{ ecLongDay(ctx, day) }</span>
+								</p>
+							</div>
+						}
+					</div>
+				}
+				if len(lanes) > 0 {
+					<div
+						data-slot="event-calendar-lanes"
+						class={ moja.CN("grid", when(len(days) > 1, "border-t")) }
+						style={ templ.SafeCSS(template) }
+					>
+						if len(days) == 1 {
+							@eventCalendarCorner(c.zoneName, c.zoneLoc, c.date, nil)
+						} else {
+							@eventCalendarCorner("", nil, c.date, nil)
+						}
+						for _, col := range columns {
+							<div
+								data-slot="event-calendar-lane"
+								class={ moja.CN(
+									"flex min-w-0 flex-col justify-center px-2 py-1.5 text-center",
+									ecColumnLine(col),
+								) }
+							>
+								if p.LaneSlot == nil || !col.lane.hasSrc {
+									<span class="truncate font-medium">{ col.lane.label }</span>
+									if col.lane.note != "" {
+										<span class="truncate text-muted-foreground">{ col.lane.note }</span>
+									}
+								} else {
+									@p.LaneSlot(col.lane.source)
+								}
+							</div>
+						}
+					</div>
+				}
+				<div class="grid border-t" style={ templ.SafeCSS(template) }>
+					<span class="sticky start-0 z-20 truncate border-e bg-card ps-1 pe-2.5 pt-2.5 text-end text-muted-foreground">
+						{ moja.T(ctx, "All day") }
+					</span>
+					for _, col := range columns {
+						<div
+							id={ p.ID + "-whole-" + col.key }
+							data-day={ col.day.Format("2006-01-02") }
+							if col.hasLane {
+								data-lane={ col.lane.value }
+							}
+							data-whole
+							class={ moja.CN(
+								"relative grid min-w-0 content-start gap-y-0.5 pt-1.5 pb-1",
+								ecColumnLine(col),
+								when(ecOff(c, col.day), "bg-muted/60"),
+							) }
+							style={ templ.SafeCSS(fmt.Sprintf("grid-template-rows: repeat(%d, calc(var(--spacing) * 6.5))", max(rows, 1))) }
+						>
+							for _, spot := range spots {
+								if spot.column == col.index {
+									{{
+										partIdx := 0
+										if col.hasLane {
+											partIdx = ecDaysDiff(col.day, spot.event.first)
+										}
+									}}
+									<div
+										class="relative z-10 min-w-0 px-1"
+										style={ templ.SafeCSS(fmt.Sprintf("grid-row: %d; width: calc(%d%% + %d * var(--border-width))", spot.lane+1, spot.span*100, spot.span-1)) }
+									>
+										@eventCalendarChip(
+											fmt.Sprintf("%s-event-%s-%d", p.ID, spot.event.key, partIdx),
+											c.ui,
+											spot.event,
+											spot.first,
+											spot.last,
+											"box",
+										)
+									</div>
+								}
+							}
+						</div>
+					}
+				</div>
+			</div>
+			<div class="grid" style={ templ.SafeCSS(template) }>
+				<div
+					aria-hidden="true"
+					data-gutter
+					class="sticky start-0 z-21 border-e bg-card"
+					style={ templ.SafeCSS(fmt.Sprintf("height: %dpx", height)) }
+				>
+					for m := from + p.Interval; m < until; m += p.Interval {
+						<span
+							class="absolute end-2.5 -translate-y-1/2 whitespace-nowrap text-muted-foreground tabular-nums"
+							style={ templ.SafeCSS(fmt.Sprintf("top: %dpx", (m-from)*p.HourHeight/60)) }
+						>
+							{ ecHourName(ctx, m, p.Interval, p.TimeFormat) }
+						</span>
+					}
+				</div>
+				for _, col := range columns {
+					{{
+						colName := ecColumnName(ctx, col)
+						dayISO := col.day.Format("2006-01-02")
+						isToday := col.day.Equal(c.today)
+						nowID := p.ID + "-now-" + col.key
+						if isToday && col.first {
+							nowID = p.ID + "-now"
+						}
+					}}
+					<div
+						id={ p.ID + "-time-" + col.key }
+						data-day={ dayISO }
+						if col.hasLane {
+							data-lane={ col.lane.value }
+						}
+						data-from={ strconv.Itoa(from) }
+						data-to={ strconv.Itoa(until) }
+						data-name={ ecLongDay(ctx, col.day) }
+						role="group"
+						aria-label={ colName }
+						class={ moja.CN(
+							"relative",
+							ecColumnLine(col),
+							when(ecOff(c, col.day), "bg-muted/60"),
+						) }
+						style={ templ.SafeCSS(fmt.Sprintf("height: %dpx; background-image: linear-gradient(to top, var(--border) var(--border-width), transparent var(--border-width)); background-size: 100%% %dpx", height, linePx)) }
+					>
+						for _, minute := range slots {
+							{{
+								tabIdx := "-1"
+								if col.day.Equal(c.date) && minute == stopMin && col.first {
+									tabIdx = "0"
+								}
+							}}
+							<button
+								type="button"
+								id={ fmt.Sprintf("%s-slot-%s-%d", p.ID, col.key, minute) }
+								data-cell
+								data-row={ strconv.Itoa(minute) }
+								data-column={ strconv.Itoa(col.index) }
+								tabindex={ tabIdx }
+								aria-label={ colName + ", " + ecClock(ctx, minute, p.TimeFormat) }
+								class="absolute inset-x-0 transition-colors duration-(--motion-fast) hover:bg-accent/60"
+								style={ templ.SafeCSS(fmt.Sprintf("top: %s%%; height: %s%%", precise(ecShare(minute-from, until-from)), precise(ecShare(p.SlotMinutes, until-from)))) }
+								{ moja.OnClick(p.OnSlotSelect)... }
+								phx-value-start={ ecISO(ecAt(col.day, minute), false) }
+								phx-value-end={ ecISO(ecAt(col.day, minute+p.SlotMinutes), false) }
+								phx-value-all_day="false"
+								if col.hasLane {
+									phx-value-lane={ col.lane.value }
+								}
+								if p.TimeZone != "" {
+									phx-value-time_zone={ p.TimeZone }
+								}
+							></button>
+						}
+						if nowIn {
+							<div
+								data-slot="event-calendar-now"
+								data-day={ c.today.Format("2006-01-02") }
+								data-from={ strconv.Itoa(from) }
+								data-to={ strconv.Itoa(until) }
+								aria-hidden="true"
+								class={ moja.CN(
+									"pointer-events-none absolute inset-x-0 z-20 h-px",
+									when(isToday, "bg-destructive"),
+									when(!isToday, "bg-destructive/40"),
+									when(isToday && col.first, "before:absolute before:start-0 before:size-1.5 before:-translate-y-[calc(50%-0.5px)] before:rounded-full before:bg-destructive"),
+								) }
+								style={ templ.SafeCSS(fmt.Sprintf("top: %s%%", precise(ecShare(ecMinutes(c.now)-from, until-from)))) }
+								id={ nowID }
+								phx-update="ignore"
+							></div>
+						}
+						<div class="pointer-events-none absolute inset-y-0 start-0 end-3.5">
+							if p.Loading && len(timed) == 0 {
+								@Skeleton(SkeletonProps{
+									Class: "absolute inset-x-0.5 rounded-xs",
+									Attrs: templ.Attributes{"style": ecPlaceholderStyle(col.index, scrollToHour*60-from, until-from)},
+								})
+							}
+							for _, blk := range blocks[col.index] {
+								<div
+									class={ moja.CN(
+										"pointer-events-auto absolute z-10 rounded-xs ps-0.5 focus-within:z-20 hover:z-20",
+										when(blk.onTop, "pt-0.5"),
+									) }
+									style={ templ.SafeCSS(fmt.Sprintf("top: %s%%; height: %s%%; inset-inline-start: %s%%; width: %s%%", precise(blk.top), precise(blk.height), precise(blk.start), precise(blk.width))) }
+								>
+									<div class={ moja.CN("size-full rounded-xs", when(blk.onTop, "bg-card ring-1 ring-card")) }>
+										@eventCalendarPress(
+											fmt.Sprintf("%s-event-%s-%d", p.ID, blk.event.key, ecDaysDiff(col.day, blk.event.first)),
+											c.ui,
+											blk.event,
+											true,
+											"height",
+											blk.first,
+											blk.last,
+											moja.CN("@container flex size-full rounded-xs", ecBox),
+										) {
+											@eventCalendarBlockText(blk, p.EventSlot, p.TimeFormat)
+										}
+									</div>
+								</div>
+							}
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+}
+
+templ eventCalendarCorner(zoneName string, zoneLoc *time.Location, date time.Time, days []time.Time) {
+	<span class="sticky start-0 z-10 flex items-center justify-end gap-1.5 border-e bg-card pe-2.5 text-muted-foreground">
+		if len(days) > 0 {
+			<span class="tabular-nums">
+				@eventCalendarWeekNumber(days)
+			</span>
+		}
+		if zoneLoc != nil {
+			<span data-slot="event-calendar-zone" aria-hidden="true" class="truncate">
+				{ ecZoneAbbr(zoneLoc, date) }
+			</span>
+			<span class="sr-only">
+				{ moja.T(ctx, "Time zone: %{zone}", "zone", zoneName) }
+			</span>
+		}
+	</span>
+}
+
+templ eventCalendarBlockText(blk ecBlockView, slot func(EventCalendarEvent) templ.Component, format string) {
+	<span
+		data-body
+		style={ templ.SafeCSS(ecTextLines(blk)) }
+		class={ moja.CN(
+			"flex min-w-0 flex-1 px-1.5 leading-4.5",
+			when(blk.short, "items-center gap-1.5"),
+			when(!blk.short, "flex-col pt-1"),
+		) }
+	>
+		if slot != nil {
+			@slot(blk.event.source)
+		} else if blk.short {
+			if ecSigned(blk.event) {
+				@eventCalendarSign(blk.event, "size-1.5", "")
+			}
+			<span class="truncate font-medium">{ blk.event.label }</span>
+			if blk.event.repeats {
+				@eventCalendarAgain("hidden @min-[5rem]:block")
+			}
+			<span data-time class="hidden truncate text-foreground/70 tabular-nums @min-[9rem]:block">
+				{ ecRangeText(ctx, blk.event, format) }
+			</span>
+			if blk.event.badge != "" {
+				@eventCalendarBadge(blk.event.badge)
+			}
+		} else {
+			if len(blk.event.avatars) > 0 {
+				@eventCalendarSign(blk.event, "size-1.5", "mb-0.5")
+			}
+			<span class="flex min-w-0 items-start gap-1.5 font-medium">
+				if len(blk.event.avatars) == 0 && ecSigned(blk.event) {
+					{{
+						signClass := "mt-[0.3125rem]"
+						if blk.event.icon != "" {
+							signClass = "mt-px"
+						}
+					}}
+					@eventCalendarSign(blk.event, "size-1.5", signClass)
+				}
+				<span class={ moja.CN("line-clamp-(--lines) min-w-0 wrap-anywhere", ecWideTitle(format)) }>
+					{ blk.event.label }
+				</span>
+				if blk.event.repeats {
+					@eventCalendarAgain("ms-auto mt-0.5 hidden @min-[5rem]:block")
+				}
+				if blk.event.badge != "" {
+					@eventCalendarBadge(blk.event.badge)
+				}
+			</span>
+			<span
+				data-time
+				class={ moja.CN("hidden truncate text-foreground/70 tabular-nums", when(blk.lines > 1, ecWideTime(format))) }
+			>
+				{ ecRangeText(ctx, blk.event, format) }
+			</span>
+			if blk.event.note != "" && blk.lines > 2 {
+				<span class={ moja.CN("hidden truncate text-foreground/70", ecWideTime(format)) }>
+					{ blk.event.note }
+				</span>
+			}
+		}
+	</span>
+}
+
+// -- Agenda -------------------------------------------------------------------
+
+type ecAgendaDay struct {
+	day    time.Time
+	events []ecEventView
+}
+
+templ eventCalendarAgenda(c ecCalendar) {
+	{{
+		p := c.p
+		var full []ecAgendaDay
+		for i := range p.AgendaDays {
+			d := c.date.AddDate(0, 0, i)
+			evs := ecDayEvents(c.list, d)
+			if len(evs) > 0 {
+				full = append(full, ecAgendaDay{day: d, events: evs})
+			}
+		}
+		noSelect := p.OnSelect.IsZero()
+	}}
+	<div
+		id={ p.ID + "-agenda" }
+		data-slot="event-calendar-agenda"
+		if noSelect {
+			tabindex="0"
+			role="group"
+			aria-labelledby={ p.ID + "-title" }
+		}
+		class={ moja.CN(
+			"min-h-0 flex-1 animate-enter overflow-y-auto text-sm transition-opacity duration-(--motion-base) [scrollbar-width:thin]",
+			when(p.Loading && len(full) > 0, "opacity-60"),
+		) }
+	>
+		if p.Loading && len(full) == 0 {
+			<div class="divide-y">
+				for _, width := range []string{"w-48", "w-36", "w-56", "w-40", "w-52"} {
+					<div class="flex h-14 items-center gap-3 px-4">
+						@Skeleton(SkeletonProps{Class: "h-4 w-28 shrink-0"})
+						@Skeleton(SkeletonProps{Class: moja.CN("ms-9 h-4 max-sm:ms-0", width)})
+					</div>
+				}
+			</div>
+		}
+		if !p.Loading && len(full) == 0 {
+			<div class="flex h-full min-h-40 flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
+				@Icon(IconProps{Name: "calendar", Class: "size-5"})
+				<p>{ moja.T(ctx, "Nothing planned.") }</p>
+			</div>
+		}
+		for _, item := range full {
+			{{ dayISO := item.day.Format("2006-01-02") }}
+			<div id={ p.ID + "-agenda-" + dayISO }>
+				<p
+					id={ p.ID + "-agenda-" + dayISO + "-name" }
+					if item.day.Equal(c.today) {
+						aria-current="date"
+					}
+					class="sticky top-0 z-10 flex items-baseline justify-between gap-4 border-b bg-[color-mix(in_oklab,var(--muted)_60%,var(--card))] px-4 py-2 text-xs"
+				>
+					<span class={ moja.CN("font-semibold", when(item.day.Equal(c.today), "text-primary")) }>
+						{ ecDayName(ctx, ecISOWeekday(item.day)) }
+					</span>
+					<span class="font-medium text-muted-foreground tabular-nums">{ ecWholeDate(ctx, item.day) }</span>
+				</p>
+				<ul role="list" aria-labelledby={ p.ID + "-agenda-" + dayISO + "-name" }>
+					for _, ev := range item.events {
+						<li class="border-b">
+							@eventCalendarPress(
+								p.ID+"-event-"+ev.key+"-"+dayISO,
+								c.ui,
+								ev,
+								false,
+								"",
+								true,
+								true,
+								moja.CN(
+									"flex min-h-10 w-full items-center gap-3 px-4 py-2.5 max-sm:flex-wrap max-sm:gap-y-0.5",
+									when(!noSelect, "transition-colors duration-(--motion-fast) hover:bg-accent/40 active:bg-accent"),
+								),
+							) {
+								<span class="w-40 shrink-0 truncate text-muted-foreground tabular-nums max-sm:w-full max-sm:text-xs">
+									{ ecAgendaTime(ctx, ev, item.day, p.TimeFormat) }
+								</span>
+								if p.EventSlot == nil {
+									{{
+										plain := ev
+										plain.avatars = nil
+										plain.icon = ""
+									}}
+									@eventCalendarSign(plain, "size-2", "")
+									<span class="min-w-0 flex-1 truncate">
+										{ ev.label }
+										if ev.repeats {
+											@eventCalendarAgain("ms-1 inline-block align-[-0.125em]")
+										}
+										if ev.note != "" {
+											<span class="ms-2 text-muted-foreground">{ ev.note }</span>
+										}
+									</span>
+								} else {
+									@eventCalendarSign(ev, "size-2", "")
+									<span class="min-w-0 flex-1">
+										@p.EventSlot(ev.source)
+									</span>
+								}
+							}
+						</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
+}

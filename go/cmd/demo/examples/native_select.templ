@@ -1,0 +1,241 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("native_select/basic", nativeSelectBasic)
+	static("native_select/disabled", nativeSelectDisabled)
+	static("native_select/groups", nativeSelectGroups)
+	static("native_select/invalid", nativeSelectInvalid)
+	static("native_select/looks", nativeSelectLooks)
+	static("native_select/rtl", nativeSelectRtl)
+	static("native_select/with_field", nativeSelectWithField)
+}
+
+func nativeSelectFruits(ctx context.Context) []ui.SelectOption {
+	return []ui.SelectOption{
+		{Label: tr(ctx, "Apple"), Value: "apple"},
+		{Label: tr(ctx, "Banana"), Value: "banana"},
+		{Label: tr(ctx, "Mango"), Value: "mango"},
+		{Label: tr(ctx, "Orange"), Value: "orange"},
+	}
+}
+
+templ nativeSelectBasic() {
+	{{ fruits := nativeSelectFruits(ctx) }}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-fruit"}) {
+				{ tr(ctx, "Fruit") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-fruit", Name: "fruit"},
+				Options: fruits,
+				Prompt:  tr(ctx, "Choose a fruit"),
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				{ tr(ctx, "Small") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "banana"},
+				Size:    "sm",
+				Options: fruits,
+			})
+		</div>
+	</div>
+}
+
+templ nativeSelectDisabled() {
+	{{
+		fruits := []ui.SelectOption{
+			{Label: tr(ctx, "Apple"), Value: "apple"},
+			{Label: tr(ctx, "Banana"), Value: "banana"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-bare", Disabled: true},
+			Options: fruits,
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Fruit")},
+		})
+		<div class="group grid gap-2" data-disabled="true">
+			@ui.Label(ui.LabelProps{For: "example-labelled"}) {
+				{ tr(ctx, "Fruit, dimmed with its select") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-labelled", Value: "banana", Disabled: true},
+				Options: fruits,
+			})
+		</div>
+	</div>
+}
+
+templ nativeSelectGroups() {
+	{{
+		food := []ui.SelectOption{
+			{Label: tr(ctx, "Fruit"), Options: []ui.SelectOption{
+				{Label: tr(ctx, "Apple"), Value: "apple"},
+				{Label: tr(ctx, "Banana"), Value: "banana"},
+				{Label: tr(ctx, "Mango"), Value: "mango"},
+			}},
+			{Label: tr(ctx, "Vegetables"), Options: []ui.SelectOption{
+				{Label: tr(ctx, "Carrot"), Value: "carrot"},
+				{Label: tr(ctx, "Spinach"), Value: "spinach"},
+			}},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-options"}) {
+				{ tr(ctx, "Food, from options") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-options", Name: "food"},
+				Options: food,
+				Prompt:  tr(ctx, "Choose a food"),
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-parts"}) {
+				{ tr(ctx, "Food, from parts") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-parts", Name: "food_parts"},
+			}) {
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: tr(ctx, "Fruit")}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "apple"}) {
+						{ tr(ctx, "Apple") }
+					}
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "banana", Disabled: true}) {
+						{ tr(ctx, "Banana, sold out") }
+					}
+				}
+				@ui.NativeSelectOptgroup(ui.NativeSelectOptgroupProps{Label: tr(ctx, "Vegetables")}) {
+					@ui.NativeSelectOption(ui.NativeSelectOptionProps{Value: "carrot"}) {
+						{ tr(ctx, "Carrot") }
+					}
+				}
+			}
+		</div>
+	</div>
+}
+
+templ nativeSelectInvalid() {
+	{{
+		town := ui.FieldProps{
+			ID: "example-town", Name: "town", Label: tr(ctx, "Town"),
+			Errors: []string{tr(ctx, "Choose a town.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		@ui.Field(town) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: town.Control(),
+				Prompt:  tr(ctx, "Choose a town"),
+				Options: []ui.SelectOption{
+					{Label: "Arusha", Value: "Arusha"},
+					{Label: "Dodoma", Value: "Dodoma"},
+					{Label: "Mbeya", Value: "Mbeya"},
+					{Label: "Mwanza", Value: "Mwanza"},
+				},
+			})
+		}
+	</div>
+}
+
+templ nativeSelectLooks() {
+	{{
+		methods := []ui.SelectOption{
+			{Label: tr(ctx, "Cash"), Value: "cash"},
+			{Label: tr(ctx, "Card"), Value: "card"},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				{ tr(ctx, "Outline") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-outline", Name: "outline"},
+				Variant: "outline",
+				Options: methods,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				{ tr(ctx, "Filled") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+				Options: methods,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				{ tr(ctx, "Underline") }
+			}
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+				Options: methods,
+			})
+		</div>
+	</div>
+}
+
+templ nativeSelectRtl() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-xs">
+		@ui.NativeSelect(ui.NativeSelectProps{
+			Control: ui.Control{ID: "example-city", Name: "city_ar"},
+			Attrs:   templ.Attributes{"aria-label": "المدينة"},
+			Options: []ui.SelectOption{
+				{Label: "دار السلام", Value: "dar"},
+				{Label: "أروشا", Value: "arusha"},
+			},
+		})
+	</div>
+}
+
+templ nativeSelectWithField() {
+	{{
+		countries := []ui.SelectOption{
+			{Label: tr(ctx, "Kenya"), Value: "ke"},
+			{Label: tr(ctx, "Tanzania"), Value: "tz"},
+			{Label: tr(ctx, "Uganda"), Value: "ug"},
+		}
+	}}
+	{{ name := ui.FieldProps{ID: "example-name", Name: "name", Label: tr(ctx, "Name")} }}
+	{{
+		home := ui.FieldProps{
+			ID: "example-home", Name: "home", Value: "tz",
+			Label: tr(ctx, "Home country"), Description: tr(ctx, "Where you live now."),
+		}
+	}}
+	{{
+		work := ui.FieldProps{
+			ID: "example-work", Name: "work",
+			Label: tr(ctx, "Work country"), Errors: []string{tr(ctx, "Choose a country.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(home) {
+			@ui.NativeSelect(ui.NativeSelectProps{Control: home.Control(), Options: countries})
+		}
+		@ui.Field(work) {
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: work.Control(),
+				Options: countries,
+				Prompt:  tr(ctx, "Choose a country"),
+			})
+		}
+	</div>
+}

@@ -1,0 +1,139 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignInSplitProps configures a two-column sign-in form beside an aside panel.
+type SignInSplitProps struct {
+	// ID is required; part ids derive from it.
+	ID            string
+	FormName      string
+	Email         SignInSimpleField
+	Password      SignInSimpleField
+	Remember      bool
+	RememberField SignInSimpleField
+	Code          SignInSimpleField
+	// Step: "credentials" (default) or "code".
+	Step string
+	// OnSubmit or Action is required.
+	OnSubmit      moja.JS
+	OnChange      moja.JS
+	Action        string
+	TriggerAction bool
+	Error         string
+	Loading       bool
+	Disabled      bool
+	Title         string
+	Description   string
+	SubmitLabel   string
+	HideRemember  bool
+	ForgotHref    string
+	CodeLength    int
+	OnBack        moja.JS
+	// AsideSide: "end" (default) or "start".
+	AsideSide string
+	Aside     templ.Component
+	Logo      templ.Component
+	Providers templ.Component
+	Footer    templ.Component
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// SignInSplit renders a sign-in form in one half and an optional aside in the other.
+func SignInSplit(p SignInSplitProps) templ.Component {
+	p.AsideSide = or(p.AsideSide, "end")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignInSplit: needs an ID"))
+	case p.AsideSide != "start" && p.AsideSide != "end":
+		return failed(fmt.Errorf("SignInSplit %q: invalid AsideSide %q (allowed: start, end)", p.ID, p.AsideSide))
+	}
+	return signInSplit(p)
+}
+
+templ signInSplit(p SignInSplitProps) {
+	@SplitLayout(SplitLayoutProps{
+		ID:        p.ID + "-split",
+		AsideSide: p.AsideSide,
+		Aside:     p.Aside,
+		Class:     p.Class,
+		Attrs:     p.Attrs,
+	}) {
+		@SignInSimple(SignInSimpleProps{
+			ID:            p.ID,
+			FormName:      p.FormName,
+			Email:         p.Email,
+			Password:      p.Password,
+			Remember:      p.Remember,
+			RememberField: p.RememberField,
+			Code:          p.Code,
+			Step:          p.Step,
+			OnSubmit:      p.OnSubmit,
+			OnChange:      p.OnChange,
+			Action:        p.Action,
+			TriggerAction: p.TriggerAction,
+			Error:         p.Error,
+			Loading:       p.Loading,
+			Disabled:      p.Disabled,
+			Title:         p.Title,
+			Description:   p.Description,
+			SubmitLabel:   p.SubmitLabel,
+			HideRemember:  p.HideRemember,
+			ForgotHref:    p.ForgotHref,
+			CodeLength:    p.CodeLength,
+			OnBack:        p.OnBack,
+			Logo:          p.Logo,
+			Providers:     p.Providers,
+			Footer:        p.Footer,
+		})
+	}
+}
+
+// SplitLayoutProps configures a two-half container with a form on one side and an aside on the other.
+type SplitLayoutProps struct {
+	ID string
+	// AsideSide: "end" (default) or "start".
+	AsideSide string
+	Aside     templ.Component
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// SplitLayout renders a responsive two-column layout that hides Aside below 48rem.
+func SplitLayout(p SplitLayoutProps) templ.Component {
+	p.AsideSide = or(p.AsideSide, "end")
+	if p.AsideSide != "start" && p.AsideSide != "end" {
+		return failed(fmt.Errorf("SplitLayout %q: invalid AsideSide %q (allowed: start, end)", p.ID, p.AsideSide))
+	}
+	return splitLayout(p)
+}
+
+templ splitLayout(p SplitLayoutProps) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="auth-split"
+		class={ moja.CN("@container grid min-h-svh w-full", p.Class) }
+		{ p.Attrs... }
+	>
+		<div class={ "grid", templ.KV("@3xl:grid-cols-2", p.Aside != nil) }>
+			<div class="flex items-center justify-center p-6 @3xl:p-10">
+				{ children... }
+			</div>
+			if p.Aside != nil {
+				<div
+					data-slot="auth-aside"
+					class={ "relative hidden flex-col justify-end gap-4 overflow-hidden bg-muted p-10 @3xl:flex", templ.KV("@3xl:order-first", p.AsideSide == "start") }
+				>
+					@p.Aside
+				</div>
+			}
+		</div>
+	</div>
+}

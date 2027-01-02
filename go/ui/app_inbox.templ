@@ -1,0 +1,384 @@
+package ui
+
+import (
+	"errors"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AppInboxFolder is one folder link in AppInbox.
+type AppInboxFolder struct {
+	ID    string
+	Label string
+	Icon  string
+	Count int
+	Href  string
+	Patch string
+}
+
+// AppInboxMessage is one message row in AppInbox.
+type AppInboxMessage struct {
+	ID      string
+	From    string
+	Email   string
+	Subject string
+	Preview string
+	Time    string
+	Unread  bool
+	Tags    []string
+	Href    string
+	Patch   string
+	// Data holds caller-specific payload for Body, Actions, and Reply callbacks.
+	Data any
+}
+
+// AppInboxProps configures a three-pane inbox layout: folders, message list, and open message.
+type AppInboxProps struct {
+	// ID is required; part ids derive from it.
+	ID       string
+	Folders  []AppInboxFolder
+	Folder   string
+	Messages []AppInboxMessage
+	Message  *AppInboxMessage
+	// Back is the patch URL back to the list on narrow containers.
+	Back string
+	// Search draws the search input when non-nil.
+	Search   *string
+	OnSearch moja.JS
+	Unread   bool
+	OnUnread moja.JS
+	Loading  bool
+	// Failed shows the default error state when true; Error shows a custom error message.
+	Failed     bool
+	Error      string
+	OnRetry    moja.JS
+	FoldersTop templ.Component
+	Body       func(AppInboxMessage) templ.Component
+	Actions    func(AppInboxMessage) templ.Component
+	Reply      func(AppInboxMessage) templ.Component
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// AppInbox renders an inbox with responsive folder navigation, message list, and reader pane.
+func AppInbox(p AppInboxProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("AppInbox: needs an ID"))
+	}
+	return appInbox(p)
+}
+
+func appInboxInitials(name string) string {
+	parts := strings.Fields(name)
+	if len(parts) > 2 {
+		parts = parts[:2]
+	}
+	var b strings.Builder
+	for _, part := range parts {
+		r, _ := utf8.DecodeRuneInString(part)
+		if r != utf8.RuneError {
+			b.WriteRune(r)
+		}
+	}
+	return strings.ToUpper(b.String())
+}
+
+templ appInbox(p AppInboxProps) {
+	{{
+		heading := moja.T(ctx, "Messages")
+		for _, f := range p.Folders {
+			if f.ID == p.Folder {
+				heading = f.Label
+				break
+			}
+		}
+		unreadVal := "all"
+		if p.Unread {
+			unreadVal = "unread"
+		}
+		hasError := p.Failed || p.Error != ""
+		hasFilter := p.Unread || (p.Search != nil && *p.Search != "")
+	}}
+	<div
+		id={ p.ID }
+		data-slot="app-inbox"
+		class={ moja.CN("@container h-svh w-full bg-background text-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		<div class="flex h-full min-h-0 flex-col @5xl:flex-row">
+			if len(p.Folders) > 0 || p.FoldersTop != nil {
+				<div
+					class={
+						"flex shrink-0 items-center gap-2 border-b p-2 @5xl:w-52 @5xl:flex-col @5xl:items-stretch @5xl:gap-4 @5xl:border-e @5xl:border-b-0 @5xl:p-3",
+						templ.KV("@max-3xl:hidden", p.Message != nil),
+					}
+				>
+					if p.FoldersTop != nil {
+						<div class="shrink-0 @max-5xl:order-last">
+							@p.FoldersTop
+						</div>
+					}
+					<nav
+						aria-label={ moja.T(ctx, "Folders") }
+						class="min-w-0 flex-1 overflow-x-auto p-0.5 @5xl:overflow-visible"
+					>
+						<ul class="flex w-max gap-1 @5xl:w-full @5xl:flex-col">
+							for _, folder := range p.Folders {
+								<li>
+									<a
+										id={ p.ID + "-folder-" + folder.ID }
+										if folder.Patch != "" {
+											{ moja.PatchLink(folder.Patch)... }
+										}
+										if folder.Patch == "" && folder.Href != "" {
+											href={ folder.Href }
+										}
+										if folder.ID == p.Folder {
+											aria-current="page"
+										}
+										class={
+											"flex h-10 items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap outline-none @5xl:h-8 @5xl:px-2",
+											"focus-visible:ring-2 focus-visible:ring-ring",
+											templ.KV("bg-accent font-medium text-accent-foreground", folder.ID == p.Folder),
+											templ.KV("text-muted-foreground hover:bg-accent hover:text-accent-foreground", folder.ID != p.Folder),
+										}
+									>
+										if folder.Icon != "" {
+											@Icon(IconProps{Name: folder.Icon})
+										}
+										{ folder.Label }
+										if folder.Count > 0 {
+											<span class="ms-auto text-xs tabular-nums">
+												{ strconv.Itoa(folder.Count) }
+											</span>
+										}
+									</a>
+								</li>
+							}
+						</ul>
+					</nav>
+				</div>
+			}
+			<div class="flex min-h-0 min-w-0 flex-1">
+				<section
+					aria-labelledby={ p.ID + "-list-title" }
+					if p.Loading {
+						aria-busy="true"
+					}
+					class={
+						"flex min-h-0 w-full shrink-0 flex-col @3xl:w-80 @3xl:border-e",
+						templ.KV("@max-3xl:hidden", p.Message != nil),
+					}
+				>
+					<div class="grid shrink-0 gap-3 border-b p-4">
+						<div class="flex min-h-8 items-center justify-between gap-2">
+							<h1 id={ p.ID + "-list-title" } class="truncate font-semibold">{ heading }</h1>
+							if !p.OnUnread.IsZero() {
+								@SegmentedTabs(SegmentedTabsProps{
+									ID:    p.ID + "-unread",
+									Label: moja.T(ctx, "Which messages"),
+									Items: []SegmentedItem{
+										{Value: "all", Label: moja.T(ctx, "All")},
+										{Value: "unread", Label: moja.T(ctx, "Unread")},
+									},
+									Value:    unreadVal,
+									OnChange: p.OnUnread,
+								})
+							}
+						</div>
+						if p.Search != nil {
+							<form
+								id={ p.ID + "-search" }
+								role="search"
+								{ moja.On("change", p.OnSearch)... }
+								{ moja.On("submit", p.OnSearch)... }
+								class="relative"
+							>
+								@Icon(IconProps{
+									Name:  "search",
+									Class: "pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground",
+								})
+								@Input(InputProps{
+									Control: Control{
+										ID:    p.ID + "-search-q",
+										Name:  "q",
+										Value: *p.Search,
+									},
+									Type:  "search",
+									Class: "ps-8 max-sm:h-10",
+									Attrs: templ.Attributes{
+										"autocomplete": "off",
+										"aria-label":   moja.T(ctx, "Search"),
+										"placeholder":  moja.T(ctx, "Search"),
+										"phx-debounce": "150",
+									},
+								})
+							</form>
+						}
+					</div>
+					<div
+						class="min-h-0 flex-1 overflow-y-auto"
+						tabindex="0"
+						role="group"
+						aria-labelledby={ p.ID + "-list-title" }
+					>
+						if p.Loading {
+							<p role="status" class="sr-only">{ moja.T(ctx, "Loading") }</p>
+							for range 6 {
+								<div class="grid gap-2 border-b p-4">
+									@Skeleton(SkeletonProps{Class: "h-4 w-32"})
+									@Skeleton(SkeletonProps{Class: "h-4 w-48"})
+									@Skeleton(SkeletonProps{Class: "h-4 w-full"})
+								</div>
+							}
+						} else if hasError {
+							@ListError(ListErrorProps{
+								Message: p.Error,
+								OnRetry: p.OnRetry,
+							})
+						} else if len(p.Messages) == 0 && hasFilter {
+							@ListEmpty(ListEmptyProps{
+								Icon:  "search",
+								Title: moja.T(ctx, "No message fits"),
+							})
+						} else if len(p.Messages) == 0 {
+							@ListEmpty(ListEmptyProps{
+								Icon:  "inbox",
+								Title: moja.T(ctx, "No messages"),
+							})
+						} else {
+							<ul class="divide-y">
+								for _, m := range p.Messages {
+									{{ active := p.Message != nil && p.Message.ID == m.ID }}
+									<li>
+										<a
+											id={ p.ID + "-message-" + m.ID }
+											if m.Patch != "" {
+												{ moja.PatchLink(m.Patch)... }
+											}
+											if m.Patch == "" && m.Href != "" {
+												href={ m.Href }
+											}
+											if active {
+												aria-current="true"
+											}
+											class={
+												"grid gap-1 p-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+												templ.KV("bg-accent text-accent-foreground", active),
+												templ.KV("hover:bg-accent/50", !active),
+											}
+										>
+											<span class="flex items-center gap-2">
+												if m.Unread {
+													<span class="size-2 shrink-0 rounded-full bg-primary">
+														<span class="sr-only">{ moja.T(ctx, "Unread") }</span>
+													</span>
+												}
+												<span class={ "min-w-0 flex-1 truncate", templ.KV("font-semibold", m.Unread) }>
+													{ m.From }
+												</span>
+												<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+													{ m.Time }
+												</span>
+											</span>
+											<span class={ "truncate", templ.KV("font-medium", m.Unread) }>{ m.Subject }</span>
+											if m.Preview != "" {
+												<span class="line-clamp-2 text-muted-foreground">
+													{ m.Preview }
+												</span>
+											}
+											if len(m.Tags) > 0 {
+												<span class="mt-1 flex flex-wrap gap-1">
+													for _, tag := range m.Tags {
+														@Badge(BadgeProps{Variant: "outline"}) {
+															{ tag }
+														}
+													}
+												</span>
+											}
+										</a>
+									</li>
+								}
+							</ul>
+						}
+					</div>
+				</section>
+				if p.Message != nil {
+					<article
+						id={ p.ID + "-open" }
+						aria-labelledby={ p.ID + "-subject" }
+						class="flex min-h-0 min-w-0 flex-1 flex-col"
+					>
+						<div class="flex min-h-14 shrink-0 items-center gap-2 border-b px-4 py-2">
+							if p.Back != "" {
+								@Button(ButtonProps{
+									ID:      p.ID + "-back",
+									Patch:   p.Back,
+									Variant: "ghost",
+									Size:    "sm",
+									Class:   "-ms-2 max-sm:h-10 @3xl:hidden",
+									Attrs:   moja.On("mounted", moja.Focus("")),
+								}) {
+									@Icon(IconProps{Name: "arrow-left", Class: "rtl:-scale-x-100"})
+									{ heading }
+								}
+							}
+							if p.Actions != nil {
+								<div class="ms-auto flex items-center gap-1 @3xl:ms-0">
+									@p.Actions(*p.Message)
+								</div>
+							}
+						</div>
+						<div
+							id={ p.ID + "-text-" + p.Message.ID }
+							tabindex="0"
+							role="group"
+							aria-labelledby={ p.ID + "-subject" }
+							class="min-h-0 flex-1 overflow-y-auto"
+						>
+							<header class="flex items-start gap-3 px-4 pt-6 md:px-6">
+								@Avatar(AvatarProps{Class: "size-10", Attrs: templ.Attributes{"aria-hidden": "true"}}) {
+									@AvatarFallback(PartProps{}) {
+										{ appInboxInitials(p.Message.From) }
+									}
+								}
+								<div class="grid min-w-0 flex-1 gap-0.5 text-sm">
+									<h2 id={ p.ID + "-subject" } class="text-base font-semibold text-balance">
+										{ p.Message.Subject }
+									</h2>
+									<p class="truncate">
+										{ p.Message.From }
+										if p.Message.Email != "" {
+											<span class="text-muted-foreground">{ p.Message.Email }</span>
+										}
+									</p>
+								</div>
+								<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+									{ p.Message.Time }
+								</span>
+							</header>
+							<div class="max-w-prose space-y-4 px-4 py-6 text-sm leading-relaxed md:px-6">
+								if p.Body != nil {
+									@p.Body(*p.Message)
+								}
+							</div>
+						</div>
+						if p.Reply != nil {
+							<div class="shrink-0 border-t p-4">
+								@p.Reply(*p.Message)
+							</div>
+						}
+					</article>
+				} else {
+					<div class="hidden min-w-0 flex-1 place-content-center justify-items-center gap-2 p-6 text-center text-sm text-muted-foreground @3xl:grid">
+						@Icon(IconProps{Name: "mail", Class: "size-6"})
+						<p>{ moja.T(ctx, "Choose a message to read it here.") }</p>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+}

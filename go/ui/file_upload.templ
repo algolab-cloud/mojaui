@@ -1,0 +1,394 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	fileUploadArea = "flex w-full flex-col items-center gap-2 rounded-xl border border-dashed " +
+		"border-muted-foreground px-4 py-6 text-center transition-colors " +
+		"motion-reduce:transition-none"
+
+	fileUploadDragging = "[&.phx-drop-target-active]:border-ring [&.phx-drop-target-active]:bg-accent"
+)
+
+// FileUploadProps configures a drop area, file picker, and uploaded file list.
+type FileUploadProps struct {
+	// ID is required; the .FileUpload hook and part ids derive from it.
+	ID string
+	// Upload is required.
+	Upload *moja.Upload
+	// OnCancel is required; sent with phx-value-ref when cancelling, removing, or retrying.
+	OnCancel    moja.JS
+	Label       string
+	Description string
+	// Compact hides the drop area and renders a compact button and file list.
+	Compact bool
+	// HidePreview disables image previews (shown by default).
+	HidePreview bool
+	// Icon is the drop-area icon name (default "upload").
+	Icon     string
+	Animate  bool
+	Disabled bool
+	// Errors are caller-provided messages displayed under the drop area.
+	Errors []string
+	// ErrorText maps an upload error to custom text; empty string keeps the built-in text.
+	ErrorText func(error) string
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// FileUpload renders a file drop target, picker button, and attachment list backed by .FileUpload.
+func FileUpload(p FileUploadProps) templ.Component {
+	p.Icon = or(p.Icon, "upload")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("FileUpload: needs an ID"))
+	case p.Upload == nil:
+		return failed(fmt.Errorf("FileUpload %q: needs an Upload", p.ID))
+	case p.OnCancel.IsZero():
+		return failed(fmt.Errorf("FileUpload %q: needs OnCancel", p.ID))
+	}
+	return fileUpload(p)
+}
+
+func fileUploadKind(mime string) string {
+	switch {
+	case strings.HasPrefix(mime, "image/"):
+		return "image"
+	case strings.HasPrefix(mime, "audio/"):
+		return "file-audio"
+	default:
+		return "file-text"
+	}
+}
+
+func fileUploadDefaultLabel(ctx context.Context, many bool) string {
+	if many {
+		return moja.T(ctx, "Choose files")
+	}
+	return moja.T(ctx, "Choose a file")
+}
+
+func fileUploadDropHint(ctx context.Context, many bool) string {
+	if many {
+		return moja.T(ctx, "or drop them here")
+	}
+	return moja.T(ctx, "or drop it here")
+}
+
+func fileUploadSize(ctx context.Context, bytes int64) string {
+	switch {
+	case bytes < 1_000:
+		return moja.T(ctx, "%{size} B", "size", bytes)
+	case bytes < 1_000_000:
+		return moja.T(ctx, "%{size} KB", "size", rounded(float64(bytes)/1_000, 1))
+	case bytes < 1_000_000_000:
+		return moja.T(ctx, "%{size} MB", "size", rounded(float64(bytes)/1_000_000, 1))
+	default:
+		return moja.T(ctx, "%{size} GB", "size", rounded(float64(bytes)/1_000_000_000, 1))
+	}
+}
+
+func fileUploadDefaultHint(ctx context.Context, u *moja.Upload) string {
+	if u.MaxEntries == 1 {
+		return moja.T(ctx, "Up to %{size}", "size", fileUploadSize(ctx, u.MaxFileSize))
+	}
+	return moja.T(ctx, "At most %{count} files, up to %{size} each",
+		"count", u.MaxEntries,
+		"size", fileUploadSize(ctx, u.MaxFileSize),
+	)
+}
+
+func fileUploadMessage(ctx context.Context, err error, u *moja.Upload, custom func(error) string) string {
+	if custom != nil {
+		if msg := custom(err); msg != "" {
+			return msg
+		}
+	}
+	switch {
+	case errors.Is(err, moja.ErrTooLarge):
+		return moja.T(ctx, "Larger than %{size}", "size", fileUploadSize(ctx, u.MaxFileSize))
+	case errors.Is(err, moja.ErrNotAccepted):
+		return moja.T(ctx, "This kind of file is not allowed")
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return moja.TN(
+			ctx,
+			"Too many files. Choose only %{count}.",
+			"Too many files. Choose at most %{count}.",
+			u.MaxEntries,
+			"count", u.MaxEntries,
+		)
+	default:
+		return moja.T(ctx, "The upload failed")
+	}
+}
+
+func fileUploadIsRefusal(err error) bool {
+	return errors.Is(err, moja.ErrTooLarge) ||
+		errors.Is(err, moja.ErrNotAccepted) ||
+		errors.Is(err, moja.ErrTooManyFiles)
+}
+
+func fileUploadEntryState(u *moja.Upload, e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	case e.Progress() == 0 && errors.Is(u.Err(), moja.ErrTooManyFiles):
+		return "done"
+	case u.Auto || e.Progress() > 0:
+		return "uploading"
+	default:
+		return "done"
+	}
+}
+
+templ fileUpload(p FileUploadProps) {
+	{{
+		u := p.Upload
+		many := u.MaxEntries > 1
+		var allErrors []string
+		if u.Err() != nil {
+			allErrors = append(allErrors, fileUploadMessage(ctx, u.Err(), u, p.ErrorText))
+		}
+		allErrors = append(allErrors, p.Errors...)
+
+		done := 0
+		for _, entry := range u.Entries {
+			if entry.Done {
+				done++
+			}
+		}
+
+		hintID := p.ID + "-hint"
+		errorsID := p.ID + "-errors"
+		pickLabel := or(p.Label, fileUploadDefaultLabel(ctx, many))
+		hint := or(p.Description, fileUploadDefaultHint(ctx, u))
+		dropHint := fileUploadDropHint(ctx, many)
+
+		areaCls := fileUploadArea
+		if p.Compact {
+			areaCls = "flex flex-col items-start gap-1.5 rounded-md border border-transparent"
+		}
+		btnSize := "default"
+		if p.Compact {
+			btnSize = "sm"
+		}
+		btnCls, _ := ButtonClasses("outline", btnSize)
+
+		var describedBy []string
+		if hint != "" {
+			describedBy = append(describedBy, hintID)
+		}
+		if len(allErrors) > 0 {
+			describedBy = append(describedBy, errorsID)
+		}
+		inputAttrs := templ.Attributes{
+			"class":            "peer sr-only",
+			"aria-describedby": strings.Join(describedBy, " "),
+		}
+		if p.Disabled {
+			inputAttrs["disabled"] = true
+		}
+		if len(allErrors) > 0 {
+			inputAttrs["aria-invalid"] = "true"
+		}
+	}}
+	<div
+		id={ p.ID }
+		phx-hook=".FileUpload"
+		data-slot="file-upload"
+		data-name={ u.Name }
+		if u.Auto {
+			data-auto="true"
+		}
+		data-lost={ moja.T(ctx, "The connection was lost. Choose the files again.") }
+		if p.Compact {
+			data-compact="true"
+		}
+		if p.Disabled {
+			data-disabled="true"
+		}
+		class={ moja.CN("flex w-full min-w-0 flex-col gap-3", p.Class) }
+		{ p.Attrs... }
+	>
+		<div
+			data-slot="file-upload-area"
+			if !p.Disabled {
+				phx-drop-target={ u.ID }
+			}
+			class={ moja.CN(
+				areaCls,
+				when(!p.Disabled, fileUploadDragging),
+				when(p.Disabled, "opacity-50"),
+				when(len(allErrors) > 0 && !p.Compact, "border-destructive"),
+			) }
+		>
+			if !p.Compact {
+				@Icon(IconProps{
+					Name: p.Icon,
+					Class: moja.CN(
+						"size-5 text-muted-foreground",
+						when(p.Animate, "transition-[translate,color] duration-(--motion-base) ease-enter in-[.phx-drop-target-active]:-translate-y-1 in-[.phx-drop-target-active]:text-foreground"),
+					),
+				})
+			}
+			<span class="inline-flex">
+				@moja.FileInput(u, inputAttrs)
+				<label
+					for={ u.ID }
+					data-slot="file-upload-button"
+					class={ moja.CN(
+						btnCls,
+						"cursor-pointer max-sm:h-10",
+						"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring peer-disabled:pointer-events-none",
+					) }
+				>
+					{ pickLabel }
+				</label>
+			</span>
+			if !p.Compact {
+				<p class="text-xs text-muted-foreground max-sm:hidden" aria-hidden="true">
+					{ dropHint }
+				</p>
+			}
+			if hint != "" {
+				<p id={ hintID } dir="auto" class="text-xs text-muted-foreground">{ hint }</p>
+			}
+		</div>
+		if len(allErrors) > 0 {
+			<div id={ errorsID } role="alert" class="text-sm text-destructive">
+				for _, msg := range allErrors {
+					<p>{ msg }</p>
+				}
+			</div>
+		}
+		if len(u.Entries) > 0 {
+			<ul class="flex w-full min-w-0 flex-col gap-2">
+				for _, entry := range u.Entries {
+					<li
+						data-slot="file-upload-item"
+						if p.Animate {
+							class="animate-enter"
+						}
+						data-ref={ entry.Ref }
+						data-key={ entry.Name + "|" + strconv.FormatInt(entry.Size, 10) }
+					>
+						@fileUploadItem(p, entry)
+					</li>
+				}
+			</ul>
+		}
+		<div id={ p.ID + "-lost" } phx-update="ignore" class="contents">
+			<p role="alert" data-slot="file-upload-lost" class="text-sm text-destructive empty:hidden"></p>
+		</div>
+		<p class="sr-only" role="status">
+			if done > 0 {
+				{ moja.TN(ctx, "%{count} file uploaded", "%{count} files uploaded", done, "count", done) }
+			}
+		</p>
+	</div>
+}
+
+templ fileUploadItem(p FileUploadProps, entry *moja.UploadEntry) {
+	{{
+		state := fileUploadEntryState(p.Upload, entry)
+		retry := entry.Err != nil && !fileUploadIsRefusal(entry.Err)
+		picture := !p.HidePreview && entry.Err == nil && strings.HasPrefix(entry.Type, "image/")
+		size := "default"
+		if p.Compact {
+			size = "sm"
+		}
+		mediaVariant := "icon"
+		if picture {
+			mediaVariant = "image"
+		}
+		var descAttrs templ.Attributes
+		if entry.Err != nil {
+			descAttrs = templ.Attributes{"role": "alert"}
+		}
+		progress := float64(entry.Progress())
+		cancelLabel := moja.T(ctx, "Remove %{name}", "name", entry.Name)
+		if state == "uploading" {
+			cancelLabel = moja.T(ctx, "Cancel %{name}", "name", entry.Name)
+		}
+	}}
+	@Attachment(AttachmentProps{
+		ID:    p.ID + "-" + entry.Ref,
+		State: state,
+		Size:  size,
+		Class: "w-full",
+	}) {
+		@AttachmentMedia(AttachmentMediaProps{Variant: mediaVariant}) {
+			if picture {
+				@moja.ImagePreview(entry, templ.Attributes{"alt": ""})
+				@Icon(IconProps{
+					Name:  fileUploadKind(entry.Type),
+					Class: "hidden [[hidden]+&]:block",
+					Attrs: templ.Attributes{"data-upload-no-preview": true},
+				})
+			}
+			if !picture && state == "error" {
+				@Icon(IconProps{Name: "circle-alert"})
+			}
+			if !picture && state != "error" {
+				@Icon(IconProps{Name: fileUploadKind(entry.Type)})
+			}
+		}
+		@AttachmentContent(PartProps{}) {
+			@AttachmentTitle(PartProps{}) {
+				{ entry.Name }
+			}
+			@AttachmentDescription(PartProps{Class: "whitespace-normal", Attrs: descAttrs}) {
+				if entry.Err != nil {
+					{ fileUploadMessage(ctx, entry.Err, p.Upload, p.ErrorText) }
+				} else if state == "uploading" {
+					<bdi>{ strconv.Itoa(entry.Progress()) }%</bdi> · <bdi>{ fileUploadSize(ctx, entry.Size) }</bdi>
+				} else {
+					<bdi>{ fileUploadSize(ctx, entry.Size) }</bdi>
+				}
+			}
+			if state == "uploading" {
+				@Progress(ProgressProps{
+					Value: &progress,
+					Label: moja.T(ctx, "Uploading %{name}", "name", entry.Name),
+					Class: "mt-1.5 h-1",
+				})
+			}
+		}
+		@AttachmentActions(PartProps{}) {
+			if retry {
+				@AttachmentAction(AttachmentActionProps{
+					Label:    moja.T(ctx, "Try %{name} again", "name", entry.Name),
+					Class:    "max-sm:size-10",
+					Disabled: p.Disabled,
+					Attrs: moja.Attrs(
+						templ.Attributes{"data-upload-action": "retry", "phx-value-ref": entry.Ref},
+						moja.OnClick(p.OnCancel),
+					),
+				}) {
+					@Icon(IconProps{Name: "rotate-ccw"})
+				}
+			}
+			@AttachmentAction(AttachmentActionProps{
+				Label:    cancelLabel,
+				Class:    "max-sm:size-10",
+				Disabled: p.Disabled,
+				Attrs: moja.Attrs(
+					templ.Attributes{"data-upload-action": "cancel", "phx-value-ref": entry.Ref},
+					moja.OnClick(p.OnCancel),
+				),
+			}) {
+				@Icon(IconProps{Name: "x"})
+			}
+		}
+	}
+}

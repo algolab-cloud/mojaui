@@ -1,0 +1,263 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogBasic() {\n\t<div id=\"example\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-basic\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-basic\", Variant: \"outline\"}) {\n\t\t\t\tDelete account\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-basic\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-basic\"}) {\n\t\t\t\t\t\tAre you absolutely sure?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-basic\"}) {\n\t\t\t\t\t\tThis action cannot be undone. This will permanently delete your account and remove your data from our servers.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-basic\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-basic\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "destructive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogDestructive() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-destructive\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-destructive\", Variant: \"destructive\"}) {\n\t\t\t\tDelete conversation\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-destructive\", Size: \"sm\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t<div class=\"mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive\">\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\", Class: \"size-6\"})\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-destructive\"}) {\n\t\t\t\t\t\tDelete this conversation?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-destructive\"}) {\n\t\t\t\t\t\tThe messages and their files are removed for good.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-destructive\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-destructive\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "live_action": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAlertDialogLiveAction() Example { return &alertDialogLiveAction{project: \"garden\"} }\n\ntype alertDialogLiveAction struct {\n\tcount   int\n\topen    bool\n\ttyped   string\n\tdeleted int\n\tproject string\n}\n\nfunc (a *alertDialogLiveAction) tick(n int) { a.count = n }\n\nfunc (a *alertDialogLiveAction) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\ta.open = e.get(\"open\") == \"true\"\n\t\tif a.open {\n\t\t\ta.typed = \"\"\n\t\t}\n\tcase \"type\":\n\t\ta.typed = e.get(\"confirm[name]\")\n\tcase \"delete\":\n\t\tif a.typed == a.project {\n\t\t\ta.deleted++\n\t\t}\n\t}\n}\n\ntempl (a *alertDialogLiveAction) view() {\n\t{{ matches := a.typed == a.project }}\n\t{{ name := ui.FieldProps{ID: \"alert-live-name\", Name: \"confirm[name]\", Value: a.typed, Label: \"Project name\"} }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-live\", Open: a.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-live\", Variant: \"destructive\"}) {\n\t\t\t\tDelete project\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-live\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-live\"}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Delete the project %v?\", a.project) }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-live\"}) {\n\t\t\t\t\t\tIts files are deleted for everyone. Type its name to confirm.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<form id=\"alert-live-form\" { moja.On(\"change\", moja.Post(\"type\"))... }>\n\t\t\t\t\t@ui.Field(name) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t</form>\n\t\t\t\t<p id=\"alert-live-tick\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", a.count) }\n\t\t\t\t</p>\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-live\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-live\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\tID:       \"alert-live-delete\",\n\t\t\t\t\t\t\tVariant:  \"destructive\",\n\t\t\t\t\t\t\tDisabled: !matches,\n\t\t\t\t\t\t\tAttrs:    moja.OnClick(moja.Post(\"delete\")),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"alert-live-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif a.open {\n\t\t\t\tThe server sees the dialog open.\n\t\t\t} else {\n\t\t\t\tThe server sees the dialog closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"alert-live-deleted\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Deleted on the server: %v\", a.deleted) }\n\t\t</p>\n\t</div>\n}\n",
+  "media": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogMedia() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-media\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-media\", Variant: \"outline\"}) {\n\t\t\t\tShare file\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-media\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t<div class=\"mb-2 flex size-12 items-center justify-center justify-self-center rounded-lg bg-muted sm:justify-self-start\">\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\", Class: \"size-6\"})\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-media\"}) {\n\t\t\t\t\t\tShare this file?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-media\"}) {\n\t\t\t\t\t\tEveryone in the team will be able to read it.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-media\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-media\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tShare\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"p-6\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-rtl\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-rtl\", Variant: \"outline\"}) {\n\t\t\t\tCancel the order\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-rtl\", Attrs: templ.Attributes{\"dir\": \"rtl\"}}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-rtl\"}) {\n\t\t\t\t\t\tCancel the order?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-rtl\"}) {\n\t\t\t\t\t\tThe kitchen has not started on it yet.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-rtl\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tKeep it\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-rtl\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tCancel the order\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_open": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAlertDialogServerOpen() Example { return &alertDialogServerOpen{} }\n\ntype alertDialogServerOpen struct {\n\topen   bool\n\tcloses int\n\tcount  int\n}\n\nfunc (a *alertDialogServerOpen) tick(n int) { a.count = n }\n\nfunc (a *alertDialogServerOpen) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"server-open\":\n\t\ta.open = true\n\tcase \"server-close\":\n\t\ta.open = false\n\tcase \"open-change\":\n\t\ta.open = e.get(\"open\") == \"true\"\n\t\tif !a.open {\n\t\t\ta.closes++\n\t\t}\n\t}\n}\n\ntempl (a *alertDialogServerOpen) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"alert-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"alert-server-open-client\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Open(\"alert-server\")),\n\t\t\t}) {\n\t\t\t\tOpen in the browser\n\t\t\t}\n\t\t</div>\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-server\", Open: a.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-server\", Variant: \"outline\"}) {\n\t\t\t\tOpen\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-server\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-server\"}) {\n\t\t\t\t\t\tLeave without saving?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-server\"}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", a.count) }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-server\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tStay\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tID:      \"alert-server-close\",\n\t\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tClose from the server\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tID:    \"alert-server-close-client\",\n\t\t\t\t\t\tAttrs: moja.OnClick(moja.Close(\"alert-server\")),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tClose in the browser\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"alert-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif a.open {\n\t\t\t\tThe server sees the dialog open.\n\t\t\t} else {\n\t\t\t\tThe server sees the dialog closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"alert-server-closes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Closed by the person: %v\", a.closes) }\n\t\t</p>\n\t</div>\n}\n",
+  "small": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogSmall() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-small\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-small\", Variant: \"outline\"}) {\n\t\t\t\tAllow notifications\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-small\", Size: \"sm\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-small\"}) {\n\t\t\t\t\t\tAllow notifications?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-small\"}) {\n\t\t\t\t\t\tWe tell you when a call is waiting.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-small\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tNot now\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-small\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tAllow\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "small_media": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl alertDialogSmallMedia() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.AlertDialog(ui.AlertDialogProps{ID: \"alert-small-media\"}) {\n\t\t\t@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: \"alert-small-media\", Variant: \"outline\"}) {\n\t\t\t\tSign out\n\t\t\t}\n\t\t\t@ui.AlertDialogContent(ui.AlertDialogContentProps{For: \"alert-small-media\", Size: \"sm\"}) {\n\t\t\t\t@ui.AlertDialogHeader(ui.PartProps{}) {\n\t\t\t\t\t<div class=\"mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-muted\">\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"log-out\", Class: \"size-6\"})\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: \"alert-small-media\"}) {\n\t\t\t\t\t\tSign out?\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: \"alert-small-media\"}) {\n\t\t\t\t\t\tYou will need your password to come back.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AlertDialogFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: \"alert-small-media\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\tStay\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AlertDialogAction(ui.AlertDialogPartProps{For: \"alert-small-media\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\tSign out\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AlertDialog",
+   "call": "AlertDialog(p AlertDialogProps)",
+   "doc": "AlertDialog is a question over the page that must be answered before going on.",
+   "props": "AlertDialogProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogTrigger",
+   "call": "AlertDialogTrigger(p AlertDialogTriggerProps)",
+   "doc": "AlertDialogTrigger is the button that opens the alert dialog.",
+   "props": "AlertDialogTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogContent",
+   "call": "AlertDialogContent(p AlertDialogContentProps)",
+   "doc": "AlertDialogContent is the window. It needs an AlertDialogTitle inside.",
+   "props": "AlertDialogContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogCancel",
+   "call": "AlertDialogCancel(p AlertDialogPartProps)",
+   "doc": "AlertDialogCancel wraps the cancel button. Focus starts on it.",
+   "props": "AlertDialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogAction",
+   "call": "AlertDialogAction(p AlertDialogPartProps)",
+   "doc": "AlertDialogAction wraps the confirming action button.",
+   "props": "AlertDialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogHeader",
+   "call": "AlertDialogHeader(p PartProps)",
+   "doc": "AlertDialogHeader groups the title and description.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogFooter",
+   "call": "AlertDialogFooter(p PartProps)",
+   "doc": "AlertDialogFooter holds the cancel and action buttons.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogTitle",
+   "call": "AlertDialogTitle(p AlertDialogPartProps)",
+   "doc": "AlertDialogTitle names the alert dialog.",
+   "props": "AlertDialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AlertDialogDescription",
+   "call": "AlertDialogDescription(p AlertDialogPartProps)",
+   "doc": "AlertDialogDescription describes the consequence of the action.",
+   "props": "AlertDialogPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

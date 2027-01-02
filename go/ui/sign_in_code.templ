@@ -1,0 +1,164 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignInCodeProps configures a full-page one-time verification code screen.
+type SignInCodeProps struct {
+	// ID is required; part ids derive from it.
+	ID       string
+	FormName string
+	Code     SignInSimpleField
+	// Length is the number of digits (default 6).
+	Length int
+	// Groups splits the digits into groups, e.g. []int{3, 3}. Defaults to []int{Length}.
+	Groups      []int
+	Destination string
+	// OnSubmit is required.
+	OnSubmit moja.JS
+	OnChange moja.JS
+	OnResend moja.JS
+	ResendIn int
+	OnBack   moja.JS
+	Error    string
+	Loading  bool
+	Disabled bool
+	Title    string
+	Logo     templ.Component
+	Note     templ.Component
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// SignInCode renders a verification code page over InputOtp inside AuthPage.
+func SignInCode(p SignInCodeProps) templ.Component {
+	if p.Length <= 0 {
+		p.Length = 6
+	}
+	if len(p.Groups) == 0 {
+		p.Groups = []int{p.Length}
+	}
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignInCode: needs an ID"))
+	case p.OnSubmit.IsZero():
+		return failed(fmt.Errorf("SignInCode %q: needs OnSubmit", p.ID))
+	}
+	return signInCode(p)
+}
+
+templ signInCode(p SignInCodeProps) {
+	{{
+		codeField := FieldProps{
+			ID:          signInSimpleFieldID(p.FormName, "code", p.Code.ID),
+			Name:        signInSimpleFieldName(p.FormName, "code", p.Code.Name),
+			Value:       p.Code.Value,
+			Errors:      p.Code.Errors,
+			Label:       moja.T(ctx, "Verification code"),
+			Description: moja.T(ctx, "Enter the %{count}-digit code.", "count", p.Length),
+			Class:       "items-center text-center [&>*]:w-auto",
+		}
+	}}
+	@AuthPage(AuthPageProps{
+		ID:    p.ID + "-page",
+		Logo:  p.Logo,
+		Note:  p.Note,
+		Class: p.Class,
+		Attrs: p.Attrs,
+	}) {
+		<div id={ p.ID } data-slot="sign-in-code" class="flex flex-col gap-6">
+			<div class="flex flex-col items-center gap-2 text-center">
+				<span class="mb-2 grid size-12 place-items-center rounded-lg bg-muted">
+					@Icon(IconProps{Name: "key-round", Class: "size-6"})
+				</span>
+				<h1 class="text-xl font-semibold tracking-tight">
+					{ or(p.Title, moja.T(ctx, "Enter the code")) }
+				</h1>
+				if p.Destination != "" {
+					<p class="text-sm text-balance text-muted-foreground">
+						{ moja.T(ctx, "We sent it to") }
+						<bdi class="font-medium text-foreground">{ p.Destination }</bdi>
+					</p>
+				}
+			</div>
+			if p.Error != "" {
+				@Alert(AlertProps{
+					ID:      p.ID + "-error",
+					Variant: "destructive",
+					Icon:    Icon(IconProps{Name: "circle-alert"}),
+				}) {
+					@AlertDescription(PartProps{}) {
+						{ p.Error }
+					}
+				}
+			}
+			<form
+				id={ p.ID + "-form" }
+				{ moja.On("submit", p.OnSubmit)... }
+				{ moja.On("change", p.OnChange)... }
+			>
+				<fieldset disabled?={ p.Disabled } class="grid min-w-0 gap-4">
+					@Field(codeField) {
+						@InputOtp(InputOtpProps{
+							Control: Control{
+								ID:          codeField.Control().ID,
+								Name:        codeField.Control().Name,
+								Value:       codeField.Control().Value,
+								Disabled:    p.Disabled,
+								Invalid:     codeField.Control().Invalid,
+								DescribedBy: codeField.Control().DescribedBy,
+							},
+							Length: p.Length,
+							Groups: p.Groups,
+							Attrs: moja.Attrs(
+								templ.Attributes{"required": true},
+								moja.On("mounted", moja.Focus("")),
+							),
+						})
+					}
+					@Button(ButtonProps{
+						Type:    "submit",
+						Loading: p.Loading,
+						Class:   moja.CN("w-full", signInSimpleTouch),
+					}) {
+						{ moja.T(ctx, "Verify") }
+					}
+				</fieldset>
+			</form>
+			if !p.OnResend.IsZero() || !p.OnBack.IsZero() {
+				<div class="grid gap-2">
+					if !p.OnResend.IsZero() {
+						@Button(ButtonProps{
+							ID:       p.ID + "-resend",
+							Variant:  "ghost",
+							Disabled: p.ResendIn > 0 || p.Disabled,
+							Class:    moja.CN("w-full tabular-nums", signInSimpleTouch),
+							Attrs:    moja.OnClick(p.OnResend),
+						}) {
+							if p.ResendIn > 0 {
+								{ moja.T(ctx, "Send a new code in %{seconds} s", "seconds", p.ResendIn) }
+							} else {
+								{ moja.T(ctx, "Send a new code") }
+							}
+						}
+					}
+					if !p.OnBack.IsZero() {
+						@Button(ButtonProps{
+							ID:      p.ID + "-back",
+							Variant: "ghost",
+							Class:   moja.CN("w-full", signInSimpleTouch),
+							Attrs:   moja.OnClick(p.OnBack),
+						}) {
+							@Icon(IconProps{Name: "arrow-left", Class: "rtl:-scale-x-100"})
+							{ moja.T(ctx, "Back") }
+						}
+					}
+				</div>
+			}
+		</div>
+	}
+}

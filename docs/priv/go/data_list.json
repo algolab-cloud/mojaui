@@ -1,0 +1,130 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dataListBasic() {\n\t<div id=\"example\" class=\"max-w-md p-6\">\n\t\t@ui.DataList(ui.DataListProps{ID: \"list-boxed\"}) {\n\t\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\t\tTitle:   \"INV-1042\",\n\t\t\t\tValue:   \"TZS 120,000\",\n\t\t\t\tSub:     \"2 Dec\",\n\t\t\t\tPatch:   \"?id=1042\",\n\t\t\t\tCurrent: true,\n\t\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t\t{Label: \"Customer\", Value: \"Asha\"},\n\t\t\t\t\t{Label: \"Channel\", Value: \"M-Pesa\"},\n\t\t\t\t},\n\t\t\t\tFooterStart: dataListText(\"Paid\"),\n\t\t\t\tFooterEnd:   dataListText(\"10:42\"),\n\t\t\t})\n\t\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\t\tTitle: \"INV-1041\",\n\t\t\t\tValue: \"TZS 45,000\",\n\t\t\t\tSub:   \"1 Dec\",\n\t\t\t\tPatch: \"?id=1041\",\n\t\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t\t{Label: \"Customer\", Value: \"Juma\"},\n\t\t\t\t},\n\t\t\t\tFooterEnd: dataListText(\"16:05\"),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntempl dataListText(s string) {\n\t{ s }\n}\n",
+  "calls": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dataListCalls() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@dataListCallItems(\"data-list-calls\")\n\t</div>\n}\n\ntempl dataListText(s string) {\n\t{ s }\n}\n\ntempl dataListBadge(variant, label string) {\n\t@ui.Badge(ui.BadgeProps{Variant: variant}) {\n\t\t{ label }\n\t}\n}\n\ntempl dataListCallItems(id string) {\n\t@ui.DataList(ui.DataListProps{ID: id}) {\n\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\tTitle: \"Neema Kileo\",\n\t\t\tValue: \"2:14\",\n\t\t\tSub:   \"10 minutes ago\",\n\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t{Label: \"Branch\", Value: \"Central\"},\n\t\t\t},\n\t\t\tFooterStart: dataListBadge(\"secondary\", \"Answered\"),\n\t\t\tFooterEnd:   dataListText(\"09:12\"),\n\t\t})\n\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\tTitle: \"+255 700 000 000\",\n\t\t\tValue: \"0:00\",\n\t\t\tSub:   \"1 hour ago\",\n\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t{Label: \"Branch\", Value: \"North\"},\n\t\t\t},\n\t\t\tFooterStart: dataListBadge(\"destructive\", \"Missed\"),\n\t\t\tFooterEnd:   dataListText(\"08:20\"),\n\t\t})\n\t}\n}\n",
+  "open": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dataListOpen() {\n\t<div id=\"example\" class=\"max-w-md p-6\">\n\t\t@ui.DataList(ui.DataListProps{ID: \"list-open\", Unframed: true}) {\n\t\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\t\tTitle: \"INV-1042\",\n\t\t\t\tValue: \"TZS 120,000\",\n\t\t\t\tSub:   \"2 Dec\",\n\t\t\t\tPatch: \"?id=1042\",\n\t\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t\t{Label: \"Customer\", Value: \"Asha\"},\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\t\tTitle: \"INV-1041\",\n\t\t\t\tValue: \"TZS 45,000\",\n\t\t\t\tSub:   \"1 Dec\",\n\t\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t\t{Label: \"Customer\", Value: \"Juma\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dataListRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-md p-6\">\n\t\t@dataListCallItems(\"data-list-rtl\")\n\t</div>\n}\n\ntempl dataListText(s string) {\n\t{ s }\n}\n\ntempl dataListBadge(variant, label string) {\n\t@ui.Badge(ui.BadgeProps{Variant: variant}) {\n\t\t{ label }\n\t}\n}\n\ntempl dataListCallItems(id string) {\n\t@ui.DataList(ui.DataListProps{ID: id}) {\n\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\tTitle: \"Neema Kileo\",\n\t\t\tValue: \"2:14\",\n\t\t\tSub:   \"10 minutes ago\",\n\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t{Label: \"Branch\", Value: \"Central\"},\n\t\t\t},\n\t\t\tFooterStart: dataListBadge(\"secondary\", \"Answered\"),\n\t\t\tFooterEnd:   dataListText(\"09:12\"),\n\t\t})\n\t\t@ui.DataListItem(ui.DataListItemProps{\n\t\t\tTitle: \"+255 700 000 000\",\n\t\t\tValue: \"0:00\",\n\t\t\tSub:   \"1 hour ago\",\n\t\t\tMeta: []ui.DataListMeta{\n\t\t\t\t{Label: \"Branch\", Value: \"North\"},\n\t\t\t},\n\t\t\tFooterStart: dataListBadge(\"destructive\", \"Missed\"),\n\t\t\tFooterEnd:   dataListText(\"08:20\"),\n\t\t})\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "DataList",
+   "call": "DataList(p DataListProps)",
+   "doc": "DataList renders a stacked list of records for narrow screens.",
+   "props": "DataListProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unframed",
+     "type": "bool",
+     "doc": "Unframed removes the outer border and rounded corners, leaving only rules between items."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DataListItem",
+   "call": "DataListItem(p DataListItemProps)",
+   "doc": "DataListItem renders one record in a DataList.",
+   "props": "DataListItemProps",
+   "fields": [
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Sub",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href makes the title a plain link covering the item."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch makes the title an htmx patch link covering the item."
+    },
+    {
+     "name": "Meta",
+     "type": "[]DataListMeta",
+     "doc": ""
+    },
+    {
+     "name": "FooterStart",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "FooterEnd",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Body",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "DataListMeta",
+   "doc": "DataListMeta is one label/value pair inside a DataListItem.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

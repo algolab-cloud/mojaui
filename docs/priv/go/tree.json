@@ -1,0 +1,169 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTreeBasic() Example { return &treeBasic{folder: \"letters\", open: []string{}} }\n\ntype treeBasic struct {\n\tfolder string\n\topen   []string\n\tcount  int\n}\n\nfunc (t *treeBasic) tick(n int) { t.count = n }\n\nfunc (t *treeBasic) params(q url.Values) {\n\tif open := q.Get(\"open\"); open != \"\" {\n\t\tt.open = strings.Split(open, \",\")\n\t}\n}\n\nfunc (t *treeBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"pick\":\n\t\tt.folder = e.get(\"value\")\n\tcase \"reset\":\n\t\tt.folder = \"letters\"\n\tcase \"open\":\n\t\tt.open = e.all(\"open\")\n\tcase \"all\":\n\t\tt.open = []string{\"office\", \"staff\", \"field\"}\n\t}\n}\n\ntempl (t *treeBasic) view() {\n\t{{ items := treeBasicItems(ctx) }}\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-3\">\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl:      ui.Control{ID: \"tree-basic\", Value: t.folder},\n\t\t\tLabel:        \"Folders\",\n\t\t\tItems:        items,\n\t\t\tOpen:         t.open,\n\t\t\tOnChange:     moja.Post(\"pick\"),\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t})\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tChosen: <span id=\"tree-basic-value\">{ treeFindLabel(items, t.folder) }</span>\n\t\t\t<span id=\"tree-basic-tick\" class=\"sr-only\">{ strconv.Itoa(t.count) }</span>\n\t\t</p>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Open folders: %v\", len(t.open)) }\n\t\t</p>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\tid=\"tree-basic-all\"\n\t\t\tclass=\"min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4\"\n\t\t\t{ moja.OnClick(moja.Post(\"all\"))... }\n\t\t>\n\t\t\tOpen all folders\n\t\t</button>\n\t\t<button\n\t\t\ttype=\"button\"\n\t\t\tid=\"tree-basic-reset\"\n\t\t\tclass=\"min-h-6 justify-self-start rounded-md text-sm underline underline-offset-4\"\n\t\t\t{ moja.OnClick(moja.Post(\"reset\"))... }\n\t\t>\n\t\t\tBack to letters\n\t\t</button>\n\t</div>\n}\n\nfunc treeFindLabel(items []ui.TreeItem, value string) string {\n\tfor _, item := range items {\n\t\tif item.Value == value {\n\t\t\treturn item.Label\n\t\t}\n\t\tif found := treeFindLabel(item.Children, value); found != \"\" {\n\t\t\treturn found\n\t\t}\n\t}\n\treturn \"\"\n}\n\nfunc treeBasicItems(ctx context.Context) []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"office\",\n\t\t\tLabel: \"Office\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{Value: \"letters\", Label: \"Letters\"},\n\t\t\t\t{Value: \"invoices\", Label: \"Invoices\"},\n\t\t\t\t{\n\t\t\t\t\tValue: \"staff\",\n\t\t\t\t\tLabel: \"Staff\",\n\t\t\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t\t\t{Value: \"leave\", Label: \"Leave requests\"},\n\t\t\t\t\t\t{Value: \"contracts\", Label: \"Contracts\"},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tValue: \"field\",\n\t\t\tLabel: \"Field work\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{Value: \"visits\", Label: \"Site visits\"},\n\t\t\t},\n\t\t},\n\t\t{Value: \"archive\", Label: \"Old files\"},\n\t}\n}\n",
+  "lazy": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTreeLazy() Example { return &treeLazy{loaded: map[string]bool{}, failed: map[string]int{}} }\n\ntype treeLazy struct {\n\tloaded map[string]bool\n\tfailed map[string]int\n\tasked  int\n}\n\nfunc (t *treeLazy) handle(e *Event) {\n\tif e.Name == \"load\" {\n\t\tvalue := e.get(\"value\")\n\t\tt.asked++\n\t\tif value == \"west\" && t.failed[value] == 0 {\n\t\t\tt.failed[value] = t.asked\n\t\t} else {\n\t\t\tt.loaded[value] = true\n\t\t\tdelete(t.failed, value)\n\t\t}\n\t}\n}\n\nfunc (t *treeLazy) items(ctx context.Context) []ui.TreeItem {\n\tregions := []struct{ value, label string }{\n\t\t{\"north\", \"Northern region\"},\n\t\t{\"south\", \"Southern region\"},\n\t\t{\"west\", \"Western region\"},\n\t}\n\tout := make([]ui.TreeItem, len(regions))\n\tfor i, r := range regions {\n\t\tif t.loaded[r.value] {\n\t\t\tvillages := make([]ui.TreeItem, 3)\n\t\t\tfor n := 1; n <= 3; n++ {\n\t\t\t\tvillages[n-1] = ui.TreeItem{\n\t\t\t\t\tValue: r.value + \"-\" + strconv.Itoa(n),\n\t\t\t\t\tLabel: fmt.Sprintf(\"Village %v\", n),\n\t\t\t\t}\n\t\t\t}\n\t\t\tout[i] = ui.TreeItem{Value: r.value, Label: r.label, Children: villages}\n\t\t} else {\n\t\t\tfailed := \"\"\n\t\t\tif n := t.failed[r.value]; n > 0 {\n\t\t\t\tfailed = strconv.Itoa(n)\n\t\t\t}\n\t\t\tout[i] = ui.TreeItem{Value: r.value, Label: r.label, Lazy: true, Failed: failed}\n\t\t}\n\t}\n\treturn out\n}\n\ntempl (t *treeLazy) view() {\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl: ui.Control{ID: \"tree-lazy\"},\n\t\t\tLabel:   \"Regions\",\n\t\t\tItems:   t.items(ctx),\n\t\t\tOnLoad:  moja.Post(\"load\"),\n\t\t})\n\t</div>\n}\n",
+  "links": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTreeLinks() Example { return &treeLinks{page: \"settings\"} }\n\ntype treeLinks struct{ page string }\n\nfunc (t *treeLinks) params(q url.Values) {\n\tif p := q.Get(\"page\"); p != \"\" {\n\t\tt.page = p\n\t}\n}\n\ntempl (t *treeLinks) view() {\n\t{{ items := treeLinksItems(ctx) }}\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-3\">\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl: ui.Control{ID: \"tree-links\", Value: t.page},\n\t\t\tLabel:   \"Pages\",\n\t\t\tChoice:  \"none\",\n\t\t\tItems:   items,\n\t\t})\n\t\t<p id=\"tree-links-page\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Open page: %v\", treeFindLabel(items, t.page)) }\n\t\t</p>\n\t</div>\n}\n\nfunc treeFindLabel(items []ui.TreeItem, value string) string {\n\tfor _, item := range items {\n\t\tif item.Value == value {\n\t\t\treturn item.Label\n\t\t}\n\t\tif found := treeFindLabel(item.Children, value); found != \"\" {\n\t\t\treturn found\n\t\t}\n\t}\n\treturn \"\"\n}\n\nfunc treeLinksItems(ctx context.Context) []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"people\",\n\t\t\tLabel: \"People\",\n\t\t\tIcon:  \"users\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{Value: \"members\", Label: \"Members\", Patch: \"?page=members\"},\n\t\t\t\t{Value: \"guests\", Label: \"Guests\", Patch: \"?page=guests\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tValue: \"settings\",\n\t\t\tLabel: \"Settings\",\n\t\t\tIcon:  \"settings\",\n\t\t\tPatch: \"?page=settings\",\n\t\t},\n\t}\n}\n",
+  "looks": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTreeLooks() Example { return &treeLooks{folder: \"letters\", open: []string{\"office\"}} }\n\ntype treeLooks struct {\n\tfolder string\n\topen   []string\n}\n\nfunc (t *treeLooks) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"pick\":\n\t\tt.folder = e.get(\"value\")\n\tcase \"open\":\n\t\tt.open = e.all(\"open\")\n\t}\n}\n\ntempl (t *treeLooks) view() {\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl:      ui.Control{ID: \"tree-looks\", Value: t.folder},\n\t\t\tLabel:        \"Folders\",\n\t\t\tItems:        treeLooksItems(ctx),\n\t\t\tOpen:         t.open,\n\t\t\tGuides:       true,\n\t\t\tSize:         \"sm\",\n\t\t\tAnimate:      true,\n\t\t\tOnChange:     moja.Post(\"pick\"),\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t})\n\t</div>\n}\n\nfunc treeLooksItems(ctx context.Context) []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"office\",\n\t\t\tLabel: \"Office\",\n\t\t\tIcon:  \"folder\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{Value: \"letters\", Label: \"Letters\", Icon: \"file\"},\n\t\t\t\t{Value: \"invoices\", Label: \"Invoices\", Icon: \"file\"},\n\t\t\t\t{\n\t\t\t\t\tValue: \"staff\",\n\t\t\t\t\tLabel: \"Staff\",\n\t\t\t\t\tIcon:  \"folder\",\n\t\t\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t\t\t{Value: \"leave\", Label: \"Leave requests\", Icon: \"file\"},\n\t\t\t\t\t\t{Value: \"contracts\", Label: \"Contracts\", Icon: \"file\"},\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t\t{Value: \"archive\", Label: \"Old files\", Icon: \"file\"},\n\t}\n}\n",
+  "multiple": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTreeMultiple() Example { return &treeMultiple{areas: []string{\"read\"}} }\n\ntype treeMultiple struct {\n\tareas []string\n\tsaved string\n\tused  bool\n}\n\nfunc (t *treeMultiple) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tt.areas = treeChosenAreas(e.all(\"role[areas][]\"))\n\t\tt.used = true\n\tcase \"save\":\n\t\tt.areas = treeChosenAreas(e.all(\"role[areas][]\"))\n\t\tt.used = true\n\t\tt.saved = treeSavedLabels(e.ctx, t.areas)\n\tcase \"all\":\n\t\tt.areas = []string{\"read\", \"write\", \"money\"}\n\t\tt.used = false\n\t}\n}\n\ntempl (t *treeMultiple) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:    \"tree-areas\",\n\t\t\tName:  \"role[areas]\",\n\t\t\tLabel: \"What this role may do\",\n\t\t}\n\t\tif t.used && len(t.areas) == 0 {\n\t\t\tfield.Errors = []string{\"choose at least one\"}\n\t\t}\n\t\tctrl := field.Control()\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-xs\">\n\t\t<form\n\t\t\tid=\"tree-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-4\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.Tree(ui.TreeProps{\n\t\t\t\t\tControl: ctrl,\n\t\t\t\t\tValues:  t.areas,\n\t\t\t\t\tLabel:   \"What this role may do\",\n\t\t\t\t\tChoice:  \"multiple\",\n\t\t\t\t\tItems:   treeMultipleItems(ctx),\n\t\t\t\t})\n\t\t\t}\n\t\t\t<div class=\"flex gap-2\">\n\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\t\tSave\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\tType:    \"button\",\n\t\t\t\t\tID:      \"tree-all\",\n\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"all\")),\n\t\t\t\t}) {\n\t\t\t\t\tChoose all\n\t\t\t\t}\n\t\t\t</div>\n\t\t\tif t.saved != \"\" {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tSaved: <span id=\"tree-saved\">{ t.saved }</span>\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n\nfunc treeFindLabel(items []ui.TreeItem, value string) string {\n\tfor _, item := range items {\n\t\tif item.Value == value {\n\t\t\treturn item.Label\n\t\t}\n\t\tif found := treeFindLabel(item.Children, value); found != \"\" {\n\t\t\treturn found\n\t\t}\n\t}\n\treturn \"\"\n}\n\nfunc treeChosenAreas(raw []string) []string {\n\tvar out []string\n\tfor _, v := range raw {\n\t\tif v != \"\" {\n\t\t\tout = append(out, v)\n\t\t}\n\t}\n\treturn out\n}\n\nfunc treeMultipleItems(ctx context.Context) []ui.TreeItem {\n\treturn []ui.TreeItem{\n\t\t{\n\t\t\tValue: \"records\",\n\t\t\tLabel: \"Records\",\n\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t{Value: \"read\", Label: \"Read\"},\n\t\t\t\t{Value: \"write\", Label: \"Change\"},\n\t\t\t},\n\t\t},\n\t\t{Value: \"money\", Label: \"Payments\"},\n\t}\n}\n\nfunc treeSavedLabels(ctx context.Context, values []string) string {\n\tif len(values) == 0 {\n\t\treturn \"\"\n\t}\n\titems := treeMultipleItems(ctx)\n\tnames := make([]string, len(values))\n\tfor i, v := range values {\n\t\tnames[i] = treeFindLabel(items, v)\n\t}\n\treturn strings.Join(names, \", \")\n}\n",
+  "states": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\n// --- states ---\ntempl treeStates() {\n\t{{\n\t\titems := []ui.TreeItem{\n\t\t\t{Value: \"monthly\", Label: \"Monthly\"},\n\t\t\t{Value: \"yearly\", Label: \"Yearly\", Disabled: true},\n\t\t\t{\n\t\t\t\tValue: \"older\",\n\t\t\t\tLabel: \"Plans\",\n\t\t\t\tChildren: []ui.TreeItem{\n\t\t\t\t\t{Value: \"weekly\", Label: \"Weekly\"},\n\t\t\t\t},\n\t\t\t},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-xs gap-6\">\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl: ui.Control{ID: \"tree-states\"},\n\t\t\tLabel:   \"Plans, one not offered\",\n\t\t\tChoice:  \"multiple\",\n\t\t\tItems:   items,\n\t\t\tValues:  []string{\"monthly\"},\n\t\t})\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl: ui.Control{ID: \"tree-disabled\", Value: \"monthly\", Disabled: true},\n\t\t\tLabel:   \"Plans, closed for changes\",\n\t\t\tItems:   items,\n\t\t})\n\t\t<div class=\"grid gap-1\">\n\t\t\t@ui.Tree(ui.TreeProps{\n\t\t\t\tControl: ui.Control{ID: \"tree-invalid\", Invalid: true, DescribedBy: \"tree-invalid-error\"},\n\t\t\t\tLabel:   \"Plan to renew\",\n\t\t\t\tItems:   items,\n\t\t\t\tClass:   \"rounded-md border border-destructive p-1\",\n\t\t\t})\n\t\t\t<p id=\"tree-invalid-error\" class=\"text-sm text-destructive\">\n\t\t\t\tChoose a plan.\n\t\t\t</p>\n\t\t</div>\n\t\t@ui.Tree(ui.TreeProps{\n\t\t\tControl: ui.Control{ID: \"tree-empty\"},\n\t\t\tLabel:   \"Saved searches\",\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Tree",
+   "call": "Tree(p TreeProps)",
+   "doc": "Tree renders a nested tree view backed by UI SDK's <ui-tree> and the .Tree hook.",
+   "props": "TreeProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values are the checked values when Choice is \"multiple\"."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the tree for assistive technology. Required unless aria-labelledby is in Attrs."
+    },
+    {
+     "name": "Items",
+     "type": "[]TreeItem",
+     "doc": ""
+    },
+    {
+     "name": "Choice",
+     "type": "string",
+     "doc": "single (default), multiple (checkboxes), or none (navigation)."
+    },
+    {
+     "name": "Open",
+     "type": "[]string",
+     "doc": "Open lists expanded branch values when the server owns open state. Nil lets the browser own it."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent when the selection or checked values change."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange is sent when branches expand or collapse, with id and open."
+    },
+    {
+     "name": "OnLoad",
+     "type": "moja.JS",
+     "doc": "OnLoad is sent when a lazy branch opens, with id and value."
+    },
+    {
+     "name": "Guides",
+     "type": "bool",
+     "doc": "Guides draws a vertical guide line down each open branch."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate animates items entering when a branch opens."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged onto <ui-tree>; Attrs are spread on the wrapper."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "TreeItem",
+   "doc": "TreeItem is one node in a Tree.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]TreeItem",
+     "doc": "Children makes this item a branch when non-nil (even if empty)."
+    },
+    {
+     "name": "Lazy",
+     "type": "bool",
+     "doc": "Lazy marks a branch whose children are loaded from the server on first open."
+    },
+    {
+     "name": "Failed",
+     "type": "string",
+     "doc": "Failed marks a lazy branch whose load failed (e.g. \"true\" or an attempt number)."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is an optional Lucide icon name."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href or Patch makes the row a link when Choice is \"none\"."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

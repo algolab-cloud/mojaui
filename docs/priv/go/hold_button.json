@@ -1,0 +1,67 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openHoldButtonBasic() Example { return &holdButtonBasic{} }\n\ntype holdButtonBasic struct {\n\tdeleted int\n}\n\nfunc (h *holdButtonBasic) handle(e *Event) {\n\tif e.Name == \"delete\" {\n\t\th.deleted++\n\t}\n}\n\ntempl (h *holdButtonBasic) view() {\n\t<div id=\"example\" class=\"grid justify-items-start gap-3\">\n\t\t@ui.HoldButton(ui.HoldButtonProps{\n\t\t\tID:        \"example-hold\",\n\t\t\tOnConfirm: moja.Post(\"delete\"),\n\t\t}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"trash-2\"})\n\t\t\t{ \" \" }\n\t\t\tHold to delete\n\t\t}\n\t\t<p role=\"status\" class=\"text-sm text-muted-foreground tabular-nums\">\n\t\t\tDeleted: { strconv.Itoa(h.deleted) }\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "HoldButton",
+   "call": "HoldButton(p HoldButtonProps)",
+   "doc": "HoldButton is a button that acts only after it has been held.",
+   "props": "HoldButtonProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required by the hook."
+    },
+    {
+     "name": "OnConfirm",
+     "type": "moja.JS",
+     "doc": "OnConfirm runs once when held to the end."
+    },
+    {
+     "name": "Duration",
+     "type": "int",
+     "doc": "Duration is how long to hold in milliseconds, 1200 when 0."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "Variant is as on Button, outline by default."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size is as on Button, default by default."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "destructive (default) or primary."
+    },
+    {
+     "name": "AgainText",
+     "type": "string",
+     "doc": "AgainText is announced after a plain click. Defaults to \"Press again to confirm\"."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

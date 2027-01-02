@@ -1,0 +1,252 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbBasic() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tComponents\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tBreadcrumb\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "dropdown": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbDropdown() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"breadcrumb-dropdown-menu\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t\t\t<button\n\t\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\t\tid=\"breadcrumb-dropdown-button\"\n\t\t\t\t\t\t\t\tclass=\"flex items-center gap-1 rounded-md hover:text-foreground\"\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\tComponents\n\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-3.5\"})\n\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\"}) {\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tGuides\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tBlocks\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tCharts\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tBreadcrumb\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "ellipsis": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbEllipsis() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"breadcrumb-levels\", Class: \"flex items-center\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t\t\t<button\n\t\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\t\tid=\"breadcrumb-levels-button\"\n\t\t\t\t\t\t\t\tclass=\"flex items-center gap-1 rounded-md hover:text-foreground\"\n\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t@ui.BreadcrumbEllipsis(ui.BreadcrumbEllipsisProps{\n\t\t\t\t\t\t\t\t\tClass: \"size-4\",\n\t\t\t\t\t\t\t\t\tLabel: \"Show hidden levels\",\n\t\t\t\t\t\t\t\t})\n\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\"}) {\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tDocumentation\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tThemes\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"#\"}) {\n\t\t\t\t\t\t\t\tGitHub\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tComponents\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tBreadcrumb\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "link_component": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbLinkComponent() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{Label: \"Documentation path\"}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"/\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"/components/button\"}) {\n\t\t\t\t\t\tButton\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tBreadcrumb\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tCustomers\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tDetails\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "separator": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbSeparator() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Breadcrumb(ui.BreadcrumbProps{}) {\n\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tHome\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\tComponents\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Content: breadcrumbSlashIcon()})\n\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\tBreadcrumb\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntempl breadcrumbSlashIcon() {\n\t@ui.Icon(ui.IconProps{Name: \"slash\", Class: \"rtl:-scale-x-100\"})\n}\n",
+  "separators": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl breadcrumbSeparators() {\n\t<div id=\"example\" class=\"grid gap-4\">\n\t\tfor i, variant := range breadcrumbSeparatorVariants {\n\t\t\t@ui.Breadcrumb(ui.BreadcrumbProps{Label: fmt.Sprintf(\"Path %v\", i+1)}) {\n\t\t\t\t@ui.BreadcrumbList(ui.PartProps{}) {\n\t\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#home\"}) {\n\t\t\t\t\t\t\tHome\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})\n\t\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.BreadcrumbLink(ui.BreadcrumbLinkProps{Href: \"#reports\"}) {\n\t\t\t\t\t\t\tReports\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.BreadcrumbSeparator(ui.BreadcrumbSeparatorProps{Variant: variant})\n\t\t\t\t\t@ui.BreadcrumbItem(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.BreadcrumbPage(ui.PartProps{}) {\n\t\t\t\t\t\t\tSales\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nvar breadcrumbSeparatorVariants = []string{\"slash\", \"dot\", \"arrow\"}\n",
+  "trail": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl breadcrumbTrail() {\n\t{{\n\t\titems := []ui.BreadcrumbTrailItem{\n\t\t\t{Label: \"Home\", Href: \"#home\"},\n\t\t\t{Label: \"Reports\", Href: \"#reports\"},\n\t\t\t{Label: \"Sales\", Href: \"#sales\"},\n\t\t\t{Label: \"Northern region\", Href: \"#north\"},\n\t\t\t{Label: \"Orders by month\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid gap-6\">\n\t\t@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{\n\t\t\tID:    \"example-long\",\n\t\t\tMax:   3,\n\t\t\tItems: items,\n\t\t})\n\t\t@ui.BreadcrumbTrail(ui.BreadcrumbTrailProps{\n\t\t\tID:        \"example-short\",\n\t\t\tLabel:     \"Reports\",\n\t\t\tSeparator: \"slash\",\n\t\t\tItems:     items[:3],\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Breadcrumb",
+   "call": "Breadcrumb(p BreadcrumbProps)",
+   "doc": "Breadcrumb wraps a BreadcrumbList in a labelled nav element.",
+   "props": "BreadcrumbProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the nav. Defaults to \"Breadcrumb\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbList",
+   "call": "BreadcrumbList(p PartProps)",
+   "doc": "BreadcrumbList is the ordered list of items and separators.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbItem",
+   "call": "BreadcrumbItem(p PartProps)",
+   "doc": "BreadcrumbItem is one level of the path.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbLink",
+   "call": "BreadcrumbLink(p BreadcrumbLinkProps)",
+   "doc": "BreadcrumbLink renders a link to a parent level.",
+   "props": "BreadcrumbLinkProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbPage",
+   "call": "BreadcrumbPage(p PartProps)",
+   "doc": "BreadcrumbPage is the current page: not a link, with aria-current=\"page\".",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbSeparator",
+   "call": "BreadcrumbSeparator(p BreadcrumbSeparatorProps)",
+   "doc": "BreadcrumbSeparator draws a decorative separator between breadcrumb items.",
+   "props": "BreadcrumbSeparatorProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "chevron (default), slash, dot or arrow. Ignored when Content is set."
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content replaces the default mark icon."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbTrail",
+   "call": "BreadcrumbTrail(p BreadcrumbTrailProps)",
+   "doc": "BreadcrumbTrail renders a breadcrumb path from a slice, folding long middle runs.",
+   "props": "BreadcrumbTrailProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; the ellipsis and hidden levels derive their ids from it."
+    },
+    {
+     "name": "Items",
+     "type": "[]BreadcrumbTrailItem",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "int",
+     "doc": "Max is the maximum visible levels before folding (default 4, at least 2)."
+    },
+    {
+     "name": "Separator",
+     "type": "string",
+     "doc": "chevron (default), slash, dot or arrow."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the nav."
+    },
+    {
+     "name": "ExpandLabel",
+     "type": "string",
+     "doc": "ExpandLabel names the ellipsis button. Defaults to \"Show the full path\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BreadcrumbEllipsis",
+   "call": "BreadcrumbEllipsis(p BreadcrumbEllipsisProps)",
+   "doc": "BreadcrumbEllipsis stands for omitted levels, typically inside a menu trigger.",
+   "props": "BreadcrumbEllipsisProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the screen-reader text. Defaults to \"More\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "BreadcrumbTrailItem",
+   "doc": "BreadcrumbTrailItem is one level in a BreadcrumbTrail. The last item is the current page.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

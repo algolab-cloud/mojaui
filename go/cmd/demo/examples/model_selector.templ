@@ -1,0 +1,120 @@
+package examples
+
+import (
+	"context"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("model_selector/demo", func() Example {
+		return &modelSelectorDemo{model: "balanced", effort: "medium"}
+	})
+}
+
+type modelSelectorChoice struct {
+	value string
+	name  string
+	note  string
+}
+
+func modelSelectorModels(ctx context.Context) []modelSelectorChoice {
+	return []modelSelectorChoice{
+		{value: "quick", name: tr(ctx, "Quick"), note: tr(ctx, "Short questions")},
+		{value: "balanced", name: tr(ctx, "Balanced"), note: tr(ctx, "Most work")},
+		{value: "deep", name: tr(ctx, "Deep"), note: tr(ctx, "Long and hard problems")},
+	}
+}
+
+func modelSelectorEfforts(ctx context.Context) []modelSelectorChoice {
+	return []modelSelectorChoice{
+		{value: "low", name: tr(ctx, "Low")},
+		{value: "medium", name: tr(ctx, "Medium")},
+		{value: "high", name: tr(ctx, "High")},
+	}
+}
+
+func modelSelectorName(choices []modelSelectorChoice, value string) string {
+	for _, c := range choices {
+		if c.value == value {
+			return c.name
+		}
+	}
+	return ""
+}
+
+type modelSelectorDemo struct {
+	model  string
+	effort string
+	sent   string
+}
+
+func (m *modelSelectorDemo) handle(e *Event) {
+	switch e.Name {
+	case "model":
+		if v := e.get("value"); v != "" {
+			m.model = v
+		}
+	case "effort":
+		if v := e.get("value"); v != "" {
+			m.effort = v
+		}
+	case "ask":
+		m.sent = tr(e.ctx, "Sent to %{model}, effort: %{effort}.",
+			"model", modelSelectorName(modelSelectorModels(e.ctx), m.model),
+			"effort", modelSelectorName(modelSelectorEfforts(e.ctx), m.effort),
+		)
+	}
+}
+
+templ modelSelectorMenu(id, label, event, value string, choices []modelSelectorChoice) {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+			@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "sm"}) {
+				<span class="sr-only">{ label }:</span>
+				{ modelSelectorName(choices, value) }
+				@ui.Icon(ui.IconProps{Name: "chevron-down"})
+			}
+		}
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end", Class: "w-52"}) {
+			@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {
+				{ label }
+			}
+			@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{
+				Name:     event,
+				Value:    value,
+				OnChange: moja.Post(event),
+			}) {
+				for _, c := range choices {
+					@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: c.value}) {
+						<span class="grid">
+							{ c.name }
+							if c.note != "" {
+								<span class="text-xs text-muted-foreground">{ c.note }</span>
+							}
+						</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ modelSelectorTools(model, effort string) {
+	<div class="flex">
+		@modelSelectorMenu("example-model", tr(ctx, "Model"), "model", model, modelSelectorModels(ctx))
+		@modelSelectorMenu("example-effort", tr(ctx, "Effort"), "effort", effort, modelSelectorEfforts(ctx))
+	</div>
+}
+
+templ (m *modelSelectorDemo) view() {
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask"},
+			OnSubmit: moja.Post("ask"),
+			Tools:    modelSelectorTools(m.model, m.effort),
+		})
+		<p role="status" class="min-h-5 text-sm text-muted-foreground">{ m.sent }</p>
+	</div>
+}

@@ -4,7 +4,7 @@ defmodule MojaUIDocs.Highlight do
   registry's `code_block`. No JavaScript and no dependency.
 
   `lines/2` returns the lines, each a list of `{class, text}` tokens. It knows
-  Elixir with `~H` inside it, HEEx, shell, CSS, JavaScript, JSON and diffs. Any
+  Elixir with `~H` inside it, HEEx, Go and templ, shell, CSS, JavaScript, JSON and diffs. Any
   other language is plain text. It is a scanner, not a parser: a sample that it
   reads wrongly loses a colour, never a character.
 
@@ -20,6 +20,9 @@ defmodule MojaUIDocs.Highlight do
   @script_words ~w(import from export default const let var function return if else for of in new
     class extends async await null true false undefined this throw try catch)
 
+  @go_words ~w(package import func templ type struct interface map chan var const return if else
+    for range switch case default break continue go defer select nil true false)
+
   @doc "The lines of `code`, each a list of `{class, text}`."
   @spec lines(String.t(), String.t() | nil) :: [[token()]]
   def lines(code, lang) do
@@ -34,6 +37,7 @@ defmodule MojaUIDocs.Highlight do
   defp tokens(code, lang) when lang in ["heex", "html", "eex"], do: scan(code, :heex)
   defp tokens(code, lang) when lang in ["bash", "sh", "shell", "console"], do: shell(code)
   defp tokens(code, lang) when lang in ["js", "javascript", "json"], do: script(code, [])
+  defp tokens(code, lang) when lang in ["go", "templ"], do: go(code, [])
   defp tokens(code, "css"), do: css(code, [])
   defp tokens(code, "diff"), do: diff(code)
   defp tokens(code, _lang), do: [{nil, code}]
@@ -262,6 +266,56 @@ defmodule MojaUIDocs.Highlight do
     cond do
       text in @script_words -> {"hl-k", text}
       String.starts_with?(after_text(code, text), "(") -> {"hl-f", text}
+      true -> {nil, text}
+    end
+  end
+
+  # Go, and templ: Go with HTML in it. `children...` and `{ name }` are Go as well.
+  defp go("", acc), do: Enum.reverse(acc)
+
+  defp go(code, acc) do
+    token =
+      cond do
+        text = match(~r/\A\s+/, code) ->
+          {nil, text}
+
+        text = match(~r/\A(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)/, code) ->
+          {"hl-c", text}
+
+        text = match(~r/\A(?:"(?:\\.|[^"\\\n])*"|`[^`]*`|'(?:\\.|[^'\\\n])+')/, code) ->
+          {"hl-s", text}
+
+        text = match(~r/\A<\/?[A-Za-z][\w-]*/, code) ->
+          {"hl-t", text}
+
+        text = match(~r/\A\/?>/, code) ->
+          {"hl-t", text}
+
+        text = match(~r/\A@[A-Za-z_][\w.]*/, code) ->
+          {"hl-t", text}
+
+        text = match(~r/\A[a-z][\w-]*(?==[{"])/, code) ->
+          {"hl-f", text}
+
+        text = match(~r/\A[A-Za-z_]\w*/u, code) ->
+          go_word(text, code)
+
+        text = match(~r/\A\d[\w.]*/, code) ->
+          {"hl-n", text}
+
+        true ->
+          {nil, String.first(code)}
+      end
+
+    go(after_text(code, elem(token, 1)), [token | acc])
+  end
+
+  defp go_word(text, code) do
+    cond do
+      # `templ` is a package as well: `templ.Attributes`.
+      text in @go_words and not String.starts_with?(after_text(code, text), ".") -> {"hl-k", text}
+      String.starts_with?(after_text(code, text), "(") -> {"hl-f", text}
+      text =~ ~r/\A[A-Z]/ -> {"hl-n", text}
       true -> {nil, text}
     end
   end

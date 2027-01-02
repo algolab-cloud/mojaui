@@ -1,0 +1,281 @@
+package parity
+
+import (
+	"errors"
+	"fmt"
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+type dataTableCaseRow struct {
+	id     string
+	name   string
+	city   string
+	amount int
+	active bool
+}
+
+type dataTableCaseTree struct {
+	id   string
+	name string
+	kids []dataTableCaseTree
+}
+
+func init() {
+	rows := []dataTableCaseRow{
+		{id: "1", name: "Amina", city: "Arusha", amount: 1200, active: true},
+		{id: "2", name: "Baraka", city: "Moshi", amount: 850, active: false},
+		{id: "3", name: "Neema", city: "Tanga", amount: 2400, active: true},
+	}
+	rowKey := func(r dataTableCaseRow) string { return r.id }
+	nameCol := ui.DataTableCol[dataTableCaseRow]{
+		Label: "Name",
+		Cell:  func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.name) },
+	}
+	cityCol := ui.DataTableCol[dataTableCaseRow]{
+		Label: "City",
+		Cell:  func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.city) },
+	}
+
+	drawn["data_table"] = func(name string) templ.Component {
+		switch name {
+		case "plain":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:     "dt",
+				Label:  "People",
+				Rows:   rows,
+				RowKey: rowKey,
+				Columns: []ui.DataTableCol[dataTableCaseRow]{
+					{Label: "Name", Mobile: "title", Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.name) }},
+					{Label: "City", Mobile: "hidden", Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.city) }},
+					{Label: "Amount", Align: "end", Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(strconv.Itoa(r.amount)) }},
+				},
+			})
+		case "empty default":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Rows:    nil,
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "loading":
+			q := moja.NewTableQuery(moja.TableQueryOptions{PageSize: 2, Selected: []string{"1"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Query:   &q,
+				Loading: true,
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "error custom with retry":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Error:   "Server unreachable",
+				OnRetry: moja.Post("retry"),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "selected partial and bulk":
+			q := moja.NewTableQuery(moja.TableQueryOptions{PageSize: 2, Selected: []string{"1"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:       "dt",
+				Label:    "People",
+				Rows:     rows,
+				Query:    &q,
+				RowKey:   rowKey,
+				OnSelect: moja.Post("select"),
+				OnPage:   moja.Post("page"),
+				Columns:  []ui.DataTableCol[dataTableCaseRow]{nameCol, cityCol},
+				Bulk:     func(keys []string) templ.Component { return dataTableCaseBulk(len(keys)) },
+			})
+		case "selected all and csv export":
+			q := moja.NewTableQuery(moja.TableQueryOptions{Selected: []string{"1", "2", "3"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:            "dt",
+				Label:         "People",
+				Rows:          rows,
+				Query:         &q,
+				RowKey:        rowKey,
+				OnSelect:      moja.Post("select"),
+				OnExport:      moja.Post("export"),
+				ExportFormats: []string{"csv"},
+				Columns:       []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "editable draft and refused":
+			q := moja.NewTableQuery(moja.TableQueryOptions{})
+			q = q.Edit(url.Values{"id": {"1"}, "column": {"name"}, "value": {"Amina K."}}, func(_, _, v string) (any, error) {
+				return v, nil
+			})
+			q = q.Edit(url.Values{"id": {"2"}, "column": {"amount"}, "value": {"-5"}}, func(_, _, _ string) (any, error) {
+				return nil, errors.New("Must be positive")
+			})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:        "dt",
+				Label:     "People",
+				Rows:      rows,
+				Query:     &q,
+				RowKey:    rowKey,
+				OnEdit:    moja.Post("edit"),
+				OnSave:    moja.Post("save"),
+				OnDiscard: moja.Post("discard"),
+				ApplyDrafts: func(r dataTableCaseRow, drafts map[string]any) dataTableCaseRow {
+					if s, ok := drafts["name"].(string); ok {
+						r.name = s
+					}
+					return r
+				},
+				Columns: []ui.DataTableCol[dataTableCaseRow]{
+					{Label: "Name", Key: "name", Editable: "text", Field: func(r dataTableCaseRow) any { return r.name }, Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.name) }},
+					{Label: "Amount", Key: "amount", Editable: "number", Align: "end", Field: func(r dataTableCaseRow) any { return r.amount }, Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(strconv.Itoa(r.amount)) }},
+					{Label: "Active", Key: "active", Editable: "switch", Field: func(r dataTableCaseRow) any { return r.active }},
+				},
+			})
+		case "filters slot and inline filters":
+			q := moja.NewTableQuery(moja.TableQueryOptions{FilterKeys: []string{"name", "city"}})
+			q = q.Filter(url.Values{"filter[name][has]": {"a"}, "filter[city][is]": {"Arusha"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:       "dt",
+				Label:    "People",
+				Rows:     rows,
+				Query:    &q,
+				RowKey:   rowKey,
+				OnFilter: moja.Post("filter"),
+				Filters:  dataTableCaseFilters(),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{
+					{Label: "Name", Key: "name", FilterText: true, Field: func(r dataTableCaseRow) any { return r.name }, Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.name) }},
+					{
+						Label: "City", Key: "city",
+						FilterOptions: []ui.SelectOption{{Label: "Arusha", Value: "Arusha"}, {Label: "Moshi", Value: "Moshi"}},
+						Field:         func(r dataTableCaseRow) any { return r.city },
+						Cell:          func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.city) },
+					},
+				},
+			})
+		case "view overrides and resizable":
+			q := moja.NewTableQuery(moja.TableQueryOptions{Columns: "city,-amount,name", Size: "sm", Striped: new(true), Lines: "cells"})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:        "dt",
+				Label:     "People",
+				Rows:      rows,
+				Query:     &q,
+				RowKey:    rowKey,
+				OnView:    moja.Post("view"),
+				Resizable: true,
+				Columns: []ui.DataTableCol[dataTableCaseRow]{
+					{Label: "Name", Key: "name", Always: true, Width: 180, Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.name) }},
+					{Label: "City", Key: "city", Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(r.city) }},
+					{Label: "Amount", Key: "amount", Align: "end", Cell: func(r dataTableCaseRow) templ.Component { return dataTableCaseText(strconv.Itoa(r.amount)) }},
+				},
+			})
+		case "groups closed with total and group_count":
+			q := moja.NewTableQuery(moja.TableQueryOptions{GroupsClosed: true})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:         "dt",
+				Label:      "People",
+				Rows:       rows,
+				Total:      new(10),
+				Query:      &q,
+				RowKey:     rowKey,
+				GroupBy:    func(r dataTableCaseRow) string { return r.city },
+				GroupCount: func(string) int { return 3 },
+				OnGroup:    moja.Post("group"),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{
+					nameCol,
+					{
+						Label:            "Amount",
+						Align:            "end",
+						SubtotalForGroup: func(_ []dataTableCaseRow, key string) string { return key + ": 100" },
+						Cell:             func(r dataTableCaseRow) templ.Component { return dataTableCaseText(strconv.Itoa(r.amount)) },
+					},
+				},
+			})
+		case "pinned top and bottom":
+			q := moja.NewTableQuery(moja.TableQueryOptions{Pins: map[string]string{"1": "top", "3": "bottom"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:          "dt",
+				Label:       "People",
+				Rows:        rows,
+				Query:       &q,
+				RowKey:      rowKey,
+				ScrollClass: "max-h-60",
+				Columns:     []ui.DataTableCol[dataTableCaseRow]{nameCol, cityCol},
+			})
+		case "tree without guides":
+			tree := []dataTableCaseTree{{id: "p1", name: "Parent", kids: []dataTableCaseTree{{id: "c1", name: "Child"}}}}
+			q := moja.NewTableQuery(moja.TableQueryOptions{OpenBranches: []string{"p1"}})
+			return ui.DataTable(ui.DataTableProps[dataTableCaseTree]{
+				ID:         "dt",
+				Label:      "Tasks",
+				Rows:       tree,
+				Query:      &q,
+				RowKey:     func(r dataTableCaseTree) string { return r.id },
+				Children:   func(r dataTableCaseTree) []dataTableCaseTree { return r.kids },
+				OnBranch:   moja.Post("branch"),
+				HideGuides: true,
+				Columns: []ui.DataTableCol[dataTableCaseTree]{
+					{Label: "Name", Cell: func(r dataTableCaseTree) templ.Component { return dataTableCaseText(r.name) }},
+				},
+			})
+		case "more loading":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Rows:    rows,
+				RowKey:  rowKey,
+				More:    "loading",
+				OnMore:  moja.Post("more"),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "more end":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Rows:    rows,
+				RowKey:  rowKey,
+				More:    "end",
+				OnMore:  moja.Post("more"),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "more error":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:      "dt",
+				Label:   "People",
+				Rows:    rows,
+				RowKey:  rowKey,
+				More:    "error",
+				OnMore:  moja.Post("more"),
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		case "non-word row key and row_attrs":
+			return ui.DataTable(ui.DataTableProps[dataTableCaseRow]{
+				ID:     "dt",
+				Label:  "People",
+				Rows:   []dataTableCaseRow{{id: "a/b c", name: "Amina"}},
+				RowKey: rowKey,
+				RowAttrs: func(dataTableCaseRow) templ.Attributes {
+					return templ.Attributes{"class": "bg-accent/20", "data-mark": "yes"}
+				},
+				Columns: []ui.DataTableCol[dataTableCaseRow]{nameCol},
+			})
+		default:
+			return nil
+		}
+	}
+}
+
+templ dataTableCaseText(s string) {
+	{ s }
+}
+
+templ dataTableCaseBulk(n int) {
+	@ui.Button(ui.ButtonProps{Size: "sm", Variant: "outline"}) {
+		{ fmt.Sprintf("Archive %d", n) }
+	}
+}
+
+templ dataTableCaseFilters() {
+	<p class="text-xs text-muted-foreground">Active filters</p>
+}

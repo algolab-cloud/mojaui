@@ -158,6 +158,14 @@ export function appPath(address: string | URL): string {
 export const at = (wanted: RegExp) => (url: URL) => wanted.test(appPath(url));
 
 const CONNECTED = "[data-phx-main].phx-connected";
+
+/**
+ * The Go edition (`playwright.go.config.ts`) has no LiveView to wait for: its page
+ * is ready once the widgets on it are defined and the hooks have mounted. Its
+ * server speaks only when it is asked, so an example with a tick asks for one
+ * each second. There is no socket, so a test of a lost one is skipped.
+ */
+export const htmx = !!process.env.E2E_HTMX;
 const AXE_TAGS = [
   "wcag2a",
   "wcag2aa",
@@ -189,6 +197,15 @@ export async function applyTheme(page: Page, theme: Theme): Promise<void> {
 // the socket late. No component is judged by this wait, and a page that never
 // connects still fails.
 export async function waitConnected(page: Page): Promise<void> {
+  if (htmx) {
+    await page.waitForFunction(
+      () =>
+        (window as any).__mojaUI?.isReady() &&
+        (window as any).mojaHTMX?.ready() &&
+        !document.querySelector("[data-moja-el]:not(:defined)"),
+    );
+    return;
+  }
   await expect(page.locator(CONNECTED)).toBeAttached({ timeout: 15_000 });
 }
 
@@ -282,6 +299,7 @@ export async function forEachTheme(
 // Server state
 
 export async function reconnect(page: Page): Promise<void> {
+  base.skip(htmx, "the Go edition has no socket to lose");
   await page.evaluate(() => (window as any).liveSocket.disconnect());
   await expect(page.locator(CONNECTED)).toHaveCount(0);
   await page.evaluate(() => (window as any).liveSocket.connect());
@@ -356,6 +374,12 @@ async function trackSocket(page: Page): Promise<void> {
   if (diffFrames.has(page)) return;
   const counter = { count: 0 };
   diffFrames.set(page, counter);
+  if (htmx) {
+    page.on("requestfinished", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/tick")) counter.count += 1;
+    });
+    return;
+  }
   const listen = staticBase === undefined ? onServerMessage : onPageMessage;
   await listen(page, (raw) => {
     try {

@@ -1,0 +1,100 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strings"
+)
+
+// Control is what ties a control to its form and to its Field. Take it from
+// FieldProps.Control, or fill it in for a control that stands alone.
+type Control struct {
+	ID    string
+	Name  string
+	Value string
+	// DescribedBy holds the ids of the description and of the error.
+	DescribedBy string
+	Invalid     bool
+	Disabled    bool
+}
+
+// InputProps: a control with no Field needs a name for assistive technology, a
+// Label or an aria-label in Attrs.
+type InputProps struct {
+	Control
+	// Type is one of the text-like types of an input. text is the default.
+	Type string
+	// Variant: outline, filled or underline.
+	Variant string
+	// Size: sm, default or lg.
+	Size  string
+	Class string
+	// Attrs are spread on the input: placeholder, autocomplete, required, hx-*.
+	Attrs templ.Attributes
+}
+
+var inputStyles = moja.Variants{
+	Base: "w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base " +
+		"shadow-xs transition-[color,box-shadow] outline-none " +
+		"selection:bg-primary selection:text-primary-foreground " +
+		"file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium " +
+		"file:text-foreground placeholder:text-muted-foreground " +
+		"disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 " +
+		"md:text-sm dark:bg-input/30 " +
+		"focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"aria-invalid:focus-visible:ring-destructive dark:aria-invalid:ring-destructive/40",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "outline", Values: map[string]string{
+			"outline":   "",
+			"filled":    "border-transparent bg-muted shadow-none dark:bg-input/50",
+			"underline": "rounded-b-none border-x-0 border-t-0 border-muted-foreground px-1 shadow-none dark:bg-transparent",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "h-9 file:h-7",
+			"sm":      "h-8 file:h-6",
+			"lg":      "h-10 file:h-8 md:text-base",
+		}},
+	},
+}
+
+var inputTypes = []string{"text", "email", "password", "number", "search", "tel", "url", "date", "time", "datetime-local", "file"}
+
+// Input is a single-line text field.
+func Input(p InputProps) templ.Component {
+	p.Type = or(p.Type, "text")
+	if !slices.Contains(inputTypes, p.Type) {
+		return failed(fmt.Errorf("Input: Type %q must be one of %s", p.Type, strings.Join(inputTypes, ", ")))
+	}
+	classes, err := inputStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Input: %w", err))
+	}
+	return input(p, moja.CN(classes, p.Class))
+}
+
+templ input(p InputProps, classes string) {
+	<input
+		type={ p.Type }
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		if p.Name != "" {
+			name={ p.Name }
+		}
+		if p.Value != "" && p.Type != "file" {
+			value={ p.Value }
+		}
+		disabled?={ p.Disabled }
+		data-slot="input"
+		class={ classes }
+		if p.DescribedBy != "" {
+			aria-describedby={ p.DescribedBy }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	/>
+}

@@ -1,0 +1,647 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// Scheduler renders a resource planning board across hours, days, weeks or a month.
+func Scheduler(p SchedulerProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Scheduler: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("Scheduler %q: needs a Label", p.ID))
+	}
+	p.View = or(p.View, "week")
+	if !slices.Contains(schedulerViews, p.View) {
+		return failed(fmt.Errorf("Scheduler %q: View %q must be day, week, weeks or month", p.ID, p.View))
+	}
+	if p.Views == nil {
+		p.Views = schedulerViews
+	}
+	p.TimeFormat = or(p.TimeFormat, "24")
+	if p.TimeFormat != "24" && p.TimeFormat != "12" {
+		return failed(fmt.Errorf("Scheduler %q: TimeFormat %q must be 24 or 12", p.ID, p.TimeFormat))
+	}
+	p.Size = or(p.Size, "default")
+	if _, ok := schedulerSizes[p.Size]; !ok {
+		return failed(fmt.Errorf("Scheduler %q: Size %q must be sm, default or lg", p.ID, p.Size))
+	}
+	p.Variant = or(p.Variant, "soft")
+	if p.Variant != "soft" && p.Variant != "outline" && p.Variant != "edge" {
+		return failed(fmt.Errorf("Scheduler %q: Variant %q must be soft, outline or edge", p.ID, p.Variant))
+	}
+	p.Waiting = or(p.Waiting, "auto")
+	if p.Waiting != "auto" && p.Waiting != "always" && p.Waiting != "none" {
+		return failed(fmt.Errorf("Scheduler %q: Waiting %q must be auto, always or none", p.ID, p.Waiting))
+	}
+	p.NameWidth = or(p.NameWidth, "12rem")
+	if p.Step <= 0 {
+		p.Step = 15
+	}
+	if p.SlotMinutes <= 0 {
+		p.SlotMinutes = 60
+	}
+	firstHour := 7
+	if p.FirstHour != nil {
+		firstHour = *p.FirstHour
+	}
+	lastHour := p.LastHour
+	if lastHour == 0 {
+		lastHour = 19
+	}
+	if lastHour <= firstHour || firstHour < 0 || lastHour > 24 {
+		return failed(fmt.Errorf("Scheduler %q: FirstHour must be before LastHour, from 0 to 24", p.ID))
+	}
+	if p.WeekStartsOn != nil && (*p.WeekStartsOn < 0 || *p.WeekStartsOn > 6) {
+		return failed(fmt.Errorf("Scheduler %q: WeekStartsOn %d must be 0..6", p.ID, *p.WeekStartsOn))
+	}
+	for _, r := range p.Refuse {
+		if r != "overlap" && r != "off" {
+			return failed(fmt.Errorf("Scheduler %q: Refuse knows overlap and off, not %q", p.ID, r))
+		}
+	}
+	for _, c := range p.Categories {
+		if c.Tone != "" && !slices.Contains(schedulerTones, c.Tone) {
+			return failed(fmt.Errorf("Scheduler %q: unknown tone %q", p.ID, c.Tone))
+		}
+	}
+	for _, ev := range p.Events {
+		if ev.Tone != "" && !slices.Contains(schedulerTones, ev.Tone) {
+			return failed(fmt.Errorf("Scheduler %q: unknown tone %q", p.ID, ev.Tone))
+		}
+	}
+	return scheduler(p)
+}
+
+templ scheduler(p SchedulerProps) {
+	{{
+		b := schedulerBuild(ctx, p)
+		slotMinutes := b.snap
+		if p.View == "day" {
+			slotMinutes = p.SlotMinutes
+		}
+	}}
+	<section
+		id={ p.ID }
+		phx-hook=".Scheduler"
+		data-slot="scheduler"
+		aria-label={ p.Label }
+		if p.Loading {
+			aria-busy="true"
+		}
+		data-days={ b.daysJSON }
+		data-from={ strconv.Itoa(b.scale.from) }
+		data-span={ strconv.Itoa(b.scale.span) }
+		data-snap={ strconv.Itoa(b.snap) }
+		data-slot-minutes={ strconv.Itoa(slotMinutes) }
+		data-by-day?={ b.snap == b.scale.span }
+		if b.hasNowAt {
+			data-now={ schedulerISO(b.now, false) }
+		}
+		data-refuse={ strings.Join(p.Refuse, " ") }
+		data-format={ p.TimeFormat }
+		if !p.OnMove.IsZero() {
+			data-on-move={ p.OnMove.String() }
+		}
+		if !p.OnSlotSelect.IsZero() {
+			data-on-slot={ p.OnSlotSelect.String() }
+		}
+		data-text={ b.textJSON }
+		class={ moja.CN(
+			"group/scheduler @container relative flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-sm text-card-foreground",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		<div class="flex flex-wrap items-center gap-2 border-b px-3 py-2">
+			if !p.OnNavigate.IsZero() {
+				<div class="flex items-center gap-1">
+					@Button(ButtonProps{
+						ID:      p.ID + "-today",
+						Type:    "button",
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   schedulerGoAttrs(p.OnNavigate, b.today, p.View),
+					}) {
+						{ moja.T(ctx, "Today") }
+					}
+					@Button(ButtonProps{
+						ID:      p.ID + "-previous",
+						Type:    "button",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   moja.T(ctx, "Previous"),
+						Attrs:   schedulerGoAttrs(p.OnNavigate, schedulerOther(p.View, b.date, -1), p.View),
+					}) {
+						@Icon(IconProps{Name: "chevron-left", Class: "rtl:rotate-180"})
+					}
+					@Button(ButtonProps{
+						ID:      p.ID + "-next",
+						Type:    "button",
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   moja.T(ctx, "Next"),
+						Attrs:   schedulerGoAttrs(p.OnNavigate, schedulerOther(p.View, b.date, 1), p.View),
+					}) {
+						@Icon(IconProps{Name: "chevron-right", Class: "rtl:rotate-180"})
+					}
+				</div>
+			}
+			<p id={ p.ID + "-title" } role="status" class="min-w-0 truncate font-medium">{ b.title }</p>
+			<div class="ms-auto flex flex-wrap items-center gap-2">
+				if !p.OnNavigate.IsZero() && len(p.Views) > 1 {
+					<div
+						role="group"
+						aria-label={ moja.T(ctx, "View") }
+						class="flex rounded-md bg-muted p-0.5"
+					>
+						for _, view := range p.Views {
+							<button
+								id={ p.ID + "-view-" + view }
+								type="button"
+								aria-pressed={ strconv.FormatBool(view == p.View) }
+								class="h-7 rounded-sm px-2.5 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs pointer-coarse:h-9"
+								{ schedulerGoAttrs(p.OnNavigate, b.date, view)... }
+							>
+								{ schedulerViewName(ctx, view) }
+							</button>
+						}
+					</div>
+				}
+				if p.Actions != nil {
+					@p.Actions
+				}
+			</div>
+		</div>
+		<div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+			<div
+				id={ p.ID + "-scroll" }
+				data-scroll
+				role="group"
+				aria-label={ b.title }
+				tabindex="0"
+				class="relative min-h-0 min-w-0 flex-1 overflow-auto overscroll-x-contain outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring"
+			>
+				<div
+					id={ p.ID + "-board" }
+					data-board
+					class={ moja.CN("relative min-w-(--board) @max-lg:[--names:7.5rem]!", when(p.Loading, "opacity-60")) }
+					style={ templ.SafeCSS("--names:" + p.NameWidth + ";--columns:" + strconv.Itoa(len(b.columns)) + ";--board:calc(var(--names) + " + strconv.Itoa(len(b.columns)*b.width) + "px)") }
+				>
+					<div class="sticky top-0 z-30 flex border-b bg-card">
+						<div class="sticky start-0 z-10 flex w-(--names) shrink-0 items-end border-e bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+							{ p.NameLabel }
+						</div>
+						<div
+							aria-hidden="true"
+							data-head
+							class="grid flex-1 grid-cols-[repeat(var(--columns),minmax(0,1fr))] text-xs text-muted-foreground select-none"
+						>
+							for _, column := range b.columns {
+								<div
+									data-now?={ column.now }
+									class={ moja.CN(
+										"min-w-0 truncate py-1.5 not-first:border-s data-now:font-semibold data-now:text-foreground",
+										when(p.View == "month", "text-center"),
+										when(p.View != "month", "px-2"),
+									) }
+								>
+									if column.above != "" {
+										<span class="block text-[0.625rem] leading-3">{ column.above }</span>
+									}
+									{ column.label }
+								</div>
+							}
+						</div>
+					</div>
+					if len(b.groups) == 0 {
+						<div class="p-6 text-center text-muted-foreground">
+							if p.Empty == nil {
+								{ moja.T(ctx, "Nothing here.") }
+							} else {
+								@p.Empty
+							}
+						</div>
+					}
+					for _, group := range b.groups {
+						<div id={ p.ID + "-group-" + strconv.Itoa(group.index) }>
+							if group.name != "" {
+								<div class="relative z-[3] flex border-b bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]">
+									<button
+										id={ p.ID + "-fold-" + strconv.Itoa(group.index) }
+										type="button"
+										aria-expanded="true"
+										aria-controls={ p.ID + "-rows-" + strconv.Itoa(group.index) }
+										{ moja.OnClick(
+											moja.ToggleAttribute("aria-expanded", []string{"true", "false"}, "").
+												Then(moja.ToggleAttribute("hidden", []string{"hidden"}, "#"+p.ID+"-rows-"+strconv.Itoa(group.index))),
+										)... }
+										class="group/fold sticky start-0 flex items-center gap-1.5 rounded-sm px-2 py-1.5 text-xs font-medium outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring"
+									>
+										@Icon(IconProps{
+											Name:  "chevron-down",
+											Class: "size-3.5 transition-transform group-aria-[expanded=false]/fold:-rotate-90 rtl:group-aria-[expanded=false]/fold:rotate-90",
+										})
+										{ group.name }
+										<span class="font-normal text-muted-foreground">{ strconv.Itoa(len(group.rows)) }</span>
+									</button>
+								</div>
+							}
+							<ul
+								id={ p.ID + "-rows-" + strconv.Itoa(group.index) }
+								role="list"
+								aria-label={ or(group.name, p.Label) }
+							>
+								for _, row := range group.rows {
+									<li
+										id={ p.ID + "-row-" + row.key }
+										data-row={ row.value }
+										data-label={ row.label }
+										data-capacity={ strconv.Itoa(row.capacity) }
+										data-closed={ row.closed }
+										data-off={ row.off }
+										if row.hasOpen {
+											data-open={ strconv.Itoa(row.open) }
+										}
+										class={ moja.CN("group/row flex", when(!(row.value == b.lastValue && group.index == b.lastIndex), "border-b")) }
+									>
+										@schedulerName(row, b.ui, p.Load, p.OnResourceSelect, p.ResourceSlot)
+										<div
+											data-track
+											class="relative -ms-px min-w-0 flex-1 bg-[linear-gradient(to_right_in_srgb,var(--border)_1px,transparent_1px)] bg-size-[calc(100%/var(--columns))_100%] rtl:bg-[linear-gradient(to_left_in_srgb,var(--border)_1px,transparent_1px)]"
+											style={ templ.SafeCSS("min-height:" + strconv.Itoa(row.height) + "px") }
+										>
+											for _, part := range row.shade {
+												<span
+													aria-hidden="true"
+													data-shade
+													style={ templ.SafeCSS(schedulerPlace(part.at, part.to, b.scale)) }
+													class="absolute inset-y-0 start-(--at) w-(--wide) overflow-clip bg-[repeating-linear-gradient(135deg_in_srgb,var(--border)_0_1px,transparent_1px_7px)]"
+												>
+													if part.label != "" {
+														<span class="sticky start-(--names) m-1 inline-block max-w-full truncate rounded-xs bg-card px-1 text-[0.6875rem] text-muted-foreground">
+															{ part.label }
+														</span>
+													}
+												</span>
+											}
+											if !p.OnSlotSelect.IsZero() {
+												<button
+													id={ p.ID + "-free-" + row.key }
+													type="button"
+													data-free
+													tabindex="-1"
+													aria-label={ moja.T(ctx, "Free times of %{name}", "name", row.label) }
+													aria-describedby={ p.ID + "-status" }
+													{ moja.On("mounted", moja.IgnoreAttributes("tabindex"))... }
+													class="absolute inset-0 size-full cursor-cell outline-none"
+												></button>
+											}
+											<ul
+												role="list"
+												aria-label={ moja.T(ctx, "Bookings of %{name}", "name", row.label) }
+											>
+												for _, ev := range row.events {
+													<li class="contents">
+														@schedulerBooking(ev, b.ui, b.scale, p.EventSlot)
+													</li>
+												}
+											</ul>
+										</div>
+									</li>
+								}
+							</ul>
+						</div>
+					}
+					if b.hasNowAt {
+						<div
+							id={ p.ID + "-now" }
+							aria-hidden="true"
+							data-now-line
+							phx-update="ignore"
+							style={ templ.SafeCSS("--now:" + precise(b.nowAt)) }
+							class="pointer-events-none absolute inset-y-0 start-[calc(var(--names)+(100%-var(--names))*var(--now))] z-[1] w-px bg-destructive before:absolute before:top-0 before:-start-[3px] before:size-[7px] before:rounded-full before:bg-destructive"
+						></div>
+					}
+				</div>
+			</div>
+			if b.tray {
+				<div
+					id={ p.ID + "-waiting" }
+					data-tray
+					class="flex shrink-0 flex-col border-t bg-muted/30 transition-colors data-over:bg-accent @3xl:w-56 @3xl:border-s @3xl:border-t-0"
+					{ moja.On("mounted", moja.IgnoreAttributes("data-over"))... }
+				>
+					<p
+						id={ p.ID + "-waiting-title" }
+						class="flex items-center gap-2 px-3 pt-2.5 pb-1.5 text-xs font-medium"
+					>
+						{ or(p.WaitingLabel, moja.T(ctx, "To plan")) }
+						<span class="font-normal text-muted-foreground tabular-nums">{ strconv.Itoa(len(b.waits)) }</span>
+					</p>
+					<ul
+						role="list"
+						aria-labelledby={ p.ID + "-waiting-title" }
+						class="flex min-h-12 gap-1.5 overflow-auto px-2 pb-2 @3xl:flex-col"
+					>
+						for _, ev := range b.waits {
+							<li class="shrink-0">
+								@schedulerWaitingItem(ev, b.ui)
+							</li>
+						}
+						if len(b.waits) == 0 {
+							<li class="px-1 py-2 text-xs text-muted-foreground">
+								{ moja.T(ctx, "Everything is planned.") }
+							</li>
+						}
+					</ul>
+				</div>
+			}
+		</div>
+		if !p.HideLegend && len(p.Categories) > 0 {
+			<ul
+				role="list"
+				aria-label={ moja.T(ctx, "Categories") }
+				class="flex flex-wrap gap-x-4 gap-y-1 border-t px-3 py-2 text-xs text-muted-foreground"
+			>
+				for _, cat := range p.Categories {
+					<li class="flex items-center gap-1.5">
+						<span
+							aria-hidden="true"
+							style={ templ.SafeCSS("--tone:var(--" + schedulerToken(cat.Tone) + ")") }
+							class="size-2 rounded-full bg-(--tone)"
+						></span>
+						{ cat.Label }
+					</li>
+				}
+			</ul>
+		}
+		if !p.OnMove.IsZero() {
+			<p id={ p.ID + "-help" } class="sr-only">
+				{ moja.T(ctx, "Shift and the arrow keys move it. Alt, Shift and the arrow keys change its end.") }
+			</p>
+		}
+		<p id={ p.ID + "-status" } role="status" phx-update="ignore" class="sr-only"></p>
+		<div
+			id={ p.ID + "-layer" }
+			popover="manual"
+			phx-update="ignore"
+			class="pointer-events-none fixed inset-0 m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 text-xs text-foreground"
+		></div>
+	</section>
+}
+
+templ schedulerName(row schedulerRowView, ui schedulerUI, showLoad bool, onSelect moja.JS, slot func(SchedulerResource) templ.Component) {
+	<div
+		data-name
+		class="sticky start-0 z-20 -mb-px flex w-(--names) shrink-0 items-center gap-2 border-e border-b bg-card px-3 py-1"
+	>
+		if row.avatar || row.avatarSrc != "" {
+			<span
+				aria-hidden="true"
+				class="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-[0.6875rem] font-medium @max-lg:hidden"
+			>
+				if row.avatarSrc != "" {
+					<img src={ picture(row.avatarSrc) } alt="" class="size-full object-cover"/>
+				} else {
+					{ schedulerInitials(row.label) }
+				}
+			</span>
+		}
+		if row.icon != "" {
+			@Icon(IconProps{Name: row.icon, Class: "shrink-0 text-muted-foreground @max-lg:hidden"})
+		}
+		<div class="min-w-0 flex-1">
+			if slot != nil {
+				@slot(row.source)
+			} else {
+				if !onSelect.IsZero() {
+					<button
+						id={ ui.id + "-name-" + row.key }
+						type="button"
+						{ moja.OnClick(onSelect)... }
+						phx-value-resource={ row.value }
+						class="block max-w-full truncate rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+					>
+						{ row.label }
+					</button>
+				} else {
+					<span class="block truncate font-medium">{ row.label }</span>
+				}
+				if row.note != "" && ui.size != "sm" {
+					<span class="block truncate text-xs text-muted-foreground">{ row.note }</span>
+				}
+			}
+			if showLoad && row.load != nil {
+				<span
+					data-load={ strconv.Itoa(*row.load) }
+					class="mt-0.5 flex items-center gap-1.5 text-[0.6875rem] text-muted-foreground tabular-nums"
+				>
+					<span aria-hidden="true" class="h-1 min-w-4 flex-1 overflow-hidden rounded-full bg-muted">
+						<span
+							class={ moja.CN("block h-full rounded-full", when(*row.load > 100, "bg-destructive"), when(*row.load <= 100, "bg-primary")) }
+							style={ templ.SafeCSS("width:" + strconv.Itoa(min(*row.load, 100)) + "%") }
+						></span>
+					</span>
+					<span class="sr-only">{ moja.T(ctx, "Booked") }</span>
+					{ strconv.Itoa(*row.load) + "%" }
+				</span>
+			}
+		</div>
+	</div>
+}
+
+templ schedulerBooking(ev schedulerEventView, ui schedulerUI, scale schedulerScale, slot func(SchedulerEvent) templ.Component) {
+	{{
+		free := !ev.disabled
+		movable := free && ui.moves
+		stretch := free && ui.stretches
+		isButton := !ui.onSelect.IsZero() || (free && (ui.moves || ui.stretches))
+		moment := schedulerMoment(ctx, ev, ui.format)
+		shortTime := schedulerShortTime(ctx, ev, ui.format)
+		style := templ.SafeCSS("--tone:var(--" + ev.tone + ");top:" + strconv.Itoa(ev.line*(ui.height+schedulerGap)+schedulerGap) + "px;height:" + strconv.Itoa(ui.height) + "px;" + schedulerPlace(ev.at, ev.to, scale))
+		classes := moja.CN(
+			"group/event absolute z-[2] start-(--at) w-(--wide) min-w-1.5 overflow-clip rounded-sm text-start text-xs text-foreground outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+			when(movable, "cursor-grab select-none"),
+			schedulerLook(ui.variant),
+			when(ev.conflict, "border-destructive!"),
+		)
+	}}
+	if isButton {
+		<button
+			type="button"
+			id={ ui.id + "-event-" + ev.key }
+			data-slot="scheduler-event"
+			data-event={ ev.value }
+			data-resource={ ev.resource }
+			data-label={ ev.label }
+			data-start={ schedulerISO(ev.start, ev.whole) }
+			data-end={ schedulerISO(ev.finish, ev.whole) }
+			data-all-day?={ ev.whole }
+			data-movable?={ movable }
+			data-stretch?={ stretch }
+			data-fixed?={ ev.disabled }
+			data-conflict?={ ev.conflict }
+			title={ ev.label + ", " + moment }
+			if movable || stretch {
+				aria-describedby={ ui.id + "-help" }
+			}
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			{ moja.On("mounted", moja.IgnoreAttributes("tabindex"))... }
+			style={ style }
+			class={ classes }
+		>
+			@schedulerBookingInner(ev, ui, moment, shortTime, stretch, slot)
+		</button>
+	} else {
+		<div
+			id={ ui.id + "-event-" + ev.key }
+			data-slot="scheduler-event"
+			data-event={ ev.value }
+			data-resource={ ev.resource }
+			data-label={ ev.label }
+			data-start={ schedulerISO(ev.start, ev.whole) }
+			data-end={ schedulerISO(ev.finish, ev.whole) }
+			data-all-day?={ ev.whole }
+			data-movable?={ movable }
+			data-stretch?={ stretch }
+			data-fixed?={ ev.disabled }
+			data-conflict?={ ev.conflict }
+			title={ ev.label + ", " + moment }
+			if movable || stretch {
+				aria-describedby={ ui.id + "-help" }
+			}
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			{ moja.On("mounted", moja.IgnoreAttributes("tabindex"))... }
+			style={ style }
+			class={ classes }
+		>
+			@schedulerBookingInner(ev, ui, moment, shortTime, stretch, slot)
+		</div>
+	}
+}
+
+templ schedulerBookingInner(ev schedulerEventView, ui schedulerUI, moment, shortTime string, stretch bool, slot func(SchedulerEvent) templ.Component) {
+	<span class={ moja.CN("sticky start-(--names) flex h-full w-fit max-w-full min-w-0 gap-1.5 px-1.5", when(ui.size == "sm", "items-center"), when(ui.size != "sm", "py-1")) }>
+		if ui.variant == "outline" && ev.icon == "" {
+			<span
+				aria-hidden="true"
+				class={ moja.CN("size-2 shrink-0 rounded-full bg-(--tone)", when(ui.size != "sm", "mt-1")) }
+			></span>
+		}
+		if ev.icon != "" {
+			@Icon(IconProps{Name: ev.icon, Class: "size-3.5 shrink-0"})
+		}
+		<span class="min-w-0 flex-1">
+			if slot != nil {
+				@slot(ev.source)
+			} else {
+				<span class="block truncate font-medium">{ ev.label }</span>
+				if ui.size != "sm" {
+					<span aria-hidden="true" class="block truncate text-[0.6875rem] text-foreground/75 tabular-nums">
+						{ shortTime }
+					</span>
+				}
+				if ui.size == "lg" && ev.note != "" {
+					<span class="block truncate text-[0.6875rem] text-foreground/75">
+						{ ev.note }
+					</span>
+				}
+			}
+		</span>
+		if ev.badge != "" {
+			<span class="shrink-0 self-start rounded-xs bg-(color:--tone)/20 px-1 text-[0.625rem] leading-4 font-semibold">
+				{ ev.badge }
+			</span>
+		}
+		if ev.conflict {
+			@Icon(IconProps{Name: "triangle-alert", Class: "size-3.5 shrink-0 text-destructive"})
+		}
+	</span>
+	<span class="sr-only">{ schedulerBookingSR(ctx, moment, ev) }</span>
+	if stretch && ev.first {
+		<span
+			aria-hidden="true"
+			data-resize="start"
+			class="absolute inset-y-0 start-0 w-2 cursor-ew-resize after:absolute after:inset-y-1.5 after:start-0.5 after:w-0.5 after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 pointer-coarse:w-3"
+		></span>
+	}
+	if stretch && ev.last {
+		<span
+			aria-hidden="true"
+			data-resize="end"
+			class="absolute inset-y-0 end-0 w-2 cursor-ew-resize after:absolute after:inset-y-1.5 after:end-0.5 after:w-0.5 after:rounded-full after:bg-(--tone) after:opacity-0 after:transition-opacity group-hover/event:after:opacity-70 group-focus-visible/event:after:opacity-70 pointer-coarse:w-3"
+		></span>
+	}
+}
+
+templ schedulerWaitingItem(ev schedulerEventView, ui schedulerUI) {
+	{{
+		movable := ui.moves && !ev.disabled
+		isButton := !ui.onSelect.IsZero() || movable
+		style := templ.SafeCSS("--tone:var(--" + ev.tone + ")")
+		classes := moja.CN(
+			"flex w-44 items-start gap-2 rounded-sm px-2 py-1.5 text-start text-xs text-foreground outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring @3xl:w-full",
+			when(movable, "cursor-grab select-none"),
+			schedulerLook(ui.variant),
+		)
+	}}
+	if isButton {
+		<button
+			type="button"
+			id={ ui.id + "-wait-" + ev.key }
+			data-slot="scheduler-waiting"
+			data-wait={ ev.value }
+			data-label={ ev.label }
+			data-minutes={ strconv.Itoa(ev.minutes) }
+			data-movable?={ movable }
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			style={ style }
+			class={ classes }
+		>
+			@schedulerWaitingInner(ev)
+		</button>
+	} else {
+		<div
+			id={ ui.id + "-wait-" + ev.key }
+			data-slot="scheduler-waiting"
+			data-wait={ ev.value }
+			data-label={ ev.label }
+			data-minutes={ strconv.Itoa(ev.minutes) }
+			data-movable?={ movable }
+			{ moja.OnClick(ui.onSelect)... }
+			phx-value-item={ ev.value }
+			style={ style }
+			class={ classes }
+		>
+			@schedulerWaitingInner(ev)
+		</div>
+	}
+}
+
+templ schedulerWaitingInner(ev schedulerEventView) {
+	<span class="min-w-0 flex-1">
+		<span class="block truncate font-medium">{ ev.label }</span>
+		<span class="block truncate text-[0.6875rem] text-foreground/75">
+			{ schedulerWaitingSub(ctx, ev) }
+		</span>
+	</span>
+	if ev.badge != "" {
+		<span class="shrink-0 rounded-xs bg-(color:--tone)/20 px-1 text-[0.625rem] leading-4 font-semibold">
+			{ ev.badge }
+		</span>
+	}
+	if ev.category != "" {
+		<span class="sr-only">{ ", " + ev.category }</span>
+	}
+}

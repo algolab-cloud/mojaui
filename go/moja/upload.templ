@@ -1,0 +1,44 @@
+package moja
+
+import (
+	"strconv"
+	"strings"
+)
+
+// FileInput is the file field of an upload. Its id is u.ID. The form around it
+// needs On("change") and hx-swap="patch".
+templ FileInput(u *Upload, attrs templ.Attributes) {
+	<input
+		id={ u.ID }
+		type="file"
+		name={ u.Name }
+		if len(u.Accept) > 0 {
+			accept={ strings.Join(u.Accept, ",") }
+		}
+		data-phx-hook="Phoenix.LiveFileUpload"
+		data-phx-upload-ref={ u.ID }
+		data-phx-active-refs={ u.refs(func(*UploadEntry) bool { return true }) }
+		data-phx-done-refs={ u.refs(func(e *UploadEntry) bool { return e.Done }) }
+		data-phx-preflighted-refs={ u.refs(u.ready) }
+		if u.errorRefs() != "" {
+			data-phx-error-refs={ u.errorRefs() }
+		}
+		data-phx-auto-upload?={ u.Auto }
+		data-phx-upload-to={ u.Address }
+		data-phx-upload-size={ strconv.FormatInt(u.ChunkSize, 10) }
+		multiple?={ u.MaxEntries > 1 }
+		{ attrs... }
+	/>
+}
+
+// ImagePreview shows a picture that was chosen, from the browser's own copy.
+templ ImagePreview(e *UploadEntry, attrs templ.Attributes) {
+	<img
+		id={ "phx-preview-" + e.Ref }
+		data-phx-upload-ref={ e.Upload.ID }
+		data-phx-entry-ref={ e.Ref }
+		data-phx-hook="Phoenix.LiveImgPreview"
+		data-phx-update="ignore"
+		{ attrs... }
+	/>
+}

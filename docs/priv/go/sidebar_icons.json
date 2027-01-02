@@ -1,0 +1,203 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarIconsBasic() Example { return &sidebarIconsBasic{page: \"overview\"} }\n\ntype sidebarIconsBasic struct{ page string }\n\nfunc (s *sidebarIconsBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarIconsBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarIcons(ui.SidebarIconsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarIconsUser(ctx),\n\t\t\tItems:        sidebarIconsItems(ctx),\n\t\t\tAccountMenu:  sidebarIconsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarIconsStats()\n\t\t\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\t\t\tfor range 3 {\n\t\t\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t\t\t}\n\t\t\t</div>\n\t\t\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n\t\t}\n\t</div>\n}\n\nfunc sidebarIconsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{ID: \"reports\", Label: \"Reports\", Icon: \"scroll-text\", Patch: \"?page=reports\"},\n\t}\n}\n\ntempl sidebarIconsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarIconsStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n",
+  "rail": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarIconsRail() Example { return &sidebarIconsRail{page: \"overview\"} }\n\ntype sidebarIconsRail struct{ page string }\n\nfunc (s *sidebarIconsRail) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarIconsRail) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarIcons(ui.SidebarIconsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarIconsUser(ctx),\n\t\t\tItems:        sidebarIconsItems(ctx),\n\t\t\tCollapsed:    true,\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarIconsAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarIconsStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarIconsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{ID: \"reports\", Label: \"Reports\", Icon: \"scroll-text\", Patch: \"?page=reports\"},\n\t}\n}\n\ntempl sidebarIconsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarIconsStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n",
+  "server": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarIconsServer() Example { return &sidebarIconsServer{page: \"overview\", open: true} }\n\ntype sidebarIconsServer struct {\n\tpage string\n\topen bool\n}\n\nfunc (s *sidebarIconsServer) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\nfunc (s *sidebarIconsServer) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open_change\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\tcase \"server_toggle\":\n\t\ts.open = !s.open\n\t}\n}\n\ntempl (s *sidebarIconsServer) actions() {\n\t@ui.Button(ui.ButtonProps{\n\t\tID:      \"example-server\",\n\t\tVariant: \"outline\",\n\t\tSize:    \"sm\",\n\t\tAttrs:   moja.OnClick(moja.Post(\"server_toggle\")),\n\t}) {\n\t\tif s.open {\n\t\t\tCollapse\n\t\t} else {\n\t\t\tExpand\n\t\t}\n\t}\n}\n\ntempl (s *sidebarIconsServer) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarIcons(ui.SidebarIconsProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarIconsUser(ctx),\n\t\t\tItems:        sidebarIconsItems(ctx),\n\t\t\tCollapsed:    !s.open,\n\t\t\tOnOpenChange: moja.Post(\"open_change\"),\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarIconsAccountMenu(),\n\t\t\tActions:      s.actions(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarIconsStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarIconsUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{ID: \"reports\", Label: \"Reports\", Icon: \"scroll-text\", Patch: \"?page=reports\"},\n\t}\n}\n\ntempl sidebarIconsAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarIconsStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarIcons",
+   "call": "SidebarIcons(p SidebarIconsProps)",
+   "doc": "SidebarIcons renders an app page whose sidebar collapses to a rail of icons with tooltips.",
+   "props": "SidebarIconsProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,95 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// CopyButtonProps: the value is copied in the browser and nothing is sent to the
+// server. It is in the page: do not put a secret there that the person may not
+// see.
+type CopyButtonProps struct {
+	// ID is needed by the script.
+	ID string
+	// Value is the text to copy.
+	Value string
+	// Label is what it copies, such as "Copy the link". "Copy" by default.
+	Label string
+	// CopiedLabel is said and shown after, "Copied" by default.
+	CopiedLabel string
+	// FailedLabel is said when the browser refuses, "Could not copy" by default.
+	FailedLabel string
+	// ShowLabel shows the words beside the icon.
+	ShowLabel bool
+	// Variant is as on Button, ghost by default.
+	Variant string
+	// Size is as on Button: icon-sm by default, and sm with ShowLabel.
+	Size     string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const (
+	copySwap = "col-start-1 row-start-1 transition-[opacity,scale,visibility] duration-(--motion-base) ease-enter"
+	copyIdle = copySwap +
+		" group-data-copied/copy:invisible group-data-copied/copy:scale-50 group-data-copied/copy:opacity-0"
+	copyDone = copySwap +
+		" invisible scale-50 opacity-0 group-data-copied/copy:visible group-data-copied/copy:scale-100 group-data-copied/copy:opacity-100"
+)
+
+// CopyButton copies a text and shows that it did: the icon turns into a tick for
+// two seconds, and a screen reader hears "Copied".
+func CopyButton(p CopyButtonProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("CopyButton: needs an ID"))
+	}
+	size := "icon-sm"
+	if p.ShowLabel {
+		size = "sm"
+	}
+	classes, err := ButtonClasses(or(p.Variant, "ghost"), or(p.Size, size))
+	if err != nil {
+		return failed(fmt.Errorf("CopyButton: %w", err))
+	}
+	return copyButton(p, "group/copy "+moja.CN(classes, p.Class))
+}
+
+templ copyButton(p CopyButtonProps, classes string) {
+	{{ label, copied := or(p.Label, moja.T(ctx, "Copy")), or(p.CopiedLabel, moja.T(ctx, "Copied")) }}
+	<button
+		type="button"
+		id={ p.ID }
+		phx-hook=".CopyButton"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-copied"))... }
+		if !p.ShowLabel {
+			aria-label={ label }
+		}
+		data-slot="copy-button"
+		data-value={ p.Value }
+		data-done={ copied }
+		data-failed={ or(p.FailedLabel, moja.T(ctx, "Could not copy")) }
+		disabled?={ p.Disabled }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		<span class="inline-grid place-items-center" aria-hidden="true">
+			@Icon(IconProps{Name: "copy", Class: copyIdle})
+			@Icon(IconProps{Name: "check", Class: copyDone})
+		</span>
+		if p.ShowLabel {
+			<span class="inline-grid justify-items-start">
+				<span class={ copyIdle }>{ label }</span>
+				<span aria-hidden="true" class={ copyDone }>{ copied }</span>
+			</span>
+		}
+	</button>
+	<span
+		id={ p.ID + "-status" }
+		role="status"
+		phx-update="ignore"
+		data-slot="copy-button-status"
+		class="sr-only"
+	></span>
+}

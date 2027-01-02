@@ -1,0 +1,531 @@
+package ui
+
+import (
+	"errors"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// DashboardFullChartSeries is one series in DashboardFullChart.
+type DashboardFullChartSeries struct {
+	Name string
+	// Color is a CSS token name without "--"; defaults to chart-1..chart-5.
+	Color string
+}
+
+// DashboardFullChartPoint is one x-axis point in DashboardFullChart.
+type DashboardFullChartPoint struct {
+	Label  string
+	Values []any
+}
+
+// DashboardFullChart configures the ECharts area chart in DashboardFull.
+type DashboardFullChart struct {
+	Title  string
+	Note   string
+	XLabel string
+	Series []DashboardFullChartSeries
+	Data   []DashboardFullChartPoint
+}
+
+// DashboardFullFilter configures the search toolbar of DashboardFull.
+type DashboardFullFilter struct {
+	// Name is the input name of the search field; defaults to "q".
+	Name  string
+	Value string
+}
+
+// DashboardFullView is one quick-filter tab over the table in DashboardFull.
+type DashboardFullView struct {
+	Value string
+	Label string
+	// Count shows a small numeric badge beside Label when non-nil.
+	Count *int
+}
+
+// DashboardFullProps configures a full dashboard with collapsible icon sidebar,
+// stats, ECharts area chart with time ranges, filterable/configurable table,
+// and a detail sheet.
+type DashboardFullProps[T any] struct {
+	// ID is required; part ids derive from it and the sidebar is ID+"-sidebar".
+	ID         string
+	Items      []SidebarNavItem
+	Current    string
+	Secondary  []SidebarNavItem
+	Title      string
+	Loading    bool
+	Stats      []StatProps
+	Chart      *DashboardFullChart
+	Ranges     []SegmentedItem
+	Range      string
+	OnRange    moja.JS
+	TableTitle string
+	Rows       []T
+	RowKey     func(T) string
+	// RowID returns the id sent in OnRow's value map; defaults to RowKey.
+	RowID    func(T) any
+	Query    *moja.TableQuery
+	Total    *int
+	OnSort   moja.JS
+	OnPage   moja.JS
+	OnSelect moja.JS
+	Error    string
+	// HasError shows the default translated error message when Error is empty.
+	HasError      bool
+	OnRetry       moja.JS
+	Views         []DashboardFullView
+	View          string
+	OnView        moja.JS
+	Filter        *DashboardFullFilter
+	OnFilter      moja.JS
+	OnClearSearch moja.JS
+	SearchLabel   string
+	Hidden        []string
+	OnColumn      moja.JS
+	// OnRow is the event name sent with the row's id when a row is clicked.
+	OnRow              string
+	Detail             *T
+	DetailOpen         bool
+	OnDetailOpenChange moja.JS
+	DetailTitle        string
+	DetailNote         string
+	Brand              string
+	BrandNote          string
+	BrandIcon          string
+	User               *SidebarUser
+	Breadcrumb         []PagePathItem
+	Collapsed          bool
+	OnOpenChange       moja.JS
+	Cookie             string
+	NoCookie           bool
+	Shortcut           string
+	NoShortcut         bool
+	Label              string
+	SidebarClass       string
+	AccountMenu        templ.Component
+	Actions            templ.Component
+	Columns            []DataTableCol[T]
+	TableActions       templ.Component
+	Bulk               func(selected []string) templ.Component
+	RowMenu            func(T) templ.Component
+	DetailBody         func(T) templ.Component
+	DetailFooter       func(T) templ.Component
+	Class              string
+	Attrs              templ.Attributes
+}
+
+// DashboardFull renders a full dashboard block inside an inset icon-collapsible SidebarLayout.
+func DashboardFull[T any](p DashboardFullProps[T]) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("DashboardFull: needs an ID"))
+	}
+	return dashboardFull(p)
+}
+
+func dashboardFullChartHeaders(c *DashboardFullChart) []string {
+	headers := make([]string, 1+len(c.Series))
+	headers[0] = c.XLabel
+	for i, s := range c.Series {
+		headers[i+1] = s.Name
+	}
+	return headers
+}
+
+func dashboardFullChartRows(c *DashboardFullChart) [][]any {
+	rows := make([][]any, len(c.Data))
+	for i, pt := range c.Data {
+		row := make([]any, 1+len(pt.Values))
+		row[0] = pt.Label
+		copy(row[1:], pt.Values)
+		rows[i] = row
+	}
+	return rows
+}
+
+func dashboardFullChartOptions(c *DashboardFullChart) map[string]any {
+	multi := len(c.Series) > 1
+	gridBottom := 0
+	if multi {
+		gridBottom = 32
+	}
+	xData := make([]string, len(c.Data))
+	for i, pt := range c.Data {
+		xData[i] = pt.Label
+	}
+	series := make([]map[string]any, len(c.Series))
+	for i, s := range c.Series {
+		token := s.Color
+		if token == "" {
+			token = "chart-" + strconv.Itoa((i%5)+1)
+		}
+		color := "var(--" + token + ")"
+		vals := make([]any, len(c.Data))
+		for j, pt := range c.Data {
+			if i < len(pt.Values) {
+				vals[j] = pt.Values[i]
+			}
+		}
+		series[i] = map[string]any{
+			"name":   s.Name,
+			"type":   "line",
+			"smooth": true,
+			"symbol": "none",
+			"color":  color,
+			"data":   vals,
+			"areaStyle": map[string]any{
+				"opacity": 0.4,
+				"color": map[string]any{
+					"type": "linear",
+					"x":    0,
+					"y":    0,
+					"x2":   0,
+					"y2":   1,
+					"colorStops": []map[string]any{
+						{"offset": 0, "color": color},
+						{"offset": 1, "color": "var(--background)"},
+					},
+				},
+			},
+		}
+	}
+	return map[string]any{
+		"tooltip": map[string]any{"trigger": "axis"},
+		"legend":  map[string]any{"show": multi, "bottom": 0},
+		"grid":    map[string]any{"left": 8, "right": 16, "top": 12, "bottom": gridBottom},
+		"xAxis": map[string]any{
+			"type":        "category",
+			"data":        xData,
+			"boundaryGap": false,
+			"axisLine":    map[string]any{"show": false},
+			"axisLabel":   map[string]any{"hideOverlap": true},
+		},
+		"yAxis":  map[string]any{"type": "value", "splitNumber": 3},
+		"series": series,
+	}
+}
+
+templ dashboardFullNav[T any](p DashboardFullProps[T], sb SidebarContext) {
+	@SidebarNav(SidebarNavProps{ID: p.ID, Items: p.Items, Current: p.Current, SB: sb, Tooltips: true})
+	if len(p.Secondary) > 0 {
+		@SidebarGroup(PartProps{Class: "mt-auto"}) {
+			@SidebarNav(SidebarNavProps{ID: p.ID, Items: p.Secondary, Current: p.Current, SB: sb, Tooltips: true, Grouped: true})
+		}
+	}
+}
+
+templ dashboardFullRowAction[T any](id string, key string, row T, menu func(T) templ.Component) {
+	@DropdownMenu(DropdownMenuProps{
+		ID:        id + "-row-" + key + "-menu",
+		RemountOn: []any{row},
+	}) {
+		@DropdownMenuTrigger(DropdownMenuTriggerProps{Label: moja.T(ctx, "Row actions")})
+		@DropdownMenuContent(DropdownMenuContentProps{Align: "end"}) {
+			@menu(row)
+		}
+	}
+}
+
+templ dashboardFullBeside[T any](p DashboardFullProps[T]) {
+	@Sheet(SheetProps{
+		ID:           p.ID + "-detail",
+		Open:         p.DetailOpen,
+		OnOpenChange: p.OnDetailOpenChange,
+	}) {
+		@SheetContent(SheetContentProps{For: p.ID + "-detail", Class: "gap-0"}) {
+			@SheetHeader(PartProps{}) {
+				@SheetTitle(SheetPartProps{For: p.ID + "-detail"}) {
+					{ or(p.DetailTitle, moja.T(ctx, "Details")) }
+				}
+				if p.DetailNote != "" {
+					@SheetDescription(SheetPartProps{For: p.ID + "-detail"}) {
+						{ p.DetailNote }
+					}
+				}
+			}
+			if p.Detail != nil {
+				<div class="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+					@p.DetailBody(*p.Detail)
+				</div>
+			}
+			if p.Detail != nil && p.DetailFooter != nil {
+				@SheetFooter(PartProps{}) {
+					@p.DetailFooter(*p.Detail)
+				}
+			}
+		}
+	}
+}
+
+templ dashboardFull[T any](p DashboardFullProps[T]) {
+	{{
+		crumbs := p.Breadcrumb
+		if crumbs == nil {
+			allItems := make([]SidebarNavItem, 0, len(p.Items)+len(p.Secondary))
+			allItems = append(allItems, p.Items...)
+			allItems = append(allItems, p.Secondary...)
+			crumbs = sidebarSimplePath(allItems, p.Current)
+		}
+		heading := or(p.Title, moja.T(ctx, "Dashboard"))
+		records := or(p.TableTitle, moja.T(ctx, "Records"))
+		searchLabel := or(p.SearchLabel, moja.T(ctx, "Search"))
+
+		var shown []DataTableCol[T]
+		var choices []DataTableCol[T]
+		var choiceLabels []any
+		for _, col := range p.Columns {
+			if col.Key != "" {
+				choices = append(choices, col)
+				choiceLabels = append(choiceLabels, col.Label)
+			}
+			if col.Key == "" || !slices.Contains(p.Hidden, col.Key) {
+				shown = append(shown, col)
+			}
+		}
+
+		viewItems := make([]SegmentedItem, len(p.Views))
+		for i, v := range p.Views {
+			viewItems[i] = SegmentedItem{
+				Value:   v.Value,
+				Label:   v.Label,
+				Content: dashboardFullViewLabel(v),
+			}
+		}
+
+		searched := p.Filter != nil && p.Filter.Value != ""
+		narrowed := len(p.Views) > 0 && p.View != p.Views[0].Value
+		emptyTitle := moja.T(ctx, "No records yet")
+		if searched || narrowed {
+			emptyTitle = moja.T(ctx, "Nothing fits these filters")
+		}
+
+		var rowClick func(T) moja.JS
+		if p.OnRow != "" {
+			rowClick = func(row T) moja.JS {
+				var id any
+				if p.RowID != nil {
+					id = p.RowID(row)
+				} else if p.RowKey != nil {
+					id = p.RowKey(row)
+				}
+				return moja.Post(p.OnRow).Value("id", id)
+			}
+		}
+
+		var rowAction func(T) templ.Component
+		if p.RowMenu != nil {
+			rowAction = func(row T) templ.Component {
+				key := ""
+				if p.RowKey != nil {
+					key = p.RowKey(row)
+				}
+				return dashboardFullRowAction(p.ID, key, row, p.RowMenu)
+			}
+		}
+
+		var beside templ.Component
+		if p.DetailBody != nil {
+			beside = dashboardFullBeside(p)
+		}
+	}}
+	@SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Collapsible:  "icon",
+		Variant:      "inset",
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Beside:       beside,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return dashboardFullNav(p, sb)
+		},
+	}) {
+		<div
+			id={ p.ID + "-dashboard" }
+			class="@container flex min-w-0 flex-col gap-8"
+			if p.Loading {
+				aria-busy="true"
+			}
+		>
+			<h1 class="sr-only">{ heading }</h1>
+			if p.Loading {
+				<p role="status" class="sr-only">{ moja.T(ctx, "Loading") }</p>
+			}
+			if p.Loading && len(p.Stats) > 0 {
+				<div
+					data-slot="stats-skeleton"
+					class="grid gap-6 @lg:grid-cols-2 @3xl:grid-cols-4"
+				>
+					for range p.Stats {
+						<div class="space-y-2">
+							@Skeleton(SkeletonProps{Class: "h-4 w-24"})
+							@Skeleton(SkeletonProps{Class: "h-8 w-32"})
+							@Skeleton(SkeletonProps{Class: "h-4 w-20"})
+						</div>
+					}
+				</div>
+			}
+			if !p.Loading && len(p.Stats) > 0 {
+				@StatBand(StatBandProps{ID: p.ID + "-stats"}) {
+					for _, stat := range p.Stats {
+						@Stat(stat)
+					}
+				}
+			}
+			if p.Chart != nil {
+				<section class="min-w-0 space-y-4" aria-labelledby={ p.ID + "-chart-title" }>
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<div class="grid gap-0.5">
+							<h2 id={ p.ID + "-chart-title" } class="text-sm font-medium">{ p.Chart.Title }</h2>
+							if p.Chart.Note != "" {
+								<p class="text-sm text-muted-foreground">{ p.Chart.Note }</p>
+							}
+						</div>
+						if len(p.Ranges) > 0 {
+							@RangeButtons(RangeButtonsProps{
+								ID:       p.ID + "-ranges",
+								Items:    p.Ranges,
+								Value:    p.Range,
+								Label:    moja.T(ctx, "Period"),
+								OnChange: p.OnRange,
+							})
+						}
+					</div>
+					if p.Loading {
+						@Skeleton(SkeletonProps{
+							Class: "h-64 w-full",
+							Attrs: templ.Attributes{"data-part": "chart-skeleton"},
+						})
+					}
+					if !p.Loading && len(p.Chart.Data) > 0 {
+						@Chart(ChartProps{
+							ID:      p.ID + "-chart",
+							Class:   "h-64",
+							Label:   p.Chart.Title,
+							Headers: dashboardFullChartHeaders(p.Chart),
+							Rows:    dashboardFullChartRows(p.Chart),
+							Options: dashboardFullChartOptions(p.Chart),
+						})
+					}
+					if !p.Loading && len(p.Chart.Data) == 0 {
+						@Empty(EmptyProps{Class: "h-64 border py-8 md:py-8"}) {
+							@EmptyDescription(PartProps{}) {
+								{ moja.T(ctx, "No data") }
+							}
+						}
+					}
+				</section>
+			}
+			if len(p.Columns) > 0 {
+				<section class="min-w-0 space-y-4" aria-labelledby={ p.ID + "-records" }>
+					<div class="flex flex-wrap items-center gap-2">
+						<h2 id={ p.ID + "-records" } class={ moja.CN("text-sm font-medium", when(len(viewItems) > 0, "sr-only")) }>
+							{ records }
+						</h2>
+						if len(viewItems) > 0 {
+							<div class="min-w-0 max-w-full overflow-x-auto">
+								@SegmentedTabs(SegmentedTabsProps{
+									ID:       p.ID + "-views",
+									Items:    viewItems,
+									Value:    p.View,
+									Label:    records,
+									OnChange: p.OnView,
+									Class:    "w-max",
+								})
+							</div>
+						}
+						<div class="ms-auto flex items-center gap-2">
+							if !p.OnColumn.IsZero() && len(choices) > 0 {
+								@DropdownMenu(DropdownMenuProps{
+									ID:        p.ID + "-columns",
+									RemountOn: choiceLabels,
+								}) {
+									@DropdownMenuTrigger(DropdownMenuTriggerProps{}) {
+										@Button(ButtonProps{ID: p.ID + "-columns-button", Variant: "outline", Size: "sm"}) {
+											@Icon(IconProps{Name: "columns-3"})
+											{ moja.T(ctx, "Columns") }
+											@Icon(IconProps{Name: "chevron-down"})
+										}
+									}
+									@DropdownMenuContent(DropdownMenuContentProps{Align: "end"}) {
+										for _, col := range choices {
+											@DropdownMenuCheckboxItem(DropdownMenuCheckboxItemProps{
+												Value:    col.Key,
+												Checked:  !slices.Contains(p.Hidden, col.Key),
+												OnChange: p.OnColumn,
+											}) {
+												{ col.Label }
+											}
+										}
+									}
+								}
+							}
+							if p.TableActions != nil {
+								@p.TableActions
+							}
+						</div>
+					</div>
+					if p.Filter != nil {
+						@Toolbar(ToolbarProps{
+							ID:       p.ID + "-toolbar",
+							OnChange: p.OnFilter,
+						}) {
+							@ToolbarSearch(ToolbarSearchProps{
+								Name:        or(p.Filter.Name, "q"),
+								Value:       p.Filter.Value,
+								Label:       searchLabel,
+								Placeholder: searchLabel,
+								OnClear:     p.OnClearSearch,
+								Class:       "w-full sm:w-72",
+								Attrs:       templ.Attributes{"phx-debounce": "300"},
+							})
+						}
+					}
+					@DataTable(DataTableProps[T]{
+						ID:       p.ID + "-rows",
+						Label:    records,
+						Rows:     p.Rows,
+						RowKey:   p.RowKey,
+						Query:    p.Query,
+						Total:    p.Total,
+						RowClick: rowClick,
+						OnSort:   p.OnSort,
+						OnPage:   p.OnPage,
+						OnSelect: p.OnSelect,
+						Loading:  p.Loading,
+						Error:    p.Error,
+						HasError: p.HasError,
+						OnRetry:  p.OnRetry,
+						Columns:  shown,
+						Bulk:     p.Bulk,
+						Action:   rowAction,
+						Empty:    &DataTableEmpty{Title: emptyTitle},
+					})
+				</section>
+			}
+			{ children... }
+		</div>
+	}
+}
+
+templ dashboardFullViewLabel(v DashboardFullView) {
+	{ v.Label }
+	if v.Count != nil {
+		<span class="ms-1.5 rounded-xs bg-muted-foreground/15 px-1 text-xs tabular-nums">{ strconv.Itoa(*v.Count) }</span>
+	}
+}

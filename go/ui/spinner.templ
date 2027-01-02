@@ -1,0 +1,128 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SpinnerProps: every field may be left out.
+type SpinnerProps struct {
+	// Variant: ring (the default), dots, bars or grid.
+	Variant string
+	// Size: sm, default, lg or xl.
+	Size string
+	// Label is the spoken name. Defaults to the translated word for "Loading".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+var spinnerStyles = moja.Variants{
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "ring", Values: map[string]string{
+			"ring": "animate-spin motion-reduce:animate-none",
+			"dots": "shrink-0",
+			"bars": "shrink-0",
+			"grid": "shrink-0",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"sm":      "size-3",
+			"default": "size-4",
+			"lg":      "size-6",
+			"xl":      "size-8",
+		}},
+	},
+}
+
+const spinnerPart = "animate-beat origin-center [transform-box:fill-box] motion-reduce:animate-none"
+
+var spinnerDelays = []string{
+	"[animation-delay:-1.05s]",
+	"[animation-delay:-0.9s]",
+	"[animation-delay:-0.75s]",
+	"[animation-delay:-0.6s]",
+	"[animation-delay:-0.45s]",
+}
+
+type spinnerRect struct {
+	x, y, w, h, rx string
+	class          string
+}
+
+func spinnerParts(variant string) []spinnerRect {
+	switch variant {
+	case "dots":
+		xs := []string{"1", "9", "17"}
+		out := make([]spinnerRect, len(xs))
+		for i, x := range xs {
+			out[i] = spinnerRect{x: x, y: "9", w: "6", h: "6", rx: "3", class: spinnerPart + " " + spinnerDelays[i]}
+		}
+		return out
+	case "bars":
+		xs := []string{"2", "10", "18"}
+		out := make([]spinnerRect, len(xs))
+		for i, x := range xs {
+			out[i] = spinnerRect{x: x, y: "4", w: "4", h: "16", rx: "1.5", class: spinnerPart + " " + spinnerDelays[i]}
+		}
+		return out
+	case "grid":
+		coords := []string{"2", "9", "16"}
+		out := make([]spinnerRect, 0, 9)
+		for row, y := range coords {
+			for col, x := range coords {
+				out = append(out, spinnerRect{
+					x: x, y: y, w: "6", h: "6", rx: "1",
+					class: spinnerPart + " " + spinnerDelays[row+col],
+				})
+			}
+		}
+		return out
+	}
+	return nil
+}
+
+// Spinner is a small moving sign that says something is loading.
+func Spinner(p SpinnerProps) templ.Component {
+	classes, err := spinnerStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("Spinner: %w", err))
+	}
+	variant := or(p.Variant, "ring")
+	return spinnerDraw(p, variant, moja.CN(classes, p.Class))
+}
+
+templ spinnerDraw(p SpinnerProps, variant, classes string) {
+	if variant == "ring" {
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			role="status"
+			aria-label={ or(p.Label, moja.T(ctx, "Loading")) }
+			data-slot="spinner"
+			class={ moja.CN("size-4 shrink-0", classes) }
+			{ p.Attrs... }
+		>
+			@templ.Raw(icons["loader-circle"])
+		</svg>
+	} else {
+		<svg
+			viewBox="0 0 24 24"
+			fill="currentColor"
+			role="status"
+			aria-label={ or(p.Label, moja.T(ctx, "Loading")) }
+			data-slot="spinner"
+			data-variant={ variant }
+			class={ classes }
+			{ p.Attrs... }
+		>
+			for _, part := range spinnerParts(variant) {
+				<rect x={ part.x } y={ part.y } width={ part.w } height={ part.h } rx={ part.rx } class={ part.class }></rect>
+			}
+		</svg>
+	}
+}

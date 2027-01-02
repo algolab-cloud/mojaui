@@ -1,0 +1,69 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["tabs"] = func(name string) templ.Component {
+		switch name {
+		case "default horizontal":
+			return tabsDefaultHorizontal()
+		case "vertical line manual":
+			return tabsVerticalLineManual()
+		case "nav line with href":
+			return tabsNavLineHref()
+		}
+		return nil
+	}
+}
+
+templ tabsDefaultHorizontal() {
+	@ui.Tabs(ui.TabsProps{ID: "t1", Value: "a", Class: "w-full"}) {
+		@ui.TabsList(ui.TabsListProps{For: "t1", Label: "Sections"}) {
+			@ui.TabsTrigger(ui.TabsTriggerProps{For: "t1", Value: "a"}) {
+				One
+			}
+			@ui.TabsTrigger(ui.TabsTriggerProps{For: "t1", Value: "b", Disabled: true}) {
+				Two
+			}
+		}
+		@ui.TabsContent(ui.TabsContentProps{For: "t1", Value: "a", Selected: true}) {
+			Panel A
+		}
+		@ui.TabsContent(ui.TabsContentProps{For: "t1", Value: "b"}) {
+			Panel B
+		}
+	}
+}
+
+templ tabsVerticalLineManual() {
+	@ui.Tabs(ui.TabsProps{ID: "t2", Orientation: "vertical", Activation: "manual"}) {
+		@ui.TabsList(ui.TabsListProps{For: "t2", Variant: "line"}) {
+			@ui.TabsTrigger(ui.TabsTriggerProps{For: "t2", Value: "a.1"}) {
+				A.1
+			}
+			@ui.TabsTrigger(ui.TabsTriggerProps{For: "t2", Value: "b/2"}) {
+				B/2
+			}
+		}
+		@ui.TabsContent(ui.TabsContentProps{For: "t2", Value: "a.1"}) {
+			First
+		}
+		@ui.TabsContent(ui.TabsContentProps{For: "t2", Value: "b/2"}) {
+			Second
+		}
+	}
+}
+
+templ tabsNavLineHref() {
+	@ui.NavTabs(ui.NavTabsProps{
+		ID:      "nt",
+		Label:   "Settings",
+		Value:   "b",
+		Variant: "line",
+		Class:   "w-full",
+		Items: []ui.NavTabsItem{
+			{Value: "a", Href: "/a", Label: "A"},
+			{Value: "b", Href: "/b", Label: "B", Class: "font-bold"},
+		},
+	})
+}

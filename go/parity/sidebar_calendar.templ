@@ -1,0 +1,57 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_calendar"] = func(name string) templ.Component {
+		groups := []ui.SidebarCalendarGroup{
+			{
+				ID:    "cal",
+				Label: "Calendars",
+				Items: []ui.SidebarCalendarItem{
+					{ID: "work", Label: "Work", Checked: true},
+					{ID: "home", Label: "Home", Checked: false},
+				},
+			},
+		}
+		switch name {
+		case "calendar with date and groups":
+			return sidebarCalendarCaseDefault(groups)
+		case "custom panel with breadcrumb":
+			return sidebarCalendarCasePanel()
+		}
+		return nil
+	}
+}
+
+templ sidebarCalendarCaseDefault(groups []ui.SidebarCalendarGroup) {
+	@ui.SidebarCalendar(ui.SidebarCalendarProps{
+		ID:           "scal",
+		Brand:        "Plan",
+		Value:        "2026-10-16",
+		OnDateChange: moja.Post("day"),
+		Groups:       groups,
+		OnToggle:     moja.Post("tog"),
+	}) {
+		<p>Agenda</p>
+	}
+}
+
+templ sidebarCalendarCaseCustom(sb ui.SidebarContext) {
+	<p id={ "p" + sb.Suffix }>Custom</p>
+}
+
+templ sidebarCalendarCasePanel() {
+	@ui.SidebarCalendar(ui.SidebarCalendarProps{
+		ID:         "scal2",
+		Breadcrumb: []ui.PagePathItem{{Label: "Files"}},
+		NoCookie:   true,
+		NoShortcut: true,
+		Panel:      sidebarCalendarCaseCustom,
+	}) {
+		<p>Body</p>
+	}
+}

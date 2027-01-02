@@ -1,0 +1,787 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const sidebarDefaultCookie = "sidebar_state"
+
+// SidebarOpen reads the saved sidebar state from cookies: true (expanded)
+// unless the cookie holds "false".
+func SidebarOpen(cookies map[string]string, name string, defaultOpen bool) bool {
+	if name == "" {
+		name = sidebarDefaultCookie
+	}
+	switch cookies[name] {
+	case "true":
+		return true
+	case "false":
+		return false
+	default:
+		return defaultOpen
+	}
+}
+
+// SidebarContext is passed to SidebarProps.Content so desktop and mobile copies
+// can build distinct element ids with Suffix ("" on desktop, "-mobile" in the sheet).
+type SidebarContext struct {
+	Mobile bool
+	Suffix string
+}
+
+// SidebarProviderProps configures the outer flex frame for Sidebar and SidebarInset.
+type SidebarProviderProps struct {
+	// Style is appended after the --sidebar-width and --sidebar-width-icon variables.
+	Style templ.SafeCSS
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarProvider is the page frame holding a Sidebar and SidebarInset.
+templ SidebarProvider(p SidebarProviderProps) {
+	{{
+		style := templ.SafeCSS("--sidebar-width: 16rem; --sidebar-width-icon: 3rem;")
+		if p.Style != "" {
+			style = templ.SafeCSS("--sidebar-width: 16rem; --sidebar-width-icon: 3rem; " + string(p.Style))
+		}
+	}}
+	<div
+		data-slot="sidebar-wrapper"
+		style={ style }
+		class={ moja.CN("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarProps configures a collapsible side navigation panel.
+type SidebarProps struct {
+	// ID is required; SidebarTrigger uses it as For, and the phone sheet is ID+"-mobile".
+	ID string
+	// Side: "start" (default) or "end".
+	Side string
+	// Variant: "sidebar" (default), "floating", or "inset".
+	Variant string
+	// Collapsible: "offcanvas" (default), "icon", or "none".
+	Collapsible string
+	// Collapsed starts the sidebar collapsed (false = expanded, the default).
+	Collapsed bool
+	// OnOpenChange runs when the user collapses or expands the sidebar.
+	OnOpenChange moja.JS
+	// Cookie is the cookie name for persisting state (default "sidebar_state").
+	Cookie string
+	// NoCookie disables cookie persistence.
+	NoCookie bool
+	// Shortcut is the key toggled with Ctrl/Cmd (default "b").
+	Shortcut string
+	// NoShortcut disables the keyboard shortcut.
+	NoShortcut bool
+	// Label is the phone sheet's accessible title (defaults to "Sidebar").
+	Label string
+	// Content renders the sidebar body with desktop/mobile context. When nil, children are rendered.
+	Content func(SidebarContext) templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// Sidebar renders a collapsible desktop sidebar and its mobile sheet counterpart.
+func Sidebar(p SidebarProps) templ.Component {
+	p.Side = or(p.Side, "start")
+	p.Variant = or(p.Variant, "sidebar")
+	p.Collapsible = or(p.Collapsible, "offcanvas")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Sidebar: needs an ID"))
+	case p.Side != "start" && p.Side != "end":
+		return failed(fmt.Errorf("Sidebar %q: invalid Side %q (allowed: start, end)", p.ID, p.Side))
+	case !slices.Contains([]string{"sidebar", "floating", "inset"}, p.Variant):
+		return failed(fmt.Errorf("Sidebar %q: invalid Variant %q (allowed: sidebar, floating, inset)", p.ID, p.Variant))
+	case !slices.Contains([]string{"offcanvas", "icon", "none"}, p.Collapsible):
+		return failed(fmt.Errorf("Sidebar %q: invalid Collapsible %q (allowed: offcanvas, icon, none)", p.ID, p.Collapsible))
+	}
+	if p.Collapsible == "none" {
+		return sidebarStatic(p)
+	}
+	return sidebarCollapsible(p)
+}
+
+templ sidebarStatic(p SidebarProps) {
+	<div
+		id={ p.ID }
+		data-slot="sidebar"
+		class={ moja.CN("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.Content != nil {
+			@p.Content(SidebarContext{Mobile: false, Suffix: ""})
+		} else {
+			{ children... }
+		}
+	</div>
+}
+
+templ sidebarCollapsible(p SidebarProps) {
+	{{
+		open := !p.Collapsed
+		state := "collapsed"
+		collapsibleAttr := p.Collapsible
+		if open {
+			state = "expanded"
+			collapsibleAttr = ""
+		}
+		cookie := ""
+		if !p.NoCookie {
+			cookie = or(p.Cookie, sidebarDefaultCookie)
+		}
+		shortcut := ""
+		if !p.NoShortcut {
+			shortcut = or(p.Shortcut, "b")
+		}
+		mobileID := p.ID + "-mobile"
+		floatingOrInset := p.Variant == "floating" || p.Variant == "inset"
+
+		gapClass := moja.CN(
+			"relative w-(--sidebar-width) bg-transparent transition-[width] duration-(--motion-base) ease-enter group-data-instant:transition-none",
+			"group-data-[collapsible=offcanvas]:w-0",
+			when(floatingOrInset, "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"),
+			when(!floatingOrInset, "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"),
+		)
+
+		containerClass := moja.CN(
+			"fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[inset-inline-start,inset-inline-end,width] duration-(--motion-base) ease-enter group-data-instant:transition-none md:flex",
+			when(p.Side == "start", "start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]"),
+			when(p.Side == "end", "end-0 group-data-[collapsible=offcanvas]:end-[calc(var(--sidebar-width)*-1)]"),
+			when(floatingOrInset, "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"),
+			when(!floatingOrInset, "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=start]:border-e group-data-[side=end]:border-s"),
+			p.Class,
+		)
+	}}
+	<div
+		id={ p.ID }
+		phx-hook=".Sidebar"
+		{ moja.On("mounted", moja.IgnoreAttributes("data-state", "data-collapsible", "data-instant"))... }
+		class="group peer hidden text-sidebar-foreground md:block"
+		data-state={ state }
+		data-collapsible={ collapsibleAttr }
+		data-collapsible-mode={ p.Collapsible }
+		data-variant={ p.Variant }
+		data-side={ p.Side }
+		data-slot="sidebar"
+		data-open={ strconv.FormatBool(open) }
+		if cookie != "" {
+			data-cookie={ cookie }
+		}
+		if shortcut != "" {
+			data-shortcut={ shortcut }
+		}
+		data-mobile-id={ mobileID }
+		if !p.OnOpenChange.IsZero() {
+			data-on-open-change={ p.OnOpenChange.String() }
+		}
+	>
+		<div data-slot="sidebar-gap" class={ gapClass }></div>
+		<div
+			id={ p.ID + "-container" }
+			data-slot="sidebar-container"
+			class={ containerClass }
+			{ p.Attrs... }
+		>
+			<div
+				data-sidebar="sidebar"
+				data-slot="sidebar-inner"
+				class="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm"
+			>
+				if p.Content != nil {
+					@p.Content(SidebarContext{Mobile: false, Suffix: ""})
+				} else {
+					{ children... }
+				}
+			</div>
+		</div>
+	</div>
+	@Sheet(SheetProps{ID: mobileID, Side: p.Side}) {
+		@SheetContent(SheetContentProps{
+			For:       mobileID,
+			HideClose: true,
+			Class:     "gap-0 bg-sidebar p-0 text-sidebar-foreground [--sidebar-width:18rem] data-[side=left]:w-(--sidebar-width)! data-[side=right]:w-(--sidebar-width)!",
+			Attrs: templ.Attributes{
+				"data-sidebar": "sidebar",
+				"data-slot":    "sidebar",
+				"data-mobile":  "true",
+			},
+		}) {
+			@SheetHeader(PartProps{Class: "sr-only"}) {
+				@SheetTitle(SheetPartProps{For: mobileID}) {
+					{ or(p.Label, moja.T(ctx, "Sidebar")) }
+				}
+				@SheetDescription(SheetPartProps{For: mobileID}) {
+					{ moja.T(ctx, "Displays the mobile sidebar.") }
+				}
+			}
+			<div class="flex h-full w-full flex-col">
+				if p.Content != nil {
+					@p.Content(SidebarContext{Mobile: true, Suffix: "-mobile"})
+				} else {
+					{ children... }
+				}
+			</div>
+		}
+	}
+}
+
+// SidebarTriggerProps configures the button that toggles a Sidebar.
+type SidebarTriggerProps struct {
+	// For is the ID of the Sidebar it toggles.
+	For   string
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarTrigger is a ghost icon button that toggles the sidebar or phone sheet.
+templ SidebarTrigger(p SidebarTriggerProps) {
+	@Button(ButtonProps{
+		Variant: "ghost",
+		Size:    "icon",
+		Label:   or(p.Label, moja.T(ctx, "Toggle Sidebar")),
+		Class:   moja.CN("size-7", p.Class),
+		Attrs: moja.Attrs(
+			templ.Attributes{
+				"data-sidebar":  "trigger",
+				"aria-controls": p.For,
+			},
+			moja.OnClick(moja.Toggle(p.For)),
+			p.Attrs,
+		),
+	}) {
+		@Icon(IconProps{Name: "panel-left", Class: "rtl:-scale-x-100"})
+	}
+}
+
+// SidebarRailProps configures the clickable resize rail on the sidebar edge.
+type SidebarRailProps struct {
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarRail is a thin strip on the sidebar's inner edge that toggles it when clicked.
+templ SidebarRail(p SidebarRailProps) {
+	{{ label := or(p.Label, moja.T(ctx, "Toggle Sidebar")) }}
+	<button
+		type="button"
+		data-sidebar="rail"
+		data-slot="sidebar-rail"
+		aria-label={ label }
+		title={ label }
+		tabindex="-1"
+		{ moja.OnClick(moja.Dispatch("moja:toggle", "closest [data-slot=sidebar]", nil))... }
+		class={ moja.CN(
+			"absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 rtl:translate-x-1/2 transition-all ease-linear group-data-[side=start]:-end-4 group-data-[side=end]:start-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex",
+			"in-data-[side=start]:cursor-w-resize in-data-[side=end]:cursor-e-resize",
+			"[[data-side=start][data-state=collapsed]_&]:cursor-e-resize [[data-side=end][data-state=collapsed]_&]:cursor-w-resize",
+			"group-data-[collapsible=offcanvas]:translate-x-0 group-data-[collapsible=offcanvas]:after:start-full hover:group-data-[collapsible=offcanvas]:bg-sidebar",
+			"[[data-side=start][data-collapsible=offcanvas]_&]:-end-2",
+			"[[data-side=end][data-collapsible=offcanvas]_&]:-start-2",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	></button>
+}
+
+// SidebarInsetProps configures the main content area beside the sidebar.
+type SidebarInsetProps struct {
+	// Tag: "main" (default) or "div".
+	Tag   string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarInset is the page content beside the sidebar.
+func SidebarInset(p SidebarInsetProps) templ.Component {
+	p.Tag = or(p.Tag, "main")
+	if p.Tag != "main" && p.Tag != "div" {
+		return failed(fmt.Errorf("SidebarInset: invalid Tag %q (allowed: main, div)", p.Tag))
+	}
+	return sidebarInset(p)
+}
+
+templ sidebarInset(p SidebarInsetProps) {
+	{{
+		classes := moja.CN(
+			"relative flex w-full flex-1 flex-col bg-background",
+			"md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2",
+			p.Class,
+		)
+	}}
+	if p.Tag == "div" {
+		<div data-slot="sidebar-inset" class={ classes } { p.Attrs... }>
+			{ children... }
+		</div>
+	} else {
+		<main data-slot="sidebar-inset" class={ classes } { p.Attrs... }>
+			{ children... }
+		</main>
+	}
+}
+
+// SidebarInput is a compact input styled for the sidebar.
+templ SidebarInput(p InputProps) {
+	@Input(InputProps{
+		Control: p.Control,
+		Type:    p.Type,
+		Class:   moja.CN("h-8 w-full bg-background shadow-none", p.Class),
+		Attrs:   moja.Attrs(templ.Attributes{"data-sidebar": "input"}, p.Attrs),
+	})
+}
+
+// SidebarHeader sits at the top of the sidebar.
+templ SidebarHeader(p PartProps) {
+	<div
+		data-slot="sidebar-header"
+		data-sidebar="header"
+		class={ moja.CN("flex flex-col gap-2 p-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarFooter sits at the bottom of the sidebar.
+templ SidebarFooter(p PartProps) {
+	<div
+		data-slot="sidebar-footer"
+		data-sidebar="footer"
+		class={ moja.CN("flex flex-col gap-2 p-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarSeparator is a horizontal divider inside the sidebar.
+templ SidebarSeparator(p PartProps) {
+	@Separator(SeparatorProps{
+		Class: moja.CN("mx-2 w-auto bg-sidebar-border data-[orientation=horizontal]:w-auto!", p.Class),
+		Attrs: moja.Attrs(templ.Attributes{"data-sidebar": "separator"}, p.Attrs),
+	})
+}
+
+// SidebarContent is the scrolling middle section of the sidebar.
+templ SidebarContent(p PartProps) {
+	<div
+		data-slot="sidebar-content"
+		data-sidebar="content"
+		class={ moja.CN("flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarGroup groups related menu items inside SidebarContent.
+templ SidebarGroup(p PartProps) {
+	<div
+		data-slot="sidebar-group"
+		data-sidebar="group"
+		class={ moja.CN("relative flex w-full min-w-0 flex-col p-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarGroupLabel is the heading of a SidebarGroup; it fades out on the icon rail.
+templ SidebarGroupLabel(p PartProps) {
+	<div
+		data-slot="sidebar-group-label"
+		data-sidebar="group-label"
+		class={ moja.CN(
+			"flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 transition-[margin,opacity] duration-(--motion-base) ease-enter [&>svg]:size-4 [&>svg]:shrink-0",
+			"group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarGroupActionProps configures a small icon button at the end of a group label.
+type SidebarGroupActionProps struct {
+	// Label is required for assistive technology.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarGroupAction is an icon button at the end of a SidebarGroup label row.
+func SidebarGroupAction(p SidebarGroupActionProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("SidebarGroupAction: needs a Label"))
+	}
+	return sidebarGroupAction(p)
+}
+
+templ sidebarGroupAction(p SidebarGroupActionProps) {
+	<button
+		type="button"
+		data-slot="sidebar-group-action"
+		data-sidebar="group-action"
+		aria-label={ p.Label }
+		class={ moja.CN(
+			"absolute top-3.5 end-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+			"after:absolute after:-inset-2 md:after:hidden",
+			"group-data-[collapsible=icon]:hidden",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</button>
+}
+
+// SidebarGroupContent wraps the items inside a SidebarGroup.
+templ SidebarGroupContent(p PartProps) {
+	<div
+		data-slot="sidebar-group-content"
+		data-sidebar="group-content"
+		class={ moja.CN("w-full text-sm", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarMenu is a list of navigation items.
+templ SidebarMenu(p PartProps) {
+	<ul
+		data-slot="sidebar-menu"
+		data-sidebar="menu"
+		class={ moja.CN("flex w-full min-w-0 flex-col gap-1", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ul>
+}
+
+// SidebarMenuItem is one item in a SidebarMenu.
+templ SidebarMenuItem(p PartProps) {
+	<li
+		data-slot="sidebar-menu-item"
+		data-sidebar="menu-item"
+		class={ moja.CN("group/menu-item relative", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</li>
+}
+
+var sidebarMenuButtonStyles = moja.Variants{
+	Base: "peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+	Choices: []moja.Choice{
+		{
+			Name: "variant", Default: "default",
+			Values: map[string]string{
+				"default": "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+				"outline": "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+			},
+		},
+		{
+			Name: "size", Default: "default",
+			Values: map[string]string{
+				"default": "h-8 text-sm group-data-[collapsible=icon]:p-2!",
+				"sm":      "h-7 text-xs group-data-[collapsible=icon]:p-2!",
+				"lg":      "h-12 text-sm group-data-[collapsible=icon]:p-0!",
+			},
+		},
+	},
+}
+
+// SidebarMenuButtonProps configures a link or button row in a SidebarMenu.
+type SidebarMenuButtonProps struct {
+	// ID is required when Tooltip is set. Append SidebarContext.Suffix to keep desktop and mobile unique.
+	ID      string
+	Current bool
+	// Variant: "default" or "outline".
+	Variant string
+	// Size: "default" (32px), "sm" (28px), or "lg" (48px).
+	Size string
+	// Tooltip text shown on the icon rail only. Requires ID.
+	Tooltip string
+	// Href renders a link; Patch renders an htmx link; neither renders a button.
+	Href  string
+	Patch string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarMenuButton is a row of a SidebarMenu, rendered as a link or button.
+func SidebarMenuButton(p SidebarMenuButtonProps) templ.Component {
+	p.Variant = or(p.Variant, "default")
+	p.Size = or(p.Size, "default")
+	classes, err := sidebarMenuButtonStyles.Classes(p.Variant, p.Size)
+	if err != nil {
+		return failed(fmt.Errorf("SidebarMenuButton: %w", err))
+	}
+	if p.Tooltip != "" && p.ID == "" {
+		return failed(errors.New("SidebarMenuButton: with a Tooltip needs an ID"))
+	}
+	return sidebarMenuButton(p, moja.CN(classes, p.Class))
+}
+
+templ sidebarMenuButton(p SidebarMenuButtonProps, classes string) {
+	if p.Tooltip != "" {
+		@TooltipTrigger(PartProps{
+			Class: "peer/menu-button flex w-full",
+			Attrs: moja.Attrs(
+				templ.Attributes{
+					"data-size":   p.Size,
+					"data-active": strconv.FormatBool(p.Current),
+					"for":         p.ID + "-tooltip",
+				},
+				moja.PartAttrs(),
+			),
+		}) {
+			@sidebarMenuButtonInner(p, classes) {
+				{ children... }
+			}
+		}
+		@Tooltip(TooltipProps{ID: p.ID + "-tooltip", Type: "description", Class: "absolute"}) {
+			@TooltipContent(TooltipContentProps{Side: "right"}) {
+				{ p.Tooltip }
+			}
+		}
+	} else {
+		@sidebarMenuButtonInner(p, classes) {
+			{ children... }
+		}
+	}
+}
+
+templ sidebarMenuButtonInner(p SidebarMenuButtonProps, classes string) {
+	{{
+		isLink := p.Href != "" || p.Patch != ""
+		keep := templ.Attributes{}
+		if p.Tooltip != "" {
+			keep = moja.On("mounted", moja.IgnoreAttributes("aria-describedby", "data-slot", "data-state", "data-popup-open"))
+		}
+	}}
+	if isLink {
+		<a
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			data-slot="sidebar-menu-button"
+			data-sidebar="menu-button"
+			data-size={ p.Size }
+			data-active={ strconv.FormatBool(p.Current) }
+			if p.Current {
+				aria-current="page"
+			}
+			if p.Patch != "" {
+				{ moja.PatchLink(p.Patch)... }
+			} else {
+				href={ p.Href }
+			}
+			class={ classes }
+			{ keep... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	} else {
+		<button
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			type="button"
+			data-slot="sidebar-menu-button"
+			data-sidebar="menu-button"
+			data-size={ p.Size }
+			data-active={ strconv.FormatBool(p.Current) }
+			class={ classes }
+			{ keep... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</button>
+	}
+}
+
+// SidebarMenuActionProps configures a small icon button at the end of a menu row.
+type SidebarMenuActionProps struct {
+	// Label is required for assistive technology.
+	Label string
+	// ShowOnHover hides the button until the row is hovered or focused on md+.
+	ShowOnHover bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// SidebarMenuAction is a small icon button at the end of a menu row.
+func SidebarMenuAction(p SidebarMenuActionProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("SidebarMenuAction: needs a Label"))
+	}
+	return sidebarMenuAction(p)
+}
+
+templ sidebarMenuAction(p SidebarMenuActionProps) {
+	<button
+		type="button"
+		data-slot="sidebar-menu-action"
+		data-sidebar="menu-action"
+		aria-label={ p.Label }
+		class={ moja.CN(
+			"absolute top-1.5 end-1 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground transition-transform peer-hover/menu-button:text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0",
+			"after:absolute after:-inset-2 md:after:hidden",
+			"peer-data-[size=sm]/menu-button:top-1",
+			"peer-data-[size=default]/menu-button:top-1.5",
+			"peer-data-[size=lg]/menu-button:top-2.5",
+			"group-data-[collapsible=icon]:hidden",
+			when(p.ShowOnHover, "group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 peer-data-[active=true]/menu-button:text-sidebar-accent-foreground data-[state=open]:opacity-100 md:opacity-0"),
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</button>
+}
+
+// SidebarMenuBadge shows a count at the end of a menu row; hidden on the icon rail.
+templ SidebarMenuBadge(p PartProps) {
+	<div
+		data-slot="sidebar-menu-badge"
+		data-sidebar="menu-badge"
+		class={ moja.CN(
+			"pointer-events-none absolute end-1 flex h-5 min-w-5 items-center justify-center rounded-sm px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none",
+			"peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground",
+			"peer-data-[size=sm]/menu-button:top-1",
+			"peer-data-[size=default]/menu-button:top-1.5",
+			"peer-data-[size=lg]/menu-button:top-2.5",
+			"group-data-[collapsible=icon]:hidden",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// SidebarMenuSkeletonProps configures a placeholder menu row.
+type SidebarMenuSkeletonProps struct {
+	ShowIcon bool
+	// Width of the text bar (default "70%").
+	Width string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarMenuSkeleton renders a placeholder row while the menu loads.
+templ SidebarMenuSkeleton(p SidebarMenuSkeletonProps) {
+	{{ width := or(p.Width, "70%") }}
+	<div
+		data-slot="sidebar-menu-skeleton"
+		data-sidebar="menu-skeleton"
+		class={ moja.CN("flex h-8 items-center gap-2 rounded-md px-2", p.Class) }
+		{ p.Attrs... }
+	>
+		if p.ShowIcon {
+			@Skeleton(SkeletonProps{
+				Class: "size-4 rounded-md",
+				Attrs: templ.Attributes{"data-sidebar": "menu-skeleton-icon"},
+			})
+		}
+		@Skeleton(SkeletonProps{
+			Class: "h-4 max-w-(--skeleton-width) flex-1",
+			Attrs: templ.Attributes{
+				"data-sidebar": "menu-skeleton-text",
+				"style":        templ.SafeCSS("--skeleton-width: " + width + ";"),
+			},
+		})
+	</div>
+}
+
+// SidebarMenuSub is a nested list under a menu item.
+templ SidebarMenuSub(p PartProps) {
+	<ul
+		data-slot="sidebar-menu-sub"
+		data-sidebar="menu-sub"
+		class={ moja.CN(
+			"mx-3.5 flex min-w-0 translate-x-px rtl:-translate-x-px flex-col gap-1 border-s border-sidebar-border px-2.5 py-0.5",
+			"group-data-[collapsible=icon]:hidden",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ul>
+}
+
+// SidebarMenuSubItem is one item in a SidebarMenuSub.
+templ SidebarMenuSubItem(p PartProps) {
+	<li
+		data-slot="sidebar-menu-sub-item"
+		data-sidebar="menu-sub-item"
+		class={ moja.CN("group/menu-sub-item relative", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</li>
+}
+
+// SidebarMenuSubButtonProps configures a link inside SidebarMenuSub.
+type SidebarMenuSubButtonProps struct {
+	Current bool
+	// Size: "md" (default) or "sm".
+	Size  string
+	Href  string
+	Patch string
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarMenuSubButton is a link inside a SidebarMenuSub.
+func SidebarMenuSubButton(p SidebarMenuSubButtonProps) templ.Component {
+	p.Size = or(p.Size, "md")
+	if p.Size != "sm" && p.Size != "md" {
+		return failed(fmt.Errorf("SidebarMenuSubButton: invalid Size %q (allowed: sm, md)", p.Size))
+	}
+	return sidebarMenuSubButton(p)
+}
+
+templ sidebarMenuSubButton(p SidebarMenuSubButtonProps) {
+	<a
+		data-slot="sidebar-menu-sub-button"
+		data-sidebar="menu-sub-button"
+		data-size={ p.Size }
+		data-active={ strconv.FormatBool(p.Current) }
+		if p.Current {
+			aria-current="page"
+		}
+		if p.Patch != "" {
+			{ moja.PatchLink(p.Patch)... }
+		}
+		if p.Patch == "" && p.Href != "" {
+			href={ p.Href }
+		}
+		class={ moja.CN(
+			"flex h-7 min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+			"data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground",
+			when(p.Size == "sm", "text-xs"),
+			when(p.Size == "md", "text-sm"),
+			"group-data-[collapsible=icon]:hidden",
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</a>
+}

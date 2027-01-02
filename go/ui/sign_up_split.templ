@@ -1,0 +1,92 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignUpSplitProps configures a two-column sign-up form beside an aside panel.
+type SignUpSplitProps struct {
+	// ID is required; part ids derive from it.
+	ID           string
+	FormName     string
+	Name         SignInSimpleField
+	Email        SignInSimpleField
+	Password     SignInSimpleField
+	TermsField   SignInSimpleField
+	TermsChecked bool
+	// OnSubmit or Action is required.
+	OnSubmit      moja.JS
+	OnChange      moja.JS
+	Action        string
+	TriggerAction bool
+	Error         string
+	Loading       bool
+	Disabled      bool
+	Title         string
+	Description   string
+	SubmitLabel   string
+	HideName      bool
+	PasswordHint  string
+	Terms         string
+	TermsHref     string
+	// AsideSide: "start" (default) or "end".
+	AsideSide string
+	Aside     templ.Component
+	Logo      templ.Component
+	Providers templ.Component
+	Footer    templ.Component
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// SignUpSplit renders a sign-up form in one half and an optional aside in the other.
+func SignUpSplit(p SignUpSplitProps) templ.Component {
+	p.AsideSide = or(p.AsideSide, "start")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignUpSplit: needs an ID"))
+	case p.AsideSide != "start" && p.AsideSide != "end":
+		return failed(fmt.Errorf("SignUpSplit %q: invalid AsideSide %q (allowed: start, end)", p.ID, p.AsideSide))
+	}
+	return signUpSplit(p)
+}
+
+templ signUpSplit(p SignUpSplitProps) {
+	@SplitLayout(SplitLayoutProps{
+		ID:        p.ID + "-split",
+		AsideSide: p.AsideSide,
+		Aside:     p.Aside,
+		Class:     p.Class,
+		Attrs:     p.Attrs,
+	}) {
+		@SignUpSimple(SignUpSimpleProps{
+			ID:            p.ID,
+			FormName:      p.FormName,
+			Name:          p.Name,
+			Email:         p.Email,
+			Password:      p.Password,
+			TermsField:    p.TermsField,
+			TermsChecked:  p.TermsChecked,
+			OnSubmit:      p.OnSubmit,
+			OnChange:      p.OnChange,
+			Action:        p.Action,
+			TriggerAction: p.TriggerAction,
+			Error:         p.Error,
+			Loading:       p.Loading,
+			Disabled:      p.Disabled,
+			Title:         p.Title,
+			Description:   p.Description,
+			SubmitLabel:   p.SubmitLabel,
+			HideName:      p.HideName,
+			PasswordHint:  p.PasswordHint,
+			Terms:         p.Terms,
+			TermsHref:     p.TermsHref,
+			Logo:          p.Logo,
+			Providers:     p.Providers,
+			Footer:        p.Footer,
+		})
+	}
+}

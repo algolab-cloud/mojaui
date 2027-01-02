@@ -1,0 +1,236 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("collapsible/basic", collapsibleBasic)
+	static("collapsible/file_tree", collapsibleFileTree)
+	static("collapsible/rtl", collapsibleRTL)
+	live("collapsible/server_owned", func() Example { return &collapsibleServerOwned{} })
+	static("collapsible/settings", collapsibleSettings)
+	live("collapsible/tick", func() Example { return &collapsibleTick{} })
+}
+
+func collapsibleBtn(variant, size, extra string) string {
+	cls, _ := ui.ButtonClasses(variant, size)
+	return cls + " " + extra
+}
+
+templ collapsibleBasic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-2 p-6">
+		<h3 class="text-sm font-semibold">{ tr(ctx, "Starred repositories") }</h3>
+		<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/ui</div>
+		<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/docs</div>
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-basic", Class: "group flex flex-col gap-2"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: collapsibleBtn("ghost", "sm", "self-start"),
+				Attrs: templ.Attributes{"id": "collapsible-basic-trigger"},
+			}) {
+				<span class="group-open:hidden">{ tr(ctx, "Show 3 more") }</span>
+				<span class="hidden group-open:inline">{ tr(ctx, "Show less") }</span>
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "flex flex-col gap-2"}) {
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/billing</div>
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/sms-gateway</div>
+				<div class="rounded-md border px-4 py-2 font-mono text-sm">acme/dashboards</div>
+			}
+		}
+	</div>
+}
+
+type collapsibleServerOwned struct {
+	count   int
+	open    bool
+	changes int
+}
+
+func (c *collapsibleServerOwned) tick(n int) { c.count = n }
+
+func (c *collapsibleServerOwned) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		c.open = e.get("open") == "true"
+		c.changes++
+	case "server-open":
+		c.open = true
+	case "server-close":
+		c.open = false
+	}
+}
+
+templ (c *collapsibleServerOwned) view() {
+	<div id="example" class="flex w-full max-w-sm flex-col items-start gap-3 p-6" data-tick={ strconv.Itoa(c.count) }>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "collapsible-server-open",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "collapsible-server-close",
+				Variant: "ghost",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-close")),
+			}) {
+				{ tr(ctx, "Close from the server") }
+			}
+		</div>
+		<p id="collapsible-server-state" class="text-sm text-muted-foreground">
+			if c.open {
+				{ tr(ctx, "The server sees the section open.") }
+			} else {
+				{ tr(ctx, "The server sees the section closed.") }
+			}
+		</p>
+		<p id="collapsible-server-changes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Changes by the person: %{count}", "count", c.changes) }
+		</p>
+		@ui.Collapsible(ui.CollapsibleProps{
+			ID:           "collapsible-server",
+			Open:         c.open,
+			OnOpenChange: moja.Post("open-change"),
+			Class:        "flex w-full flex-col gap-2",
+		}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				For:          "collapsible-server",
+				Open:         c.open,
+				OnOpenChange: moja.Post("open-change"),
+				Label:        tr(ctx, "Toggle details"),
+				Class:        collapsibleBtn("outline", "icon", "self-start"),
+				Attrs:        templ.Attributes{"id": "collapsible-server-trigger"},
+			}) {
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "rounded-md border px-4 py-3 text-sm"}) {
+				{ tr(ctx, "Server updates: %{count}", "count", c.count) }
+			}
+		}
+	</div>
+}
+
+type collapsibleTick struct{ count int }
+
+func (c *collapsibleTick) tick(n int) { c.count = n }
+
+templ (c *collapsibleTick) view() {
+	<div id="example" class="p-6" data-tick={ strconv.Itoa(c.count) }>
+		@ui.Collapsible(ui.CollapsibleProps{
+			ID:    "collapsible-tick",
+			Class: "flex w-full max-w-sm flex-col gap-2",
+		}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Label: tr(ctx, "Toggle details"),
+				Class: collapsibleBtn("outline", "icon", "self-start"),
+				Attrs: templ.Attributes{"id": "collapsible-tick-trigger"},
+			}) {
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "rounded-md border px-4 py-3 text-sm"}) {
+				<p id="collapsible-tick-count">
+					{ tr(ctx, "Server updates: %{count}", "count", c.count) }
+				</p>
+			}
+		}
+	</div>
+}
+
+templ collapsibleFileTree() {
+	<div id="example" class="w-full max-w-xs p-6">
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-tree-lib", Open: true, Class: "group"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: "flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent",
+			}) {
+				@ui.Icon(ui.IconProps{
+					Name:  "chevron-right",
+					Class: "transition-transform group-open:rotate-90 rtl:-scale-x-100",
+				})
+				{ "lib" }
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "ms-4 border-s ps-2"}) {
+				@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-tree-web", Class: "group/web"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+						Class: "flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent",
+					}) {
+						@ui.Icon(ui.IconProps{
+							Name:  "chevron-right",
+							Class: "transition-transform group-open/web:rotate-90 rtl:-scale-x-100",
+						})
+						{ "web" }
+					}
+					@ui.CollapsibleContent(ui.PartProps{Class: "ms-4 border-s ps-2"}) {
+						<p class="flex items-center gap-2 px-2 py-1 text-sm">
+							@ui.Icon(ui.IconProps{Name: "file-text"})
+							{ "router.ex" }
+						</p>
+					}
+				}
+				<p class="flex items-center gap-2 px-2 py-1 text-sm">
+					@ui.Icon(ui.IconProps{Name: "file-text"})
+					{ "app.ex" }
+				</p>
+			}
+		}
+	</div>
+}
+
+templ collapsibleRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-sm p-6">
+		@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-rtl"}) {
+			@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+				Class: "flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium",
+			}) {
+				{ tr(ctx, "Order details") }
+				@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+			}
+			@ui.CollapsibleContent(ui.PartProps{Class: "mt-2 rounded-md border px-3 py-2 text-sm"}) {
+				{ tr(ctx, "Two items, delivered on Friday.") }
+			}
+		}
+	</div>
+}
+
+templ collapsibleSettings() {
+	{{
+		ring := ui.FieldProps{ID: "collapsible-settings-ring", Name: "ring", Label: tr(ctx, "Ring for (seconds)")}
+		retry := ui.FieldProps{ID: "collapsible-settings-retry", Name: "retry", Label: tr(ctx, "Retry after (minutes)")}
+		limit := ui.FieldProps{ID: "collapsible-settings-limit", Name: "limit", Label: tr(ctx, "Calls at once")}
+	}}
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Call settings") }
+				}
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-4"}) {
+				@ui.Field(ring) {
+					@ui.Input(ui.InputProps{Control: ui.Control{ID: ring.ID, Name: ring.Name, Value: "20"}, Type: "number"})
+				}
+				@ui.Collapsible(ui.CollapsibleProps{ID: "collapsible-settings", Class: "group grid gap-4"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{
+						Class: "flex w-full items-center justify-between rounded-md text-sm font-medium",
+					}) {
+						{ tr(ctx, "Advanced") }
+						@ui.Icon(ui.IconProps{Name: "chevrons-up-down"})
+					}
+					@ui.CollapsibleContent(ui.PartProps{Class: "grid gap-4"}) {
+						@ui.Field(retry) {
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: retry.ID, Name: retry.Name, Value: "5"}, Type: "number"})
+						}
+						@ui.Field(limit) {
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: limit.ID, Name: limit.Name, Value: "3"}, Type: "number"})
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

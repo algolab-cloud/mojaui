@@ -28,6 +28,7 @@ component says is there in English and Kiswahili.
   parts that are better upgraded than copied.
 - **Made for LiveView.** The server holds the state. An open menu, a typed value and the focus stay as they are when
   the page is updated or the connection comes back.
+- **For Go as well.** The same components for templ and htmx are in [`go/`](go/README.md).
 - **No Node.** Phoenix's own esbuild and Tailwind are enough. About half of the components send no JavaScript of
   their own; only `chart` needs a library from npm.
 - **Accessible.** Keyboard support, names for screen readers and visible focus are part of each component, and the

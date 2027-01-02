@@ -1,0 +1,287 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("cascader/basic", func() Example { return &cascaderBasic{} })
+	static("cascader/any_level", cascaderAnyLevel)
+	static("cascader/columns", cascaderColumns)
+	live("cascader/form", func() Example { return &cascaderForm{} })
+	static("cascader/rtl", cascaderRTL)
+	live("cascader/server_value", func() Example { return &cascaderServerValue{value: "upanga"} })
+}
+
+var cascaderPlaces = []ui.CascaderOption{
+	{
+		Label: "Dar es Salaam", Value: "dar",
+		Children: []ui.CascaderOption{
+			{Label: "Ilala", Value: "ilala", Children: []ui.CascaderOption{
+				{Label: "Kariakoo", Value: "kariakoo"},
+				{Label: "Upanga", Value: "upanga"},
+				{Label: "Gerezani", Value: "gerezani"},
+			}},
+			{Label: "Kinondoni", Value: "kinondoni", Children: []ui.CascaderOption{
+				{Label: "Mikocheni", Value: "mikocheni"},
+				{Label: "Msasani", Value: "msasani"},
+			}},
+			{Label: "Temeke", Value: "temeke", Children: []ui.CascaderOption{
+				{Label: "Chang'ombe", Value: "changombe"},
+				{Label: "Mbagala", Value: "mbagala"},
+			}},
+		},
+	},
+	{
+		Label: "Arusha", Value: "arusha",
+		Children: []ui.CascaderOption{
+			{Label: "Arusha Mjini", Value: "arusha-mjini", Children: []ui.CascaderOption{
+				{Label: "Kaloleni", Value: "kaloleni"},
+				{Label: "Sekei", Value: "sekei"},
+			}},
+			{Label: "Karatu", Value: "karatu", Children: []ui.CascaderOption{
+				{Label: "Rhotia", Value: "rhotia"},
+				{Label: "Mang'ola", Value: "mangola"},
+			}},
+		},
+	},
+	{
+		Label: "Mwanza", Value: "mwanza",
+		Children: []ui.CascaderOption{
+			{Label: "Ilemela", Value: "ilemela", Children: []ui.CascaderOption{
+				{Label: "Kirumba", Value: "kirumba"},
+				{Label: "Buswelu", Value: "buswelu"},
+			}},
+			{Label: "Nyamagana", Value: "nyamagana", Children: []ui.CascaderOption{
+				{Label: "Pamba", Value: "pamba"},
+				{Label: "Igoma", Value: "igoma"},
+			}},
+		},
+	},
+}
+
+func cascaderPlaceLevels(ctx context.Context) []string {
+	return []string{tr(ctx, "Region"), tr(ctx, "District"), tr(ctx, "Ward")}
+}
+
+type cascaderBasic struct {
+	value string
+	count int
+}
+
+func (c *cascaderBasic) tick(n int) { c.count = n }
+
+func (c *cascaderBasic) handle(e *Event) {
+	if e.Name == "place" {
+		c.value = e.get("value")
+	}
+}
+
+templ (c *cascaderBasic) view() {
+	<div id="example" data-tick={ strconv.Itoa(c.count) } class="grid w-full max-w-xs gap-3">
+		@ui.Cascader(ui.CascaderProps{
+			Control:     ui.Control{ID: "place", Value: c.value},
+			Options:     cascaderPlaces,
+			Levels:      cascaderPlaceLevels(ctx),
+			Placeholder: tr(ctx, "Choose a ward"),
+			Label:       tr(ctx, "Ward"),
+			OnChange:    moja.Post("place"),
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "On the server:") }
+			<code id="example-kept" class="text-foreground">{ c.value }</code>
+		</p>
+	</div>
+}
+
+func cascaderGoods(ctx context.Context) []ui.CascaderOption {
+	return []ui.CascaderOption{
+		{
+			Label: tr(ctx, "For building"), Value: "building",
+			Children: []ui.CascaderOption{
+				{Label: tr(ctx, "Cement"), Value: "cement"},
+				{Label: tr(ctx, "Roof sheets"), Value: "sheets", Disabled: true},
+				{Label: tr(ctx, "Paint"), Value: "paint"},
+			},
+		},
+		{
+			Label: tr(ctx, "Water"), Value: "water",
+			Children: []ui.CascaderOption{
+				{Label: tr(ctx, "Pipes"), Value: "pipes"},
+				{Label: tr(ctx, "Tanks"), Value: "tanks"},
+			},
+		},
+		{Label: tr(ctx, "Other"), Value: "other"},
+	}
+}
+
+templ cascaderAnyLevel() {
+	{{ goods := cascaderGoods(ctx) }}
+	<div id="example" class="grid w-full max-w-xs gap-4">
+		@ui.Cascader(ui.CascaderProps{
+			Control:   ui.Control{ID: "goods", Value: "cement"},
+			Options:   goods,
+			AnyLevel:  true,
+			Clearable: true,
+			Label:     tr(ctx, "Kind of goods"),
+		})
+		@ui.Cascader(ui.CascaderProps{
+			Control:       ui.Control{ID: "goods-small", Value: "pipes"},
+			Options:       goods,
+			Size:          "sm",
+			NotSearchable: true,
+			Label:         tr(ctx, "Small, with no search"),
+		})
+		@ui.Cascader(ui.CascaderProps{
+			Control: ui.Control{ID: "goods-off", Value: "paint", Disabled: true},
+			Options: goods,
+			Size:    "lg",
+			Label:   tr(ctx, "Disabled"),
+		})
+	</div>
+}
+
+templ cascaderColumns() {
+	<div id="example" class="w-full max-w-xs">
+		@ui.Cascader(ui.CascaderProps{
+			Control: ui.Control{ID: "columns", Value: "mikocheni"},
+			Options: cascaderPlaces,
+			View:    "columns",
+			Show:    "last",
+			Levels:  cascaderPlaceLevels(ctx),
+			Label:   tr(ctx, "Ward"),
+		})
+	</div>
+}
+
+type cascaderForm struct {
+	ward, saved string
+	submitted   bool
+	used        url.Values
+}
+
+func (c *cascaderForm) handle(e *Event) {
+	c.used = e.Form
+	switch e.Name {
+	case "change":
+		c.ward = e.get("address[ward]")
+		c.saved = ""
+	case "save":
+		c.ward = e.get("address[ward]")
+		c.submitted = true
+		way := ui.CascaderPath(cascaderPlaces, c.ward)
+		if len(way) > 0 {
+			labels := make([]string, len(way))
+			for i, node := range way {
+				labels[i] = node.Label
+			}
+			slices.Reverse(labels)
+			c.saved = strings.Join(labels, ", ")
+		} else {
+			c.saved = ""
+		}
+	}
+}
+
+templ (c *cascaderForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "address_ward",
+			Name:        "address[ward]",
+			Value:       c.ward,
+			Label:       tr(ctx, "Where the house is"),
+			Description: tr(ctx, "Region, district and ward."),
+		}
+		if len(ui.CascaderPath(cascaderPlaces, c.ward)) == 0 && (c.submitted || moja.Used(c.used, "address[ward]")) {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("change"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.Cascader(ui.CascaderProps{
+					Control:   field.Control(),
+					Options:   cascaderPlaces,
+					Clearable: true,
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Save") }
+			}
+			if c.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">{ c.saved }</p>
+			}
+		</form>
+	</div>
+}
+
+templ cascaderRTL() {
+	{{
+		places := []ui.CascaderOption{
+			{Label: "القاهرة", Value: "cairo", Children: []ui.CascaderOption{
+				{Label: "المعادي", Value: "maadi"},
+				{Label: "الزمالك", Value: "zamalek"},
+			}},
+			{Label: "الإسكندرية", Value: "alexandria", Children: []ui.CascaderOption{
+				{Label: "سموحة", Value: "smouha"},
+				{Label: "المنتزه", Value: "montaza"},
+			}},
+		}
+	}}
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-xs">
+		@ui.Cascader(ui.CascaderProps{
+			Control:     ui.Control{ID: "rtl-place"},
+			Options:     places,
+			Levels:      []string{"المنطقة", "الحي"},
+			Placeholder: "اختر الحي",
+			Label:       "الحي",
+		})
+	</div>
+}
+
+type cascaderServerValue struct{ value string }
+
+func (c *cascaderServerValue) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		val := e.get("to")
+		way := ui.CascaderPath(cascaderPlaces, val)
+		if len(way) > 0 && way[0].Label == "Arusha" {
+			return
+		}
+		c.value = val
+	case "set":
+		c.value = "igoma"
+	}
+}
+
+templ (c *cascaderServerValue) view() {
+	<div id="example" class="grid w-full max-w-xs gap-3">
+		<form id="example-form" { moja.On("change", moja.Post("change"))... }>
+			@ui.Cascader(ui.CascaderProps{
+				Control: ui.Control{ID: "to", Name: "to", Value: c.value},
+				Options: cascaderPlaces,
+				Label:   tr(ctx, "Deliver to"),
+				Attrs:   templ.Attributes{"data-moja-controlled": true},
+			})
+		</form>
+		@ui.Button(ui.ButtonProps{
+			Variant: "outline", Size: "sm", Class: "w-fit",
+			Attrs: moja.OnClick(moja.Post("set")),
+		}) {
+			{ tr(ctx, "Set Igoma") }
+		}
+	</div>
+}

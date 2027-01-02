@@ -1,0 +1,374 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// PhoneInputProps configures a PhoneInput.
+type PhoneInputProps struct {
+	// Control.ID is the number field's id: a Label's For names it.
+	Control
+	// DefaultCountry is the two-letter ISO code chosen while empty and listed first ("TZ" when empty).
+	DefaultCountry string
+	// Countries limits the list to these two-letter ISO codes, in order.
+	Countries []string
+	// Variant: outline (default), filled or underline.
+	Variant string
+	// Size: default, sm or lg.
+	Size     string
+	Required bool
+	// Class goes to the box, Attrs to the number input.
+	Class string
+	Attrs templ.Attributes
+}
+
+type phoneCountry struct {
+	ISO    string `json:"iso"`
+	Name   string `json:"name"`
+	Dial   string `json:"dial"`
+	Min    int    `json:"min"`
+	Max    int    `json:"max"`
+	Groups []int  `json:"groups"`
+	Trunk  bool   `json:"trunk"`
+}
+
+var phoneBoxStyles = moja.Variants{
+	Base: "flex w-full min-w-0 items-center overflow-hidden rounded-md border border-input " +
+		"bg-transparent shadow-xs transition-[color,box-shadow] " +
+		"motion-reduce:transition-none dark:bg-input/30 " +
+		"has-[input:focus-visible]:ring-[1.5px] has-[input:focus-visible]:ring-inset " +
+		"has-[input:focus-visible]:ring-ring " +
+		"has-[input[aria-invalid=true]]:border-destructive " +
+		"has-[input[aria-invalid=true]]:ring-destructive/20 " +
+		"has-[input[aria-invalid=true]:focus-visible]:ring-destructive " +
+		"dark:has-[input[aria-invalid=true]]:ring-destructive/40 " +
+		"data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50 " +
+		"[&_ui-popover]:contents [&_ui-popover-trigger]:contents",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "outline", Values: map[string]string{
+			"outline":   "",
+			"filled":    "border-transparent bg-muted shadow-none dark:bg-input/50",
+			"underline": "rounded-b-none border-x-0 border-t-0 border-muted-foreground shadow-none dark:bg-transparent",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{"default": "h-9", "sm": "h-8", "lg": "h-10"}},
+	},
+}
+
+const phoneFieldClass = "h-full w-full min-w-0 bg-transparent px-3 py-1 text-base tabular-nums " +
+	"outline-none selection:bg-primary selection:text-primary-foreground " +
+	"placeholder:text-muted-foreground disabled:pointer-events-none " +
+	"disabled:cursor-not-allowed md:text-sm"
+
+var phoneKnownISO = map[string]bool{
+	"TZ": true, "KE": true, "UG": true, "RW": true, "BI": true, "CD": true, "ZM": true, "MW": true,
+	"MZ": true, "SS": true, "ET": true, "SO": true, "ZA": true, "NG": true, "GH": true, "EG": true,
+	"AE": true, "SA": true, "IN": true, "PK": true, "CN": true, "JP": true, "TR": true, "GB": true,
+	"DE": true, "FR": true, "NL": true, "BE": true, "SE": true, "US": true, "CA": true,
+}
+
+// PhoneInput is a phone number field with a searchable country list, shown in
+// groups and submitted in E.164 international form.
+func PhoneInput(p PhoneInputProps) templ.Component {
+	p.Variant = or(p.Variant, "outline")
+	p.Size = or(p.Size, "default")
+	p.DefaultCountry = or(p.DefaultCountry, "TZ")
+	classes, err := phoneBoxStyles.Classes(p.Variant, p.Size)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("PhoneInput: %w", err))
+	case p.ID == "":
+		return failed(errors.New("PhoneInput: needs an ID"))
+	}
+	if len(p.Countries) > 0 {
+		for _, code := range p.Countries {
+			if !phoneKnownISO[code] {
+				return failed(fmt.Errorf("PhoneInput %q: unknown country %q", p.ID, code))
+			}
+		}
+	} else if !phoneKnownISO[p.DefaultCountry] {
+		return failed(fmt.Errorf("PhoneInput %q: unknown country %q", p.ID, p.DefaultCountry))
+	}
+	return phoneInputView(p, moja.CN(classes, p.Class))
+}
+
+func phoneTable(ctx context.Context) []phoneCountry {
+	return []phoneCountry{
+		{"TZ", moja.T(ctx, "Tanzania"), "255", 9, 9, []int{3, 3, 3}, true},
+		{"KE", moja.T(ctx, "Kenya"), "254", 9, 9, []int{3, 3, 3}, true},
+		{"UG", moja.T(ctx, "Uganda"), "256", 9, 9, []int{3, 3, 3}, true},
+		{"RW", moja.T(ctx, "Rwanda"), "250", 9, 9, []int{3, 3, 3}, true},
+		{"BI", moja.T(ctx, "Burundi"), "257", 8, 8, []int{2, 2, 2, 2}, false},
+		{"CD", moja.T(ctx, "DR Congo"), "243", 9, 9, []int{3, 3, 3}, true},
+		{"ZM", moja.T(ctx, "Zambia"), "260", 9, 9, []int{2, 3, 4}, true},
+		{"MW", moja.T(ctx, "Malawi"), "265", 7, 9, []int{3, 3, 3}, true},
+		{"MZ", moja.T(ctx, "Mozambique"), "258", 8, 9, []int{2, 3, 4}, false},
+		{"SS", moja.T(ctx, "South Sudan"), "211", 9, 9, []int{3, 3, 3}, true},
+		{"ET", moja.T(ctx, "Ethiopia"), "251", 9, 9, []int{2, 3, 4}, true},
+		{"SO", moja.T(ctx, "Somalia"), "252", 7, 9, []int{3, 3, 3}, false},
+		{"ZA", moja.T(ctx, "South Africa"), "27", 9, 9, []int{2, 3, 4}, true},
+		{"NG", moja.T(ctx, "Nigeria"), "234", 8, 10, []int{3, 3, 4}, true},
+		{"GH", moja.T(ctx, "Ghana"), "233", 9, 9, []int{2, 3, 4}, true},
+		{"EG", moja.T(ctx, "Egypt"), "20", 9, 10, []int{3, 3, 4}, true},
+		{"AE", moja.T(ctx, "United Arab Emirates"), "971", 8, 9, []int{2, 3, 4}, true},
+		{"SA", moja.T(ctx, "Saudi Arabia"), "966", 8, 9, []int{2, 3, 4}, true},
+		{"IN", moja.T(ctx, "India"), "91", 10, 10, []int{5, 5}, true},
+		{"PK", moja.T(ctx, "Pakistan"), "92", 9, 10, []int{3, 7}, true},
+		{"CN", moja.T(ctx, "China"), "86", 10, 11, []int{3, 4, 4}, true},
+		{"JP", moja.T(ctx, "Japan"), "81", 9, 10, []int{2, 4, 4}, true},
+		{"TR", moja.T(ctx, "Turkey"), "90", 10, 10, []int{3, 3, 4}, true},
+		{"GB", moja.T(ctx, "United Kingdom"), "44", 9, 10, []int{4, 6}, true},
+		{"DE", moja.T(ctx, "Germany"), "49", 6, 11, []int{3, 4, 4}, true},
+		{"FR", moja.T(ctx, "France"), "33", 9, 9, []int{1, 2, 2, 2, 2}, true},
+		{"NL", moja.T(ctx, "Netherlands"), "31", 9, 9, []int{1, 4, 4}, true},
+		{"BE", moja.T(ctx, "Belgium"), "32", 8, 9, []int{3, 2, 2, 2}, true},
+		{"SE", moja.T(ctx, "Sweden"), "46", 7, 9, []int{2, 3, 2, 2}, true},
+		{"US", moja.T(ctx, "United States"), "1", 10, 10, []int{3, 3, 4}, false},
+		{"CA", moja.T(ctx, "Canada"), "1", 10, 10, []int{3, 3, 4}, false},
+	}
+}
+
+func phoneCountryList(ctx context.Context, codes []string, defaultCode string) []phoneCountry {
+	all := phoneTable(ctx)
+	byCode := make(map[string]phoneCountry, len(all))
+	for _, c := range all {
+		byCode[c.ISO] = c
+	}
+	if len(codes) > 0 {
+		out := make([]phoneCountry, 0, len(codes))
+		for _, code := range codes {
+			out = append(out, byCode[code])
+		}
+		return out
+	}
+	first := byCode[defaultCode]
+	out := make([]phoneCountry, 0, len(all))
+	out = append(out, first)
+	for _, c := range all {
+		if c.ISO != first.ISO {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func phoneParse(value string, list []phoneCountry) (phoneCountry, string) {
+	if digits, ok := strings.CutPrefix(value, "+"); ok {
+		var best *phoneCountry
+		for i := range list {
+			c := &list[i]
+			if strings.HasPrefix(digits, c.Dial) {
+				if best == nil || len(c.Dial) > len(best.Dial) {
+					best = c
+				}
+			}
+		}
+		if best != nil {
+			return *best, strings.TrimPrefix(digits, best.Dial)
+		}
+		return list[0], digits
+	}
+	var digits strings.Builder
+	for _, r := range value {
+		if r >= '0' && r <= '9' {
+			digits.WriteRune(r)
+		}
+	}
+	return list[0], digits.String()
+}
+
+func phoneGroup(national string, country phoneCountry) string {
+	if national == "" {
+		return ""
+	}
+	trunk := ""
+	rest := national
+	if country.Trunk && strings.HasPrefix(rest, "0") {
+		trunk = "0"
+		rest = rest[1:]
+	}
+	var groups []string
+	for _, size := range country.Groups {
+		if rest == "" {
+			break
+		}
+		if len(rest) <= size {
+			groups = append(groups, rest)
+			rest = ""
+		} else {
+			groups = append(groups, rest[:size])
+			rest = rest[size:]
+		}
+	}
+	if rest != "" {
+		groups = append(groups, rest)
+	}
+	return trunk + strings.Join(groups, " ")
+}
+
+func phoneEncodeJSON(v any) string {
+	b, _ := json.Marshal(v)
+	return string(b)
+}
+
+func phoneInputRest(p PhoneInputProps) (string, bool, templ.Attributes) {
+	describedBy := p.DescribedBy
+	invalid := p.Invalid
+	rest := templ.Attributes{}
+	for k, v := range p.Attrs {
+		switch k {
+		case "aria-describedby":
+			if s, ok := v.(string); ok {
+				describedBy = s
+			}
+		case "aria-invalid":
+			invalid = v == "true" || v == true
+		default:
+			rest[k] = v
+		}
+	}
+	return describedBy, invalid, rest
+}
+
+templ phoneInputView(p PhoneInputProps, boxClass string) {
+	{{
+		list := phoneCountryList(ctx, p.Countries, p.DefaultCountry)
+		country, national := phoneParse(p.Value, list)
+		shown := phoneGroup(national, country)
+		describedBy, invalid, rest := phoneInputRest(p)
+		messages := phoneEncodeJSON(struct {
+			One     string `json:"one"`
+			Range   string `json:"range"`
+			Unknown string `json:"unknown"`
+		}{
+			One:     moja.T(ctx, "Numbers in %{country} have %{count} digits.", "country", "{country}", "count", "{count}", "min", "{min}", "max", "{max}"),
+			Range:   moja.T(ctx, "Numbers in %{country} have %{min} to %{max} digits.", "country", "{country}", "count", "{count}", "min", "{min}", "max", "{max}"),
+			Unknown: moja.T(ctx, "That country code is not in the list."),
+		})
+		picker := p.ID + "-country"
+		numberID := p.ID + "-number-" + moja.Hash(p.Name, p.Required)
+		codeID := p.ID + "-code-" + moja.Hash(country.ISO)
+		triggerAttrs := templ.Attributes{}
+		if p.Disabled {
+			triggerAttrs["disabled"] = true
+		}
+	}}
+	<div
+		id={ p.ID + "-root" }
+		phx-hook=".PhoneInput"
+		data-slot="phone-input"
+		data-moja-value={ p.Value }
+		data-default-country={ p.DefaultCountry }
+		data-countries={ phoneEncodeJSON(list) }
+		data-messages={ messages }
+		if p.Disabled {
+			data-disabled="true"
+		}
+		if invalid {
+			data-invalid="true"
+		}
+		if describedBy != "" {
+			data-describedby={ describedBy }
+		}
+		class="grid w-full gap-1.5"
+	>
+		<div
+			if p.Disabled {
+				data-disabled="true"
+			}
+			class={ boxClass }
+		>
+			@Popover(PopoverProps{ID: picker, Attrs: templ.Attributes{"data-phone-picker": true}}) {
+				@PopoverTrigger(PopoverTriggerProps{
+					For:     picker,
+					Variant: "ghost",
+					Class:   "h-full shrink-0 gap-1 rounded-e-none border-e border-input px-3 font-normal tabular-nums",
+					Attrs:   triggerAttrs,
+				}) {
+					<span class="sr-only">{ moja.T(ctx, "Country code") }</span>
+					<span id={ codeID } phx-update="ignore" dir="ltr" data-phone-code>
+						<span data-phone-dial>{ "+" + country.Dial }</span>
+						<span class="sr-only" data-phone-name>{ country.Name }</span>
+					</span>
+					@Icon(IconProps{Name: "chevron-down", Class: "size-4 opacity-50"})
+				}
+				@PopoverContent(PopoverContentProps{
+					For:   picker,
+					Class: "w-64 p-0",
+					Attrs: templ.Attributes{
+						"aria-label":    moja.T(ctx, "Country code"),
+						"initial-focus": "input",
+					},
+				}) {
+					@Command(CommandProps{ID: p.ID + "-list"}) {
+						@CommandInput(CommandInputProps{
+							For:         p.ID + "-list",
+							Label:       moja.T(ctx, "Search countries"),
+							Placeholder: moja.T(ctx, "Search countries"),
+						})
+						@CommandEmpty(CommandPartProps{For: p.ID + "-list"})
+						@CommandList(CommandPartProps{For: p.ID + "-list", Class: "max-h-60"}) {
+							for _, c := range list {
+								@CommandItem(CommandItemProps{
+									For:      p.ID + "-list",
+									Value:    c.ISO,
+									Label:    c.Name + " +" + c.Dial,
+									Keywords: c.ISO + " " + c.Dial,
+								}) {
+									<span class="truncate">{ c.Name }</span>
+									<span class="ms-auto text-muted-foreground tabular-nums" dir="ltr">
+										{ "+" + c.Dial }
+									</span>
+								}
+							}
+						}
+					}
+				}
+			}
+			<div id={ numberID } phx-update="ignore" class="h-full min-w-0 flex-1">
+				<input
+					type="tel"
+					id={ p.ID }
+					dir="ltr"
+					inputmode="tel"
+					autocomplete="tel-national"
+					value={ shown }
+					disabled?={ p.Disabled }
+					required?={ p.Required }
+					if invalid {
+						aria-invalid="true"
+					}
+					if describedBy != "" {
+						aria-describedby={ describedBy }
+					}
+					data-phone-number
+					class={ phoneFieldClass + when(p.Size == "lg", " md:text-base") + " rtl:text-end" }
+					{ rest... }
+				/>
+				<input
+					type="text"
+					hidden
+					id={ p.ID + "-value" }
+					if p.Name != "" {
+						name={ p.Name }
+					}
+					value={ p.Value }
+					disabled?={ p.Disabled }
+					data-phone-value
+				/>
+			</div>
+		</div>
+		<p
+			id={ p.ID + "-problem" }
+			phx-update="ignore"
+			hidden
+			class="text-sm text-destructive"
+			aria-live="polite"
+		></p>
+	</div>
+}

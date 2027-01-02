@@ -1,0 +1,37 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAnimatedNumberBasic() Example { return &animatedNumberBasic{orders: 962} }\n\ntype animatedNumberBasic struct {\n\torders int\n}\n\nfunc (a *animatedNumberBasic) handle(e *Event) {\n\tif e.Name == \"add\" {\n\t\ta.orders += e.int(\"by\")\n\t}\n}\n\ntempl (a *animatedNumberBasic) view() {\n\t<div id=\"example\" class=\"grid justify-items-start gap-4\">\n\t\t<p class=\"grid gap-1\">\n\t\t\t<span class=\"text-sm text-muted-foreground\">Orders today</span>\n\t\t\t@ui.AnimatedNumber(ui.AnimatedNumberProps{\n\t\t\t\tID:    \"example-orders\",\n\t\t\t\tValue: a.orders,\n\t\t\t\tClass: \"text-4xl font-semibold tracking-tight\",\n\t\t\t})\n\t\t</p>\n\t\t<div class=\"flex gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"add\")), templ.Attributes{\"phx-value-by\": \"1\"}),\n\t\t\t}) {\n\t\t\t\tAdd one\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"add\")), templ.Attributes{\"phx-value-by\": \"137\"}),\n\t\t\t}) {\n\t\t\t\tAdd 137\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AnimatedNumber",
+   "call": "AnimatedNumber(p AnimatedNumberProps)",
+   "doc": "AnimatedNumber renders a number whose digits roll to their new value on change.",
+   "props": "AnimatedNumberProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; each digit's id derives from it so patches animate only the digits that changed."
+    },
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": "Value is an integer (grouped with commas), a string (such as \"98.4%\"), or nil (shown as an em dash)."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

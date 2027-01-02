@@ -1,0 +1,120 @@
+{
+ "examples": {
+  "active_filters": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl filterChipActiveFilters() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ActiveFilters(ui.ActiveFiltersProps{\n\t\t\tID:        \"active-filters\",\n\t\t\tCount:     new(42),\n\t\t\tNoun:      \"calls\",\n\t\t\tClearPath: \"?\",\n\t\t\tFilters: []ui.ActiveFilter{\n\t\t\t\t{Label: \"Status\", Value: \"Missed\", Path: \"?status=missed\"},\n\t\t\t\t{Label: \"Phone line\", Value: \"Sales\", Path: \"?line=sales\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterChipBasic() Example { return &filterChipBasic{} }\n\ntype filterChipBasic struct{ status string }\n\nfunc (f *filterChipBasic) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tif f.status != \"\" {\n\t\t\tf.status = \"\"\n\t\t} else {\n\t\t\tf.status = \"Paid\"\n\t\t}\n\t}\n}\n\ntempl (f *filterChipBasic) view() {\n\t{{ value := \"\" }}\n\tif f.status != \"\" {\n\t\t{{ value = \"Paid\" }}\n\t}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\tID:     \"chip-status\",\n\t\t\tLabel:  \"Status\",\n\t\t\tValue:  value,\n\t\t\tActive: f.status != \"\",\n\t\t\tAttrs:  moja.OnClick(moja.Post(\"toggle\")),\n\t\t})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-date\", Label: \"Date range\"})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-off\", Label: \"Disabled\", Disabled: true})\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl filterChipRtl() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\tID:     \"chip-rtl-status\",\n\t\t\tLabel:  \"Status\",\n\t\t\tValue:  \"Paid\",\n\t\t\tActive: true,\n\t\t})\n\t\t@ui.FilterChip(ui.FilterChipProps{ID: \"chip-rtl-branch\", Label: \"Branch\"})\n\t</div>\n}\n",
+  "toggles": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterChipToggles() Example { return &filterChipToggles{on: map[string]bool{\"missed\": true}} }\n\ntype filterChipToggles struct{ on map[string]bool }\n\nfunc (f *filterChipToggles) handle(e *Event) {\n\tif e.Name == \"toggle\" {\n\t\tkey := e.get(\"key\")\n\t\tif f.on[key] {\n\t\t\tdelete(f.on, key)\n\t\t} else if key != \"\" {\n\t\t\tf.on[key] = true\n\t\t}\n\t}\n}\n\ntempl (f *filterChipToggles) view() {\n\t{{\n\t\titems := []struct{ key, label string }{\n\t\t\t{\"missed\", \"Missed\"},\n\t\t\t{\"mine\", \"Mine\"},\n\t\t\t{\"today\", \"Today\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-2 p-6\">\n\t\tfor _, item := range items {\n\t\t\t@ui.FilterChip(ui.FilterChipProps{\n\t\t\t\tID:     \"chip-toggle-\" + item.key,\n\t\t\t\tLabel:  item.label,\n\t\t\t\tActive: f.on[item.key],\n\t\t\t\tAttrs:  moja.Attrs(moja.OnClick(moja.Post(\"toggle\")), templ.Attributes{\"phx-value-key\": item.key}),\n\t\t\t})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "FilterChip",
+   "call": "FilterChip(p FilterChipProps)",
+   "doc": "FilterChip renders one filter as a button.",
+   "props": "FilterChipProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Active",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ActiveFilters",
+   "call": "ActiveFilters(p ActiveFiltersProps)",
+   "doc": "ActiveFilters renders the filters in force, or nothing when Filters is empty and Count is nil.",
+   "props": "ActiveFiltersProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Filters",
+     "type": "[]ActiveFilter",
+     "doc": ""
+    },
+    {
+     "name": "ClearPath",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Noun",
+     "type": "string",
+     "doc": "Noun is what is counted; defaults to translated \"results\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "ActiveFilter",
+   "doc": "ActiveFilter is one active filter chip in ActiveFilters.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Path",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,93 @@
+{
+ "examples": {
+  "animated": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadAnimated() Example {\n\treturn &fileUploadBasic{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".pdf\", \".txt\"},\n\t\t\tMaxEntries:  3,\n\t\t\tMaxFileSize: 2_000_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t\ticon:    \"image\",\n\t\tanimate: true,\n\t}\n}\n\ntype fileUploadBasic struct {\n\tfiles       *moja.Upload\n\tseveralDesc bool\n\tcompact     bool\n\ticon        string\n\tanimate     bool\n}\n\nfunc (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadBasic) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadBasic) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif f.severalDesc {\n\t\t\tdesc = \"Pictures, PDF or text. Up to 3 files of 2 MB.\"\n\t\t}\n\t\tlabel := \"\"\n\t\tif f.compact {\n\t\t\tlabel = \"Attach\"\n\t\t}\n\t}}\n\t<form id=\"example-form\" class=\"w-full max-w-md p-6\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:          \"example-files\",\n\t\t\tUpload:      f.files,\n\t\t\tOnCancel:    moja.Post(\"cancel\"),\n\t\t\tLabel:       label,\n\t\t\tDescription: desc,\n\t\t\tCompact:     f.compact,\n\t\t\tIcon:        f.icon,\n\t\t\tAnimate:     f.animate,\n\t\t})\n\t</form>\n}\n",
+  "compact": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadCompact() Example {\n\treturn &fileUploadBasic{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tMaxEntries:  4,\n\t\t\tMaxFileSize: 2_000_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t\tcompact: true,\n\t}\n}\n\ntype fileUploadBasic struct {\n\tfiles       *moja.Upload\n\tseveralDesc bool\n\tcompact     bool\n\ticon        string\n\tanimate     bool\n}\n\nfunc (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadBasic) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadBasic) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif f.severalDesc {\n\t\t\tdesc = \"Pictures, PDF or text. Up to 3 files of 2 MB.\"\n\t\t}\n\t\tlabel := \"\"\n\t\tif f.compact {\n\t\t\tlabel = \"Attach\"\n\t\t}\n\t}}\n\t<form id=\"example-form\" class=\"w-full max-w-md p-6\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:          \"example-files\",\n\t\t\tUpload:      f.files,\n\t\t\tOnCancel:    moja.Post(\"cancel\"),\n\t\t\tLabel:       label,\n\t\t\tDescription: desc,\n\t\t\tCompact:     f.compact,\n\t\t\tIcon:        f.icon,\n\t\t\tAnimate:     f.animate,\n\t\t})\n\t</form>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadForm() Example {\n\treturn &fileUploadForm{\n\t\treceipts: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"receipts\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".pdf\"},\n\t\t\tMaxEntries:  2,\n\t\t\tMaxFileSize: 2_000_000,\n\t\t}),\n\t}\n}\n\ntype fileUploadForm struct {\n\treceipts *moja.Upload\n\tsubject  string\n\terrors   []string\n\tsent     int\n}\n\nfunc (f *fileUploadForm) uploads() []*moja.Upload { return []*moja.Upload{f.receipts} }\n\nfunc (f *fileUploadForm) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tif e.has(\"subject\") {\n\t\t\tf.subject = e.get(\"subject\")\n\t\t}\n\t\tf.errors = nil\n\t\tf.sent = 0\n\tcase \"cancel\":\n\t\tf.receipts.Cancel(e.get(\"ref\"))\n\tcase \"save\":\n\t\tif e.has(\"subject\") {\n\t\t\tf.subject = e.get(\"subject\")\n\t\t}\n\t\tfiles := f.receipts.Files()\n\t\tif len(files) == 0 {\n\t\t\tf.errors = []string{\"Attach the receipt\"}\n\t\t} else {\n\t\t\tf.subject = \"\"\n\t\t\tf.errors = nil\n\t\t\tf.sent = len(files)\n\t\t\tf.receipts.Close()\n\t\t}\n\t}\n}\n\ntempl (f *fileUploadForm) view() {\n\t<form\n\t\tid=\"example-form\"\n\t\tclass=\"flex w-full max-w-md flex-col gap-4 p-6\"\n\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t>\n\t\t<div class=\"flex flex-col gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-subject\"}) {\n\t\t\t\tWhat it was for\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-subject\", Name: \"subject\", Value: f.subject},\n\t\t\t\tType:    \"text\",\n\t\t\t})\n\t\t</div>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:       \"example-receipts\",\n\t\t\tUpload:   f.receipts,\n\t\t\tOnCancel: moja.Post(\"cancel\"),\n\t\t\tErrors:   f.errors,\n\t\t})\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"max-sm:h-10\"}) {\n\t\t\t\tSend\n\t\t\t}\n\t\t\tif f.sent > 0 {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\" role=\"status\">\n\t\t\t\t\t{ fmt.Sprintf(\"Sent with %v file(s)\", f.sent) }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</div>\n\t</form>\n}\n",
+  "retry": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"errors\"\n\t\"sync/atomic\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadRetry() Example {\n\tvar tries atomic.Int64\n\ttype retryState struct {\n\t\ttry    int64\n\t\tpieces int\n\t}\n\treturn &fileUploadBasic{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tMaxEntries:  1,\n\t\t\tMaxFileSize: 2_000_000,\n\t\t\tChunkSize:   16_000,\n\t\t\tAuto:        true,\n\t\t\tWrite: func(entry *moja.UploadEntry, _ []byte) error {\n\t\t\t\tst, ok := entry.Data.(*retryState)\n\t\t\t\tif !ok {\n\t\t\t\t\tst = &retryState{try: tries.Add(1)}\n\t\t\t\t\tentry.Data = st\n\t\t\t\t}\n\t\t\t\ttime.Sleep(150 * time.Millisecond)\n\t\t\t\tif st.try%2 == 1 && st.pieces == 3 {\n\t\t\t\t\treturn errors.New(\"connection lost\")\n\t\t\t\t}\n\t\t\t\tst.pieces++\n\t\t\t\treturn nil\n\t\t\t},\n\t\t}),\n\t}\n}\n\ntype fileUploadBasic struct {\n\tfiles       *moja.Upload\n\tseveralDesc bool\n\tcompact     bool\n\ticon        string\n\tanimate     bool\n}\n\nfunc (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadBasic) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadBasic) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif f.severalDesc {\n\t\t\tdesc = \"Pictures, PDF or text. Up to 3 files of 2 MB.\"\n\t\t}\n\t\tlabel := \"\"\n\t\tif f.compact {\n\t\t\tlabel = \"Attach\"\n\t\t}\n\t}}\n\t<form id=\"example-form\" class=\"w-full max-w-md p-6\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:          \"example-files\",\n\t\t\tUpload:      f.files,\n\t\t\tOnCancel:    moja.Post(\"cancel\"),\n\t\t\tLabel:       label,\n\t\t\tDescription: desc,\n\t\t\tCompact:     f.compact,\n\t\t\tIcon:        f.icon,\n\t\t\tAnimate:     f.animate,\n\t\t})\n\t</form>\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadRtl() Example {\n\treturn &fileUploadRTL{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:       \"files\",\n\t\t\tAccept:     []string{\".jpg\", \".png\", \".pdf\"},\n\t\t\tMaxEntries: 3,\n\t\t}),\n\t}\n}\n\ntype fileUploadRTL struct {\n\tfiles *moja.Upload\n}\n\nfunc (f *fileUploadRTL) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadRTL) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadRTL) view() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-md p-6\">\n\t\t<form id=\"upload-rtl-form\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\t\tID:       \"upload-rtl\",\n\t\t\t\tUpload:   f.files,\n\t\t\t\tOnCancel: moja.Post(\"cancel\"),\n\t\t\t})\n\t\t</form>\n\t</div>\n}\n",
+  "several": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadSeveral() Example {\n\treturn &fileUploadBasic{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".pdf\", \".txt\"},\n\t\t\tMaxEntries:  3,\n\t\t\tMaxFileSize: 2_000_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t\tseveralDesc: true,\n\t}\n}\n\ntype fileUploadBasic struct {\n\tfiles       *moja.Upload\n\tseveralDesc bool\n\tcompact     bool\n\ticon        string\n\tanimate     bool\n}\n\nfunc (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadBasic) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadBasic) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif f.severalDesc {\n\t\t\tdesc = \"Pictures, PDF or text. Up to 3 files of 2 MB.\"\n\t\t}\n\t\tlabel := \"\"\n\t\tif f.compact {\n\t\t\tlabel = \"Attach\"\n\t\t}\n\t}}\n\t<form id=\"example-form\" class=\"w-full max-w-md p-6\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:          \"example-files\",\n\t\t\tUpload:      f.files,\n\t\t\tOnCancel:    moja.Post(\"cancel\"),\n\t\t\tLabel:       label,\n\t\t\tDescription: desc,\n\t\t\tCompact:     f.compact,\n\t\t\tIcon:        f.icon,\n\t\t\tAnimate:     f.animate,\n\t\t})\n\t</form>\n}\n",
+  "single": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFileUploadSingle() Example {\n\treturn &fileUploadBasic{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tAccept:      []string{\".pdf\"},\n\t\t\tMaxEntries:  1,\n\t\t\tMaxFileSize: 500_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t}\n}\n\ntype fileUploadBasic struct {\n\tfiles       *moja.Upload\n\tseveralDesc bool\n\tcompact     bool\n\ticon        string\n\tanimate     bool\n}\n\nfunc (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }\n\nfunc (f *fileUploadBasic) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tf.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (f *fileUploadBasic) view() {\n\t{{\n\t\tdesc := \"\"\n\t\tif f.severalDesc {\n\t\t\tdesc = \"Pictures, PDF or text. Up to 3 files of 2 MB.\"\n\t\t}\n\t\tlabel := \"\"\n\t\tif f.compact {\n\t\t\tlabel = \"Attach\"\n\t\t}\n\t}}\n\t<form id=\"example-form\" class=\"w-full max-w-md p-6\" { moja.On(\"change\", moja.Post(\"validate\"))... }>\n\t\t@ui.FileUpload(ui.FileUploadProps{\n\t\t\tID:          \"example-files\",\n\t\t\tUpload:      f.files,\n\t\t\tOnCancel:    moja.Post(\"cancel\"),\n\t\t\tLabel:       label,\n\t\t\tDescription: desc,\n\t\t\tCompact:     f.compact,\n\t\t\tIcon:        f.icon,\n\t\t\tAnimate:     f.animate,\n\t\t})\n\t</form>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "FileUpload",
+   "call": "FileUpload(p FileUploadProps)",
+   "doc": "FileUpload renders a file drop target, picker button, and attachment list backed by .FileUpload.",
+   "props": "FileUploadProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; the .FileUpload hook and part ids derive from it."
+    },
+    {
+     "name": "Upload",
+     "type": "*moja.Upload",
+     "doc": "Upload is required."
+    },
+    {
+     "name": "OnCancel",
+     "type": "moja.JS",
+     "doc": "OnCancel is required; sent with phx-value-ref when cancelling, removing, or retrying."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Compact",
+     "type": "bool",
+     "doc": "Compact hides the drop area and renders a compact button and file list."
+    },
+    {
+     "name": "HidePreview",
+     "type": "bool",
+     "doc": "HidePreview disables image previews (shown by default)."
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon is the drop-area icon name (default \"upload\")."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": "Errors are caller-provided messages displayed under the drop area."
+    },
+    {
+     "name": "ErrorText",
+     "type": "func(error) string",
+     "doc": "ErrorText maps an upload error to custom text; empty string keeps the built-in text."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

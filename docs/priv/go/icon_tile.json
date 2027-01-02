@@ -1,0 +1,52 @@
+{
+ "examples": {
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileHover() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-6 p-6\">\n\t\t@ui.IconTile(ui.IconTileProps{Hover: \"grow\", Variant: \"soft\", Size: \"lg\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"package\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Hover: \"tilt\", Variant: \"soft\", Size: \"lg\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t}\n\t\t@ui.Card(ui.CardProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"flex items-center gap-3 text-sm\"}) {\n\t\t\t\t@ui.IconTile(ui.IconTileProps{Hover: \"tilt\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"calendar\"})\n\t\t\t\t}\n\t\t\t\tInvoice due soon\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rows": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileRows() {\n\t<ul id=\"example\" class=\"grid w-full max-w-sm gap-4 p-6 text-sm\">\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"success\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\t}\n\t\t\t<div>\n\t\t\t\t<p class=\"font-medium\">Payment received</p>\n\t\t\t\t<p class=\"text-muted-foreground\">Added to the main account</p>\n\t\t\t</div>\n\t\t</li>\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"warning\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"calendar\"})\n\t\t\t}\n\t\t\t<div>\n\t\t\t\t<p class=\"font-medium\">Invoice due soon</p>\n\t\t\t\t<p class=\"text-muted-foreground\">Three days left</p>\n\t\t\t</div>\n\t\t</li>\n\t</ul>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex items-center gap-3 p-6 text-sm\">\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"frame\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"users\"})\n\t\t}\n\t\t<span class=\"font-medium\">Team</span>\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileSizes() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\tfor _, size := range []string{\"xs\", \"sm\", \"default\", \"lg\", \"xl\"} {\n\t\t\t@ui.IconTile(ui.IconTileProps{Size: size, Variant: \"frame\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"credit-card\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "tones": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileTones() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"primary\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"star\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"success\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"warning\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"info\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\", Tone: \"destructive\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-x\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"solid\", Tone: \"success\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"check\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"solid\", Tone: \"destructive\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl iconTileVariants() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.IconTile(ui.IconTileProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"raised\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"sparkles\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"solid\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"package\"})\n\t\t}\n\t\t@ui.IconTile(ui.IconTileProps{Variant: \"frame\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"layers\"})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "IconTile",
+   "call": "IconTile(p IconTileProps)",
+   "doc": "IconTile renders a small square that gives an icon a consistent size and surface.",
+   "props": "IconTileProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline (default), raised, soft, solid or frame."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "xs, sm, default, lg or xl."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "Tone colours the tile with a theme token: primary, success, warning, info or destructive. For solid, only primary, success and destructive are valid."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default), grow or tilt."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

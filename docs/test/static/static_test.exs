@@ -206,6 +206,36 @@ defmodule MojaUIDocs.StaticTest do
     refute there =~ "reload the page or turn off your connection"
   end
 
+  # The stack of a browser is small: what goes round once for each sign of a text has to be a
+  # loop there. The code of an example is such a text.
+  test "a long text with many signs is made safe and coloured", context do
+    signs = String.duplicate(~s|<b title="é & 'ŵ'">|, 4_000)
+    {_, code} = "chart" |> MojaUIDocs.GoEdition.examples() |> Enum.max_by(&byte_size(elem(&1, 1)))
+    code = String.duplicate(code, 5)
+    texts = ["", "no signs", "<", "a<", "<a", signs, code]
+
+    entries = [
+      {Phoenix.HTML.Safe, :to_iodata, 1},
+      {Plug.HTML, :html_escape_to_iodata, 1},
+      {MojaUIDocs.Highlight, :lines, 2}
+    ]
+
+    there =
+      run(context, "escape", entries, JSON.encode!([code | texts]), """
+        const [code, ...texts] = input
+        const safe = $.M("Elixir.Phoenix.HTML.Safe")["to_iodata/1"]
+        const attribute = $.M("Elixir.Plug.HTML")["html_escape_to_iodata/1"]
+        const lines = $.M("Elixir.MojaUIDocs.Highlight")["lines/2"]
+        const { "iolist_to_binary/1": flat, "phash2/1": hash } = $.M("erlang")
+        const all = (f) => texts.map((t) => text(flat(f(bytes(t)))))
+        return [...all(safe), ...all(attribute), hash(lines(bytes(code), bytes("templ")))]
+      """)
+
+    safe = Enum.map(texts, &(&1 |> Phoenix.HTML.Safe.to_iodata() |> IO.iodata_to_binary()))
+    hash = code |> MojaUIDocs.Highlight.lines("templ") |> :erlang.phash2()
+    assert there == safe ++ safe ++ [hash]
+  end
+
   test "code that no browser can run stops the export, with its file and line", context do
     line =
       File.read!(Path.expand("../support/static_needs_a_server.ex", __DIR__))

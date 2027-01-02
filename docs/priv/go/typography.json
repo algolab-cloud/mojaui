@@ -1,0 +1,228 @@
+{
+ "examples": {
+  "article": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyArticle() {\n\t<article id=\"example\" class=\"max-w-2xl p-6\">\n\t\t@ui.TypographyH1(ui.PartProps{Class: \"text-start\"}) {\n\t\t\tKeeping the books on a small shop\n\t\t}\n\t\t@ui.TypographyLead(ui.PartProps{Class: \"mt-4\"}) {\n\t\t\tA few habits that save an hour every week.\n\t\t}\n\t\t@ui.TypographyH2(ui.PartProps{Class: \"mt-10\"}) {\n\t\t\tWrite it down the same day\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tA sale you note tonight is a sale you do not have to remember on Friday.\n\t\t\t{ \" \" }\n\t\t\tKeep one notebook, or open the\n\t\t\t{ \" \" }\n\t\t\t@ui.TypographyCode(ui.PartProps{}) {\n\t\t\t\tSales\n\t\t\t}\n\t\t\t{ \" \" }\n\t\t\tpage, and use it for everything.\n\t\t}\n\t\t@ui.TypographyBlockquote(ui.PartProps{}) {\n\t\t\tWhat is not written down did not happen.\n\t\t}\n\t\t@ui.TypographyH3(ui.PartProps{Class: \"mt-8\"}) {\n\t\t\tWhat to note\n\t\t}\n\t\t@ui.TypographyList(ui.PartProps{}) {\n\t\t\t<li>Every sale, however small</li>\n\t\t\t<li>Money you took out for yourself</li>\n\t\t\t<li>Stock that came in</li>\n\t\t}\n\t\t@ui.TypographyH4(ui.PartProps{Class: \"mt-8\"}) {\n\t\t\tA note on mobile money\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tRecord the fee as its own line, so your profit stays honest.\n\t\t}\n\t</article>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyRTL() {\n\t<article id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n\t\t@ui.TypographyH3(ui.PartProps{}) {\n\t\t\tدليل الاستخدام\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tهذه فقرة قصيرة لتجربة الخط.\n\t\t}\n\t\t@ui.TypographyBlockquote(ui.PartProps{}) {\n\t\t\tالوضوح أهم من الزخرفة.\n\t\t}\n\t\t@ui.TypographyList(ui.PartProps{}) {\n\t\t\t<li>سهل القراءة</li>\n\t\t\t<li>متوازن</li>\n\t\t}\n\t</article>\n}\n",
+  "table": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyTable() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.TypographyH3(ui.PartProps{}) {\n\t\t\tDelivery prices\n\t\t}\n\t\t@ui.TypographyP(ui.PartProps{}) {\n\t\t\tPrices are for one parcel.\n\t\t}\n\t\t<div class=\"mt-4 overflow-x-auto\">\n\t\t\t@ui.Table(ui.TableProps{Label: \"Delivery prices\"}) {\n\t\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\t\tArea\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\t\tTime\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tPrice\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tCity centre\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tSame day\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tTZS 3,000\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tOuter areas\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\tNext day\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\tTZS 6,000\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "text_styles": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl typographyTextStyles() {\n\t<div id=\"example\" class=\"flex flex-col gap-4 p-6\">\n\t\t@ui.TypographyLead(ui.PartProps{}) {\n\t\t\tLead: the opening line of a page.\n\t\t}\n\t\t@ui.TypographyLarge(ui.PartProps{}) {\n\t\t\tLarge: a line that matters.\n\t\t}\n\t\t@ui.TypographySmall(ui.PartProps{}) {\n\t\t\tSmall: fine print.\n\t\t}\n\t\t@ui.TypographyMuted(ui.PartProps{}) {\n\t\t\tMuted: help text, dimmed.\n\t\t}\n\t\t<p class=\"text-sm\">\n\t\t\tInline code looks like\n\t\t\t{ \" \" }\n\t\t\t@ui.TypographyCode(ui.PartProps{}) {\n\t\t\t\tmix moja_ui.add button\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "TypographyH1",
+   "call": "TypographyH1(p PartProps)",
+   "doc": "TypographyH1 renders an h1 heading.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyH2",
+   "call": "TypographyH2(p PartProps)",
+   "doc": "TypographyH2 renders an h2 heading.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyH3",
+   "call": "TypographyH3(p PartProps)",
+   "doc": "TypographyH3 renders an h3 heading.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyH4",
+   "call": "TypographyH4(p PartProps)",
+   "doc": "TypographyH4 renders an h4 heading.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyP",
+   "call": "TypographyP(p PartProps)",
+   "doc": "TypographyP renders a body paragraph.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyBlockquote",
+   "call": "TypographyBlockquote(p PartProps)",
+   "doc": "TypographyBlockquote renders a quotation with a leading border.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyList",
+   "call": "TypographyList(p PartProps)",
+   "doc": "TypographyList renders a bulleted list; pass li items as children.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyCode",
+   "call": "TypographyCode(p PartProps)",
+   "doc": "TypographyCode renders inline code.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyLead",
+   "call": "TypographyLead(p PartProps)",
+   "doc": "TypographyLead renders a larger, muted opening paragraph.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyLarge",
+   "call": "TypographyLarge(p PartProps)",
+   "doc": "TypographyLarge renders a large, semibold line.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographySmall",
+   "call": "TypographySmall(p PartProps)",
+   "doc": "TypographySmall renders fine print.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TypographyMuted",
+   "call": "TypographyMuted(p PartProps)",
+   "doc": "TypographyMuted renders dimmed help text.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

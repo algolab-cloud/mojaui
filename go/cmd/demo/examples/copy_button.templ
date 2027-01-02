@@ -1,0 +1,20 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() { static("copy_button/basic", copyButtonBasic) }
+
+templ copyButtonBasic() {
+	<div id="example" class="grid w-full max-w-sm justify-items-start gap-4">
+		<div class="flex w-full items-center gap-2 rounded-md border py-1 ps-3 pe-1 text-sm">
+			<span id="example-number" class="min-w-0 flex-1 truncate tabular-nums">0712 345 678</span>
+			@ui.CopyButton(ui.CopyButtonProps{
+				ID: "example-copy", Value: "0712 345 678", Label: tr(ctx, "Copy the number"),
+			})
+		</div>
+		@ui.CopyButton(ui.CopyButtonProps{
+			ID: "example-link", Value: "https://example.com/orders/1042",
+			Label: tr(ctx, "Copy link"), Variant: "outline", ShowLabel: true,
+		})
+	</div>
+}

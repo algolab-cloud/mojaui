@@ -1,0 +1,89 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("checkpoint/demo", func() Example { return &checkpointDemo{} })
+}
+
+type checkpointDemo struct {
+	restored bool
+}
+
+func (c *checkpointDemo) handle(e *Event) {
+	switch e.Name {
+	case "restore":
+		c.restored = true
+	case "undo":
+		c.restored = false
+	}
+}
+
+func checkpointTurnAlign(from string) string {
+	if from == "user" {
+		return "end"
+	}
+	return "start"
+}
+
+func checkpointTurnVariant(from string) string {
+	if from == "user" {
+		return "muted"
+	}
+	return "ghost"
+}
+
+templ checkpointTurn(from, text string) {
+	@ui.Message(ui.MessageProps{Align: checkpointTurnAlign(from)}) {
+		@ui.MessageContent(ui.PartProps{}) {
+			@ui.Bubble(ui.BubbleProps{Variant: checkpointTurnVariant(from)}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ text }
+				}
+			}
+		}
+	}
+}
+
+func checkpointAction(restored bool) moja.JS {
+	if restored {
+		return moja.Post("undo")
+	}
+	return moja.Post("restore")
+}
+
+templ (c *checkpointDemo) view() {
+	<div id="example" class="flex min-h-72 w-full max-w-md flex-col gap-5">
+		@checkpointTurn("user", tr(ctx, "Put the price list in order of price."))
+		@checkpointTurn("assistant", tr(ctx, "Done: 32 items, the cheapest first."))
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{Class: "flex items-center gap-2"}) {
+				{ tr(ctx, "Price list in order") }
+				@ui.Button(ui.ButtonProps{
+					ID:      "example-restore",
+					Variant: "outline",
+					Size:    "xs",
+					Attrs:   moja.OnClick(checkpointAction(c.restored)),
+				}) {
+					if c.restored {
+						{ tr(ctx, "Undo") }
+					} else {
+						{ tr(ctx, "Restore") }
+					}
+				}
+			}
+		}
+		if !c.restored {
+			@checkpointTurn("user", tr(ctx, "Now raise every price by 5%."))
+			@checkpointTurn("assistant", tr(ctx, "All 32 prices are 5% higher, rounded to whole shillings."))
+		}
+		<p role="status" class="text-sm text-muted-foreground">
+			if c.restored {
+				{ tr(ctx, "Back at this point: the prices are as they were.") }
+			}
+		</p>
+	</div>
+}

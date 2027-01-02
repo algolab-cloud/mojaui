@@ -1,0 +1,183 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_up_simple/basic", func() Example { return &signUpSimpleBasic{} })
+	live("sign_up_simple/minimal", func() Example { return &signUpSimpleMinimal{} })
+	live("sign_up_simple/terms", func() Example { return &signUpSimpleTerms{} })
+}
+
+type signUpSimpleBasic struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleBasic) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "account[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{tr(ctx, "should be at least %{count} character(s)", "count", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSimpleBasic) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("account[name]")
+	s.email = e.get("account[email]")
+	s.password = e.get("account[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSimpleBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: tr(ctx, "At least 8 characters."),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host makes the account.") }
+			</p>
+		}
+	</div>
+}
+
+type signUpSimpleMinimal struct {
+	email    string
+	password string
+	errMsg   string
+}
+
+func (s *signUpSimpleMinimal) handle(e *Event) {
+	s.email = e.get("short[email]")
+	s.password = e.get("short[password]")
+	if e.Name == "create" {
+		s.errMsg = tr(e.ctx, "An account with this email already exists.")
+	}
+}
+
+templ (s *signUpSimpleMinimal) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:          "example-block",
+			FormName:    "short",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Password:    ui.SignInSimpleField{Value: s.password},
+			OnChange:    moja.Post("check"),
+			OnSubmit:    moja.Post("create"),
+			HideName:    true,
+			Error:       s.errMsg,
+			Description: tr(ctx, "An account needs only an email and a password."),
+		})
+	</div>
+}
+
+type signUpSimpleTerms struct {
+	name      string
+	email     string
+	password  string
+	terms     bool
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSimpleTerms) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {
+	if (s.submitted || moja.Used(s.form, "terms_account[password]")) && utf8.RuneCountInString(s.password) < 8 {
+		pwErr = []string{tr(ctx, "should be at least %{count} character(s)", "count", 8)}
+	}
+	if (s.submitted || moja.Used(s.form, "terms_account[terms]")) && !s.terms {
+		termsErr = []string{tr(ctx, "Tick this box to go on.")}
+	}
+	return pwErr, termsErr
+}
+
+func (s *signUpSimpleTerms) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("terms_account[name]")
+	s.email = e.get("terms_account[email]")
+	s.password = e.get("terms_account[password]")
+	s.terms = e.get("terms_account[terms]") == "true"
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8 && s.terms
+	} else {
+		s.done = false
+	}
+}
+
+templ signUpSimpleTermsProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		{ tr(ctx, "Email me a sign-up link") }
+	}
+}
+
+templ signUpSimpleTermsFooter() {
+	{ tr(ctx, "Already have an account?") }
+	<a
+		href="#sign-in"
+		class="rounded-md font-medium text-link underline-offset-4 hover:underline"
+	>
+		{ tr(ctx, "Sign in") }
+	</a>
+}
+
+templ signUpSimpleLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "check"})
+	</span>
+}
+
+templ (s *signUpSimpleTerms) view() {
+	{{ pwErr, termsErr := s.fieldErrors(ctx) }}
+	<div id="example" class="w-full">
+		@ui.SignUpSimple(ui.SignUpSimpleProps{
+			ID:           "example-block",
+			FormName:     "terms_account",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},
+			TermsField:   ui.SignInSimpleField{Errors: termsErr},
+			TermsChecked: s.terms,
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: tr(ctx, "At least 8 characters."),
+			Terms:        tr(ctx, "I accept the terms of use"),
+			TermsHref:    "#terms",
+			Logo:         signUpSimpleLogo(),
+			Providers:    signUpSimpleTermsProviders(),
+			Footer:       signUpSimpleTermsFooter(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host makes the account.") }
+			</p>
+		}
+	</div>
+}

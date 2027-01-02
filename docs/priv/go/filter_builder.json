@@ -1,0 +1,192 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"math\"\n\t\"slices\"\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterBuilderBasic() Example {\n\treturn &filterBuilderBasic{\n\t\tfilter: ui.FilterState{\n\t\t\tMatch: \"all\",\n\t\t\tFilters: []ui.FilterRule{\n\t\t\t\t{ID: \"first\", Field: \"status\", Operator: \"is\", Value: \"overdue\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype filterBuilderBasic struct {\n\tfilter ui.FilterState\n\tcount  int\n}\n\nfunc (f *filterBuilderBasic) tick(n int) { f.count = n }\n\nfunc (f *filterBuilderBasic) handle(e *Event) {\n\tif e.Name == \"filter\" {\n\t\tf.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderBasicFields(e.ctx))\n\t}\n}\n\ntempl (f *filterBuilderBasic) view() {\n\t{{\n\t\tfields := filterBuilderBasicFields(ctx)\n\t\tvar shown []filterBuilderInvoice\n\t\tfor _, inv := range filterBuilderInvoices {\n\t\t\tif filterBuilderKeep(inv, f.filter) {\n\t\t\t\tshown = append(shown, inv)\n\t\t\t}\n\t\t}\n\t}}\n\t<div id=\"example\" data-tick={ strconv.Itoa(f.count) } class=\"grid w-full max-w-2xl gap-4\">\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:       \"invoices-filter\",\n\t\t\tFields:   fields,\n\t\t\tValue:    f.filter,\n\t\t\tOnChange: moja.Post(\"filter\"),\n\t\t})\n\t\t<ul id=\"invoices\" class=\"divide-y rounded-lg border text-sm\">\n\t\t\tfor _, inv := range shown {\n\t\t\t\t<li class=\"flex items-center gap-4 px-4 py-2.5\">\n\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">{ inv.number }</span>\n\t\t\t\t\t<span class=\"flex-1 truncate font-medium\">{ inv.tenant }</span>\n\t\t\t\t\t<span class=\"text-muted-foreground max-sm:hidden\">{ filterBuilderStatusLabel(ctx, inv.status) }</span>\n\t\t\t\t\t<span class=\"tabular-nums\">{ filterBuilderMoney(strconv.Itoa(inv.amount)) }</span>\n\t\t\t\t</li>\n\t\t\t}\n\t\t\tif len(shown) == 0 {\n\t\t\t\t<li class=\"px-4 py-6 text-center text-muted-foreground\">\n\t\t\t\t\tNo invoice fits these filters.\n\t\t\t\t</li>\n\t\t\t}\n\t\t</ul>\n\t</div>\n}\n\nfunc filterBuilderEventState(e *Event) ui.FilterState {\n\tvar rules []ui.FilterRule\n\t_ = e.json(\"filters\", &rules)\n\treturn ui.FilterState{Match: e.get(\"match\"), Filters: rules}\n}\n\ntype filterBuilderInvoice struct {\n\tnumber, tenant, status, due string\n\tamount                      int\n}\n\nvar filterBuilderInvoices = []filterBuilderInvoice{\n\t{number: \"2041\", tenant: \"Amina Juma\", status: \"paid\", amount: 450000, due: \"2026-10-05\"},\n\t{number: \"2042\", tenant: \"Baraka Mushi\", status: \"overdue\", amount: 320000, due: \"2026-10-05\"},\n\t{number: \"2043\", tenant: \"Neema Paulo\", status: \"open\", amount: 610000, due: \"2026-11-05\"},\n\t{number: \"2044\", tenant: \"Juma Said\", status: \"overdue\", amount: 275000, due: \"2026-11-05\"},\n\t{number: \"2045\", tenant: \"Rehema Ally\", status: \"paid\", amount: 540000, due: \"2026-12-05\"},\n}\n\nfunc filterBuilderMoney(val string) string {\n\tn, _ := strconv.ParseFloat(val, 64)\n\ts := strconv.Itoa(int(math.Round(n)))\n\tneg := \"\"\n\tif strings.HasPrefix(s, \"-\") {\n\t\tneg = \"-\"\n\t\ts = s[1:]\n\t}\n\tvar parts []string\n\tfor len(s) > 3 {\n\t\tparts = append(parts, s[len(s)-3:])\n\t\ts = s[:len(s)-3]\n\t}\n\tparts = append(parts, s)\n\tslices.Reverse(parts)\n\treturn neg + strings.Join(parts, \",\")\n}\n\nfunc filterBuilderStatusLabel(ctx context.Context, s string) string {\n\tswitch s {\n\tcase \"paid\":\n\t\treturn \"Paid\"\n\tcase \"open\":\n\t\treturn \"Not paid yet\"\n\tdefault:\n\t\treturn \"Overdue\"\n\t}\n}\n\nfunc filterBuilderBasicFields(ctx context.Context) []ui.FilterField {\n\treturn []ui.FilterField{\n\t\t{ID: \"tenant\", Label: \"Tenant\", Type: \"text\", Icon: \"user\"},\n\t\t{\n\t\t\tID:        \"status\",\n\t\t\tLabel:     \"Status\",\n\t\t\tType:      \"select\",\n\t\t\tIcon:      \"circle-dashed\",\n\t\t\tOperators: []string{\"is\", \"is_not\", \"any_of\"},\n\t\t\tOptions: []ui.FilterOption{\n\t\t\t\t{Label: filterBuilderStatusLabel(ctx, \"paid\"), Value: \"paid\"},\n\t\t\t\t{Label: filterBuilderStatusLabel(ctx, \"open\"), Value: \"open\"},\n\t\t\t\t{Label: filterBuilderStatusLabel(ctx, \"overdue\"), Value: \"overdue\"},\n\t\t\t},\n\t\t},\n\t\t{\n\t\t\tID:     \"amount\",\n\t\t\tLabel:  \"Amount\",\n\t\t\tType:   \"number\",\n\t\t\tIcon:   \"calculator\",\n\t\t\tUnit:   \"TZS\",\n\t\t\tFormat: filterBuilderMoney,\n\t\t},\n\t\t{ID: \"due\", Label: \"Due date\", Type: \"date\", Icon: \"calendar\"},\n\t}\n}\n\nfunc filterBuilderKeep(inv filterBuilderInvoice, state ui.FilterState) bool {\n\tif len(state.Filters) == 0 {\n\t\treturn true\n\t}\n\tif state.Match == \"any\" {\n\t\tfor _, r := range state.Filters {\n\t\t\tif filterBuilderFits(inv, r) {\n\t\t\t\treturn true\n\t\t\t}\n\t\t}\n\t\treturn false\n\t}\n\tfor _, r := range state.Filters {\n\t\tif !filterBuilderFits(inv, r) {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\nfunc filterBuilderFits(inv filterBuilderInvoice, r ui.FilterRule) bool {\n\tif r.Field == \"amount\" {\n\t\thave := float64(inv.amount)\n\t\tswitch r.Operator {\n\t\tcase \"empty\":\n\t\t\treturn false\n\t\tcase \"not_empty\":\n\t\t\treturn true\n\t\tcase \"between\":\n\t\t\tif pair, ok := r.Value.([]string); ok && len(pair) == 2 {\n\t\t\t\tlo, _ := strconv.ParseFloat(pair[0], 64)\n\t\t\t\thi, _ := strconv.ParseFloat(pair[1], 64)\n\t\t\t\treturn have >= lo && have <= hi\n\t\t\t}\n\t\t\treturn false\n\t\tdefault:\n\t\t\ts, _ := r.Value.(string)\n\t\t\twant, _ := strconv.ParseFloat(s, 64)\n\t\t\tswitch r.Operator {\n\t\t\tcase \"is\":\n\t\t\t\treturn have == want\n\t\t\tcase \"is_not\":\n\t\t\t\treturn have != want\n\t\t\tcase \"more\":\n\t\t\t\treturn have > want\n\t\t\tcase \"less\":\n\t\t\t\treturn have < want\n\t\t\t}\n\t\t\treturn false\n\t\t}\n\t}\n\tvar have string\n\tswitch r.Field {\n\tcase \"tenant\":\n\t\thave = strings.ToLower(inv.tenant)\n\tcase \"status\":\n\t\thave = inv.status\n\tcase \"due\":\n\t\thave = inv.due\n\t}\n\tswitch r.Operator {\n\tcase \"empty\":\n\t\treturn have == \"\"\n\tcase \"not_empty\":\n\t\treturn have != \"\"\n\tcase \"any_of\":\n\t\tif list, ok := r.Value.([]string); ok {\n\t\t\treturn slices.Contains(list, have)\n\t\t}\n\t\treturn false\n\tcase \"between\":\n\t\tif pair, ok := r.Value.([]string); ok && len(pair) == 2 {\n\t\t\treturn have >= pair[0] && have <= pair[1]\n\t\t}\n\t\treturn false\n\tdefault:\n\t\twant, _ := r.Value.(string)\n\t\tif r.Field == \"tenant\" {\n\t\t\twant = strings.ToLower(want)\n\t\t}\n\t\tswitch r.Operator {\n\t\tcase \"is\":\n\t\t\treturn have == want\n\t\tcase \"is_not\":\n\t\t\treturn have != want\n\t\tcase \"contains\":\n\t\t\treturn strings.Contains(have, want)\n\t\tcase \"not_contains\":\n\t\t\treturn !strings.Contains(have, want)\n\t\tcase \"starts_with\":\n\t\t\treturn strings.HasPrefix(have, want)\n\t\tcase \"after\":\n\t\t\treturn have > want\n\t\tcase \"before\":\n\t\t\treturn have < want\n\t\t}\n\t\treturn false\n\t}\n}\n",
+  "many_fields": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterBuilderManyFields() Example { return &filterBuilderMany{} }\n\ntype filterBuilderMany struct{ filter ui.FilterState }\n\nfunc (f *filterBuilderMany) handle(e *Event) {\n\tif e.Name == \"filter\" {\n\t\tf.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderManyFields(e.ctx))\n\t}\n}\n\ntempl (f *filterBuilderMany) view() {\n\t<div id=\"example\" class=\"w-full max-w-2xl\">\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:       \"people-filter\",\n\t\t\tFields:   filterBuilderManyFields(ctx),\n\t\t\tValue:    f.filter,\n\t\t\tOnChange: moja.Post(\"filter\"),\n\t\t\tLabel:    \"Filters for people\",\n\t\t})\n\t</div>\n}\n\nfunc filterBuilderEventState(e *Event) ui.FilterState {\n\tvar rules []ui.FilterRule\n\t_ = e.json(\"filters\", &rules)\n\treturn ui.FilterState{Match: e.get(\"match\"), Filters: rules}\n}\n\nvar filterBuilderRegions = []string{\n\t\"Arusha\", \"Dodoma\", \"Geita\", \"Iringa\", \"Kagera\", \"Katavi\", \"Kigoma\", \"Kilimanjaro\",\n\t\"Lindi\", \"Manyara\", \"Mara\", \"Mbeya\", \"Morogoro\", \"Mtwara\", \"Mwanza\", \"Njombe\",\n\t\"Pwani\", \"Rukwa\", \"Ruvuma\", \"Shinyanga\", \"Simiyu\", \"Singida\", \"Songwe\", \"Tabora\", \"Tanga\",\n}\n\nfunc filterBuilderManyFields(ctx context.Context) []ui.FilterField {\n\tregionOpts := make([]ui.FilterOption, len(filterBuilderRegions))\n\tfor i, r := range filterBuilderRegions {\n\t\tregionOpts[i] = ui.FilterOption{Label: r, Value: r}\n\t}\n\treturn []ui.FilterField{\n\t\t{ID: \"region\", Label: \"Region\", Type: \"select\", Options: regionOpts},\n\t\t{ID: \"name\", Label: \"Name\", Type: \"text\"},\n\t\t{ID: \"phone\", Label: \"Phone\", Type: \"text\"},\n\t\t{ID: \"email\", Label: \"Email\", Type: \"text\"},\n\t\t{ID: \"rooms\", Label: \"Rooms\", Type: \"number\"},\n\t\t{ID: \"floor\", Label: \"Floor\", Type: \"number\"},\n\t\t{ID: \"moved_in\", Label: \"Moved in\", Type: \"date\"},\n\t\t{ID: \"moved_out\", Label: \"Moved out\", Type: \"date\"},\n\t\t{ID: \"pets\", Label: \"Has pets\", Type: \"boolean\"},\n\t}\n}\n",
+  "options": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterBuilderOptions() Example {\n\treturn &filterBuilderOptions{\n\t\tfilter: ui.FilterState{\n\t\t\tMatch: \"all\",\n\t\t\tFilters: []ui.FilterRule{\n\t\t\t\t{Field: \"task\", Operator: \"contains\", Value: \"roof\"},\n\t\t\t\t{Field: \"done\", Operator: \"is\", Value: \"false\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype filterBuilderOptions struct{ filter ui.FilterState }\n\nfunc (f *filterBuilderOptions) handle(e *Event) {\n\tif e.Name == \"filter\" {\n\t\tf.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderOptionFields(e.ctx))\n\t}\n}\n\ntempl (f *filterBuilderOptions) view() {\n\t{{ fields := filterBuilderOptionFields(ctx) }}\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-6\">\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:           \"tasks-small\",\n\t\t\tFields:       fields,\n\t\t\tValue:        f.filter,\n\t\t\tOnChange:     moja.Post(\"filter\"),\n\t\t\tSize:         \"sm\",\n\t\t\tHideMatch:    true,\n\t\t\tNotClearable: true,\n\t\t\tAddText:      \"Narrow down\",\n\t\t\tLabel:        \"Small\",\n\t\t})\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:       \"tasks-off\",\n\t\t\tFields:   fields,\n\t\t\tValue:    f.filter,\n\t\t\tOnChange: moja.Post(\"filter\"),\n\t\t\tDisabled: true,\n\t\t\tLabel:    \"Disabled\",\n\t\t})\n\t</div>\n}\n\nfunc filterBuilderEventState(e *Event) ui.FilterState {\n\tvar rules []ui.FilterRule\n\t_ = e.json(\"filters\", &rules)\n\treturn ui.FilterState{Match: e.get(\"match\"), Filters: rules}\n}\n\nfunc filterBuilderOptionFields(ctx context.Context) []ui.FilterField {\n\treturn []ui.FilterField{\n\t\t{ID: \"task\", Label: \"Task\", Type: \"text\", Operators: []string{\"contains\"}},\n\t\t{ID: \"done\", Label: \"Finished\", Type: \"boolean\"},\n\t}\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterBuilderRtl() Example {\n\treturn &filterBuilderRTL{\n\t\tfilter: ui.FilterState{\n\t\t\tMatch: \"all\",\n\t\t\tFilters: []ui.FilterRule{\n\t\t\t\t{ID: \"a\", Field: \"status\", Operator: \"is\", Value: \"late\"},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype filterBuilderRTL struct{ filter ui.FilterState }\n\nfunc (f *filterBuilderRTL) handle(e *Event) {\n\tif e.Name == \"filter\" {\n\t\tf.filter = ui.CastFilters(filterBuilderEventState(e), filterBuilderRTLFields)\n\t}\n}\n\ntempl (f *filterBuilderRTL) view() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-2xl\">\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:       \"rtl-filter\",\n\t\t\tFields:   filterBuilderRTLFields,\n\t\t\tValue:    f.filter,\n\t\t\tOnChange: moja.Post(\"filter\"),\n\t\t\tLabel:    \"عوامل التصفية\",\n\t\t\tAddText:  \"إضافة عامل\",\n\t\t})\n\t</div>\n}\n\nfunc filterBuilderEventState(e *Event) ui.FilterState {\n\tvar rules []ui.FilterRule\n\t_ = e.json(\"filters\", &rules)\n\treturn ui.FilterState{Match: e.get(\"match\"), Filters: rules}\n}\n\nvar filterBuilderRTLFields = []ui.FilterField{\n\t{\n\t\tID: \"status\", Label: \"الحالة\", Type: \"select\",\n\t\tOptions: []ui.FilterOption{{Label: \"مدفوع\", Value: \"paid\"}, {Label: \"متأخر\", Value: \"late\"}},\n\t},\n\t{ID: \"name\", Label: \"الاسم\", Type: \"text\"},\n}\n",
+  "url": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openFilterBuilderUrl() Example {\n\treturn &filterBuilderURL{\n\t\tfilter: ui.FilterState{\n\t\t\tMatch: \"all\",\n\t\t\tFilters: []ui.FilterRule{\n\t\t\t\t{ID: \"a\", Field: \"city\", Operator: \"any_of\", Value: []string{\"dar\", \"mwanza\"}},\n\t\t\t\t{ID: \"b\", Field: \"rent\", Operator: \"between\", Value: []string{\"200000\", \"500000\"}},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype filterBuilderURL struct{ filter ui.FilterState }\n\nfunc (f *filterBuilderURL) handle(e *Event) {\n\tif e.Name == \"filter\" {\n\t\tnext := ui.CastFilters(filterBuilderEventState(e), filterBuilderURLFields(e.ctx))\n\t\tif len(next.Filters) <= 3 {\n\t\t\tf.filter = next\n\t\t}\n\t}\n}\n\ntempl (f *filterBuilderURL) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-4\">\n\t\t@ui.FilterBuilder(ui.FilterBuilderProps{\n\t\t\tID:       \"rooms-filter\",\n\t\t\tFields:   filterBuilderURLFields(ctx),\n\t\t\tValue:    f.filter,\n\t\t\tOnChange: moja.Post(\"filter\"),\n\t\t\tLabel:    \"Filters for rooms\",\n\t\t})\n\t\t<pre\n\t\t\tid=\"example-kept\"\n\t\t\ttabindex=\"0\"\n\t\t\tclass=\"overflow-x-auto rounded-lg bg-muted p-4 text-xs whitespace-pre-wrap\"\n\t\t>{ filterBuilderInspect(f.filter) }</pre>\n\t</div>\n}\n\nfunc filterBuilderEventState(e *Event) ui.FilterState {\n\tvar rules []ui.FilterRule\n\t_ = e.json(\"filters\", &rules)\n\treturn ui.FilterState{Match: e.get(\"match\"), Filters: rules}\n}\n\nfunc filterBuilderURLFields(ctx context.Context) []ui.FilterField {\n\treturn []ui.FilterField{\n\t\t{\n\t\t\tID: \"city\", Label: \"City\", Type: \"select\",\n\t\t\tOptions: []ui.FilterOption{\n\t\t\t\t{Label: \"Dar es Salaam\", Value: \"dar\"},\n\t\t\t\t{Label: \"Mwanza\", Value: \"mwanza\"},\n\t\t\t\t{Label: \"Arusha\", Value: \"arusha\"},\n\t\t\t\t{Label: \"Dodoma\", Value: \"dodoma\"},\n\t\t\t},\n\t\t},\n\t\t{ID: \"rent\", Label: \"Monthly rent\", Type: \"number\"},\n\t\t{ID: \"free\", Label: \"Free now\", Type: \"boolean\"},\n\t}\n}\n\nfunc filterBuilderInspect(s ui.FilterState) string {\n\tmatch := s.Match\n\tif match == \"\" {\n\t\tmatch = \"all\"\n\t}\n\tvar b strings.Builder\n\tb.WriteString(`%{\"filters\" => [`)\n\tfor i, r := range s.Filters {\n\t\tif i > 0 {\n\t\t\tb.WriteString(\", \")\n\t\t}\n\t\tb.WriteString(`%{\"field\" => `)\n\t\tb.WriteString(strconv.Quote(r.Field))\n\t\tb.WriteString(`, \"id\" => `)\n\t\tb.WriteString(strconv.Quote(r.ID))\n\t\tb.WriteString(`, \"operator\" => `)\n\t\tb.WriteString(strconv.Quote(r.Operator))\n\t\tb.WriteString(`, \"value\" => `)\n\t\tswitch v := r.Value.(type) {\n\t\tcase nil:\n\t\t\tb.WriteString(\"nil\")\n\t\tcase string:\n\t\t\tb.WriteString(strconv.Quote(v))\n\t\tcase []string:\n\t\t\tb.WriteByte('[')\n\t\t\tfor j, item := range v {\n\t\t\t\tif j > 0 {\n\t\t\t\t\tb.WriteString(\", \")\n\t\t\t\t}\n\t\t\t\tb.WriteString(strconv.Quote(item))\n\t\t\t}\n\t\t\tb.WriteByte(']')\n\t\t}\n\t\tb.WriteByte('}')\n\t}\n\tb.WriteString(`], \"match\" => `)\n\tb.WriteString(strconv.Quote(match))\n\tb.WriteByte('}')\n\treturn b.String()\n}\n"
+ },
+ "parts": [
+  {
+   "name": "FilterBuilder",
+   "call": "FilterBuilder(p FilterBuilderProps)",
+   "doc": "FilterBuilder lets a person build filters step by step: field, operator, value.",
+   "props": "FilterBuilderProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Fields",
+     "type": "[]FilterField",
+     "doc": "Fields are the filterable fields."
+    },
+    {
+     "name": "Value",
+     "type": "FilterState",
+     "doc": "Value is the current FilterState (validated against Fields)."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange runs after every filter change with id, match and filters."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default (h-8) or sm (h-7)."
+    },
+    {
+     "name": "HideMatch",
+     "type": "bool",
+     "doc": "HideMatch hides the \"All of these\" / \"Any of these\" selector."
+    },
+    {
+     "name": "NotClearable",
+     "type": "bool",
+     "doc": "NotClearable hides the \"Clear filters\" button."
+    },
+    {
+     "name": "AddText",
+     "type": "string",
+     "doc": "AddText replaces the default \"Add filter\" button label."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name; defaults to \"Filters\"."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "FilterField",
+   "doc": "FilterField describes one field that can be filtered in a FilterBuilder.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "text, number, date, select or boolean."
+    },
+    {
+     "name": "Operators",
+     "type": "[]string",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]FilterOption",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unit",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Format",
+     "type": "func(string) string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FilterOption",
+   "doc": "FilterOption is one choice for a select or boolean FilterField.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FilterState",
+   "doc": "FilterState is the full state of a FilterBuilder.",
+   "fields": [
+    {
+     "name": "Match",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Filters",
+     "type": "[]FilterRule",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "FilterRule",
+   "doc": "FilterRule is one active filter. Value is nil (empty/not_empty), a string (single value), or []string (between, any_of, none_of).",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Field",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Operator",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "CastFilters",
+   "call": "CastFilters(state FilterState, fields []FilterField) FilterState",
+   "doc": "CastFilters validates and normalizes state against fields, dropping unknown fields, operators, options, invalid numbers/dates or empty values."
+  }
+ ]
+}

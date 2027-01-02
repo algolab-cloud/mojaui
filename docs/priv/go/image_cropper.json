@@ -1,0 +1,269 @@
+{
+ "examples": {
+  "avatar": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openImageCropperAvatar() Example {\n\treturn &imageCropperAvatar{\n\t\tphoto: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:       \"photo\",\n\t\t\tAccept:     []string{\".jpg\", \".jpeg\", \".png\"},\n\t\t\tMaxEntries: 1,\n\t\t\tAuto:       true,\n\t\t}),\n\t}\n}\n\ntype imageCropperAvatar struct {\n\tphoto *moja.Upload\n}\n\nfunc (a *imageCropperAvatar) uploads() []*moja.Upload { return []*moja.Upload{a.photo} }\n\nfunc (a *imageCropperAvatar) handle(e *Event) {}\n\nfunc (a *imageCropperAvatar) view() templ.Component { return imageCropperAvatarView(a) }\n\ntempl imageCropperAvatarView(a *imageCropperAvatar) {\n\t<form id=\"example\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"w-full max-w-lg\">\n\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\tControl: ui.Control{ID: \"example-photo\"},\n\t\t\tLabel:   \"Your photo\",\n\t\t\tUpload:  a.photo,\n\t\t\tSrc:     \"/images/photo.webp\",\n\t\t\tAspect:  \"1:1\",\n\t\t\tShape:   \"circle\",\n\t\t\tWidth:   512,\n\t\t})\n\t</form>\n}\n",
+  "dialog": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openImageCropperDialog() Example {\n\treturn &imageCropperDialog{\n\t\tphoto: \"/images/photo.webp\",\n\t\tcrop: ui.ImageCrop{\n\t\t\tX: 640, Y: 240, Width: 420, Height: 420,\n\t\t\tSourceWidth: 1600, SourceHeight: 1067,\n\t\t},\n\t}\n}\n\ntype imageCropperDialog struct {\n\tcrop  ui.ImageCrop\n\tphoto string\n\topen  bool\n}\n\nfunc (d *imageCropperDialog) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\td.open = e.get(\"open\") == \"true\"\n\tcase \"save\":\n\t\tif crop, ok := ui.ImageCropperRead(e.get(\"crop\")); ok {\n\t\t\td.crop = crop\n\t\t\td.open = false\n\t\t}\n\t}\n}\n\nfunc (d *imageCropperDialog) view() templ.Component { return imageCropperDialogView(d) }\n\ntempl imageCropperDialogView(d *imageCropperDialog) {\n\t<div id=\"example\" class=\"flex items-center gap-4\">\n\t\t@ui.CroppedImage(ui.CroppedImageProps{\n\t\t\tSrc:   d.photo,\n\t\t\tCrop:  &d.crop,\n\t\t\tAlt:   \"Your photo\",\n\t\t\tClass: \"size-20 rounded-full\",\n\t\t})\n\t\t@ui.Dialog(ui.DialogProps{\n\t\t\tID:           \"example-dialog\",\n\t\t\tOpen:         d.open,\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t}) {\n\t\t\t@ui.DialogTrigger(ui.DialogTriggerProps{For: \"example-dialog\", Variant: \"outline\"}) {\n\t\t\t\tEdit photo\n\t\t\t}\n\t\t\t@ui.DialogContent(ui.DialogContentProps{For: \"example-dialog\", Class: \"sm:max-w-lg\"}) {\n\t\t\t\t<form id=\"example-form\" { moja.On(\"submit\", moja.Post(\"save\"))... } class=\"grid gap-4\">\n\t\t\t\t\t@ui.DialogHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DialogTitle(ui.DialogPartProps{For: \"example-dialog\"}) {\n\t\t\t\t\t\t\tEdit photo\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\t\t\t\tControl: ui.Control{ID: \"example-crop\", Name: \"crop\"},\n\t\t\t\t\t\tCrop:    &d.crop,\n\t\t\t\t\t\tLabel:   \"Your photo\",\n\t\t\t\t\t\tSrc:     d.photo,\n\t\t\t\t\t\tAspect:  \"1:1\",\n\t\t\t\t\t\tShape:   \"circle\",\n\t\t\t\t\t})\n\t\t\t\t\t@ui.DialogFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\t\t\t\tSave\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</form>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "free": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openImageCropperFree() Example {\n\treturn &imageCropperFree{\n\t\tcover: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:       \"cover\",\n\t\t\tAccept:     []string{\".jpg\", \".jpeg\", \".png\", \".webp\"},\n\t\t\tMaxEntries: 1,\n\t\t}),\n\t}\n}\n\ntype imageCropperFree struct {\n\tcover *moja.Upload\n}\n\nfunc (f *imageCropperFree) uploads() []*moja.Upload { return []*moja.Upload{f.cover} }\n\nfunc (f *imageCropperFree) handle(e *Event) {}\n\nfunc (f *imageCropperFree) view() templ.Component { return imageCropperFreeView(f) }\n\ntempl imageCropperFreeView(f *imageCropperFree) {\n\t<form id=\"example\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"w-full max-w-lg\">\n\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\tControl: ui.Control{ID: \"example-cover\", Name: \"part\"},\n\t\t\tLabel:   \"Cover\",\n\t\t\tUpload:  f.cover,\n\t\t\tAspects: []ui.ImageCropperAspect{\n\t\t\t\t{Value: \"free\"},\n\t\t\t\t{Value: \"original\"},\n\t\t\t\t{Value: \"1:1\"},\n\t\t\t\t{Value: \"4:5\"},\n\t\t\t\t{Value: \"16:9\"},\n\t\t\t},\n\t\t\tMinWidth:  200,\n\t\t\tMinHeight: 200,\n\t\t\tHint:      \"At least 200 by 200 pixels\",\n\t\t})\n\t</form>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl imageCropperLooks() {\n\t<div id=\"example\" class=\"grid w-full max-w-3xl gap-8 md:grid-cols-2\">\n\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\tControl: ui.Control{ID: \"example-lines\"},\n\t\t\tLabel:   \"With lines\",\n\t\t\tSrc:     \"/images/photo.webp\",\n\t\t\tAspect:  \"4:5\",\n\t\t\tGuides:  \"always\",\n\t\t\tTools:   []string{\"zoom\"},\n\t\t})\n\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\tControl:    ui.Control{ID: \"example-bare\"},\n\t\t\tLabel:      \"Without tools\",\n\t\t\tSrc:        \"/images/photo.webp\",\n\t\t\tAspect:     \"21:9\",\n\t\t\tTools:      []string{},\n\t\t\tStageClass: \"h-48 rounded-none\",\n\t\t})\n\t</div>\n}\n",
+  "numbers": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openImageCropperNumbers() Example {\n\treturn &imageCropperNumbers{photo: \"/images/photo.webp\"}\n}\n\ntype imageCropperNumbers struct {\n\tcrop  *ui.ImageCrop\n\tphoto string\n}\n\nfunc (n *imageCropperNumbers) handle(e *Event) {\n\tif e.Name == \"change\" {\n\t\tif crop, ok := ui.ImageCropperRead(e.get(\"cover\")); ok {\n\t\t\tn.crop = &crop\n\t\t}\n\t}\n}\n\nfunc (n *imageCropperNumbers) view() templ.Component { return imageCropperNumbersView(n) }\n\nfunc imageCropperRotateText(f float64) string {\n\ts := strconv.FormatFloat(f, 'f', -1, 64)\n\tif !strings.Contains(s, \".\") {\n\t\ts += \".0\"\n\t}\n\treturn s + \"°\"\n}\n\ntempl imageCropperNumbersView(n *imageCropperNumbers) {\n\t<div id=\"example\" class=\"grid w-full max-w-3xl items-start gap-6 md:grid-cols-[2fr_1fr]\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"change\"))... }>\n\t\t\t@ui.ImageCropper(ui.ImageCropperProps{\n\t\t\t\tControl: ui.Control{ID: \"example-cover\", Name: \"cover\"},\n\t\t\t\tLabel:   \"Cover\",\n\t\t\t\tSrc:     n.photo,\n\t\t\t\tAspect:  \"16:9\",\n\t\t\t\tAspects: []ui.ImageCropperAspect{\n\t\t\t\t\t{Value: \"16:9\"},\n\t\t\t\t\t{Value: \"1:1\"},\n\t\t\t\t\t{Value: \"free\"},\n\t\t\t\t},\n\t\t\t})\n\t\t</form>\n\t\t<div class=\"grid gap-3\">\n\t\t\t@ui.CroppedImage(ui.CroppedImageProps{\n\t\t\t\tSrc:   n.photo,\n\t\t\t\tCrop:  n.crop,\n\t\t\t\tAlt:   \"The part you chose\",\n\t\t\t\tClass: \"rounded-lg border\",\n\t\t\t})\n\t\t\tif n.crop != nil {\n\t\t\t\t<dl class=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums\">\n\t\t\t\t\t<dt>x, y</dt>\n\t\t\t\t\t<dd>{ strconv.Itoa(n.crop.X) }, { strconv.Itoa(n.crop.Y) }</dd>\n\t\t\t\t\t<dt>Size</dt>\n\t\t\t\t\t<dd>{ strconv.Itoa(n.crop.Width) } × { strconv.Itoa(n.crop.Height) }</dd>\n\t\t\t\t\t<dt>Turned</dt>\n\t\t\t\t\t<dd>{ imageCropperRotateText(n.crop.Rotate) }</dd>\n\t\t\t\t</dl>\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "show": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl imageCropperShow() {\n\t{{\n\t\tparts := []imageCropperPart{\n\t\t\t{\n\t\t\t\tlabel: \"A round part\",\n\t\t\t\tcrop:  ui.ImageCrop{X: 640, Y: 240, Width: 420, Height: 420, SourceWidth: 1600, SourceHeight: 1067},\n\t\t\t\tclass: \"rounded-full\",\n\t\t\t},\n\t\t\t{\n\t\t\t\tlabel: \"A wide part\",\n\t\t\t\tcrop:  ui.ImageCrop{X: 0, Y: 560, Width: 1200, Height: 500, SourceWidth: 1600, SourceHeight: 1067},\n\t\t\t\tclass: \"rounded-lg\",\n\t\t\t},\n\t\t\t{\n\t\t\t\tlabel: \"Flipped and tilted\",\n\t\t\t\tcrop:  ui.ImageCrop{X: 520, Y: 420, Width: 700, Height: 560, Rotate: 8, Flip: true, SourceWidth: 1600, SourceHeight: 1067},\n\t\t\t\tclass: \"rounded-lg\",\n\t\t\t},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-2xl items-center gap-6 sm:grid-cols-3\">\n\t\tfor _, part := range parts {\n\t\t\t@ui.CroppedImage(ui.CroppedImageProps{\n\t\t\t\tSrc:   \"/images/photo.webp\",\n\t\t\t\tCrop:  &part.crop,\n\t\t\t\tAlt:   part.label,\n\t\t\t\tClass: part.class,\n\t\t\t})\n\t\t}\n\t</div>\n}\n\ntype imageCropperPart struct {\n\tlabel string\n\tcrop  ui.ImageCrop\n\tclass string\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ImageCropper",
+   "call": "ImageCropper(p ImageCropperProps)",
+   "doc": "ImageCropper renders an interactive picture cropper with optional upload and hidden JSON crop numbers.",
+   "props": "ImageCropperProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Crop",
+     "type": "*ImageCrop",
+     "doc": "Crop sets the initial crop numbers from a struct; takes precedence over Control.Value."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the cropper for screen readers. Required."
+    },
+    {
+     "name": "Upload",
+     "type": "*moja.Upload",
+     "doc": "Upload is a single-file moja.Upload (MaxEntries == 1). Without it only numbers are sent."
+    },
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": "Src is an initial image URL."
+    },
+    {
+     "name": "Aspect",
+     "type": "string",
+     "doc": "Aspect is \"free\" (default), \"original\", or \"W:H\" (e.g. \"16:9\")."
+    },
+    {
+     "name": "Aspects",
+     "type": "[]ImageCropperAspect",
+     "doc": "Aspects lists aspect ratio choices shown as buttons."
+    },
+    {
+     "name": "Shape",
+     "type": "string",
+     "doc": "Shape is \"rectangle\" (default) or \"circle\"."
+    },
+    {
+     "name": "Width",
+     "type": "int",
+     "doc": "Width is the maximum output width in pixels (default 2048)."
+    },
+    {
+     "name": "Format",
+     "type": "string",
+     "doc": "Format is \"jpeg\" (default), \"png\" or \"webp\"."
+    },
+    {
+     "name": "Quality",
+     "type": "int",
+     "doc": "Quality is JPEG/WebP quality 1..100 (default 85)."
+    },
+    {
+     "name": "MinWidth",
+     "type": "int",
+     "doc": "MinWidth and MinHeight are the minimum crop dimensions in pixels (default 1)."
+    },
+    {
+     "name": "MinHeight",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "MaxZoom",
+     "type": "int",
+     "doc": "MaxZoom is the maximum zoom factor (default 8)."
+    },
+    {
+     "name": "Tools",
+     "type": "[]string",
+     "doc": "Tools lists enabled tools: zoom, straighten, turn, flip, reset. Nil enables all five; an empty non-nil slice disables all tools."
+    },
+    {
+     "name": "Guides",
+     "type": "string",
+     "doc": "Guides controls rule-of-thirds lines: \"active\" (default), \"always\" or \"none\"."
+    },
+    {
+     "name": "StageClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Hint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ApplyLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnDone",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CroppedImage",
+   "call": "CroppedImage(p CroppedImageProps)",
+   "doc": "CroppedImage displays a non-destructive cropped view of an image using its crop numbers, falling back to the full image when no valid crop is given.",
+   "props": "CroppedImageProps",
+   "fields": [
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Crop",
+     "type": "*ImageCrop",
+     "doc": ""
+    },
+    {
+     "name": "CropJSON",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Alt",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "ImageCrop",
+   "doc": "ImageCrop holds the validated crop rectangle and transforms in source pixels.",
+   "fields": [
+    {
+     "name": "X",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Y",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Width",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Height",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Rotate",
+     "type": "float64",
+     "doc": ""
+    },
+    {
+     "name": "Flip",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "SourceWidth",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "SourceHeight",
+     "type": "int",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ImageCropperAspect",
+   "doc": "ImageCropperAspect is one aspect ratio button shown below the stage. Label defaults to \"Free\", \"Original\", or Value when empty.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": [
+  {
+   "name": "ImageCropperRead",
+   "call": "ImageCropperRead(text string) (ImageCrop, bool)",
+   "doc": "ImageCropperRead parses and validates a JSON crop string from the browser."
+  },
+  {
+   "name": "ImageCropperValid",
+   "call": "ImageCropperValid(c ImageCrop) (ImageCrop, bool)",
+   "doc": "ImageCropperValid checks that a crop rectangle lies on the rotated source canvas."
+  }
+ ]
+}

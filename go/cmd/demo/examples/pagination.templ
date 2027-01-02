@@ -1,0 +1,368 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"slices"
+	"strconv"
+)
+
+func init() {
+	static("pagination/basic", paginationBasic)
+	static("pagination/disabled", paginationDisabled)
+	static("pagination/ellipsis", paginationEllipsis)
+	static("pagination/icons_only", paginationIconsOnly)
+	live("pagination/pages", func() Example { return &paginationPages{page: 4, step: 2} })
+	live("pagination/patch", func() Example { return &paginationPatch{page: 1} })
+	static("pagination/rtl", paginationRtl)
+	static("pagination/simple", paginationSimple)
+}
+
+templ paginationBasic() {
+	<div id="example" class="p-6">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						2
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						3
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+	</div>
+}
+
+templ paginationDisabled() {
+	<div id="example" class="flex flex-col gap-6 p-6">
+		@ui.Pagination(ui.PaginationProps{ID: "first-page", Label: tr(ctx, "First page")}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Disabled: true})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						2
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						3
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+		@ui.Pagination(ui.PaginationProps{ID: "last-page", Label: tr(ctx, "Last page")}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						8
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						9
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						10
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Disabled: true})
+				}
+			}
+		}
+	</div>
+}
+
+templ paginationEllipsis() {
+	<div id="example" class="p-6">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#"})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						1
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						4
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#", Current: true}) {
+						5
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						6
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{Href: "#"}) {
+						10
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#"})
+				}
+			}
+		}
+	</div>
+}
+
+type paginationPages struct{ page, step int }
+
+func (p *paginationPages) handle(e *Event) {
+	switch e.Name {
+	case "page":
+		if n := e.int("page"); n > 0 {
+			p.page = n
+		}
+	case "step":
+		if n := e.int("page"); n > 0 {
+			p.step = n
+		}
+	}
+}
+
+func paginationLook(ctx context.Context, variant string) string {
+	switch variant {
+	case "numbers":
+		return tr(ctx, "numbers")
+	case "segmented":
+		return tr(ctx, "in a tray")
+	case "compact":
+		return tr(ctx, "short")
+	default:
+		return tr(ctx, "dots")
+	}
+}
+
+templ (p *paginationPages) view() {
+	<div id="example" class="grid w-full justify-items-center gap-6">
+		for _, variant := range []string{"numbers", "segmented", "compact"} {
+			@ui.Pagination(ui.PaginationProps{
+				ID:    "example-" + variant,
+				Label: tr(ctx, "Pages, %{look}", "look", paginationLook(ctx, variant)),
+			}) {
+				@ui.PaginationPages(ui.PaginationPagesProps{
+					Page:    p.page,
+					Count:   12,
+					Variant: variant,
+					Size:    "sm",
+					OnPage:  moja.Post("page"),
+				})
+			}
+		}
+		@ui.Pagination(ui.PaginationProps{
+			ID:    "example-dots",
+			Label: tr(ctx, "Pages, %{look}", "look", paginationLook(ctx, "dots")),
+		}) {
+			@ui.PaginationPages(ui.PaginationPagesProps{
+				Page:    p.step,
+				Count:   5,
+				Variant: "dots",
+				OnPage:  moja.Post("step"),
+			})
+		}
+	</div>
+}
+
+type paginationPatch struct {
+	query url.Values
+	page  int
+}
+
+func (p *paginationPatch) params(query url.Values) {
+	p.query = query
+	n, err := strconv.Atoi(query.Get("page"))
+	if err != nil || n < 1 || n > 10 {
+		p.page = 1
+	} else {
+		p.page = n
+	}
+}
+
+func (p *paginationPatch) urlFor(page int) string {
+	q := url.Values{}
+	if theme := p.query.Get("theme"); theme != "" {
+		q.Set("theme", theme)
+	}
+	if locale := p.query.Get("locale"); locale != "" {
+		q.Set("locale", locale)
+	}
+	q.Set("page", strconv.Itoa(page))
+	return "?" + q.Encode()
+}
+
+func paginationWindow(page, total int) []int {
+	raw := []int{1, page - 1, page, page + 1, total}
+	var pages []int
+	for _, n := range raw {
+		if n >= 1 && n <= total && !slices.Contains(pages, n) {
+			pages = append(pages, n)
+		}
+	}
+	slices.Sort(pages)
+	var out []int
+	for i, a := range pages {
+		out = append(out, a)
+		if i+1 < len(pages) {
+			b := pages[i+1]
+			if b-a > 2 {
+				out = append(out, 0)
+			} else if b-a == 2 {
+				out = append(out, a+1)
+			}
+		}
+	}
+	return out
+}
+
+templ (p *paginationPatch) view() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		<p id="patch-status" class="text-center text-sm text-muted-foreground" aria-live="polite">
+			{ tr(ctx, "Page %{page} of %{total}", "page", p.page, "total", 10) }
+		</p>
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Patch: p.urlFor(p.page - 1), Disabled: p.page <= 1})
+				}
+				for _, entry := range paginationWindow(p.page, 10) {
+					@ui.PaginationItem(ui.PartProps{}) {
+						if entry == 0 {
+							@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})
+						} else {
+							@ui.PaginationLink(ui.PaginationLinkProps{Patch: p.urlFor(entry), Current: entry == p.page}) {
+								{ strconv.Itoa(entry) }
+							}
+						}
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Patch: p.urlFor(p.page + 1), Disabled: p.page >= 10})
+				}
+			}
+		}
+	</div>
+}
+
+templ paginationRtl() {
+	<div id="example" dir="rtl" lang="ar">
+		@ui.Pagination(ui.PaginationProps{Label: "الصفحات"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationPrevious(ui.PaginationNavProps{Href: "#previous", Label: "السابق"})
+				}
+				for n := 1; n <= 3; n++ {
+					@ui.PaginationItem(ui.PartProps{}) {
+						@ui.PaginationLink(ui.PaginationLinkProps{Href: "#page-" + strconv.Itoa(n), Current: n == 1}) {
+							{ strconv.Itoa(n) }
+						}
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationNext(ui.PaginationNavProps{Href: "#next", Label: "التالي"})
+				}
+			}
+		}
+	</div>
+}
+
+templ paginationSimple() {
+	<div id="example">
+		@ui.Pagination(ui.PaginationProps{}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				for n := 1; n <= 5; n++ {
+					@ui.PaginationItem(ui.PartProps{}) {
+						@ui.PaginationLink(ui.PaginationLinkProps{Href: "#page-" + strconv.Itoa(n), Current: n == 2}) {
+							{ strconv.Itoa(n) }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ paginationIconsOnly() {
+	<div id="example" class="flex w-full max-w-md items-center justify-between gap-4">
+		<label class="flex items-center gap-2 text-sm">
+			{ tr(ctx, "Rows per page") }
+			@ui.NativeSelect(ui.NativeSelectProps{
+				Control: ui.Control{ID: "example-rows", Name: "rows"},
+				Size:    "sm",
+				Options: []ui.SelectOption{
+					{Label: "10", Value: "10"},
+					{Label: "25", Value: "25"},
+					{Label: "50", Value: "50"},
+				},
+				WrapperClass: "w-20",
+			})
+		</label>
+		@ui.Pagination(ui.PaginationProps{Class: "mx-0 w-auto"}) {
+			@ui.PaginationContent(ui.PartProps{}) {
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{
+						Href:  "#previous",
+						Size:  "icon",
+						Label: tr(ctx, "Previous page"),
+					}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-left", Class: "rtl:rotate-180"})
+					}
+				}
+				@ui.PaginationItem(ui.PartProps{}) {
+					@ui.PaginationLink(ui.PaginationLinkProps{
+						Href:  "#next",
+						Size:  "icon",
+						Label: tr(ctx, "Next page"),
+					}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-right", Class: "rtl:rotate-180"})
+					}
+				}
+			}
+		}
+	</div>
+}

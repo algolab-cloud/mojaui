@@ -1,0 +1,191 @@
+package examples
+
+import (
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("phone_input/basic", phoneInputBasic)
+	static("phone_input/countries", phoneInputCountries)
+	static("phone_input/looks", phoneInputLooks)
+	live("phone_input/form", func() Example { return &phoneInputForm{} })
+	live("phone_input/server_value", func() Example { return &phoneInputServerValue{} })
+}
+
+templ phoneInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-phone"}) {
+				{ tr(ctx, "Phone number") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-phone", Name: "phone", Value: "+255712345678"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-other"}) {
+				{ tr(ctx, "Another number") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-other", Name: "other"},
+				Attrs:   templ.Attributes{"placeholder": "712 345 678"},
+			})
+		</div>
+	</div>
+}
+
+templ phoneInputCountries() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{For: "example-mobile"}) {
+			{ tr(ctx, "Mobile money number") }
+		}
+		@ui.PhoneInput(ui.PhoneInputProps{
+			Control:        ui.Control{ID: "example-mobile", Name: "mobile"},
+			DefaultCountry: "KE",
+			Countries:      []string{"KE", "TZ", "UG", "RW"},
+		})
+	</div>
+}
+
+templ phoneInputLooks() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-outline"}) {
+				{ tr(ctx, "Outline") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-outline", Name: "outline"},
+				Variant: "outline",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-filled"}) {
+				{ tr(ctx, "Filled") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-filled", Name: "filled"},
+				Variant: "filled",
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-underline"}) {
+				{ tr(ctx, "Underline") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-underline", Name: "underline"},
+				Variant: "underline",
+			})
+		</div>
+	</div>
+}
+
+type phoneInputForm struct {
+	phone, saved string
+	submitted    bool
+	used         url.Values
+}
+
+func (f *phoneInputForm) handle(e *Event) {
+	f.used = e.Form
+	switch e.Name {
+	case "validate":
+		f.phone = e.get("booking[phone]")
+	case "save":
+		f.phone = e.get("booking[phone]")
+		f.submitted = true
+		if f.phone != "" {
+			f.saved = f.phone
+		} else {
+			f.saved = ""
+		}
+	}
+}
+
+templ (f *phoneInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_phone",
+			Name:        "booking[phone]",
+			Value:       f.phone,
+			Label:       tr(ctx, "Phone number"),
+			Description: tr(ctx, "We send the receipt to it."),
+		}
+		if f.phone == "" && (f.submitted || moja.Used(f.used, "booking[phone]")) {
+			field.Errors = []string{"can't be blank"}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.PhoneInput(ui.PhoneInputProps{Control: field.Control()})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Save") }
+			}
+			if f.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Saved:") } <span dir="ltr">{ f.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+
+type phoneInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (s *phoneInputServerValue) tick(n int) { s.count = n }
+
+func (s *phoneInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		s.value = e.get("to")
+	case "changed":
+		s.value = e.get("number")
+		s.changes++
+	}
+}
+
+templ (s *phoneInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-number-label", For: "example-number"}) {
+				{ tr(ctx, "Contact number") }
+			}
+			@ui.PhoneInput(ui.PhoneInputProps{
+				Control: ui.Control{ID: "example-number", Name: "number", Value: s.value},
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "+254712000111"}),
+			}) {
+				{ tr(ctx, "Set a Kenyan number") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ s.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(s.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(s.count) }</span>
+		</p>
+	</div>
+}

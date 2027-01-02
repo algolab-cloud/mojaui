@@ -1,0 +1,464 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSimpleBasic() Example { return &sidebarSimpleBasic{page: \"overview\"} }\n\ntype sidebarSimpleBasic struct{ page string }\n\nfunc (s *sidebarSimpleBasic) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarSimpleBasic) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSimple(ui.SidebarSimpleProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarSimpleUser(ctx),\n\t\t\tItems:        sidebarSimpleItems(ctx),\n\t\t\tAccountMenu:  sidebarSimpleAccountMenu(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSimpleStats()\n\t\t\t@sidebarSimplePlaceholders()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSimpleUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\nfunc sidebarSimpleItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t{ID: \"messages\", Label: \"Messages\", Icon: \"mail\", Patch: \"?page=messages\", Count: \"5\"},\n\t\t{ID: \"reports\", Label: \"Reports\", Icon: \"scroll-text\", Patch: \"?page=reports\"},\n\t}\n}\n\ntempl sidebarSimpleAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarSimpleStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n\ntempl sidebarSimplePlaceholders() {\n\t<div aria-hidden=\"true\" class=\"grid gap-4 md:grid-cols-3\">\n\t\tfor range 3 {\n\t\t\t<div class=\"aspect-video rounded-xl bg-muted/60\"></div>\n\t\t}\n\t</div>\n\t<div aria-hidden=\"true\" class=\"h-80 rounded-xl bg-muted/60\"></div>\n}\n",
+  "header": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSimpleHeader() Example { return &sidebarSimpleHeader{page: \"orders\"} }\n\ntype sidebarSimpleHeader struct{ page string }\n\nfunc (s *sidebarSimpleHeader) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"orders\"\n\t}\n}\n\ntempl (s *sidebarSimpleHeader) view() {\n\t{{\n\t\titems := []ui.SidebarNavItem{\n\t\t\t{ID: \"orders\", Label: \"Orders\", Icon: \"list-checks\", Patch: \"?page=orders\", Count: \"3\"},\n\t\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t\t{ID: \"customers\", Label: \"Customers\", Icon: \"users\", Patch: \"?page=customers\"},\n\t\t}\n\t\tcrumbs := []ui.PagePathItem{\n\t\t\t{Label: \"Workspace\", Patch: \"?page=overview\"},\n\t\t\t{Label: \"Orders\", Patch: \"?page=orders\"},\n\t\t\t{Label: \"Order 1042\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSimple(ui.SidebarSimpleProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tBrand:        \"Workspace\",\n\t\t\tBrandNote:    \"Main branch\",\n\t\t\tUser:         sidebarSimpleUser(ctx),\n\t\t\tItems:        items,\n\t\t\tBreadcrumb:   crumbs,\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tAccountMenu:  sidebarSimpleAccountMenu(),\n\t\t\tActions:      sidebarSimpleHeaderActions(),\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSimpleStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSimpleUser(ctx context.Context) *ui.SidebarUser {\n\treturn &ui.SidebarUser{Name: \"Alex Morgan\", Email: \"alex@example.com\"}\n}\n\ntempl sidebarSimpleAccountMenu() {\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: \"?page=settings\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\tSettings\n\t}\n\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\tSign out\n\t}\n}\n\ntempl sidebarSimpleStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n\ntempl sidebarSimpleHeaderActions() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\tNew order\n\t}\n}\n",
+  "plain": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarSimplePlain() Example { return &sidebarSimplePlain{page: \"overview\"} }\n\ntype sidebarSimplePlain struct{ page string }\n\nfunc (s *sidebarSimplePlain) params(query url.Values) {\n\tif p := query.Get(\"page\"); p != \"\" {\n\t\ts.page = p\n\t} else {\n\t\ts.page = \"overview\"\n\t}\n}\n\ntempl (s *sidebarSimplePlain) view() {\n\t<div id=\"example\" class=\"relative h-160 w-full transform-gpu overflow-hidden rounded-xl border\">\n\t\t@ui.SidebarSimple(ui.SidebarSimpleProps{\n\t\t\tID:           \"example-app\",\n\t\t\tCurrent:      s.page,\n\t\t\tItems:        sidebarSimplePlainItems(ctx),\n\t\t\tNoShortcut:   true,\n\t\t\tNoCookie:     true,\n\t\t\tClass:        \"h-full min-h-0 [&>main]:overflow-auto\",\n\t\t\tSidebarClass: \"absolute h-full\",\n\t\t}) {\n\t\t\t@sidebarSimpleStats()\n\t\t}\n\t</div>\n}\n\nfunc sidebarSimplePlainItems(ctx context.Context) []ui.SidebarNavItem {\n\treturn []ui.SidebarNavItem{\n\t\t{ID: \"overview\", Label: \"Overview\", Icon: \"layout-dashboard\", Patch: \"?page=overview\"},\n\t\t{ID: \"calls\", Label: \"Calls\", Icon: \"phone\", Patch: \"?page=calls\"},\n\t\t{ID: \"team\", Label: \"Team\", Icon: \"contact\", Patch: \"?page=team\"},\n\t\t{ID: \"settings\", Label: \"Settings\", Icon: \"settings\", Patch: \"?page=settings\"},\n\t}\n}\n\ntempl sidebarSimpleStats() {\n\t<p class=\"text-sm text-muted-foreground\">The page goes here.</p>\n\t<dl class=\"max-w-md divide-y text-sm\">\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Open orders</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">12</dd>\n\t\t</div>\n\t\t<div class=\"flex justify-between gap-4 py-2\">\n\t\t\t<dt class=\"text-muted-foreground\">Unread messages</dt>\n\t\t\t<dd class=\"font-medium tabular-nums\">5</dd>\n\t\t</div>\n\t</dl>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarSimple",
+   "call": "SidebarSimple(p SidebarSimpleProps)",
+   "doc": "SidebarSimple renders an app page with a sidebar, breadcrumb header, and account menu.",
+   "props": "SidebarSimpleProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; the sidebar is ID+\"-sidebar\"."
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": "BrandIcon defaults to \"layout-dashboard\"."
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": "Breadcrumb overrides the header path; nil defaults to the current item."
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "PageTag",
+     "type": "string",
+     "doc": "\"main\" (default) or \"div\"."
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarLayout",
+   "call": "SidebarLayout(p SidebarLayoutProps)",
+   "doc": "SidebarLayout renders the shared frame: sidebar, header with breadcrumb, and page body.",
+   "props": "SidebarLayoutProps",
+   "fields": [
+    {
+     "name": "Collapsible",
+     "type": "string",
+     "doc": "\"offcanvas\" (default) or \"icon\"."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "\"sidebar\" (default), \"floating\", or \"inset\"."
+    },
+    {
+     "name": "Rail",
+     "type": "bool",
+     "doc": "Rail adds a thin toggle strip on the sidebar's edge."
+    },
+    {
+     "name": "NoLandmark",
+     "type": "bool",
+     "doc": "NoLandmark omits the wrapping <nav> when the menu renders its own."
+    },
+    {
+     "name": "Width",
+     "type": "string",
+     "doc": "Width overrides --sidebar-width when non-empty."
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Brand",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandNote",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "BrandIcon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "*SidebarUser",
+     "doc": ""
+    },
+    {
+     "name": "Breadcrumb",
+     "type": "[]PagePathItem",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Cookie",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoCookie",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Shortcut",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "NoShortcut",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SidebarClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "PageTag",
+     "type": "string",
+     "doc": "\"main\" (default) or \"div\"."
+    },
+    {
+     "name": "AccountMenu",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Actions",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Beside",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Head",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Foot",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Nav",
+     "type": "func(SidebarContext) templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarBrand",
+   "call": "SidebarBrand(p SidebarBrandProps)",
+   "doc": "SidebarBrand renders the app's mark, name, and optional subtitle.",
+   "props": "SidebarBrandProps",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": "Icon defaults to \"layout-dashboard\"."
+    }
+   ]
+  },
+  {
+   "name": "PagePath",
+   "call": "PagePath(p PagePathProps)",
+   "doc": "PagePath renders the header breadcrumb; on small screens only the current page shows.",
+   "props": "PagePathProps",
+   "fields": [
+    {
+     "name": "Items",
+     "type": "[]PagePathItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AccountMenu",
+   "call": "AccountMenu(p AccountMenuProps)",
+   "doc": "AccountMenu renders the signed-in user as a sidebar button that opens their menu.",
+   "props": "AccountMenuProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "User",
+     "type": "SidebarUser",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarNav",
+   "call": "SidebarNav(p SidebarNavProps)",
+   "doc": "SidebarNav renders one list of sidebar navigation items.",
+   "props": "SidebarNavProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Items",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    },
+    {
+     "name": "Current",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SB",
+     "type": "SidebarContext",
+     "doc": ""
+    },
+    {
+     "name": "Tooltips",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Grouped",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarNavItem",
+   "doc": "SidebarNavItem is one item in a sidebar navigation menu.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Children",
+     "type": "[]SidebarNavItem",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarUser",
+   "doc": "SidebarUser is the signed-in person shown in the account menu.",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PagePathItem",
+   "doc": "PagePathItem is one level in the header breadcrumb path.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SidebarContext",
+   "doc": "SidebarContext is passed to SidebarProps.Content so desktop and mobile copies can build distinct element ids with Suffix (\"\" on desktop, \"-mobile\" in the sheet).",
+   "fields": [
+    {
+     "name": "Mobile",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

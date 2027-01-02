@@ -1,0 +1,49 @@
+package parity
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["timeline"] = func(name string) templ.Component {
+		switch name {
+		case "custom labels and animate":
+			return timelineCustom()
+		case "default label":
+			return timelineDefaultLabel()
+		}
+		return nil
+	}
+}
+
+templ timelineBody(s string) {
+	{ s }
+}
+
+templ timelineCustom() {
+	@ui.Timeline(ui.TimelineProps{ID: "tl", Label: "Log", Class: "gap-1"}) {
+		@ui.TimelineItem(ui.TimelineItemProps{
+			ID:        "tl-1",
+			At:        time.Date(2026, 3, 5, 9, 4, 0, 0, time.UTC),
+			Today:     time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC),
+			DayLabel:  "Earlier",
+			TimeLabel: "just now",
+			Animate:   true,
+			Title:     "Saved",
+			Content:   timelineBody("All good"),
+		})
+	}
+}
+
+templ timelineDefaultLabel() {
+	@ui.Timeline(ui.TimelineProps{ID: "tl2"}) {
+		@ui.TimelineItem(ui.TimelineItemProps{
+			At:       time.Date(2026, 7, 1, 0, 0, 0, 0, time.UTC),
+			DateOnly: true,
+			Today:    time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC),
+			Title:    "July entry",
+		})
+	}
+}

@@ -1,0 +1,87 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl funnelChartBasic() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.FunnelChart(ui.FunnelChartProps{\n\t\t\tID:    \"example-chart\",\n\t\t\tLabel: \"Bills from issued to paid\",\n\t\t\tStages: []ui.FunnelChartStage{\n\t\t\t\t{Label: \"Issued\", Value: new(1200.0)},\n\t\t\t\t{Label: \"Opened\", Value: new(960.0)},\n\t\t\t\t{Label: \"Promised\", Value: new(610.0)},\n\t\t\t\t{Label: \"Paid in full\", Value: new(540.0)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "colors": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl funnelChartColors() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.FunnelChart(ui.FunnelChartProps{\n\t\t\tID:    \"example-chart\",\n\t\t\tClass: \"h-40\",\n\t\t\tLabel: \"Calls by outcome\",\n\t\t\tStages: []ui.FunnelChartStage{\n\t\t\t\t{Label: \"Calls\", Value: new(800.0), DisplayValue: \"800\"},\n\t\t\t\t{Label: \"Answered\", Value: new(720.0), Color: \"chart-2\"},\n\t\t\t\t{Label: \"Resolved\", Value: new(500.0), Color: \"chart-3\"},\n\t\t\t},\n\t\t})\n\t</div>\n}\n",
+  "large_numbers": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl funnelChartLargeNumbers() {\n\t<div id=\"example\" class=\"grid w-full items-start gap-8 p-6 md:grid-cols-[2fr_1fr]\">\n\t\tfor _, part := range []string{\"wide\", \"narrow\"} {\n\t\t\t@ui.FunnelChart(ui.FunnelChartProps{\n\t\t\t\tID:    \"example-\" + part,\n\t\t\t\tLabel: \"Money from billed to received\",\n\t\t\t\tStages: []ui.FunnelChartStage{\n\t\t\t\t\t{Label: \"Billed\", Value: new(1248500000.0), Color: \"chart-1\"},\n\t\t\t\t\t{Label: \"Due by now\", Value: new(934200000.0), Color: \"chart-2\"},\n\t\t\t\t\t{Label: \"Promised\", Value: new(611750000.0), Color: \"chart-3\"},\n\t\t\t\t\t{Label: \"Received\", Value: new(548900000.0), Color: \"chart-4\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl funnelChartRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.FunnelChart(ui.FunnelChartProps{\n\t\t\tID:    \"funnel-rtl\",\n\t\t\tLabel: \"Sign ups\",\n\t\t\tStages: []ui.FunnelChartStage{\n\t\t\t\t{Label: \"Visited\", Value: new(800.0)},\n\t\t\t\t{Label: \"Started\", Value: new(420.0)},\n\t\t\t\t{Label: \"Finished\", Value: new(260.0)},\n\t\t\t},\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "FunnelChart",
+   "call": "FunnelChart(p FunnelChartProps)",
+   "doc": "FunnelChart renders a server-drawn SVG funnel with a hidden accessible table.",
+   "props": "FunnelChartProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Stages",
+     "type": "[]FunnelChartStage",
+     "doc": ""
+    },
+    {
+     "name": "Layers",
+     "type": "int",
+     "doc": "Layers is the number of nested shapes per stage (default 3)."
+    },
+    {
+     "name": "Gap",
+     "type": "*int",
+     "doc": "Gap is pixels between stages (default 4 when nil)."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the chart's accessible name. Defaults to the translated \"Funnel chart\"."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate reveals the funnel from its first stage when first shown."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is applied to the drawing container (for example its height)."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "FunnelChartStage",
+   "doc": "FunnelChartStage is one stage of a FunnelChart.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "*float64",
+     "doc": "Value is the stage figure. Nil shows a dash and draws zero height."
+    },
+    {
+     "name": "DisplayValue",
+     "type": "string",
+     "doc": "DisplayValue overrides the formatted Value text."
+    },
+    {
+     "name": "Color",
+     "type": "string",
+     "doc": "chart-1 (default), chart-2, chart-3, chart-4 or chart-5."
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

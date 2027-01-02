@@ -1,0 +1,186 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("date_input/basic", dateInputBasic)
+	static("date_input/bounds", dateInputBounds)
+	static("date_input/calendar", dateInputCalendar)
+	live("date_input/form", func() Example { return &dateInputForm{} })
+	static("date_input/rtl", dateInputRTL)
+	live("date_input/server_value", func() Example { return &dateInputServerValue{} })
+}
+
+templ dateInputBasic() {
+	<div id="example" class="grid w-full max-w-xs gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-birth-label", For: "example-birth"}) {
+				{ tr(ctx, "Date of birth") }
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-birth", Name: "birth", Value: "1994-03-08"},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-issued-label", For: "example-issued"}) {
+				{ tr(ctx, "Date of issue") }
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control: ui.Control{ID: "example-issued", Name: "issued"},
+			})
+		</div>
+	</div>
+}
+
+templ dateInputBounds() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-delivery-label", For: "example-delivery"}) {
+			{ tr(ctx, "Delivery date") }
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control:  ui.Control{ID: "example-delivery", Name: "delivery"},
+			Min:      "2027-01-04",
+			Max:      "2027-03-31",
+			Calendar: true,
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "From 4 January to 31 March 2027.") }
+		</p>
+	</div>
+}
+
+templ dateInputCalendar() {
+	<div id="example" class="grid w-full max-w-xs gap-2">
+		@ui.Label(ui.LabelProps{ID: "example-travel-label", For: "example-travel"}) {
+			{ tr(ctx, "Travel date") }
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control:  ui.Control{ID: "example-travel", Name: "travel", Value: "2026-12-22"},
+			Calendar: true,
+		})
+	</div>
+}
+
+type dateInputForm struct {
+	on    string
+	saved string
+	used  bool
+}
+
+func (d *dateInputForm) handle(e *Event) {
+	d.on = e.get("booking[on]")
+	switch e.Name {
+	case "validate":
+		d.used = moja.Used(e.Form, "booking[on]")
+	case "save":
+		d.used = true
+		if d.on != "" {
+			d.saved = d.on
+		} else {
+			d.saved = ""
+		}
+	}
+}
+
+templ (d *dateInputForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "booking_on",
+			Name:        "booking[on]",
+			Value:       d.on,
+			Label:       tr(ctx, "Appointment date"),
+			Description: tr(ctx, "The day you would like to come."),
+		}
+		if d.used && d.on == "" {
+			field.Errors = []string{tr(ctx, "can't be blank")}
+		}
+	}}
+	<div id="example" class="w-full max-w-xs">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.DateInput(ui.DateInputProps{Control: field.Control(), Calendar: true})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Save") }
+			}
+			if d.saved != "" {
+				<p id="example-saved" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Saved:") } <span dir="ltr">{ d.saved }</span>
+				</p>
+			}
+		</form>
+	</div>
+}
+
+templ dateInputRTL() {
+	<div id="example" dir="rtl" class="grid w-full max-w-xs gap-2 p-6">
+		@ui.Label(ui.LabelProps{For: "date-input-rtl"}) {
+			{ tr(ctx, "Delivery date") }
+		}
+		@ui.DateInput(ui.DateInputProps{
+			Control: ui.Control{ID: "date-input-rtl", Name: "date", Value: "2027-03-10"},
+			Label:   tr(ctx, "Delivery date"),
+		})
+	</div>
+}
+
+type dateInputServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (d *dateInputServerValue) tick(n int) { d.count = n }
+
+func (d *dateInputServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		d.value = e.get("to")
+	case "changed":
+		d.value = e.get("date")
+		d.changes++
+	}
+}
+
+templ (d *dateInputServerValue) view() {
+	<div id="example" class="flex w-full max-w-xs flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "example-date-label", For: "example-date"}) {
+				{ tr(ctx, "Due date") }
+			}
+			@ui.DateInput(ui.DateInputProps{
+				Control:  ui.Control{ID: "example-date", Name: "date", Value: d.value},
+				Calendar: true,
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": "2027-02-15"}),
+			}) {
+				{ tr(ctx, "Set a date") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-to": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" dir="ltr" class="font-medium text-foreground">{ d.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(d.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(d.count) }</span>
+		</p>
+	</div>
+}

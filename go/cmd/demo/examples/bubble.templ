@@ -1,0 +1,304 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("bubble/demo", bubbleDemo)
+	static("bubble/variants", bubbleVariants)
+	static("bubble/alignment", bubbleAlignment)
+	static("bubble/collapsible", bubbleCollapsible)
+	static("bubble/group", bubbleGroup)
+	live("bubble/link", func() Example { return &bubbleLink{} })
+	static("bubble/popover", bubblePopover)
+	live("bubble/reactions", func() Example { return &bubbleReactions{} })
+	static("bubble/rtl", bubbleRTL)
+	static("bubble/tooltip", bubbleTooltip)
+}
+
+templ bubbleDemo() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Hello, is the order still on the way?") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Yes, the driver left ten minutes ago.") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Great. Please ring the bell at the gate.") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "I will tell them now.") }
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Align: "start"}) {
+				👍
+			}
+		}
+	</div>
+}
+
+templ bubbleVariants() {
+	{{
+		variants := []struct{ name, label string }{
+			{"default", tr(ctx, "Default")},
+			{"secondary", tr(ctx, "Secondary")},
+			{"muted", tr(ctx, "Muted")},
+			{"tinted", tr(ctx, "Tinted")},
+			{"outline", tr(ctx, "Outline")},
+			{"ghost", tr(ctx, "Ghost")},
+			{"destructive", tr(ctx, "Destructive")},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			for _, v := range variants {
+				@ui.Bubble(ui.BubbleProps{Variant: v.name}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ v.label }
+					}
+				}
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "tinted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Aligned to the end.") }
+			}
+		}
+	</div>
+}
+
+templ bubbleAlignment() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "start"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "This one is at the start.") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "This one is at the end.") }
+			}
+		}
+	</div>
+}
+
+templ bubbleGroup() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-4 p-6">
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ tr(ctx, "I checked the meter.") }
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ tr(ctx, "It reads 4,821.") }
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ tr(ctx, "I will send a photo.") }
+				}
+			}
+		}
+		@ui.BubbleGroup(ui.BubbleGroupProps{}) {
+			@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ tr(ctx, "Thank you.") }
+				}
+			}
+			@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+				@ui.BubbleContent(ui.BubbleContentProps{}) {
+					{ tr(ctx, "No rush.") }
+				}
+			}
+		}
+	</div>
+}
+
+type bubbleLink struct {
+	picked string
+}
+
+func (b *bubbleLink) handle(e *Event) {
+	if e.Name == "pick" {
+		b.picked = e.get("reply")
+	}
+}
+
+templ (b *bubbleLink) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Where should we meet?") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "office"}),
+			}) {
+				{ tr(ctx, "The office") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{
+				Type:  "button",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("pick")), templ.Attributes{"phx-value-reply": "online"}),
+			}) {
+				{ tr(ctx, "A call") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "outline", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{Href: "#"}) {
+				{ tr(ctx, "The shared document") }
+			}
+		}
+		if b.picked != "" {
+			<p id="bubble-picked" class="text-xs text-muted-foreground">
+				{ tr(ctx, "Picked: %{reply}", "reply", b.picked) }
+			</p>
+		}
+	</div>
+}
+
+type bubbleReactions struct {
+	liked bool
+}
+
+func (b *bubbleReactions) handle(e *Event) {
+	if e.Name == "like" {
+		b.liked = !b.liked
+	}
+}
+
+templ (b *bubbleReactions) view() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "The draft is ready for review.") }
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				👍 ❤️ 🎉
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Can we move the call to Thursday?") }
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "start"}) {
+				<button
+					type="button"
+					{ moja.OnClick(moja.Post("like"))... }
+					aria-label={ tr(ctx, "Thumbs up") }
+					aria-pressed?={ b.liked }
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent"
+					data-on?={ b.liked }
+				>
+					👍
+				</button>
+				<button
+					type="button"
+					aria-label={ tr(ctx, "Thumbs down") }
+					class="rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent"
+				>
+					👎
+				</button>
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Variant: "muted", Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Either day works for me.") }
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				✅
+			}
+		}
+	</div>
+}
+
+templ bubbleRTL() {
+	<div id="example" dir="rtl" class="flex w-full max-w-md flex-col gap-3 p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Good morning.") }
+			}
+		}
+		@ui.Bubble(ui.BubbleProps{Align: "end"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Good morning, how can we help?") }
+			}
+		}
+	</div>
+}
+
+templ bubbleCollapsible() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "The visit is booked for Tuesday morning.") }
+				@ui.Collapsible(ui.CollapsibleProps{ID: "bubble-more"}) {
+					@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{Class: "mt-1 text-sm font-medium underline underline-offset-4"}) {
+						{ tr(ctx, "Show more or less") }
+					}
+					@ui.CollapsibleContent(ui.PartProps{}) {
+						<p class="mt-2">
+							{ tr(ctx, "Please have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.") }
+						</p>
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ bubblePopover() {
+	<div id="example" class="w-full max-w-md p-6">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "Your payment did not go through.") }
+			}
+		}
+		@ui.Popover(ui.PopoverProps{ID: "bubble-why"}) {
+			@ui.PopoverTrigger(ui.PopoverTriggerProps{For: "bubble-why", Variant: "link", Class: "h-auto px-3 py-1"}) {
+				{ tr(ctx, "Why?") }
+			}
+			@ui.PopoverContent(ui.PopoverContentProps{For: "bubble-why", Align: "start", Class: "w-64 text-sm"}) {
+				{ tr(ctx, "The balance on the phone number was too low. Top up and try again.") }
+			}
+		}
+	</div>
+}
+
+templ bubbleTooltip() {
+	<div id="example" class="w-full max-w-md p-6 pb-10">
+		@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+			@ui.BubbleContent(ui.BubbleContentProps{}) {
+				{ tr(ctx, "The invoice is paid.") }
+			}
+			@ui.BubbleReactions(ui.BubbleReactionsProps{}) {
+				@ui.Tooltip(ui.TooltipProps{ID: "bubble-tip"}) {
+					@ui.TooltipTrigger(ui.PartProps{}) {
+						<button
+							type="button"
+							aria-label={ "👍 2 · " + tr(ctx, "Thumbs up from two people") }
+							class="rounded-sm px-1.5 py-0.5 text-sm hover:bg-accent"
+						>👍 2</button>
+					}
+					@ui.TooltipContent(ui.TooltipContentProps{}) {
+						{ tr(ctx, "Amina and Baraka") }
+					}
+				}
+			}
+		}
+	</div>
+}

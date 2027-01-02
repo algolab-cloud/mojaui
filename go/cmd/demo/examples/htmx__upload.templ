@@ -1,0 +1,118 @@
+package examples
+
+import (
+	"errors"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("htmx/upload", func() Example {
+		return &htmxUpload{
+			receipts: moja.NewUpload(moja.UploadOptions{
+				Name: "receipts", Accept: []string{".txt", "image/*"}, MaxEntries: 2, MaxFileSize: 1000, ChunkSize: 100,
+			}),
+			photo: moja.NewUpload(moja.UploadOptions{Name: "photo", Auto: true, ChunkSize: 1000}),
+		}
+	})
+}
+
+// Files without the component: what moja.Upload alone does.
+type htmxUpload struct {
+	receipts, photo *moja.Upload
+	subject, saved  string
+}
+
+func (f *htmxUpload) uploads() []*moja.Upload { return []*moja.Upload{f.receipts, f.photo} }
+
+func (f *htmxUpload) handle(e *Event) {
+	switch e.Name {
+	case "cancel":
+		f.receipts.Cancel(e.get("ref"))
+	case "validate":
+		f.subject = e.get("subject")
+	case "save":
+		f.saved = e.get("subject")
+		for _, entry := range f.receipts.Files() {
+			file, err := entry.Open()
+			if err != nil {
+				continue
+			}
+			info, _ := file.Stat()
+			file.Close()
+			f.saved += " " + entry.Name + "=" + strconv.FormatInt(info.Size(), 10)
+		}
+		f.receipts.Close()
+	}
+}
+
+func (f *htmxUpload) view() templ.Component { return htmxUploadForm(f) }
+
+func htmxUploadError(err error) string {
+	switch {
+	case err == nil:
+		return ""
+	case errors.Is(err, moja.ErrTooLarge):
+		return "too large"
+	case errors.Is(err, moja.ErrNotAccepted):
+		return "not accepted"
+	case errors.Is(err, moja.ErrTooManyFiles):
+		return "too many"
+	}
+	return "failed"
+}
+
+templ htmxUploadForm(f *htmxUpload) {
+	<form
+		id="upload-form"
+		class="flex max-w-md flex-col gap-4 p-6"
+		{ moja.On("change", moja.Post("validate"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+	>
+		<h1 class="text-lg font-semibold">Files with a form</h1>
+		@ui.Label(ui.LabelProps{For: "upload-subject"}) {
+			What it is for
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "upload-subject", Name: "subject", Value: f.subject}})
+		<div id="upload-drop" phx-drop-target={ f.receipts.ID } class="rounded-md border border-input p-4">
+			@ui.Label(ui.LabelProps{For: f.receipts.ID}) {
+				Receipts
+			}
+			@moja.FileInput(f.receipts, nil)
+		</div>
+		<p id="upload-error">{ htmxUploadError(f.receipts.Err()) }</p>
+		<ul id="upload-list">
+			for _, entry := range f.receipts.Entries {
+				@htmxUploadEntry(entry) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Attrs: moja.OnClick(moja.Post("cancel").Value("ref", entry.Ref))}) {
+						Remove { entry.Name }
+					}
+				}
+			}
+		</ul>
+		@ui.Label(ui.LabelProps{For: f.photo.ID}) {
+			Photo
+		}
+		@moja.FileInput(f.photo, nil)
+		<ul id="upload-photos">
+			for _, entry := range f.photo.Entries {
+				@htmxUploadEntry(entry) {
+					@moja.ImagePreview(entry, templ.Attributes{"alt": entry.Name, "class": "size-8"})
+				}
+			}
+		</ul>
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Save
+		}
+		<p id="upload-saved" role="status">{ f.saved }</p>
+	</form>
+}
+
+templ htmxUploadEntry(entry *moja.UploadEntry) {
+	<li id={ "entry-" + entry.Ref }>
+		<span>{ entry.Name } { strconv.Itoa(entry.Progress()) }% { htmxUploadError(entry.Err) }</span>
+		{ children... }
+	</li>
+}

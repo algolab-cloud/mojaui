@@ -1,0 +1,41 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["tags_input"] = func(name string) templ.Component {
+		p := ui.TagsInputProps{
+			Control: ui.Control{ID: "t", Name: "t"},
+			Values:  []string{"One", "Two"},
+		}
+		switch name {
+		case "empty with max 1":
+			p.Values, p.Max, p.Attrs = nil, new(1), templ.Attributes{"placeholder": "Add"}
+		case "max 3 animate":
+			p.Values, p.Max, p.Animate = []string{"A"}, new(3), true
+		case "suggestions and on_search":
+			p.Values, p.Suggestions, p.OnSearch = nil, []string{"Red", "Blue"}, moja.Post("find")
+		case "disabled no name":
+			p.Name, p.Values, p.Disabled, p.Suggestions, p.Class = "", []string{"Locked"}, true, []string{"More"}, "max-w-xs"
+		case "with an error":
+			return tagsInputField(ui.FieldProps{ID: "t", Name: "t", Label: "Tags", Errors: []string{"Required"}})
+		default:
+			parts := strings.Fields(name)
+			if len(parts) != 2 {
+				return nil
+			}
+			p.Variant, p.Size = parts[0], parts[1]
+		}
+		return ui.TagsInput(p)
+	}
+}
+
+templ tagsInputField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.TagsInput(ui.TagsInputProps{Control: p.Control()})
+	}
+}

@@ -1,0 +1,244 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sheetBasic() {\n\t<div id=\"example\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"sheet-basic\"}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"sheet-basic\", Variant: \"outline\"}) {\n\t\t\t\tOpen\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"sheet-basic\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"sheet-basic\"}) {\n\t\t\t\t\t\tEdit profile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"sheet-basic\"}) {\n\t\t\t\t\t\tMake changes to your profile here. Click save when you're done.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div class=\"grid flex-1 auto-rows-min gap-6 px-4\">\n\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"sheet-basic-name\"}) {\n\t\t\t\t\t\t\tName\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\tControl: ui.Control{ID: \"sheet-basic-name\", Name: \"name\"},\n\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"grid gap-3\">\n\t\t\t\t\t\t@ui.Label(ui.LabelProps{For: \"sheet-basic-username\"}) {\n\t\t\t\t\t\t\tUsername\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\t\tControl: ui.Control{ID: \"sheet-basic-username\", Name: \"username\"},\n\t\t\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your username\"},\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t@ui.SheetFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\t\t\t\tSave changes\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetClose(ui.SheetPartProps{For: \"sheet-basic\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\tClose\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSheetForm() Example { return &sheetForm{} }\n\ntype sheetForm struct {\n\topen        bool\n\tname, email string\n\tsaved       string\n\tform        url.Values\n\tcount       int\n}\n\nfunc (s *sheetForm) tick(n int) { s.count = n }\n\nfunc (s *sheetForm) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\tcase \"validate\":\n\t\ts.name, s.email, s.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\tcase \"save\":\n\t\ts.name, s.email, s.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\t\tif len(s.errors(e.ctx, true)) == 0 {\n\t\t\ts.open, s.saved, s.form = false, s.name, nil\n\t\t}\n\t}\n}\n\nfunc (s *sheetForm) errors(ctx context.Context, force bool) map[string][]string {\n\terrs := map[string][]string{}\n\tname, email := strings.TrimSpace(s.name), strings.TrimSpace(s.email)\n\tif (force || moja.Used(s.form, \"profile[name]\")) && utf8.RuneCountInString(name) < 2 {\n\t\terrs[\"name\"] = []string{\"Name must be at least 2 characters.\"}\n\t}\n\tif (force || moja.Used(s.form, \"profile[email]\")) && email != \"\" && !strings.Contains(email, \"@\") {\n\t\terrs[\"email\"] = []string{\"Enter a valid email address.\"}\n\t}\n\treturn errs\n}\n\ntempl (s *sheetForm) view() {\n\t{{ errs := s.errors(ctx, false) }}\n\t{{ name := ui.FieldProps{ID: \"sheet-form-name\", Name: \"profile[name]\", Value: s.name, Label: \"Name\", Errors: errs[\"name\"]} }}\n\t{{ email := ui.FieldProps{ID: \"sheet-form-email\", Name: \"profile[email]\", Value: s.email, Label: \"Email\", Errors: errs[\"email\"]} }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"sheet-form\", Open: s.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"sheet-form\", Variant: \"outline\"}) {\n\t\t\t\tInvite a member\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"sheet-form\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"sheet-form\"}) {\n\t\t\t\t\t\tInvite a member\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"sheet-form\"}) {\n\t\t\t\t\t\tThe form is checked as you type.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<form\n\t\t\t\t\tid=\"sheet-form-form\"\n\t\t\t\t\tclass=\"grid gap-4 px-4\"\n\t\t\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\t\t>\n\t\t\t\t\t@ui.Field(name) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Field(email) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t\t<p id=\"sheet-form-tick\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", s.count) }\n\t\t\t\t\t</p>\n\t\t\t\t</form>\n\t\t\t\t@ui.SheetFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Attrs: templ.Attributes{\"form\": \"sheet-form-form\"}}) {\n\t\t\t\t\t\tSend invite\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetClose(ui.SheetPartProps{For: \"sheet-form\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"sheet-form-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif s.open {\n\t\t\t\tThe server sees the sheet open.\n\t\t\t} else {\n\t\t\t\tThe server sees the sheet closed.\n\t\t\t}\n\t\t</p>\n\t\tif s.saved != \"\" {\n\t\t\t<p id=\"sheet-form-saved\" class=\"text-sm\">\n\t\t\t\t{ fmt.Sprintf(\"Invited %v.\", s.saved) }\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "no_close": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sheetNoClose() {\n\t<div id=\"example\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"example-sheet\"}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"example-sheet\", Variant: \"outline\"}) {\n\t\t\t\tShow opening hours\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"example-sheet\", HideClose: true}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tOpening hours\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tMonday to Saturday, 08:00 to 18:00.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sheetRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"example-sheet\", Side: \"end\"}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"example-sheet\", Variant: \"outline\"}) {\n\t\t\t\tفتح\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"example-sheet\", CloseLabel: \"إغلاق\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tساعات العمل\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"example-sheet\"}) {\n\t\t\t\t\t\tمن الإثنين إلى السبت.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "scroll": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl sheetScroll() {\n\t<div id=\"example\">\n\t\t@ui.Sheet(ui.SheetProps{ID: \"sheet-scroll\"}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"sheet-scroll\", Variant: \"outline\"}) {\n\t\t\t\tRead the terms\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"sheet-scroll\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"sheet-scroll\"}) {\n\t\t\t\t\t\tTerms of use\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"sheet-scroll\"}) {\n\t\t\t\t\t\tThe text scrolls; the title and the buttons stay.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<div id=\"sheet-scroll-body\" tabindex=\"0\" class=\"min-h-0 flex-1 overflow-y-auto px-4\">\n\t\t\t\t\tfor n := range 12 {\n\t\t\t\t\t\t<section class=\"mb-4\">\n\t\t\t\t\t\t\t<h3 class=\"mb-1 text-sm font-medium\">{ fmt.Sprintf(\"Section %v\", n+1) }</h3>\n\t\t\t\t\t\t\t<p class=\"text-sm leading-relaxed text-muted-foreground\">\n\t\t\t\t\t\t\t\tKeep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.\n\t\t\t\t\t\t\t</p>\n\t\t\t\t\t\t</section>\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t\t@ui.SheetFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetClose(ui.SheetPartProps{For: \"sheet-scroll\", ID: \"sheet-scroll-accept\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Class: \"w-full\"}) {\n\t\t\t\t\t\t\tAccept\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetClose(ui.SheetPartProps{For: \"sheet-scroll\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\tDecline\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_open": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSheetServerOpen() Example { return &sheetServerOpen{} }\n\ntype sheetServerOpen struct {\n\topen   bool\n\tcloses int\n\tcount  int\n}\n\nfunc (s *sheetServerOpen) tick(n int) { s.count = n }\n\nfunc (s *sheetServerOpen) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"server-open\":\n\t\ts.open = true\n\tcase \"server-close\":\n\t\ts.open = false\n\tcase \"open-change\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\t\tif !s.open {\n\t\t\ts.closes++\n\t\t}\n\t}\n}\n\ntempl (s *sheetServerOpen) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"sheet-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"sheet-server-open-client\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Open(\"sheet-server\")),\n\t\t\t}) {\n\t\t\t\tOpen in the browser\n\t\t\t}\n\t\t</div>\n\t\t@ui.Sheet(ui.SheetProps{ID: \"sheet-server\", Open: s.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"sheet-server\", Variant: \"outline\"}) {\n\t\t\t\tOpen\n\t\t\t}\n\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"sheet-server\"}) {\n\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"sheet-server\"}) {\n\t\t\t\t\t\tOpened by the server\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"sheet-server\"}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", s.count) }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.SheetFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tID:      \"sheet-server-close\",\n\t\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tClose from the server\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tID:    \"sheet-server-close-client\",\n\t\t\t\t\t\tAttrs: moja.OnClick(moja.Close(\"sheet-server\")),\n\t\t\t\t\t}) {\n\t\t\t\t\t\tClose in the browser\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"sheet-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif s.open {\n\t\t\t\tThe server sees the sheet open.\n\t\t\t} else {\n\t\t\t\tThe server sees the sheet closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"sheet-server-closes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Closed by the person: %v\", s.closes) }\n\t\t</p>\n\t</div>\n}\n",
+  "sides": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sheetSides() {\n\t{{\n\t\tsides := []struct{ side, label, heading string }{\n\t\t\t{\"start\", \"Start\", \"From the start edge\"},\n\t\t\t{\"end\", \"End\", \"From the end edge\"},\n\t\t\t{\"top\", \"Top\", \"From the top edge\"},\n\t\t\t{\"bottom\", \"Bottom\", \"From the bottom edge\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid grid-cols-2 gap-2\">\n\t\tfor _, s := range sides {\n\t\t\t@ui.Sheet(ui.SheetProps{ID: \"sheet-side-\" + s.side, Side: s.side}) {\n\t\t\t\t@ui.SheetTrigger(ui.SheetTriggerProps{For: \"sheet-side-\" + s.side, Variant: \"outline\"}) {\n\t\t\t\t\t{ s.label }\n\t\t\t\t}\n\t\t\t\t@ui.SheetContent(ui.SheetContentProps{For: \"sheet-side-\" + s.side}) {\n\t\t\t\t\t@ui.SheetHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SheetTitle(ui.SheetPartProps{For: \"sheet-side-\" + s.side}) {\n\t\t\t\t\t\t\t{ s.heading }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.SheetDescription(ui.SheetPartProps{For: \"sheet-side-\" + s.side}) {\n\t\t\t\t\t\t\tClose it with Escape, the overlay or the button below.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.SheetFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.SheetClose(ui.SheetPartProps{For: \"sheet-side-\" + s.side}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tDone\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Sheet",
+   "call": "Sheet(p SheetProps)",
+   "doc": "Sheet is a slide-over panel anchored to an edge of the viewport.",
+   "props": "SheetProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "end (the default), start, top or bottom."
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetTrigger",
+   "call": "SheetTrigger(p SheetTriggerProps)",
+   "doc": "SheetTrigger is the button that opens the sheet.",
+   "props": "SheetTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetClose",
+   "call": "SheetClose(p SheetPartProps)",
+   "doc": "SheetClose wraps one button, which closes the sheet.",
+   "props": "SheetPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second SheetClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetContent",
+   "call": "SheetContent(p SheetContentProps)",
+   "doc": "SheetContent is the sliding panel. It needs a SheetTitle inside.",
+   "props": "SheetContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideClose",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "CloseLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetHeader",
+   "call": "SheetHeader(p PartProps)",
+   "doc": "SheetHeader groups the title and description of a Sheet.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetFooter",
+   "call": "SheetFooter(p PartProps)",
+   "doc": "SheetFooter holds the actions at the bottom of a Sheet.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetTitle",
+   "call": "SheetTitle(p SheetPartProps)",
+   "doc": "SheetTitle names the sheet.",
+   "props": "SheetPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second SheetClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "SheetDescription",
+   "call": "SheetDescription(p SheetPartProps)",
+   "doc": "SheetDescription describes the sheet.",
+   "props": "SheetPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID replaces the id made from For. A second SheetClose needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

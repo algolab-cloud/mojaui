@@ -1,0 +1,39 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["input_group"] = func(name string) templ.Component {
+		switch name {
+		case "block start":
+			return inputGroupBlockStart()
+		case "button sizes":
+			return inputGroupButtonSizes()
+		}
+		return nil
+	}
+}
+
+templ inputGroupBlockStart() {
+	@ui.InputGroup(ui.InputGroupProps{Class: "max-w-md"}) {
+		@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start", Class: "border-b"}) {
+			@ui.InputGroupText(ui.PartProps{}) {
+				Note
+			}
+		}
+		@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+			Control: ui.Control{ID: "ig-note", Name: "note"},
+		})
+	}
+}
+
+templ inputGroupButtonSizes() {
+	@ui.InputGroup(ui.InputGroupProps{}) {
+		@ui.InputGroupInput(ui.InputGroupInputProps{Control: ui.Control{ID: "ig-q"}, Type: "search"})
+		@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+			@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-sm", Label: "Clear"}) {
+				@ui.Icon(ui.IconProps{Name: "x"})
+			}
+		}
+	}
+}

@@ -1,0 +1,189 @@
+{
+ "examples": {
+  "action": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardAction() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-sm\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{Class: \"border-b\"}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tTeam members\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tThree people can edit this account.\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"link\"}) {\n\t\t\t\t\t\tInvite\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-2 text-sm\"}) {\n\t\t\t\t<p>Amina Juma</p>\n\t\t\t\t<p>Baraka Mushi</p>\n\t\t\t\t<p>Neema Kileo</p>\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{Class: \"border-t\"}) {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\t\tUpdated today\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardBasic() {\n\t<div id=\"example\" class=\"flex p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-sm\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tBalance\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tOutstanding on the main account\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t<p class=\"text-2xl font-semibold tabular-nums\">TZS 1,240,000</p>\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{Class: \"gap-2\"}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\tPay now\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tStatement\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "deck": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardDeck() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6 pb-10\">\n\t\t<div class=\"relative w-full max-w-sm\">\n\t\t\t<div aria-hidden=\"true\" class=\"absolute inset-x-6 -bottom-4 h-12 rounded-xl border bg-card\"></div>\n\t\t\t<div aria-hidden=\"true\" class=\"absolute inset-x-3 -bottom-2 h-12 rounded-xl border bg-card\"></div>\n\t\t\t@ui.Card(ui.CardProps{Class: \"relative\"}) {\n\t\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t\tApprove a payment\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t\t1 of 3 waiting for you\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t\t<p class=\"text-2xl font-semibold tabular-nums\">TZS 350,000</p>\n\t\t\t\t}\n\t\t\t\t@ui.CardFooter(ui.PartProps{Class: \"gap-2\"}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\tApprove\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\tLater\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "feature": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl cardFeature() {\n\t{{\n\t\tfeatures := []struct{ icon, title, text string }{\n\t\t\t{\"send\", \"Reminders\", \"A message goes out before an invoice is due.\"},\n\t\t\t{\"chart-column\", \"Reports\", \"See what came in, by week and by month.\"},\n\t\t\t{\"users\", \"Team\", \"Each person sees only what they need.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-3xl gap-4 p-6 sm:grid-cols-3\">\n\t\tfor _, f := range features {\n\t\t\t@ui.Card(ui.CardProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t@ui.CardContent(ui.PartProps{Class: \"flex h-full flex-col items-start gap-3 text-sm\"}) {\n\t\t\t\t\t@ui.IconTile(ui.IconTileProps{Variant: \"soft\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: f.icon})\n\t\t\t\t\t}\n\t\t\t\t\t<p class=\"font-medium\">{ f.title }</p>\n\t\t\t\t\t<p class=\"text-muted-foreground\">{ f.text }</p>\n\t\t\t\t\t<a\n\t\t\t\t\t\thref=\"#\"\n\t\t\t\t\t\taria-label={ fmt.Sprintf(\"Read more: %v\", f.title) }\n\t\t\t\t\t\tclass=\"mt-auto inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline\"\n\t\t\t\t\t>\n\t\t\t\t\t\tRead more\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"size-3.5 rtl:-scale-x-100\"})\n\t\t\t\t\t</a>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "frame": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardFrame() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Variant: \"frame\", Class: \"w-full max-w-md\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{Class: \"flex items-center justify-between\"}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tWays to pay\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\t\tAdd\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"flex items-center gap-3 text-sm\"}) {\n\t\t\t\t@ui.IconTile(ui.IconTileProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t\t}\n\t\t\t\t<div class=\"min-w-0 flex-1\">\n\t\t\t\t\t<p class=\"font-medium\">Mobile money</p>\n\t\t\t\t\t<p class=\"text-muted-foreground\">•••• 4821</p>\n\t\t\t\t</div>\n\t\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"success\"}) {\n\t\t\t\t\tDefault\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"flex items-center gap-3 text-sm\"}) {\n\t\t\t\t@ui.IconTile(ui.IconTileProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"credit-card\"})\n\t\t\t\t}\n\t\t\t\t<div class=\"min-w-0 flex-1\">\n\t\t\t\t\t<p class=\"font-medium\">Bank card</p>\n\t\t\t\t\t<p class=\"text-muted-foreground\">•••• 0934</p>\n\t\t\t\t</div>\n\t\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"warning\"}) {\n\t\t\t\t\tExpires soon\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{Class: \"text-sm text-muted-foreground\"}) {\n\t\t\t\tPayments are taken on the first of the month.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardHover() {\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-4 p-4 sm:grid-cols-2\">\n\t\tfor _, hover := range []string{\"lift\", \"light\"} {\n\t\t\t@ui.Card(ui.CardProps{ID: \"card-\" + hover, Hover: hover, Size: \"sm\"}) {\n\t\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.CardTitle(ui.CardTitleProps{Href: \"#card-\" + hover}) {\n\t\t\t\t\t\tOrder placed and paid.\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t\tAdded to the main account\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.IconTile(ui.IconTileProps{Hover: \"tilt\", Variant: \"soft\"}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"package\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "image": "package main\n\nimport (\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl cardImage() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-sm overflow-hidden pt-0\"}) {\n\t\t\t<img src={ cardImageScene() } alt=\"\" class=\"aspect-video w-full object-cover\"/>\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tField visit\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tSaturday, 9:00, at the north site.\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t\t\t\tNew\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Class: \"w-full\"}) {\n\t\t\t\t\tJoin the visit\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc cardImageScene() templ.SafeURL {\n\tsvg := `<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 90\">` +\n\t\t`<rect width=\"160\" height=\"90\" fill=\"hsl(205 40% 82%)\"/>` +\n\t\t`<circle cx=\"122\" cy=\"24\" r=\"12\" fill=\"hsl(45 80% 85%)\"/>` +\n\t\t`<path d=\"M0 90 48 36l34 36 24-22 54 40z\" fill=\"hsl(150 25% 38%)\"/></svg>`\n\treturn templ.SafeURL(drawing(svg))\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "link": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl cardLink() {\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-4 sm:grid-cols-2\">\n\t\tfor _, n := range []int{1042, 1043} {\n\t\t\t@ui.Card(ui.CardProps{Interactive: true, Size: \"sm\"}) {\n\t\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.CardTitle(ui.CardTitleProps{Href: \"#order-\" + cardItoa(n)}) {\n\t\t\t\t\t\t{ fmt.Sprintf(\"Order %v\", n) }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t\tOrder placed and paid.\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\t\t\t\t\tTrack\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc cardItoa(n int) string {\n\tswitch n {\n\tcase 1042:\n\t\treturn \"1042\"\n\tcase 1043:\n\t\treturn \"1043\"\n\tdefault:\n\t\treturn \"\"\n\t}\n}\n",
+  "plain": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardPlain() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-4 p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-56\"}) {\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">Sales today</p>\n\t\t\t\t<p class=\"text-2xl font-semibold tabular-nums\">128</p>\n\t\t\t}\n\t\t}\n\t\t@ui.Card(ui.CardProps{Class: \"w-56\"}) {\n\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t<p class=\"text-sm text-muted-foreground\">Open invoices</p>\n\t\t\t\t<p class=\"text-2xl font-semibold tabular-nums\">14</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-sm\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tBalance\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tOwed on the account\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"link\"}) {\n\t\t\t\t\t\tDetails\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"text-2xl font-semibold\"}) {\n\t\t\t\tTZS 1,240,000\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "size": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardSize() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Size: \"sm\", Class: \"w-full max-w-xs\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tSmall card\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tThe same parts, closer together.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"text-sm\"}) {\n\t\t\t\tUse it where several cards share a row.\n\t\t\t}\n\t\t\t@ui.CardFooter(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\", Class: \"w-full\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "spacing": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardSpacing() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Class: \"w-full max-w-xs [--card-spacing:0.75rem]\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tCompact card\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tLess space, more rows.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-1 text-sm\"}) {\n\t\t\t\t<p class=\"flex justify-between\">\n\t\t\t\t\t<span>Open calls</span><span class=\"tabular-nums\">12</span>\n\t\t\t\t</p>\n\t\t\t\t<p class=\"flex justify-between\">\n\t\t\t\t\t<span>Missed calls</span><span class=\"tabular-nums\">3</span>\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "tones": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardTones() {\n\t{{\n\t\ttones := []struct{ tone, title, text string }{\n\t\t\t{\"primary\", \"Monthly\", \"Our suggestion\"},\n\t\t\t{\"success\", \"Payment\", \"Paid\"},\n\t\t\t{\"destructive\", \"Upload stopped\", \"Try again\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-3xl gap-4 sm:grid-cols-3\">\n\t\tfor _, t := range tones {\n\t\t\t@ui.Card(ui.CardProps{Tone: t.tone, Size: \"sm\", Animate: true}) {\n\t\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t\t{ t.title }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t\t{ t.text }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "usage": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardUsage() {\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.Card(ui.CardProps{Variant: \"frame\", Class: \"w-full max-w-md\"}) {\n\t\t\t@ui.CardHeader(ui.PartProps{Class: \"flex items-center justify-between\"}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tThree days left this month\n\t\t\t\t}\n\t\t\t\t@ui.CardAction(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"sm\"}) {\n\t\t\t\t\t\tChange plan\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-4\"}) {\n\t\t\t\t<div class=\"grid gap-2\">\n\t\t\t\t\t<div class=\"flex items-baseline justify-between gap-4\">\n\t\t\t\t\t\t<span class=\"text-sm text-muted-foreground\">Messages sent</span>\n\t\t\t\t\t\t<span class=\"font-semibold tabular-nums\">9,040 / 10,000</span>\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.Progress(ui.ProgressProps{Value: new(90.4), Label: \"Messages sent\"})\n\t\t\t\t</div>\n\t\t\t\t<dl class=\"grid gap-2 border-t pt-4 text-sm\">\n\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Reminders</dt>\n\t\t\t\t\t\t<dd class=\"tabular-nums\">5,210</dd>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Receipts</dt>\n\t\t\t\t\t\t<dd class=\"tabular-nums\">2,730</dd>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Replies</dt>\n\t\t\t\t\t\t<dd class=\"tabular-nums\">1,100</dd>\n\t\t\t\t\t</div>\n\t\t\t\t</dl>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cardVariants() {\n\t{{\n\t\tsurfaces := []struct{ variant, title string }{\n\t\t\t{\"default\", \"Shadow\"},\n\t\t\t{\"outline\", \"Line\"},\n\t\t\t{\"muted\", \"Quiet\"},\n\t\t\t{\"frame\", \"Frame\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-3xl gap-6 p-6 sm:grid-cols-2\">\n\t\tfor _, s := range surfaces {\n\t\t\t@ui.Card(ui.CardProps{Variant: s.variant}) {\n\t\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\t\t{ s.title }\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\t\tOutstanding on the main account\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.CardContent(ui.PartProps{}) {\n\t\t\t\t\t<p class=\"text-2xl font-semibold tabular-nums\">TZS 1,240,000</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Card",
+   "call": "Card(p CardProps)",
+   "doc": "Card is a bordered surface that groups related content.",
+   "props": "CardProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, outline (no shadow), muted (a quiet fill) or frame (a tray in which every CardContent is a raised panel)."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, or sm for a dense page."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "Tone outlines a card that stands out: none, primary, success, destructive."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "Hover lets the card move under the pointer and with the focus in it: none, lift, or light (a soft light follows the pointer; for its script it needs ID)."
+    },
+    {
+     "name": "Interactive",
+     "type": "bool",
+     "doc": "Interactive lets the line and the shadow answer the pointer. For a card whose title is a link."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate lets the card come in when it first shows."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardHeader",
+   "call": "CardHeader(p PartProps)",
+   "doc": "CardHeader holds the title, the description and the action.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardTitle",
+   "call": "CardTitle(p CardTitleProps)",
+   "doc": "CardTitle is a div, as in shadcn. Where a heading level matters to the page, give it role and aria-level in Attrs.",
+   "props": "CardTitleProps",
+   "fields": [
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardDescription",
+   "call": "CardDescription(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardAction",
+   "call": "CardAction(p PartProps)",
+   "doc": "CardAction sits at the end of the header, beside the title.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardContent",
+   "call": "CardContent(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CardFooter",
+   "call": "CardFooter(p PartProps)",
+   "doc": "",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

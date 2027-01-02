@@ -1,0 +1,102 @@
+package ui
+
+import (
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SwapItem is one content in a Swap.
+type SwapItem struct {
+	Value   string
+	Class   string
+	Content templ.Component
+}
+
+// SwapProps configures a Swap.
+type SwapProps struct {
+	ID string
+	// Value selects which item is shown. Must match one of Items.
+	Value string
+	// Effect: scale (default), fade or slide.
+	Effect string
+	// Align: center (default), start or end.
+	Align string
+	Items []SwapItem
+	Class string
+	Attrs templ.Attributes
+}
+
+const swapItemBase = "invisible col-start-1 row-start-1 inline-flex items-center gap-2 opacity-0 " +
+	"transition-[opacity,scale,translate,visibility] duration-(--motion-base) ease-enter " +
+	"data-shown:visible data-shown:opacity-100"
+
+var swapAligns = moja.Choice{Name: "align", Default: "center", Values: map[string]string{
+	"start":  "justify-items-start",
+	"center": "justify-items-center",
+	"end":    "justify-items-end",
+}}
+
+// Swap displays one of several contents in a fixed-size cell with a transition.
+func Swap(p SwapProps) templ.Component {
+	effect := or(p.Effect, "scale")
+	switch effect {
+	case "fade", "scale", "slide":
+	default:
+		return failed(fmt.Errorf("Swap: effect %q must be fade, scale or slide", p.Effect))
+	}
+	alignClass, err := swapAligns.Class(p.Align)
+	if err != nil {
+		return failed(fmt.Errorf("Swap: %w", err))
+	}
+	at := -1
+	for i, item := range p.Items {
+		if item.Value == p.Value {
+			at = i
+			break
+		}
+	}
+	if at < 0 {
+		return failed(fmt.Errorf("Swap: value %q has no matching item", p.Value))
+	}
+	return swap(p, effect, at, moja.CN("inline-grid items-center", alignClass, p.Class))
+}
+
+func swapAway(effect string, before bool) string {
+	switch effect {
+	case "fade":
+		return ""
+	case "scale":
+		return "scale-50 data-shown:scale-100"
+	case "slide":
+		if before {
+			return "-translate-y-2 data-shown:translate-y-0"
+		}
+		return "translate-y-2 data-shown:translate-y-0"
+	default:
+		return ""
+	}
+}
+
+templ swap(p SwapProps, effect string, at int, classes string) {
+	<span
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="swap"
+		class={ classes }
+		{ p.Attrs... }
+	>
+		for i, item := range p.Items {
+			<span
+				data-slot="swap-item"
+				data-shown?={ i == at }
+				class={ moja.CN(swapItemBase, swapAway(effect, i < at), item.Class) }
+			>
+				if item.Content != nil {
+					@item.Content
+				}
+			</span>
+		}
+	</span>
+}

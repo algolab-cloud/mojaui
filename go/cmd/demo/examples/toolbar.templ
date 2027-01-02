@@ -1,0 +1,209 @@
+package examples
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("toolbar/basic", func() Example { return &toolbarBasic{rangeVal: "7"} })
+	live("toolbar/more", func() Example { return &toolbarMore{} })
+	live("toolbar/search", func() Example { return &toolbarSearch{} })
+}
+
+type toolbarBasic struct {
+	q        string
+	status   string
+	rangeVal string
+}
+
+func (t *toolbarBasic) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.status = e.get("filters[status]")
+	case "clear":
+		t.q = ""
+		t.status = ""
+	case "range":
+		t.rangeVal = e.get("value")
+	}
+}
+
+func (t *toolbarBasic) view() templ.Component { return toolbarBasicView(t) }
+
+templ toolbarBasicView(t *toolbarBasic) {
+	{{
+		statuses := []ui.SelectOption{
+			{Label: tr(ctx, "Paid"), Value: "paid"},
+			{Label: tr(ctx, "Overdue"), Value: "overdue"},
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: tr(ctx, "7D")},
+			{Value: "30", Label: tr(ctx, "30D")},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "basic-toolbar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "" || t.status != "",
+			OnClear:  moja.Post("clear"),
+			Range:    toolbarRange(ranges, t.rangeVal, moja.Post("range")),
+			Actions:  toolbarExportAction(),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "basic-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       tr(ctx, "Search invoices"),
+				Placeholder: tr(ctx, "Search invoices"),
+				OnClear:     moja.Post("clear"),
+				Attrs:       templ.Attributes{"phx-debounce": "100"},
+			})
+			<div class="w-44">
+				@ui.Select(ui.SelectProps{
+					Control:     ui.Control{ID: "basic-status", Name: "filters[status]", Value: t.status},
+					Label:       tr(ctx, "Status"),
+					Placeholder: tr(ctx, "All statuses"),
+					Options:     statuses,
+				})
+			</div>
+		}
+	</div>
+}
+
+templ toolbarRange(items []ui.SegmentedItem, value string, onChange moja.JS) {
+	@ui.RangeButtons(ui.RangeButtonsProps{
+		Label:    tr(ctx, "Range"),
+		Items:    items,
+		Value:    value,
+		OnChange: onChange,
+	})
+}
+
+templ toolbarExportAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Type: "button"}) {
+		{ tr(ctx, "Export") }
+	}
+}
+
+type toolbarMore struct {
+	q     string
+	owner string
+	city  string
+}
+
+func (t *toolbarMore) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("filters[q]")
+		t.owner = e.get("filters[owner]")
+		t.city = e.get("filters[city]")
+	case "clear":
+		t.q = ""
+		t.owner = ""
+		t.city = ""
+	}
+}
+
+func (t *toolbarMore) view() templ.Component { return toolbarMoreView(t) }
+
+templ toolbarMoreView(t *toolbarMore) {
+	{{
+		moreCount := 0
+		if t.owner != "" {
+			moreCount++
+		}
+		if t.city != "" {
+			moreCount++
+		}
+		ranges := []ui.SegmentedItem{
+			{Value: "7", Label: tr(ctx, "7D")},
+			{Value: "30", Label: tr(ctx, "30D")},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:        "more-toolbar",
+			OnChange:  moja.Post("filter"),
+			MoreCount: moreCount,
+			Active:    moreCount > 0 || t.q != "",
+			OnClear:   moja.Post("clear"),
+			Range:     toolbarRange(ranges, "7", moja.JS{}),
+			Actions:   toolbarExportAction(),
+			More:      toolbarMoreFields(t.owner, t.city),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "more-q",
+				Name:        "filters[q]",
+				Value:       t.q,
+				Label:       tr(ctx, "Search accounts"),
+				Placeholder: tr(ctx, "Search accounts"),
+			})
+		}
+	</div>
+}
+
+templ toolbarMoreFields(owner, city string) {
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-owner"}) {
+			{ tr(ctx, "Owner") }
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-owner", Name: "filters[owner]", Value: owner}})
+	</div>
+	<div class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "more-city"}) {
+			{ tr(ctx, "City") }
+		}
+		@ui.Input(ui.InputProps{Control: ui.Control{ID: "more-city", Name: "filters[city]", Value: city}})
+	</div>
+}
+
+type toolbarSearch struct {
+	q string
+}
+
+func (t *toolbarSearch) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		t.q = e.get("f[q]")
+	case "clear":
+		t.q = ""
+	}
+}
+
+func (t *toolbarSearch) view() templ.Component { return toolbarSearchView(t) }
+
+var toolbarTowns = []string{"Arusha", "Dodoma", "Mbeya", "Morogoro", "Mwanza", "Tanga"}
+
+templ toolbarSearchView(t *toolbarSearch) {
+	<div id="example" class="grid w-full max-w-md gap-3">
+		@ui.Toolbar(ui.ToolbarProps{
+			ID:       "example-bar",
+			OnChange: moja.Post("filter"),
+			Active:   t.q != "",
+			OnClear:  moja.Post("clear"),
+		}) {
+			@ui.ToolbarSearch(ui.ToolbarSearchProps{
+				ID:          "example-q",
+				Name:        "f[q]",
+				Value:       t.q,
+				Label:       tr(ctx, "Search towns"),
+				Placeholder: tr(ctx, "Search towns"),
+				OnClear:     moja.Post("clear"),
+			})
+		}
+		<div role="status">
+			<ul class="grid gap-1 text-sm">
+				for _, town := range toolbarTowns {
+					if strings.Contains(strings.ToLower(town), strings.ToLower(t.q)) {
+						<li>{ town }</li>
+					}
+				}
+			</ul>
+		</div>
+	</div>
+}

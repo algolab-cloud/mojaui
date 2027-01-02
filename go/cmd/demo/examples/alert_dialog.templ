@@ -1,0 +1,389 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("alert_dialog/basic", alertDialogBasic)
+	static("alert_dialog/destructive", alertDialogDestructive)
+	live("alert_dialog/live_action", func() Example { return &alertDialogLiveAction{project: "garden"} })
+	static("alert_dialog/media", alertDialogMedia)
+	static("alert_dialog/rtl", alertDialogRTL)
+	live("alert_dialog/server_open", func() Example { return &alertDialogServerOpen{} })
+	static("alert_dialog/small", alertDialogSmall)
+	static("alert_dialog/small_media", alertDialogSmallMedia)
+}
+
+templ alertDialogBasic() {
+	<div id="example">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-basic"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-basic", Variant: "outline"}) {
+				{ tr(ctx, "Delete account") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-basic"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						{ tr(ctx, "Are you absolutely sure?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						{ tr(ctx, "This action cannot be undone. This will permanently delete your account and remove your data from our servers.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							{ tr(ctx, "Delete") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type alertDialogLiveAction struct {
+	count   int
+	open    bool
+	typed   string
+	deleted int
+	project string
+}
+
+func (a *alertDialogLiveAction) tick(n int) { a.count = n }
+
+func (a *alertDialogLiveAction) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if a.open {
+			a.typed = ""
+		}
+	case "type":
+		a.typed = e.get("confirm[name]")
+	case "delete":
+		if a.typed == a.project {
+			a.deleted++
+		}
+	}
+}
+
+templ (a *alertDialogLiveAction) view() {
+	{{ matches := a.typed == a.project }}
+	{{ name := ui.FieldProps{ID: "alert-live-name", Name: "confirm[name]", Value: a.typed, Label: tr(ctx, "Project name")} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-live", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-live", Variant: "destructive"}) {
+				{ tr(ctx, "Delete project") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-live"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-live"}) {
+						{ tr(ctx, "Delete the project %{name}?", "name", a.project) }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-live"}) {
+						{ tr(ctx, "Its files are deleted for everyone. Type its name to confirm.") }
+					}
+				}
+				<form id="alert-live-form" { moja.On("change", moja.Post("type"))... }>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+				<p id="alert-live-tick" class="text-xs text-muted-foreground">
+					{ tr(ctx, "Server updates: %{count}", "count", a.count) }
+				</p>
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-live"}) {
+						@ui.Button(ui.ButtonProps{
+							ID:       "alert-live-delete",
+							Variant:  "destructive",
+							Disabled: !matches,
+							Attrs:    moja.OnClick(moja.Post("delete")),
+						}) {
+							{ tr(ctx, "Delete") }
+						}
+					}
+				}
+			}
+		}
+		<p id="alert-live-state" class="text-sm text-muted-foreground">
+			if a.open {
+				{ tr(ctx, "The server sees the dialog open.") }
+			} else {
+				{ tr(ctx, "The server sees the dialog closed.") }
+			}
+		</p>
+		<p id="alert-live-deleted" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Deleted on the server: %{count}", "count", a.deleted) }
+		</p>
+	</div>
+}
+
+type alertDialogServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (a *alertDialogServerOpen) tick(n int) { a.count = n }
+
+func (a *alertDialogServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		a.open = true
+	case "server-close":
+		a.open = false
+	case "open-change":
+		a.open = e.get("open") == "true"
+		if !a.open {
+			a.closes++
+		}
+	}
+}
+
+templ (a *alertDialogServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "alert-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("alert-server")),
+			}) {
+				{ tr(ctx, "Open in the browser") }
+			}
+		</div>
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-server", Open: a.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-server", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-server"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-server"}) {
+						{ tr(ctx, "Leave without saving?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-server"}) {
+						{ tr(ctx, "Server updates: %{count}", "count", a.count) }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-server"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Stay") }
+						}
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:      "alert-server-close",
+						Variant: "outline",
+						Attrs:   moja.OnClick(moja.Post("server-close")),
+					}) {
+						{ tr(ctx, "Close from the server") }
+					}
+					@ui.Button(ui.ButtonProps{
+						ID:    "alert-server-close-client",
+						Attrs: moja.OnClick(moja.Close("alert-server")),
+					}) {
+						{ tr(ctx, "Close in the browser") }
+					}
+				}
+			}
+		}
+		<p id="alert-server-state" class="text-sm text-muted-foreground">
+			if a.open {
+				{ tr(ctx, "The server sees the dialog open.") }
+			} else {
+				{ tr(ctx, "The server sees the dialog closed.") }
+			}
+		</p>
+		<p id="alert-server-closes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Closed by the person: %{count}", "count", a.closes) }
+		</p>
+	</div>
+}
+
+templ alertDialogDestructive() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-destructive"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-destructive", Variant: "destructive"}) {
+				{ tr(ctx, "Delete conversation") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-destructive", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+						@ui.Icon(ui.IconProps{Name: "triangle-alert", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						{ tr(ctx, "Delete this conversation?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						{ tr(ctx, "The messages and their files are removed for good.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-destructive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "destructive"}) {
+							{ tr(ctx, "Delete") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ alertDialogMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-media", Variant: "outline"}) {
+				{ tr(ctx, "Share file") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-media"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mb-2 flex size-12 items-center justify-center justify-self-center rounded-lg bg-muted sm:justify-self-start">
+						@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-media"}) {
+						{ tr(ctx, "Share this file?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-media"}) {
+						{ tr(ctx, "Everyone in the team will be able to read it.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Share") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ alertDialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-rtl"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-rtl", Variant: "outline"}) {
+				{ tr(ctx, "Cancel the order") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						{ tr(ctx, "Cancel the order?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						{ tr(ctx, "The kitchen has not started on it yet.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Keep it") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-rtl"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Cancel the order") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ alertDialogSmall() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-small"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-small", Variant: "outline"}) {
+				{ tr(ctx, "Allow notifications") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-small", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-small"}) {
+						{ tr(ctx, "Allow notifications?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-small"}) {
+						{ tr(ctx, "We tell you when a call is waiting.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-small"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Not now") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-small"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Allow") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ alertDialogSmallMedia() {
+	<div id="example" class="p-6">
+		@ui.AlertDialog(ui.AlertDialogProps{ID: "alert-small-media"}) {
+			@ui.AlertDialogTrigger(ui.AlertDialogTriggerProps{For: "alert-small-media", Variant: "outline"}) {
+				{ tr(ctx, "Sign out") }
+			}
+			@ui.AlertDialogContent(ui.AlertDialogContentProps{For: "alert-small-media", Size: "sm"}) {
+				@ui.AlertDialogHeader(ui.PartProps{}) {
+					<div class="mx-auto mb-2 flex size-12 items-center justify-center rounded-lg bg-muted">
+						@ui.Icon(ui.IconProps{Name: "log-out", Class: "size-6"})
+					</div>
+					@ui.AlertDialogTitle(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						{ tr(ctx, "Sign out?") }
+					}
+					@ui.AlertDialogDescription(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						{ tr(ctx, "You will need your password to come back.") }
+					}
+				}
+				@ui.AlertDialogFooter(ui.PartProps{}) {
+					@ui.AlertDialogCancel(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Stay") }
+						}
+					}
+					@ui.AlertDialogAction(ui.AlertDialogPartProps{For: "alert-small-media"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Sign out") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

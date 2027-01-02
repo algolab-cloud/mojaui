@@ -1,0 +1,355 @@
+package ui
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+templ dataTableFilterRow(dt dataTableCtx) {
+	@TableRow(TableRowProps{
+		Class: "hover:bg-transparent max-sm:grid max-sm:grid-cols-2 max-sm:gap-2 max-sm:border-0 max-sm:pb-3",
+		Attrs: dataTableFilterRowAttrs(dt.windowed),
+	}) {
+		if dt.lead > 0 {
+			@TableCell(PartProps{
+				Class: moja.CN(dataTableFilterCellClass(dt), "max-sm:hidden"),
+				Attrs: templ.Attributes{"role": "cell", "colspan": strconv.Itoa(dt.lead)},
+			}) {
+				{ "" }
+			}
+		}
+		for _, col := range dt.cols {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					"sm:first:ps-4 sm:last:pe-4",
+					dataTableFilterCellClass(dt),
+					when(col.pinned, "sm:sticky sm:start-0 sm:z-20 "+dataTableSurface(dt.variant)),
+					"max-sm:p-0",
+					when(!col.hasFilter, "max-sm:hidden"),
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				if col.hasFilter {
+					<span aria-hidden="true" class="mb-1 block text-xs text-muted-foreground sm:hidden">
+						{ col.label }
+					</span>
+				}
+				if col.filterText {
+					@Input(InputProps{
+						Control: Control{
+							ID:    dt.id + "-filter-" + col.dom,
+							Name:  "filter[" + col.key + "][has]",
+							Value: dataTableFilterValue(dt.query, col.key),
+						},
+						Size:  "sm",
+						Class: "min-w-20 font-normal",
+						Attrs: templ.Attributes{
+							"form":         dt.id + "-filter",
+							"autocomplete": "off",
+							"phx-debounce": "200",
+							"placeholder":  moja.T(ctx, "Filter…"),
+							"aria-label":   moja.T(ctx, "Filter %{column}", "column", col.label),
+						},
+					})
+				}
+				if len(col.filterOptions) > 0 {
+					@NativeSelect(NativeSelectProps{
+						Control: Control{
+							ID:    dt.id + "-filter-" + col.dom,
+							Name:  "filter[" + col.key + "][is]",
+							Value: dataTableFilterValue(dt.query, col.key),
+						},
+						Options:      col.filterOptions,
+						Prompt:       moja.T(ctx, "All"),
+						Size:         "sm",
+						WrapperClass: "w-full",
+						Attrs: templ.Attributes{
+							"form":       dt.id + "-filter",
+							"aria-label": moja.T(ctx, "Filter %{column}", "column", col.label),
+						},
+					})
+				}
+			}
+		}
+		if dt.hasAction {
+			@TableCell(PartProps{
+				Class: moja.CN(dataTableFilterCellClass(dt), "max-sm:hidden"),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				{ "" }
+			}
+		}
+	}
+}
+
+templ dataTableViewMenu(dt dataTableCtx) {
+	{{
+		viewID := dt.id + "-view"
+		layout := make([]moja.ColumnOrder, len(dt.allCols))
+		shownCount := 0
+		for i, vc := range dt.allCols {
+			layout[i] = moja.ColumnOrder{Key: vc.col.key, Shown: vc.shown}
+			if vc.shown {
+				shownCount++
+			}
+		}
+		count := len(layout)
+	}}
+	<details
+		id={ viewID }
+		data-slot="data-table-view"
+		{ moja.On("mounted", moja.IgnoreAttributes("open"))... }
+		class={ moja.CN("group/view sm:relative", when(!dt.hasExport, "ms-auto")) }
+	>
+		<summary
+			id={ viewID + "-button" }
+			class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors select-none hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 [&::-webkit-details-marker]:hidden"
+		>
+			@Icon(IconProps{Name: "columns-3"})
+			{ moja.T(ctx, "Table view") }
+		</summary>
+		<div
+			role="group"
+			aria-labelledby={ viewID + "-button" }
+			class="absolute end-0 top-full z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md group-open/view:animate-enter"
+		>
+			<p id={ viewID + "-columns" } class="mb-1 text-xs font-medium text-muted-foreground">
+				{ moja.T(ctx, "Columns") }
+			</p>
+			<ul aria-labelledby={ viewID + "-columns" } class="max-h-64 overflow-y-auto">
+				for idx, vc := range dt.allCols {
+					<li class="flex h-8 items-center gap-1">
+						<label class="flex min-w-0 flex-1 items-center gap-2 ps-1">
+							@Checkbox(CheckboxProps{
+								Control: Control{
+									ID:       viewID + "-show-" + vc.col.dom,
+									Disabled: vc.col.always || (vc.shown && shownCount == 1),
+								},
+								Checked:     vc.shown,
+								HiddenInput: new(false),
+								Attrs: moja.Attrs(
+									templ.Attributes{"phx-value-columns": dataTableShowColumns(layout, idx, !vc.shown)},
+									moja.OnClick(dt.onView),
+								),
+							})
+							<span class="truncate">{ vc.col.label }</span>
+						</label>
+						for _, mv := range []struct{ step int; icon string }{{-1, "chevron-up"}, {1, "chevron-down"}} {
+							@Button(ButtonProps{
+								ID:      viewID + "-" + mv.icon + "-" + vc.col.dom,
+								Variant: "ghost",
+								Size:    "icon-sm",
+								Class:   "size-7",
+								Label:   dataTableMoveColumnLabel(ctx, mv.step, vc.col.label),
+								Attrs:   dataTableMoveColBtnAttrs(dt.onView, layout, idx, mv.step, count, moja.T(ctx, "%{column}: place %{place} of %{count}", "column", vc.col.label, "place", idx+1, "count", count)),
+							}) {
+								@Icon(IconProps{Name: mv.icon})
+							}
+						}
+					</li>
+				}
+			</ul>
+			<div class="mt-3 grid gap-2 border-t pt-3">
+				@dataTableChoice(
+					viewID+"-size",
+					moja.T(ctx, "Row height"),
+					"size",
+					dt.size,
+					[]SelectOption{
+						{Label: moja.T(ctx, "Default"), Value: "default"},
+						{Label: moja.T(ctx, "Compact"), Value: "sm"},
+					},
+					dt.onView,
+				)
+				@dataTableChoice(
+					viewID+"-lines",
+					moja.T(ctx, "Lines"),
+					"lines",
+					dt.lines,
+					[]SelectOption{
+						{Label: moja.T(ctx, "Rows"), Value: "rows"},
+						{Label: moja.T(ctx, "Cells"), Value: "cells"},
+						{Label: moja.T(ctx, "None"), Value: "none"},
+					},
+					dt.onView,
+				)
+				<label class="flex h-7 items-center justify-between gap-2">
+					{ moja.T(ctx, "Stripes") }
+					@Switch(SwitchProps{
+						Control:       Control{ID: viewID + "-striped"},
+						Size:          "sm",
+						Checked:       dt.striped,
+						NoHiddenInput: true,
+						Attrs: moja.Attrs(
+							templ.Attributes{"phx-value-striped": strconv.FormatBool(!dt.striped)},
+							moja.OnClick(dt.onView),
+						),
+					})
+				</label>
+			</div>
+			@Button(ButtonProps{
+				ID:      viewID + "-reset",
+				Variant: "ghost",
+				Size:    "sm",
+				Class:   "mt-2 w-full",
+				Attrs:   moja.Attrs(templ.Attributes{"phx-value-reset": "true"}, moja.OnClick(dt.onView)),
+			}) {
+				{ moja.T(ctx, "Reset") }
+			}
+		</div>
+	</details>
+}
+
+templ dataTableExportMenu(dt dataTableCtx) {
+	{{
+		exportID := dt.id + "-export"
+		rowGroups := []string{"all"}
+		if len(dt.selected) > 0 {
+			rowGroups = []string{"selected", "all"}
+		}
+		showTotal := dt.hasInfo && !dt.stream
+		totalCount := dt.info.Total + dt.pinnedCount
+	}}
+	<details
+		id={ exportID }
+		data-slot="data-table-export"
+		{ moja.On("mounted", moja.IgnoreAttributes("open"))... }
+		class="group/export sm:relative ms-auto"
+	>
+		<summary
+			id={ exportID + "-button" }
+			class="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors select-none hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 [&::-webkit-details-marker]:hidden"
+		>
+			<span class="grid *:[grid-area:1/1]">
+				@Icon(IconProps{
+					Name:  "download",
+					Class: "transition-[opacity,translate] group-has-[.phx-click-loading]/export:translate-y-1 group-has-[.phx-click-loading]/export:opacity-0 motion-reduce:transition-none",
+				})
+				@Icon(IconProps{
+					Name:  "loader-circle",
+					Class: "opacity-0 transition-opacity group-has-[.phx-click-loading]/export:animate-spin group-has-[.phx-click-loading]/export:opacity-100 motion-reduce:animate-none",
+				})
+			</span>
+			{ moja.T(ctx, "Export") }
+		</summary>
+		<div
+			role="group"
+			aria-labelledby={ exportID + "-button" }
+			class="absolute end-0 top-full z-30 mt-1 grid w-60 max-w-[calc(100vw-2rem)] gap-2 rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md group-open/export:animate-enter"
+		>
+			for _, rows := range rowGroups {
+				<div
+					role="group"
+					aria-labelledby={ exportID + "-" + rows }
+					class="grid gap-1.5 not-first:border-t not-first:pt-2"
+				>
+					<p
+						id={ exportID + "-" + rows }
+						class="flex justify-between gap-2 text-xs font-medium text-muted-foreground"
+					>
+						if rows == "all" {
+							{ moja.T(ctx, "All rows") }
+						} else {
+							{ moja.T(ctx, "Selected rows") }
+						}
+						if rows == "selected" || showTotal {
+							<span class="tabular-nums">
+								if rows == "all" {
+									{ strconv.Itoa(totalCount) }
+								} else {
+									{ strconv.Itoa(len(dt.selected)) }
+								}
+							</span>
+						}
+					</p>
+					<div class="flex gap-2">
+						for _, format := range dt.exportFormats {
+							@Button(ButtonProps{
+								ID:      exportID + "-" + rows + "-" + format,
+								Variant: "outline",
+								Size:    "sm",
+								Class:   "flex-1",
+								Attrs: moja.Attrs(
+									templ.Attributes{
+										"data-export":      true,
+										"aria-describedby": exportID + "-" + rows,
+										"phx-value-table":  dt.id,
+										"phx-value-format": format,
+										"phx-value-rows":   rows,
+									},
+									moja.OnClick(dt.onExport),
+								),
+							}) {
+								if format == "csv" {
+									@Icon(IconProps{Name: "file-text"})
+									{ "CSV" }
+								} else {
+									@Icon(IconProps{Name: "file-spreadsheet"})
+									{ "Excel" }
+								}
+							}
+						}
+					</div>
+				</div>
+			}
+		</div>
+	</details>
+}
+
+templ dataTableChoice(id, label, name, value string, options []SelectOption, onView moja.JS) {
+	<div role="group" aria-labelledby={ id } class="flex items-center justify-between gap-2">
+		<span id={ id }>{ label }</span>
+		<span class="flex gap-0.5 rounded-md bg-muted p-0.5">
+			for _, opt := range options {
+				<button
+					type="button"
+					id={ id + "-" + opt.Value }
+					aria-pressed={ strconv.FormatBool(value == opt.Value) }
+					class="h-6 rounded-sm px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+					{ dataTableChoiceAttrs(name, opt.Value, onView)... }
+				>
+					{ opt.Label }
+				</button>
+			}
+		</span>
+	</div>
+}
+
+func dataTableFilterRowAttrs(windowed bool) templ.Attributes {
+	attrs := templ.Attributes{"role": "row", "data-slot": "data-table-filter-row"}
+	if windowed {
+		attrs["aria-rowindex"] = "2"
+	}
+	return attrs
+}
+
+func dataTableFilterCellClass(dt dataTableCtx) string {
+	return moja.CN(
+		"h-12 py-1",
+		when(dt.sticky, moja.CN(
+			"sm:sticky sm:z-10 sm:shadow-[inset_0_-1px_0_var(--border)]",
+			when(dt.size == "sm", "sm:top-8"),
+			when(dt.size != "sm", "sm:top-10"),
+			dataTableSurface(dt.variant),
+		)),
+	)
+}
+
+func dataTableMoveColBtnAttrs(onView moja.JS, layout []moja.ColumnOrder, idx, step, count int, place string) templ.Attributes {
+	attrs := templ.Attributes{"data-place": place}
+	inRange := idx+step >= 0 && idx+step < count
+	if !inRange {
+		attrs["aria-disabled"] = "true"
+		return attrs
+	}
+	attrs["phx-value-columns"] = dataTableMoveColumn(layout, idx, step)
+	return moja.Attrs(attrs, moja.OnClick(onView))
+}
+
+func dataTableChoiceAttrs(name, value string, onView moja.JS) templ.Attributes {
+	return moja.Attrs(
+		templ.Attributes{"phx-value-" + name: value},
+		moja.OnClick(onView),
+	)
+}

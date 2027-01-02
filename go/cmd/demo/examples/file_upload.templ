@@ -1,0 +1,243 @@
+package examples
+
+import (
+	"errors"
+	"sync/atomic"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("file_upload/single", func() Example {
+		return &fileUploadBasic{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				Accept:      []string{".pdf"},
+				MaxEntries:  1,
+				MaxFileSize: 500_000,
+				Auto:        true,
+			}),
+		}
+	})
+	live("file_upload/several", func() Example {
+		return &fileUploadBasic{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				Accept:      []string{".png", ".jpg", ".jpeg", ".pdf", ".txt"},
+				MaxEntries:  3,
+				MaxFileSize: 2_000_000,
+				Auto:        true,
+			}),
+			severalDesc: true,
+		}
+	})
+	live("file_upload/compact", func() Example {
+		return &fileUploadBasic{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				MaxEntries:  4,
+				MaxFileSize: 2_000_000,
+				Auto:        true,
+			}),
+			compact: true,
+		}
+	})
+	live("file_upload/animated", func() Example {
+		return &fileUploadBasic{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				Accept:      []string{".png", ".jpg", ".jpeg", ".pdf", ".txt"},
+				MaxEntries:  3,
+				MaxFileSize: 2_000_000,
+				Auto:        true,
+			}),
+			icon:    "image",
+			animate: true,
+		}
+	})
+	live("file_upload/form", func() Example {
+		return &fileUploadForm{
+			receipts: moja.NewUpload(moja.UploadOptions{
+				Name:        "receipts",
+				Accept:      []string{".png", ".jpg", ".jpeg", ".pdf"},
+				MaxEntries:  2,
+				MaxFileSize: 2_000_000,
+			}),
+		}
+	})
+	live("file_upload/retry", func() Example {
+		var tries atomic.Int64
+		type retryState struct {
+			try    int64
+			pieces int
+		}
+		return &fileUploadBasic{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				MaxEntries:  1,
+				MaxFileSize: 2_000_000,
+				ChunkSize:   16_000,
+				Auto:        true,
+				Write: func(entry *moja.UploadEntry, _ []byte) error {
+					st, ok := entry.Data.(*retryState)
+					if !ok {
+						st = &retryState{try: tries.Add(1)}
+						entry.Data = st
+					}
+					time.Sleep(150 * time.Millisecond)
+					if st.try%2 == 1 && st.pieces == 3 {
+						return errors.New("connection lost")
+					}
+					st.pieces++
+					return nil
+				},
+			}),
+		}
+	})
+	live("file_upload/rtl", func() Example {
+		return &fileUploadRTL{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:       "files",
+				Accept:     []string{".jpg", ".png", ".pdf"},
+				MaxEntries: 3,
+			}),
+		}
+	})
+}
+
+type fileUploadBasic struct {
+	files       *moja.Upload
+	severalDesc bool
+	compact     bool
+	icon        string
+	animate     bool
+}
+
+func (f *fileUploadBasic) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadBasic) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadBasic) view() {
+	{{
+		desc := ""
+		if f.severalDesc {
+			desc = tr(ctx, "Pictures, PDF or text. Up to 3 files of 2 MB.")
+		}
+		label := ""
+		if f.compact {
+			label = tr(ctx, "Attach")
+		}
+	}}
+	<form id="example-form" class="w-full max-w-md p-6" { moja.On("change", moja.Post("validate"))... }>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:          "example-files",
+			Upload:      f.files,
+			OnCancel:    moja.Post("cancel"),
+			Label:       label,
+			Description: desc,
+			Compact:     f.compact,
+			Icon:        f.icon,
+			Animate:     f.animate,
+		})
+	</form>
+}
+
+type fileUploadForm struct {
+	receipts *moja.Upload
+	subject  string
+	errors   []string
+	sent     int
+}
+
+func (f *fileUploadForm) uploads() []*moja.Upload { return []*moja.Upload{f.receipts} }
+
+func (f *fileUploadForm) handle(e *Event) {
+	switch e.Name {
+	case "validate":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		f.errors = nil
+		f.sent = 0
+	case "cancel":
+		f.receipts.Cancel(e.get("ref"))
+	case "save":
+		if e.has("subject") {
+			f.subject = e.get("subject")
+		}
+		files := f.receipts.Files()
+		if len(files) == 0 {
+			f.errors = []string{tr(e.ctx, "Attach the receipt")}
+		} else {
+			f.subject = ""
+			f.errors = nil
+			f.sent = len(files)
+			f.receipts.Close()
+		}
+	}
+}
+
+templ (f *fileUploadForm) view() {
+	<form
+		id="example-form"
+		class="flex w-full max-w-md flex-col gap-4 p-6"
+		{ moja.On("change", moja.Post("validate"))... }
+		{ moja.On("submit", moja.Post("save"))... }
+	>
+		<div class="flex flex-col gap-2">
+			@ui.Label(ui.LabelProps{For: "example-subject"}) {
+				{ tr(ctx, "What it was for") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-subject", Name: "subject", Value: f.subject},
+				Type:    "text",
+			})
+		</div>
+		@ui.FileUpload(ui.FileUploadProps{
+			ID:       "example-receipts",
+			Upload:   f.receipts,
+			OnCancel: moja.Post("cancel"),
+			Errors:   f.errors,
+		})
+		<div class="flex items-center gap-3">
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "max-sm:h-10"}) {
+				{ tr(ctx, "Send") }
+			}
+			if f.sent > 0 {
+				<p class="text-sm text-muted-foreground" role="status">
+					{ trn(ctx, "Sent with %{count} file", "Sent with %{count} files", f.sent, "count", f.sent) }
+				</p>
+			}
+		</div>
+	</form>
+}
+
+type fileUploadRTL struct {
+	files *moja.Upload
+}
+
+func (f *fileUploadRTL) uploads() []*moja.Upload { return []*moja.Upload{f.files} }
+
+func (f *fileUploadRTL) handle(e *Event) {
+	if e.Name == "cancel" {
+		f.files.Cancel(e.get("ref"))
+	}
+}
+
+templ (f *fileUploadRTL) view() {
+	<div id="example" dir="rtl" class="w-full max-w-md p-6">
+		<form id="upload-rtl-form" { moja.On("change", moja.Post("validate"))... }>
+			@ui.FileUpload(ui.FileUploadProps{
+				ID:       "upload-rtl",
+				Upload:   f.files,
+				OnCancel: moja.Post("cancel"),
+			})
+		</form>
+	</div>
+}

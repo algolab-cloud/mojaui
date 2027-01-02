@@ -1,0 +1,141 @@
+{
+ "examples": {
+  "alignment": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleAlignment() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\", Align: \"start\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tThis one is at the start.\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tThis one is at the end.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "collapsible": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleCollapsible() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tThe visit is booked for Tuesday morning.\n\t\t\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"bubble-more\"}) {\n\t\t\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{Class: \"mt-1 text-sm font-medium underline underline-offset-4\"}) {\n\t\t\t\t\t\tShow more or less\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CollapsibleContent(ui.PartProps{}) {\n\t\t\t\t\t\t<p class=\"mt-2\">\n\t\t\t\t\t\t\tPlease have someone at home between 9 and 11, and keep the meter box unlocked so that the technician can reach it.\n\t\t\t\t\t\t</p>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "demo": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleDemo() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tHello, is the order still on the way?\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tYes, the driver left ten minutes ago.\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tGreat. Please ring the bell at the gate.\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tI will tell them now.\n\t\t\t}\n\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{Align: \"start\"}) {\n\t\t\t\t👍\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleGroup() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-4 p-6\">\n\t\t@ui.BubbleGroup(ui.BubbleGroupProps{}) {\n\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\tI checked the meter.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\tIt reads 4,821.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\tI will send a photo.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.BubbleGroup(ui.BubbleGroupProps{}) {\n\t\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\tThank you.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\tNo rush.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "link": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openBubbleLink() Example { return &bubbleLink{} }\n\ntype bubbleLink struct {\n\tpicked string\n}\n\nfunc (b *bubbleLink) handle(e *Event) {\n\tif e.Name == \"pick\" {\n\t\tb.picked = e.get(\"reply\")\n\t}\n}\n\ntempl (b *bubbleLink) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-8 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tWhere should we meet?\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"outline\", Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{\n\t\t\t\tType:  \"button\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"pick\")), templ.Attributes{\"phx-value-reply\": \"office\"}),\n\t\t\t}) {\n\t\t\t\tThe office\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"outline\", Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{\n\t\t\t\tType:  \"button\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"pick\")), templ.Attributes{\"phx-value-reply\": \"online\"}),\n\t\t\t}) {\n\t\t\t\tA call\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"outline\", Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{Href: \"#\"}) {\n\t\t\t\tThe shared document\n\t\t\t}\n\t\t}\n\t\tif b.picked != \"\" {\n\t\t\t<p id=\"bubble-picked\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t{ fmt.Sprintf(\"Picked: %v\", b.picked) }\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "popover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubblePopover() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tYour payment did not go through.\n\t\t\t}\n\t\t}\n\t\t@ui.Popover(ui.PopoverProps{ID: \"bubble-why\"}) {\n\t\t\t@ui.PopoverTrigger(ui.PopoverTriggerProps{For: \"bubble-why\", Variant: \"link\", Class: \"h-auto px-3 py-1\"}) {\n\t\t\t\tWhy?\n\t\t\t}\n\t\t\t@ui.PopoverContent(ui.PopoverContentProps{For: \"bubble-why\", Align: \"start\", Class: \"w-64 text-sm\"}) {\n\t\t\t\tThe balance on the phone number was too low. Top up and try again.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "reactions": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openBubbleReactions() Example { return &bubbleReactions{} }\n\ntype bubbleReactions struct {\n\tliked bool\n}\n\nfunc (b *bubbleReactions) handle(e *Event) {\n\tif e.Name == \"like\" {\n\t\tb.liked = !b.liked\n\t}\n}\n\ntempl (b *bubbleReactions) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-8 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tThe draft is ready for review.\n\t\t\t}\n\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{}) {\n\t\t\t\t👍 ❤️ 🎉\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tCan we move the call to Thursday?\n\t\t\t}\n\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{Side: \"top\", Align: \"start\"}) {\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t{ moja.OnClick(moja.Post(\"like\"))... }\n\t\t\t\t\taria-label=\"Thumbs up\"\n\t\t\t\t\taria-pressed?={ b.liked }\n\t\t\t\t\tclass=\"rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent data-[on=true]:bg-accent\"\n\t\t\t\t\tdata-on?={ b.liked }\n\t\t\t\t>\n\t\t\t\t\t👍\n\t\t\t\t</button>\n\t\t\t\t<button\n\t\t\t\t\ttype=\"button\"\n\t\t\t\t\taria-label=\"Thumbs down\"\n\t\t\t\t\tclass=\"rounded-sm px-1.5 py-0.5 text-sm transition-colors hover:bg-accent\"\n\t\t\t\t>\n\t\t\t\t\t👎\n\t\t\t\t</button>\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\", Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tEither day works for me.\n\t\t\t}\n\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{}) {\n\t\t\t\t✅\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex w-full max-w-md flex-col gap-3 p-6\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tGood morning.\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tGood morning, how can we help?\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "tooltip": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleTooltip() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6 pb-10\">\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tThe invoice is paid.\n\t\t\t}\n\t\t\t@ui.BubbleReactions(ui.BubbleReactionsProps{}) {\n\t\t\t\t@ui.Tooltip(ui.TooltipProps{ID: \"bubble-tip\"}) {\n\t\t\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t\t\t<button\n\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\taria-label={ \"👍 2 · \" + \"Thumbs up from two people\" }\n\t\t\t\t\t\t\tclass=\"rounded-sm px-1.5 py-0.5 text-sm hover:bg-accent\"\n\t\t\t\t\t\t>👍 2</button>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\t\t\tAmina and Baraka\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl bubbleVariants() {\n\t{{\n\t\tvariants := []struct{ name, label string }{\n\t\t\t{\"default\", \"Default\"},\n\t\t\t{\"secondary\", \"Secondary\"},\n\t\t\t{\"muted\", \"Muted\"},\n\t\t\t{\"tinted\", \"Tinted\"},\n\t\t\t{\"outline\", \"Outline\"},\n\t\t\t{\"ghost\", \"Ghost\"},\n\t\t\t{\"destructive\", \"Destructive\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full max-w-lg flex-col gap-8 p-6\">\n\t\t@ui.BubbleGroup(ui.BubbleGroupProps{}) {\n\t\t\tfor _, v := range variants {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: v.name}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\t\t\t{ v.label }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Bubble(ui.BubbleProps{Variant: \"tinted\", Align: \"end\"}) {\n\t\t\t@ui.BubbleContent(ui.BubbleContentProps{}) {\n\t\t\t\tAligned to the end.\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "BubbleGroup",
+   "call": "BubbleGroup(p BubbleGroupProps)",
+   "doc": "BubbleGroup stacks several bubbles from one speaker without a message wrapper.",
+   "props": "BubbleGroupProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Bubble",
+   "call": "Bubble(p BubbleProps)",
+   "doc": "Bubble renders the coloured box a chat message sits in.",
+   "props": "BubbleProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, secondary, muted, tinted, outline, ghost or destructive."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (default) or end."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BubbleContent",
+   "call": "BubbleContent(p BubbleContentProps)",
+   "doc": "BubbleContent is the rounded, coloured box inside a Bubble.",
+   "props": "BubbleContentProps",
+   "fields": [
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders a link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch renders an htmx patch link."
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type renders a button: button, submit or reset."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "BubbleReactions",
+   "call": "BubbleReactions(p BubbleReactionsProps)",
+   "doc": "BubbleReactions pins emoji or reaction buttons to a corner of a Bubble.",
+   "props": "BubbleReactionsProps",
+   "fields": [
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (default) or top."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "end (default) or start."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "BubbleVariants",
+   "call": "BubbleVariants(variant string) (string, error)",
+   "doc": "BubbleVariants returns the bubble class string for a variant."
+  }
+ ]
+}

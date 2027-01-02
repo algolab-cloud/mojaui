@@ -1,0 +1,137 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("spinner/badge", spinnerBadge)
+	static("spinner/button", spinnerButton)
+	static("spinner/custom", spinnerCustom)
+	static("spinner/empty", spinnerEmpty)
+	static("spinner/inline", spinnerInline)
+	static("spinner/input_group", spinnerInputGroup)
+	static("spinner/rtl", spinnerRTL)
+	static("spinner/sizes", spinnerSizes)
+	static("spinner/variants", spinnerVariants)
+}
+
+templ spinnerBadge() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Badge(ui.BadgeProps{}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			{ tr(ctx, "Syncing") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			{ tr(ctx, "Checking") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+			{ tr(ctx, "Waiting") }
+		}
+	</div>
+}
+
+templ spinnerSizes() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "sm"})
+		@ui.Spinner(ui.SpinnerProps{})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "xl"})
+	</div>
+}
+
+templ spinnerInline() {
+	<div id="example" class="flex flex-wrap items-center gap-6 p-6">
+		<div class="flex items-center gap-2 text-sm text-muted-foreground">
+			@ui.Spinner(ui.SpinnerProps{Label: tr(ctx, "Searching")})
+			<span aria-hidden="true">{ tr(ctx, "Searching") }</span>
+		</div>
+		@ui.Button(ui.ButtonProps{Disabled: true, Variant: "secondary"}) {
+			@ui.Spinner(ui.SpinnerProps{Label: tr(ctx, "Saving")})
+			{ tr(ctx, "Saving") }
+		}
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			@ui.Spinner(ui.SpinnerProps{Size: "sm", Label: tr(ctx, "Syncing")})
+			{ tr(ctx, "Syncing") }
+		}
+	</div>
+}
+
+var (
+	spinnerSizesList    = []string{"default", "lg", "xl"}
+	spinnerVariantsList = []string{"ring", "dots", "bars", "grid"}
+)
+
+templ spinnerVariants() {
+	<div id="example" class="grid grid-cols-4 items-center justify-items-center gap-x-10 gap-y-6">
+		for _, size := range spinnerSizesList {
+			for _, variant := range spinnerVariantsList {
+				@ui.Spinner(ui.SpinnerProps{Variant: variant, Size: size})
+			}
+		}
+	</div>
+}
+
+templ spinnerButton() {
+	<div id="example" class="flex flex-wrap gap-3">
+		@ui.Button(ui.ButtonProps{Loading: true}) {
+			{ tr(ctx, "Saving") }
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "outline"}) {
+			{ tr(ctx, "Sending") }
+		}
+		@ui.Button(ui.ButtonProps{Loading: true, Variant: "secondary"}) {
+			{ tr(ctx, "Loading") }
+		}
+	</div>
+}
+
+templ spinnerCustom() {
+	<div id="example" class="flex items-center gap-6">
+		@ui.Spinner(ui.SpinnerProps{Size: "lg"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-muted-foreground"})
+		@ui.Spinner(ui.SpinnerProps{Size: "lg", Class: "text-success [animation-duration:2s]"})
+	</div>
+}
+
+templ spinnerEmpty() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Spinner(ui.SpinnerProps{})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "Preparing your report") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "This can take a minute. You can leave the page.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ spinnerInputGroup() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{})
+			}
+		}
+	</div>
+}
+
+templ spinnerRTL() {
+	<p id="example" dir="rtl" lang="ar" class="flex items-center gap-2 text-sm">
+		@ui.Spinner(ui.SpinnerProps{Label: "جارٍ التحميل"})
+		{ "جارٍ تجهيز الطلب" }
+	</p>
+}

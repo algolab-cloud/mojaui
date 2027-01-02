@@ -1,0 +1,85 @@
+package examples
+
+import (
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("inline_citation/demo", inlineCitationDemo)
+}
+
+type inlineCitationSource struct {
+	n     int
+	site  string
+	title string
+	text  string
+}
+
+templ inlineCitationCite(source inlineCitationSource) {
+	@ui.HoverCard(ui.HoverCardProps{ID: fmt.Sprintf("example-cite-%d", source.n), Delay: new(200)}) {
+		@ui.HoverCardTrigger(ui.PartProps{}) {
+			@ui.Badge(ui.BadgeProps{
+				Variant: "secondary",
+				Href:    fmt.Sprintf("#example-source-%d", source.n),
+				Class:   "px-1.5",
+				Attrs: templ.Attributes{
+					"aria-label": tr(ctx, "Source %{n}: %{title}", "n", source.n, "title", source.title),
+				},
+			}) {
+				{ strconv.Itoa(source.n) }
+			}
+		}
+		@ui.HoverCardContent(ui.HoverCardContentProps{Class: "grid gap-1 text-sm"}) {
+			<span class="text-xs text-muted-foreground">{ source.site }</span>
+			<span class="font-medium">{ source.title }</span>
+			<span class="text-muted-foreground">{ source.text }</span>
+		}
+	}
+}
+
+templ inlineCitationDemo() {
+	{{
+		sources := []inlineCitationSource{
+			{
+				n:     1,
+				site:  "drying.example",
+				title: tr(ctx, "Drying coffee on raised beds"),
+				text:  tr(ctx, "Turn the beans every hour in the first three days."),
+			},
+			{
+				n:     2,
+				site:  "harvest.example",
+				title: tr(ctx, "Moisture before storage"),
+				text:  tr(ctx, "Beans keep best at 11 to 12% moisture."),
+			},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-6 text-sm leading-relaxed">
+		<div class="grid gap-3">
+			<div>
+				{ tr(ctx, "Spread the beans in a thin layer and turn them often in the first days, when they are wettest.") }
+				@inlineCitationCite(sources[0])
+			</div>
+			<div>
+				{ tr(ctx, "Do not store them by the calendar but by what the meter says: dry enough not to mould, not so dry that they crack.") }
+				@inlineCitationCite(sources[1])
+			</div>
+		</div>
+		<ol class="grid gap-2 border-t pt-4 text-muted-foreground">
+			for _, source := range sources {
+				<li
+					id={ fmt.Sprintf("example-source-%d", source.n) }
+					class="flex gap-2 rounded-md target:bg-muted"
+				>
+					<span class="tabular-nums">{ strconv.Itoa(source.n) }.</span>
+					<span class="min-w-0">
+						<span class="font-medium text-foreground">{ source.title }</span>, { source.site }. { source.text }
+					</span>
+				</li>
+			}
+		</ol>
+	</div>
+}

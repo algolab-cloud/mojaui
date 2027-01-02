@@ -1,0 +1,58 @@
+package parity
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["marker"] = func(name string) templ.Component {
+		switch {
+		case strings.HasPrefix(name, "variant "):
+			return markerVariantCase(strings.TrimPrefix(name, "variant "))
+		case name == "button":
+			return markerButtonCase()
+		case name == "link":
+			return markerLinkCase()
+		case name == "shimmer":
+			return markerShimmerCase()
+		}
+		return nil
+	}
+}
+
+templ markerVariantCase(variant string) {
+	@ui.Marker(ui.MarkerProps{ID: "m1", Variant: variant}) {
+		@ui.MarkerContent(ui.MarkerContentProps{}) {
+			Note
+		}
+	}
+}
+
+templ markerButtonCase() {
+	@ui.Marker(ui.MarkerProps{Type: "button", Class: "font-medium"}) {
+		@ui.MarkerIcon(ui.PartProps{}) {
+			@ui.Icon(ui.IconProps{Name: "info"})
+		}
+		@ui.MarkerContent(ui.MarkerContentProps{}) {
+			More
+		}
+	}
+}
+
+templ markerLinkCase() {
+	@ui.Marker(ui.MarkerProps{Href: "/all"}) {
+		@ui.MarkerContent(ui.MarkerContentProps{}) {
+			All
+		}
+	}
+}
+
+templ markerShimmerCase() {
+	@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+		@ui.MarkerContent(ui.MarkerContentProps{Shimmer: true}) {
+			Working…
+		}
+	}
+}

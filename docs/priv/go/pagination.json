@@ -1,0 +1,290 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl paginationBasic() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Pagination(ui.PaginationProps{}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t1\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\", Current: true}) {\n\t\t\t\t\t\t2\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t3\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl paginationDisabled() {\n\t<div id=\"example\" class=\"flex flex-col gap-6 p-6\">\n\t\t@ui.Pagination(ui.PaginationProps{ID: \"first-page\", Label: \"First page\"}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Disabled: true})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\", Current: true}) {\n\t\t\t\t\t\t1\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t2\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t3\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Pagination(ui.PaginationProps{ID: \"last-page\", Label: \"Last page\"}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t8\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t9\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\", Current: true}) {\n\t\t\t\t\t\t10\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Disabled: true})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "ellipsis": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl paginationEllipsis() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Pagination(ui.PaginationProps{}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t1\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t4\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\", Current: true}) {\n\t\t\t\t\t\t5\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t6\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#\"}) {\n\t\t\t\t\t\t10\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Href: \"#\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icons_only": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl paginationIconsOnly() {\n\t<div id=\"example\" class=\"flex w-full max-w-md items-center justify-between gap-4\">\n\t\t<label class=\"flex items-center gap-2 text-sm\">\n\t\t\tRows per page\n\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\tControl: ui.Control{ID: \"example-rows\", Name: \"rows\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t{Label: \"10\", Value: \"10\"},\n\t\t\t\t\t{Label: \"25\", Value: \"25\"},\n\t\t\t\t\t{Label: \"50\", Value: \"50\"},\n\t\t\t\t},\n\t\t\t\tWrapperClass: \"w-20\",\n\t\t\t})\n\t\t</label>\n\t\t@ui.Pagination(ui.PaginationProps{Class: \"mx-0 w-auto\"}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{\n\t\t\t\t\t\tHref:  \"#previous\",\n\t\t\t\t\t\tSize:  \"icon\",\n\t\t\t\t\t\tLabel: \"Previous page\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-left\", Class: \"rtl:rotate-180\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{\n\t\t\t\t\t\tHref:  \"#next\",\n\t\t\t\t\t\tSize:  \"icon\",\n\t\t\t\t\t\tLabel: \"Next page\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-right\", Class: \"rtl:rotate-180\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "pages": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPaginationPages() Example { return &paginationPages{page: 4, step: 2} }\n\ntype paginationPages struct{ page, step int }\n\nfunc (p *paginationPages) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"page\":\n\t\tif n := e.int(\"page\"); n > 0 {\n\t\t\tp.page = n\n\t\t}\n\tcase \"step\":\n\t\tif n := e.int(\"page\"); n > 0 {\n\t\t\tp.step = n\n\t\t}\n\t}\n}\n\ntempl (p *paginationPages) view() {\n\t<div id=\"example\" class=\"grid w-full justify-items-center gap-6\">\n\t\tfor _, variant := range []string{\"numbers\", \"segmented\", \"compact\"} {\n\t\t\t@ui.Pagination(ui.PaginationProps{\n\t\t\t\tID:    \"example-\" + variant,\n\t\t\t\tLabel: fmt.Sprintf(\"Pages, %v\", paginationLook(ctx, variant)),\n\t\t\t}) {\n\t\t\t\t@ui.PaginationPages(ui.PaginationPagesProps{\n\t\t\t\t\tPage:    p.page,\n\t\t\t\t\tCount:   12,\n\t\t\t\t\tVariant: variant,\n\t\t\t\t\tSize:    \"sm\",\n\t\t\t\t\tOnPage:  moja.Post(\"page\"),\n\t\t\t\t})\n\t\t\t}\n\t\t}\n\t\t@ui.Pagination(ui.PaginationProps{\n\t\t\tID:    \"example-dots\",\n\t\t\tLabel: fmt.Sprintf(\"Pages, %v\", paginationLook(ctx, \"dots\")),\n\t\t}) {\n\t\t\t@ui.PaginationPages(ui.PaginationPagesProps{\n\t\t\t\tPage:    p.step,\n\t\t\t\tCount:   5,\n\t\t\t\tVariant: \"dots\",\n\t\t\t\tOnPage:  moja.Post(\"step\"),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\nfunc paginationLook(ctx context.Context, variant string) string {\n\tswitch variant {\n\tcase \"numbers\":\n\t\treturn \"numbers\"\n\tcase \"segmented\":\n\t\treturn \"in a tray\"\n\tcase \"compact\":\n\t\treturn \"short\"\n\tdefault:\n\t\treturn \"dots\"\n\t}\n}\n",
+  "patch": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPaginationPatch() Example { return &paginationPatch{page: 1} }\n\ntype paginationPatch struct {\n\tquery url.Values\n\tpage  int\n}\n\nfunc (p *paginationPatch) params(query url.Values) {\n\tp.query = query\n\tn, err := strconv.Atoi(query.Get(\"page\"))\n\tif err != nil || n < 1 || n > 10 {\n\t\tp.page = 1\n\t} else {\n\t\tp.page = n\n\t}\n}\n\nfunc (p *paginationPatch) urlFor(page int) string {\n\tq := url.Values{}\n\tif theme := p.query.Get(\"theme\"); theme != \"\" {\n\t\tq.Set(\"theme\", theme)\n\t}\n\tif locale := p.query.Get(\"locale\"); locale != \"\" {\n\t\tq.Set(\"locale\", locale)\n\t}\n\tq.Set(\"page\", strconv.Itoa(page))\n\treturn \"?\" + q.Encode()\n}\n\ntempl (p *paginationPatch) view() {\n\t<div id=\"example\" class=\"flex flex-col gap-4 p-6\">\n\t\t<p id=\"patch-status\" class=\"text-center text-sm text-muted-foreground\" aria-live=\"polite\">\n\t\t\t{ fmt.Sprintf(\"Page %v of %v\", p.page, 10) }\n\t\t</p>\n\t\t@ui.Pagination(ui.PaginationProps{}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Patch: p.urlFor(p.page - 1), Disabled: p.page <= 1})\n\t\t\t\t}\n\t\t\t\tfor _, entry := range paginationWindow(p.page, 10) {\n\t\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t\tif entry == 0 {\n\t\t\t\t\t\t\t@ui.PaginationEllipsis(ui.PaginationEllipsisProps{})\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Patch: p.urlFor(entry), Current: entry == p.page}) {\n\t\t\t\t\t\t\t\t{ strconv.Itoa(entry) }\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Patch: p.urlFor(p.page + 1), Disabled: p.page >= 10})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc paginationWindow(page, total int) []int {\n\traw := []int{1, page - 1, page, page + 1, total}\n\tvar pages []int\n\tfor _, n := range raw {\n\t\tif n >= 1 && n <= total && !slices.Contains(pages, n) {\n\t\t\tpages = append(pages, n)\n\t\t}\n\t}\n\tslices.Sort(pages)\n\tvar out []int\n\tfor i, a := range pages {\n\t\tout = append(out, a)\n\t\tif i+1 < len(pages) {\n\t\t\tb := pages[i+1]\n\t\t\tif b-a > 2 {\n\t\t\t\tout = append(out, 0)\n\t\t\t} else if b-a == 2 {\n\t\t\t\tout = append(out, a+1)\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n",
+  "rtl": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl paginationRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\">\n\t\t@ui.Pagination(ui.PaginationProps{Label: \"الصفحات\"}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationPrevious(ui.PaginationNavProps{Href: \"#previous\", Label: \"السابق\"})\n\t\t\t\t}\n\t\t\t\tfor n := 1; n <= 3; n++ {\n\t\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#page-\" + strconv.Itoa(n), Current: n == 1}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(n) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t@ui.PaginationNext(ui.PaginationNavProps{Href: \"#next\", Label: \"التالي\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "simple": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl paginationSimple() {\n\t<div id=\"example\">\n\t\t@ui.Pagination(ui.PaginationProps{}) {\n\t\t\t@ui.PaginationContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.PaginationItem(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.PaginationLink(ui.PaginationLinkProps{Href: \"#page-\" + strconv.Itoa(n), Current: n == 2}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(n) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Pagination",
+   "call": "Pagination(p PaginationProps)",
+   "doc": "Pagination is the <nav> that wraps page links.",
+   "props": "PaginationProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is aria-label; defaults to translated \"Pagination\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationContent",
+   "call": "PaginationContent(p PartProps)",
+   "doc": "PaginationContent is the <ul> of page items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationItem",
+   "call": "PaginationItem(p PartProps)",
+   "doc": "PaginationItem is one <li> in a PaginationContent list.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationLink",
+   "call": "PaginationLink(p PaginationLinkProps)",
+   "doc": "PaginationLink renders a page link styled as an outline (current) or ghost button.",
+   "props": "PaginationLinkProps",
+   "fields": [
+    {
+     "name": "Current",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size is a Button size; defaults to \"icon\"."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationPrevious",
+   "call": "PaginationPrevious(p PaginationNavProps)",
+   "doc": "PaginationPrevious renders the previous-page link with a chevron and \"Previous\" label.",
+   "props": "PaginationNavProps",
+   "fields": [
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content takes the place of the word \"Previous\" or \"Next\"."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationNext",
+   "call": "PaginationNext(p PaginationNavProps)",
+   "doc": "PaginationNext renders the next-page link with a \"Next\" label and chevron.",
+   "props": "PaginationNavProps",
+   "fields": [
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": "Content takes the place of the word \"Previous\" or \"Next\"."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationEllipsis",
+   "call": "PaginationEllipsis(p PaginationEllipsisProps)",
+   "doc": "PaginationEllipsis renders an ellipsis icon with hidden \"More pages\" text.",
+   "props": "PaginationEllipsisProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "PaginationPages",
+   "call": "PaginationPages(p PaginationPagesProps)",
+   "doc": "PaginationPages computes the visible page window and renders the full list.",
+   "props": "PaginationPagesProps",
+   "fields": [
+    {
+     "name": "Page",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Count",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Path",
+     "type": "func(int) string",
+     "doc": "Path builds a patch URL for each page number. Provide either Path or OnPage."
+    },
+    {
+     "name": "OnPage",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "numbers (default), segmented, compact or dots."
+    },
+    {
+     "name": "Siblings",
+     "type": "*int",
+     "doc": "Siblings is how many pages to show beside the current one (default 1)."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default or sm."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

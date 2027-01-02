@@ -1,0 +1,41 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["checkbox"] = func(name string) templ.Component {
+		switch name {
+		case "value true checks box":
+			return ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "c", Name: "c", Value: "true"}})
+		case "group box no hidden":
+			return ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "c", Name: "roles[]", Value: "admin"}, Checked: true})
+		case "hidden_input false":
+			return ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "c", Name: "c"}, HiddenInput: new(false)})
+		case "indeterminate with field description":
+			return checkboxField(ui.FieldProps{ID: "c", Name: "c", Label: "All", Description: "Pick some"})
+		case "disabled with hidden":
+			return ui.Checkbox(ui.CheckboxProps{Control: ui.Control{ID: "c", Name: "c", Disabled: true}})
+		default:
+			look := strings.Fields(name)
+			if len(look) != 3 {
+				return nil
+			}
+			return ui.Checkbox(ui.CheckboxProps{
+				Control: ui.Control{ID: "c", Name: "c"},
+				Size:    look[0],
+				Tone:    look[1],
+				Mark:    look[2],
+				Checked: true,
+			})
+		}
+	}
+}
+
+templ checkboxField(p ui.FieldProps) {
+	@ui.Field(p) {
+		@ui.Checkbox(ui.CheckboxProps{Control: p.Control(), Indeterminate: true})
+	}
+}

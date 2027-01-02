@@ -1,0 +1,50 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_up_card"] = func(name string) templ.Component {
+		switch name {
+		case "no aside":
+			return ui.SignUpCard(ui.SignUpCardProps{
+				ID:       "suc",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				OnChange: moja.Post("check"),
+			})
+		case "aside default start with note":
+			return ui.SignUpCard(ui.SignUpCardProps{
+				ID:       "suc",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				Confirm:  true,
+				Class:    "min-h-96",
+				Aside:    signUpCardCaseAside(),
+				Note:     signUpCardCaseNote(),
+			})
+		case "aside end":
+			return ui.SignUpCard(ui.SignUpCardProps{
+				ID:        "suc",
+				FormName:  "u",
+				Email:     ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:  moja.Post("create"),
+				AsideSide: "end",
+				Aside:     signUpCardCaseAside(),
+			})
+		}
+		return nil
+	}
+}
+
+templ signUpCardCaseAside() {
+	<p>Side</p>
+}
+
+templ signUpCardCaseNote() {
+	Terms
+}

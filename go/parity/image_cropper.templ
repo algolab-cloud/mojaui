@@ -1,0 +1,90 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	crop := ui.ImageCrop{
+		X: 100, Y: 50, Width: 400, Height: 400,
+		Rotate: 12.5, Flip: true,
+		SourceWidth: 800, SourceHeight: 600,
+	}
+	drawn["image_cropper"] = func(name string) templ.Component {
+		switch name {
+		case "src only":
+			return ui.ImageCropper(ui.ImageCropperProps{
+				Control: ui.Control{ID: "ic"},
+				Label:   "Photo",
+				Src:     "/p.jpg",
+			})
+		case "circle no guides":
+			return ui.ImageCropper(ui.ImageCropperProps{
+				Control: ui.Control{ID: "ic"},
+				Label:   "Avatar",
+				Src:     "/p.jpg",
+				Aspect:  "1:1",
+				Shape:   "circle",
+				Guides:  "none",
+			})
+		case "aspects and value":
+			return ui.ImageCropper(ui.ImageCropperProps{
+				Control: ui.Control{ID: "ic", Name: "crop"},
+				Crop:    &crop,
+				Label:   "Cover",
+				Src:     "/p.jpg",
+				Aspect:  "16:9",
+				Aspects: []ui.ImageCropperAspect{
+					{Value: "free"},
+					{Value: "original"},
+					{Value: "16:9", Label: "Wide"},
+				},
+			})
+		case "custom options":
+			return ui.ImageCropper(ui.ImageCropperProps{
+				Control:    ui.Control{ID: "ic"},
+				Label:      "Banner",
+				Src:        "/p.jpg",
+				Format:     "webp",
+				Quality:    90,
+				Width:      1024,
+				MinWidth:   100,
+				MinHeight:  50,
+				MaxZoom:    4,
+				Guides:     "always",
+				Tools:      []string{"zoom", "turn"},
+				OnDone:     moja.Post("done"),
+				StageClass: "h-96",
+				Class:      "max-w-md",
+			})
+		case "no tools disabled":
+			return ui.ImageCropper(ui.ImageCropperProps{
+				Control: ui.Control{ID: "ic", Disabled: true},
+				Label:   "Locked",
+				Src:     "/p.jpg",
+				Tools:   []string{},
+			})
+		case "cropped image plain":
+			return ui.CroppedImage(ui.CroppedImageProps{
+				Src:   "/p.jpg",
+				Alt:   "Full",
+				Class: "rounded-md",
+			})
+		case "cropped image decorative":
+			return ui.CroppedImage(ui.CroppedImageProps{
+				Src:   "/p.jpg",
+				Crop:  &crop,
+				Alt:   "",
+				Class: "rounded-lg",
+			})
+		case "cropped image labelled":
+			return ui.CroppedImage(ui.CroppedImageProps{
+				Src:  "/p.jpg",
+				Crop: &crop,
+				Alt:  "Cut",
+			})
+		}
+		return nil
+	}
+}

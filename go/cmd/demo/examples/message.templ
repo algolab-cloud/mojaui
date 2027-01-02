@@ -1,0 +1,306 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("message/actions", messageActions)
+	static("message/attachment", messageAttachment)
+	static("message/avatar", messageAvatar)
+	static("message/chat", messageChat)
+	static("message/group", messageGroup)
+	static("message/header_footer", messageHeaderFooter)
+	static("message/rtl", messageRTL)
+	static("message/transcript", messageTranscript)
+}
+
+templ messageActions() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Your order can be changed until 17:00 today.") }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: tr(ctx, "Copy reply")}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+					}
+					@ui.Button(ui.ButtonProps{Variant: "ghost", Size: "icon-sm", Label: tr(ctx, "Write it again")}) {
+						@ui.Icon(ui.IconProps{Name: "rotate-ccw"})
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ messageAttachment() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Attachment(ui.AttachmentProps{}) {
+					@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+						@ui.Icon(ui.IconProps{Name: "file-text"})
+					}
+					@ui.AttachmentContent(ui.PartProps{}) {
+						@ui.AttachmentTitle(ui.PartProps{}) {
+							{ tr(ctx, "receipt-1042.pdf") }
+						}
+						@ui.AttachmentDescription(ui.PartProps{}) {
+							{ "PDF · 120 KB" }
+						}
+					}
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Here is the receipt.") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ messageAvatar() {
+	<div id="example" class="flex w-full max-w-md flex-col gap-6">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "CU" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Is the shop open on Sunday?") }
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "FD" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Yes, from 10:00 to 16:00.") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ messageChat() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Today") }
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "AJ" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ tr(ctx, "%{name} · %{time}", "name", "Amina Juma", "time", "09:41") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Morning! Did the notes from the call go out?") }
+					}
+					@ui.BubbleReactions(ui.BubbleReactionsProps{Side: "top", Align: "end"}) {
+						👍
+					}
+				}
+			}
+		}
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							{ tr(ctx, "Just now — check your inbox.") }
+						}
+					}
+				}
+			}
+			@ui.Message(ui.MessageProps{Align: "end"}) {
+				@ui.MessageContent(ui.PartProps{}) {
+					@ui.Bubble(ui.BubbleProps{}) {
+						@ui.BubbleContent(ui.BubbleContentProps{}) {
+							{ tr(ctx, "There's a section on the rollout.") }
+						}
+					}
+					@ui.MessageFooter(ui.PartProps{}) {
+						{ tr(ctx, "Delivered · 09:44") }
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Attrs: templ.Attributes{"role": "status"}}) {
+			@ui.MarkerIcon(ui.PartProps{}) {
+				@ui.Icon(ui.IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none"})
+			}
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "%{name} is typing", "name", "Amina") }
+			}
+		}
+	</div>
+}
+
+templ messageGroup() {
+	{{
+		texts := []string{
+			tr(ctx, "The parcel left this morning."),
+			tr(ctx, "The driver will call first."),
+			tr(ctx, "Keep your receipt ready."),
+		}
+	}}
+	<div id="example" class="w-full max-w-md">
+		@ui.MessageGroup(ui.MessageGroupProps{}) {
+			for _, text := range texts {
+				@ui.Message(ui.MessageProps{}) {
+					@ui.MessageContent(ui.PartProps{}) {
+						@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+							@ui.BubbleContent(ui.BubbleContentProps{}) {
+								{ text }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ messageHeaderFooter() {
+	<div id="example" class="w-full max-w-md">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ tr(ctx, "Accounts · 14:05") }
+				}
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Your statement is ready.") }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					{ tr(ctx, "Read") }
+				}
+			}
+		}
+	</div>
+}
+
+templ messageRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ "هل المتجر مفتوح يوم الأحد؟" }
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ "نعم، من العاشرة." }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ messageTranscript() {
+	<div id="example" class="flex w-full max-w-lg flex-col gap-8 p-6">
+		@ui.Marker(ui.MarkerProps{Variant: "border"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Call recording · 12 minutes") }
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "AJ" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ tr(ctx, "%{name} · %{time}", "name", "Amina Juma", "time", "00:04") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Thanks for making the time. I wanted to walk through the rollout plan and check we're still aiming for next Friday.") }
+					}
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "BM" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ tr(ctx, "%{name} · %{time}", "name", "Baraka Mushi", "time", "00:31") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "We are. The only open item is the import check — I expect it to land today, then we freeze.") }
+					}
+				}
+			}
+		}
+		@ui.Marker(ui.MarkerProps{Variant: "separator"}) {
+			@ui.MarkerContent(ui.MarkerContentProps{}) {
+				{ tr(ctx, "Highlight") }
+			}
+		}
+		@ui.Message(ui.MessageProps{}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				@ui.Avatar(ui.AvatarProps{}) {
+					@ui.AvatarFallback(ui.PartProps{}) {
+						{ "AJ" }
+					}
+				}
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					{ tr(ctx, "%{name} · %{time}", "name", "Amina Juma", "time", "11:58") }
+				}
+				@ui.Bubble(ui.BubbleProps{Variant: "ghost"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{}) {
+						{ tr(ctx, "Great. I'll share the transcript and the action list after the call.") }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{}) {
+					{ tr(ctx, "End of transcript") }
+				}
+			}
+		}
+	</div>
+}

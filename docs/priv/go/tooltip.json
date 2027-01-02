@@ -1,0 +1,119 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTooltipBasic() Example { return &tooltipBasic{} }\n\ntype tooltipBasic struct{ count int }\n\nfunc (t *tooltipBasic) tick(n int) { t.count = n }\n\ntempl (t *tooltipBasic) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(t.count) } class=\"flex items-center justify-center p-16\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"basic-tooltip\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tHover here\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\t<p>Add to library</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled_button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipDisabledButton() {\n\t<div id=\"example\" class=\"flex justify-center p-12\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"example-tip\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t<span tabindex=\"0\" class=\"inline-block rounded-md\">\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Disabled: true}) {\n\t\t\t\t\t\tSend\n\t\t\t\t\t}\n\t\t\t\t</span>\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\tAdd a phone number first.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "icon_button": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipIconButton() {\n\t{{\n\t\tbuttons := []struct{ name, label string }{\n\t\t\t{\"plus\", \"Add item\"},\n\t\t\t{\"copy\", \"Copy link\"},\n\t\t\t{\"search\", \"Search the library\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex items-center justify-center gap-2 p-16\">\n\t\tfor _, b := range buttons {\n\t\t\t@ui.Tooltip(ui.TooltipProps{ID: \"icon-button-\" + b.name, Type: \"label\"}) {\n\t\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: b.label}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: b.name})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\t\t{ b.label }\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipLooks() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-4 p-16\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"tooltip-looks-small\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tSmall\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{Size: \"sm\"}) {\n\t\t\t\tAdd to library\n\t\t\t}\n\t\t}\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"tooltip-looks-popover\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tQuiet\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{Variant: \"popover\"}) {\n\t\t\t\tAdd to library\n\t\t\t}\n\t\t}\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"tooltip-looks-large\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tLong\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{Variant: \"popover\", Size: \"lg\", HideArrow: true}) {\n\t\t\t\tOrders you place today keep the old price.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"flex justify-center p-12\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"example-tip\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tمرر هنا\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\tإضافة إلى القائمة\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "shortcut": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipShortcut() {\n\t<div id=\"example\" class=\"flex justify-center p-12\">\n\t\t@ui.Tooltip(ui.TooltipProps{ID: \"example-tip\"}) {\n\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Save\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TooltipContent(ui.TooltipContentProps{}) {\n\t\t\t\tSave\n\t\t\t\t@ui.Kbd(ui.KbdProps{}) {\n\t\t\t\t\tCtrl S\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sides": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tooltipSides() {\n\t{{\n\t\tsides := []struct{ side, label string }{\n\t\t\t{\"left\", \"Left\"},\n\t\t\t{\"top\", \"Top\"},\n\t\t\t{\"bottom\", \"Bottom\"},\n\t\t\t{\"right\", \"Right\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-4 p-20\">\n\t\tfor _, s := range sides {\n\t\t\t@ui.Tooltip(ui.TooltipProps{ID: \"sides-\" + s.side}) {\n\t\t\t\t@ui.TooltipTrigger(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t{ s.label }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.TooltipContent(ui.TooltipContentProps{Side: s.side}) {\n\t\t\t\t\t<p>Add to library</p>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Tooltip",
+   "call": "Tooltip(p TooltipProps)",
+   "doc": "Tooltip wraps a trigger and its hint bubble.",
+   "props": "TooltipProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Delay",
+     "type": "int",
+     "doc": "Delay is milliseconds before showing on hover (0 by default)."
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "\"\", \"label\" (aria-labelledby) or \"description\" (aria-describedby)."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TooltipTrigger",
+   "call": "TooltipTrigger(p PartProps)",
+   "doc": "TooltipTrigger wraps the caller's button or link.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TooltipContent",
+   "call": "TooltipContent(p TooltipContentProps)",
+   "doc": "TooltipContent is the bubble shown on hover or focus.",
+   "props": "TooltipContentProps",
+   "fields": [
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "top (the default), right, bottom or left."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "center (the default), start or end."
+    },
+    {
+     "name": "AlignOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or popover."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or lg."
+    },
+    {
+     "name": "HideArrow",
+     "type": "bool",
+     "doc": "HideArrow omits the arrow pointing at the trigger."
+    },
+    {
+     "name": "SideOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

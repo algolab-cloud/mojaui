@@ -1,0 +1,246 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+// Examples of htmx written by hand, with no state on the server: the page
+// carries it in its forms.
+func init() {
+	static("htmx/server_open", serverOpenDialog)
+	static("htmx/invite", inviteDialog)
+	static("htmx/fruit", func() templ.Component { return fruitForm("", "") })
+	static("htmx/pick", pickFruit)
+	static("htmx/history", historyPage)
+	static("htmx/other", otherPage)
+}
+
+// The form is only here to carry the count: the server keeps nothing.
+templ serverOpenDialog() {
+	{{ opens := templ.Attributes{"hx-post": "/examples/htmx/server_open?do=open", "hx-swap": "none"} }}
+	{{ closes := templ.Attributes{"hx-post": "/examples/htmx/server_open?do=close", "hx-swap": "none"} }}
+	<form class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open", Variant: "outline", Attrs: opens}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open-client", Variant: "ghost", Attrs: moja.OnClick(moja.Open("dialog-server"))}) {
+				{ tr(ctx, "Open in the browser") }
+			}
+		</div>
+		@ui.Dialog(ui.DialogProps{ID: "dialog-server", OnOpenChange: moja.Post("/examples/htmx/server_open")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-server", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-server"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-server"}) {
+						{ tr(ctx, "Opened by the server") }
+					}
+				}
+				// A widget inside: what it does must not pass for the dialog's.
+				@ui.Select(ui.SelectProps{
+					Control: ui.Control{ID: "inner", Name: "inner"},
+					Label:   tr(ctx, "Fruit"),
+					Options: fruits(ctx),
+				})
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close", Variant: "outline", Attrs: closes}) {
+						{ tr(ctx, "Close from the server") }
+					}
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close-client", Attrs: moja.OnClick(moja.Close("dialog-server"))}) {
+						{ tr(ctx, "Close in the browser") }
+					}
+				}
+			}
+		}
+		@serverState(false, 0, false)
+	</form>
+}
+
+templ serverState(open bool, closes int, oob bool) {
+	<div
+		id="dialog-server-info"
+		class="text-sm text-muted-foreground"
+		if oob {
+			hx-swap-oob="true"
+		}
+	>
+		<input type="hidden" name="closes" value={ strconv.Itoa(closes) }/>
+		<p id="dialog-server-state">
+			if open {
+				{ tr(ctx, "The server sees the dialog open.") }
+			} else {
+				{ tr(ctx, "The server sees the dialog closed.") }
+			}
+		</p>
+		<p id="dialog-server-closes">{ tr(ctx, "Closed by the person: %{count}", "count", strconv.Itoa(closes)) }</p>
+	</div>
+}
+
+templ inviteDialog() {
+	<div class="flex flex-wrap items-center gap-3">
+		@invited("", false)
+		@ui.Dialog(ui.DialogProps{ID: "dialog-form"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-form", Variant: "outline"}) {
+				{ tr(ctx, "Invite a member") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-form"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-form"}) {
+						{ tr(ctx, "Invite a member") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-form"}) {
+						{ tr(ctx, "The form is checked as you type.") }
+					}
+				}
+				@inviteForm(invite{}, nil)
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-form"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "dialog-form-form"}}) {
+						{ tr(ctx, "Send invite") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+// The fields are checked as they change. A check replaces the fields and never
+// the form, so a save on its way keeps the form it came from. A save stops the
+// check before it, and a check waits for the request before it (hx-sync).
+templ inviteForm(i invite, errs map[string][]string) {
+	<form
+		id="dialog-form-form"
+		hx-post="/examples/htmx/invite"
+		hx-swap="outerHTML"
+		hx-sync="this:replace"
+		novalidate
+	>
+		<div
+			class="grid gap-4"
+			hx-post="/examples/htmx/invite/validate"
+			hx-trigger="change"
+			hx-target="this"
+			hx-swap="innerHTML"
+			hx-sync="closest form:queue last"
+		>
+			@inviteFields(i, errs)
+		</div>
+	</form>
+}
+
+templ inviteFields(i invite, errs map[string][]string) {
+	{{ name := ui.FieldProps{ID: "dialog-form-name", Name: "profile[name]", Value: i.name, Label: tr(ctx, "Name"), Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "dialog-form-email", Name: "profile[email]", Value: i.email, Label: tr(ctx, "Email"), Errors: errs["email"]} }}
+	@ui.Field(name) {
+		@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+	}
+	@ui.Field(email) {
+		@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+	}
+}
+
+templ invited(name string, oob bool) {
+	<p
+		id="dialog-form-saved"
+		class="text-sm"
+		role="status"
+		if oob {
+			hx-swap-oob="true"
+		}
+	>
+		if name != "" {
+			{ tr(ctx, "Invited %{name}.", "name", name) }
+		}
+	</p>
+}
+
+// The whole form is replaced by each answer, the select in it too.
+templ fruitForm(name, fruit string) {
+	<form
+		id="fruit-form"
+		hx-post="/examples/htmx/fruit"
+		hx-trigger="change, submit"
+		hx-swap="outerHTML"
+		class="grid w-full max-w-sm gap-6"
+	>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "form-name-label", For: "form-name"}) {
+				{ tr(ctx, "Name") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "form-name", Name: "name", Value: name},
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{ID: "form-fruit-label", For: "form-fruit"}) {
+				{ tr(ctx, "Favourite fruit") }
+			}
+			@ui.Select(ui.SelectProps{
+				Control:     ui.Control{ID: "form-fruit", Name: "fruit", Value: fruit},
+				Placeholder: tr(ctx, "Select a fruit"),
+				Options:     fruits(ctx),
+			})
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Chosen on the server:") }
+			<span id="form-chosen" class="font-medium text-foreground">{ fruit }</span>
+		</p>
+	</form>
+}
+
+// A select that stands alone: no form, its own request.
+templ pickFruit() {
+	{{
+		set := func(value string) templ.Attributes {
+			return templ.Attributes{"hx-post": "/examples/htmx/pick?set=" + value, "hx-swap": "none"}
+		}
+	}}
+	<div class="grid max-w-sm gap-4">
+		@ui.Select(ui.SelectProps{
+			Control:     ui.Control{ID: "server-fruit", Name: "fruit"},
+			Label:       tr(ctx, "Fruit"),
+			Placeholder: tr(ctx, "Select a fruit"),
+			Options:     fruits(ctx),
+			OnChange:    moja.Post("/examples/htmx/pick").Target("#picked").Swap("innerHTML"),
+		})
+		<p id="picked" role="status"></p>
+		@ui.Button(ui.ButtonProps{ID: "server-set-mango", Attrs: set("mango")}) {
+			Mango
+		}
+		@ui.Button(ui.ButtonProps{ID: "server-clear", Attrs: set("none")}) {
+			None
+		}
+	</div>
+}
+
+templ picked(id, value string) {
+	{ id }={ value }
+}
+
+templ historyPage() {
+	<div id="history" class="grid gap-4">
+		@selectBasic()
+		@dialogBasic()
+		<a
+			id="to-other"
+			href="/examples/htmx/other"
+			hx-get="/examples/htmx/other"
+			hx-target="#example-root"
+			hx-swap="innerHTML"
+			hx-push-url="true"
+		>Other</a>
+	</div>
+}
+
+templ otherPage() {
+	<p id="other">Other</p>
+}

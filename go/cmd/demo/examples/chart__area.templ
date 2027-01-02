@@ -1,0 +1,862 @@
+package examples
+
+import (
+	"context"
+	"math"
+	"strconv"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("chart/area_axes", chartAreaAxes)
+	static("chart/area_basic", chartAreaBasic)
+	static("chart/area_brush", chartAreaBrush)
+	static("chart/area_fade", chartAreaFade)
+	static("chart/area_gap", chartAreaGap)
+	static("chart/area_glow", chartAreaGlow)
+	static("chart/area_goal", chartAreaGoal)
+	static("chart/area_gradient", chartAreaGradient)
+	live("chart/area_interactive", func() Example { return &chartAreaInteractive{window: "90"} })
+	static("chart/area_legend", chartAreaLegend)
+	static("chart/area_linear", chartAreaLinear)
+	static("chart/area_outline", chartAreaOutline)
+	static("chart/area_patterns", chartAreaPatterns)
+	static("chart/area_pending", chartAreaPending)
+	static("chart/area_percent", chartAreaPercent)
+	static("chart/area_stacked", chartAreaStacked)
+	static("chart/area_step", chartAreaStep)
+}
+
+templ chartAreaAxes() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 12, "right": 16, "top": 12, "bottom": 0},
+			"legend":  map[string]any{"show": false},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 4, "axisLine": map[string]any{"show": true}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+				{
+					"name":      tr(ctx, "Missed"),
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with axes"),
+		tr(ctx, "Answered and missed calls, January to June"),
+		tr(ctx, "52 missed calls in June, the fewest this year."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   tr(ctx, "Answered and missed calls, January to June"),
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered"), tr(ctx, "Missed")},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaBasic() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area"),
+		tr(ctx, "Calls answered, January to June"),
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   tr(ctx, "Calls answered, January to June"),
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+func chartAreaBrushDays(ctx context.Context) ([]string, []int) {
+	start := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 6, 30, 0, 0, 0, 0, time.UTC)
+	var days []string
+	var calls []int
+	for d, i := start, 0; !d.After(end); d, i = d.AddDate(0, 0, 1), i+1 {
+		weekend := 1.0
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			weekend = 0.55
+		}
+		var month string
+		switch d.Month() {
+		case 4:
+			month = tr(ctx, "Apr")
+		case 5:
+			month = tr(ctx, "May")
+		case 6:
+			month = tr(ctx, "Jun")
+		}
+		days = append(days, strconv.Itoa(d.Day())+" "+month)
+		val := int(math.Round((60.0 + float64((i*i*7+i*13)%43) + float64(i)*0.6) * weekend))
+		calls = append(calls, val)
+	}
+	return days, calls
+}
+
+templ chartAreaBrush() {
+	{{
+		days, calls := chartAreaBrushDays(ctx)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12},
+			"xAxis": map[string]any{
+				"type":        "category",
+				"data":        days,
+				"boundaryGap": false,
+				"axisLine":    map[string]any{"show": false},
+				"axisLabel":   map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Calls"),
+					"type":      "line",
+					"data":      calls,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+		desc := tr(ctx, "Calls day by day, April to June")
+	}}
+	@chartCard(
+		tr(ctx, "Area to zoom in on"),
+		desc,
+		tr(ctx, "Drag the ends of the strip to see fewer days."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Fill:    "gradient",
+			Brush:   true,
+			Label:   desc,
+			Headers: []string{tr(ctx, "Day"), tr(ctx, "Calls")},
+			Rows:    chartRows(days, calls),
+			Options: opts,
+		},
+	)
+}
+
+func chartAreaLinearGradient(color string) map[string]any {
+	return map[string]any{
+		"opacity": 0.5,
+		"color": map[string]any{
+			"type": "linear",
+			"x":    0,
+			"y":    0,
+			"x2":   0,
+			"y2":   1,
+			"colorStops": []map[string]any{
+				{"offset": 0, "color": color},
+				{"offset": 1, "color": "var(--card)"},
+			},
+		},
+	}
+}
+
+templ chartAreaGradient() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": chartAreaLinearGradient("var(--chart-1)"),
+				},
+				{
+					"name":      tr(ctx, "Missed"),
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": chartAreaLinearGradient("var(--chart-2)"),
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a gradient"),
+		tr(ctx, "Answered and missed calls, January to June"),
+		tr(ctx, "52 missed calls in June, the fewest this year."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   tr(ctx, "Answered and missed calls, January to June"),
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered"), tr(ctx, "Missed")},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaPatterns() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Answered calls, by staff and by the assistant")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Staff"),
+					"type":      "line",
+					"data":      chartStaff6,
+					"stack":     "calls",
+					"fill":      "hatched",
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+				{
+					"name":      tr(ctx, "Assistant"),
+					"type":      "line",
+					"data":      chartAssistant6,
+					"stack":     "calls",
+					"fill":      "dots",
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with patterns"),
+		desc,
+		tr(ctx, "Stripes and dots tell the two apart without colour."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Staff"), tr(ctx, "Assistant")},
+			Rows:    chartRows(months, chartStaff6, chartAssistant6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaPending() {
+	{{
+		months := chartMonths(ctx, 8)
+		desc := tr(ctx, "Calls answered, August so far")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered8,
+					"pending":   1,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a month that is not over"),
+		desc,
+		tr(ctx, "The dashed part can still change: August is not over."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "gradient",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered8),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaStacked() {
+	{{
+		months := chartMonths(ctx, 6)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Staff"),
+					"type":      "line",
+					"data":      chartStaff6,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+				{
+					"name":      tr(ctx, "Assistant"),
+					"type":      "line",
+					"data":      chartAssistant6,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Stacked area"),
+		tr(ctx, "Answered calls, by staff and by the assistant"),
+		tr(ctx, "The assistant took half of the calls in June."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   tr(ctx, "Answered calls, by staff and by the assistant"),
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Staff"), tr(ctx, "Assistant")},
+			Rows:    chartRows(months, chartStaff6, chartAssistant6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaFade() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Calls answered, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area that fades upwards"),
+		desc,
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "fade",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaGap() {
+	{{
+		months := chartMonths(ctx, 6)
+		answered := []any{420, 510, nil, 590, 640, 702}
+		rows := make([][]any, len(months))
+		for i, m := range months {
+			rows[i] = []any{m, answered[i]}
+		}
+		desc := tr(ctx, "Calls answered, no numbers for March")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":       tr(ctx, "Answered"),
+					"type":       "line",
+					"data":       answered,
+					"symbol":     "circle",
+					"symbolSize": 6,
+					"areaStyle":  map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a gap"),
+		desc,
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaGlow() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Calls answered, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 6},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a glow"),
+		desc,
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "gradient",
+			Glow:    true,
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaGoal() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Calls answered, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+					"markLine": map[string]any{
+						"silent":    true,
+						"symbol":    "none",
+						"lineStyle": map[string]any{"type": "dashed", "color": "var(--foreground)"},
+						"label": map[string]any{
+							"position":  "insideStartTop",
+							"formatter": tr(ctx, "Goal: 550"),
+							"color":     "var(--foreground)",
+						},
+						"data": []map[string]any{{"yAxis": 550}},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a goal"),
+		desc,
+		tr(ctx, "Over the goal of 550 since April."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+var chartAreaInteractiveRanges = map[string]int{"90": 91, "30": 30, "7": 7}
+
+type chartAreaInteractive struct {
+	window string
+}
+
+func (c *chartAreaInteractive) handle(e *Event) {
+	if e.Name == "range" {
+		if r := e.get("range"); chartAreaInteractiveRanges[r] > 0 {
+			c.window = r
+		}
+	}
+}
+
+templ (c *chartAreaInteractive) view() {
+	{{
+		all := chartDailyCalls(ctx)
+		n := chartAreaInteractiveRanges[c.window]
+		if n == 0 || n > len(all) {
+			n = len(all)
+		}
+		days := all[len(all)-n:]
+		labels := make([]string, len(days))
+		answered := make([]int, len(days))
+		missed := make([]int, len(days))
+		for i, d := range days {
+			labels[i] = d.label
+			answered[i] = d.answered
+			missed[i] = d.missed
+		}
+		ranges := []ui.SelectOption{
+			{Label: tr(ctx, "Last 3 months"), Value: "90"},
+			{Label: tr(ctx, "Last 30 days"), Value: "30"},
+			{Label: tr(ctx, "Last 7 days"), Value: "7"},
+		}
+		desc := tr(ctx, "Answered and missed calls, day by day")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"legend":  map[string]any{"bottom": 0},
+			"grid":    map[string]any{"left": 16, "right": 24, "top": 12, "bottom": 32},
+			"xAxis": map[string]any{
+				"type":        "category",
+				"data":        labels,
+				"boundaryGap": false,
+				"axisLine":    map[string]any{"show": false},
+				"axisLabel":   map[string]any{"hideOverlap": true},
+			},
+			"yAxis": map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"smooth":    true,
+					"symbol":    "none",
+					"data":      answered,
+					"areaStyle": chartAreaLinearGradient("var(--chart-1)"),
+				},
+				{
+					"name":      tr(ctx, "Missed"),
+					"type":      "line",
+					"smooth":    true,
+					"symbol":    "none",
+					"data":      missed,
+					"areaStyle": chartAreaLinearGradient("var(--chart-2)"),
+				},
+			},
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{Class: "border-b max-sm:has-data-[slot=card-action]:grid-cols-1"}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Area with a choice of time") }
+				}
+				@ui.CardDescription(ui.PartProps{}) {
+					{ desc }
+				}
+				@ui.CardAction(ui.PartProps{Class: "max-sm:col-start-1 max-sm:row-start-3 max-sm:mt-2 max-sm:justify-self-start"}) {
+					<form id="example-form" { moja.On("change", moja.Post("range"))... }>
+						@ui.NativeSelect(ui.NativeSelectProps{
+							Control: ui.Control{ID: "example-range", Name: "range", Value: c.window},
+							Options: ranges,
+							Attrs:   templ.Attributes{"aria-label": tr(ctx, "Period")},
+						})
+					</form>
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				@ui.Chart(ui.ChartProps{
+					ID:      "example-chart",
+					Class:   "h-64",
+					Label:   desc,
+					Headers: []string{tr(ctx, "Day"), tr(ctx, "Answered"), tr(ctx, "Missed")},
+					Rows:    chartRows(labels, answered, missed),
+					Options: opts,
+				})
+			}
+		}
+	</div>
+}
+
+templ chartAreaLegend() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Answered and missed calls, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+				{
+					"name":      tr(ctx, "Missed"),
+					"type":      "line",
+					"data":      chartMissed6,
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a legend"),
+		desc,
+		tr(ctx, "52 missed calls in June, the fewest this year."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered"), tr(ctx, "Missed")},
+			Rows:    chartRows(months, chartAnswered6, chartMissed6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaLinear() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Calls answered, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with straight lines"),
+		desc,
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaOutline() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Answered and missed calls, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+				{
+					"name":      tr(ctx, "Missed"),
+					"type":      "line",
+					"data":      chartMissedHigh6,
+					"smooth":    true,
+					"symbol":    "none",
+					"lineStyle": map[string]any{"width": 2},
+					"areaStyle": map[string]any{},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area with a light fill"),
+		desc,
+		tr(ctx, "122 missed calls in June, the fewest this year."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Fill:    "outline",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered"), tr(ctx, "Missed")},
+			Rows:    chartRows(months, chartAnswered6, chartMissedHigh6),
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaPercent() {
+	{{
+		months := chartMonths(ctx, 6)
+		staff := []int{69, 68, 55, 59, 52, 50}
+		assistant := make([]int, len(staff))
+		rows := make([][]any, len(months))
+		for i, s := range staff {
+			assistant[i] = 100 - s
+			rows[i] = []any{months[i], strconv.Itoa(s) + "%", strconv.Itoa(assistant[i]) + "%"}
+		}
+		desc := tr(ctx, "Share of the answered calls, by month")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis", "valueKind": "percent"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 32},
+			"legend":  map[string]any{"bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "max": 100, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Staff"),
+					"type":      "line",
+					"data":      staff,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+				{
+					"name":      tr(ctx, "Assistant"),
+					"type":      "line",
+					"data":      assistant,
+					"stack":     "calls",
+					"smooth":    true,
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.35},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Stacked area, as shares"),
+		desc,
+		tr(ctx, "The assistant took half of the calls in June."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Staff"), tr(ctx, "Assistant")},
+			Rows:    rows,
+			Options: opts,
+		},
+	)
+}
+
+templ chartAreaStep() {
+	{{
+		months := chartMonths(ctx, 6)
+		desc := tr(ctx, "Calls answered, January to June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "axis"},
+			"grid":    map[string]any{"left": 16, "right": 16, "top": 12, "bottom": 0},
+			"xAxis":   map[string]any{"type": "category", "data": months, "boundaryGap": false, "axisLine": map[string]any{"show": false}},
+			"yAxis":   map[string]any{"type": "value", "splitNumber": 3, "axisLabel": map[string]any{"show": false}},
+			"series": []map[string]any{
+				{
+					"name":      tr(ctx, "Answered"),
+					"type":      "line",
+					"data":      chartAnswered6,
+					"step":      "middle",
+					"symbol":    "none",
+					"areaStyle": map[string]any{"opacity": 0.25},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Area in steps"),
+		desc,
+		tr(ctx, "702 calls in June, 10% more than in May."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-56",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Month"), tr(ctx, "Answered")},
+			Rows:    chartRows(months, chartAnswered6),
+			Options: opts,
+		},
+	)
+}

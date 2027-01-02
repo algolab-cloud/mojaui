@@ -1,0 +1,39 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["progress"] = func(name string) templ.Component {
+		switch name {
+		case "indeterminate":
+			return ui.Progress(ui.ProgressProps{Label: "Loading", Animate: true})
+		case "complete animated":
+			return ui.Progress(ui.ProgressProps{
+				Value:   new(100.0),
+				Label:   "Done",
+				Animate: true,
+				Class:   "max-w-xs",
+				Attrs:   templ.Attributes{"id": "p1"},
+			})
+		case "clamped below":
+			return ui.Progress(ui.ProgressProps{Value: new(-5.0), Label: "Low"})
+		case "clamped above":
+			return ui.Progress(ui.ProgressProps{Value: new(150.0), Max: 100, Label: "High"})
+		case "custom max fractional":
+			return ui.Progress(ui.ProgressProps{Value: new(1.0), Max: 3, Label: "Third"})
+		}
+		parts := strings.Fields(name)
+		if len(parts) == 2 {
+			return ui.Progress(ui.ProgressProps{
+				Value: new(45.0),
+				Size:  parts[0],
+				Tone:  parts[1],
+				Label: "Progress",
+			})
+		}
+		return nil
+	}
+}

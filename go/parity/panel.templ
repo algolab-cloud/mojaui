@@ -1,0 +1,41 @@
+package parity
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["panel"] = func(name string) templ.Component {
+		switch {
+		case strings.HasPrefix(name, "heading "):
+			return panelHeadingCase(strings.TrimPrefix(name, "heading "))
+		case name == "flush":
+			return panelFlushCase()
+		case name == "band no note":
+			return ui.Band(ui.BandProps{Title: "Section", Class: "my-2"})
+		case name == "facts columns":
+			return ui.Facts(ui.FactsProps{
+				Layout: "columns",
+				Rows: []ui.FactsRow{
+					{Label: "A", Value: "1"},
+					{Label: "B", Value: "2"},
+				},
+			})
+		}
+		return nil
+	}
+}
+
+templ panelHeadingCase(h string) {
+	@ui.Panel(ui.PanelProps{Heading: h, Header: &ui.PanelHeader{Title: "Summary"}}) {
+		Body
+	}
+}
+
+templ panelFlushCase() {
+	@ui.Panel(ui.PanelProps{Flush: true, Header: &ui.PanelHeader{Title: "Table"}}) {
+		Rows
+	}
+}

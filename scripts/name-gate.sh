@@ -27,12 +27,12 @@ d3=" direct"
 others="${a1}${a2}|${c1}${c2}|${d1}${d2}${d3}"
 
 # One of the names is also the Kiswahili word for the sea. Only in the names of the emoji, which
-# are data of Unicode, and in their built copy it may stand; the other names may not.
+# are data of Unicode, and in their built copies it may stand; the other names may not.
 words=()
 while IFS= read -r file; do
   words+=("$file")
 done < <(git grep -lF --untracked -e "uso unaokenua|kenua|kukenua" -- \
-  js/src/shared/emoji_sw.js 'priv/static/moja_ui/chunk-*.js' || true)
+  js/src/shared/emoji_sw.js 'priv/static/moja_ui/chunk-*.js' 'go/moja/js/widgets/chunk-*.js' || true)
 
 # search PATTERN PATHSPEC…: prints the hits; says whether there were any
 found=0

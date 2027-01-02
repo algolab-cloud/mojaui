@@ -1,0 +1,228 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarColumnsSection is one icon section in the narrow first column.
+type SidebarColumnsSection struct {
+	ID    string
+	Label string
+	Icon  string
+}
+
+// SidebarColumnsEntry is one row in the second column's list.
+type SidebarColumnsEntry struct {
+	Title   string
+	Sub     string
+	Value   string
+	Unread  bool
+	Current bool
+	Href    string
+	Patch   string
+}
+
+// SidebarColumnsProps configures a two-column sidebar: section icons beside a filtered list.
+type SidebarColumnsProps struct {
+	ID       string
+	Sections []SidebarColumnsSection
+	Section  string
+	// OnSection is required; it sends the chosen section's id.
+	OnSection moja.JS
+	Entries   []SidebarColumnsEntry
+	// Search is the current query; nil omits the search field.
+	Search   *string
+	OnSearch moja.JS
+	// Unread toggles unread-only filtering; nil omits the switch.
+	Unread       *bool
+	OnUnread     moja.JS
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarColumns renders a page with a two-column sidebar of sections and entries.
+func SidebarColumns(p SidebarColumnsProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarColumns: needs an ID"))
+	case p.OnSection.IsZero():
+		return failed(errors.New("SidebarColumns: needs OnSection"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		if title := sidebarColumnsTitle(p.Sections, p.Section); title != "" {
+			crumbs = []PagePathItem{{Label: title}}
+		}
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Collapsible:  "icon",
+		Width:        "22rem",
+		NoLandmark:   true,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarColumnsNav(p, sb)
+		},
+	})
+}
+
+func sidebarColumnsTitle(sections []SidebarColumnsSection, id string) string {
+	for _, s := range sections {
+		if s.ID == id {
+			return s.Label
+		}
+	}
+	return ""
+}
+
+func sidebarColumnsPress(onSection moja.JS, sidebarID string, mobile bool) moja.JS {
+	if mobile {
+		return onSection
+	}
+	return onSection.Then(moja.Open(sidebarID))
+}
+
+templ sidebarColumnsUnreadBadge() {
+	@Badge(BadgeProps{Variant: "secondary"}) {
+		{ moja.T(ctx, "Unread") }
+	}
+}
+
+templ sidebarColumnsNav(p SidebarColumnsProps, sb SidebarContext) {
+	<div class={ moja.CN("flex min-h-0 flex-1", when(sb.Mobile, "flex-col")) }>
+		<nav
+			aria-label={ or(p.Label, moja.T(ctx, "Sections")) }
+			class={ moja.CN(
+				"flex shrink-0 flex-col gap-1 p-2",
+				when(!sb.Mobile, "w-(--sidebar-width-icon) group-data-[collapsible=offcanvas]:hidden"),
+				when(!sb.Mobile, "border-e border-sidebar-border group-data-[collapsible=icon]:border-e-0"),
+				when(sb.Mobile, "border-b border-sidebar-border"),
+			) }
+		>
+			for _, s := range p.Sections {
+				<button
+					type="button"
+					id={ p.ID + "-section-" + s.ID + sb.Suffix }
+					if !sb.Mobile {
+						title={ s.Label }
+					}
+					if s.ID == p.Section {
+						aria-current="true"
+					}
+					{ moja.OnClick(sidebarColumnsPress(p.OnSection, p.ID+"-sidebar", sb.Mobile))... }
+					phx-value-id={ s.ID }
+					class={ moja.CN(
+						"flex items-center gap-2 rounded-md text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current]:bg-sidebar-accent aria-[current]:font-medium aria-[current]:text-sidebar-accent-foreground",
+						when(sb.Mobile, "h-10 px-2"),
+						when(!sb.Mobile, "size-8 justify-center"),
+					) }
+				>
+					@Icon(IconProps{Name: s.Icon})
+					<span class={ when(!sb.Mobile, "sr-only") }>{ s.Label }</span>
+				</button>
+			}
+		</nav>
+		<div
+			id={ p.ID + "-list" + sb.Suffix }
+			data-slot="section-list"
+			class={ moja.CN(
+				"flex min-w-0 flex-1 flex-col",
+				when(!sb.Mobile, "group-data-[collapsible=icon]:hidden"),
+			) }
+		>
+			<div class="flex flex-col gap-2 p-3">
+				<div class="flex min-h-8 items-center justify-between gap-2">
+					<h2 class="truncate text-sm font-medium">{ sidebarColumnsTitle(p.Sections, p.Section) }</h2>
+					if p.Unread != nil {
+						<label class="flex shrink-0 items-center gap-2 text-xs max-md:min-h-10">
+							{ moja.T(ctx, "Unread only") }
+							@Switch(SwitchProps{
+								Control:       Control{ID: p.ID + "-unread" + sb.Suffix},
+								Checked:       *p.Unread,
+								NoHiddenInput: true,
+								Attrs:         moja.OnClick(p.OnUnread),
+							})
+						</label>
+					}
+				</div>
+				if p.Search != nil {
+					<form
+						id={ p.ID + "-search" + sb.Suffix }
+						{ moja.On("change", p.OnSearch)... }
+						{ moja.On("submit", p.OnSearch)... }
+					>
+						@Input(InputProps{
+							Control: Control{ID: p.ID + "-q" + sb.Suffix, Name: "q", Value: *p.Search},
+							Type:    "search",
+							Class:   "h-8 bg-background max-md:h-10",
+							Attrs: templ.Attributes{
+								"aria-label":   moja.T(ctx, "Search"),
+								"placeholder":  moja.T(ctx, "Search"),
+								"phx-debounce": "300",
+							},
+						})
+					</form>
+				}
+			</div>
+			if len(p.Entries) == 0 {
+				<p class="px-3 py-2 text-sm text-muted-foreground">
+					{ moja.T(ctx, "Nothing yet") }
+				</p>
+			} else {
+				@DataList(DataListProps{Unframed: true, Class: "border-t border-sidebar-border"}) {
+					for _, e := range p.Entries {
+						{{
+							var footer templ.Component
+							if e.Unread {
+								footer = sidebarColumnsUnreadBadge()
+							}
+						}}
+						@DataListItem(DataListItemProps{
+							Class:       "px-3",
+							Title:       e.Title,
+							Value:       e.Value,
+							Sub:         e.Sub,
+							Current:     e.Current,
+							Href:        e.Href,
+							Patch:       e.Patch,
+							FooterStart: footer,
+						})
+					}
+				}
+			}
+		</div>
+	</div>
+}

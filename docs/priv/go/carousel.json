@@ -1,0 +1,291 @@
+{
+ "examples": {
+  "autoplay": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselAutoplay() Example { return &carouselAutoplay{} }\n\ntype carouselAutoplay struct{ count int }\n\nfunc (c *carouselAutoplay) tick(n int) { c.count = n }\n\ntempl (c *carouselAutoplay) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"flex w-full min-w-0 justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:       \"carousel-autoplay\",\n\t\t\tLabel:    \"Photos that change by themselves\",\n\t\t\tAutoplay: new(3000),\n\t\t\tLoop:     true,\n\t\t\tClass:    \"w-full min-w-0 max-w-xs\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-3xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPlay(ui.CarouselPlayProps{})\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselBasic() Example { return &carouselBasic{} }\n\ntype carouselBasic struct{ count int }\n\nfunc (c *carouselBasic) tick(n int) { c.count = n }\n\ntempl (c *carouselBasic) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"flex w-full min-w-0 items-center justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-basic\",\n\t\t\tLabel: \"Photos\",\n\t\t\tClass: \"w-full min-w-0 max-w-xs\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-4xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "dots": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselDots() Example { return &carouselDots{} }\n\ntype carouselDots struct{ count int }\n\nfunc (c *carouselDots) tick(n int) { c.count = n }\n\ntempl (c *carouselDots) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"w-full max-w-xs p-6\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-dots\",\n\t\t\tLabel: \"Photos with dots\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t<span class=\"text-4xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselDots(ui.CarouselDotsProps{Count: 5})\n\t\t}\n\t</div>\n}\n",
+  "loop": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselLoop() Example { return &carouselLoop{} }\n\ntype carouselLoop struct{ count int }\n\nfunc (c *carouselLoop) tick(n int) { c.count = n }\n\ntempl (c *carouselLoop) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"flex w-full min-w-0 justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-loop\",\n\t\t\tLabel: \"Photos in a circle\",\n\t\t\tLoop:  true,\n\t\t\tClass: \"w-full min-w-0 max-w-md sm:[--per-view:3]\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 6; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-3xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl carouselRtl() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex w-full min-w-0 items-center justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-rtl\",\n\t\t\tLabel: \"Photos from right to left\",\n\t\t\tClass: \"w-full min-w-0 max-w-xs\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-4xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "server_index": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselServerIndex() Example { return &carouselServerIndex{} }\n\ntype carouselServerIndex struct{ index, changes int }\n\nfunc (c *carouselServerIndex) handle(e *Event) {\n\tif e.Name == \"moved\" {\n\t\tc.index = e.int(\"value\")\n\t\tc.changes++\n\t}\n}\n\ntempl (c *carouselServerIndex) view() {\n\t<div id=\"example\" class=\"flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:       \"carousel-server\",\n\t\t\tLabel:    \"Reports\",\n\t\t\tClass:    \"w-full min-w-0 max-w-xs\",\n\t\t\tOnChange: moja.Post(\"moved\"),\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-4xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t\t<p id=\"carousel-server-index\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Slide %v, %v updates\", c.index, c.changes) }\n\t\t</p>\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl carouselSizes() {\n\t<div id=\"example\" class=\"flex w-full min-w-0 items-center justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-sizes\",\n\t\t\tLabel: \"Gallery\",\n\t\t\tClass: \"w-full min-w-0 max-w-sm [--carousel-gap:0.25rem]\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 6; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{Class: \"basis-1/3\"}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-3xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "spacing": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl carouselSpacing() {\n\t<div id=\"example\" class=\"flex w-full min-w-0 justify-center p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:    \"carousel-spacing\",\n\t\t\tLabel: \"Numbers\",\n\t\t\tClass: \"w-full max-w-xs\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{Class: \"-ms-2\"}) {\n\t\t\t\tfor n := 1; n <= 8; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{Class: \"basis-1/3 ps-2\"}) {\n\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border text-xl font-semibold\">\n\t\t\t\t\t\t\t{ strconv.Itoa(n) }\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n",
+  "start": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCarouselStart() Example { return &carouselStart{slide: 2} }\n\ntype carouselStart struct{ slide, count int }\n\nfunc (c *carouselStart) tick(n int) { c.count = n }\n\nfunc (c *carouselStart) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"moved\":\n\t\tc.slide = e.int(\"value\")\n\tcase \"first\":\n\t\tc.slide = 0\n\t}\n}\n\ntempl (c *carouselStart) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(c.count) } class=\"flex w-full min-w-0 flex-col items-center gap-4 p-6 px-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:       \"carousel-start\",\n\t\t\tLabel:    \"Strip of photos\",\n\t\t\tValue:    new(c.slide),\n\t\t\tAlign:    \"center\",\n\t\t\tOnChange: moja.Post(\"moved\"),\n\t\t\tClass:    \"w-full min-w-0 max-w-sm\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{Class: \"basis-3/5\"}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex aspect-square items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-3xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t<p id=\"carousel-start-slide\" class=\"text-sm text-muted-foreground tabular-nums\">\n\t\t\t\t{ fmt.Sprintf(\"Slide %v of 5\", c.slide+1) }\n\t\t\t</p>\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"carousel-start-first\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"first\")),\n\t\t\t}) {\n\t\t\t\tBack to the first\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "thumbnails": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl carouselThumbnails() {\n\t<div id=\"example\" class=\"w-full max-w-md p-6\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:     \"carousel-thumbnails\",\n\t\t\tLabel:  \"Photos with small pictures\",\n\t\t\tAlign:  \"center\",\n\t\t\tEffect: \"scale\",\n\t\t\tClass:  \"[--per-view:1.5]\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{}) {\n\t\t\t\t\t\t<div class=\"flex aspect-video items-center justify-center rounded-xl border bg-card text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t<span class=\"text-4xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselThumbnails(ui.CarouselThumbnailsProps{}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselThumbnail(ui.CarouselThumbnailProps{Index: n - 1, Hover: \"grow\", Class: \"size-10\"}) {\n\t\t\t\t\t\t<span class=\"flex size-full items-center justify-center bg-card text-sm font-medium\">\n\t\t\t\t\t\t\t{ strconv.Itoa(n) }\n\t\t\t\t\t\t</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl carouselVertical() {\n\t<div id=\"example\" class=\"flex items-center justify-center px-6 py-16\">\n\t\t@ui.Carousel(ui.CarouselProps{\n\t\t\tID:          \"carousel-vertical\",\n\t\t\tOrientation: \"vertical\",\n\t\t\tLabel:       \"News\",\n\t\t\tClass:       \"w-full max-w-xs [--carousel-gap:0.25rem]\",\n\t\t}) {\n\t\t\t@ui.CarouselContent(ui.PartProps{Class: \"h-[200px]\"}) {\n\t\t\t\tfor n := 1; n <= 5; n++ {\n\t\t\t\t\t@ui.CarouselItem(ui.CarouselItemProps{Class: \"basis-1/2\"}) {\n\t\t\t\t\t\t<div class=\"p-1\">\n\t\t\t\t\t\t\t<div class=\"flex items-center justify-center rounded-xl border bg-card p-6 text-card-foreground shadow-sm\">\n\t\t\t\t\t\t\t\t<span class=\"text-3xl font-semibold\">{ strconv.Itoa(n) }</span>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CarouselPrevious(ui.CarouselNavProps{})\n\t\t\t@ui.CarouselNext(ui.CarouselNavProps{})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Carousel",
+   "call": "Carousel(p CarouselProps)",
+   "doc": "Carousel is a region that holds slides and navigation controls.",
+   "props": "CarouselProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required by the hook."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (default) or vertical."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is aria-label on the carousel region."
+    },
+    {
+     "name": "Value",
+     "type": "*int",
+     "doc": "Value is the 0-based slide index to show. Changing it moves the carousel without sending an event back."
+    },
+    {
+     "name": "PerView",
+     "type": "int",
+     "doc": "PerView is how many slides are visible at once (1..6, default 1)."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (default) or center."
+    },
+    {
+     "name": "Effect",
+     "type": "string",
+     "doc": "none (default), dim, or scale."
+    },
+    {
+     "name": "Loop",
+     "type": "bool",
+     "doc": "Loop wraps around after the last slide."
+    },
+    {
+     "name": "Autoplay",
+     "type": "*int",
+     "doc": "Autoplay advances slides automatically after this many milliseconds."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent when the slide in view changes, with parameters id and value."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselContent",
+   "call": "CarouselContent(p PartProps)",
+   "doc": "CarouselContent is the scrolling row or column of slides.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselItem",
+   "call": "CarouselItem(p CarouselItemProps)",
+   "doc": "CarouselItem is one slide inside CarouselContent.",
+   "props": "CarouselItemProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label replaces the browser-generated \"1 of 5\" aria-label."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselPrevious",
+   "call": "CarouselPrevious(p CarouselNavProps)",
+   "doc": "CarouselPrevious is the button that moves to the previous slide.",
+   "props": "CarouselNavProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselNext",
+   "call": "CarouselNext(p CarouselNavProps)",
+   "doc": "CarouselNext is the button that moves to the next slide.",
+   "props": "CarouselNavProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselDots",
+   "call": "CarouselDots(p CarouselDotsProps)",
+   "doc": "CarouselDots draws a dot or line for each slide stop.",
+   "props": "CarouselDotsProps",
+   "fields": [
+    {
+     "name": "Count",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "dot (default) or line."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselThumbnails",
+   "call": "CarouselThumbnails(p CarouselThumbnailsProps)",
+   "doc": "CarouselThumbnails is a group of small preview buttons for the slides.",
+   "props": "CarouselThumbnailsProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselThumbnail",
+   "call": "CarouselThumbnail(p CarouselThumbnailProps)",
+   "doc": "CarouselThumbnail is a preview button that jumps to slide Index.",
+   "props": "CarouselThumbnailProps",
+   "fields": [
+    {
+     "name": "Index",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or grow."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CarouselPlay",
+   "call": "CarouselPlay(p CarouselPlayProps)",
+   "doc": "CarouselPlay toggles autoplay on a carousel.",
+   "props": "CarouselPlayProps",
+   "fields": [
+    {
+     "name": "StopLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "PlayLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

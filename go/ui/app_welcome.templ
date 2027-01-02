@@ -1,0 +1,225 @@
+package ui
+
+import (
+	"errors"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AppWelcomeStep is one onboarding step in AppWelcome.
+type AppWelcomeStep struct {
+	ID          string
+	Title       string
+	Description string
+	Action      string
+	Icon        string
+	Note        string
+	Done        bool
+	Href        string
+	Patch       string
+}
+
+// AppWelcomeProps configures an onboarding welcome page with a checklist of steps.
+type AppWelcomeProps struct {
+	// ID is required; part ids derive from it.
+	ID string
+	// Title is required.
+	Title       string
+	Description string
+	Steps       []AppWelcomeStep
+	OnStep      moja.JS
+	OnSkip      moja.JS
+	ReadyTitle  string
+	Loading     bool
+	Logo        templ.Component
+	Help        templ.Component
+	Ready       templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// AppWelcome renders an onboarding checklist with progress, next-step highlight, and ready banner.
+func AppWelcome(p AppWelcomeProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("AppWelcome: needs an ID"))
+	case p.Title == "":
+		return failed(errors.New("AppWelcome: needs a Title"))
+	}
+	return appWelcome(p)
+}
+
+func appWelcomeStepButtonProps(p AppWelcomeProps, step AppWelcomeStep, current bool) ButtonProps {
+	variant := "outline"
+	if current {
+		variant = "default"
+	}
+	bp := ButtonProps{
+		ID:      p.ID + "-step-" + step.ID + "-button",
+		Variant: variant,
+		Size:    "sm",
+		Class:   "self-center max-sm:ms-12 max-sm:h-10",
+	}
+	switch {
+	case step.Patch != "":
+		bp.Patch = step.Patch
+	case step.Href != "":
+		bp.Href = step.Href
+	default:
+		bp.Attrs = moja.Attrs(
+			moja.OnClick(p.OnStep),
+			templ.Attributes{"phx-value-id": step.ID},
+		)
+	}
+	return bp
+}
+
+templ appWelcome(p AppWelcomeProps) {
+	{{
+		done := 0
+		now := ""
+		for _, step := range p.Steps {
+			if step.Done {
+				done++
+			} else if now == "" {
+				now = step.ID
+			}
+		}
+		count := len(p.Steps)
+		summary := moja.T(ctx, "%{done} of %{count} done", "done", done, "count", count)
+		progressVal := float64(done)
+		progressMax := float64(max(count, 1))
+	}}
+	<div
+		id={ p.ID }
+		data-slot="app-welcome"
+		if p.Loading {
+			aria-busy="true"
+		}
+		class={ moja.CN("mx-auto flex w-full max-w-2xl flex-col gap-8 p-4 py-10 md:p-6 md:py-16", p.Class) }
+		{ p.Attrs... }
+	>
+		<div class="grid gap-2">
+			if p.Logo != nil {
+				<div class="mb-2 flex">
+					@p.Logo
+				</div>
+			}
+			<h1 class="text-2xl font-semibold tracking-tight text-balance">{ p.Title }</h1>
+			if p.Description != "" {
+				<p class="text-muted-foreground">{ p.Description }</p>
+			}
+		</div>
+		if p.Loading {
+			<div class="space-y-6">
+				<span role="status" class="sr-only">{ moja.T(ctx, "Loading") }</span>
+				@Skeleton(SkeletonProps{Class: "h-2 w-full"})
+				for range 4 {
+					<div class="flex gap-4">
+						@Skeleton(SkeletonProps{Class: "size-8 shrink-0"})
+						<div class="grid flex-1 gap-2">
+							@Skeleton(SkeletonProps{Class: "h-4 w-40"})
+							@Skeleton(SkeletonProps{Class: "h-4 w-full"})
+						</div>
+					</div>
+				}
+			</div>
+		}
+		if !p.Loading {
+			<div class="grid gap-3">
+				<div class="flex items-center justify-between gap-4 text-sm">
+					<p id={ p.ID + "-summary" } role="status" class="font-medium tabular-nums">{ summary }</p>
+					if !p.OnSkip.IsZero() && now != "" {
+						@Button(ButtonProps{
+							ID:      p.ID + "-skip",
+							Variant: "ghost",
+							Size:    "sm",
+							Class:   "-me-3 text-muted-foreground max-sm:h-10",
+							Attrs:   moja.OnClick(p.OnSkip),
+						}) {
+							{ moja.T(ctx, "Do this later") }
+						}
+					}
+				</div>
+				@Progress(ProgressProps{
+					Value: &progressVal,
+					Max:   progressMax,
+					Label: summary,
+				})
+			</div>
+		}
+		if !p.Loading && now == "" {
+			<div id={ p.ID + "-ready" } class="flex flex-wrap items-center gap-4 rounded-lg bg-muted p-4">
+				@Icon(IconProps{Name: "circle-check", Class: "size-6 text-success"})
+				<p class="min-w-0 flex-1 font-medium">
+					{ or(p.ReadyTitle, moja.T(ctx, "Everything is ready")) }
+				</p>
+				if p.Ready != nil {
+					@p.Ready
+				}
+			</div>
+		}
+		if !p.Loading {
+			<ol class="divide-y border-y">
+				for idx, step := range p.Steps {
+					{{
+						current := step.ID == now
+						badgeCls := "text-muted-foreground"
+						if step.Done {
+							badgeCls = "border-transparent bg-muted text-muted-foreground"
+						} else if current {
+							badgeCls = "border-transparent bg-primary text-primary-foreground"
+						}
+					}}
+					<li
+						id={ p.ID + "-step-" + step.ID }
+						if current {
+							aria-current="step"
+						}
+						class="flex gap-4 py-5 max-sm:flex-wrap"
+					>
+						<span class={ moja.CN("grid size-8 shrink-0 place-items-center rounded-md border text-sm font-medium tabular-nums", badgeCls) }>
+							if step.Done {
+								@Icon(IconProps{Name: "check"})
+							} else if step.Icon != "" {
+								@Icon(IconProps{Name: step.Icon})
+							} else {
+								<span aria-hidden="true">{ strconv.Itoa(idx + 1) }</span>
+							}
+						</span>
+						<div class="grid min-w-0 flex-1 gap-1 self-center max-sm:basis-[calc(100%-3rem)]">
+							<h2 class={ "text-sm font-medium", templ.KV("text-muted-foreground", step.Done) }>
+								{ step.Title }
+								if step.Done {
+									<span class="sr-only">{ moja.T(ctx, "Done") }</span>
+								}
+								if step.Note != "" && !step.Done {
+									<span class="ms-1 font-normal whitespace-nowrap text-muted-foreground">
+										{ step.Note }
+									</span>
+								}
+							</h2>
+							if step.Description != "" && !step.Done {
+								<p class="text-sm text-muted-foreground">
+									{ step.Description }
+								</p>
+							}
+						</div>
+						if !step.Done {
+							@Button(appWelcomeStepButtonProps(p, step, current)) {
+								{ step.Action }
+							}
+						}
+					</li>
+				}
+			</ol>
+		}
+		if p.Help != nil {
+			<div class="grid gap-3">
+				<h2 class="text-sm font-medium">{ moja.T(ctx, "Need help?") }</h2>
+				@p.Help
+			</div>
+		}
+	</div>
+}

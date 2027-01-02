@@ -1,0 +1,33 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_up_email"] = func(name string) templ.Component {
+		switch name {
+		case "email default":
+			return ui.SignUpEmail(ui.SignUpEmailProps{
+				ID:       "sue",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("send"),
+				OnChange: moja.Post("keep"),
+			})
+		case "custom title and sent":
+			return ui.SignUpEmail(ui.SignUpEmailProps{
+				ID:       "sue",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				Step:     "sent",
+				Title:    "Join",
+				OnSubmit: moja.Post("send"),
+				OnResend: moja.Post("again"),
+				OnBack:   moja.Post("back"),
+			})
+		}
+		return nil
+	}
+}

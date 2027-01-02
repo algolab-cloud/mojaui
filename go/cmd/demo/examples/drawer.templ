@@ -1,0 +1,756 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"math"
+	"net/url"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+func init() {
+	live("drawer/basic", func() Example { return &drawerBasic{goal: 350} })
+	live("drawer/demo", func() Example { return &drawerDemo{targetCount: 60} })
+	live("drawer/form", func() Example { return &drawerForm{} })
+	live("drawer/nested", func() Example { return &drawerNested{name: "Amani"} })
+	live("drawer/responsive", func() Example { return &drawerResponsive{name: "Neema", email: "neema@example.com"} })
+	static("drawer/rtl", drawerRTL)
+	static("drawer/scrollable", drawerScrollable)
+	live("drawer/server_open", func() Example { return &drawerServerOpen{} })
+	static("drawer/sides", drawerSides)
+	live("drawer/snap_points", func() Example { return &drawerSnapPoints{height: "0.4"} })
+	static("drawer/tall", drawerTall)
+}
+
+type drawerBasic struct {
+	goal int
+}
+
+func (d *drawerBasic) handle(e *Event) {
+	switch e.Name {
+	case "less":
+		d.goal = max(200, d.goal-10)
+	case "more":
+		d.goal = min(400, d.goal+10)
+	}
+}
+
+templ (d *drawerBasic) view() {
+	<div id="example">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-basic"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-basic", Variant: "outline"}) {
+				{ tr(ctx, "Open drawer") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-basic"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-basic"}) {
+							{ tr(ctx, "Move goal") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-basic"}) {
+							{ tr(ctx, "Set your daily activity goal.") }
+						}
+					}
+					<div class="p-4 pb-0">
+						<div class="flex items-center justify-center gap-2">
+							@ui.Button(ui.ButtonProps{
+								ID:       "drawer-basic-less",
+								Variant:  "outline",
+								Size:     "icon",
+								Class:    "size-8 shrink-0 rounded-full",
+								Label:    tr(ctx, "Decrease"),
+								Disabled: d.goal <= 200,
+								Attrs:    moja.OnClick(moja.Post("less")),
+							}) {
+								@ui.Icon(ui.IconProps{Name: "minus"})
+							}
+							<div class="flex-1 text-center">
+								<div id="drawer-basic-goal" class="text-7xl font-bold tracking-tighter">
+									{ strconv.Itoa(d.goal) }
+								</div>
+								<div class="text-[0.70rem] text-muted-foreground uppercase">
+									{ tr(ctx, "Calories a day") }
+								</div>
+							</div>
+							@ui.Button(ui.ButtonProps{
+								ID:       "drawer-basic-more",
+								Variant:  "outline",
+								Size:     "icon",
+								Class:    "size-8 shrink-0 rounded-full",
+								Label:    tr(ctx, "Increase"),
+								Disabled: d.goal >= 400,
+								Attrs:    moja.OnClick(moja.Post("more")),
+							}) {
+								@ui.Icon(ui.IconProps{Name: "plus"})
+							}
+						</div>
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-basic", ID: "drawer-basic-submit"}) {
+							@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+								{ tr(ctx, "Submit") }
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-basic"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+type drawerForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values
+	count       int
+}
+
+func (d *drawerForm) tick(n int) { d.count = n }
+
+func (d *drawerForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		d.open = e.get("open") == "true"
+	case "validate":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	case "save":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(d.errors(e.ctx, true)) == 0 {
+			d.open, d.saved, d.form = false, d.name, nil
+		}
+	}
+}
+
+func (d *drawerForm) errors(ctx context.Context, force bool) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)
+	if (force || moja.Used(d.form, "profile[name]")) && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{tr(ctx, "Name must be at least 2 characters.")}
+	}
+	if (force || moja.Used(d.form, "profile[email]")) && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{tr(ctx, "Enter a valid email address.")}
+	}
+	return errs
+}
+
+templ (d *drawerForm) view() {
+	{{ errs := d.errors(ctx, false) }}
+	{{ name := ui.FieldProps{ID: "drawer-form-name", Name: "profile[name]", Value: d.name, Label: tr(ctx, "Name"), Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "drawer-form-email", Name: "profile[email]", Value: d.email, Label: tr(ctx, "Email"), Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-form", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-form", Variant: "outline"}) {
+				{ tr(ctx, "Invite a member") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-form"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-form"}) {
+							{ tr(ctx, "Invite a member") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-form"}) {
+							{ tr(ctx, "The form is checked as you type.") }
+						}
+					}
+					<form
+						id="drawer-form-form"
+						class="grid gap-4 px-4"
+						{ moja.On("change", moja.Post("validate"))... }
+						{ moja.On("submit", moja.Post("save"))... }
+					>
+						@ui.Field(name) {
+							@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+						}
+						@ui.Field(email) {
+							@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+						}
+						<p id="drawer-form-tick" class="text-xs text-muted-foreground">
+							{ tr(ctx, "Server updates: %{count}", "count", d.count) }
+						</p>
+					</form>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "drawer-form-form"}}) {
+							{ tr(ctx, "Send invite") }
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-form"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+		<p id="drawer-form-state" class="text-sm text-muted-foreground">
+			if d.open {
+				{ tr(ctx, "The server sees the drawer open.") }
+			} else {
+				{ tr(ctx, "The server sees the drawer closed.") }
+			}
+		</p>
+		if d.saved != "" {
+			<p id="drawer-form-saved" class="text-sm">
+				{ tr(ctx, "Invited %{name}.", "name", d.saved) }
+			</p>
+		}
+	</div>
+}
+
+type drawerNested struct {
+	count int
+	name  string
+}
+
+func (d *drawerNested) tick(n int) { d.count = n }
+
+func (d *drawerNested) handle(e *Event) {
+	if e.Name == "rename" {
+		d.name = e.get("name")
+	}
+}
+
+templ (d *drawerNested) view() {
+	{{ nameField := ui.FieldProps{ID: "drawer-inner-name", Name: "name", Value: d.name, Label: tr(ctx, "Name")} }}
+	<div id="example" data-tick={ strconv.Itoa(d.count) } class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-outer"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-outer", Variant: "outline"}) {
+				{ tr(ctx, "Account") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-outer"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-outer"}) {
+							{ tr(ctx, "Account") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-outer"}) {
+							{ tr(ctx, "How others see you.") }
+						}
+					}
+					<dl class="grid gap-3 p-4 text-sm">
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{ tr(ctx, "Name") }</dt>
+							<dd id="drawer-outer-name">{ d.name }</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{ tr(ctx, "Email") }</dt>
+							<dd>amani@example.com</dd>
+						</div>
+						<div class="flex justify-between gap-4">
+							<dt class="text-muted-foreground">{ tr(ctx, "Language") }</dt>
+							<dd>Kiswahili</dd>
+						</div>
+					</dl>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Drawer(ui.DrawerProps{ID: "drawer-inner"}) {
+							@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-inner"}) {
+								{ tr(ctx, "Change the name") }
+							}
+							@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-inner"}) {
+								<div class="mx-auto w-full max-w-sm">
+									@ui.DrawerHeader(ui.PartProps{}) {
+										@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-inner"}) {
+											{ tr(ctx, "Change the name") }
+										}
+									}
+									<form
+										id="drawer-inner-form"
+										class="p-4"
+										{ moja.On("change", moja.Post("rename"))... }
+										{ moja.On("submit", moja.Post("rename"))... }
+									>
+										@ui.Field(nameField) {
+											@ui.Input(ui.InputProps{Control: nameField.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+										}
+									</form>
+									@ui.DrawerFooter(ui.PartProps{}) {
+										@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-inner"}) {
+											@ui.Button(ui.ButtonProps{Class: "w-full"}) {
+												{ tr(ctx, "Close") }
+											}
+										}
+									}
+								</div>
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-outer"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								{ tr(ctx, "Close") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+type drawerResponsive struct {
+	count       int
+	open        bool
+	name, email string
+}
+
+func (d *drawerResponsive) tick(n int) { d.count = n }
+
+func (d *drawerResponsive) handle(e *Event) {
+	switch e.Name {
+	case "open":
+		d.open = e.get("open") == "true"
+	case "change":
+		d.name, d.email = e.get("name"), e.get("email")
+	case "save":
+		d.name, d.email, d.open = e.get("name"), e.get("email"), false
+	}
+}
+
+templ (d *drawerResponsive) view() {
+	{{ name := ui.FieldProps{ID: "drawer-responsive-name", Name: "name", Value: d.name, Label: tr(ctx, "Name")} }}
+	{{ email := ui.FieldProps{ID: "drawer-responsive-email", Name: "email", Value: d.email, Label: tr(ctx, "Email")} }}
+	<div id="example" data-tick={ strconv.Itoa(d.count) } class="p-6">
+		@ui.Drawer(ui.DrawerProps{
+			ID:           "drawer-responsive",
+			Desktop:      "dialog",
+			Open:         d.open,
+			OnOpenChange: moja.Post("open"),
+		}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-responsive", Variant: "outline"}) {
+				{ tr(ctx, "Edit profile") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-responsive", Size: "sm", Class: "max-h-[80vh]"}) {
+				@ui.DrawerHeader(ui.PartProps{}) {
+					@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						{ tr(ctx, "Edit profile") }
+					}
+					@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						{ tr(ctx, "Change your details, then save them.") }
+					}
+				}
+				<form
+					id="drawer-responsive-form"
+					class="grid gap-4 overflow-y-auto p-4"
+					{ moja.On("change", moja.Post("change"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+				@ui.DrawerFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "drawer-responsive-form"}}) {
+						{ tr(ctx, "Save changes") }
+					}
+					@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-responsive"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full md:order-first md:w-auto"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ drawerRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-rtl"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-rtl", Variant: "outline"}) {
+				{ tr(ctx, "Order summary") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							{ tr(ctx, "Order summary") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							{ tr(ctx, "Two items, delivered on Friday.") }
+						}
+					}
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-rtl"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								{ tr(ctx, "Confirm") }
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-rtl", ID: "drawer-rtl-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+type drawerServerOpen struct {
+	open   bool
+	closes int
+	count  int
+}
+
+func (d *drawerServerOpen) tick(n int) { d.count = n }
+
+func (d *drawerServerOpen) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		d.open = true
+	case "server-close":
+		d.open = false
+	case "open-change":
+		d.open = e.get("open") == "true"
+		if !d.open {
+			d.closes++
+		}
+	}
+}
+
+templ (d *drawerServerOpen) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "drawer-server-open",
+				Variant: "outline",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "drawer-server-open-client",
+				Variant: "ghost",
+				Attrs:   moja.OnClick(moja.Open("drawer-server")),
+			}) {
+				{ tr(ctx, "Open in the browser") }
+			}
+		</div>
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-server", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-server", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-server"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-server"}) {
+							{ tr(ctx, "Opened by the server") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-server"}) {
+							{ tr(ctx, "Server updates: %{count}", "count", d.count) }
+						}
+					}
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.Button(ui.ButtonProps{
+							ID:      "drawer-server-close",
+							Variant: "outline",
+							Attrs:   moja.OnClick(moja.Post("server-close")),
+						}) {
+							{ tr(ctx, "Close from the server") }
+						}
+						@ui.Button(ui.ButtonProps{
+							ID:    "drawer-server-close-client",
+							Attrs: moja.OnClick(moja.Close("drawer-server")),
+						}) {
+							{ tr(ctx, "Close in the browser") }
+						}
+					}
+				</div>
+			}
+		}
+		<p id="drawer-server-state" class="text-sm text-muted-foreground">
+			if d.open {
+				{ tr(ctx, "The server sees the drawer open.") }
+			} else {
+				{ tr(ctx, "The server sees the drawer closed.") }
+			}
+		</p>
+		<p id="drawer-server-closes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Closed by the person: %{count}", "count", d.closes) }
+		</p>
+	</div>
+}
+
+templ drawerSides() {
+	{{
+		sides := []struct{ side, label string }{
+			{"top", tr(ctx, "Top")},
+			{"end", tr(ctx, "End")},
+			{"bottom", tr(ctx, "Bottom")},
+			{"start", tr(ctx, "Start")},
+		}
+		hours := []struct{ days, hours string }{
+			{tr(ctx, "Monday to Friday"), "08:00–18:00"},
+			{tr(ctx, "Saturday"), "09:00–14:00"},
+			{tr(ctx, "Sunday"), tr(ctx, "Closed")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap justify-center gap-2 p-6">
+		for _, s := range sides {
+			@ui.Drawer(ui.DrawerProps{ID: "drawer-side-" + s.side, Side: s.side}) {
+				@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-side-" + s.side, Variant: "outline"}) {
+					{ s.label }
+				}
+				@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-side-" + s.side}) {
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							{ tr(ctx, "Opening hours") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							{ tr(ctx, "When someone answers the phone.") }
+						}
+					}
+					<dl class="grid gap-3 overflow-y-auto p-4 text-sm">
+						for _, h := range hours {
+							<div class="flex justify-between gap-4">
+								<dt class="text-muted-foreground">{ h.days }</dt>
+								<dd class="tabular-nums">{ h.hours }</dd>
+							</div>
+						}
+					</dl>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-side-" + s.side}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline", Class: "w-full"}) {
+								{ tr(ctx, "Close") }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type drawerSnapPoints struct {
+	count  int
+	height string
+}
+
+func (d *drawerSnapPoints) tick(n int) { d.count = n }
+
+func (d *drawerSnapPoints) handle(e *Event) {
+	if e.Name == "height" {
+		d.height = e.get("value")
+	}
+}
+
+func drawerSnapPercent(height string) int {
+	f, _ := strconv.ParseFloat(height, 64)
+	return int(math.Round(f * 100))
+}
+
+var drawerSnapBranches = []string{
+	"Arusha", "Bukoba", "Dodoma", "Iringa", "Kigoma", "Lindi", "Mbeya", "Morogoro",
+	"Moshi", "Mtwara", "Musoma", "Mwanza", "Njombe", "Singida", "Songea", "Tabora", "Tanga",
+}
+
+templ (d *drawerSnapPoints) view() {
+	<div id="example" data-tick={ strconv.Itoa(d.count) } class="flex flex-col items-center gap-3 p-6">
+		@ui.Drawer(ui.DrawerProps{
+			ID:           "drawer-snap",
+			SnapPoints:   []string{"0.4", "0.7", "1"},
+			SnapPoint:    d.height,
+			OnSnapChange: moja.Post("height"),
+		}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-snap", Variant: "outline"}) {
+				{ tr(ctx, "Show branches") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-snap", Size: "full", Handle: "button"}) {
+				<div class="mx-auto flex min-h-0 w-full max-w-sm flex-1 flex-col">
+					@ui.DrawerHeader(ui.PartProps{Class: "pt-0"}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-snap"}) {
+							{ tr(ctx, "Branches") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-snap"}) {
+							{ tr(ctx, "Pull up to see more of them.") }
+						}
+					}
+					<ul
+						id="drawer-snap-list"
+						tabindex="0"
+						aria-label={ tr(ctx, "Branches") }
+						class="min-h-0 flex-1 overflow-y-auto px-4 pb-4 text-sm outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring"
+					>
+						for i, name := range drawerSnapBranches {
+							<li class="flex items-center justify-between border-b py-3 last:border-b-0">
+								<span class="font-medium">{ name }</span>
+								<span class="text-muted-foreground tabular-nums">
+									{ tr(ctx, "%{count} calls", "count", 420-(i+1)*21) }
+								</span>
+							</li>
+						}
+					</ul>
+				</div>
+			}
+		}
+		<div class="flex items-center gap-3">
+			<p id="drawer-snap-height" class="text-sm text-muted-foreground tabular-nums">
+				{ tr(ctx, "Opens at %{percent}% of the screen", "percent", drawerSnapPercent(d.height)) }
+			</p>
+		</div>
+	</div>
+}
+
+type drawerDemo struct {
+	targetCount int
+}
+
+func (d *drawerDemo) handle(e *Event) {
+	if e.Name == "step" {
+		d.targetCount += e.int("by")
+	}
+}
+
+templ (d *drawerDemo) view() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-demo"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-demo", Variant: "outline"}) {
+				{ tr(ctx, "Set a target") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-demo"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-demo"}) {
+							{ tr(ctx, "Calls a day") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-demo"}) {
+							{ tr(ctx, "How many calls should the team answer?") }
+						}
+					}
+					<div class="flex items-center justify-center gap-6 p-4">
+						@ui.Button(ui.ButtonProps{
+							Variant:  "outline",
+							Size:     "icon",
+							Label:    tr(ctx, "Fewer"),
+							Disabled: d.targetCount <= 10,
+							Attrs:    moja.Attrs(moja.OnClick(moja.Post("step")), templ.Attributes{"phx-value-by": "-10"}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "minus"})
+						}
+						<p class="w-24 text-center text-5xl font-semibold tabular-nums" role="status">
+							{ strconv.Itoa(d.targetCount) }
+						</p>
+						@ui.Button(ui.ButtonProps{
+							Variant:  "outline",
+							Size:     "icon",
+							Label:    tr(ctx, "More"),
+							Disabled: d.targetCount >= 200,
+							Attrs:    moja.Attrs(moja.OnClick(moja.Post("step")), templ.Attributes{"phx-value-by": "10"}),
+						}) {
+							@ui.Icon(ui.IconProps{Name: "plus"})
+						}
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-demo"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								{ tr(ctx, "Save target") }
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-demo", ID: "drawer-demo-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ drawerScrollable() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-scrollable"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-scrollable", Variant: "outline"}) {
+				{ tr(ctx, "Pick a branch") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-scrollable"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							{ tr(ctx, "Branches") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							{ tr(ctx, "Choose where the call goes.") }
+						}
+					}
+					<ul
+						class="max-h-48 overflow-y-auto px-4 text-sm"
+						tabindex="0"
+						aria-label={ tr(ctx, "Branches") }
+					>
+						for n := 1; n <= 20; n++ {
+							<li class="border-b py-2 last:border-b-0">
+								{ tr(ctx, "Branch %{n}", "n", n) }
+							</li>
+						}
+					</ul>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-scrollable"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								{ tr(ctx, "Choose") }
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-scrollable", ID: "drawer-scrollable-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ drawerTall() {
+	<div id="example" class="p-6">
+		@ui.Drawer(ui.DrawerProps{ID: "drawer-tall"}) {
+			@ui.DrawerTrigger(ui.DrawerTriggerProps{For: "drawer-tall", Variant: "outline"}) {
+				{ tr(ctx, "Open tall drawer") }
+			}
+			@ui.DrawerContent(ui.DrawerContentProps{For: "drawer-tall", Class: "max-h-[95vh]"}) {
+				<div class="mx-auto w-full max-w-sm">
+					@ui.DrawerHeader(ui.PartProps{}) {
+						@ui.DrawerTitle(ui.DrawerPartProps{For: "drawer-tall"}) {
+							{ tr(ctx, "Notes") }
+						}
+						@ui.DrawerDescription(ui.DrawerPartProps{For: "drawer-tall"}) {
+							{ tr(ctx, "Room for a long note.") }
+						}
+					}
+					<div class="px-4">
+						@ui.Textarea(ui.TextareaProps{
+							Attrs: templ.Attributes{
+								"aria-label": tr(ctx, "Note"),
+								"rows":       "10",
+							},
+						})
+					</div>
+					@ui.DrawerFooter(ui.PartProps{}) {
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-tall"}) {
+							@ui.Button(ui.ButtonProps{}) {
+								{ tr(ctx, "Save") }
+							}
+						}
+						@ui.DrawerClose(ui.DrawerPartProps{For: "drawer-tall", ID: "drawer-tall-close-2"}) {
+							@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+								{ tr(ctx, "Cancel") }
+							}
+						}
+					}
+				</div>
+			}
+		}
+	</div>
+}

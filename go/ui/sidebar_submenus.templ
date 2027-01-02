@@ -1,0 +1,378 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// 40 px to touch on a phone, where the menu is in a sheet.
+const sidebarSubmenusTouch = "max-md:h-10"
+
+// SidebarSubmenusProps configures a sidebar with two-level navigation and optional search.
+type SidebarSubmenusProps struct {
+	ID      string
+	Items   []SidebarNavItem
+	Current string
+	// Submenus: "collapsible" (default) or "open".
+	Submenus string
+	// Search is the current search text; nil hides the search box.
+	Search       *string
+	OnSearch     moja.JS
+	SearchLabel  string
+	Loading      bool
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarSubmenus renders a page with a two-level sidebar and optional search.
+func SidebarSubmenus(p SidebarSubmenusProps) templ.Component {
+	p.Submenus = or(p.Submenus, "collapsible")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarSubmenus: needs an ID"))
+	case p.Submenus != "collapsible" && p.Submenus != "open":
+		return failed(fmt.Errorf("SidebarSubmenus %q: invalid Submenus %q (allowed: collapsible, open)", p.ID, p.Submenus))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSubmenusTrail(p.Items, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Head: func(sb SidebarContext) templ.Component {
+			return sidebarSubmenusHead(p, sb)
+		},
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarSubmenusNav(p, sb)
+		},
+	})
+}
+
+templ sidebarSubmenusHead(p SidebarSubmenusProps, sb SidebarContext) {
+	if p.Brand != "" {
+		@SidebarBrand(SidebarBrandProps{Name: p.Brand, Note: p.BrandNote, Icon: p.BrandIcon})
+	}
+	if p.Search != nil {
+		@SidebarSearch(SidebarSearchProps{
+			ID:       p.ID + "-search" + sb.Suffix,
+			Value:    *p.Search,
+			OnSearch: p.OnSearch,
+			Label:    p.SearchLabel,
+		})
+	}
+}
+
+templ sidebarSubmenusNav(p SidebarSubmenusProps, sb SidebarContext) {
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{})
+	} else if len(p.Items) == 0 {
+		<p role="status" class="px-4 py-2 text-sm text-muted-foreground">
+			if p.Search == nil || *p.Search == "" {
+				{ moja.T(ctx, "Nothing here.") }
+			} else {
+				{ moja.T(ctx, `No page fits "%{text}".`, "text", *p.Search) }
+			}
+		</p>
+	} else {
+		@SidebarGroup(PartProps{}) {
+			@SidebarSubNav(SidebarSubNavProps{
+				ID:       p.ID,
+				Items:    p.Items,
+				Current:  p.Current,
+				SB:       sb,
+				Submenus: sidebarSubmenusMode(p.Submenus, p.Search),
+			})
+		}
+	}
+}
+
+func sidebarSubmenusMode(mode string, search *string) string {
+	if search != nil && *search != "" {
+		return "open"
+	}
+	return mode
+}
+
+func sidebarSubmenusTrail(items []SidebarNavItem, current string) []PagePathItem {
+	for _, item := range items {
+		if item.ID == current {
+			return []PagePathItem{{Label: item.Label}}
+		}
+		for _, child := range item.Children {
+			if child.ID == current {
+				return []PagePathItem{
+					{Label: item.Label, Href: item.Href, Patch: item.Patch},
+					{Label: child.Label, Href: child.Href, Patch: child.Patch},
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// SidebarSubNavProps configures a two-level navigation list inside a sidebar.
+type SidebarSubNavProps struct {
+	ID      string
+	Items   []SidebarNavItem
+	Current string
+	SB      SidebarContext
+	// Submenus: "collapsible" (default) or "open".
+	Submenus string
+	// Rail opens submenus as dropdown menus when the sidebar collapses to icons.
+	Rail bool
+}
+
+// SidebarSubNav renders a two-level menu for a sidebar.
+func SidebarSubNav(p SidebarSubNavProps) templ.Component {
+	p.Submenus = or(p.Submenus, "collapsible")
+	if p.Submenus != "collapsible" && p.Submenus != "open" {
+		return failed(fmt.Errorf("SidebarSubNav %q: invalid Submenus %q (allowed: collapsible, open)", p.ID, p.Submenus))
+	}
+	return sidebarSubNav(p)
+}
+
+templ sidebarSubNav(p SidebarSubNavProps) {
+	@SidebarMenu(PartProps{}) {
+		for _, item := range p.Items {
+			@SidebarMenuItem(PartProps{}) {
+				if len(item.Children) == 0 {
+					@SidebarMenuButton(SidebarMenuButtonProps{
+						ID:      p.ID + "-nav-" + item.ID + p.SB.Suffix,
+						Href:    item.Href,
+						Patch:   item.Patch,
+						Current: item.ID == p.Current,
+						Tooltip: when(p.Rail, item.Label),
+						Class:   sidebarSubmenusTouch,
+					}) {
+						if item.Icon != "" {
+							@Icon(IconProps{Name: item.Icon})
+						}
+						<span>{ item.Label }</span>
+					}
+					if item.Count != "" {
+						@SidebarMenuBadge(PartProps{Class: "max-md:peer-data-[size=default]/menu-button:top-2.5"}) {
+							{ item.Count }
+						}
+					}
+				} else if p.Submenus == "open" {
+					if item.Href != "" || item.Patch != "" {
+						@SidebarMenuButton(SidebarMenuButtonProps{
+							ID:      p.ID + "-nav-" + item.ID + p.SB.Suffix,
+							Href:    item.Href,
+							Patch:   item.Patch,
+							Current: item.ID == p.Current,
+							Class:   moja.CN("font-medium", sidebarSubmenusTouch),
+						}) {
+							if item.Icon != "" {
+								@Icon(IconProps{Name: item.Icon})
+							}
+							<span>{ item.Label }</span>
+						}
+					} else {
+						<p
+							id={ p.ID + "-nav-" + item.ID + p.SB.Suffix }
+							class={ moja.CN("flex h-8 items-center gap-2 px-2 text-sm font-medium", sidebarSubmenusTouch) }
+						>
+							if item.Icon != "" {
+								@Icon(IconProps{Name: item.Icon})
+							}
+							<span class="truncate">{ item.Label }</span>
+						</p>
+					}
+					@sidebarSubList(p.ID, item, p.Current, p.SB)
+				} else {
+					if p.Rail && !p.SB.Mobile {
+						@sidebarSubRailMenu(p.ID+"-rail-"+item.ID, item, p.Current)
+					}
+					@Collapsible(CollapsibleProps{
+						ID:   p.ID + "-sub-" + item.ID + p.SB.Suffix,
+						Open: item.Open || sidebarSubmenusWithin(item, p.Current),
+						Class: moja.CN(
+							"group/sub",
+							when(p.Rail && !p.SB.Mobile, "group-data-[collapsible=icon]:hidden"),
+						),
+					}) {
+						@CollapsibleTrigger(CollapsibleTriggerProps{
+							Class: moja.CN(
+								"flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+								sidebarSubmenusTouch,
+							),
+						}) {
+							if item.Icon != "" {
+								@Icon(IconProps{Name: item.Icon})
+							}
+							<span class="min-w-0 flex-1 truncate">{ item.Label }</span>
+							@Icon(IconProps{
+								Name:  "chevron-right",
+								Class: "transition-transform motion-reduce:transition-none group-open/sub:rotate-90 rtl:-scale-x-100 rtl:group-open/sub:-rotate-90",
+							})
+						}
+						@CollapsibleContent(PartProps{Class: "pt-1"}) {
+							@sidebarSubList(p.ID, item, p.Current, p.SB)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSubList(id string, item SidebarNavItem, current string, sb SidebarContext) {
+	@SidebarMenuSub(PartProps{}) {
+		for _, child := range item.Children {
+			@SidebarMenuSubItem(PartProps{}) {
+				@SidebarMenuSubButton(SidebarMenuSubButtonProps{
+					Href:    child.Href,
+					Patch:   child.Patch,
+					Current: child.ID == current,
+					Class:   sidebarSubmenusTouch,
+					Attrs:   templ.Attributes{"id": id + "-nav-" + child.ID + sb.Suffix},
+				}) {
+					<span class="min-w-0 flex-1">{ child.Label }</span>
+					if child.Count != "" {
+						<span class="ms-auto text-xs tabular-nums">{ child.Count }</span>
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarSubRailMenu(id string, item SidebarNavItem, current string) {
+	@DropdownMenu(DropdownMenuProps{
+		ID:        id,
+		RemountOn: []any{current, item.Children},
+		Class:     "hidden group-data-[collapsible=icon]:block",
+	}) {
+		@DropdownMenuTrigger(DropdownMenuTriggerProps{Class: "flex"}) {
+			@SidebarMenuButton(SidebarMenuButtonProps{
+				ID:      id + "-button",
+				Current: sidebarSubmenusWithin(item, current),
+				Attrs: templ.Attributes{
+					"aria-label": item.Label,
+					"title":      item.Label,
+				},
+			}) {
+				@Icon(IconProps{Name: or(item.Icon, "ellipsis")})
+			}
+		}
+		@DropdownMenuContent(DropdownMenuContentProps{Side: "right", Align: "start", Class: "min-w-48"}) {
+			@DropdownMenuLabel(DropdownMenuLabelProps{}) {
+				{ item.Label }
+			}
+			for _, child := range item.Children {
+				@DropdownMenuItem(DropdownMenuItemProps{Href: child.Href, Patch: child.Patch}) {
+					{ child.Label }
+					if child.ID == current {
+						@Icon(IconProps{Name: "check", Class: "ms-auto"})
+					}
+				}
+			}
+		}
+	}
+}
+
+func sidebarSubmenusWithin(item SidebarNavItem, current string) bool {
+	for _, child := range item.Children {
+		if child.ID == current {
+			return true
+		}
+	}
+	return false
+}
+
+// SidebarSearchProps configures a search form at the top of a sidebar.
+type SidebarSearchProps struct {
+	ID       string
+	Value    string
+	OnSearch moja.JS
+	Label    string
+	Class    string
+}
+
+// SidebarSearch renders a search field that hides when collapsed to icons.
+templ SidebarSearch(p SidebarSearchProps) {
+	{{ label := or(p.Label, moja.T(ctx, "Search")) }}
+	<form
+		id={ p.ID }
+		role="search"
+		{ moja.On("change", p.OnSearch)... }
+		{ moja.On("submit", p.OnSearch)... }
+		class={ moja.CN("relative group-data-[collapsible=icon]:hidden", p.Class) }
+	>
+		@Icon(IconProps{
+			Name:  "search",
+			Class: "pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground",
+		})
+		@Input(InputProps{
+			Control: Control{ID: p.ID + "-q", Name: "q", Value: p.Value},
+			Type:    "search",
+			Class:   "h-8 bg-background ps-8 shadow-none max-md:h-10",
+			Attrs: templ.Attributes{
+				"autocomplete": "off",
+				"aria-label":   label,
+				"placeholder":  label,
+				"phx-debounce": "150",
+			},
+		})
+	</form>
+}
+
+// SidebarNavSkeletonProps configures placeholder rows while a sidebar menu loads.
+type SidebarNavSkeletonProps struct {
+	// Rows defaults to 6.
+	Rows int
+}
+
+// SidebarNavSkeleton renders placeholder menu rows while loading.
+templ SidebarNavSkeleton(p SidebarNavSkeletonProps) {
+	{{
+		rows := p.Rows
+		if rows <= 0 {
+			rows = 6
+		}
+	}}
+	@SidebarGroup(PartProps{Attrs: templ.Attributes{"aria-busy": "true"}}) {
+		<span role="status" class="sr-only">{ moja.T(ctx, "Loading") }</span>
+		for n := 1; n <= rows; n++ {
+			@SidebarMenuSkeleton(SidebarMenuSkeletonProps{
+				ShowIcon: true,
+				Width:    fmt.Sprintf("%d%%", 45+(n*23)%40),
+			})
+		}
+	}
+}

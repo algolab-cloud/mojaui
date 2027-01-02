@@ -1,0 +1,30 @@
+package parity
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["swap"] = func(name string) templ.Component {
+		parts := strings.Fields(name)
+		if len(parts) != 2 {
+			return nil
+		}
+		return ui.Swap(ui.SwapProps{
+			Value:  "b",
+			Effect: parts[0],
+			Align:  parts[1],
+			Items: []ui.SwapItem{
+				{Value: "a", Content: swapCaseText("First")},
+				{Value: "b", Class: "font-bold", Content: swapCaseText("Second")},
+				{Value: "c", Content: swapCaseText("Third")},
+			},
+		})
+	}
+}
+
+templ swapCaseText(s string) {
+	{ s }
+}

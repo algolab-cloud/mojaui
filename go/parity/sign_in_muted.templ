@@ -1,0 +1,74 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_in_muted"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.SignInMuted(ui.SignInMutedProps{
+				ID:       "sm",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("go"),
+				OnChange: moja.Post("keep"),
+			})
+		case "providers after and slots":
+			return ui.SignInMuted(ui.SignInMutedProps{
+				ID:             "sm",
+				FormName:       "u",
+				Email:          ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:       moja.Post("go"),
+				ProvidersAfter: true,
+				Error:          "Bad",
+				Title:          "Hello",
+				Class:          "mt-2",
+				Logo:           signInMutedCaseLogo(),
+				Providers:      signInMutedCaseSSO(),
+				Footer:         signInMutedCaseFooter(),
+				Note:           signInMutedCaseNote(),
+			})
+		case "auth page lg":
+			return signInMutedCaseAuthPageLg()
+		}
+		return nil
+	}
+}
+
+templ signInMutedCaseLogo() {
+	<span>L</span>
+}
+
+templ signInMutedCaseSSO() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		SSO
+	}
+}
+
+templ signInMutedCaseFooter() {
+	Help
+}
+
+templ signInMutedCaseNote() {
+	Terms
+}
+
+templ signInMutedCaseFinePrint() {
+	Fine print
+}
+
+templ signInMutedCaseAuthPageLg() {
+	@ui.AuthPage(ui.AuthPageProps{
+		ID:        "ap",
+		Size:      "lg",
+		CardClass: "p-2",
+		Class:     "bg-background",
+		Logo:      signInMutedCaseLogo(),
+		Note:      signInMutedCaseFinePrint(),
+	}) {
+		<p>Body</p>
+	}
+}

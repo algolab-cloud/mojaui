@@ -1,0 +1,595 @@
+package ui
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+templ dataTableRow(dt dataTableCtx, entry dataTableEntryView) {
+	@TableRow(TableRowProps{
+		Enter: entry.enter,
+		Class: moja.CN(
+			"max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:rounded-xl max-sm:border max-sm:p-4 max-sm:[[data-slot=table-body]_&:last-child]:border",
+			when(dt.lines == "none", "sm:border-0"),
+			when(dt.windowed && dt.size == "sm", "sm:h-8"),
+			when(dt.windowed && dt.size != "sm", "sm:h-10"),
+			when(entry.depth > 0, "max-sm:ms-[calc(var(--density)*4*min(var(--depth),4))]"),
+			when(entry.unsaved, dataTableUnsavedRowClass(dt)),
+			entry.rowClass,
+		),
+		Attrs: moja.Attrs(
+			templ.Attributes{"id": entry.id, "role": "row"},
+			entry.extraAttrs,
+		),
+	}) {
+		if dt.ordered {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					dataTableCellClass(dt),
+					when(entry.pinned != "", dataTableTint(dt.variant)),
+					"w-10 pe-0 max-sm:order-1 max-sm:w-auto max-sm:p-0",
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				@dataTableGrip(
+					entry.id+"-move",
+					"row",
+					dt.id+"-move-help",
+					dt.query != nil && dt.query.SortBy != "",
+					"-my-1 flex max-sm:-ms-2 max-sm:disabled:hidden",
+					templ.Attributes{
+						"aria-label":      moja.T(ctx, "Move"),
+						"aria-labelledby": entry.id + "-move " + entry.id + "-title",
+					},
+				)
+			}
+		}
+		if dt.selectable {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					dataTableCellClass(dt),
+					when(entry.pinned != "", dataTableTint(dt.variant)),
+					"w-10 sm:ps-4 max-sm:order-1 max-sm:w-auto max-sm:p-0",
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				<span class="flex items-center">
+					@Checkbox(CheckboxProps{
+						Control:       Control{ID: entry.id + "-select"},
+						Checked:       entry.selected,
+						Indeterminate: entry.mixed,
+						HiddenInput:   new(false),
+						Attrs:         dataTableRowSelectAttrs(dt, entry, moja.T(ctx, "Select row")),
+					})
+				</span>
+			}
+		}
+		if dt.expandable {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					dataTableCellClass(dt),
+					when(entry.pinned != "", dataTableTint(dt.variant)),
+					"w-10 max-sm:order-1 max-sm:w-auto max-sm:p-0",
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				@Button(ButtonProps{
+					ID:      entry.id + "-expand",
+					Variant: "ghost",
+					Size:    "icon-sm",
+					Class:   "-my-1 max-sm:-ms-2",
+					Label:   moja.T(ctx, "Details"),
+					Attrs:   dataTableExpandAttrs(dt, entry),
+				}) {
+					if entry.open {
+						@Icon(IconProps{Name: "chevron-down"})
+					} else {
+						@Icon(IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+					}
+				}
+			}
+		}
+		for i, cell := range entry.cells {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					"sm:first:ps-4 sm:last:pe-4",
+					dataTableCellClass(dt),
+					when(dt.grouped && dt.hasGroup && entry.pinned == "" && i == 0, "sm:ps-8 sm:first:ps-10"),
+					when(cell.col.pinned, dataTablePinnedCellClass(dt)),
+					when(entry.pinned != "", dataTableTint(dt.variant)),
+					dataTableAlignClass(cell.col.align),
+					when(cell.col.align == "end", "tabular-nums"),
+					when(!entry.cellClick.IsZero() && !cell.col.hasEditable, "cursor-pointer"),
+					when(((!entry.cellClick.IsZero() && !cell.col.hasEditable) || dt.tree) && cell.col.role == "title",
+						when(cell.col.pinned, "max-sm:relative")),
+					when(((!entry.cellClick.IsZero() && !cell.col.hasEditable) || dt.tree) && cell.col.role == "title",
+						when(!cell.col.pinned, "relative")),
+					"max-sm:p-0 max-sm:text-start max-sm:whitespace-normal",
+					when(dt.fixed, "sm:overflow-hidden sm:text-ellipsis"),
+					dataTableCardCellClass(cell.col.role),
+					cell.col.class,
+				),
+				Attrs: dataTableDataCellAttrs(dt, entry, cell),
+			}) {
+				if cell.col.role == "field" {
+					<span class={ moja.CN("text-muted-foreground sm:hidden", when(cell.col.hasEditable, "max-w-1/2 shrink-0 self-center")) }>
+						{ cell.col.label }
+					</span>
+					<div class="min-w-0 max-sm:text-end">
+						@dataTableContent(dt, entry, cell)
+					</div>
+				} else if cell.col.role == "title" && (dt.tree || entry.pinned != "") {
+					@dataTableBranchTitle(dt, entry) {
+						@dataTableTitle(dt, entry, cell)
+					}
+				} else if cell.col.role == "title" {
+					@dataTableTitle(dt, entry, cell)
+				} else {
+					@dataTableContent(dt, entry, cell)
+				}
+			}
+		}
+		if dt.hasAction {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					dataTableCellClass(dt),
+					when(entry.pinned != "", dataTableTint(dt.variant)),
+					"w-0 text-end sm:pe-4 max-sm:order-3 max-sm:w-auto max-sm:p-0",
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				if entry.action != nil {
+					@entry.action
+				}
+			}
+		}
+	}
+	if entry.open {
+		@TableRow(TableRowProps{
+			Class: "bg-muted/30 hover:bg-muted/30 max-sm:block max-sm:rounded-xl max-sm:border",
+			Attrs: templ.Attributes{"id": entry.id + "-detail", "role": "row", "data-detail": true},
+		}) {
+			@TableCell(PartProps{
+				Class: "p-4 whitespace-normal max-sm:block",
+				Attrs: templ.Attributes{"role": "cell", "colspan": strconv.Itoa(dt.colspan)},
+			}) {
+				if entry.detail != nil {
+					@entry.detail
+				}
+			}
+		}
+	}
+}
+
+templ dataTableTitle(dt dataTableCtx, entry dataTableEntryView, cell dataTableCellView) {
+	if cell.col.hasEditable {
+		@dataTableContent(dt, entry, cell)
+	} else if entry.link != "" {
+		<a href={ entry.link } class={ dataTableControlClass }>
+			if cell.content != nil {
+				@cell.content
+			}
+		</a>
+	} else if !entry.click.IsZero() {
+		<button type="button" { moja.OnClick(entry.click)... } class={ dataTableControlClass }>
+			if cell.content != nil {
+				@cell.content
+			}
+		</button>
+	} else if cell.content != nil {
+		@cell.content
+	}
+}
+
+templ dataTableBranchTitle(dt dataTableCtx, entry dataTableEntryView) {
+	{{ first := !dt.ordered && !dt.selectable && !dt.expandable }}
+	if dt.guides && entry.depth > 0 {
+		for at := range entry.depth {
+			<span
+				aria-hidden="true"
+				data-slot="data-table-guide"
+				style={ templ.SafeCSS("--at:" + strconv.Itoa(at)) }
+				class={ moja.CN(
+					"absolute inset-y-0 w-px bg-border max-sm:hidden",
+					when(first, "start-[calc(var(--density)*(var(--at)*5+7))]"),
+					when(!first, "start-[calc(var(--density)*(var(--at)*5+5))]"),
+				) }
+			></span>
+		}
+	}
+	<div
+		class={ moja.CN(
+			"flex min-w-0 items-center gap-1",
+			when(entry.depth > 0, "sm:ps-[calc(var(--density)*var(--depth)*5)]"),
+		) }
+	>
+		if entry.pinned != "" {
+			<span class="sr-only">{ moja.T(ctx, "Pinned") }</span>
+		}
+		if entry.depth > 0 {
+			<span class="sr-only">
+				{ moja.T(ctx, "Level %{level}", "level", entry.depth+1) }
+			</span>
+		}
+		if entry.hasKids && dt.hasBranch {
+			<button
+				type="button"
+				id={ entry.id + "-branch" }
+				aria-label={ moja.T(ctx, "Rows under") }
+				aria-labelledby={ entry.id + "-branch " + entry.id + "-title" }
+				aria-expanded={ strconv.FormatBool(entry.branchOpen) }
+				{ moja.OnClick(dt.onBranch)... }
+				phx-value-id={ entry.key }
+				class={ dataTableToggleClass }
+			>
+				@dataTableChevron(entry.branchOpen)
+			</button>
+		}
+		if dt.tree && dt.hasBranch && !entry.hasKids {
+			<span aria-hidden="true" class="size-6 shrink-0 max-sm:hidden"></span>
+		}
+		<div id={ entry.id + "-title" } class="min-w-0 truncate max-sm:whitespace-normal">
+			{ children... }
+		</div>
+		if entry.pinned != "" {
+			<svg
+				data-slot="data-table-pin"
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				class="ms-1 size-3.5 shrink-0 text-muted-foreground"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			>
+				<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.7l-1.8 1A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-1a2 2 0 0 1-1.1-1.7V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+			</svg>
+		}
+	</div>
+}
+
+templ dataTableChevron(open bool) {
+	@Icon(IconProps{
+		Name: "chevron-right",
+		Class: moja.CN(
+			"transition-transform duration-(--motion-base) ease-enter",
+			when(open, "rotate-90"),
+			when(!open, "rtl:rotate-180"),
+		),
+	})
+}
+
+templ dataTableGroupRow(dt dataTableCtx, group dataTableGroupRowView) {
+	{{
+		leadCols := len(dt.cols)
+		for i, c := range dt.cols {
+			if c.hasSubtotal {
+				leadCols = i
+				break
+			}
+		}
+		if leadCols < 1 {
+			leadCols = 1
+		}
+		leadSpan := leadCols
+		if dt.expandable {
+			leadSpan++
+		}
+		restCols := dt.cols[leadCols:]
+		fill := moja.CN(
+			dataTableCellClass(dt),
+			dataTableTint(dt.variant),
+			when(dt.sticky && dt.groupSticky, "sm:sticky sm:z-4 "+dataTableUnderHead(dt)),
+		)
+	}}
+	@TableRow(TableRowProps{
+		Class: "hover:bg-transparent max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-0 max-sm:px-1 max-sm:pt-3 has-aria-expanded:bg-transparent",
+		Attrs: templ.Attributes{"id": group.id + "-head", "role": "row", "data-group": true},
+	}) {
+		if dt.ordered {
+			@TableCell(PartProps{Class: moja.CN(fill, "max-sm:hidden"), Attrs: templ.Attributes{"role": "cell"}}) {
+				{ "" }
+			}
+		}
+		if dt.selectable {
+			@TableCell(PartProps{
+				Class: moja.CN(fill, "w-10 sm:ps-4 max-sm:w-auto max-sm:p-0"),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				<span class="flex items-center">
+					@Checkbox(CheckboxProps{
+						Control:       Control{ID: group.id + "-select"},
+						Checked:       group.chosen > 0 && group.chosen == len(group.leaves),
+						Indeterminate: group.chosen > 0 && group.chosen < len(group.leaves),
+						HiddenInput:   new(false),
+						Attrs: moja.Attrs(
+							templ.Attributes{
+								"aria-label":      moja.T(ctx, "Select group"),
+								"aria-labelledby": group.id + "-select " + group.id + "-title",
+								"phx-value-ids":   group.leavesJSON,
+							},
+							moja.OnClick(dt.onSelect),
+						),
+					})
+				</span>
+			}
+		}
+		@TableHead(PartProps{
+			Class: moja.CN("h-auto p-2 text-start sm:first:ps-4 max-sm:flex-1 max-sm:p-0", fill),
+			Attrs: templ.Attributes{"role": "rowheader", "scope": "rowgroup", "colspan": strconv.Itoa(leadSpan)},
+		}) {
+			<span class="flex items-center gap-1">
+				if dt.hasGroup {
+					<button
+						type="button"
+						id={ group.id + "-toggle" }
+						aria-label={ moja.T(ctx, "Rows of") }
+						aria-labelledby={ group.id + "-toggle " + group.id + "-title" }
+						aria-expanded={ strconv.FormatBool(group.open) }
+						{ moja.OnClick(dt.onGroup)... }
+						phx-value-group={ group.key }
+						class={ moja.CN("-ms-1", dataTableToggleClass) }
+					>
+						@dataTableChevron(group.open)
+					</button>
+				}
+				<span id={ group.id + "-title" } class="min-w-0 truncate">
+					if group.title != nil {
+						@group.title
+					} else {
+						{ group.key }
+					}
+				</span>
+				if group.count != nil {
+					<span class="ms-1 font-normal text-muted-foreground tabular-nums">
+						<span aria-hidden="true">{ strconv.Itoa(*group.count) }</span>
+						<span class="sr-only">
+							{ moja.TN(ctx, "1 row", "%{count} rows", *group.count, "count", *group.count) }
+						</span>
+					</span>
+				}
+			</span>
+		}
+		for i, col := range restCols {
+			@TableCell(PartProps{
+				Class: moja.CN(
+					"font-medium sm:last:pe-4",
+					fill,
+					dataTableAlignClass(col.align),
+					when(col.align == "end", "tabular-nums"),
+					"max-sm:flex max-sm:basis-full max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:text-start",
+					when(!col.hasSubtotal, "max-sm:hidden"),
+				),
+				Attrs: templ.Attributes{"role": "cell"},
+			}) {
+				if col.hasSubtotal {
+					<span class="font-normal text-muted-foreground sm:hidden">
+						{ col.label }
+					</span>
+					<span>
+						if i < len(group.subtotals) {
+							{ group.subtotals[i] }
+						}
+					</span>
+				}
+			}
+		}
+		if dt.hasAction {
+			@TableCell(PartProps{Class: moja.CN(fill, "max-sm:hidden"), Attrs: templ.Attributes{"role": "cell"}}) {
+				{ "" }
+			}
+		}
+	}
+}
+
+templ dataTableContent(dt dataTableCtx, entry dataTableEntryView, cell dataTableCellView) {
+	if cell.kind == "" {
+		if cell.content != nil {
+			@cell.content
+		}
+	} else if cell.kind == "switch" {
+		@dataTableEditSwitch(dt, entry, cell)
+	} else {
+		@dataTableEditField(dt, entry, cell)
+	}
+}
+
+templ dataTableEditSwitch(dt dataTableCtx, entry dataTableEntryView, cell dataTableCellView) {
+	{{
+		cellID := entry.id + "-" + cell.col.dom
+		names := dt.id + "-col-" + cell.col.dom + " " + entry.id + "-title"
+	}}
+	<span class="inline-flex items-center gap-2 align-middle">
+		@Switch(SwitchProps{
+			Control: Control{
+				ID:          cellID + "-input",
+				Invalid:     cell.message != "",
+				DescribedBy: when(cell.message != "", cellID+"-message"),
+			},
+			Size:          "sm",
+			Checked:       cell.text == "true",
+			NoHiddenInput: true,
+			Attrs: moja.Attrs(
+				templ.Attributes{
+					"aria-labelledby":  names,
+					"data-edit-switch": true,
+					"phx-value-id":     entry.key,
+					"phx-value-column": cell.col.key,
+					"phx-value-was":    cell.was,
+				},
+				moja.OnClick(dt.onEdit),
+			),
+		})
+		if cell.unsaved {
+			@dataTableUnsavedDot()
+		}
+	</span>
+	if cell.message != "" {
+		@dataTableMessage(cellID, cell.message)
+	}
+}
+
+templ dataTableEditField(dt dataTableCtx, entry dataTableEntryView, cell dataTableCellView) {
+	{{
+		cellID := entry.id + "-" + cell.col.dom
+		names := dt.id + "-col-" + cell.col.dom + " " + entry.id + "-title"
+	}}
+	<div
+		id={ cellID }
+		{ moja.On("mounted", moja.IgnoreAttributes("data-editing"))... }
+		data-edit-cell
+		data-id={ entry.key }
+		data-column={ cell.col.key }
+		data-text={ cell.text }
+		data-was={ cell.was }
+		if cell.message != "" {
+			data-invalid="true"
+		}
+		class={ moja.CN(
+			"group/edit grid items-center *:[grid-area:1/1]",
+			when(cell.col.role == "title", "-mx-2"),
+			when(cell.col.role != "title", "-me-2 sm:-ms-2"),
+		) }
+	>
+		<button
+			type="button"
+			id={ cellID + "-open" }
+			data-edit-open
+			aria-labelledby={ names + " " + cellID + "-open" }
+			class={ moja.CN(
+				"flex min-h-8 min-w-0 items-center gap-1.5 rounded-sm border border-transparent px-2 text-start transition-colors hover:border-input hover:bg-background group-data-editing/edit:invisible group-data-invalid/edit:invisible",
+				when(cell.col.role != "title", "max-sm:justify-end"),
+				when(cell.col.align == "end", "justify-end"),
+			) }
+		>
+			if cell.unsaved {
+				@dataTableUnsavedDot()
+			}
+			<span class="min-w-0 truncate">
+				if cell.content != nil {
+					@cell.content
+				}
+			</span>
+			if cell.kind == "select" {
+				@Icon(IconProps{Name: "chevron-down", Class: "size-3.5 text-muted-foreground"})
+			}
+		</button>
+		if cell.kind == "select" {
+			@NativeSelect(NativeSelectProps{
+				Control: Control{
+					ID:          cellID + "-input",
+					Value:       cell.text,
+					Invalid:     cell.message != "",
+					DescribedBy: when(cell.message != "", cellID+"-message"),
+				},
+				Size:         "sm",
+				Options:      cell.col.options,
+				WrapperClass: "invisible w-full group-data-editing/edit:visible group-data-invalid/edit:visible",
+				Attrs: templ.Attributes{
+					"tabindex":        dataTableEditTabIndex(cell.message != ""),
+					"data-edit-input": true,
+					"aria-labelledby": names,
+				},
+			})
+		} else {
+			@Input(InputProps{
+				Control: Control{
+					ID:          cellID + "-input",
+					Value:       cell.text,
+					Invalid:     cell.message != "",
+					DescribedBy: when(cell.message != "", cellID+"-message"),
+				},
+				Size: "sm",
+				Class: moja.CN(
+					"invisible bg-background px-2 group-data-editing/edit:visible group-data-invalid/edit:visible",
+					when(cell.kind == "number", "sm:min-w-20"),
+					when(cell.kind != "number", "sm:min-w-36"),
+					when(cell.col.align == "end", "text-end"),
+				),
+				Attrs: dataTableEditInputAttrs(cell.kind, names, cell.message != ""),
+			})
+		}
+	</div>
+	if cell.message != "" {
+		@dataTableMessage(cellID, cell.message)
+	}
+}
+
+templ dataTableMessage(id, text string) {
+	<p id={ id + "-message" } role="alert" class="mt-1 text-xs whitespace-normal text-destructive">
+		{ text }
+	</p>
+}
+
+templ dataTableUnsavedDot() {
+	<span class="inline-flex shrink-0">
+		<span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>
+		<span class="sr-only">{ moja.T(ctx, "Not saved") }</span>
+	</span>
+}
+
+func dataTableRowSelectAttrs(dt dataTableCtx, entry dataTableEntryView, label string) templ.Attributes {
+	attrs := moja.Attrs(
+		templ.Attributes{
+			"aria-label":      label,
+			"aria-labelledby": entry.id + "-select " + entry.id + "-title",
+		},
+		moja.OnClick(dt.onSelect),
+	)
+	if entry.hasKids {
+		attrs["phx-value-ids"] = entry.leavesJSON
+	} else {
+		attrs["phx-value-id"] = entry.key
+	}
+	return attrs
+}
+
+func dataTableExpandAttrs(dt dataTableCtx, entry dataTableEntryView) templ.Attributes {
+	attrs := moja.Attrs(
+		templ.Attributes{
+			"aria-labelledby": entry.id + "-expand " + entry.id + "-title",
+			"aria-expanded":   strconv.FormatBool(entry.open),
+			"phx-value-id":    entry.key,
+		},
+		moja.OnClick(dt.onExpand),
+	)
+	if entry.open {
+		attrs["aria-controls"] = entry.id + "-detail"
+	}
+	return attrs
+}
+
+func dataTableDataCellAttrs(dt dataTableCtx, entry dataTableEntryView, cell dataTableCellView) templ.Attributes {
+	attrs := templ.Attributes{"role": "cell"}
+	if cell.col.role == "title" && !dt.tree && entry.pinned == "" {
+		attrs["id"] = entry.id + "-title"
+	}
+	if cell.col.role != "title" && !cell.col.hasEditable && !entry.cellClick.IsZero() {
+		for k, v := range moja.OnClick(entry.cellClick) {
+			attrs[k] = v
+		}
+	}
+	return attrs
+}
+
+func dataTableEditTabIndex(hasMessage bool) string {
+	if hasMessage {
+		return "0"
+	}
+	return "-1"
+}
+
+func dataTableEditInputAttrs(kind, names string, hasMessage bool) templ.Attributes {
+	attrs := templ.Attributes{
+		"autocomplete":    "off",
+		"tabindex":        dataTableEditTabIndex(hasMessage),
+		"data-edit-input": true,
+		"aria-labelledby": names,
+	}
+	if kind == "number" {
+		attrs["inputmode"] = "decimal"
+	}
+	return attrs
+}

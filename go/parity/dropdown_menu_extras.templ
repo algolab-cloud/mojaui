@@ -1,0 +1,97 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["dropdown_menu_extras"] = func(name string) templ.Component {
+		switch name {
+		case "checkbox items":
+			return dropdownExtrasParityCheckbox()
+		case "radio group":
+			return dropdownExtrasParityRadio()
+		case "sub menu":
+			return dropdownExtrasParitySub()
+		case "state attrs":
+			return dropdownExtrasParityState()
+		}
+		return nil
+	}
+}
+
+templ dropdownExtrasParityCheckbox() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: "m"}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "View"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{Value: "a", Checked: true, OnChange: moja.Post("t")}) {
+				A
+			}
+			@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{Value: "b", Disabled: true, Class: "font-bold"}) {
+				B
+			}
+		}
+	}
+}
+
+templ dropdownExtrasParityRadio() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: "m"}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "Theme"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{Name: "theme", Value: "dark", OnChange: moja.Post("pick"), Class: "gap-1"}) {
+				@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "light"}) {
+					Light
+				}
+				@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: "dark", Disabled: true}) {
+					Dark
+				}
+			}
+		}
+	}
+}
+
+templ dropdownExtrasParitySub() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: "m"}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "More"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuSub(ui.PartProps{}) {
+				@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{Inset: true}) {
+					More
+				}
+				@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{SideOffset: 4, Class: "w-48"}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Value: "x"}) {
+						X
+					}
+				}
+			}
+			@ui.DropdownMenuSub(ui.PartProps{}) {
+				@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{Disabled: true}) {
+					Off
+				}
+				@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Value: "y"}) {
+						Y
+					}
+				}
+			}
+		}
+	}
+}
+
+templ dropdownExtrasParityState() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{
+		ID: "m",
+		Attrs: ui.DropdownMenuState(ui.DropdownMenuStateProps{
+			Checked: map[string]bool{"a": true},
+			Values:  map[string]string{"theme": "dark"},
+		}),
+	}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "State"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{Value: "a"}) {
+				A
+			}
+		}
+	}
+}

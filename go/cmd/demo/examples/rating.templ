@@ -1,0 +1,247 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("rating/basic", ratingBasic)
+	live("rating/form", func() Example { return &ratingForm{} })
+	static("rating/readonly", ratingReadonly)
+	live("rating/server_value", func() Example { return &ratingServerValue{} })
+	static("rating/shapes", ratingShapes)
+	live("rating/submit", func() Example { return &ratingSubmit{} })
+}
+
+templ ratingBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">{ tr(ctx, "The room") }</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-room", Name: "room"},
+				Label:   tr(ctx, "The room"),
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">{ tr(ctx, "The food") }</span>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-food", Name: "food", Value: "3"},
+				Clearable: true,
+				Label:     tr(ctx, "The food"),
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">{ tr(ctx, "Ease, 1 to 10") }</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-ease", Name: "ease", Value: "7"},
+				Max:     10,
+				Size:    "sm",
+				Label:   tr(ctx, "Ease, 1 to 10"),
+			})
+		</div>
+		<div class="grid gap-1">
+			<span class="text-sm font-medium">{ tr(ctx, "Disabled") }</span>
+			@ui.Rating(ui.RatingProps{
+				Control: ui.Control{ID: "example-off", Name: "off", Value: "2", Disabled: true},
+				Label:   tr(ctx, "Disabled"),
+			})
+		</div>
+	</div>
+}
+
+type ratingForm struct {
+	score string
+	sent  string
+	used  bool
+}
+
+func (r *ratingForm) handle(e *Event) {
+	r.score = e.get("visit[score]")
+	switch e.Name {
+	case "validate":
+		r.sent = ""
+		r.used = moja.Used(e.Form, "visit[score]")
+	case "save":
+		r.used = true
+		if r.score != "" {
+			r.sent = r.score
+		} else {
+			r.sent = ""
+		}
+	}
+}
+
+templ (r *ratingForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:    "visit_score",
+			Name:  "visit[score]",
+			Value: r.score,
+			Label: tr(ctx, "Your visit"),
+		}
+	}}
+	if r.used && r.score == "" {
+		{{ field.Errors = []string{tr(ctx, "can't be blank")} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-4"
+		>
+			@ui.Field(field) {
+				@ui.Rating(ui.RatingProps{
+					Control:   field.Control(),
+					Clearable: true,
+					Attrs:     templ.Attributes{"aria-labelledby": field.ID + "-label"},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Send") }
+			}
+			if r.sent != "" {
+				<p id="example-sent" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Sent:") } { r.sent }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+templ ratingReadonly() {
+	<dl
+		id="example"
+		class="grid w-full max-w-sm grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 text-sm"
+	>
+		<dt>{ tr(ctx, "The room") }</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "4.5"},
+				Readonly: true,
+				Label:    tr(ctx, "The room"),
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">4.5</span>
+		</dd>
+		<dt>{ tr(ctx, "The food") }</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Control:  ui.Control{Value: "3.3"},
+				Readonly: true,
+				Label:    tr(ctx, "The food"),
+			})
+			<span class="w-6 tabular-nums text-muted-foreground">3.3</span>
+		</dd>
+		<dt>{ tr(ctx, "Parking") }</dt>
+		<dd class="flex items-center gap-2">
+			@ui.Rating(ui.RatingProps{
+				Readonly: true,
+				Label:    tr(ctx, "Parking"),
+			})
+			<span class="w-6 text-muted-foreground">–</span>
+		</dd>
+	</dl>
+}
+
+type ratingServerValue struct {
+	value          string
+	changes, count int
+}
+
+func (r *ratingServerValue) tick(n int) { r.count = n }
+
+func (r *ratingServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		r.value = e.get("score")
+	case "changed":
+		r.value = e.get("score")
+		r.changes++
+	}
+}
+
+templ (r *ratingServerValue) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... }>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-score", Name: "score", Value: r.value},
+				Clearable: true,
+				Label:     tr(ctx, "Your visit"),
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-score": "4"}),
+			}) {
+				{ tr(ctx, "Set to 4") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-score": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" class="font-medium text-foreground">{ r.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(r.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(r.count) }</span>
+		</p>
+	</div>
+}
+
+templ ratingShapes() {
+	<div id="example" class="grid gap-1">
+		<span class="text-sm font-medium">{ tr(ctx, "How much did you like it?") }</span>
+		@ui.Rating(ui.RatingProps{
+			Control:   ui.Control{ID: "example-heart", Name: "heart", Value: "3"},
+			Icon:      "heart",
+			Clearable: true,
+			Label:     tr(ctx, "How much did you like it?"),
+		})
+	</div>
+}
+
+type ratingSubmit struct {
+	sent    string
+	hasSent bool
+	count   int
+}
+
+func (r *ratingSubmit) tick(n int) { r.count = n }
+
+func (r *ratingSubmit) handle(e *Event) {
+	if e.Name == "send" {
+		r.sent = e.get("score")
+		r.hasSent = true
+	}
+}
+
+templ (r *ratingSubmit) view() {
+	<div id="example">
+		<form
+			id="example-form"
+			{ moja.On("submit", moja.Post("send"))... }
+			class="flex flex-col items-start gap-4"
+		>
+			@ui.Rating(ui.RatingProps{
+				Control:   ui.Control{ID: "example-score", Name: "score"},
+				Clearable: true,
+				Label:     tr(ctx, "Your rating"),
+			})
+			@ui.Button(ui.ButtonProps{Type: "submit", Size: "sm", Class: "max-sm:h-10"}) {
+				{ tr(ctx, "Send") }
+			}
+			if r.hasSent {
+				<p id="example-sent" role="status" class="text-sm text-muted-foreground">
+					{ tr(ctx, "Sent:") } { r.sent }
+				</p>
+			}
+			<span class="sr-only" id="example-tick">{ strconv.Itoa(r.count) }</span>
+		</form>
+	</div>
+}

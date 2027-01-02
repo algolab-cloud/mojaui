@@ -1,0 +1,401 @@
+package ui
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// TreeItem is one node in a Tree.
+type TreeItem struct {
+	Value string
+	Label string
+	// Children makes this item a branch when non-nil (even if empty).
+	Children []TreeItem
+	// Lazy marks a branch whose children are loaded from the server on first open.
+	Lazy bool
+	// Failed marks a lazy branch whose load failed (e.g. "true" or an attempt number).
+	Failed   string
+	Disabled bool
+	// Icon is an optional Lucide icon name.
+	Icon string
+	// Href or Patch makes the row a link when Choice is "none".
+	Href  string
+	Patch string
+}
+
+// TreeProps configures a nested tree view with single selection, checkboxes, or navigation links.
+type TreeProps struct {
+	Control
+	// Values are the checked values when Choice is "multiple".
+	Values []string
+	// Label names the tree for assistive technology. Required unless aria-labelledby is in Attrs.
+	Label string
+	Items []TreeItem
+	// Choice: single (default), multiple (checkboxes), or none (navigation).
+	Choice string
+	// Open lists expanded branch values when the server owns open state. Nil lets the browser own it.
+	Open []string
+	// OnChange is sent when the selection or checked values change.
+	OnChange moja.JS
+	// OnOpenChange is sent when branches expand or collapse, with id and open.
+	OnOpenChange moja.JS
+	// OnLoad is sent when a lazy branch opens, with id and value.
+	OnLoad moja.JS
+	// Guides draws a vertical guide line down each open branch.
+	Guides bool
+	// Size: default or sm.
+	Size string
+	// Animate animates items entering when a branch opens.
+	Animate bool
+	// Class is merged onto <ui-tree>; Attrs are spread on the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+const treeRowBase = "flex h-8 cursor-default items-center gap-1.5 rounded-sm px-2 select-none " +
+	"hover:bg-accent hover:text-accent-foreground max-sm:h-10 " +
+	"data-selected:bg-accent data-selected:font-medium data-selected:text-accent-foreground " +
+	"data-current:bg-accent data-current:font-medium data-current:text-accent-foreground " +
+	"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+	"[ui-tree-item:focus-visible>&]:outline-2 [ui-tree-item:focus-visible>&]:-outline-offset-2 " +
+	"[ui-tree-item:focus-visible>&]:outline-ring"
+
+// Tree renders a nested tree view backed by UI SDK's <ui-tree> and the .Tree hook.
+func Tree(p TreeProps) templ.Component {
+	p.Choice = or(p.Choice, "single")
+	p.Size = or(p.Size, "default")
+
+	labelledby, _ := p.Attrs["aria-labelledby"].(string)
+	switch {
+	case !slices.Contains([]string{"single", "multiple", "none"}, p.Choice):
+		return failed(fmt.Errorf("Tree %q: invalid Choice %q (allowed: single, multiple, none)", p.ID, p.Choice))
+	case p.ID == "":
+		return failed(errors.New("Tree: needs an ID"))
+	case p.Label == "" && labelledby == "":
+		return failed(fmt.Errorf("Tree %q: needs a Label (or aria-labelledby)", p.ID))
+	case p.Size != "default" && p.Size != "sm":
+		return failed(fmt.Errorf("Tree %q: invalid Size %q (allowed: default, sm)", p.ID, p.Size))
+	}
+
+	describedby := p.DescribedBy
+	if d, ok := p.Attrs["aria-describedby"].(string); ok && d != "" {
+		describedby = d
+	}
+	invalid := p.Invalid
+	switch v := p.Attrs["aria-invalid"].(type) {
+	case bool:
+		invalid = invalid || v
+	case string:
+		invalid = invalid || v == "true"
+	}
+
+	rest := templ.Attributes{}
+	for k, v := range p.Attrs {
+		if k != "aria-describedby" && k != "aria-labelledby" && k != "aria-invalid" {
+			rest[k] = v
+		}
+	}
+	if invalid {
+		rest["data-invalid"] = "true"
+	}
+
+	multiple := p.Choice == "multiple"
+	var cleanValues []string
+	var stateValueJSON string
+	var inputs []string
+	if multiple {
+		cleanValues = make([]string, 0, len(p.Values))
+		for _, v := range p.Values {
+			if v != "" {
+				cleanValues = append(cleanValues, v)
+			}
+		}
+		b, _ := json.Marshal(cleanValues)
+		stateValueJSON = string(b)
+		if len(cleanValues) == 0 {
+			inputs = []string{""}
+		} else {
+			inputs = cleanValues
+		}
+	} else {
+		if p.Value == "" {
+			stateValueJSON = "null"
+		} else {
+			b, _ := json.Marshal(p.Value)
+			stateValueJSON = string(b)
+		}
+		inputs = []string{p.Value}
+	}
+
+	name := ""
+	if p.Choice != "none" && p.Name != "" {
+		if multiple {
+			name = strings.TrimSuffix(p.Name, "[]") + "[]"
+		} else {
+			name = p.Name
+		}
+	}
+
+	opened := make(map[string]bool, len(p.Open))
+	for _, v := range p.Open {
+		opened[v] = true
+	}
+	openJSON := ""
+	if p.Open != nil {
+		b, _ := json.Marshal(p.Open)
+		openJSON = string(b)
+	}
+
+	rowClass := treeRowBase
+	if p.Size == "sm" {
+		rowClass = moja.CN(treeRowBase, "h-7 text-xs")
+	}
+	groupClass := moja.CN(
+		"block ps-5",
+		when(p.Guides, "ms-4 border-s border-foreground/15 ps-1 max-sm:ms-5"),
+		when(p.Animate, "transition-[opacity,translate] duration-(--motion-base) ease-enter starting:-translate-y-1 starting:opacity-0"),
+	)
+
+	return treeView(p, treeViewData{
+		multiple:       multiple,
+		name:           name,
+		inputs:         inputs,
+		stateValueJSON: stateValueJSON,
+		openJSON:       openJSON,
+		opened:         opened,
+		invalid:        invalid,
+		describedby:    describedby,
+		labelledby:     labelledby,
+		rowClass:       rowClass,
+		groupClass:     groupClass,
+		rest:           rest,
+	})
+}
+
+type treeViewData struct {
+	multiple       bool
+	name           string
+	inputs         []string
+	stateValueJSON string
+	openJSON       string
+	opened         map[string]bool
+	invalid        bool
+	describedby    string
+	labelledby     string
+	rowClass       string
+	groupClass     string
+	rest           templ.Attributes
+}
+
+func treeAnnouncementsJSON(ctx context.Context) string {
+	b, _ := json.Marshal(map[string]string{
+		"expanded":    moja.T(ctx, "Expanded"),
+		"collapsed":   moja.T(ctx, "Collapsed"),
+		"loading":     moja.T(ctx, "Loading %{label}", "label", "{label}"),
+		"load-failed": moja.T(ctx, "%{label} did not load. Try again.", "label", "{label}"),
+	})
+	return string(b)
+}
+
+func treeNodePartID(root, value string) string {
+	return root + "-item-" + base64.RawURLEncoding.EncodeToString([]byte(value))
+}
+
+templ treeView(p TreeProps, d treeViewData) {
+	{{
+		rootValue := ""
+		if p.Choice == "single" {
+			rootValue = p.Value
+		}
+		mode := "none"
+		if p.Choice == "single" {
+			mode = "single"
+		}
+	}}
+	@moja.Root(moja.RootProps{
+		ID:       p.ID,
+		Strategy: "attrs",
+		Value:    rootValue,
+		OnChange: p.OnChange,
+		Attrs:    d.rest,
+	}) {
+		<ui-tree
+			data-moja-el
+			id={ p.ID + "-tree" }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			if d.labelledby != "" {
+				aria-labelledby={ d.labelledby }
+			}
+			mode={ mode }
+			checkable?={ d.multiple }
+			if p.Choice == "single" && p.Value != "" {
+				default-value={ p.Value }
+			}
+			if p.Choice == "none" && p.Value != "" {
+				current={ p.Value }
+			}
+			disabled?={ p.Disabled }
+			keep-mounted
+			class={ moja.CN("group/tree block text-sm", p.Class) }
+			{ moja.PartAttrs()... }
+		>
+			for _, node := range p.Items {
+				@treeNode(node, p.ID, p.Choice, d)
+			}
+		</ui-tree>
+		if len(p.Items) == 0 {
+			<p class="px-2 text-sm text-muted-foreground">
+				{ moja.T(ctx, "Nothing here.") }
+			</p>
+		}
+		<div
+			id={ p.ID + "-state" }
+			phx-hook=".Tree"
+			hidden
+			data-tree={ p.ID + "-tree" }
+			data-moja-id={ p.ID }
+			data-choice={ p.Choice }
+			data-value={ d.stateValueJSON }
+			if d.openJSON != "" {
+				data-open={ d.openJSON }
+			}
+			data-invalid={ strconv.FormatBool(d.invalid) }
+			if d.describedby != "" {
+				data-describedby={ d.describedby }
+			}
+			if d.name != "" {
+				data-name={ d.name }
+			}
+			if !p.OnOpenChange.IsZero() {
+				data-on-open={ p.OnOpenChange.String() }
+			}
+			if !p.OnLoad.IsZero() {
+				data-on-load={ p.OnLoad.String() }
+			}
+			data-text={ treeAnnouncementsJSON(ctx) }
+		>
+			<div id={ p.ID + "-inputs" } data-tree-inputs phx-update="ignore">
+				if d.name != "" {
+					for _, input := range d.inputs {
+						<input
+							type="hidden"
+							name={ d.name }
+							value={ input }
+							disabled?={ p.Disabled }
+						/>
+					}
+				}
+			</div>
+		</div>
+	}
+}
+
+templ treeNode(node TreeItem, root, choice string, d treeViewData) {
+	{{
+		part := treeNodePartID(root, node.Value)
+		branch := node.Children != nil || node.Lazy
+		hasLink := choice == "none" && (node.Patch != "" || node.Href != "")
+	}}
+	<ui-tree-item
+		id={ part }
+		value={ node.Value }
+		label={ node.Label }
+		branch?={ branch }
+		disabled?={ node.Disabled }
+		class="block outline-hidden"
+		{ moja.PartAttrs()... }
+	>
+		if !hasLink {
+			<ui-tree-item-label
+				id={ part + "-label" }
+				class={ d.rowClass }
+				{ moja.PartAttrs()... }
+			>
+				@treeRow(node, part, branch, d.multiple)
+			</ui-tree-item-label>
+		} else {
+			<ui-tree-item-label
+				id={ part + "-label" }
+				as-child
+				{ moja.PartAttrs()... }
+			>
+				<a
+					if node.Patch != "" {
+						{ moja.PatchLink(node.Patch)... }
+					}
+					if node.Patch == "" && node.Href != "" {
+						href={ node.Href }
+					}
+					id={ part + "-link" }
+					class={ d.rowClass }
+					{ moja.PartAttrs()... }
+				>
+					@treeRow(node, part, branch, d.multiple)
+				</a>
+			</ui-tree-item-label>
+		}
+		if node.Failed != "" {
+			<template data-tree-failed={ node.Failed }></template>
+		}
+		if node.Children != nil {
+			<ui-tree-group
+				id={ part + "-group" }
+				hidden?={ !d.opened[node.Value] }
+				class={ d.groupClass }
+				{ moja.PartAttrs()... }
+			>
+				for _, child := range node.Children {
+					@treeNode(child, root, choice, d)
+				}
+			</ui-tree-group>
+		}
+	</ui-tree-item>
+}
+
+templ treeRow(node TreeItem, part string, branch, multiple bool) {
+	if branch {
+		<ui-tree-item-indicator
+			id={ part + "-toggle" }
+			class="group/toggle flex size-4 shrink-0 items-center justify-center text-muted-foreground max-sm:size-6"
+			{ moja.PartAttrs()... }
+		>
+			@Icon(IconProps{
+				Name:  "chevron-right",
+				Class: "transition-transform group-data-expanded/toggle:rotate-90 group-data-failed/toggle:hidden group-data-loading/toggle:hidden rtl:-scale-x-100 rtl:group-data-expanded/toggle:-rotate-90 motion-reduce:transition-none",
+			})
+			@Icon(IconProps{
+				Name:  "loader-circle",
+				Class: "hidden animate-spin group-data-loading/toggle:block motion-reduce:animate-none",
+			})
+			@Icon(IconProps{
+				Name:  "triangle-alert",
+				Class: "hidden text-destructive group-data-failed/toggle:block",
+			})
+		</ui-tree-item-indicator>
+	} else {
+		<span aria-hidden="true" class="size-4 shrink-0 max-sm:size-6"></span>
+	}
+	if multiple {
+		<ui-tree-item-checkbox
+			id={ part + "-check" }
+			class="group/check flex size-4 shrink-0 items-center justify-center rounded-xs border border-muted-foreground bg-background data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:bg-input/30"
+			{ moja.PartAttrs()... }
+		>
+			@Icon(IconProps{Name: "check", Class: "hidden size-3.5 group-data-checked/check:block"})
+			@Icon(IconProps{Name: "minus", Class: "hidden size-3.5 group-data-indeterminate/check:block"})
+		</ui-tree-item-checkbox>
+	}
+	if node.Icon != "" {
+		@Icon(IconProps{Name: node.Icon, Class: "text-muted-foreground"})
+	}
+	<span class="min-w-0 truncate">{ node.Label }</span>
+}

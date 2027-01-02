@@ -1,0 +1,95 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupBasic() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-6 p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Message actions\", Attrs: templ.Attributes{\"id\": \"group-basic\"}}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tArchive\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tReport\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tSnooze\n\t\t\t}\n\t\t}\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Message actions\", Attrs: templ.Attributes{\"id\": \"group-separator\"}}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\t\tCopy\n\t\t\t}\n\t\t\t@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\t\tPaste\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "input_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupInputGroup() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Class: \"w-full\", Label: \"Search contacts\"}) {\n\t\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t\t}\n\t\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\"aria-label\":  \"Search contacts\",\n\t\t\t\t\t\t\"placeholder\": \"Name or number\",\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tSearch\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "nested": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupNested() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Toolbar\", Attrs: templ.Attributes{\"id\": \"group-nested\"}}) {\n\t\t\t@ui.ButtonGroup(ui.ButtonGroupProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Add\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ButtonGroup(ui.ButtonGroupProps{}) {\n\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Search\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.ButtonGroup(ui.ButtonGroupProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Previous\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-left\"})\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Next\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "popover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupPopover() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Call actions\"}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t\tCall\n\t\t\t}\n\t\t\t@ui.Popover(ui.PopoverProps{ID: \"group-popover\"}) {\n\t\t\t\t@ui.PopoverTrigger(ui.PopoverTriggerProps{\n\t\t\t\t\tFor:     \"group-popover\",\n\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\tSize:    \"icon\",\n\t\t\t\t\tLabel:   \"Call options\",\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\"})\n\t\t\t\t}\n\t\t\t\t@ui.PopoverContent(ui.PopoverContentProps{For: \"group-popover\", Align: \"end\", Class: \"w-64 text-sm\"}) {\n\t\t\t\t\tCalls go out from your company number.\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex justify-center p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Message actions\"}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tReply\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tForward\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tDelete\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "select": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupSelect() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Class: \"w-full\", Label: \"Amount to send\"}) {\n\t\t\t@ui.ButtonGroupText(ui.PartProps{}) {\n\t\t\t\t<label for=\"group-amount\">Amount</label>\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"group-amount\", Name: \"amount\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"inputmode\":   \"numeric\",\n\t\t\t\t\t\"placeholder\": \"45,000\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.Select(ui.SelectProps{\n\t\t\t\tControl: ui.Control{ID: \"group-currency\", Name: \"currency\", Value: \"TZS\"},\n\t\t\t\tLabel:   \"Currency\",\n\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t{Label: \"TZS\", Value: \"TZS\"},\n\t\t\t\t\t{Label: \"KES\", Value: \"KES\"},\n\t\t\t\t\t{Label: \"UGX\", Value: \"UGX\"},\n\t\t\t\t\t{Label: \"USD\", Value: \"USD\"},\n\t\t\t\t},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "separator": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupSeparator() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Clipboard\"}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\", Size: \"sm\"}) {\n\t\t\t\tCopy\n\t\t\t}\n\t\t\t@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\", Size: \"sm\"}) {\n\t\t\t\tPaste\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "size": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl buttonGroupSize() {\n\t<div id=\"example\" class=\"flex flex-col items-center gap-4 p-6\">\n\t\tfor _, size := range []string{\"sm\", \"default\", \"lg\"} {\n\t\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: fmt.Sprintf(\"Zoom, %v\", size)}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: size}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"minus\"})\n\t\t\t\t\t<span class=\"sr-only\">Zoom out</span>\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: size}) {\n\t\t\t\t\t100%\n\t\t\t\t}\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: size}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\t<span class=\"sr-only\">Zoom in</span>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "split": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupSplit() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Save\"}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\t@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\", Size: \"icon\", Label: \"More ways to save\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupVertical() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{\n\t\t\tOrientation: \"vertical\",\n\t\t\tLabel:       \"Zoom\",\n\t\t\tClass:       \"h-fit\",\n\t\t\tAttrs:       templ.Attributes{\"id\": \"group-vertical\"},\n\t\t}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Zoom in\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Zoom out\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"minus\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_dropdown": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupWithDropdown() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Follow\", Attrs: templ.Attributes{\"id\": \"group-dropdown\"}}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tFollow\n\t\t\t}\n\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"group-dropdown-menu\"}) {\n\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"More options\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: \"w-52\"}) {\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tMute conversation\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tMark as read\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\tBlock user\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_input": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGroupWithInput() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-6 p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{\n\t\t\tLabel: \"Search\",\n\t\t\tClass: \"w-full max-w-sm\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"group-search\"},\n\t\t}) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"placeholder\": \"Search…\",\n\t\t\t\t\t\"aria-label\":  \"Search\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"Search\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t}\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{\n\t\t\tLabel: \"Web address\",\n\t\t\tClass: \"w-full max-w-sm\",\n\t\t\tAttrs: templ.Attributes{\"id\": \"group-address\"},\n\t\t}) {\n\t\t\t@ui.ButtonGroupText(ui.PartProps{}) {\n\t\t\t\thttps://\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"placeholder\": \"mysite\",\n\t\t\t\t\t\"aria-label\":  \"Site name\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.ButtonGroupText(ui.PartProps{}) {\n\t\t\t\t.com\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "ButtonGroup",
+   "call": "ButtonGroup(p ButtonGroupProps)",
+   "doc": "ButtonGroup renders a role=\"group\" that merges borders and corners of its children.",
+   "props": "ButtonGroupProps",
+   "fields": [
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (the default) or vertical."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the group's accessible name (aria-label)."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ButtonGroupText",
+   "call": "ButtonGroupText(p PartProps)",
+   "doc": "ButtonGroupText is a bordered label inside a ButtonGroup.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "ButtonGroupSeparator",
+   "call": "ButtonGroupSeparator(p ButtonGroupSeparatorProps)",
+   "doc": "ButtonGroupSeparator draws a visible divider between borderless buttons.",
+   "props": "ButtonGroupSeparatorProps",
+   "fields": [
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "vertical (the default) or horizontal."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "ButtonGroupClasses",
+   "call": "ButtonGroupClasses(orientation string) (string, error)",
+   "doc": "ButtonGroupClasses returns the classes of a ButtonGroup for the given orientation."
+  }
+ ]
+}

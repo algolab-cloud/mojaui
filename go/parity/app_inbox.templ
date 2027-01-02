@@ -1,0 +1,92 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	folders := []ui.AppInboxFolder{
+		{ID: "inbox", Label: "Inbox", Icon: "inbox", Patch: "?f=inbox", Count: 3},
+		{ID: "sent", Label: "Sent", Href: "/sent"},
+	}
+	messages := []ui.AppInboxMessage{
+		{
+			ID:      "1",
+			From:    "Asha K.",
+			Email:   "asha@example.com",
+			Subject: "Hello",
+			Preview: "First line",
+			Time:    "10:00",
+			Unread:  true,
+			Tags:    []string{"Work"},
+			Patch:   "?m=1",
+		},
+		{
+			ID:      "2",
+			From:    "Juma",
+			Subject: "Update",
+			Time:    "09:00",
+			Href:    "/m/2",
+		},
+	}
+
+	drawn["app_inbox"] = func(name string) templ.Component {
+		switch name {
+		case "open message with search and unread":
+			open := messages[0]
+			q := "hi"
+			return ui.AppInbox(ui.AppInboxProps{
+				ID:         "ai",
+				Folders:    folders,
+				Folder:     "inbox",
+				Messages:   messages,
+				Message:    &open,
+				Back:       "?f=inbox",
+				Search:     &q,
+				OnSearch:   moja.Post("search"),
+				Unread:     true,
+				OnUnread:   moja.Post("unread"),
+				Class:      "h-96",
+				FoldersTop: appInboxCaseNew(),
+				Body:       appInboxCaseBody,
+				Actions:    appInboxCaseActions,
+				Reply:      appInboxCaseReply,
+			})
+		case "filtered empty":
+			q := "zzz"
+			return ui.AppInbox(ui.AppInboxProps{
+				ID:       "ai",
+				Search:   &q,
+				OnSearch: moja.Post("search"),
+			})
+		case "custom error":
+			return ui.AppInbox(ui.AppInboxProps{
+				ID:      "ai",
+				Error:   "Offline",
+				OnRetry: moja.Post("retry"),
+			})
+		}
+		return nil
+	}
+}
+
+templ appInboxCaseNew() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		New
+	}
+}
+
+templ appInboxCaseBody(m ui.AppInboxMessage) {
+	<p>Body { m.ID }</p>
+}
+
+templ appInboxCaseActions(m ui.AppInboxMessage) {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Act { m.ID }
+	}
+}
+
+templ appInboxCaseReply(m ui.AppInboxMessage) {
+	<p>Reply { m.ID }</p>
+}

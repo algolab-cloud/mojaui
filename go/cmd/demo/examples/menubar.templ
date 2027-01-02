@@ -1,0 +1,439 @@
+package examples
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("menubar/basic", func() Example { return &menubarBasic{} })
+	live("menubar/checkbox", func() Example {
+		return &menubarCheckbox{columns: map[string]bool{"total": true, "paid": false}}
+	})
+	static("menubar/icons", menubarIcons)
+	live("menubar/radio", func() Example { return &menubarRadio{sort: "new"} })
+	static("menubar/rtl", menubarRTL)
+	static("menubar/submenu", menubarSubmenu)
+	live("menubar/with_options", func() Example { return &menubarWithOptions{urls: true, profile: "benoit"} })
+}
+
+type menubarBasic struct {
+	ticks  int
+	chosen string
+	count  int
+}
+
+func (m *menubarBasic) tick(n int) { m.ticks = n }
+
+func (m *menubarBasic) handle(e *Event) {
+	if e.Name == "choose" {
+		m.chosen = e.get("value")
+		m.count++
+	}
+}
+
+templ (m *menubarBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{ID: "app-bar", Label: tr(ctx, "Application"), Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-file"}}) {
+					{ tr(ctx, "File") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_tab"}) {
+						{ tr(ctx, "New Tab") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘T
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "new_window"}) {
+						{ tr(ctx, "New Window") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘N
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Disabled: true}) {
+						{ tr(ctx, "New Incognito Window") }
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							{ tr(ctx, "Share") }
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "email"}) {
+								{ tr(ctx, "Email link") }
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "messages"}) {
+								{ tr(ctx, "Messages") }
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "notes"}) {
+								{ tr(ctx, "Notes") }
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "print"}) {
+						{ tr(ctx, "Print...") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘P
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "app-bar-edit"}}) {
+					{ tr(ctx, "Edit") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "undo"}) {
+						{ tr(ctx, "Undo") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘Z
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "redo"}) {
+						{ tr(ctx, "Redo") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘Z
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							{ tr(ctx, "Find") }
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "search_web"}) {
+								{ tr(ctx, "Search the web") }
+							}
+							@ui.MenubarSeparator(ui.PartProps{})
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find"}) {
+								{ tr(ctx, "Find...") }
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "find_next"}) {
+								{ tr(ctx, "Find Next") }
+							}
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "cut"}) {
+						{ tr(ctx, "Cut") }
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "copy"}) {
+						{ tr(ctx, "Copy") }
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{OnSelect: moja.Post("choose"), Value: "paste"}) {
+						{ tr(ctx, "Paste") }
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Disabled: true, Attrs: templ.Attributes{"id": "app-bar-help"}}) {
+					{ tr(ctx, "Help") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						{ tr(ctx, "Documentation") }
+					}
+				}
+			}
+		}
+		<p id="app-bar-chosen" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.count) }>
+			if m.chosen != "" {
+				{ tr(ctx, "Chosen: %{value}", "value", m.chosen) }
+			} else {
+				{ tr(ctx, "Nothing chosen yet") }
+			}
+		</p>
+	</div>
+}
+
+templ menubarRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: "المستند", Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-file"}}) {
+					ملف
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						حفظ
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						طباعة
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-edit"}}) {
+					تحرير
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						نسخ
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type menubarWithOptions struct {
+	ticks     int
+	bookmarks bool
+	urls      bool
+	profile   string
+	changes   int
+}
+
+func (m *menubarWithOptions) tick(n int) { m.ticks = n }
+
+func (m *menubarWithOptions) handle(e *Event) {
+	switch e.Name {
+	case "toggle":
+		checked := e.get("checked") == "true"
+		switch e.get("item") {
+		case "bookmarks":
+			m.bookmarks = checked
+			m.changes++
+		case "urls":
+			m.urls = checked
+			m.changes++
+		}
+	case "profile":
+		m.profile = e.get("value")
+		m.changes++
+	case "set":
+		m.bookmarks = e.get("bookmarks") == "true"
+		m.profile = e.get("profile")
+	}
+}
+
+templ (m *menubarWithOptions) view() {
+	<div id="example" class="flex flex-col items-start gap-4" data-tick={ strconv.Itoa(m.ticks) }>
+		@ui.Menubar(ui.MenubarProps{
+			ID:    "options-bar",
+			Label: tr(ctx, "Browser"),
+			Class: "w-fit",
+			Attrs: ui.MenubarState(
+				map[string]bool{"bookmarks": m.bookmarks, "urls": m.urls},
+				map[string]string{"profile": m.profile},
+			),
+		}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-view"}}) {
+					{ tr(ctx, "View") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "bookmarks", Checked: m.bookmarks, OnChange: moja.Post("toggle")}) {
+						{ tr(ctx, "Always Show Bookmarks Bar") }
+					}
+					@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{Value: "urls", Checked: m.urls, OnChange: moja.Post("toggle")}) {
+						{ tr(ctx, "Always Show Full URLs") }
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						{ tr(ctx, "Reload") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⌘R
+						}
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true, Disabled: true}) {
+						{ tr(ctx, "Force Reload") }
+						@ui.MenubarShortcut(ui.PartProps{}) {
+							⇧⌘R
+						}
+					}
+				}
+			}
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "options-bar-profiles"}}) {
+					{ tr(ctx, "Profiles") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "profile", Value: m.profile, OnChange: moja.Post("profile")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "andy"}) {
+							Andy
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "benoit"}) {
+							Benoit
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "luis"}) {
+							Luis
+						}
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						{ tr(ctx, "Edit...") }
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Inset: true}) {
+						{ tr(ctx, "Add Profile...") }
+					}
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "options-set-on",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs: moja.Attrs(
+					moja.OnClick(moja.Post("set")),
+					templ.Attributes{"phx-value-bookmarks": "true", "phx-value-profile": "luis"},
+				),
+			}) {
+				{ tr(ctx, "Bookmarks on, profile Luis") }
+			}
+		</div>
+		<p id="options-bar-state" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Bookmarks: %{bookmarks}, full URLs: %{urls}, profile: %{profile}",
+				"bookmarks", strconv.FormatBool(m.bookmarks),
+				"urls", strconv.FormatBool(m.urls),
+				"profile", m.profile,
+			) }
+		</p>
+		<p id="options-bar-changes" class="text-sm text-muted-foreground" data-count={ strconv.Itoa(m.changes) }>
+			{ tr(ctx, "Changes made in the menus: %{count}", "count", m.changes) }
+		</p>
+	</div>
+}
+
+type menubarCheckbox struct {
+	columns map[string]bool
+}
+
+func (m *menubarCheckbox) handle(e *Event) {
+	if e.Name == "column" {
+		key := e.get("value")
+		if checked := e.get("checked"); checked != "" {
+			m.columns[key] = checked == "true"
+		} else {
+			m.columns[key] = !m.columns[key]
+		}
+	}
+}
+
+templ (m *menubarCheckbox) view() {
+	{{
+		items := []struct{ key, label string }{
+			{"total", tr(ctx, "Show total")},
+			{"paid", tr(ctx, "Show paid")},
+		}
+	}}
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: tr(ctx, "Table options"), Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-view"}}) {
+					{ tr(ctx, "View") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					for _, item := range items {
+						@ui.MenubarCheckboxItem(ui.MenubarCheckboxItemProps{
+							Value:    item.key,
+							Checked:  m.columns[item.key],
+							OnChange: moja.Post("column"),
+						}) {
+							{ item.label }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ menubarIcons() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: tr(ctx, "Order actions"), Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-order"}}) {
+					{ tr(ctx, "Order") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "copy"})
+						{ tr(ctx, "Duplicate") }
+					}
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						@ui.Icon(ui.IconProps{Name: "download"})
+						{ tr(ctx, "Download") }
+					}
+					@ui.MenubarSeparator(ui.PartProps{})
+					@ui.MenubarItem(ui.MenubarItemProps{Variant: "destructive"}) {
+						@ui.Icon(ui.IconProps{Name: "circle-x"})
+						{ tr(ctx, "Cancel order") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type menubarRadio struct {
+	sort string
+}
+
+func (m *menubarRadio) handle(e *Event) {
+	if e.Name == "sort" {
+		m.sort = e.get("value")
+	}
+}
+
+templ (m *menubarRadio) view() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: tr(ctx, "List options"), Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-sort"}}) {
+					{ tr(ctx, "Sort") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarRadioGroup(ui.MenubarRadioGroupProps{Name: "sort", Value: m.sort, OnChange: moja.Post("sort")}) {
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "new"}) {
+							{ tr(ctx, "Newest first") }
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "old"}) {
+							{ tr(ctx, "Oldest first") }
+						}
+						@ui.MenubarRadioItem(ui.MenubarRadioItemProps{Value: "amount"}) {
+							{ tr(ctx, "Largest amount") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ menubarSubmenu() {
+	<div id="example" class="flex justify-center">
+		@ui.Menubar(ui.MenubarProps{ID: "example-bar", Label: tr(ctx, "Document"), Class: "w-fit"}) {
+			@ui.MenubarMenu(ui.PartProps{}) {
+				@ui.MenubarTrigger(ui.MenubarTriggerProps{Attrs: templ.Attributes{"id": "example-file"}}) {
+					{ tr(ctx, "File") }
+				}
+				@ui.MenubarContent(ui.MenubarContentProps{}) {
+					@ui.MenubarItem(ui.MenubarItemProps{}) {
+						{ tr(ctx, "Save") }
+					}
+					@ui.MenubarSub(ui.PartProps{}) {
+						@ui.MenubarSubTrigger(ui.MenubarSubTriggerProps{}) {
+							{ tr(ctx, "Export as") }
+						}
+						@ui.MenubarSubContent(ui.MenubarSubContentProps{}) {
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								{ "PDF" }
+							}
+							@ui.MenubarItem(ui.MenubarItemProps{}) {
+								{ "CSV" }
+							}
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

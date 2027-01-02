@@ -1,0 +1,233 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInMutedBasic() Example { return &signInMutedBasic{} }\n\ntype signInMutedBasic struct {\n\temail    string\n\tpassword string\n\terrMsg   string\n\tdone     bool\n}\n\nfunc (s *signInMutedBasic) handle(e *Event) {\n\ts.email = e.get(\"muted[email]\")\n\ts.password = e.get(\"muted[password]\")\n\tif e.Name == \"sign_in\" {\n\t\tif len([]rune(s.password)) < 8 {\n\t\t\ts.done = false\n\t\t\ts.errMsg = \"Wrong email or password.\"\n\t\t} else {\n\t\t\ts.done = true\n\t\t\ts.errMsg = \"\"\n\t\t}\n\t}\n}\n\ntempl (s *signInMutedBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInMuted(ui.SignInMutedProps{\n\t\t\tID:           \"example-block\",\n\t\t\tClass:        \"min-h-160 rounded-xl\",\n\t\t\tFormName:     \"muted\",\n\t\t\tEmail:        ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:     ui.SignInSimpleField{Value: s.password},\n\t\t\tError:        s.errMsg,\n\t\t\tOnChange:     moja.Post(\"change\"),\n\t\t\tOnSubmit:     moja.Post(\"sign_in\"),\n\t\t\tForgotHref:   \"#forgot\",\n\t\t\tHideRemember: true,\n\t\t\tLogo:         signInMutedLogo(),\n\t\t\tProviders:    signInMutedBasicProviders(),\n\t\t\tFooter:       signInMutedBasicFooter(s.done),\n\t\t\tNote:         signInMutedNote(),\n\t\t})\n\t</div>\n}\n\ntempl signInMutedLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n\ntempl signInMutedNote() {\n\tBy going on you accept the\n\t<a href=\"#terms\">terms of use</a>.\n}\n\ntempl signInMutedBasicProviders() {\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\tContinue with your phone\n\t}\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\tContinue with your email\n\t}\n}\n\ntempl signInMutedBasicFooter(done bool) {\n\tif done {\n\t\t<span id=\"example-done\" role=\"status\" class=\"font-medium text-foreground\">\n\t\t\tThat is where the host signs the person in.\n\t\t</span>\n\t} else {\n\t\t<span>\n\t\t\tNo account yet?\n\t\t\t<a href=\"#sign-up\" class=\"rounded-md font-medium text-link underline-offset-4 hover:underline\">\n\t\t\t\tCreate one\n\t\t\t</a>\n\t\t</span>\n\t}\n}\n",
+  "error": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInMutedError() Example { return &signInMutedError{email: \"asha@example.com\"} }\n\ntype signInMutedError struct {\n\temail string\n}\n\nfunc (s *signInMutedError) handle(e *Event) {\n\tif e.Name == \"sign_in\" && e.has(\"wrong[email]\") {\n\t\ts.email = e.get(\"wrong[email]\")\n\t}\n}\n\ntempl (s *signInMutedError) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInMuted(ui.SignInMutedProps{\n\t\t\tID:         \"example-block\",\n\t\t\tClass:      \"min-h-160 rounded-xl\",\n\t\t\tFormName:   \"wrong\",\n\t\t\tEmail:      ui.SignInSimpleField{Value: s.email},\n\t\t\tOnSubmit:   moja.Post(\"sign_in\"),\n\t\t\tError:      \"Wrong email or password.\",\n\t\t\tForgotHref: \"#forgot\",\n\t\t\tLogo:       signInMutedLogo(),\n\t\t})\n\t</div>\n}\n\ntempl signInMutedLogo() {\n\t<span class=\"flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n\tYour app\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInMuted",
+   "call": "SignInMuted(p SignInMutedProps)",
+   "doc": "SignInMuted renders a sign-in form in a centered card on a muted page.",
+   "props": "SignInMutedProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Remember",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "RememberField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Code",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "string",
+     "doc": "\"credentials\" (default) or \"code\"."
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideRemember",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "ForgotHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "CodeLength",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ProvidersAfter",
+     "type": "bool",
+     "doc": "ProvidersAfter puts Providers under the form instead of above it."
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AuthPage",
+   "call": "AuthPage(p AuthPageProps)",
+   "doc": "AuthPage renders a quiet full-height page with one centered card.",
+   "props": "AuthPageProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "\"sm\" (default) or \"lg\" (wide card for an aside picture)."
+    },
+    {
+     "name": "CardClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,105 @@
+package parity
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["scheduler"] = func(name string) templ.Component {
+		d := func(y, m, day int) time.Time { return time.Date(y, time.Month(m), day, 0, 0, 0, 0, time.UTC) }
+		at := func(y, m, day, hh, mm int) time.Time { return time.Date(y, time.Month(m), day, hh, mm, 0, 0, time.UTC) }
+
+		switch name {
+		case "empty with custom slot and actions":
+			return ui.Scheduler(ui.SchedulerProps{
+				ID:           "sc-empty",
+				Label:        "Empty board",
+				Date:         d(2026, 12, 29),
+				Now:          at(2026, 12, 29, 10, 0),
+				Waiting:      "always",
+				WaitingLabel: "Backlog",
+				Loading:      true,
+				Actions:      schedulerCaseActions(),
+				Empty:        schedulerCaseEmpty(),
+			})
+		case "empty default message":
+			return ui.Scheduler(ui.SchedulerProps{
+				ID:          "sc-empty-def",
+				Label:       "Empty",
+				Date:        d(2026, 12, 29),
+				Now:         at(2026, 12, 29, 10, 0),
+				HideNowLine: true,
+			})
+		case "icons avatars badges select and weeks view":
+			return ui.Scheduler(ui.SchedulerProps{
+				ID:               "sc-full",
+				Label:            "Board",
+				Date:             d(2026, 12, 29),
+				View:             "weeks",
+				Now:              at(2026, 12, 29, 10, 0),
+				WeekStartsOn:     new(1),
+				HideLegend:       true,
+				HideConflicts:    true,
+				NoMove:           true,
+				NoResize:         true,
+				OnSelect:         moja.Post("pick"),
+				OnResourceSelect: moja.Post("pick_row"),
+				Categories:       []ui.SchedulerCategory{{Value: "a", Label: "Work", Tone: "success"}},
+				Resources: []ui.SchedulerResource{
+					{Value: "r/1", Label: "Van 1", Icon: "truck"},
+					{Value: "r2", Label: "Amina", AvatarSrc: "/images/avatar.png"},
+				},
+				Events: []ui.SchedulerEvent{
+					{
+						Value:    "e/1",
+						Label:    "Trip",
+						Resource: "r/1",
+						Category: "a",
+						Icon:     "clock",
+						Badge:    "VIP",
+						Start:    at(2026, 12, 29, 9, 0),
+						End:      at(2026, 12, 30, 12, 0),
+					},
+					{
+						Value:    "w1",
+						Label:    "Later",
+						Note:     "Check",
+						Minutes:  90,
+						Category: "a",
+						Badge:    "New",
+					},
+				},
+			})
+		case "custom resource slot and waiting none":
+			return ui.Scheduler(ui.SchedulerProps{
+				ID:           "sc-slot",
+				Label:        "Custom",
+				Date:         d(2026, 12, 29),
+				View:         "day",
+				Now:          at(2026, 12, 29, 10, 0),
+				Waiting:      "none",
+				Resources:    []ui.SchedulerResource{{Value: "r1", Label: "Row 1"}},
+				Events:       []ui.SchedulerEvent{{Value: "w1", Label: "Unplanned", Minutes: 45}},
+				ResourceSlot: schedulerCaseResource,
+			})
+		}
+		return nil
+	}
+}
+
+templ schedulerCaseActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Add
+	}
+}
+
+templ schedulerCaseEmpty() {
+	No resources
+}
+
+templ schedulerCaseResource(r ui.SchedulerResource) {
+	<strong>{ r.Label }</strong>
+}

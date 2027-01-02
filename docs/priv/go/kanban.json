@@ -1,0 +1,201 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanBasic() Example { return newKanbanBasic() }\n\nfunc newKanbanBasic() *kanbanBasic {\n\treturn &kanbanBasic{\n\t\tcols: []kanbanExCol{\n\t\t\t{\n\t\t\t\tvalue: \"todo\", label: \"To do\", tone: \"muted\",\n\t\t\t\tcards: []kanbanExCard{\n\t\t\t\t\t{value: \"roof\", label: \"Measure the roof\", who: \"AM\", urgent: \"warning\"},\n\t\t\t\t\t{value: \"quote\", label: \"Send the quote\", who: \"JK\"},\n\t\t\t\t\t{value: \"permit\", label: \"Ask for the permit\", who: \"AM\"},\n\t\t\t\t},\n\t\t\t},\n\t\t\t{\n\t\t\t\tvalue: \"doing\", label: \"In progress\", tone: \"info\",\n\t\t\t\tcards: []kanbanExCard{\n\t\t\t\t\t{value: \"panels\", label: \"Order the panels\", who: \"LN\", urgent: \"destructive-soft\"},\n\t\t\t\t\t{value: \"cables\", label: \"Lay the cables\", who: \"JK\"},\n\t\t\t\t},\n\t\t\t},\n\t\t\t{\n\t\t\t\tvalue: \"done\", label: \"Done\", tone: \"success\",\n\t\t\t\tcards: []kanbanExCard{\n\t\t\t\t\t{value: \"visit\", label: \"First visit\", who: \"LN\"},\n\t\t\t\t},\n\t\t\t},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntype kanbanBasic struct {\n\tcols []kanbanExCol\n}\n\nfunc (k *kanbanBasic) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), e.get(\"to\"), e.int(\"index\"))\n\t}\n}\n\ntempl kanbanBasicCard(label, who, urgent string) {\n\t<p class=\"font-medium\">{ label }</p>\n\t<div class=\"mt-2 flex items-center gap-2\">\n\t\tif urgent != \"\" {\n\t\t\t@ui.Badge(ui.BadgeProps{Variant: urgent}) {\n\t\t\t\tif urgent == \"warning\" {\n\t\t\t\t\tThis week\n\t\t\t\t} else {\n\t\t\t\t\tLate\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Avatar(ui.AvatarProps{Size: \"sm\", Class: \"ms-auto\"}) {\n\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t{ who }\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntempl (k *kanbanBasic) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := card.label\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanBasicCard(lbl, card.who, card.urgent),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue: c.value,\n\t\t\t\tLabel: c.label,\n\t\t\t\tTone:  c.tone,\n\t\t\t\tCards: cards,\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:          \"board\",\n\t\t\tLabel:       \"Installations\",\n\t\t\tColumns:     cols,\n\t\t\tColumnWidth: \"fill\",\n\t\t\tOnChange:    moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "columns": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanColumns() Example { return newKanbanColumns() }\n\nfunc newKanbanColumns() *kanbanColumns {\n\tmakeCards := func(nums ...int) []kanbanExCard {\n\t\tout := make([]kanbanExCard, 0, len(nums))\n\t\tfor _, n := range nums {\n\t\t\tout = append(out, kanbanExCard{value: strconv.Itoa(n), num: n})\n\t\t}\n\t\treturn out\n\t}\n\treturn &kanbanColumns{\n\t\tnext: 6,\n\t\tcols: []kanbanExCol{\n\t\t\t{value: \"new\", label: \"New\", tone: \"chart-1\", cards: makeCards(1, 2)},\n\t\t\t{value: \"called\", label: \"Called\", tone: \"chart-2\", cards: makeCards(3)},\n\t\t\t{value: \"quoted\", label: \"Quoted\", tone: \"chart-3\", cards: makeCards(4)},\n\t\t\t{value: \"lost\", label: \"Lost\", tone: \"muted\", collapsed: true, cards: makeCards(5)},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntype kanbanColumns struct {\n\tcols []kanbanExCol\n\tnext int\n}\n\nfunc (k *kanbanColumns) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"move\":\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), e.get(\"to\"), e.int(\"index\"))\n\tcase \"move_column\":\n\t\tk.cols = ui.SortableReorder(k.cols, e.all(\"value\"), func(c kanbanExCol) string { return c.value })\n\tcase \"fold\":\n\t\tval := e.get(\"value\")\n\t\topen := e.get(\"open\") == \"true\"\n\t\tfor i := range k.cols {\n\t\t\tif k.cols[i].value == val {\n\t\t\t\tk.cols[i].collapsed = !open\n\t\t\t}\n\t\t}\n\tcase \"add\":\n\t\tval := e.get(\"column\")\n\t\tfor i := range k.cols {\n\t\t\tif k.cols[i].value == val {\n\t\t\t\tk.cols[i].cards = append(k.cols[i].cards, kanbanExCard{value: strconv.Itoa(k.next), num: k.next})\n\t\t\t\tk.next++\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl kanbanText(s string) {\n\t{ s }\n}\n\ntempl kanbanColumnsAction(colValue, colLabel string) {\n\t@ui.Button(ui.ButtonProps{\n\t\tVariant: \"ghost\",\n\t\tSize:    \"icon-sm\",\n\t\tLabel:   fmt.Sprintf(\"Add to %v\", colLabel),\n\t\tAttrs:   moja.Attrs(moja.OnClick(moja.Post(\"add\")), templ.Attributes{\"phx-value-column\": colValue}),\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t}\n}\n\ntempl (k *kanbanColumns) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcolLabel := c.label\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := fmt.Sprintf(\"Customer %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanText(lbl),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue:     c.value,\n\t\t\t\tLabel:     colLabel,\n\t\t\t\tTone:      c.tone,\n\t\t\t\tCollapsed: c.collapsed,\n\t\t\t\tCards:     cards,\n\t\t\t\tAction:    kanbanColumnsAction(c.value, colLabel),\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:             \"sales\",\n\t\t\tLabel:          \"Customers\",\n\t\t\tColumns:        cols,\n\t\t\tColumnWidth:    \"sm\",\n\t\t\tOnChange:       moja.Post(\"move\"),\n\t\t\tOnColumnChange: moja.Post(\"move_column\"),\n\t\t\tOnOpenChange:   moja.Post(\"fold\"),\n\t\t})\n\t</div>\n}\n",
+  "compact": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanCompact() Example { return newKanbanCompact() }\n\nfunc newKanbanCompact() *kanbanCompact {\n\tmakeRange := func(from, to int) []kanbanExCard {\n\t\tout := make([]kanbanExCard, 0, to-from+1)\n\t\tfor n := from; n <= to; n++ {\n\t\t\tout = append(out, kanbanExCard{value: strconv.Itoa(n), num: 100 + n, sum: n * 25})\n\t\t}\n\t\treturn out\n\t}\n\treturn &kanbanCompact{\n\t\tcols: []kanbanExCol{\n\t\t\t{value: \"open\", label: \"Open\", cards: makeRange(1, 12)},\n\t\t\t{value: \"sent\", label: \"Sent\", cards: makeRange(13, 16)},\n\t\t\t{value: \"paid\", label: \"Paid\", cards: makeRange(17, 19)},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntype kanbanCompact struct {\n\tcols []kanbanExCol\n}\n\nfunc (k *kanbanCompact) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), e.get(\"to\"), e.int(\"index\"))\n\t}\n}\n\ntempl kanbanCompactCard(label string, sum int) {\n\t<span class=\"flex justify-between gap-2\">\n\t\t<span class=\"truncate\">{ label }</span>\n\t\t<span class=\"text-muted-foreground tabular-nums\">{ strconv.Itoa(sum) }</span>\n\t</span>\n}\n\ntempl kanbanCompactFooter(total int) {\n\t<p class=\"flex justify-between border-t px-1 pt-2 text-xs text-muted-foreground tabular-nums\">\n\t\t<span>Total</span>\n\t\t<span>{ strconv.Itoa(total) }</span>\n\t</p>\n}\n\ntempl (k *kanbanCompact) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\ttotal := 0\n\t\t\tfor _, card := range c.cards {\n\t\t\t\ttotal += card.sum\n\t\t\t\tlbl := fmt.Sprintf(\"Invoice %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanCompactCard(lbl, card.sum),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue:  c.value,\n\t\t\t\tLabel:  c.label,\n\t\t\t\tCards:  cards,\n\t\t\t\tFooter: kanbanCompactFooter(total),\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:          \"invoices\",\n\t\t\tLabel:       \"Invoices\",\n\t\t\tColumns:     cols,\n\t\t\tSize:        \"sm\",\n\t\t\tColumnWidth: \"sm\",\n\t\t\tHandle:      \"start\",\n\t\t\tIndicator:   \"line\",\n\t\t\tListClass:   \"max-h-64\",\n\t\t\tOnChange:    moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "limits": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanLimits() Example { return newKanbanLimits() }\n\nfunc newKanbanLimits() *kanbanLimits {\n\tmakeTickets := func(nums ...int) []kanbanExCard {\n\t\tout := make([]kanbanExCard, 0, len(nums))\n\t\tfor _, n := range nums {\n\t\t\tout = append(out, kanbanExCard{value: strconv.Itoa(n), num: n})\n\t\t}\n\t\treturn out\n\t}\n\treturn &kanbanLimits{\n\t\tcols: []kanbanExCol{\n\t\t\t{value: \"todo\", label: \"To do\", cards: makeTickets(1, 2, 3)},\n\t\t\t{value: \"doing\", label: \"In progress\", limit: new(2), cards: makeTickets(4, 5)},\n\t\t\t{value: \"done\", label: \"Done\", cards: nil},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntempl kanbanText(s string) {\n\t{ s }\n}\n\ntype kanbanLimits struct {\n\tcols []kanbanExCol\n}\n\nfunc (k *kanbanLimits) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\tfrom, to := e.get(\"from\"), e.get(\"to\")\n\t\tfor _, c := range k.cols {\n\t\t\tif c.value == to && from != to && c.limit != nil && len(c.cards) >= *c.limit {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), to, e.int(\"index\"))\n\t}\n}\n\ntempl (k *kanbanLimits) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := fmt.Sprintf(\"Ticket %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanText(lbl),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue: c.value,\n\t\t\t\tLabel: c.label,\n\t\t\t\tLimit: c.limit,\n\t\t\t\tCards: cards,\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:          \"limits\",\n\t\t\tLabel:       \"Tickets\",\n\t\t\tColumns:     cols,\n\t\t\tColumnWidth: \"fill\",\n\t\t\tVariant:     \"outline\",\n\t\t\tIndicator:   \"gap\",\n\t\t\tOnChange:    moja.Post(\"move\"),\n\t\t\tEmpty:       kanbanText(\"Drop a finished ticket here.\"),\n\t\t})\n\t</div>\n}\n",
+  "live": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanLive() Example { return newKanbanLive() }\n\nfunc newKanbanLive() *kanbanLive {\n\tmakeRange := func(from, to int) []kanbanExCard {\n\t\tout := make([]kanbanExCard, 0, to-from+1)\n\t\tfor n := from; n <= to; n++ {\n\t\t\tout = append(out, kanbanExCard{value: strconv.Itoa(n), num: n, start: n * 7})\n\t\t}\n\t\treturn out\n\t}\n\treturn &kanbanLive{\n\t\tcols: []kanbanExCol{\n\t\t\t{value: \"waiting\", label: \"Waiting\", cards: makeRange(1, 4)},\n\t\t\t{value: \"talking\", label: \"Talking\", cards: makeRange(5, 6)},\n\t\t\t{value: \"closed\", label: \"Finished\", cards: makeRange(7, 7)},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntype kanbanLive struct {\n\tcols  []kanbanExCol\n\tcount int\n}\n\nfunc (k *kanbanLive) tick(n int) { k.count = n }\n\nfunc (k *kanbanLive) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"move\":\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), e.get(\"to\"), e.int(\"index\"))\n\tcase \"colleague\":\n\t\tif len(k.cols) > 0 && len(k.cols[0].cards) > 0 {\n\t\t\tlast := k.cols[0].cards[len(k.cols[0].cards)-1]\n\t\t\tkanbanMoveCard(k.cols, last.value, \"talking\", 0)\n\t\t}\n\t}\n}\n\ntempl kanbanLiveCard(label string, seconds int) {\n\t<span class=\"flex justify-between gap-2\">\n\t\t{ label }\n\t\t<span class=\"text-muted-foreground tabular-nums\">\n\t\t\t{ fmt.Sprintf(\"%v s\", seconds) }\n\t\t</span>\n\t</span>\n}\n\ntempl (k *kanbanLive) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := fmt.Sprintf(\"Customer %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanLiveCard(lbl, card.start+k.count),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue: c.value,\n\t\t\t\tLabel: c.label,\n\t\t\t\tCards: cards,\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full justify-items-start gap-4\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"colleague\")),\n\t\t}) {\n\t\t\tA colleague takes one\n\t\t}\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:          \"desk\",\n\t\t\tLabel:       \"Customers\",\n\t\t\tColumns:     cols,\n\t\t\tColumnWidth: \"fill\",\n\t\t\tClass:       \"w-full\",\n\t\t\tOnChange:    moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n",
+  "refused": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanRefused() Example { return newKanbanRefused() }\n\nfunc newKanbanRefused() *kanbanRefused {\n\treturn &kanbanRefused{\n\t\tcols: []kanbanExCol{\n\t\t\t{\n\t\t\t\tvalue: \"ready\", label: \"Ready\",\n\t\t\t\tcards: []kanbanExCard{\n\t\t\t\t\t{value: \"a\", num: 21, paid: true},\n\t\t\t\t\t{value: \"b\", num: 22, paid: false},\n\t\t\t\t},\n\t\t\t},\n\t\t\t{value: \"sent\", label: \"Sent\", cards: nil},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntype kanbanRefused struct {\n\tcols    []kanbanExCol\n\trefused string\n}\n\nfunc (k *kanbanRefused) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\titem, to := e.get(\"item\"), e.get(\"to\")\n\t\tfor _, c := range k.cols {\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tif card.value == item {\n\t\t\t\t\tif to == \"sent\" && !card.paid {\n\t\t\t\t\t\tk.refused = fmt.Sprintf(\"Order %v\", card.num)\n\t\t\t\t\t\treturn\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tk.refused = \"\"\n\t\tkanbanMoveCard(k.cols, item, to, e.int(\"index\"))\n\t}\n}\n\ntempl kanbanRefusedCard(label string, paid bool) {\n\t<p class=\"font-medium\">{ label }</p>\n\t<p class=\"text-xs text-muted-foreground\">\n\t\tif paid {\n\t\t\tPaid\n\t\t} else {\n\t\t\tNot paid\n\t\t}\n\t</p>\n}\n\ntempl (k *kanbanRefused) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := fmt.Sprintf(\"Order %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanRefusedCard(lbl, card.paid),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue: c.value,\n\t\t\t\tLabel: c.label,\n\t\t\t\tCards: cards,\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"mx-auto grid w-full max-w-2xl gap-3\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:          \"sending\",\n\t\t\tLabel:       \"Orders\",\n\t\t\tColumns:     cols,\n\t\t\tColumnWidth: \"fill\",\n\t\t\tOnChange:    moja.Post(\"move\"),\n\t\t})\n\t\t<p role=\"status\" class=\"min-h-5 text-sm text-destructive\">\n\t\t\tif k.refused != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"%v is not paid yet.\", k.refused) }\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openKanbanRtl() Example { return newKanbanRTL() }\n\nfunc newKanbanRTL() *kanbanRTL {\n\tmakeTickets := func(nums ...int) []kanbanExCard {\n\t\tout := make([]kanbanExCard, 0, len(nums))\n\t\tfor _, n := range nums {\n\t\t\tout = append(out, kanbanExCard{value: strconv.Itoa(n), num: n})\n\t\t}\n\t\treturn out\n\t}\n\treturn &kanbanRTL{\n\t\tcols: []kanbanExCol{\n\t\t\t{value: \"a\", label: \"To do\", cards: makeTickets(1, 2, 3)},\n\t\t\t{value: \"b\", label: \"Done\", cards: makeTickets(4)},\n\t\t},\n\t}\n}\n\ntype kanbanExCard struct {\n\tvalue  string\n\tlabel  string // the text in English\n\tnum    int    // when > 0, label is formatted with number\n\twho    string\n\turgent string\n\tsum    int\n\tstart  int\n\tpaid   bool\n}\n\ntype kanbanExCol struct {\n\tvalue     string\n\tlabel     string\n\ttone      string\n\tlimit     *int\n\tcollapsed bool\n\tcards     []kanbanExCard\n}\n\nfunc kanbanMoveCard(cols []kanbanExCol, item, to string, index int) {\n\tvar found *kanbanExCard\n\ttoIdx := -1\n\tfor i := range cols {\n\t\tif cols[i].value == to {\n\t\t\ttoIdx = i\n\t\t}\n\t\tfor j := range cols[i].cards {\n\t\t\tif cols[i].cards[j].value == item {\n\t\t\t\tc := cols[i].cards[j]\n\t\t\t\tfound = &c\n\t\t\t}\n\t\t}\n\t}\n\tif found == nil || toIdx < 0 {\n\t\treturn\n\t}\n\tfor i := range cols {\n\t\tcols[i].cards = slices.DeleteFunc(cols[i].cards, func(c kanbanExCard) bool { return c.value == item })\n\t}\n\tidx := max(index, 0)\n\tif idx > len(cols[toIdx].cards) {\n\t\tidx = len(cols[toIdx].cards)\n\t}\n\tcols[toIdx].cards = slices.Insert(cols[toIdx].cards, idx, *found)\n}\n\ntempl kanbanText(s string) {\n\t{ s }\n}\n\ntype kanbanRTL struct {\n\tcols []kanbanExCol\n}\n\nfunc (k *kanbanRTL) handle(e *Event) {\n\tif e.Name == \"move\" {\n\t\tkanbanMoveCard(k.cols, e.get(\"item\"), e.get(\"to\"), e.int(\"index\"))\n\t}\n}\n\ntempl (k *kanbanRTL) view() {\n\t{{\n\t\tcols := make([]ui.KanbanColumn, 0, len(k.cols))\n\t\tfor _, c := range k.cols {\n\t\t\tcards := make([]ui.KanbanCard, 0, len(c.cards))\n\t\t\tfor _, card := range c.cards {\n\t\t\t\tlbl := fmt.Sprintf(\"Ticket %v\", card.num)\n\t\t\t\tcards = append(cards, ui.KanbanCard{\n\t\t\t\t\tValue:   card.value,\n\t\t\t\t\tLabel:   lbl,\n\t\t\t\t\tContent: kanbanText(lbl),\n\t\t\t\t})\n\t\t\t}\n\t\t\tcols = append(cols, ui.KanbanColumn{\n\t\t\t\tValue: c.value,\n\t\t\t\tLabel: c.label,\n\t\t\t\tCards: cards,\n\t\t\t})\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full\">\n\t\t@ui.Kanban(ui.KanbanProps{\n\t\t\tID:       \"board-rtl\",\n\t\t\tLabel:    \"Tickets\",\n\t\t\tColumns:  cols,\n\t\t\tOnChange: moja.Post(\"move\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Kanban",
+   "call": "Kanban(p KanbanProps)",
+   "doc": "Kanban renders a board of columns whose cards can be moved within and across columns.",
+   "props": "KanbanProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Columns",
+     "type": "[]KanbanColumn",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnColumnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange must be a moja.Post(...) when set; value and open are attached per column."
+    },
+    {
+     "name": "Handle",
+     "type": "string",
+     "doc": "\"item\" (default), \"start\", or \"end\"."
+    },
+    {
+     "name": "Indicator",
+     "type": "string",
+     "doc": "\"placeholder\" (default), \"gap\", or \"line\"."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "\"muted\" (default), \"outline\", or \"plain\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "\"default\" or \"sm\"."
+    },
+    {
+     "name": "ColumnWidth",
+     "type": "string",
+     "doc": "\"default\" (default), \"sm\", \"lg\", or \"fill\"."
+    },
+    {
+     "name": "WhenFull",
+     "type": "string",
+     "doc": "\"refuse\" (default) or \"allow\"."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ColumnClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ListClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "CardClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Empty",
+     "type": "templ.Component",
+     "doc": "Empty is the default content for empty columns when a column's own Empty is nil."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "KanbanColumn",
+   "doc": "KanbanColumn is one column of a Kanban board.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "Tone draws a coloured dot before the label (chart-1..chart-5, primary, muted, success, warning, info, destructive)."
+    },
+    {
+     "name": "Limit",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Collapsed",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Cards",
+     "type": "[]KanbanCard",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Empty",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "KanbanCard",
+   "doc": "KanbanCard is one card inside a KanbanColumn.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

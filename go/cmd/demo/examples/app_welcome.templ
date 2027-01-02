@@ -1,0 +1,134 @@
+package examples
+
+import (
+	"context"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("app_welcome/basic", func() Example { return &appWelcomeState{done: []string{"shop"}} })
+	static("app_welcome/loading", appWelcomeLoading)
+	live("app_welcome/ready", func() Example {
+		return &appWelcomeState{done: []string{"shop", "product", "people", "order"}}
+	})
+}
+
+type appWelcomeState struct {
+	done []string
+}
+
+func (a *appWelcomeState) handle(e *Event) {
+	if e.Name == "step" {
+		id := e.get("id")
+		if id != "" && !slices.Contains(a.done, id) {
+			a.done = append(a.done, id)
+		}
+	}
+}
+
+func appWelcomeSteps(ctx context.Context, done []string) []ui.AppWelcomeStep {
+	return []ui.AppWelcomeStep{
+		{
+			ID:          "shop",
+			Title:       tr(ctx, "Name your shop"),
+			Description: tr(ctx, "It stands on every receipt."),
+			Action:      tr(ctx, "Give a name"),
+			Icon:        "building-2",
+			Note:        tr(ctx, "1 minute"),
+			Done:        slices.Contains(done, "shop"),
+		},
+		{
+			ID:          "product",
+			Title:       tr(ctx, "Add what you sell"),
+			Description: tr(ctx, "A name and a price are enough to begin."),
+			Action:      tr(ctx, "Add a product"),
+			Icon:        "package",
+			Note:        tr(ctx, "2 minutes"),
+			Done:        slices.Contains(done, "product"),
+		},
+		{
+			ID:          "people",
+			Title:       tr(ctx, "Invite the people you work with"),
+			Description: tr(ctx, "Each one gets a sign-in of their own."),
+			Action:      tr(ctx, "Invite"),
+			Icon:        "users",
+			Note:        tr(ctx, "1 minute"),
+			Done:        slices.Contains(done, "people"),
+		},
+		{
+			ID:          "order",
+			Title:       tr(ctx, "Make a first order"),
+			Description: tr(ctx, "Try it with a small one. You can delete it after."),
+			Action:      tr(ctx, "New order"),
+			Icon:        "shopping-cart",
+			Note:        tr(ctx, "1 minute"),
+			Done:        slices.Contains(done, "order"),
+		},
+	}
+}
+
+templ appWelcomeReadyButton() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		{ tr(ctx, "Open the shop") }
+	}
+}
+
+templ appWelcomeHelpLinks() {
+	<div class="grid gap-2 sm:grid-cols-2">
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#guide"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "scroll-text"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Read the guide") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "Every step, with pictures.") }
+				}
+			}
+		}
+		@ui.Item(ui.ItemProps{Variant: "outline", Size: "sm", Href: "#ask"}) {
+			@ui.ItemMedia(ui.ItemMediaProps{Variant: "icon"}) {
+				@ui.Icon(ui.IconProps{Name: "life-buoy"})
+			}
+			@ui.ItemContent(ui.PartProps{}) {
+				@ui.ItemTitle(ui.PartProps{}) {
+					{ tr(ctx, "Ask us") }
+				}
+				@ui.ItemDescription(ui.PartProps{}) {
+					{ tr(ctx, "A person answers.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ (a *appWelcomeState) view() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       tr(ctx, "Welcome, Asha"),
+			Description: tr(ctx, "Four short steps, and the shop is open."),
+			Steps:       appWelcomeSteps(ctx, a.done),
+			OnStep:      moja.Post("step"),
+			OnSkip:      moja.Post("skip"),
+			Ready:       appWelcomeReadyButton(),
+			Help:        appWelcomeHelpLinks(),
+		})
+	</div>
+}
+
+templ appWelcomeLoading() {
+	<div id="example" class="w-full">
+		@ui.AppWelcome(ui.AppWelcomeProps{
+			ID:          "example-block",
+			Title:       tr(ctx, "Welcome, Asha"),
+			Description: tr(ctx, "Four short steps, and the shop is open."),
+			Loading:     true,
+		})
+	</div>
+}

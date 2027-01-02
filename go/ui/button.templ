@@ -1,0 +1,217 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strings"
+)
+
+// ButtonProps: every field may be left out.
+type ButtonProps struct {
+	ID string
+	// Type is the button's type: button (the default), submit or reset.
+	Type string
+	// Variant: default, destructive, outline, secondary, ghost or link.
+	Variant string
+	// Size: default, xs, sm, lg, or a square: icon, icon-xs, icon-sm, icon-lg.
+	Size string
+	// Hover moves the last icon on (nudge) or the first one back (nudge-back).
+	Hover string
+	// Href makes it a link that looks like a button.
+	Href string
+	// Patch is a link that changes the query of the page that is open.
+	Patch string
+	// Loading disables the button and shows a spinner before the content.
+	Loading bool
+	// State is for a button that reports back: idle, loading, success or error.
+	// The label changes in place and the width stays that of the longest one.
+	State        string
+	LoadingLabel string
+	SuccessLabel string
+	ErrorLabel   string
+	Disabled     bool
+	// Label is the accessible name. An icon size needs one.
+	Label string
+	Class string
+	// Attrs are spread on the button or the link: hx-post, form, name, aria-*.
+	Attrs templ.Attributes
+}
+
+var buttonStyles = moja.Variants{
+	Base: "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium " +
+		"whitespace-nowrap transition-all " +
+		"disabled:pointer-events-none disabled:opacity-50 " +
+		"aria-disabled:pointer-events-none aria-disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"dark:aria-invalid:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " +
+		"active:scale-(--press)",
+	Choices: []moja.Choice{
+		{Name: "variant", Default: "default", Values: map[string]string{
+			"default":     "bg-primary text-primary-foreground hover:bg-primary/90",
+			"destructive": "bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60",
+			"outline": "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground " +
+				"dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+			"secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+			"ghost":     "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
+			"link":      "text-primary underline-offset-4 [--press:1] hover:underline",
+		}},
+		{Name: "size", Default: "default", Values: map[string]string{
+			"default": "h-9 px-4 py-2 has-[>svg]:px-3",
+			"xs": "h-6 gap-1 rounded-sm px-2 text-xs has-[>svg]:px-1.5 " +
+				"[&_svg:not([class*='size-'])]:size-3",
+			"sm":      "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
+			"lg":      "h-10 rounded-md px-6 has-[>svg]:px-4",
+			"icon":    "size-9",
+			"icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-3",
+			"icon-sm": "size-8",
+			"icon-lg": "size-10",
+		}},
+		// The movement itself is `data-hover` in `moja_ui.css`.
+		{Name: "hover", Default: "none", Values: map[string]string{"none": "", "nudge": "", "nudge-back": ""}},
+	},
+}
+
+const buttonStateLabel = "invisible col-start-1 row-start-1 inline-flex items-center gap-2 opacity-0 scale-90 " +
+	"transition-[opacity,translate,scale,visibility] duration-(--motion-base) ease-enter " +
+	"data-shown:visible data-shown:translate-y-0 data-shown:opacity-100 data-shown:scale-100"
+
+var buttonStates = []string{"idle", "loading", "success", "error"}
+
+// ButtonClasses gives a button's classes to something else that looks like one.
+func ButtonClasses(variant, size string) (string, error) {
+	return buttonStyles.Classes(variant, size, "")
+}
+
+// Button is a button, or with Href or Patch a link that looks like one.
+func Button(p ButtonProps) templ.Component {
+	classes, err := buttonStyles.Classes(p.Variant, p.Size, p.Hover)
+	if err != nil {
+		return failed(fmt.Errorf("Button: %w", err))
+	}
+	icon := strings.HasPrefix(p.Size, "icon")
+	switch {
+	case icon && p.Label == "":
+		return failed(fmt.Errorf("Button: size %q has no visible text, so it needs a Label", p.Size))
+	case p.State != "" && !slices.Contains(buttonStates, p.State):
+		return failed(fmt.Errorf("Button: State %q must be one of %s", p.State, strings.Join(buttonStates, ", ")))
+	case p.State != "" && p.link() != nil:
+		return failed(errors.New("Button: State is for a button; a link leaves the page"))
+	case p.State != "" && icon:
+		return failed(errors.New("Button: State shows words, so it cannot have an icon size"))
+	}
+	return button(p, moja.CN(classes, p.Class))
+}
+
+func (p ButtonProps) link() templ.Attributes {
+	switch {
+	case p.Patch != "":
+		return moja.PatchLink(p.Patch)
+	case p.Href != "":
+		return templ.Attributes{"href": templ.URL(p.Href)}
+	}
+	return nil
+}
+
+func (p ButtonProps) inactive() bool { return p.Disabled || p.busy() }
+func (p ButtonProps) busy() bool     { return p.Loading || p.State == "loading" }
+
+// What a button and a link have in common. The caller's attributes come last.
+func (p ButtonProps) attrs(classes string) templ.Attributes {
+	attrs := templ.Attributes{
+		"class":        classes,
+		"data-slot":    "button",
+		"data-variant": or(p.Variant, "default"),
+		"data-size":    or(p.Size, "default"),
+	}
+	set := func(name, value string, given bool) {
+		if given {
+			attrs[name] = value
+		}
+	}
+	set("id", p.ID, p.ID != "")
+	set("aria-label", p.Label, p.Label != "")
+	set("aria-busy", "true", p.busy())
+	set("data-hover", p.Hover, p.Hover != "" && p.Hover != "none")
+	set("data-state", p.State, p.State != "")
+	for name, value := range p.Attrs {
+		attrs[name] = value
+	}
+	return attrs
+}
+
+func (p ButtonProps) spinner() string {
+	if p.Size == "xs" || p.Size == "icon-xs" {
+		return "size-3"
+	}
+	return "size-4"
+}
+
+templ button(p ButtonProps, classes string) {
+	if p.link() != nil && p.inactive() {
+		// No href, so it is not a link to the browser.
+		<a role="link" aria-disabled="true" { p.attrs(classes)... }>
+			if p.Loading {
+				@spinner(p.spinner())
+			}
+			{ children... }
+		</a>
+	} else if p.link() != nil {
+		<a { p.link()... } { p.attrs(classes)... }>
+			{ children... }
+		</a>
+	} else {
+		<button type={ or(p.Type, "button") } disabled?={ p.inactive() } { p.attrs(classes)... }>
+			if p.State != "" {
+				@buttonLabels(p) {
+					{ children... }
+				}
+			} else {
+				if p.Loading {
+					@spinner(p.spinner())
+				}
+				{ children... }
+			}
+		</button>
+	}
+}
+
+// Every label is there from the start, in one grid cell, so that the button is
+// as wide as its longest one.
+templ buttonLabels(p ButtonProps) {
+	{{ at := slices.Index(buttonStates, p.State) }}
+	<span aria-live="polite" class="inline-grid place-items-center">
+		@buttonState(0, at) {
+			{ children... }
+		}
+		@buttonState(1, at) {
+			@Icon(IconProps{Name: "loader-circle", Class: p.spinner() + " animate-spin motion-reduce:animate-none"})
+			{ or(p.LoadingLabel, moja.T(ctx, "Loading")) }
+		}
+		@buttonState(2, at) {
+			@Icon(IconProps{Name: "check", Class: p.spinner()})
+			{ or(p.SuccessLabel, moja.T(ctx, "Done")) }
+		}
+		@buttonState(3, at) {
+			@Icon(IconProps{Name: "x", Class: p.spinner()})
+			{ or(p.ErrorLabel, moja.T(ctx, "Failed")) }
+		}
+	</span>
+}
+
+templ buttonState(i, at int) {
+	<span
+		data-slot="button-state"
+		data-shown?={ i == at }
+		class={ buttonStateLabel, templ.KV("-translate-y-3", i < at), templ.KV("translate-y-3", i >= at) }
+	>
+		{ children... }
+	</span>
+}
+
+templ spinner(class string) {
+	@Icon(IconProps{Name: "loader-circle", Class: "animate-spin motion-reduce:animate-none " + class})
+	<span class="sr-only">{ moja.T(ctx, "Loading") }</span>
+}

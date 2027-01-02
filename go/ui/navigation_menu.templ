@@ -1,0 +1,396 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+const (
+	navigationMenuRoot = "group/navigation-menu relative flex max-w-max flex-1 items-center justify-center"
+
+	navigationMenuList = "group flex flex-1 list-none items-center justify-center gap-1"
+
+	navigationMenuItem = "relative"
+
+	navigationMenuTriggerStyle = "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background " +
+		"px-4 py-2 text-sm font-medium transition-[color,box-shadow] " +
+		"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground " +
+		"disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none " +
+		"data-disabled:opacity-50 data-open:bg-accent/50 data-open:text-accent-foreground " +
+		"data-open:hover:bg-accent data-open:focus:bg-accent"
+
+	navigationMenuChevron = "relative top-px ms-1 size-3 transition duration-(--motion-base) ease-enter group-data-open:rotate-180 motion-reduce:transition-none"
+
+	navigationMenuContent = "start-0 top-0 w-max p-2 pe-2.5 " +
+		"group-data-[viewport=true]/navigation-menu:absolute " +
+		"transition-[opacity,translate] duration-(--motion-base) ease-enter motion-reduce:transition-none " +
+		"data-[motion=from-end]:data-starting-style:translate-x-52 " +
+		"data-[motion=from-end]:data-starting-style:rtl:-translate-x-52 " +
+		"data-[motion=from-start]:data-starting-style:-translate-x-52 " +
+		"data-[motion=from-start]:data-starting-style:rtl:translate-x-52 " +
+		"data-[motion=to-end]:data-ending-style:translate-x-52 " +
+		"data-[motion=to-end]:data-ending-style:rtl:-translate-x-52 " +
+		"data-[motion=to-start]:data-ending-style:-translate-x-52 " +
+		"data-[motion=to-start]:data-ending-style:rtl:translate-x-52 " +
+		"data-[motion^=from-]:data-starting-style:opacity-0 " +
+		"data-[motion^=to-]:data-ending-style:opacity-0 " +
+		"group-data-[viewport=false]/navigation-menu:m-0 " +
+		"group-data-[viewport=false]/navigation-menu:origin-(--transform-origin) " +
+		"group-data-[viewport=false]/navigation-menu:overflow-hidden " +
+		"group-data-[viewport=false]/navigation-menu:rounded-md " +
+		"group-data-[viewport=false]/navigation-menu:border " +
+		"group-data-[viewport=false]/navigation-menu:bg-popover " +
+		"group-data-[viewport=false]/navigation-menu:text-popover-foreground " +
+		"group-data-[viewport=false]/navigation-menu:shadow " +
+		"group-data-[viewport=false]/navigation-menu:data-starting-style:scale-95 " +
+		"group-data-[viewport=false]/navigation-menu:data-starting-style:opacity-0 " +
+		"group-data-[viewport=false]/navigation-menu:data-ending-style:scale-95 " +
+		"group-data-[viewport=false]/navigation-menu:data-ending-style:opacity-0"
+
+	navigationMenuViewport = "z-50 m-0 h-(--viewport-height) w-(--viewport-width) origin-(--transform-origin) " +
+		"overflow-hidden rounded-md border bg-popover text-popover-foreground shadow " +
+		"transition-[width,height,scale] duration-(--motion-base) ease-enter " +
+		"data-starting-style:scale-90 data-ending-style:scale-95 motion-reduce:transition-none"
+
+	navigationMenuLink = "flex flex-col gap-1 rounded-sm p-2 text-sm transition-all " +
+		"hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground " +
+		"aria-[current=page]:bg-accent/50 aria-[current=page]:text-accent-foreground " +
+		"aria-[current=page]:hover:bg-accent aria-[current=page]:focus:bg-accent " +
+		"[&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground"
+
+	navigationMenuLift = "[--lift:2px] duration-(--motion-base) ease-enter hover:shadow-sm focus-visible:shadow-sm"
+
+	navigationMenuIndicator = "absolute [left:var(--active-item-left)] top-full z-[1] flex h-1.5 w-(--active-item-width) " +
+		"items-end justify-center overflow-hidden opacity-0 transition-[opacity,left,width] " +
+		"duration-(--motion-base) ease-enter data-visible:opacity-100 motion-reduce:transition-none"
+)
+
+var navigationMenuNonID = regexp.MustCompile(`[^A-Za-z0-9_-]+`)
+
+func navigationMenuIDPart(value string) string {
+	return strings.Trim(navigationMenuNonID.ReplaceAllString(value, "-"), "-")
+}
+
+// NavigationMenuTriggerStyle returns the class string of a trigger, for a
+// top-level NavigationMenuLink sitting in the bar next to triggers.
+func NavigationMenuTriggerStyle() string {
+	return navigationMenuTriggerStyle
+}
+
+// NavigationMenuProps configures a NavigationMenu root. Every child part takes
+// its ID as For.
+type NavigationMenuProps struct {
+	ID string
+	// Value is the open item's value, or empty when all panels are closed.
+	Value string
+	// OnChange runs when the user opens or closes a panel.
+	OnChange moja.JS
+	// Label is the accessible name; defaults to the translated "Main".
+	Label string
+	// Viewport renders a single shared box under the bar that resizes between panels.
+	Viewport bool
+	// Remount remounts the menu when Viewport is true and any value changes.
+	Remount []any
+	// NoOpenOnHover disables opening panels on hover (press only).
+	NoOpenOnHover bool
+	// Delay is milliseconds before hover opens a panel.
+	Delay *int
+	// CloseDelay is milliseconds before hover leave closes a panel.
+	CloseDelay *int
+	// Class is merged onto the navigation element, Attrs onto the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+// NavigationMenu is a row of site links grouped into panels that open from buttons.
+func NavigationMenu(p NavigationMenuProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("NavigationMenu: needs an ID"))
+	}
+	return navigationMenu(p)
+}
+
+templ navigationMenu(p NavigationMenuProps) {
+	{{ strategy := "attrs" }}
+	{{ var remount []any }}
+	if p.Viewport {
+		{{ strategy = "ignore" }}
+		{{ remount = p.Remount }}
+	}
+	@moja.Root(moja.RootProps{
+		ID:       p.ID,
+		Strategy: strategy,
+		Remount:  remount,
+		Value:    p.Value,
+		OnChange: p.OnChange,
+		Class:    "contents",
+		Attrs:    p.Attrs,
+	}) {
+		<ui-navigation-menu
+			data-moja-el
+			id={ p.ID + "-nav" }
+			aria-label={ or(p.Label, moja.T(ctx, "Main")) }
+			if p.Value != "" {
+				default-value={ p.Value }
+			}
+			open-on-hover={ strconv.FormatBool(!p.NoOpenOnHover) }
+			if p.Delay != nil {
+				delay={ strconv.Itoa(*p.Delay) }
+			}
+			if p.CloseDelay != nil {
+				close-delay={ strconv.Itoa(*p.CloseDelay) }
+			}
+			data-viewport={ strconv.FormatBool(p.Viewport) }
+			class={ moja.CN(navigationMenuRoot, p.Class) }
+			{ moja.PartAttrs()... }
+		>
+			{ children... }
+			if p.Viewport {
+				<ui-navigation-menu-viewport
+					hidden
+					id={ p.ID + "-viewport" }
+					side="bottom"
+					align="start"
+					side-offset="6"
+					class={ navigationMenuViewport }
+					{ moja.PartAttrs()... }
+				></ui-navigation-menu-viewport>
+			}
+		</ui-navigation-menu>
+	}
+}
+
+// NavigationMenuListProps configures the list of top-level items.
+type NavigationMenuListProps struct {
+	For   string
+	Class string
+	Attrs templ.Attributes
+}
+
+// NavigationMenuList holds the NavigationMenuItem parts.
+func NavigationMenuList(p NavigationMenuListProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuList: needs For"))
+	}
+	return navigationMenuListView(p)
+}
+
+templ navigationMenuListView(p NavigationMenuListProps) {
+	<ui-navigation-menu-list
+		id={ p.For + "-list" }
+		class={ moja.CN(navigationMenuList, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-navigation-menu-list>
+}
+
+// NavigationMenuItemProps configures one top-level item in a NavigationMenuList.
+type NavigationMenuItemProps struct {
+	For   string
+	Value string
+	Class string
+	Attrs templ.Attributes
+}
+
+// NavigationMenuItem wraps a trigger and its content, or a single top-level link.
+func NavigationMenuItem(p NavigationMenuItemProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuItem: needs For"))
+	}
+	if p.Value == "" {
+		return failed(errors.New("NavigationMenuItem: needs a Value"))
+	}
+	return navigationMenuItemView(p)
+}
+
+templ navigationMenuItemView(p NavigationMenuItemProps) {
+	<ui-navigation-menu-item
+		id={ p.For + "-item-" + navigationMenuIDPart(p.Value) }
+		value={ p.Value }
+		class={ moja.CN(navigationMenuItem, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-navigation-menu-item>
+}
+
+// NavigationMenuTriggerProps configures the button that opens an item's panel.
+type NavigationMenuTriggerProps struct {
+	For      string
+	Value    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// NavigationMenuTrigger is the button in the bar that opens its NavigationMenuContent.
+func NavigationMenuTrigger(p NavigationMenuTriggerProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuTrigger: needs For"))
+	}
+	if p.Value == "" {
+		return failed(errors.New("NavigationMenuTrigger: needs a Value"))
+	}
+	return navigationMenuTriggerView(p)
+}
+
+templ navigationMenuTriggerView(p NavigationMenuTriggerProps) {
+	{{ part := p.For + "-trigger-" + navigationMenuIDPart(p.Value) }}
+	<ui-navigation-menu-trigger
+		id={ part }
+		disabled?={ p.Disabled }
+		class="flex"
+		{ moja.PartAttrs()... }
+	>
+		<button
+			type="button"
+			id={ part + "-button" }
+			disabled?={ p.Disabled }
+			class={ moja.CN(navigationMenuTriggerStyle, p.Class) }
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+			@Icon(IconProps{Name: "chevron-down", Class: navigationMenuChevron})
+		</button>
+	</ui-navigation-menu-trigger>
+}
+
+// NavigationMenuContentProps configures the panel opened by a NavigationMenuTrigger.
+type NavigationMenuContentProps struct {
+	For   string
+	Value string
+	// SideOffset defaults to 6 px when nil.
+	SideOffset *int
+	Class      string
+	Attrs      templ.Attributes
+}
+
+// NavigationMenuContent is the panel of links opened from a trigger.
+func NavigationMenuContent(p NavigationMenuContentProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuContent: needs For"))
+	}
+	if p.Value == "" {
+		return failed(errors.New("NavigationMenuContent: needs a Value"))
+	}
+	sideOffset := 6
+	if p.SideOffset != nil {
+		sideOffset = *p.SideOffset
+	}
+	return navigationMenuContentView(p, sideOffset)
+}
+
+templ navigationMenuContentView(p NavigationMenuContentProps, sideOffset int) {
+	<ui-navigation-menu-content
+		hidden
+		id={ p.For + "-content-" + navigationMenuIDPart(p.Value) }
+		side="bottom"
+		align="start"
+		side-offset={ strconv.Itoa(sideOffset) }
+		class={ moja.CN(navigationMenuContent, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ui-navigation-menu-content>
+}
+
+// NavigationMenuLinkProps configures a link inside a NavigationMenu.
+type NavigationMenuLinkProps struct {
+	For string
+	// ID overrides the id derived from For and the target address.
+	ID      string
+	Current bool
+	Href    string
+	Patch   string
+	// Hover: none (the default), lift or nudge.
+	Hover         string
+	CloseOnSelect bool
+	Class         string
+	Attrs         templ.Attributes
+}
+
+// NavigationMenuLink is a link in a panel or at the top level of the bar.
+func NavigationMenuLink(p NavigationMenuLinkProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuLink: needs For"))
+	}
+	p.Hover = or(p.Hover, "none")
+	if !slices.Contains([]string{"none", "lift", "nudge"}, p.Hover) {
+		return failed(fmt.Errorf("NavigationMenuLink: invalid Hover %q (allowed: none, lift, nudge)", p.Hover))
+	}
+	return navigationMenuLinkView(p)
+}
+
+templ navigationMenuLinkView(p NavigationMenuLinkProps) {
+	{{ part := or(p.ID, p.For+"-link-"+navigationMenuIDPart(or(p.Href, or(p.Patch, "link")))) }}
+	<ui-navigation-menu-link
+		id={ part }
+		current?={ p.Current }
+		if p.CloseOnSelect {
+			close-on-select="true"
+		}
+		{ moja.PartAttrs()... }
+	>
+		<a
+			id={ part + "-link" }
+			if p.Patch != "" {
+				{ moja.PatchLink(p.Patch)... }
+			}
+			if p.Patch == "" && p.Href != "" {
+				href={ p.Href }
+			}
+			if p.Current {
+				aria-current="page"
+			}
+			if p.Hover != "none" {
+				data-hover={ p.Hover }
+			}
+			class={ moja.CN(navigationMenuLink, when(p.Hover == "lift", navigationMenuLift), p.Class) }
+			{ moja.PartAttrs()... }
+			{ p.Attrs... }
+		>
+			{ children... }
+		</a>
+	</ui-navigation-menu-link>
+}
+
+// NavigationMenuIndicatorProps configures the small arrow under the active trigger.
+type NavigationMenuIndicatorProps struct {
+	For         string
+	FollowHover bool
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// NavigationMenuIndicator renders a small arrow under the open trigger.
+func NavigationMenuIndicator(p NavigationMenuIndicatorProps) templ.Component {
+	if p.For == "" {
+		return failed(errors.New("NavigationMenuIndicator: needs For"))
+	}
+	return navigationMenuIndicatorView(p)
+}
+
+templ navigationMenuIndicatorView(p NavigationMenuIndicatorProps) {
+	<ui-navigation-menu-indicator
+		id={ p.For + "-indicator" }
+		if p.FollowHover {
+			follow-hover="true"
+		}
+		class={ moja.CN(navigationMenuIndicator, p.Class) }
+		{ moja.PartAttrs()... }
+		{ p.Attrs... }
+	>
+		<div class="relative top-[60%] size-2 rotate-45 rounded-tl-sm bg-border shadow-md"></div>
+	</ui-navigation-menu-indicator>
+}

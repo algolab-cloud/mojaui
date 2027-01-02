@@ -1,0 +1,97 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"strconv\"\n\t\"strings\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateRangeFilterBasic() Example {\n\treturn &dateRangeFilterBasic{\n\t\tpreset: \"last_month\",\n\t\tfrom:   \"2026-09-01\",\n\t\tto:     \"2026-09-30\",\n\t}\n}\n\ntype dateRangeFilterBasic struct {\n\tpreset     string\n\tfrom       string\n\tto         string\n\teventCount int\n}\n\nfunc (d *dateRangeFilterBasic) handle(e *Event) {\n\tif e.Name != \"date_range\" {\n\t\treturn\n\t}\n\tif v := e.get(\"date_range[range]\"); v != \"\" {\n\t\td.preset = v\n\t}\n\tswitch d.preset {\n\tcase \"this_month\":\n\t\td.from, d.to = \"2026-10-01\", \"2026-10-31\"\n\tcase \"last_month\":\n\t\td.from, d.to = \"2026-09-01\", \"2026-09-30\"\n\tdefault:\n\t\td.from = dateRangeFilterParseOr(e.get(\"date_range[from]\"), d.from)\n\t\td.to = dateRangeFilterParseOr(e.get(\"date_range[to]\"), d.to)\n\t}\n\td.eventCount++\n}\n\ntempl (d *dateRangeFilterBasic) view() {\n\t{{\n\t\toptions := []ui.SelectOption{\n\t\t\t{Label: \"This month\", Value: \"this_month\"},\n\t\t\t{Label: \"Last month\", Value: \"last_month\"},\n\t\t\t{Label: \"Custom\", Value: \"custom\"},\n\t\t}\n\t\tsummary := dateRangeFilterInWords(ctx, d.from) + \" - \" + dateRangeFilterInWords(ctx, d.to)\n\t}}\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.DateRangeFilter(ui.DateRangeFilterProps{\n\t\t\tID:       \"range-filter\",\n\t\t\tPreset:   d.preset,\n\t\t\tFrom:     d.from,\n\t\t\tTo:       d.to,\n\t\t\tOptions:  options,\n\t\t\tSummary:  summary,\n\t\t\tOnChange: moja.Post(\"date_range\"),\n\t\t})\n\t\t<p id=\"range-state\" class=\"mt-4 text-sm text-muted-foreground\">\n\t\t\t{ d.preset } { d.from } { d.to }\n\t\t</p>\n\t</div>\n}\n\nvar dateRangeFilterMonths = [...]string{\n\t\"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n\t\"July\", \"August\", \"September\", \"October\", \"November\", \"December\",\n}\n\nfunc dateRangeFilterInWords(ctx context.Context, iso string) string {\n\tt, err := time.Parse(\"2006-01-02\", iso)\n\tif err != nil {\n\t\treturn \"\"\n\t}\n\tr := strings.NewReplacer(\n\t\t\"{month}\", moja.T(ctx, dateRangeFilterMonths[t.Month()-1]),\n\t\t\"{day}\", strconv.Itoa(t.Day()),\n\t\t\"{year}\", strconv.Itoa(t.Year()),\n\t)\n\treturn r.Replace(moja.T(ctx, \"{month} {day}, {year}\"))\n}\n\nfunc dateRangeFilterParseOr(iso, fallback string) string {\n\tif len(iso) == 10 {\n\t\tif t, err := time.Parse(\"2006-01-02\", iso); err == nil {\n\t\t\treturn t.Format(\"2006-01-02\")\n\t\t}\n\t}\n\treturn fallback\n}\n",
+  "custom": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateRangeFilterCustom() Example {\n\treturn &dateRangeFilterSimple{\n\t\tid:     \"date-range-custom\",\n\t\tpreset: \"custom\",\n\t}\n}\n\ntype dateRangeFilterSimple struct {\n\tid      string\n\tpreset  string\n\trtl     bool\n\tsummary bool\n}\n\nfunc (d *dateRangeFilterSimple) handle(e *Event) {\n\tif e.Name == \"range\" {\n\t\tif v := e.get(\"date_range[range]\"); v != \"\" {\n\t\t\td.preset = v\n\t\t}\n\t}\n}\n\ntempl (d *dateRangeFilterSimple) view() {\n\t{{\n\t\toptions := []ui.SelectOption{\n\t\t\t{Label: \"Today\", Value: \"today\"},\n\t\t\t{Label: \"This week\", Value: \"week\"},\n\t\t\t{Label: \"This month\", Value: \"month\"},\n\t\t\t{Label: \"Custom\", Value: \"custom\"},\n\t\t}\n\t\tsummary := \"\"\n\t\tif d.summary {\n\t\t\tsummary = \"1 to 31 March 2027\"\n\t\t}\n\t}}\n\t<div\n\t\tid=\"example\"\n\t\tif d.rtl {\n\t\t\tdir=\"rtl\"\n\t\t}\n\t\tclass=\"p-6\"\n\t>\n\t\t@ui.DateRangeFilter(ui.DateRangeFilterProps{\n\t\t\tID:       d.id,\n\t\t\tPreset:   d.preset,\n\t\t\tFrom:     \"2027-03-01\",\n\t\t\tTo:       \"2027-03-31\",\n\t\t\tOptions:  options,\n\t\t\tSummary:  summary,\n\t\t\tOnChange: moja.Post(\"range\"),\n\t\t})\n\t</div>\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateRangeFilterRtl() Example {\n\treturn &dateRangeFilterSimple{\n\t\tid:     \"date-range-rtl\",\n\t\tpreset: \"month\",\n\t\trtl:    true,\n\t}\n}\n\ntype dateRangeFilterSimple struct {\n\tid      string\n\tpreset  string\n\trtl     bool\n\tsummary bool\n}\n\nfunc (d *dateRangeFilterSimple) handle(e *Event) {\n\tif e.Name == \"range\" {\n\t\tif v := e.get(\"date_range[range]\"); v != \"\" {\n\t\t\td.preset = v\n\t\t}\n\t}\n}\n\ntempl (d *dateRangeFilterSimple) view() {\n\t{{\n\t\toptions := []ui.SelectOption{\n\t\t\t{Label: \"Today\", Value: \"today\"},\n\t\t\t{Label: \"This week\", Value: \"week\"},\n\t\t\t{Label: \"This month\", Value: \"month\"},\n\t\t\t{Label: \"Custom\", Value: \"custom\"},\n\t\t}\n\t\tsummary := \"\"\n\t\tif d.summary {\n\t\t\tsummary = \"1 to 31 March 2027\"\n\t\t}\n\t}}\n\t<div\n\t\tid=\"example\"\n\t\tif d.rtl {\n\t\t\tdir=\"rtl\"\n\t\t}\n\t\tclass=\"p-6\"\n\t>\n\t\t@ui.DateRangeFilter(ui.DateRangeFilterProps{\n\t\t\tID:       d.id,\n\t\t\tPreset:   d.preset,\n\t\t\tFrom:     \"2027-03-01\",\n\t\t\tTo:       \"2027-03-31\",\n\t\t\tOptions:  options,\n\t\t\tSummary:  summary,\n\t\t\tOnChange: moja.Post(\"range\"),\n\t\t})\n\t</div>\n}\n",
+  "summary": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDateRangeFilterSummary() Example {\n\treturn &dateRangeFilterSimple{\n\t\tid:      \"date-range-summary\",\n\t\tpreset:  \"month\",\n\t\tsummary: true,\n\t}\n}\n\ntype dateRangeFilterSimple struct {\n\tid      string\n\tpreset  string\n\trtl     bool\n\tsummary bool\n}\n\nfunc (d *dateRangeFilterSimple) handle(e *Event) {\n\tif e.Name == \"range\" {\n\t\tif v := e.get(\"date_range[range]\"); v != \"\" {\n\t\t\td.preset = v\n\t\t}\n\t}\n}\n\ntempl (d *dateRangeFilterSimple) view() {\n\t{{\n\t\toptions := []ui.SelectOption{\n\t\t\t{Label: \"Today\", Value: \"today\"},\n\t\t\t{Label: \"This week\", Value: \"week\"},\n\t\t\t{Label: \"This month\", Value: \"month\"},\n\t\t\t{Label: \"Custom\", Value: \"custom\"},\n\t\t}\n\t\tsummary := \"\"\n\t\tif d.summary {\n\t\t\tsummary = \"1 to 31 March 2027\"\n\t\t}\n\t}}\n\t<div\n\t\tid=\"example\"\n\t\tif d.rtl {\n\t\t\tdir=\"rtl\"\n\t\t}\n\t\tclass=\"p-6\"\n\t>\n\t\t@ui.DateRangeFilter(ui.DateRangeFilterProps{\n\t\t\tID:       d.id,\n\t\t\tPreset:   d.preset,\n\t\t\tFrom:     \"2027-03-01\",\n\t\t\tTo:       \"2027-03-31\",\n\t\t\tOptions:  options,\n\t\t\tSummary:  summary,\n\t\t\tOnChange: moja.Post(\"range\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "DateRangeFilter",
+   "call": "DateRangeFilter(p DateRangeFilterProps)",
+   "doc": "DateRangeFilter renders a toolbar row for choosing a date range preset or custom range.",
+   "props": "DateRangeFilterProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "Preset",
+     "type": "string",
+     "doc": "Preset is the selected preset value. \"custom\" shows the From and To pickers."
+    },
+    {
+     "name": "From",
+     "type": "string",
+     "doc": "From and To are ISO dates (\"2026-09-01\"). Invalid values count as empty; a reversed range is swapped into order."
+    },
+    {
+     "name": "To",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": "Options are the preset choices, including \"custom\"."
+    },
+    {
+     "name": "Summary",
+     "type": "string",
+     "doc": "Summary is the range in words shown after the controls."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": "OnChange is sent for both change and submit; defaults to moja.Post(\"date_range\")."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the preset select. Defaults to translated \"Date range\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SelectOption",
+   "doc": "SelectOption is one choice, or with Options a group of them named by Label. An option with an empty Value (\"All\") is a choice like the others.",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Options",
+     "type": "[]SelectOption",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

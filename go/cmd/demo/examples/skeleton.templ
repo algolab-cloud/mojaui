@@ -1,0 +1,139 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("skeleton/avatar", skeletonAvatar)
+	static("skeleton/card", skeletonCard)
+	static("skeleton/form", skeletonForm)
+	static("skeleton/list", skeletonList)
+	static("skeleton/rtl", skeletonRTL)
+	static("skeleton/table", skeletonTable)
+	static("skeleton/text", skeletonText)
+	static("skeleton/wave", skeletonWave)
+}
+
+templ skeletonAvatar() {
+	<div
+		id="example"
+		class="flex items-center gap-4"
+		role="status"
+		aria-label={ tr(ctx, "Loading") }
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-10 rounded-full"})
+		<div class="grid gap-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-48"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-32"})
+		</div>
+	</div>
+}
+
+templ skeletonCard() {
+	<div id="example" aria-busy="true" class="flex items-center gap-4 p-6">
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-12 shrink-0 rounded-full"})
+		<div class="min-w-0 flex-1 space-y-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full max-w-[250px]"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-4/5 max-w-[200px]"})
+		</div>
+	</div>
+}
+
+templ skeletonList() {
+	<div id="example" class="flex p-6">
+		@ui.Card(ui.CardProps{Class: "w-full max-w-sm", Attrs: templ.Attributes{"aria-busy": "true"}}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-1/2"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+			}
+			@ui.CardContent(ui.PartProps{Class: "grid gap-3"}) {
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-10 w-full"})
+			}
+		}
+	</div>
+}
+
+templ skeletonForm() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label={ tr(ctx, "Loading") }
+	>
+		for range 2 {
+			<div class="grid gap-2">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-24"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-full"})
+			</div>
+		}
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-9 w-24"})
+	</div>
+}
+
+templ skeletonRTL() {
+	<div
+		id="example"
+		dir="rtl"
+		lang="ar"
+		class="flex items-center gap-4"
+		role="status"
+		aria-label="جارٍ التحميل"
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "size-10 rounded-full"})
+		<div class="grid gap-2">
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-48"})
+			@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-32"})
+		</div>
+	</div>
+}
+
+templ skeletonTable() {
+	<div
+		id="example"
+		class="grid w-full max-w-md gap-3"
+		role="status"
+		aria-label={ tr(ctx, "Loading") }
+	>
+		for range 5 {
+			<div class="grid grid-cols-[1fr_6rem_4rem] gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+				@ui.Skeleton(ui.SkeletonProps{Class: "h-4"})
+			</div>
+		}
+	</div>
+}
+
+templ skeletonText() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-2"
+		role="status"
+		aria-label={ tr(ctx, "Loading") }
+	>
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-5 w-1/2"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-full"})
+		@ui.Skeleton(ui.SkeletonProps{Class: "h-4 w-3/4"})
+	</div>
+}
+
+templ skeletonWave() {
+	<div
+		id="example"
+		class="grid w-full max-w-sm gap-6"
+		role="status"
+		aria-label={ tr(ctx, "Loading") }
+	>
+		for _, kind := range []string{"pulse", "wave", "none"} {
+			<div class="flex items-center gap-4">
+				@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "size-12 shrink-0 rounded-full"})
+				<div class="grid flex-1 gap-2">
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-full"})
+					@ui.Skeleton(ui.SkeletonProps{Animation: kind, Class: "h-4 w-3/4"})
+				</div>
+			</div>
+		}
+	</div>
+}

@@ -1,0 +1,41 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["resizable"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return resizableCaseDefault()
+		case "step and custom handle":
+			return resizableCaseCustom()
+		}
+		return nil
+	}
+}
+
+templ resizableCaseDefault() {
+	@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "r"}) {
+		@ui.ResizablePanel(ui.ResizablePanelProps{ID: "r-a"}) {
+			A
+		}
+		@ui.ResizableHandle(ui.ResizableHandleProps{})
+		@ui.ResizablePanel(ui.ResizablePanelProps{ID: "r-b"}) {
+			B
+		}
+	}
+}
+
+templ resizableCaseCustom() {
+	@ui.ResizablePanelGroup(ui.ResizablePanelGroupProps{ID: "r", Orientation: "vertical", Step: 5, Class: "h-40"}) {
+		@ui.ResizablePanel(ui.ResizablePanelProps{
+			ID: "r-a", DefaultSize: new(40.0), MinSize: new(20.0), MaxSize: new(80.0), Class: "p-2",
+		}) {
+			A
+		}
+		@ui.ResizableHandle(ui.ResizableHandleProps{WithHandle: true, Label: "Drag divider", Class: "bg-primary"})
+		@ui.ResizablePanel(ui.ResizablePanelProps{ID: "r-b", DefaultSize: new(60.0)}) {
+			B
+		}
+	}
+}

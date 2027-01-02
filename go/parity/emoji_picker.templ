@@ -1,0 +1,236 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["emoji_picker"] = func(name string) templ.Component {
+		switch name {
+		case "picker default":
+			return emojiPickerCaseDefault()
+		case "picker sm bottom tabs":
+			return emojiPickerCaseSMBottom()
+		case "picker lg none tabs":
+			return emojiPickerCaseLGNone()
+		case "picker quick":
+			return emojiPickerCaseQuick()
+		case "picker emojis only":
+			return emojiPickerCaseEmojisOnly()
+		case "picker custom and groups":
+			return emojiPickerCaseCustomGroups()
+		case "picker form field":
+			return emojiPickerCaseFormField()
+		case "picker name value js":
+			return emojiPickerCaseNameValueJS()
+		case "picker no search only":
+			return emojiPickerCaseNoSearchOnly()
+		case "picker no preview only":
+			return emojiPickerCaseNoPreviewOnly()
+		case "button default":
+			return emojiButtonCaseDefault()
+		case "button value keep_open into":
+			return emojiButtonCaseValueKeepOpenInto()
+		case "button custom slot and picker":
+			return emojiButtonCaseCustomSlotPicker()
+		case "button no on_select keep_open":
+			return emojiButtonCaseNoOnSelectKeepOpen()
+		case "reactions empty":
+			return emojiReactionsCaseEmpty()
+		case "reactions single mine and zero filtered":
+			return emojiReactionsCaseSingleMine()
+		case "reactions readonly and custom src":
+			return emojiReactionsCaseReadonlyCustomSrc()
+		case "reactions no add and no quick":
+			return emojiReactionsCaseNoAdd()
+		case "reactions empty quick and custom picker":
+			return emojiReactionsCaseEmptyQuickCustomPicker()
+		}
+		return nil
+	}
+}
+
+templ emojiPickerCaseDefault() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{Control: ui.Control{ID: "ep-def"}})
+}
+
+templ emojiPickerCaseSMBottom() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:   ui.Control{ID: "ep-sm"},
+		Size:      "sm",
+		Columns:   7,
+		Tabs:      "bottom",
+		Label:     "Mood",
+		Class:     "w-full",
+		GridClass: "h-48",
+	})
+}
+
+templ emojiPickerCaseLGNone() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control: ui.Control{ID: "ep-lg"},
+		Size:    "lg",
+		Columns: 6,
+		Tabs:    "none",
+		Recent:  new(0),
+	})
+}
+
+templ emojiPickerCaseQuick() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:  ui.Control{ID: "ep-quick"},
+		Quick:    []string{"👍", "❤️", "😂"},
+		OnSelect: moja.Post("pick"),
+	})
+}
+
+templ emojiPickerCaseEmojisOnly() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:     ui.Control{ID: "ep-only"},
+		Emojis:      []string{"😍", "🙂", "😐"},
+		Columns:     3,
+		HideSearch:  true,
+		HideTones:   true,
+		HidePreview: true,
+	})
+}
+
+templ emojiPickerCaseCustomGroups() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:     ui.Control{ID: "ep-custom"},
+		Groups:      []string{"nature", "food"},
+		CustomLabel: "Team",
+		Custom: []ui.EmojiPickerCustom{
+			{ID: "ship", Label: "Ship it", Src: "/images/ship.svg", Words: []string{"boat", "go"}},
+			{ID: "star", Label: "Gold star", Src: "/images/star.png"},
+		},
+	})
+}
+
+templ emojiPickerCaseFormField() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control: ui.Control{ID: "note_mood", Name: "note[mood]", Value: "🎉"},
+		Into:    "#msg",
+		Locale:  "sw",
+	})
+}
+
+templ emojiPickerCaseNameValueJS() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:  ui.Control{ID: "ep-nv", Name: "icon", Value: "🚀"},
+		OnSelect: moja.Post("picked").Then(moja.AddClass("done", "#out")),
+	})
+}
+
+templ emojiPickerCaseNoSearchOnly() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:    ui.Control{ID: "ep-nosearch"},
+		HideSearch: true,
+		HideTones:  true,
+	})
+}
+
+templ emojiPickerCaseNoPreviewOnly() {
+	@ui.EmojiPicker(ui.EmojiPickerProps{
+		Control:     ui.Control{ID: "ep-noprev"},
+		HidePreview: true,
+	})
+}
+
+templ emojiButtonCaseDefault() {
+	@ui.EmojiButton(ui.EmojiButtonProps{
+		ID:       "eb-def",
+		OnSelect: moja.Post("pick"),
+	})
+}
+
+templ emojiButtonCaseValueKeepOpenInto() {
+	@ui.EmojiButton(ui.EmojiButtonProps{
+		ID:       "eb-open",
+		Label:    "Pick mood",
+		Name:     "mood",
+		Value:    "🌱",
+		Into:     "#msg",
+		KeepOpen: true,
+		Variant:  "outline",
+		Size:     "default",
+		Side:     "top",
+		Align:    "end",
+		Class:    "px-3",
+	})
+}
+
+templ emojiButtonCaseSlotLabel() {
+	<span>React</span>
+}
+
+templ emojiButtonCaseCustomSlotPicker() {
+	@ui.EmojiButton(ui.EmojiButtonProps{
+		ID:       "eb-slot",
+		OnSelect: moja.Post("pick").Then(moja.AddClass("picked", "#out")),
+		Quick:    []string{"🔥", "🎉"},
+		Custom:   []ui.EmojiPickerCustom{{ID: "badge", Label: "Badge", Src: "/images/badge.svg"}},
+		Picker:   ui.EmojiPickerProps{Columns: 6, Size: "sm", Recent: new(0), Tabs: "bottom"},
+		Content:  emojiButtonCaseSlotLabel(),
+	})
+}
+
+templ emojiButtonCaseNoOnSelectKeepOpen() {
+	@ui.EmojiButton(ui.EmojiButtonProps{
+		ID:       "eb-noop",
+		Into:     "#body",
+		KeepOpen: true,
+	})
+}
+
+templ emojiReactionsCaseEmpty() {
+	@ui.EmojiReactions(ui.EmojiReactionsProps{
+		ID:        "er-empty",
+		Reactions: []ui.EmojiReactionsItem{},
+		OnToggle:  moja.Post("toggle"),
+	})
+}
+
+templ emojiReactionsCaseSingleMine() {
+	@ui.EmojiReactions(ui.EmojiReactionsProps{
+		ID:    "er-one",
+		Label: "Votes",
+		Class: "mt-2",
+		Reactions: []ui.EmojiReactionsItem{
+			{Emoji: "👍", Count: 1, Mine: true, Names: "Member 1"},
+			{Emoji: "😢", Count: 0, Mine: false},
+		},
+		OnToggle: moja.Post("toggle"),
+	})
+}
+
+templ emojiReactionsCaseReadonlyCustomSrc() {
+	@ui.EmojiReactions(ui.EmojiReactionsProps{
+		ID: "er-ro",
+		Reactions: []ui.EmojiReactionsItem{
+			{Emoji: "🔥", Count: 3, Mine: false, Names: "Member 1, Member 2, Member 3"},
+			{Emoji: "ship", Count: 2, Mine: true, Src: "/images/ship.svg"},
+		},
+	})
+}
+
+templ emojiReactionsCaseNoAdd() {
+	@ui.EmojiReactions(ui.EmojiReactionsProps{
+		ID:        "er-noadd",
+		Reactions: []ui.EmojiReactionsItem{{Emoji: "🎉", Count: 5, Mine: false}},
+		OnToggle:  moja.Post("toggle"),
+		HideAdd:   true,
+	})
+}
+
+templ emojiReactionsCaseEmptyQuickCustomPicker() {
+	@ui.EmojiReactions(ui.EmojiReactionsProps{
+		ID:        "er-noquick",
+		Reactions: []ui.EmojiReactionsItem{{Emoji: "❤️", Count: 2, Mine: true}},
+		OnToggle:  moja.Post("toggle").Then(moja.AddClass("toggled", "#out")),
+		Quick:     []string{},
+		Custom:    []ui.EmojiPickerCustom{{ID: "star", Label: "Star", Src: "/images/star.svg"}},
+		Picker:    ui.EmojiPickerProps{Size: "sm", Recent: new(0)},
+	})
+}

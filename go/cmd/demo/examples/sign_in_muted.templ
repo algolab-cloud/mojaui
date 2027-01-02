@@ -1,0 +1,116 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_in_muted/basic", func() Example { return &signInMutedBasic{} })
+	live("sign_in_muted/error", func() Example { return &signInMutedError{email: "asha@example.com"} })
+}
+
+templ signInMutedLogo() {
+	<span class="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+	{ tr(ctx, "Your app") }
+}
+
+templ signInMutedNote() {
+	{ tr(ctx, "By going on you accept the") }
+	<a href="#terms">{ tr(ctx, "terms of use") }</a>.
+}
+
+type signInMutedBasic struct {
+	email    string
+	password string
+	errMsg   string
+	done     bool
+}
+
+func (s *signInMutedBasic) handle(e *Event) {
+	s.email = e.get("muted[email]")
+	s.password = e.get("muted[password]")
+	if e.Name == "sign_in" {
+		if len([]rune(s.password)) < 8 {
+			s.done = false
+			s.errMsg = tr(e.ctx, "Wrong email or password.")
+		} else {
+			s.done = true
+			s.errMsg = ""
+		}
+	}
+}
+
+templ signInMutedBasicProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "phone"})
+		{ tr(ctx, "Continue with your phone") }
+	}
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "mail"})
+		{ tr(ctx, "Continue with your email") }
+	}
+}
+
+templ signInMutedBasicFooter(done bool) {
+	if done {
+		<span id="example-done" role="status" class="font-medium text-foreground">
+			{ tr(ctx, "That is where the host signs the person in.") }
+		</span>
+	} else {
+		<span>
+			{ tr(ctx, "No account yet?") }
+			<a href="#sign-up" class="rounded-md font-medium text-link underline-offset-4 hover:underline">
+				{ tr(ctx, "Create one") }
+			</a>
+		</span>
+	}
+}
+
+templ (s *signInMutedBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInMuted(ui.SignInMutedProps{
+			ID:           "example-block",
+			Class:        "min-h-160 rounded-xl",
+			FormName:     "muted",
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password},
+			Error:        s.errMsg,
+			OnChange:     moja.Post("change"),
+			OnSubmit:     moja.Post("sign_in"),
+			ForgotHref:   "#forgot",
+			HideRemember: true,
+			Logo:         signInMutedLogo(),
+			Providers:    signInMutedBasicProviders(),
+			Footer:       signInMutedBasicFooter(s.done),
+			Note:         signInMutedNote(),
+		})
+	</div>
+}
+
+type signInMutedError struct {
+	email string
+}
+
+func (s *signInMutedError) handle(e *Event) {
+	if e.Name == "sign_in" && e.has("wrong[email]") {
+		s.email = e.get("wrong[email]")
+	}
+}
+
+templ (s *signInMutedError) view() {
+	<div id="example" class="w-full">
+		@ui.SignInMuted(ui.SignInMutedProps{
+			ID:         "example-block",
+			Class:      "min-h-160 rounded-xl",
+			FormName:   "wrong",
+			Email:      ui.SignInSimpleField{Value: s.email},
+			OnSubmit:   moja.Post("sign_in"),
+			Error:      tr(ctx, "Wrong email or password."),
+			ForgotHref: "#forgot",
+			Logo:       signInMutedLogo(),
+		})
+	</div>
+}

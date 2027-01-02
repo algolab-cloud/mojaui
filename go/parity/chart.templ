@@ -1,0 +1,95 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["chart"] = func(name string) templ.Component {
+		switch name {
+		case "minimal":
+			return ui.Chart(ui.ChartProps{
+				ID:    "ch-min",
+				Label: "Calls",
+				Options: map[string]any{
+					"series": []map[string]any{{"type": "bar", "data": []int{1, 2, 3}}},
+				},
+			})
+		case "canvas with looks and table":
+			return ui.Chart(ui.ChartProps{
+				ID:          "ch-full",
+				Label:       "Monthly revenue",
+				Renderer:    "canvas",
+				Fill:        "gradient",
+				Stroke:      "flowing",
+				Glow:        true,
+				Dots:        "halo",
+				Reveal:      "sweep",
+				Highlight:   true,
+				Trace:       true,
+				Legend:      "top",
+				LegendShape: "ring",
+				Tooltip:     "glass",
+				Background:  "grid",
+				Brush:       true,
+				Group:       "sales",
+				OnSelect:    "pick",
+				Headers:     []string{"Month", "Direct", "Partner"},
+				Rows: [][]any{
+					{"Jan", 12, nil},
+					{"Feb", 18, 5},
+				},
+				Options: map[string]any{
+					"xAxis": map[string]any{"type": "category", "data": []string{"Jan", "Feb"}},
+					"yAxis": map[string]any{"type": "value"},
+					"series": []map[string]any{
+						{"name": "Direct", "type": "line", "data": []int{12, 18}, "fill": "hatched", "stroke": "dashed", "dots": "square"},
+						{"name": "Partner", "type": "line", "data": []any{nil, 5}},
+					},
+				},
+				Class: "h-80",
+				Attrs: templ.Attributes{"data-kind": "summary"},
+			})
+		case "loading with dots background":
+			return ui.Chart(ui.ChartProps{
+				ID:          "ch-load",
+				Label:       "Pending metrics",
+				Loading:     true,
+				Background:  "dots",
+				Tooltip:     "inverse",
+				Legend:      "none",
+				LegendShape: "bar",
+				Options:     map[string]any{},
+			})
+		case "background lines":
+			return ui.Chart(ui.ChartProps{
+				ID:          "ch-lines",
+				Label:       "Lines background",
+				Background:  "lines",
+				Reveal:      "edges",
+				Legend:      "start",
+				LegendShape: "square",
+				Tooltip:     "none",
+				Options:     map[string]any{},
+			})
+		case "background checks":
+			return ui.Chart(ui.ChartProps{
+				ID:         "ch-checks",
+				Label:      "Checks background",
+				Background: "checks",
+				Fill:       "blocks",
+				Dots:       "diamond",
+				Reveal:     "up",
+				Legend:     "end",
+				Options:    map[string]any{},
+			})
+		case "empty table":
+			return ui.Chart(ui.ChartProps{
+				ID:      "ch-empty-table",
+				Label:   "Empty",
+				Headers: []string{},
+				Rows:    [][]any{},
+				Options: map[string]any{},
+			})
+		}
+		return nil
+	}
+}

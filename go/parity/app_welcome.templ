@@ -1,0 +1,63 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	steps := []ui.AppWelcomeStep{
+		{ID: "one", Title: "First", Action: "Go", Done: true},
+		{ID: "two", Title: "Second", Description: "Do this", Action: "Start", Note: "2 min", Href: "/two"},
+		{ID: "three", Title: "Third", Action: "Finish", Icon: "star", Patch: "?step=3"},
+	}
+	allDone := []ui.AppWelcomeStep{
+		{ID: "one", Title: "First", Action: "Go", Done: true},
+	}
+
+	drawn["app_welcome"] = func(name string) templ.Component {
+		switch name {
+		case "in progress with logo and help":
+			return ui.AppWelcome(ui.AppWelcomeProps{
+				ID:          "aw",
+				Title:       "Hi",
+				Description: "Steps",
+				Steps:       steps,
+				OnStep:      moja.Post("step"),
+				OnSkip:      moja.Post("skip"),
+				Class:       "py-4",
+				Logo:        appWelcomeCaseLogo(),
+				Help:        appWelcomeCaseHelp(),
+			})
+		case "ready":
+			return ui.AppWelcome(ui.AppWelcomeProps{
+				ID:         "aw",
+				Title:      "Hi",
+				Steps:      allDone,
+				ReadyTitle: "All set",
+				Ready:      appWelcomeCaseReady(),
+			})
+		case "loading":
+			return ui.AppWelcome(ui.AppWelcomeProps{
+				ID:      "aw",
+				Title:   "Hi",
+				Loading: true,
+			})
+		}
+		return nil
+	}
+}
+
+templ appWelcomeCaseLogo() {
+	<span>L</span>
+}
+
+templ appWelcomeCaseHelp() {
+	<p>Help</p>
+}
+
+templ appWelcomeCaseReady() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Go
+	}
+}

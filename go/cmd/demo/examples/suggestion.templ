@@ -1,0 +1,103 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("suggestion/demo", func() Example { return &suggestionDemo{} })
+	live("suggestion/follow_up", func() Example { return &suggestionFollowUp{} })
+}
+
+type suggestionDemo struct {
+	sent string
+}
+
+func (s *suggestionDemo) handle(e *Event) {
+	if e.Name == "ask" {
+		s.sent = e.get("prompt")
+	}
+}
+
+templ (s *suggestionDemo) view() {
+	{{
+		suggestions := []string{
+			tr(ctx, "Who has not paid yet?"),
+			tr(ctx, "Best seller this month"),
+			tr(ctx, "Draft an offer for a school"),
+			tr(ctx, "What runs out next week?"),
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		<ul
+			aria-label={ tr(ctx, "Suggestions") }
+			class="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
+		>
+			for _, text := range suggestions {
+				<li class="shrink-0">
+					@ui.Button(ui.ButtonProps{
+						Variant: "outline",
+						Size:    "sm",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("ask")), templ.Attributes{"phx-value-prompt": text}),
+					}) {
+						{ text }
+					}
+				</li>
+			}
+		</ul>
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask"},
+			OnSubmit: moja.Post("ask"),
+		})
+		<p role="status" class="min-h-5 text-sm text-muted-foreground">
+			if s.sent != "" {
+				{ tr(ctx, "Sent: %{text}", "text", s.sent) }
+			}
+		</p>
+	</div>
+}
+
+type suggestionFollowUp struct {
+	sent string
+}
+
+func (s *suggestionFollowUp) handle(e *Event) {
+	if e.Name == "ask" {
+		s.sent = e.get("prompt")
+	}
+}
+
+templ (s *suggestionFollowUp) view() {
+	{{
+		questions := []string{
+			tr(ctx, "And compared with last year?"),
+			tr(ctx, "Which day was the best?"),
+			tr(ctx, "Put it in a table"),
+		}
+	}}
+	<div id="example" class="grid w-full max-w-md gap-4 text-sm">
+		<p class="leading-relaxed">
+			{ tr(ctx, "The market stall sold 312 baskets in May, more than in any month before.") }
+		</p>
+		<ul aria-label={ tr(ctx, "Ask next") } class="divide-y border-y">
+			for _, text := range questions {
+				<li>
+					@ui.Button(ui.ButtonProps{
+						Variant: "ghost",
+						Class:   "w-full justify-between rounded-none px-1 font-normal",
+						Attrs:   moja.Attrs(moja.OnClick(moja.Post("ask")), templ.Attributes{"phx-value-prompt": text}),
+					}) {
+						{ text }
+						@ui.Icon(ui.IconProps{Name: "arrow-up", Class: "text-muted-foreground"})
+					}
+				</li>
+			}
+		</ul>
+		<p role="status" class="min-h-5 text-muted-foreground">
+			if s.sent != "" {
+				{ tr(ctx, "Sent: %{text}", "text", s.sent) }
+			}
+		</p>
+	</div>
+}

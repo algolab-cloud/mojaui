@@ -91,7 +91,10 @@ test.describe("charts @docs", () => {
     await page.keyboard.press("Enter");
     const sheet = page.getByRole("dialog", { name: "Step line" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.locator("[data-slot=code-block]")).toContainText("defmodule MyAppWeb.ChartLineStep");
+    const code = sheet.locator("[data-slot=code-block]:visible");
+    await expect(code).toContainText("defmodule MyAppWeb.ChartLineStep");
+    await sheet.getByRole("button", { name: "Go", exact: true }).click();
+    await expect(code).toContainText("templ chartLineStep");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(button).toBeFocused();

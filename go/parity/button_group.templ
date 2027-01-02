@@ -1,0 +1,38 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["button_group"] = func(name string) templ.Component {
+		switch name {
+		case "horizontal":
+			return buttonGroupHoriz()
+		case "vertical with separator":
+			return buttonGroupVertSep()
+		}
+		return nil
+	}
+}
+
+templ buttonGroupHoriz() {
+	@ui.ButtonGroup(ui.ButtonGroupProps{Label: "Actions", Class: "mt-2"}) {
+		@ui.ButtonGroupText(ui.PartProps{}) {
+			Unit
+		}
+		@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+			Go
+		}
+	}
+}
+
+templ buttonGroupVertSep() {
+	@ui.ButtonGroup(ui.ButtonGroupProps{Orientation: "vertical"}) {
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Up
+		}
+		@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{Orientation: "horizontal"})
+		@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+			Down
+		}
+	}
+}

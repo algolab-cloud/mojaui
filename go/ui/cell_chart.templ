@@ -1,0 +1,492 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+var (
+	cellChartFill = map[string]string{
+		"chart-1":     "bg-chart-1",
+		"chart-2":     "bg-chart-2",
+		"chart-3":     "bg-chart-3",
+		"chart-4":     "bg-chart-4",
+		"chart-5":     "bg-chart-5",
+		"primary":     "bg-primary",
+		"success":     "bg-success",
+		"destructive": "bg-destructive",
+		"muted":       "bg-muted-foreground",
+	}
+
+	cellChartText = map[string]string{
+		"chart-1":     "text-chart-1",
+		"chart-2":     "text-chart-2",
+		"chart-3":     "text-chart-3",
+		"chart-4":     "text-chart-4",
+		"chart-5":     "text-chart-5",
+		"primary":     "text-primary",
+		"success":     "text-success",
+		"destructive": "text-destructive",
+		"muted":       "text-muted-foreground",
+	}
+
+	cellChartHeat = map[string]string{
+		"chart-1":     "bg-[color-mix(in_oklab,var(--chart-1)_var(--heat),transparent)]",
+		"chart-2":     "bg-[color-mix(in_oklab,var(--chart-2)_var(--heat),transparent)]",
+		"chart-3":     "bg-[color-mix(in_oklab,var(--chart-3)_var(--heat),transparent)]",
+		"chart-4":     "bg-[color-mix(in_oklab,var(--chart-4)_var(--heat),transparent)]",
+		"chart-5":     "bg-[color-mix(in_oklab,var(--chart-5)_var(--heat),transparent)]",
+		"primary":     "bg-[color-mix(in_oklab,var(--primary)_var(--heat),transparent)]",
+		"success":     "bg-[color-mix(in_oklab,var(--success)_var(--heat),transparent)]",
+		"destructive": "bg-[color-mix(in_oklab,var(--destructive)_var(--heat),transparent)]",
+	}
+)
+
+func cellChartNumber(v any) (float64, bool) {
+	return statToFloat(v)
+}
+
+func cellChartShare(val any, maxVal any) (float64, bool, error) {
+	v, ok := cellChartNumber(val)
+	if !ok {
+		return 0, false, nil
+	}
+	m, mok := cellChartNumber(maxVal)
+	if !mok || m <= 0 {
+		return 0, false, fmt.Errorf("a cell chart needs a max above 0, not %v", maxVal)
+	}
+	pct := v / m * 100
+	if pct < 0 {
+		pct = 0
+	}
+	if pct > 100 {
+		pct = 100
+	}
+	return roundTo(pct, 1), true, nil
+}
+
+func cellChartPercent(val any, maxVal any) string {
+	v, ok := cellChartNumber(val)
+	if !ok {
+		return "—"
+	}
+	m, mok := cellChartNumber(maxVal)
+	if !mok || m == 0 {
+		return "—"
+	}
+	return strconv.Itoa(int(math.Round(v/m*100))) + "%"
+}
+
+func cellChartFormat(v float64, ok bool) string {
+	if !ok {
+		return "—"
+	}
+	return grouped(rounded(v, 1))
+}
+
+// CellLineProps configures a sparkline with its last number for a table cell.
+type CellLineProps struct {
+	Points    []any
+	Label     string
+	Display   string
+	HideValue bool
+	// Width in px. Defaults to 72.
+	Width int
+	// Tone: chart-1 (default) through chart-5, primary, success, destructive, muted.
+	Tone  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CellLine renders a small inline line chart with the last value beside it.
+func CellLine(p CellLineProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("CellLine: needs a Label"))
+	}
+	tone := or(p.Tone, "chart-1")
+	toneCls, ok := cellChartText[tone]
+	if !ok {
+		return failed(fmt.Errorf("CellLine: invalid Tone %q", p.Tone))
+	}
+	width := p.Width
+	if width <= 0 {
+		width = 72
+	}
+	var last float64
+	hasLast := false
+	for _, pt := range p.Points {
+		if n, ok := cellChartNumber(pt); ok {
+			last = n
+			hasLast = true
+		}
+	}
+	text := or(p.Display, cellChartFormat(last, hasLast))
+	return cellLineView(p, width, toneCls, text)
+}
+
+templ cellLineView(p CellLineProps, width int, toneCls, text string) {
+	<span
+		data-slot="cell-line"
+		class={ moja.CN("inline-flex items-center gap-2 align-middle", p.Class) }
+		{ p.Attrs... }
+	>
+		<span class="sr-only">{ p.Label }:</span>
+		@Sparkline(SparklineProps{Points: p.Points, Width: width, Height: 20, Class: moja.CN("shrink-0", toneCls)})
+		<span class={ moja.CN("tabular-nums", when(p.HideValue, "sr-only")) }>{ text }</span>
+	</span>
+}
+
+// CellBarProps configures a horizontal bar (or bullet with Target) in a table cell.
+type CellBarProps struct {
+	Value  any
+	Max    any
+	Target any
+	// Good: over (default) or under.
+	Good    string
+	Display string
+	Tone    string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// CellBar renders a part of a whole as a bar, with an optional target mark.
+func CellBar(p CellBarProps) templ.Component {
+	good := or(p.Good, "over")
+	if !slices.Contains([]string{"over", "under"}, good) {
+		return failed(fmt.Errorf("CellBar: invalid Good %q (allowed: over, under)", p.Good))
+	}
+	tone := or(p.Tone, "chart-1")
+	fillCls, ok := cellChartFill[tone]
+	if !ok {
+		return failed(fmt.Errorf("CellBar: invalid Tone %q", p.Tone))
+	}
+	shareVal, hasShare, err := cellChartShare(p.Value, p.Max)
+	if err != nil {
+		return failed(fmt.Errorf("CellBar: %w", err))
+	}
+	markVal, hasMark, err := cellChartShare(p.Target, p.Max)
+	if err != nil {
+		return failed(fmt.Errorf("CellBar: %w", err))
+	}
+	v, hasV := cellChartNumber(p.Value)
+	t, hasT := cellChartNumber(p.Target)
+	reached := hasT && hasV && v >= t
+	goodNews := reached == (good == "over")
+	barFill := fillCls
+	if hasMark && !goodNews {
+		barFill = "bg-muted-foreground"
+	}
+	text := or(p.Display, cellChartPercent(p.Value, p.Max))
+	return cellBarView(p, shareVal, hasShare, markVal, hasMark, reached, barFill, text, cellChartFormat(t, hasT))
+}
+
+func cellBarTargetText(ctx context.Context, reached bool, target string) string {
+	if reached {
+		return moja.T(ctx, "The target of %{target} is reached", "target", target)
+	}
+	return moja.T(ctx, "Below the target of %{target}", "target", target)
+}
+
+templ cellBarView(p CellBarProps, shareVal float64, hasShare bool, markVal float64, hasMark, reached bool, barFill, text, targetStr string) {
+	<span
+		data-slot="cell-bar"
+		if hasMark && hasShare && reached {
+			data-target="reached"
+		}
+		if hasMark && hasShare && !reached {
+			data-target="below"
+		}
+		class={ moja.CN("inline-flex w-full min-w-28 items-center gap-2 align-middle", p.Class) }
+		{ p.Attrs... }
+	>
+		if hasShare {
+			<span
+				aria-hidden="true"
+				data-slot="cell-bar-track"
+				class="relative h-2 min-w-12 flex-1"
+			>
+				<span class="absolute inset-0 overflow-hidden rounded-full bg-muted">
+					<span
+						class={ moja.CN("absolute inset-y-0 start-0 rounded-full transition-[width] duration-(--motion-slow) ease-enter", barFill) }
+						style={ templ.SafeCSS("width:" + precise(shareVal) + "%") }
+					></span>
+				</span>
+				if hasMark {
+					<span
+						data-slot="cell-bar-target"
+						class="absolute -inset-y-1 w-0.5 -translate-x-1/2 bg-foreground outline-2 outline-background rtl:translate-x-1/2"
+						style={ templ.SafeCSS("inset-inline-start:" + precise(markVal) + "%") }
+					></span>
+				}
+			</span>
+		}
+		<span class="shrink-0 text-end tabular-nums">{ text }</span>
+		if hasMark && hasShare {
+			<span class="sr-only">{ cellBarTargetText(ctx, reached, targetStr) }</span>
+		}
+	</span>
+}
+
+// CellRingProps configures a small ring chart for a narrow table cell.
+type CellRingProps struct {
+	Value any
+	// Max defaults to 100 when nil.
+	Max     any
+	Display string
+	Tone    string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// CellRing renders a part of a whole as a small ring.
+func CellRing(p CellRingProps) templ.Component {
+	tone := or(p.Tone, "chart-1")
+	toneCls, ok := cellChartText[tone]
+	if !ok {
+		return failed(fmt.Errorf("CellRing: invalid Tone %q", p.Tone))
+	}
+	maxVal := p.Max
+	if maxVal == nil {
+		maxVal = 100
+	}
+	shareVal, hasShare, err := cellChartShare(p.Value, maxVal)
+	if err != nil {
+		return failed(fmt.Errorf("CellRing: %w", err))
+	}
+	text := or(p.Display, cellChartPercent(p.Value, maxVal))
+	return cellRingView(p, shareVal, hasShare, toneCls, text)
+}
+
+templ cellRingView(p CellRingProps, shareVal float64, hasShare bool, toneCls, text string) {
+	<span
+		data-slot="cell-ring"
+		class={ moja.CN("inline-flex items-center gap-2 align-middle", p.Class) }
+		{ p.Attrs... }
+	>
+		if hasShare {
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 20 20"
+				class="size-5 shrink-0 -rotate-90 rtl:-scale-y-100"
+				fill="none"
+				stroke-width="3"
+			>
+				<circle cx="10" cy="10" r="8" class="stroke-muted"></circle>
+				if shareVal > 0 {
+					<circle
+						cx="10"
+						cy="10"
+						r="8"
+						pathLength="100"
+						stroke="currentColor"
+						stroke-dasharray={ precise(shareVal) + " 100" }
+						class={ moja.CN("transition-[stroke-dasharray] duration-(--motion-slow) ease-enter", toneCls) }
+					></circle>
+				}
+			</svg>
+		}
+		<span class="tabular-nums">{ text }</span>
+	</span>
+}
+
+// CellChangeProps configures a signed change indicator with an arrow.
+type CellChangeProps struct {
+	Value any
+	// Unit written after the number. Defaults to "%" unless NoUnit is true.
+	Unit    string
+	NoUnit  bool
+	Display string
+	// Good: up (default) or down.
+	Good  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CellChange renders a rise, fall or flat value with an arrow and sign.
+func CellChange(p CellChangeProps) templ.Component {
+	good := or(p.Good, "up")
+	if !slices.Contains([]string{"up", "down"}, good) {
+		return failed(fmt.Errorf("CellChange: invalid Good %q (allowed: up, down)", p.Good))
+	}
+	unit := p.Unit
+	if unit == "" && !p.NoUnit {
+		unit = "%"
+	}
+	n, ok := cellChartNumber(p.Value)
+	way := ""
+	if ok {
+		switch {
+		case n > 0:
+			way = "up"
+		case n < 0:
+			way = "down"
+		default:
+			way = "flat"
+		}
+	}
+	color := "text-muted-foreground"
+	if way == "up" || way == "down" {
+		if way == good {
+			color = "text-success"
+		} else {
+			color = "text-destructive"
+		}
+	}
+	text := p.Display
+	if text == "" {
+		switch {
+		case !ok:
+			text = "—"
+		case n > 0:
+			text = "+" + cellChartFormat(n, true) + unit
+		case n < 0:
+			text = "−" + cellChartFormat(-n, true) + unit
+		default:
+			text = cellChartFormat(n, true) + unit
+		}
+	}
+	return cellChangeView(p, way, color, text)
+}
+
+func cellChangeWayText(ctx context.Context, way string) string {
+	if way == "up" {
+		return moja.T(ctx, "Up")
+	}
+	return moja.T(ctx, "Down")
+}
+
+templ cellChangeView(p CellChangeProps, way, color, text string) {
+	<span
+		data-slot="cell-change"
+		if way != "" {
+			data-way={ way }
+		}
+		class={ moja.CN("inline-flex items-center gap-1 align-middle tabular-nums", color, p.Class) }
+		{ p.Attrs... }
+	>
+		if way == "up" {
+			@Icon(IconProps{Name: "arrow-up", Class: "size-3.5"})
+		}
+		if way == "down" {
+			@Icon(IconProps{Name: "arrow-down", Class: "size-3.5"})
+		}
+		if way == "flat" {
+			@Icon(IconProps{Name: "minus", Class: "size-3.5"})
+		}
+		if way == "up" || way == "down" {
+			<span class="sr-only">{ cellChangeWayText(ctx, way) }</span>
+		}
+		{ text }
+	</span>
+}
+
+// CellScoreProps configures a dot score in a table cell.
+type CellScoreProps struct {
+	Value any
+	// Max is the number of dots. Defaults to 5.
+	Max   int
+	Tone  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CellScore renders a mark out of a few dots with screen-reader text.
+func CellScore(p CellScoreProps) templ.Component {
+	tone := or(p.Tone, "primary")
+	fillCls, ok := cellChartFill[tone]
+	if !ok {
+		return failed(fmt.Errorf("CellScore: invalid Tone %q", p.Tone))
+	}
+	maxDots := p.Max
+	if maxDots <= 0 {
+		maxDots = 5
+	}
+	n, hasVal := cellChartNumber(p.Value)
+	level := 0
+	if hasVal {
+		level = int(math.Round(n))
+	}
+	return cellScoreView(p, hasVal, cellChartFormat(n, hasVal), level, maxDots, fillCls)
+}
+
+templ cellScoreView(p CellScoreProps, hasVal bool, formatted string, level, maxDots int, fillCls string) {
+	<span
+		data-slot="cell-score"
+		class={ moja.CN("inline-flex items-center gap-1 align-middle", p.Class) }
+		{ p.Attrs... }
+	>
+		if !hasVal {
+			<span>—</span>
+		} else {
+			for dot := 1; dot <= maxDots; dot++ {
+				<span
+					aria-hidden="true"
+					data-on?={ dot <= level }
+					class={ moja.CN("size-2 rounded-full", when(dot <= level, fillCls), when(dot > level, "border border-muted-foreground")) }
+				></span>
+			}
+			<span class="sr-only">
+				{ moja.T(ctx, "%{value} out of %{max}", "value", formatted, "max", strconv.Itoa(maxDots)) }
+			</span>
+		}
+	</span>
+}
+
+// CellHeatProps configures a heat-shaded number in a table cell.
+type CellHeatProps struct {
+	Value any
+	Max   any
+	// Min defaults to 0 when nil.
+	Min     any
+	Display string
+	// Tone: chart-1 (default) through chart-5, primary, success, destructive.
+	Tone  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CellHeat renders a number on a ground whose tint grows with its value.
+func CellHeat(p CellHeatProps) templ.Component {
+	tone := or(p.Tone, "chart-1")
+	heatCls, ok := cellChartHeat[tone]
+	if !ok {
+		return failed(fmt.Errorf("CellHeat: invalid Tone %q", p.Tone))
+	}
+	minVal := 0.0
+	if p.Min != nil {
+		minVal, _ = cellChartNumber(p.Min)
+	}
+	maxVal, _ := cellChartNumber(p.Max)
+	n, hasVal := cellChartNumber(p.Value)
+	part := 0.0
+	if hasVal && maxVal > minVal {
+		part = (n - minVal) / (maxVal - minVal)
+		if part < 0 {
+			part = 0
+		}
+		if part > 1 {
+			part = 1
+		}
+	}
+	heat := int(math.Round(part * 35))
+	text := or(p.Display, cellChartFormat(n, hasVal))
+	return cellHeatView(p, heat, heatCls, text)
+}
+
+templ cellHeatView(p CellHeatProps, heat int, heatCls, text string) {
+	<span
+		data-slot="cell-heat"
+		data-heat={ strconv.Itoa(heat) }
+		style={ templ.SafeCSS(fmt.Sprintf("--heat:%d%%", heat)) }
+		class={ moja.CN("inline-block min-w-14 rounded-sm px-2 py-1 text-end align-middle tabular-nums text-foreground", heatCls, p.Class) }
+		{ p.Attrs... }
+	>
+		{ text }
+	</span>
+}

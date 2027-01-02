@@ -1,0 +1,210 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("number_input/basic", numberInputBasic)
+	static("number_input/controls", numberInputControls)
+	static("number_input/decimal", numberInputDecimal)
+	static("number_input/min_max", numberInputMinMax)
+	live("number_input/form", func() Example { return &numberInputForm{quantity: "2"} })
+	live("number_input/server_value", func() Example { return &numberInputServer{} })
+}
+
+templ numberInputBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				{ tr(ctx, "Quantity") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: "1"}})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-name"}) {
+				{ tr(ctx, "Name") }
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "example-name", Name: "name"},
+				Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-small"}) {
+				{ tr(ctx, "Small") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-small", Name: "small", Value: "3"}, Size: "sm",
+			})
+		</div>
+	</div>
+}
+
+templ numberInputControls() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-split"}) {
+				{ tr(ctx, "One at each end") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-split", Name: "split", Value: "2"}, Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-end"}) {
+				{ tr(ctx, "Both at the end") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-end", Name: "end", Value: "12"},
+				Min:     new(0.0), Controls: "end", Variant: "filled", Animate: true,
+			})
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-none"}) {
+				{ tr(ctx, "No buttons") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control:  ui.Control{ID: "example-none", Name: "none", Value: "5"},
+				Controls: "none", Variant: "underline",
+			})
+		</div>
+	</div>
+}
+
+templ numberInputDecimal() {
+	<div id="example" class="grid w-full max-w-sm gap-2">
+		@ui.Label(ui.LabelProps{For: "example-rating"}) {
+			{ tr(ctx, "Rating") }
+		}
+		@ui.NumberInput(ui.NumberInputProps{
+			Control: ui.Control{ID: "example-rating", Name: "rating", Value: "2.5"},
+			Min:     new(0.0), Max: new(5.0), Step: 0.5,
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Steps of 0.5, from 0 to 5.") }
+		</p>
+	</div>
+}
+
+templ numberInputMinMax() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-guests"}) {
+				{ tr(ctx, "Guests") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-guests", Name: "guests", Value: "5"},
+				Min:     new(0.0), Max: new(10.0),
+			})
+			<p class="text-sm text-muted-foreground">{ tr(ctx, "From 0 to 10.") }</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-rooms"}) {
+				{ tr(ctx, "Rooms") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-rooms", Name: "rooms", Value: "1"},
+				Min:     new(1.0), Max: new(3.0),
+			})
+			<p class="text-sm text-muted-foreground">{ tr(ctx, "From 1 to 3.") }</p>
+		</div>
+	</div>
+}
+
+type numberInputForm struct {
+	quantity, ordered string
+	used              bool
+}
+
+func (n *numberInputForm) handle(e *Event) {
+	n.quantity, n.used = e.get("order[quantity]"), moja.Used(e.Form, "order[quantity]")
+	if e.Name == "save" {
+		n.ordered = n.quantity
+	}
+}
+
+templ (n *numberInputForm) view() {
+	{{
+		quantity := ui.FieldProps{
+			ID: "order_quantity", Name: "order[quantity]", Value: n.quantity,
+			Label: tr(ctx, "Quantity"), Description: tr(ctx, "How many to order, 1 to 10."),
+		}
+	}}
+	if n.used && n.quantity == "" {
+		{{ quantity.Errors = []string{tr(ctx, "can't be blank")} }}
+	}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(quantity) {
+				@ui.NumberInput(ui.NumberInputProps{Control: quantity.Control(), Min: new(1.0), Max: new(10.0)})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Order") }
+			}
+			if n.ordered != "" {
+				<p id="example-ordered" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Ordered:") } { n.ordered }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+type numberInputServer struct {
+	value          string
+	changes, count int
+}
+
+func (n *numberInputServer) tick(count int) { n.count = count }
+
+func (n *numberInputServer) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		n.value = e.get("number")
+	case "changed": // the person's typing and stepping
+		n.value = e.get("quantity")
+		n.changes++
+	}
+}
+
+templ (n *numberInputServer) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<form id="example-form" { moja.On("change", moja.Post("changed"))... } class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-quantity"}) {
+				{ tr(ctx, "Quantity") }
+			}
+			@ui.NumberInput(ui.NumberInputProps{
+				Control: ui.Control{ID: "example-quantity", Name: "quantity", Value: n.value},
+				Min:     new(0.0), Max: new(10.0), Class: "max-w-xs",
+			})
+		</form>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": "7"}),
+			}) {
+				{ tr(ctx, "Set to 7") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-number": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" class="font-medium text-foreground">{ n.value }</span>
+			<span id="example-changes" class="sr-only">{ strconv.Itoa(n.changes) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(n.count) }</span>
+		</p>
+	</div>
+}

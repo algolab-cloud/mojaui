@@ -1,0 +1,224 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignUpSimpleProps configures a single-column sign-up form.
+type SignUpSimpleProps struct {
+	// ID is required; part ids derive from it.
+	ID                   string
+	FormName             string
+	Name                 SignInSimpleField
+	Email                SignInSimpleField
+	Password             SignInSimpleField
+	PasswordConfirmation SignInSimpleField
+	TermsField           SignInSimpleField
+	TermsChecked         bool
+	// OnSubmit or Action is required.
+	OnSubmit      moja.JS
+	OnChange      moja.JS
+	Action        string
+	TriggerAction bool
+	Error         string
+	Loading       bool
+	Disabled      bool
+	Title         string
+	Description   string
+	SubmitLabel   string
+	// HideName omits the name field (shown by default).
+	HideName       bool
+	PasswordHint   string
+	Confirm        bool
+	ProvidersFirst bool
+	// Terms is the label for the required terms checkbox; empty omits the checkbox.
+	Terms     string
+	TermsHref string
+	Logo      templ.Component
+	Providers templ.Component
+	Footer    templ.Component
+	Class     string
+	Attrs     templ.Attributes
+}
+
+// SignUpSimple renders an account creation form in one narrow column.
+func SignUpSimple(p SignUpSimpleProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignUpSimple: needs an ID"))
+	case p.OnSubmit.IsZero() && p.Action == "":
+		return failed(fmt.Errorf("SignUpSimple %q: needs OnSubmit or Action", p.ID))
+	}
+	return signUpSimple(p)
+}
+
+templ signUpSimple(p SignUpSimpleProps) {
+	{{
+		nameField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "name", p.Name.ID),
+			Name:   signInSimpleFieldName(p.FormName, "name", p.Name.Name),
+			Value:  p.Name.Value,
+			Errors: p.Name.Errors,
+			Label:  moja.T(ctx, "Name"),
+		}
+		emailField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "email", p.Email.ID),
+			Name:   signInSimpleFieldName(p.FormName, "email", p.Email.Name),
+			Value:  p.Email.Value,
+			Errors: p.Email.Errors,
+			Label:  moja.T(ctx, "Email"),
+		}
+		passwordField := FieldProps{
+			ID:          signInSimpleFieldID(p.FormName, "password", p.Password.ID),
+			Name:        signInSimpleFieldName(p.FormName, "password", p.Password.Name),
+			Value:       p.Password.Value,
+			Errors:      p.Password.Errors,
+			Label:       moja.T(ctx, "Password"),
+			Description: p.PasswordHint,
+		}
+		confirmField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "password_confirmation", p.PasswordConfirmation.ID),
+			Name:   signInSimpleFieldName(p.FormName, "password_confirmation", p.PasswordConfirmation.Name),
+			Value:  p.PasswordConfirmation.Value,
+			Errors: p.PasswordConfirmation.Errors,
+			Label:  moja.T(ctx, "Password again"),
+		}
+		termsField := FieldProps{
+			ID:          signInSimpleFieldID(p.FormName, "terms", p.TermsField.ID),
+			Name:        signInSimpleFieldName(p.FormName, "terms", p.TermsField.Name),
+			Value:       p.TermsField.Value,
+			Errors:      p.TermsField.Errors,
+			Label:       p.Terms,
+			Orientation: "horizontal",
+			Class:       "max-sm:min-h-10 [&>[data-slot=checkbox-wrapper]]:order-first",
+		}
+	}}
+	<div
+		id={ p.ID }
+		data-slot="sign-up"
+		class={ moja.CN("mx-auto flex w-full max-w-sm flex-col gap-6", p.Class) }
+		{ p.Attrs... }
+	>
+		@AuthHeader(AuthHeaderProps{
+			Title:       or(p.Title, moja.T(ctx, "Create an account")),
+			Description: p.Description,
+			Logo:        p.Logo,
+		})
+		if p.Error != "" {
+			@Alert(AlertProps{
+				ID:      p.ID + "-error",
+				Variant: "destructive",
+				Icon:    Icon(IconProps{Name: "circle-alert"}),
+			}) {
+				@AlertDescription(PartProps{}) {
+					{ p.Error }
+				}
+			}
+		}
+		if p.Providers != nil && p.ProvidersFirst {
+			@AuthProviders(AuthProvidersProps{First: true}) {
+				@p.Providers
+			}
+		}
+		<form
+			id={ p.ID + "-form" }
+			method="post"
+			if p.Action != "" {
+				action={ p.Action }
+			}
+			{ moja.On("submit", p.OnSubmit)... }
+			{ moja.On("change", p.OnChange)... }
+			phx-trigger-action?={ p.TriggerAction }
+		>
+			<fieldset disabled?={ p.Disabled } class="grid min-w-0 gap-4">
+				if !p.HideName {
+					@Field(nameField) {
+						@Input(InputProps{
+							Control: nameField.Control(),
+							Class:   signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "name",
+								"required":     true,
+							},
+						})
+					}
+				}
+				@Field(emailField) {
+					@Input(InputProps{
+						Control: emailField.Control(),
+						Type:    "email",
+						Class:   signInSimpleTouch,
+						Attrs: templ.Attributes{
+							"autocomplete": "email",
+							"required":     true,
+						},
+					})
+				}
+				@Field(passwordField) {
+					@Input(InputProps{
+						Control: passwordField.Control(),
+						Type:    "password",
+						Class:   signInSimpleTouch,
+						Attrs: templ.Attributes{
+							"autocomplete": "new-password",
+							"required":     true,
+						},
+					})
+				}
+				if p.Confirm {
+					@Field(confirmField) {
+						@Input(InputProps{
+							Control: confirmField.Control(),
+							Type:    "password",
+							Class:   signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "new-password",
+								"required":     true,
+							},
+						})
+					}
+				}
+				if p.Terms != "" {
+					<div class="grid gap-1">
+						@Field(termsField) {
+							@Checkbox(CheckboxProps{
+								Control: termsField.Control(),
+								Checked: p.TermsChecked,
+								Attrs:   templ.Attributes{"required": true},
+							})
+						}
+						if p.TermsHref != "" {
+							<a
+								href={ p.TermsHref }
+								target="_blank"
+								class="w-fit rounded-md ps-7 text-sm text-link underline-offset-4 hover:underline max-sm:inline-flex max-sm:min-h-10 max-sm:items-center"
+							>
+								{ moja.T(ctx, "Read the terms") }
+							</a>
+						}
+					</div>
+				}
+				@Button(ButtonProps{
+					Type:    "submit",
+					Loading: p.Loading,
+					Class:   moja.CN("w-full", signInSimpleTouch),
+				}) {
+					{ or(p.SubmitLabel, moja.T(ctx, "Create account")) }
+				}
+			</fieldset>
+		</form>
+		if p.Providers != nil && !p.ProvidersFirst {
+			@AuthProviders(AuthProvidersProps{}) {
+				@p.Providers
+			}
+		}
+		if p.Footer != nil {
+			<div class="text-center text-sm text-muted-foreground">
+				@p.Footer
+			</div>
+		}
+	</div>
+}

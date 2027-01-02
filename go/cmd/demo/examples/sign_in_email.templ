@@ -1,0 +1,103 @@
+package examples
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_in_email/basic", func() Example { return &signInEmailBasic{step: "email"} })
+	live("sign_in_email/sent", func() Example { return &signInEmailSent{} })
+}
+
+type signInEmailBasic struct {
+	email   string
+	step    string
+	seconds int
+}
+
+func (s *signInEmailBasic) startWait(e *Event, seconds int) {
+	if seconds > 0 && seconds != s.seconds {
+		e.after(time.Second, "wait", map[string]any{"seconds": seconds - 1})
+	}
+	s.seconds = seconds
+}
+
+func (s *signInEmailBasic) handle(e *Event) {
+	switch e.Name {
+	case "change":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+	case "send":
+		if e.has("signin[email]") {
+			s.email = e.get("signin[email]")
+		}
+		s.step = "sent"
+		s.startWait(e, 30)
+	case "send_again":
+		s.startWait(e, 30)
+	case "wait":
+		s.startWait(e, e.int("seconds"))
+	case "back":
+		s.step = "email"
+	}
+}
+
+templ signInEmailLogo() {
+	<span class="flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground">
+		@ui.Icon(ui.IconProps{Name: "shopping-cart"})
+	</span>
+}
+
+templ signInEmailProviders() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Class: "max-sm:h-10"}) {
+		@ui.Icon(ui.IconProps{Name: "phone"})
+		{ tr(ctx, "Continue with your phone") }
+	}
+}
+
+templ signInEmailNote() {
+	{ tr(ctx, "By going on you accept the") }
+	<a href="#terms">{ tr(ctx, "terms of use") }</a>.
+}
+
+templ (s *signInEmailBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:          "example-block",
+			FormName:    "signin",
+			Email:       ui.SignInSimpleField{Value: s.email},
+			Step:        s.step,
+			OnChange:    moja.Post("change"),
+			OnSubmit:    moja.Post("send"),
+			OnResend:    moja.Post("send_again"),
+			ResendIn:    s.seconds,
+			OnBack:      moja.Post("back"),
+			Description: tr(ctx, "We send you a link. There is no password to remember."),
+			Logo:        signInEmailLogo(),
+			Providers:   signInEmailProviders(),
+			Note:        signInEmailNote(),
+		})
+	</div>
+}
+
+type signInEmailSent struct{}
+
+func (s *signInEmailSent) handle(*Event) {}
+
+templ (s *signInEmailSent) view() {
+	<div id="example" class="w-full">
+		@ui.SignInEmail(ui.SignInEmailProps{
+			ID:       "example-block",
+			FormName: "sent",
+			Email:    ui.SignInSimpleField{Value: "asha@example.com"},
+			Step:     "sent",
+			OnSubmit: moja.Post("send"),
+			OnResend: moja.Post("send_again"),
+			OnBack:   moja.Post("back"),
+		})
+	</div>
+}

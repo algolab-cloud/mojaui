@@ -1,0 +1,128 @@
+package ui
+
+import "github.com/algolab-cloud/mojaui/go/moja"
+
+// DataListProps configures a DataList.
+type DataListProps struct {
+	ID string
+	// Unframed removes the outer border and rounded corners, leaving only rules
+	// between items.
+	Unframed bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// DataList renders a stacked list of records for narrow screens.
+templ DataList(p DataListProps) {
+	<ul
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="data-list"
+		class={ moja.CN("divide-y", when(!p.Unframed, "overflow-hidden rounded-xl border"), p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ul>
+}
+
+// DataListMeta is one label/value pair inside a DataListItem.
+type DataListMeta struct {
+	Label   string
+	Value   string
+	Content templ.Component
+}
+
+// DataListItemProps configures one record in a DataList.
+type DataListItemProps struct {
+	Title   string
+	Value   string
+	Sub     string
+	Current bool
+	// Href makes the title a plain link covering the item.
+	Href string
+	// Patch makes the title an htmx patch link covering the item.
+	Patch       string
+	Meta        []DataListMeta
+	FooterStart templ.Component
+	FooterEnd   templ.Component
+	Body        templ.Component
+	Class       string
+	Attrs       templ.Attributes
+}
+
+// DataListItem renders one record in a DataList.
+templ DataListItem(p DataListItemProps) {
+	{{
+		hasLink := p.Href != "" || p.Patch != ""
+		hasFooter := p.FooterStart != nil || p.FooterEnd != nil
+	}}
+	<li
+		data-slot="data-list-item"
+		if p.Current {
+			aria-current="true"
+		}
+		class={ moja.CN(
+			"relative px-4 py-3 transition-colors",
+			when(p.Current, "border-s-2 border-s-foreground bg-muted/30 ps-3.5"),
+			when(hasLink, "hover:bg-muted/30"),
+			p.Class,
+		) }
+		{ p.Attrs... }
+	>
+		<div class="flex items-start justify-between gap-3">
+			if p.Patch != "" {
+				<a { moja.PatchLink(p.Patch)... } class="min-w-0 truncate text-sm font-medium after:absolute after:inset-0">
+					{ p.Title }
+				</a>
+			} else if p.Href != "" {
+				<a href={ p.Href } class="min-w-0 truncate text-sm font-medium after:absolute after:inset-0">
+					{ p.Title }
+				</a>
+			} else {
+				<span class="min-w-0 truncate text-sm font-medium">{ p.Title }</span>
+			}
+			if p.Value != "" {
+				<span class="shrink-0 text-sm font-medium tabular-nums">{ p.Value }</span>
+			}
+		</div>
+		if p.Sub != "" {
+			<p class="mt-0.5 text-xs text-muted-foreground">{ p.Sub }</p>
+		}
+		if len(p.Meta) > 0 {
+			<dl data-slot="data-list-item-meta" class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
+				for _, m := range p.Meta {
+					<div class="flex min-w-0 items-center gap-1.5">
+						<dt class="shrink-0 text-xs text-muted-foreground">{ m.Label }</dt>
+						<dd class="truncate text-xs">
+							if m.Content != nil {
+								@m.Content
+							} else {
+								{ m.Value }
+							}
+						</dd>
+					</div>
+				}
+			</dl>
+		}
+		if hasFooter {
+			<div data-slot="data-list-item-footer" class="mt-2 flex items-center justify-between gap-3">
+				<div class="text-xs">
+					if p.FooterStart != nil {
+						@p.FooterStart
+					}
+				</div>
+				<div class="text-xs text-muted-foreground">
+					if p.FooterEnd != nil {
+						@p.FooterEnd
+					}
+				</div>
+			</div>
+		}
+		if p.Body != nil {
+			<div data-slot="data-list-item-body" class="relative mt-3">
+				@p.Body
+			</div>
+		}
+	</li>
+}

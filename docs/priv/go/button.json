@@ -1,0 +1,119 @@
+{
+ "examples": {
+  "button_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonButtonGroup() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Message actions\"}) {\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tReply\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tForward\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"More options\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"ellipsis\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "default": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonDefault() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"default\"}) {\n\t\t\tCreate order\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"default\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "demo": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonDemo() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\tSend quote\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tSave draft\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\"}) {\n\t\t\tDiscard\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Size: \"icon\", Label: \"More options\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"ellipsis\"})\n\t\t}\n\t</div>\n}\n",
+  "destructive": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonDestructive() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"destructive\"}) {\n\t\t\tDelete account\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"destructive\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "ghost": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonGhost() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\"}) {\n\t\t\tSkip for now\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonHover() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Hover: \"nudge-back\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-left\", Class: \"rtl:-scale-x-100\"})\n\t\t\tBack\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Hover: \"nudge\"}) {\n\t\t\tNext step\n\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\", Class: \"rtl:-scale-x-100\"})\n\t\t}\n\t</div>\n}\n",
+  "icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonIcon() {\n\t<div id=\"example\" class=\"flex flex-col gap-6 p-6\">\n\t\t<div class=\"flex flex-wrap items-center gap-4\">\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon-xs\", Variant: \"outline\", Label: \"Add item\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon-sm\", Variant: \"outline\", Label: \"Add item\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon\", Variant: \"outline\", Label: \"Add item\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon-lg\", Variant: \"outline\", Label: \"Add item\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Size: \"icon\", Variant: \"ghost\", Label: \"More options\"}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"ellipsis\"})\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-wrap items-center gap-4\">\n\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\tNew item\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\t\tNext\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\", Class: \"rtl:-scale-x-100\"})\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "link": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonLink() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Href: \"/components/button\"}) {\n\t\t\tNavigate\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Href: \"/docs/installation\", Variant: \"outline\"}) {\n\t\t\tPlain link\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Href: \"/docs/installation\", Variant: \"link\"}) {\n\t\t\tText link\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Href: \"/docs/installation\", Variant: \"secondary\", Disabled: true}) {\n\t\t\tDisabled link\n\t\t}\n\t</div>\n}\n",
+  "loading": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonLoading() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Loading: true}) {\n\t\t\tSaving\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Loading: true, Variant: \"outline\"}) {\n\t\t\tSaving\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Loading: true, Variant: \"secondary\", Size: \"sm\"}) {\n\t\t\tSaving\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Loading: true, Variant: \"destructive\"}) {\n\t\t\tDeleting\n\t\t}\n\t</div>\n}\n",
+  "outline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonOutline() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tExport\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\tNew contact\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tNext step\n\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\", Class: \"rtl:-scale-x-100\"})\n\t\t}\n\t</div>\n}\n",
+  "secondary": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonSecondary() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\tPreview\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonSizes() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Size: \"xs\", Variant: \"outline\"}) {\n\t\t\tExtra small\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Size: \"sm\", Variant: \"outline\"}) {\n\t\t\tSmall\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Size: \"default\", Variant: \"outline\"}) {\n\t\t\tDefault\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Size: \"lg\", Variant: \"outline\"}) {\n\t\t\tLarge\n\t\t}\n\t</div>\n}\n",
+  "states": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openButtonStates() Example { return &buttonStates{save: \"idle\", send: \"idle\"} }\n\ntype buttonStates struct {\n\tsave, send string\n}\n\nfunc (b *buttonStates) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"save\":\n\t\tb.save = \"loading\"\n\t\te.after(1400*time.Millisecond, \"step\", map[string]any{\"button\": \"save\", \"state\": \"success\"})\n\tcase \"send\":\n\t\tb.send = \"loading\"\n\t\te.after(1400*time.Millisecond, \"step\", map[string]any{\"button\": \"send\", \"state\": \"error\"})\n\tcase \"step\":\n\t\tbutton, state := e.get(\"button\"), e.get(\"state\")\n\t\tswitch button {\n\t\tcase \"save\":\n\t\t\tb.save = state\n\t\tcase \"send\":\n\t\t\tb.send = state\n\t\t}\n\t\tif state != \"idle\" {\n\t\t\te.after(1800*time.Millisecond, \"step\", map[string]any{\"button\": button, \"state\": \"idle\"})\n\t\t}\n\t}\n}\n\ntempl (b *buttonStates) view() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:           \"button-state-save\",\n\t\t\tState:        b.save,\n\t\t\tLoadingLabel: \"Saving\",\n\t\t\tAttrs:        moja.OnClick(moja.Post(\"save\")),\n\t\t}) {\n\t\t\tSave changes\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:           \"button-state-send\",\n\t\t\tVariant:      \"outline\",\n\t\t\tState:        b.send,\n\t\t\tLoadingLabel: \"Sending\",\n\t\t\tErrorLabel:   \"Not sent\",\n\t\t\tAttrs:        moja.OnClick(moja.Post(\"send\")),\n\t\t}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"send\"})\n\t\t\tSend receipt\n\t\t}\n\t</div>\n}\n",
+  "text_link": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonTextLink() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"link\"}) {\n\t\t\tRead the terms\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"link\", Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonVariants() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Button(ui.ButtonProps{Variant: \"default\"}) {\n\t\t\tDefault\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\tSecondary\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"destructive\"}) {\n\t\t\tDestructive\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\tOutline\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\"}) {\n\t\t\tGhost\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"link\"}) {\n\t\t\tLink\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Disabled: true}) {\n\t\t\tDisabled\n\t\t}\n\t</div>\n}\n",
+  "with_icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl buttonWithIcon() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\tNew contact\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\tDownload\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"secondary\"}) {\n\t\t\tNext step\n\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-right\", Class: \"rtl:-scale-x-100\"})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Button",
+   "call": "Button(p ButtonProps)",
+   "doc": "Button is a button, or with Href or Patch a link that looks like one.",
+   "props": "ButtonProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type is the button's type: button (the default), submit or reset."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, destructive, outline, secondary, ghost or link."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, xs, sm, lg, or a square: icon, icon-xs, icon-sm, icon-lg."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "Hover moves the last icon on (nudge) or the first one back (nudge-back)."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href makes it a link that looks like a button."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch is a link that changes the query of the page that is open."
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": "Loading disables the button and shows a spinner before the content."
+    },
+    {
+     "name": "State",
+     "type": "string",
+     "doc": "State is for a button that reports back: idle, loading, success or error. The label changes in place and the width stays that of the longest one."
+    },
+    {
+     "name": "LoadingLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SuccessLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ErrorLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name. An icon size needs one."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the button or the link: hx-post, form, name, aria-*."
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "ButtonClasses",
+   "call": "ButtonClasses(variant, size string) (string, error)",
+   "doc": "ButtonClasses gives a button's classes to something else that looks like one."
+  }
+ ]
+}

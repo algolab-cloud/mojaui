@@ -1,0 +1,22 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["input"] = func(name string) templ.Component {
+		switch name {
+		case "file":
+			return ui.Input(ui.InputProps{Control: ui.Control{ID: "f", Name: "f", Value: "x"}, Type: "file"})
+		case "disabled":
+			return ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "f", Name: "f", Disabled: true},
+				Attrs:   templ.Attributes{"placeholder": "Name"},
+			})
+		}
+		variant, size, _ := strings.Cut(name, " ")
+		return ui.Input(ui.InputProps{Control: ui.Control{ID: "i", Name: "n", Value: "v"}, Variant: variant, Size: size})
+	}
+}

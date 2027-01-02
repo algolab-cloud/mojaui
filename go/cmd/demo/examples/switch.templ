@@ -1,0 +1,226 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("switch/basic", switchBasic)
+	static("switch/choice_card", switchChoiceCard)
+	static("switch/description", switchDescription)
+	static("switch/disabled", switchDisabled)
+	static("switch/icons", switchIcons)
+	static("switch/invalid", switchInvalid)
+	static("switch/rtl", switchRtl)
+	static("switch/size", switchSize)
+	static("switch/with_field", switchWithField)
+	static("switch/with_label", switchWithLabel)
+}
+
+templ switchBasic() {
+	<div id="example" class="flex w-full max-w-sm items-center gap-6">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-off", Name: "off"},
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Airplane mode")},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on"},
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Wi-Fi")},
+		})
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-small", Name: "small"},
+			Size:    "sm",
+			Checked: true,
+			Attrs:   templ.Attributes{"aria-label": tr(ctx, "Bluetooth")},
+		})
+	</div>
+}
+
+templ switchChoiceCard() {
+	{{
+		items := []struct {
+			key, name, note string
+			on              bool
+		}{
+			{"calls", tr(ctx, "Record calls"), tr(ctx, "Callers are told first."), false},
+			{"hours", tr(ctx, "Office hours only"), tr(ctx, "Ring outside hours is off."), true},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-3">
+		for _, item := range items {
+			@ui.Label(ui.LabelProps{
+				For:   "example-" + item.key,
+				Class: "flex items-start gap-4 rounded-lg border p-4 has-[:checked]:border-primary",
+			}) {
+				<span class="grid flex-1 gap-1">
+					<span class="text-sm font-medium">{ item.name }</span>
+					<span class="text-sm font-normal text-muted-foreground">{ item.note }</span>
+				</span>
+				@ui.Switch(ui.SwitchProps{
+					Control: ui.Control{ID: "example-" + item.key, Name: item.key},
+					Checked: item.on,
+				})
+			}
+		}
+	</div>
+}
+
+templ switchDescription() {
+	<div id="example" class="flex w-full max-w-sm items-start justify-between gap-4">
+		<div class="grid gap-1">
+			@ui.Label(ui.LabelProps{For: "example-sms"}) {
+				{ tr(ctx, "Text message alerts") }
+			}
+			<p id="example-help" class="text-sm text-muted-foreground">
+				{ tr(ctx, "We tell you when a call is missed.") }
+			</p>
+		</div>
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-sms", Name: "sms", DescribedBy: "example-help"},
+			Checked: true,
+		})
+	</div>
+}
+
+templ switchDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-off", Disabled: true}})
+			@ui.Label(ui.LabelProps{For: "example-off"}) {
+				{ tr(ctx, "Not available") }
+			}
+		</div>
+		<div class="group flex items-center gap-3" data-disabled="true">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-on", Disabled: true}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-on"}) {
+				{ tr(ctx, "Always on") }
+			}
+		</div>
+	</div>
+}
+
+templ switchIcons() {
+	<div id="example" class="grid gap-4">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-a", Name: "a"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-a"}) {
+				{ tr(ctx, "Send receipts") }
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-b", Name: "b"},
+				Size:    "lg", OnIcon: "check", OffIcon: "x",
+			})
+			@ui.Label(ui.LabelProps{For: "example-b"}) {
+				{ tr(ctx, "Weekly summary") }
+			}
+		</div>
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-c", Name: "c"},
+				OnIcon:  "check", OffIcon: "x", Checked: true,
+			})
+			@ui.Label(ui.LabelProps{For: "example-c"}) {
+				{ tr(ctx, "Low stock alerts") }
+			}
+		</div>
+	</div>
+}
+
+templ switchInvalid() {
+	{{
+		terms := ui.FieldProps{
+			ID: "example-terms", Name: "terms", Orientation: "horizontal",
+			Label:  tr(ctx, "I accept the terms"),
+			Errors: []string{tr(ctx, "Turn this on to continue.")},
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		@ui.Field(terms) {
+			@ui.Switch(ui.SwitchProps{Control: terms.Control()})
+		}
+	</div>
+}
+
+templ switchRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex items-center gap-2">
+		@ui.Switch(ui.SwitchProps{
+			Control: ui.Control{ID: "example-on", Name: "on_ar"},
+			Checked: true,
+		})
+		@ui.Label(ui.LabelProps{For: "example-on"}) {
+			تنبيهات الرسائل
+		}
+	</div>
+}
+
+templ switchSize() {
+	<div id="example" class="grid gap-3">
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-sm", Name: "sm"}, Size: "sm", Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-sm"}) {
+				{ tr(ctx, "Small") }
+			}
+		</div>
+		<div class="flex items-center gap-2">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-md", Name: "md"}, Checked: true})
+			@ui.Label(ui.LabelProps{For: "example-md"}) {
+				{ tr(ctx, "Default") }
+			}
+		</div>
+	</div>
+}
+
+templ switchWithField() {
+	{{
+		alerts := ui.FieldProps{
+			ID: "example-alerts", Name: "alerts", Orientation: "horizontal",
+			Label:       tr(ctx, "Security alerts"),
+			Description: tr(ctx, "Get an email when someone signs in."),
+		}
+	}}
+	{{
+		consent := ui.FieldProps{
+			ID: "example-consent", Name: "consent", Orientation: "horizontal",
+			Label:       tr(ctx, "Share usage data"),
+			Description: tr(ctx, "It helps us fix problems sooner."),
+			Errors:      []string{tr(ctx, "Turn this on to continue.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(alerts) {
+			@ui.Switch(ui.SwitchProps{Control: alerts.Control(), Checked: true})
+		}
+		@ui.Field(consent) {
+			@ui.Switch(ui.SwitchProps{Control: consent.Control()})
+		}
+	</div>
+}
+
+templ switchWithLabel() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="flex items-center gap-3">
+			@ui.Switch(ui.SwitchProps{Control: ui.Control{ID: "example-airplane", Name: "airplane"}})
+			@ui.Label(ui.LabelProps{For: "example-airplane"}) {
+				{ tr(ctx, "Airplane mode") }
+			}
+		</div>
+		<div class="flex items-center justify-between gap-4 rounded-lg border p-4">
+			<div class="grid gap-1.5">
+				@ui.Label(ui.LabelProps{For: "example-emails"}) {
+					{ tr(ctx, "Marketing emails") }
+				}
+				<p id="example-emails-description" class="text-sm text-muted-foreground">
+					{ tr(ctx, "Receive news about new features.") }
+				</p>
+			</div>
+			@ui.Switch(ui.SwitchProps{
+				Control: ui.Control{ID: "example-emails", Name: "emails", DescribedBy: "example-emails-description"},
+				Checked: true,
+			})
+		</div>
+	</div>
+}

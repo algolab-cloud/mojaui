@@ -1,0 +1,70 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["prompt_input"] = func(name string) templ.Component {
+		switch name {
+		case "defaults":
+			return promptInputDefaults()
+		case "header tools and options":
+			return promptInputOptions()
+		case "busy stop and disabled":
+			return promptInputStates()
+		}
+		return nil
+	}
+}
+
+templ promptInputDefaults() {
+	@ui.PromptInput(ui.PromptInputProps{
+		Control:  ui.Control{ID: "pi-1"},
+		OnSubmit: moja.Post("ask"),
+	})
+}
+
+templ promptInputHeader() {
+	<span>file.txt</span>
+}
+
+templ promptInputTools() {
+	<span>tool</span>
+}
+
+templ promptInputOptions() {
+	@ui.PromptInput(ui.PromptInputProps{
+		Control:    ui.Control{ID: "pi-2", Name: "question", Value: "Draft"},
+		Rows:       4,
+		AllowEmpty: true,
+		OnSubmit:   moja.Post("ask"),
+		OnChange:   moja.Post("change"),
+		SendLabel:  "Ask",
+		Class:      "bg-muted",
+		Header:     promptInputHeader(),
+		Tools:      promptInputTools(),
+	})
+}
+
+templ promptInputStates() {
+	<div>
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:   ui.Control{ID: "pi-stop"},
+			OnSubmit:  moja.Post("ask"),
+			OnStop:    moja.Post("stop"),
+			Busy:      true,
+			StopLabel: "Halt",
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "pi-wait"},
+			OnSubmit: moja.Post("ask"),
+			Busy:     true,
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "pi-off", Disabled: true},
+			OnSubmit: moja.Post("ask"),
+		})
+	</div>
+}

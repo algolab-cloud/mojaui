@@ -1,0 +1,90 @@
+package parity
+
+import (
+	"errors"
+	"net/url"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+type spreadsheetCaseRow struct {
+	id     string
+	item   string
+	qty    int
+	active bool
+}
+
+func init() {
+	drawn["spreadsheet"] = func(name string) templ.Component {
+		rows := []spreadsheetCaseRow{
+			{id: "1", item: "Tea", qty: 5, active: true},
+			{id: "2", item: "Sugar", qty: 10, active: false},
+		}
+		rowKey := func(r spreadsheetCaseRow) string { return r.id }
+		emptyQ := moja.NewTableQuery(moja.TableQueryOptions{})
+		draftsQ := emptyQ.Edit(url.Values{"id": {"1"}, "column": {"qty"}, "value": {"8"}}, func(_, _, t string) (any, error) {
+			return strconv.Atoi(t)
+		})
+		refusedQ := draftsQ.Edit(url.Values{"id": {"2"}, "column": {"qty"}, "value": {"-1"}}, func(_, _, _ string) (any, error) {
+			return nil, errors.New("Must be positive")
+		})
+		baseCols := []ui.SpreadsheetCol[spreadsheetCaseRow]{
+			{Label: "Item", Key: "item", Kind: "text", Value: func(r spreadsheetCaseRow) any { return r.item }},
+			{Label: "Qty", Key: "qty", Kind: "number", Value: func(r spreadsheetCaseRow) any { return r.qty }},
+		}
+
+		switch name {
+		case "minimal without undo":
+			cols := append(baseCols, ui.SpreadsheetCol[spreadsheetCaseRow]{
+				Label: "On", Key: "active", Kind: "switch", Value: func(r spreadsheetCaseRow) any { return r.active },
+			})
+			return ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetCaseRow]{
+				ID:      "sp-min",
+				Label:   "Grid",
+				Rows:    rows,
+				RowKey:  rowKey,
+				Query:   emptyQ,
+				OnEdit:  moja.Post("edit"),
+				Columns: cols,
+			})
+		case "with drafts and save buttons":
+			return ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetCaseRow]{
+				ID:          "sp-drafts",
+				Label:       "Grid",
+				Rows:        rows,
+				RowKey:      rowKey,
+				Query:       draftsQ,
+				OnEdit:      moja.Post("edit"),
+				OnUndo:      moja.Post("undo"),
+				OnSave:      moja.Post("save"),
+				OnDiscard:   moja.Post("discard"),
+				ScrollClass: "max-h-60",
+				Class:       "mt-2",
+				Columns:     baseCols,
+			})
+		case "with refused cell":
+			return ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetCaseRow]{
+				ID:        "sp-ref",
+				Label:     "Grid",
+				Rows:      rows,
+				RowKey:    rowKey,
+				Query:     refusedQ,
+				OnEdit:    moja.Post("edit"),
+				OnSave:    moja.Post("save"),
+				OnDiscard: moja.Post("discard"),
+				Columns:   baseCols,
+			})
+		case "empty rows":
+			return ui.Spreadsheet(ui.SpreadsheetProps[spreadsheetCaseRow]{
+				ID:      "sp-empty",
+				Label:   "Empty",
+				Query:   emptyQ,
+				OnEdit:  moja.Post("edit"),
+				Columns: []ui.SpreadsheetCol[spreadsheetCaseRow]{{Label: "Item", Key: "item"}},
+			})
+		}
+		return nil
+	}
+}

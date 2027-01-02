@@ -1,0 +1,73 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarIconsProps configures a page with a sidebar that collapses to an icon rail.
+type SidebarIconsProps struct {
+	ID           string
+	Current      string
+	Items        []SidebarNavItem
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SidebarIcons renders an app page whose sidebar collapses to a rail of icons with tooltips.
+func SidebarIcons(p SidebarIconsProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarIcons: needs an ID"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSimplePath(p.Items, p.Current)
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Collapsible:  "icon",
+		Rail:         true,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return SidebarNav(SidebarNavProps{
+				ID:       p.ID,
+				Items:    p.Items,
+				Current:  p.Current,
+				SB:       sb,
+				Tooltips: true,
+			})
+		},
+	})
+}

@@ -1,0 +1,29 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["stepper"] = func(name string) templ.Component {
+		switch name {
+		case "all done":
+			return ui.Stepper(ui.StepperProps{
+				Value: 4,
+				Steps: []ui.StepperStep{
+					{Label: "One"},
+					{Label: "Two"},
+				},
+			})
+		case "explicit done and error without link":
+			return ui.Stepper(ui.StepperProps{
+				Value: 1,
+				Class: "max-w-lg",
+				Steps: []ui.StepperStep{
+					{Label: "One"},
+					{Label: "Two", Done: new(true)},
+					{Label: "Three", Error: true},
+				},
+			})
+		}
+		return nil
+	}
+}

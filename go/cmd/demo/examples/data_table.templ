@@ -1,0 +1,778 @@
+package examples
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("data_table/basic", func() Example {
+		return &dataTableBasic{
+			table:    moja.NewTableQuery(moja.TableQueryOptions{PageSize: 5, SortKeys: []string{"number", "date", "amount"}}),
+			invoices: dataTableBasicInvoices(),
+			columns:  []string{"status", "date", "amount"},
+		}
+	})
+	live("data_table/open", func() Example {
+		return &dataTableOpen{contacts: dataTableOpenContacts()}
+	})
+	live("data_table/patch", func() Example {
+		return &dataTablePatch{
+			table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 4, SortBy: "name", SortKeys: []string{"name"}}),
+		}
+	})
+	live("data_table/states", func() Example {
+		return &dataTableStates{
+			state: "empty",
+			table: moja.NewTableQuery(moja.TableQueryOptions{PageSize: 5}),
+		}
+	})
+	live("data_table/stream", func() Example {
+		calls := []dataTableStreamCall{
+			{id: 1, from: "Amina", missed: false},
+			{id: 2, from: "Baraka", missed: true},
+		}
+		return &dataTableStream{
+			next:  3,
+			calls: calls,
+			delta: []ui.DataTableStreamRow[dataTableStreamCall]{
+				{ID: "calls-1", Row: calls[0]},
+				{ID: "calls-2", Row: calls[1]},
+			},
+		}
+	})
+	live("data_table/filtering", func() Example { return &dataTableFiltering{} })
+	static("data_table/formatting", dataTableFormatting)
+}
+
+// Shared helpers for data_table examples.
+
+func dataTableGroupedInt(n int) string {
+	s := strconv.Itoa(n)
+	from := 0
+	if strings.HasPrefix(s, "-") {
+		from = 1
+	}
+	for at := len(s) - 3; at > from; at -= 3 {
+		s = s[:at] + "," + s[at:]
+	}
+	return s
+}
+
+func dataTableMoney(amount int) string {
+	return "TZS " + dataTableGroupedInt(amount)
+}
+
+templ dataTableText(s string) {
+	{ s }
+}
+
+type dataTableOrder struct {
+	id       int
+	number   string
+	customer string
+	status   string
+	amount   int
+}
+
+func dataTableOrders() []dataTableOrder {
+	return []dataTableOrder{
+		{id: 1, number: "ORD-104", customer: "Amina Juma", status: "paid", amount: 350_000},
+		{id: 2, number: "ORD-103", customer: "Baraka Mushi", status: "pending", amount: 120_000},
+		{id: 3, number: "ORD-102", customer: "Neema Kileo", status: "late", amount: 45_000},
+		{id: 4, number: "ORD-101", customer: "Juma Salim", status: "paid", amount: 980_500},
+	}
+}
+
+templ dataTableOrderStatus(status string) {
+	if status == "paid" {
+		@ui.Badge(ui.BadgeProps{Variant: "success"}) {
+			{ tr(ctx, "Paid") }
+		}
+	} else if status == "pending" {
+		@ui.Badge(ui.BadgeProps{Variant: "warning"}) {
+			{ tr(ctx, "Pending") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "destructive-soft"}) {
+			{ tr(ctx, "Overdue") }
+		}
+	}
+}
+
+type dataTableMember struct {
+	id   int
+	name string
+	role string
+	paid int
+}
+
+func dataTableMembers() []dataTableMember {
+	return []dataTableMember{
+		{id: 1, name: "Amina Juma", role: "admin", paid: 45_000},
+		{id: 2, name: "Baraka Mushi", role: "agent", paid: 120_000},
+		{id: 3, name: "Neema Kileo", role: "agent", paid: 0},
+		{id: 4, name: "Juma Salim", role: "owner", paid: 980_500},
+	}
+}
+
+func dataTableRoleLabel(ctx context.Context, role string) string {
+	switch role {
+	case "owner":
+		return tr(ctx, "Owner")
+	case "admin":
+		return tr(ctx, "Admin")
+	default:
+		return tr(ctx, "Agent")
+	}
+}
+
+var dataTableMonths = [...]string{
+	"January", "February", "March", "April", "May", "June",
+	"July", "August", "September", "October", "November", "December",
+}
+
+func dataTableInWords(ctx context.Context, t time.Time) string {
+	r := strings.NewReplacer(
+		"{month}", moja.T(ctx, dataTableMonths[t.Month()-1]),
+		"{day}", strconv.Itoa(t.Day()),
+		"{year}", strconv.Itoa(t.Year()),
+	)
+	return r.Replace(moja.T(ctx, "{month} {day}, {year}"))
+}
+
+// --- basic ---
+
+type dataTableBasicInvoice struct {
+	id     int
+	number string
+	paid   bool
+	date   time.Time
+	amount int
+}
+
+func dataTableBasicInvoices() []dataTableBasicInvoice {
+	amounts := []int{250, 150, 350, 450, 90, 550, 200, 300, 1200, 75, 640, 180}
+	base := time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC)
+	out := make([]dataTableBasicInvoice, len(amounts))
+	for i, amt := range amounts {
+		n := i + 1
+		out[i] = dataTableBasicInvoice{
+			id:     n,
+			number: fmt.Sprintf("INV%03d", n),
+			paid:   n%3 != 0,
+			date:   base.AddDate(0, 0, (n*37)%100),
+			amount: amt,
+		}
+	}
+	return out
+}
+
+type dataTableBasic struct {
+	table    moja.TableQuery
+	invoices []dataTableBasicInvoice
+	term     string
+	columns  []string
+}
+
+func (b *dataTableBasic) matching() []dataTableBasicInvoice {
+	term := strings.ToLower(strings.TrimSpace(b.term))
+	if term == "" {
+		return b.invoices
+	}
+	out := make([]dataTableBasicInvoice, 0, len(b.invoices))
+	for _, inv := range b.invoices {
+		if strings.Contains(strings.ToLower(inv.number), term) {
+			out = append(out, inv)
+		}
+	}
+	return out
+}
+
+func (b *dataTableBasic) handle(e *Event) {
+	switch e.Name {
+	case "filter":
+		b.term = e.get("term")
+		b.table = b.table.GoToPage(1)
+	case "column":
+		col := e.get("value")
+		checked := e.get("checked") == "true"
+		b.columns = slices.DeleteFunc(b.columns, func(s string) bool { return s == col })
+		if checked {
+			b.columns = append([]string{col}, b.columns...)
+		}
+	case "sort":
+		b.table = b.table.Sort(e.Form)
+	case "page":
+		b.table = b.table.Paginate(e.Form)
+	case "select":
+		b.table = b.table.Select(e.Form)
+	case "delete":
+		shown := b.matching()
+		keys := make([]string, len(shown))
+		for i, inv := range shown {
+			keys[i] = strconv.Itoa(inv.id)
+		}
+		del := b.table.Keep(keys).Selected()
+		b.invoices = slices.DeleteFunc(b.invoices, func(inv dataTableBasicInvoice) bool {
+			return slices.Contains(del, strconv.Itoa(inv.id))
+		})
+		b.table = b.table.Select(url.Values{"none": {""}})
+	}
+}
+
+templ dataTableBasicBadge(paid bool) {
+	if paid {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Paid") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Pending") }
+		}
+	}
+}
+
+templ dataTableBasicBulk() {
+	@ui.Button(ui.ButtonProps{
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("delete").Then(moja.Focus("#invoices-select-all"))),
+	}) {
+		{ tr(ctx, "Delete") }
+	}
+}
+
+templ (b *dataTableBasic) view() {
+	{{
+		cols := []ui.DataTableCol[dataTableBasicInvoice]{
+			{
+				Label:   tr(ctx, "Invoice"),
+				SortKey: "number",
+				Field:   func(i dataTableBasicInvoice) any { return i.number },
+				Class:   "font-medium",
+				Cell:    func(i dataTableBasicInvoice) templ.Component { return dataTableText(i.number) },
+			},
+		}
+		if slices.Contains(b.columns, "status") {
+			cols = append(cols, ui.DataTableCol[dataTableBasicInvoice]{
+				Label: tr(ctx, "Status"),
+				Cell:  func(i dataTableBasicInvoice) templ.Component { return dataTableBasicBadge(i.paid) },
+			})
+		}
+		if slices.Contains(b.columns, "date") {
+			cols = append(cols, ui.DataTableCol[dataTableBasicInvoice]{
+				Label:   tr(ctx, "Date"),
+				SortKey: "date",
+				Field:   func(i dataTableBasicInvoice) any { return i.date },
+				Cell:    func(i dataTableBasicInvoice) templ.Component { return dataTableText(i.date.Format("02/01/2006")) },
+			})
+		}
+		if slices.Contains(b.columns, "amount") {
+			cols = append(cols, ui.DataTableCol[dataTableBasicInvoice]{
+				Label:   tr(ctx, "Amount"),
+				SortKey: "amount",
+				Field:   func(i dataTableBasicInvoice) any { return i.amount },
+				Align:   "end",
+				Cell:    func(i dataTableBasicInvoice) templ.Component { return dataTableText(fmt.Sprintf("%d.00", i.amount)) },
+			})
+		}
+		emptyTitle := tr(ctx, "No invoices yet")
+		if b.term != "" {
+			emptyTitle = tr(ctx, "No invoice matches")
+		}
+		menuCols := []struct{ key, text string }{
+			{"status", tr(ctx, "Status")},
+			{"date", tr(ctx, "Date")},
+			{"amount", tr(ctx, "Amount")},
+		}
+		q := b.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex items-center gap-2">
+			<form
+				id="invoices-filter"
+				{ moja.On("change", moja.Post("filter"))... }
+				{ moja.On("submit", moja.Post("filter"))... }
+				class="min-w-0 flex-1"
+			>
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Name: "term", Value: b.term},
+					Class:   "max-w-xs",
+					Attrs: templ.Attributes{
+						"aria-label":   tr(ctx, "Filter invoices"),
+						"placeholder":  tr(ctx, "Filter invoices…"),
+						"autocomplete": "off",
+						"phx-debounce": "200",
+					},
+				})
+			</form>
+			@ui.DropdownMenu(ui.DropdownMenuProps{ID: "invoices-columns"}) {
+				@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ tr(ctx, "Columns") }
+						@ui.Icon(ui.IconProps{Name: "chevron-down"})
+					}
+				}
+				@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+					for _, mc := range menuCols {
+						@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{
+							Value:    mc.key,
+							Checked:  slices.Contains(b.columns, mc.key),
+							OnChange: moja.Post("column"),
+						}) {
+							{ mc.text }
+						}
+					}
+				}
+			}
+		</div>
+		@ui.DataTable(ui.DataTableProps[dataTableBasicInvoice]{
+			ID:       "invoices",
+			Label:    tr(ctx, "Invoices"),
+			Rows:     b.matching(),
+			Query:    &q,
+			RowKey:   func(i dataTableBasicInvoice) string { return strconv.Itoa(i.id) },
+			OnSort:   moja.Post("sort"),
+			OnPage:   moja.Post("page"),
+			OnSelect: moja.Post("select"),
+			Columns:  cols,
+			Bulk:     func([]string) templ.Component { return dataTableBasicBulk() },
+			Empty:    &ui.DataTableEmpty{Title: emptyTitle},
+		})
+	</div>
+}
+
+// --- open ---
+
+type dataTableContact struct {
+	id    int
+	name  string
+	phone string
+	calls int
+}
+
+func dataTableOpenContacts() []dataTableContact {
+	return []dataTableContact{
+		{id: 1, name: "Amina", phone: "0712 000 001", calls: 12},
+		{id: 2, name: "Baraka", phone: "0712 000 002", calls: 7},
+		{id: 3, name: "Chausiku", phone: "0712 000 003", calls: 3},
+	}
+}
+
+type dataTableOpen struct {
+	contacts []dataTableContact
+	query    url.Values
+	opened   *dataTableContact
+}
+
+func (o *dataTableOpen) params(query url.Values) {
+	o.query = query
+	o.opened = nil
+	if id := query.Get("open"); id != "" {
+		for i := range o.contacts {
+			if strconv.Itoa(o.contacts[i].id) == id {
+				o.opened = &o.contacts[i]
+				break
+			}
+		}
+	}
+}
+
+templ (o *dataTableOpen) view() {
+	{{
+		pl := place(ctx)
+		rowLink := func(c dataTableContact) string {
+			q := url.Values{}
+			for k, vals := range o.query {
+				q[k] = slices.Clone(vals)
+			}
+			q.Set("open", strconv.Itoa(c.id))
+			return pl.This + "?" + q.Encode()
+		}
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableContact]{
+			ID:      "people",
+			Label:   tr(ctx, "Contacts"),
+			Rows:    o.contacts,
+			RowKey:  func(c dataTableContact) string { return strconv.Itoa(c.id) },
+			RowLink: rowLink,
+			Columns: []ui.DataTableCol[dataTableContact]{
+				{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(c dataTableContact) templ.Component { return dataTableText(c.name) }},
+				{Label: tr(ctx, "Phone number"), Cell: func(c dataTableContact) templ.Component { return dataTableText(c.phone) }},
+				{Label: tr(ctx, "Calls"), Align: "end", Cell: func(c dataTableContact) templ.Component { return dataTableText(strconv.Itoa(c.calls)) }},
+			},
+		})
+		if o.opened != nil {
+			<p id="opened-person" role="status" class="text-sm text-muted-foreground">
+				{ tr(ctx, "Opened %{name}", "name", o.opened.name) }
+			</p>
+		}
+	</div>
+}
+
+// --- patch ---
+
+type dataTablePatchContact struct {
+	id    int
+	name  string
+	calls int
+}
+
+type dataTablePatch struct {
+	query url.Values
+	table moja.TableQuery
+}
+
+func (p *dataTablePatch) params(query url.Values) {
+	p.query = query
+	base := moja.NewTableQuery(moja.TableQueryOptions{PageSize: 4, SortBy: "name", SortKeys: []string{"name"}})
+	p.table = base.PutParams(query)
+}
+
+templ dataTablePatchAction(name string) {
+	@ui.Button(ui.ButtonProps{
+		Variant: "ghost",
+		Size:    "sm",
+		Attrs:   templ.Attributes{"aria-label": tr(ctx, "Edit %{name}", "name", name)},
+	}) {
+		{ tr(ctx, "Edit") }
+	}
+}
+
+templ (p *dataTablePatch) view() {
+	{{
+		names := []string{"Amina", "Baraka", "Chausiku", "Daudi", "Eshe", "Faraji", "Goma", "Hadija", "Imara"}
+		all := make([]dataTablePatchContact, len(names))
+		for i, name := range names {
+			all[i] = dataTablePatchContact{id: i + 1, name: name, calls: (i + 1) * 3}
+		}
+		rows, info := moja.TablePage(p.table, all, func(c dataTablePatchContact) any { return c.name })
+		q := p.table
+		patchURL := func(next moja.TableQuery) string {
+			out := url.Values{}
+			for k, vals := range p.query {
+				if k != "sort" && k != "dir" && k != "page" {
+					out[k] = slices.Clone(vals)
+				}
+			}
+			for k, vals := range next.ToParams() {
+				out[k] = vals
+			}
+			return "?" + out.Encode()
+		}
+	}}
+	<div id="example" class="w-full p-6">
+		@ui.DataTable(ui.DataTableProps[dataTablePatchContact]{
+			ID:     "contacts",
+			Label:  tr(ctx, "Contacts"),
+			Rows:   rows,
+			Total:  new(info.Total),
+			Query:  &q,
+			RowKey: func(c dataTablePatchContact) string { return strconv.Itoa(c.id) },
+			Patch:  patchURL,
+			Columns: []ui.DataTableCol[dataTablePatchContact]{
+				{Label: tr(ctx, "Name"), SortKey: "name", Class: "font-medium", Cell: func(c dataTablePatchContact) templ.Component { return dataTableText(c.name) }},
+				{Label: tr(ctx, "Calls"), Align: "end", Cell: func(c dataTablePatchContact) templ.Component { return dataTableText(strconv.Itoa(c.calls)) }},
+			},
+			Action: func(c dataTablePatchContact) templ.Component { return dataTablePatchAction(c.name) },
+		})
+	</div>
+}
+
+// --- states ---
+
+type dataTableStateCall struct {
+	id     int
+	from   string
+	length string
+}
+
+type dataTableStates struct {
+	state string
+	table moja.TableQuery
+}
+
+func (s *dataTableStates) handle(e *Event) {
+	switch e.Name {
+	case "show":
+		if st := e.get("state"); st != "" {
+			s.state = st
+		}
+	case "retry":
+		s.state = "rows"
+	}
+}
+
+templ dataTableStatesEmptyAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		{ tr(ctx, "Make a test call") }
+	}
+}
+
+templ (s *dataTableStates) view() {
+	{{
+		buttons := []struct{ key, name string }{
+			{"rows", tr(ctx, "Rows")},
+			{"empty", tr(ctx, "Empty")},
+			{"error", tr(ctx, "Failed")},
+			{"loading", tr(ctx, "Loading")},
+		}
+		var rows []dataTableStateCall
+		if s.state == "rows" {
+			rows = []dataTableStateCall{{id: 1, from: "Amina", length: "2:14"}}
+		}
+		q := s.table
+	}}
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			for _, btn := range buttons {
+				@ui.Button(ui.ButtonProps{
+					ID:      "show-" + btn.key,
+					Size:    "sm",
+					Variant: dataTableBtnVariant(btn.key == s.state),
+					Attrs: moja.Attrs(
+						templ.Attributes{
+							"aria-pressed":    strconv.FormatBool(btn.key == s.state),
+							"phx-value-state": btn.key,
+						},
+						moja.OnClick(moja.Post("show")),
+					),
+				}) {
+					{ btn.name }
+				}
+			}
+		</div>
+		@ui.DataTable(ui.DataTableProps[dataTableStateCall]{
+			ID:       "state-calls",
+			Label:    tr(ctx, "Calls"),
+			Rows:     rows,
+			Query:    &q,
+			RowKey:   func(c dataTableStateCall) string { return strconv.Itoa(c.id) },
+			Loading:  s.state == "loading",
+			HasError: s.state == "error",
+			OnRetry:  moja.Post("retry"),
+			Columns: []ui.DataTableCol[dataTableStateCall]{
+				{Label: tr(ctx, "Caller"), Cell: func(c dataTableStateCall) templ.Component { return dataTableText(c.from) }},
+				{Label: tr(ctx, "Length"), Align: "end", Cell: func(c dataTableStateCall) templ.Component { return dataTableText(c.length) }},
+			},
+			Empty: &ui.DataTableEmpty{
+				Icon:        "phone",
+				Title:       tr(ctx, "No calls yet"),
+				Description: tr(ctx, "Calls to your number will show up here."),
+				Action:      dataTableStatesEmptyAction(),
+			},
+		})
+	</div>
+}
+
+func dataTableBtnVariant(active bool) string {
+	if active {
+		return "default"
+	}
+	return "outline"
+}
+
+// --- stream ---
+
+type dataTableStreamCall struct {
+	id     int
+	from   string
+	missed bool
+}
+
+type dataTableStream struct {
+	next  int
+	open  int
+	calls []dataTableStreamCall
+	delta []ui.DataTableStreamRow[dataTableStreamCall]
+	reset bool
+}
+
+func (s *dataTableStream) handle(e *Event) {
+	s.reset = false
+	switch e.Name {
+	case "add":
+		id := s.next
+		s.next++
+		names := []string{"Chausiku", "Daudi", "Eshe"}
+		call := dataTableStreamCall{id: id, from: names[id%3], missed: id%2 == 0}
+		s.calls = append([]dataTableStreamCall{call}, s.calls...)
+		s.delta = []ui.DataTableStreamRow[dataTableStreamCall]{
+			{ID: fmt.Sprintf("calls-%d", id), Row: call, Attrs: moja.StreamAt(0)},
+		}
+	case "clear":
+		s.open = 0
+		s.calls = nil
+		s.delta = nil
+		s.reset = true
+	case "open":
+		id := e.int("id")
+		was := s.open
+		s.open = id
+		s.delta = nil
+		for _, c := range s.calls {
+			if c.id == id || c.id == was {
+				s.delta = append(s.delta, ui.DataTableStreamRow[dataTableStreamCall]{
+					ID:  fmt.Sprintf("calls-%d", c.id),
+					Row: c,
+				})
+			}
+		}
+	}
+}
+
+func (s *dataTableStream) openName() string {
+	for _, c := range s.calls {
+		if c.id == s.open {
+			return c.from
+		}
+	}
+	return ""
+}
+
+templ dataTableCallStatusBadge(missed bool) {
+	if missed {
+		@ui.Badge(ui.BadgeProps{Variant: "outline"}) {
+			{ tr(ctx, "Missed call") }
+		}
+	} else {
+		@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+			{ tr(ctx, "Answered call") }
+		}
+	}
+}
+
+templ (s *dataTableStream) view() {
+	<div id="example" class="flex w-full flex-col gap-4 p-6">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "add-call", Size: "sm", Attrs: moja.OnClick(moja.Post("add"))}) {
+				{ tr(ctx, "Add a call") }
+			}
+			@ui.Button(ui.ButtonProps{ID: "clear-calls", Size: "sm", Variant: "outline", Attrs: moja.OnClick(moja.Post("clear"))}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		@ui.DataTable(ui.DataTableProps[dataTableStreamCall]{
+			ID:            "live-calls",
+			Label:         tr(ctx, "Calls"),
+			Stream:        true,
+			StreamOptions: moja.StreamOptions{Reset: s.reset},
+			StreamRows:    s.delta,
+			RowClick: func(c dataTableStreamCall) moja.JS {
+				return moja.Post("open").Value("id", c.id)
+			},
+			RowAttrs: func(c dataTableStreamCall) templ.Attributes {
+				if c.id == s.open {
+					return templ.Attributes{"class": "bg-muted"}
+				}
+				return nil
+			},
+			Columns: []ui.DataTableCol[dataTableStreamCall]{
+				{Label: tr(ctx, "Caller"), Class: "font-medium", Cell: func(c dataTableStreamCall) templ.Component { return dataTableText(c.from) }},
+				{Label: tr(ctx, "Status"), Cell: func(c dataTableStreamCall) templ.Component { return dataTableCallStatusBadge(c.missed) }},
+			},
+			Empty: &ui.DataTableEmpty{
+				Icon:        "phone",
+				Title:       tr(ctx, "No calls yet"),
+				Description: tr(ctx, "Calls to your number will show up here."),
+			},
+		})
+		if s.open > 0 {
+			<p id="opened" role="status" class="text-sm text-muted-foreground">
+				{ tr(ctx, "Opened the call from %{name}", "name", s.openName()) }
+			</p>
+		}
+	</div>
+}
+
+// --- filtering ---
+
+type dataTableFiltering struct {
+	term string
+}
+
+func (f *dataTableFiltering) handle(e *Event) {
+	if e.Name == "filter" {
+		f.term = e.get("term")
+	}
+}
+
+templ (f *dataTableFiltering) view() {
+	{{
+		term := strings.ToLower(f.term)
+		var rows []dataTableMember
+		for _, m := range dataTableMembers() {
+			if strings.Contains(strings.ToLower(m.name), term) {
+				rows = append(rows, m)
+			}
+		}
+	}}
+	<div id="example" class="grid w-full gap-4 p-6">
+		<form
+			id="data-table-filter-form"
+			{ moja.On("change", moja.Post("filter"))... }
+			{ moja.On("submit", moja.Post("filter"))... }
+		>
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{Name: "term", Value: f.term},
+				Class:   "max-w-xs",
+				Attrs: templ.Attributes{
+					"aria-label":   tr(ctx, "Filter by name"),
+					"placeholder":  tr(ctx, "Filter by name…"),
+					"phx-debounce": "200",
+				},
+			})
+		</form>
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:     "data-table-filtering",
+			Label:  tr(ctx, "Team"),
+			Rows:   rows,
+			RowKey: func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: []ui.DataTableCol[dataTableMember]{
+				{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+				{Label: tr(ctx, "Role"), Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableRoleLabel(ctx, m.role)) }},
+				{Label: tr(ctx, "Paid"), Align: "end", Cell: func(m dataTableMember) templ.Component { return dataTableText(dataTableMoney(m.paid)) }},
+			},
+			Empty: &ui.DataTableEmpty{Title: tr(ctx, "Nobody matches")},
+		})
+	</div>
+}
+
+// --- formatting ---
+templ dataTableFormattingRole(role string) {
+	@ui.Badge(ui.BadgeProps{Variant: "secondary"}) {
+		{ dataTableRoleLabel(ctx, role) }
+	}
+}
+
+templ dataTableFormattingPaid(paid int) {
+	<span class={ "tabular-nums", templ.KV("text-muted-foreground", paid == 0) }>
+		{ dataTableMoney(paid) }
+	</span>
+}
+
+templ dataTableFormatting() {
+	<div id="example" class="grid w-full gap-4 p-6">
+		@ui.DataTable(ui.DataTableProps[dataTableMember]{
+			ID:     "data-table-formatting",
+			Label:  tr(ctx, "Team"),
+			Rows:   dataTableMembers(),
+			RowKey: func(m dataTableMember) string { return strconv.Itoa(m.id) },
+			Columns: []ui.DataTableCol[dataTableMember]{
+				{Label: tr(ctx, "Name"), Class: "font-medium", Cell: func(m dataTableMember) templ.Component { return dataTableText(m.name) }},
+				{Label: tr(ctx, "Role"), Cell: func(m dataTableMember) templ.Component { return dataTableFormattingRole(m.role) }},
+				{Label: tr(ctx, "Paid"), Align: "end", Cell: func(m dataTableMember) templ.Component { return dataTableFormattingPaid(m.paid) }},
+			},
+		})
+	</div>
+}

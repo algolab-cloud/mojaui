@@ -1,0 +1,234 @@
+package ui
+
+import (
+	"errors"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarTeam is one team entry in the SidebarTeams switcher.
+type SidebarTeam struct {
+	ID   string
+	Name string
+	Note string
+	Icon string
+}
+
+// SidebarTeamsProps configures a sidebar with a team switcher, two-level nav, and projects.
+type SidebarTeamsProps struct {
+	ID string
+	// Teams must contain at least one team.
+	Teams   []SidebarTeam
+	Team    string
+	OnTeam  moja.JS
+	Items   []SidebarNavItem
+	Current string
+	// ItemsTitle is an optional heading above Items.
+	ItemsTitle string
+	// Projects shows the projects section when non-nil (an empty non-nil slice shows "Nothing yet").
+	Projects      []SidebarNavItem
+	ProjectsTitle string
+	Loading       bool
+	Brand         string
+	BrandNote     string
+	BrandIcon     string
+	User          *SidebarUser
+	Breadcrumb    []PagePathItem
+	Collapsed     bool
+	OnOpenChange  moja.JS
+	Cookie        string
+	NoCookie      bool
+	Shortcut      string
+	NoShortcut    bool
+	Label         string
+	SidebarClass  string
+	AccountMenu   templ.Component
+	Actions       templ.Component
+	TeamActions   templ.Component
+	ProjectMenu   func(SidebarNavItem) templ.Component
+	Class         string
+	Attrs         templ.Attributes
+}
+
+// SidebarTeams renders a page with a team switcher, collapsible icon rail, submenus, and projects.
+func SidebarTeams(p SidebarTeamsProps) templ.Component {
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SidebarTeams: needs an ID"))
+	case len(p.Teams) == 0:
+		return failed(errors.New("SidebarTeams: needs at least one team"))
+	}
+	crumbs := p.Breadcrumb
+	if crumbs == nil {
+		crumbs = sidebarSubmenusTrail(slices.Concat(p.Items, p.Projects), p.Current)
+	}
+	chosen := p.Teams[0]
+	for _, t := range p.Teams {
+		if t.ID == p.Team {
+			chosen = t
+			break
+		}
+	}
+	return SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		Collapsible:  "icon",
+		Rail:         true,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Head: func(sb SidebarContext) templ.Component {
+			return sidebarTeamsHead(p, chosen, sb)
+		},
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarTeamsNav(p, sb)
+		},
+	})
+}
+
+func sidebarTeamsSide(mobile bool) string {
+	if mobile {
+		return "bottom"
+	}
+	return "right"
+}
+
+templ sidebarTeamsHead(p SidebarTeamsProps, chosen SidebarTeam, sb SidebarContext) {
+	if len(p.Teams) == 1 && p.TeamActions == nil {
+		@SidebarBrand(SidebarBrandProps{
+			Name: chosen.Name,
+			Note: chosen.Note,
+			Icon: or(chosen.Icon, "building-2"),
+		})
+	} else {
+		@SidebarMenu(PartProps{}) {
+			@SidebarMenuItem(PartProps{}) {
+				@DropdownMenu(DropdownMenuProps{
+					ID:        p.ID + "-teams" + sb.Suffix,
+					RemountOn: []any{chosen.ID, p.Teams},
+					Class:     "block w-full",
+				}) {
+					@DropdownMenuTrigger(DropdownMenuTriggerProps{Class: "flex w-full"}) {
+						@SidebarMenuButton(SidebarMenuButtonProps{ID: p.ID + "-team" + sb.Suffix, Size: "lg"}) {
+							<span class="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+								@Icon(IconProps{Name: or(chosen.Icon, "building-2")})
+							</span>
+							<span class="grid min-w-0 flex-1 text-start leading-tight">
+								<span class="sr-only">{ moja.T(ctx, "Team:") }</span>
+								<span class="truncate text-sm font-semibold">{ chosen.Name }</span>
+								if chosen.Note != "" {
+									<span class="truncate text-xs text-muted-foreground">{ chosen.Note }</span>
+								}
+							</span>
+							@Icon(IconProps{Name: "chevrons-up-down", Class: "ms-auto"})
+						}
+					}
+					@DropdownMenuContent(DropdownMenuContentProps{
+						Side:  sidebarTeamsSide(sb.Mobile),
+						Align: "start",
+						Class: "min-w-56",
+					}) {
+						@DropdownMenuLabel(DropdownMenuLabelProps{Class: "text-xs text-muted-foreground"}) {
+							{ moja.T(ctx, "Teams") }
+						}
+						for _, team := range p.Teams {
+							@DropdownMenuItem(DropdownMenuItemProps{OnSelect: p.OnTeam, Value: team.ID}) {
+								<span class="grid size-6 place-items-center rounded-sm border">
+									@Icon(IconProps{Name: or(team.Icon, "building-2"), Class: "size-3.5"})
+								</span>
+								{ team.Name }
+								if team.ID == chosen.ID {
+									@Icon(IconProps{Name: "check", Class: "ms-auto"})
+								}
+							}
+						}
+						if p.TeamActions != nil {
+							@DropdownMenuSeparator(PartProps{})
+							@p.TeamActions
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+templ sidebarTeamsNav(p SidebarTeamsProps, sb SidebarContext) {
+	if p.Loading {
+		@SidebarNavSkeleton(SidebarNavSkeletonProps{})
+	} else {
+		@SidebarGroup(PartProps{}) {
+			if p.ItemsTitle != "" {
+				@SidebarGroupLabel(PartProps{}) {
+					{ p.ItemsTitle }
+				}
+			}
+			@SidebarSubNav(SidebarSubNavProps{ID: p.ID, Items: p.Items, Current: p.Current, SB: sb, Rail: true})
+		}
+		if p.Projects != nil {
+			@SidebarGroup(PartProps{Class: "group-data-[collapsible=icon]:hidden"}) {
+				@SidebarGroupLabel(PartProps{}) {
+					{ or(p.ProjectsTitle, moja.T(ctx, "Projects")) }
+				}
+				if len(p.Projects) == 0 {
+					<p class="px-2 text-sm text-muted-foreground">
+						{ moja.T(ctx, "Nothing yet") }
+					</p>
+				}
+				@SidebarMenu(PartProps{}) {
+					for _, project := range p.Projects {
+						@SidebarMenuItem(PartProps{}) {
+							@SidebarMenuButton(SidebarMenuButtonProps{
+								ID:      p.ID + "-project-" + project.ID + sb.Suffix,
+								Href:    project.Href,
+								Patch:   project.Patch,
+								Current: project.ID == p.Current,
+								Class:   moja.CN("max-md:h-10", when(p.ProjectMenu != nil, "pe-8")),
+							}) {
+								@Icon(IconProps{Name: or(project.Icon, "folder")})
+								<span>{ project.Label }</span>
+							}
+							if p.ProjectMenu != nil {
+								@DropdownMenu(DropdownMenuProps{
+									ID:    p.ID + "-project-" + project.ID + "-menu" + sb.Suffix,
+									Class: "absolute end-1 top-1.5 max-md:top-2.5",
+								}) {
+									@DropdownMenuTrigger(DropdownMenuTriggerProps{}) {
+										@SidebarMenuAction(SidebarMenuActionProps{
+											Label:       moja.T(ctx, "More for %{name}", "name", project.Label),
+											ShowOnHover: true,
+											Class:       "static",
+										}) {
+											@Icon(IconProps{Name: "ellipsis"})
+										}
+									}
+									@DropdownMenuContent(DropdownMenuContentProps{
+										Side:  sidebarTeamsSide(sb.Mobile),
+										Align: "start",
+										Class: "min-w-48",
+									}) {
+										@p.ProjectMenu(project)
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

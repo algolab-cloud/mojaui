@@ -1,0 +1,99 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+type order struct{ customer, email, status string }
+
+var statuses = []ui.SelectOption{{Label: "Pending", Value: "pending"}, {Label: "Paid", Value: "paid"}}
+
+// Home is the first page of the demo.
+templ Home() {
+	<main class="mx-auto grid max-w-4xl gap-8 p-6">
+		<header class="flex flex-wrap items-center justify-between gap-4">
+			<div class="grid gap-1">
+				<h1 class="text-2xl font-semibold">mojaui for Go</h1>
+				<p class="text-sm text-muted-foreground">templ draws it, htmx keeps it live.</p>
+			</div>
+			@inviteDialog()
+		</header>
+		<div class="grid items-start gap-6 md:grid-cols-2">
+			@ui.Card(ui.CardProps{}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Attrs: templ.Attributes{"role": "heading", "aria-level": "2"}}) {
+						New order
+					}
+					@ui.CardDescription(ui.PartProps{}) {
+						We send the receipt by email.
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					@orderForm(order{}, nil)
+				}
+			}
+			@ui.Card(ui.CardProps{Variant: "frame"}) {
+				@ui.CardHeader(ui.PartProps{}) {
+					@ui.CardTitle(ui.CardTitleProps{Attrs: templ.Attributes{"role": "heading", "aria-level": "2"}}) {
+						Orders
+					}
+				}
+				@ui.CardContent(ui.PartProps{}) {
+					<ul id="orders" class="grid gap-3 text-sm">
+						@orderRow(order{"Amani", "amani@example.com", "paid"})
+						@orderRow(order{"Neema", "neema@example.com", "pending"})
+					</ul>
+				}
+			}
+		</div>
+		@ui.Card(ui.CardProps{Variant: "outline"}) {
+			@ui.CardContent(ui.PartProps{Class: "flex flex-wrap items-center gap-3"}) {
+				for _, variant := range []string{"default", "secondary", "outline", "ghost", "destructive", "link"} {
+					@ui.Button(ui.ButtonProps{Variant: variant}) {
+						{ variant }
+					}
+				}
+				@ui.Button(ui.ButtonProps{Loading: true}) {
+					Saving
+				}
+				@ui.Button(ui.ButtonProps{State: "success", Variant: "outline"}) {
+					Save
+				}
+			}
+		}
+	</main>
+}
+
+templ orderForm(o order, errs map[string][]string) {
+	{{ customer := ui.FieldProps{ID: "order-customer", Name: "customer", Value: o.customer, Label: "Customer", Errors: errs["customer"]} }}
+	{{ email := ui.FieldProps{ID: "order-email", Name: "email", Value: o.email, Label: "Email", Description: "Only for the receipt.", Errors: errs["email"]} }}
+	{{ status := ui.FieldProps{ID: "order-status", Name: "status", Value: o.status, Label: "Status", Errors: errs["status"]} }}
+	<form id="order" hx-post="/orders" hx-swap="outerHTML" novalidate class="grid gap-6">
+		@ui.Field(customer) {
+			@ui.Input(ui.InputProps{Control: customer.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+		}
+		@ui.Field(email) {
+			@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+		}
+		@ui.Field(status) {
+			@ui.Select(ui.SelectProps{Control: status.Control(), Options: statuses})
+		}
+		@ui.Button(ui.ButtonProps{Type: "submit"}) {
+			Save
+		}
+	</form>
+}
+
+templ orderRow(o order) {
+	<li class="flex items-center justify-between gap-4">
+		<span class="grid">
+			<span class="font-medium">{ o.customer }</span>
+			<span class="text-muted-foreground">{ o.email }</span>
+		</span>
+		<span>{ o.status }</span>
+	</li>
+}
+
+templ newOrder(o order) {
+	<div hx-swap-oob="afterbegin:#orders">
+		@orderRow(o)
+	</div>
+}

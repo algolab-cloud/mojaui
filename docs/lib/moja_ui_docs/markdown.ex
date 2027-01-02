@@ -6,7 +6,8 @@ defmodule MojaUIDocs.Markdown do
   use Gettext, backend: MojaUIDocs.Gettext
 
   alias MojaUI.Theme
-  alias MojaUIDocs.{ComponentPage, Examples, Guides, Nav, Palette, Registry, ThemeBuilder}
+  alias MojaUIDocs.{ComponentPage, Examples, GoEdition, Guides, Nav, Palette, Registry}
+  alias MojaUIDocs.ThemeBuilder
   alias MojaUIDocsWeb.DocComponents
 
   @doc "The Markdown of the page at `path` in `locale`, or `nil` when it has none."
@@ -82,10 +83,16 @@ defmodule MojaUIDocs.Markdown do
 
   def page("/charts/" <> type = path, _locale) do
     with %{title: title} <- Enum.find(Nav.charts(), &(&1.path == path)) do
+      go = GoEdition.examples("chart")
+
       examples =
         for %{name: name, module: module} = example <- Examples.for_component("chart"),
             module != nil and (name == type or String.starts_with?(name, type <> "_")),
-            do: ["## " <> module.title(), fence(Examples.host_source("chart", example.source))]
+            do: [
+              "## " <> module.title(),
+              fence(Examples.host_source("chart", example.source)),
+              go(go[name])
+            ]
 
       join(["# " <> title | List.flatten(examples)])
     end
@@ -168,17 +175,18 @@ defmodule MojaUIDocs.Markdown do
     join([
       "# " <> page.title,
       page.description,
-      for(ex <- main, do: fence(ex.code)),
+      for(ex <- main, do: [fence(ex.code), go(ex.go)]),
       page.install? &&
         [
           "## " <> dgettext("docs", "Installation"),
-          "```bash\n#{page.command}\n```"
+          "```bash\n#{page.command}\n```",
+          page.go? && ["Go:", "```bash\n#{GoEdition.command()}\n```"]
         ],
       page.usage,
       if more != [] do
         [
           "## " <> dgettext("docs", "Examples")
-          | for(ex <- more, do: ["### " <> ex.title, ex.description, fence(ex.code)])
+          | for(ex <- more, do: ["### " <> ex.title, ex.description, fence(ex.code), go(ex.go)])
         ]
       end,
       page.intro != "" && ["## " <> dgettext("docs", "About"), demote(page.intro)],
@@ -188,6 +196,11 @@ defmodule MojaUIDocs.Markdown do
           | for({fun, info} <- page.functions, do: function(fun, info))
         ]
       end,
+      page.go &&
+        [
+          "## " <> dgettext("docs", "API Reference") <> " (Go)"
+          | for(part <- page.go.parts ++ page.go.types ++ page.go.funcs, do: go_part(part))
+        ],
       page.keyboard && ["## " <> dgettext("docs", "Keyboard"), keyboard(page.keyboard)]
     ])
   end
@@ -227,6 +240,21 @@ defmodule MojaUIDocs.Markdown do
     ]
   end
 
+  defp go_part(part) do
+    fields = part[:fields] || []
+
+    [
+      "### `ui.#{part.name}`",
+      part[:call] && code(part.call),
+      part.doc,
+      fields != [] &&
+        table(
+          [dgettext("docs", "Field"), dgettext("docs", "Type"), dgettext("docs", "Description")],
+          for(f <- fields, do: [code(f.name), code(f.type), f.doc])
+        )
+    ]
+  end
+
   defp keyboard(%{pattern: pattern, rows: rows, note: note}) do
     [
       dgettext("docs", "Pattern") <> ": " <> pattern,
@@ -262,6 +290,10 @@ defmodule MojaUIDocs.Markdown do
   end
 
   defp fence(code), do: "```elixir\n" <> String.trim_trailing(code) <> "\n```"
+
+  # The Go code of an example, after the other.
+  defp go(nil), do: nil
+  defp go(code), do: "```templ\n" <> String.trim_trailing(code) <> "\n```"
 
   defp join(parts) do
     parts

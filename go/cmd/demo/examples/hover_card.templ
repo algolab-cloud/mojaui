@@ -1,0 +1,275 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("hover_card/basic", hoverCardBasic)
+	live("hover_card/delays", func() Example { return &hoverCardDelays{} })
+	static("hover_card/position", hoverCardPosition)
+	static("hover_card/positioning", hoverCardPositioning)
+	static("hover_card/rtl", hoverCardRTL)
+	static("hover_card/sides", hoverCardSides)
+	static("hover_card/sizes", hoverCardSizes)
+}
+
+templ hoverCardBasic() {
+	<div id="example" class="text-sm">
+		<div class="flex items-center gap-1">
+			<span>{ tr(ctx, "Written by") }</span>
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-basic"}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-basic-link"
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ "@amani" }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-80"}) {
+					<div class="flex justify-between gap-4">
+						<span
+							aria-hidden="true"
+							class="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium"
+						>
+							AM
+						</span>
+						<div class="space-y-1">
+							<h4 class="text-sm font-semibold">{ "@amani" }</h4>
+							<p class="text-sm">
+								{ tr(ctx, "Amani Mushi designs forms and writes about them.") }
+							</p>
+							<div class="flex items-center gap-2 pt-2 text-xs text-muted-foreground">
+								@ui.Icon(ui.IconProps{Name: "calendar", Class: "size-4"})
+								<span>{ tr(ctx, "Joined December 2021") }</span>
+							</div>
+						</div>
+					</div>
+				}
+			}
+		</div>
+	</div>
+}
+
+type hoverCardDelays struct {
+	count int
+	open  bool
+}
+
+func (h *hoverCardDelays) tick(n int) { h.count = n }
+
+func (h *hoverCardDelays) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		h.open = true
+	case "server-close":
+		h.open = false
+	case "open-change":
+		h.open = e.get("open") == "true"
+	}
+}
+
+templ (h *hoverCardDelays) view() {
+	{{
+		cards := []struct {
+			key, label        string
+			delay, closeDelay int
+		}{
+			{"instant", tr(ctx, "No delay"), 0, 0},
+			{"default", tr(ctx, "Default delay"), 700, 300},
+			{"slow", tr(ctx, "Long delay"), 1200, 600},
+		}
+	}}
+	<div id="example" class="grid gap-6 text-sm">
+		<div class="flex flex-wrap items-center gap-6">
+			for _, c := range cards {
+				@ui.HoverCard(ui.HoverCardProps{
+					ID:         "hover-card-" + c.key,
+					Delay:      new(c.delay),
+					CloseDelay: new(c.closeDelay),
+				}) {
+					@ui.HoverCardTrigger(ui.PartProps{}) {
+						<a
+							id={ "hover-card-" + c.key + "-link" }
+							href={ "#" + c.key }
+							class="font-medium underline underline-offset-4"
+						>
+							{ c.label }
+						</a>
+					}
+					@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+						<p>
+							{ tr(ctx, "Opens after %{open} ms, closes %{close} ms after you leave.", "open", c.delay, "close", c.closeDelay) }
+						</p>
+					}
+				}
+			}
+		</div>
+		<div class="flex flex-wrap items-center gap-4">
+			@ui.HoverCard(ui.HoverCardProps{
+				ID:           "hover-card-server",
+				Open:         h.open,
+				OnOpenChange: moja.Post("open-change"),
+			}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id="hover-card-server-link"
+						href="#server"
+						class="font-medium underline underline-offset-4"
+					>
+						{ tr(ctx, "Server card") }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{}) {
+					<p>{ tr(ctx, "The server can open this card too.") }</p>
+				}
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-open",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-open")),
+			}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "hover-card-server-close",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.OnClick(moja.Post("server-close")),
+			}) {
+				{ tr(ctx, "Close from the server") }
+			}
+		</div>
+		<p id="hover-card-server-state" class="text-muted-foreground">
+			if h.open {
+				{ tr(ctx, "The server sees the card open.") }
+			} else {
+				{ tr(ctx, "The server sees the card closed.") }
+			}
+		</p>
+		<p id="hover-card-tick" class="text-xs text-muted-foreground">
+			{ tr(ctx, "Server updates: %{count}", "count", h.count) }
+		</p>
+	</div>
+}
+
+templ hoverCardPosition() {
+	<div id="example" class="flex justify-center p-6 pt-40">
+		@ui.HoverCard(ui.HoverCardProps{ID: "hover-position"}) {
+			@ui.HoverCardTrigger(ui.PartProps{}) {
+				<a href="#arusha" class="text-sm font-medium underline underline-offset-4">
+					{ tr(ctx, "Branch in Arusha") }
+				</a>
+			}
+			@ui.HoverCardContent(ui.HoverCardContentProps{Side: "top", Align: "end", AlignOffset: 8, Class: "w-60"}) {
+				<p class="text-sm font-medium">{ tr(ctx, "Branch in Arusha") }</p>
+				<p class="text-sm text-muted-foreground">
+					{ tr(ctx, "Open from 08:00 to 17:00.") }
+				</p>
+			}
+		}
+	</div>
+}
+
+templ hoverCardSizes() {
+	{{
+		sizes := []struct{ size, name string }{
+			{"sm", tr(ctx, "Small")},
+			{"default", tr(ctx, "Medium")},
+			{"lg", tr(ctx, "Large")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center gap-8 text-sm">
+		for _, s := range sizes {
+			@ui.HoverCard(ui.HoverCardProps{ID: "hover-card-size-" + s.size, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					<a
+						id={ "hover-card-size-" + s.size + "-link" }
+						href="#amani"
+						class="font-medium underline underline-offset-4"
+					>
+						{ s.name }
+					</a>
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Size: s.size}) {
+					<p class="font-semibold">{ "@amani" }</p>
+					<p class="text-muted-foreground">
+						{ tr(ctx, "Amani Mushi designs forms and writes about them.") }
+					</p>
+				}
+			}
+		}
+	</div>
+}
+
+templ hoverCardPositioning() {
+	{{
+		items := []struct{ align, label string }{
+			{"start", tr(ctx, "Align start")},
+			{"center", tr(ctx, "Align centre")},
+			{"end", tr(ctx, "Align end")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-20">
+		for _, item := range items {
+			@ui.HoverCard(ui.HoverCardProps{ID: "example-" + item.align, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ item.label }
+					}
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Align: item.align, Side: "top"}) {
+					<p class="text-sm">{ tr(ctx, "This card sits above its button.") }</p>
+				}
+			}
+		}
+	</div>
+}
+
+templ hoverCardRTL() {
+	<div id="example" dir="rtl" lang="ar" class="flex justify-center p-16">
+		@ui.HoverCard(ui.HoverCardProps{ID: "example-card"}) {
+			@ui.HoverCardTrigger(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "link"}) {
+					{ "مركز المساعدة" }
+				}
+			}
+			@ui.HoverCardContent(ui.HoverCardContentProps{Class: "w-64"}) {
+				<p class="text-sm font-semibold">{ "مركز المساعدة" }</p>
+				<p class="text-sm text-muted-foreground">{ "إجابات قصيرة عن الأسئلة الأكثر تكرارًا." }</p>
+			}
+		}
+	</div>
+}
+
+templ hoverCardSides() {
+	{{
+		items := []struct{ side, label string }{
+			{"left", tr(ctx, "Left")},
+			{"top", tr(ctx, "Top")},
+			{"bottom", tr(ctx, "Bottom")},
+			{"right", tr(ctx, "Right")},
+		}
+	}}
+	<div id="example" class="flex flex-wrap items-center justify-center gap-3 p-24">
+		for _, item := range items {
+			@ui.HoverCard(ui.HoverCardProps{ID: "example-" + item.side, Delay: new(100)}) {
+				@ui.HoverCardTrigger(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ item.label }
+					}
+				}
+				@ui.HoverCardContent(ui.HoverCardContentProps{Side: item.side, Class: "w-48"}) {
+					<p class="text-sm font-medium">{ tr(ctx, "Delivery window") }</p>
+					<p class="text-sm text-muted-foreground">
+						{ tr(ctx, "Between 9:00 and 12:00.") }
+					</p>
+				}
+			}
+		}
+	</div>
+}

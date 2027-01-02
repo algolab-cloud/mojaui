@@ -1,0 +1,253 @@
+{
+ "examples": {
+  "demo": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl attachmentDemo() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-3 p-6\">\n\t\t@ui.Attachment(ui.AttachmentProps{Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tsite-survey.pdf\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t2.4 MB\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Remove site-survey.pdf\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Attachment(ui.AttachmentProps{Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"image\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tentrance-photo.jpg\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t860 KB\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Remove entrance-photo.jpg\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Attachment(ui.AttachmentProps{State: \"uploading\", Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tquote-march.xlsx\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\tUploading, 64%\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Cancel the upload\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "group": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl attachmentGroup() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{\"aria-label\": \"Monthly reports\"}}) {\n\t\t\tfor n := 1; n <= 6; n++ {\n\t\t\t\t@ui.Attachment(ui.AttachmentProps{Size: \"sm\", Class: \"w-52 shrink-0\"}) {\n\t\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Report %v\", n) + \".pdf\" }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(n*140) + \" KB\" }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "image": "package main\n\nimport (\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl attachmentImage() {\n\t{{\n\t\tphotos := []struct {\n\t\t\tname string\n\t\t\thue  int\n\t\t}{\n\t\t\t{\"hill.jpg\", 205},\n\t\t\t{\"farm.jpg\", 140},\n\t\t\t{\"sunset.jpg\", 30},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full min-w-0 p-6\">\n\t\t@ui.AttachmentGroup(ui.PartProps{Attrs: templ.Attributes{\"aria-label\": \"Photos\"}}) {\n\t\t\tfor _, photo := range photos {\n\t\t\t\t@ui.Attachment(ui.AttachmentProps{Orientation: \"vertical\"}) {\n\t\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{Variant: \"image\"}) {\n\t\t\t\t\t\t<img src={ attachmentScene(photo.hue) } alt=\"\"/>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ photo.name }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\tJPG\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: fmt.Sprintf(\"Open %v\", photo.name)})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc attachmentScene(hue int) templ.SafeURL {\n\tsvg := fmt.Sprintf(\n\t\t`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 120\">`+\n\t\t\t`<rect width=\"160\" height=\"120\" fill=\"hsl(%d 40%% 82%%)\"/>`+\n\t\t\t`<circle cx=\"118\" cy=\"34\" r=\"16\" fill=\"hsl(%d 60%% 94%%)\"/>`+\n\t\t\t`<path d=\"M0 120 52 52l34 44 22-26 52 50z\" fill=\"hsl(%d 28%% 42%%)\"/></svg>`,\n\t\thue, hue, hue,\n\t)\n\treturn templ.SafeURL(drawing(svg))\n}\n\n// drawing is the address of an SVG picture that stands in the address itself.\nfunc drawing(svg string) string {\n\treturn \"data:image/svg+xml,\" + strings.ReplaceAll(url.QueryEscape(svg), \"+\", \"%20\")\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl attachmentRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.Attachment(ui.AttachmentProps{Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tcontract.pdf\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t1.2 MB\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Remove\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "sizes": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl attachmentSizes() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-3 p-6\">\n\t\t@ui.Attachment(ui.AttachmentProps{Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tDefault size\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t1.2 MB\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Attachment(ui.AttachmentProps{Size: \"sm\", Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tSmall\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t1.2 MB\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Attachment(ui.AttachmentProps{Size: \"xs\", Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tExtra small\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t1.2 MB\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "states": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl attachmentStates() {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col gap-6 p-6\">\n\t\t<div class=\"flex flex-col items-start gap-3\">\n\t\t\t@ui.Attachment(ui.AttachmentProps{State: \"idle\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tAdd a file\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\tDrop it here\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: \"Add a file\"})\n\t\t\t}\n\t\t\t@ui.Attachment(ui.AttachmentProps{State: \"uploading\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tbudget-2027.pdf\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t42%\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Attachment(ui.AttachmentProps{State: \"processing\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tmeeting-notes.txt\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\tReading the file\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Attachment(ui.AttachmentProps{State: \"error\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-alert\"})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tholiday.exe\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\tThis kind of file is not allowed\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Remove\"}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Attachment(ui.AttachmentProps{State: \"done\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tcontract.pdf\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t1.2 MB\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: \"Open contract.pdf\"})\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-col items-start gap-3\">\n\t\t\t@ui.Attachment(ui.AttachmentProps{Size: \"sm\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tA small one\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t96 KB\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.Attachment(ui.AttachmentProps{Size: \"xs\"}) {\n\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\tAn extra small one\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t\t@ui.AttachmentGroup(ui.PartProps{}) {\n\t\t\tfor n := 1; n <= 4; n++ {\n\t\t\t\t@ui.Attachment(ui.AttachmentProps{Orientation: \"vertical\"}) {\n\t\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Page %v\", n) + \".pdf\" }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(n*120) + \" KB\" }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "trigger": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAttachmentTrigger() Example { return &attachmentTrigger{} }\n\ntype attachmentTrigger struct {\n\topened bool\n}\n\nfunc (a *attachmentTrigger) handle(e *Event) {\n\tif e.Name == \"open\" {\n\t\ta.opened = true\n\t}\n}\n\ntempl (a *attachmentTrigger) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-3 p-6\">\n\t\t@ui.Attachment(ui.AttachmentProps{Class: \"w-full\"}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\tcontract.pdf\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\tPress to open\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{Label: \"Remove contract.pdf\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentTrigger(ui.AttachmentTriggerProps{\n\t\t\t\tLabel: \"Open contract.pdf\",\n\t\t\t\tAttrs: moja.OnClick(moja.Post(\"open\")),\n\t\t\t})\n\t\t}\n\t\t<p role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\tif a.opened {\n\t\t\t\tThe server opened the file.\n\t\t\t} else {\n\t\t\t\tNothing opened yet.\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "upload": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"math\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAttachmentUpload() Example {\n\treturn &attachmentUpload{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".txt\", \".pdf\"},\n\t\t\tMaxEntries:  3,\n\t\t\tMaxFileSize: 200_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t}\n}\n\ntype attachmentUpload struct {\n\tfiles *moja.Upload\n}\n\nfunc (u *attachmentUpload) uploads() []*moja.Upload { return []*moja.Upload{u.files} }\n\nfunc (u *attachmentUpload) handle(e *Event) {\n\tif e.Name == \"cancel\" {\n\t\tu.files.Cancel(e.get(\"ref\"))\n\t}\n}\n\ntempl (u *attachmentUpload) view() {\n\t{{ btnCls, _ := ui.ButtonClasses(\"outline\", \"\") }}\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-4 p-6\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"validate\"))... } class=\"flex flex-col gap-3\">\n\t\t\t@moja.FileInput(u.files, templ.Attributes{\"class\": \"peer sr-only\"})\n\t\t\t<label\n\t\t\t\tfor={ u.files.ID }\n\t\t\t\tclass={ moja.CN(btnCls, \"peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring\") }\n\t\t\t\tdata-testid=\"pick-file\"\n\t\t\t>\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\tChoose files\n\t\t\t</label>\n\t\t\t<p class=\"text-xs text-muted-foreground\">\n\t\t\t\tImages, text or PDF, up to 200 KB each.\n\t\t\t</p>\n\t\t</form>\n\t\tif u.files.Err() != nil {\n\t\t\t<p class=\"text-sm text-destructive\" role=\"alert\" data-testid=\"upload-error\">\n\t\t\t\t{ attachmentUploadErrorText(ctx, u.files.Err()) }\n\t\t\t</p>\n\t\t}\n\t\t<div id=\"example-list\" class=\"flex flex-col items-start gap-3\">\n\t\t\tfor _, entry := range u.files.Entries {\n\t\t\t\t{{ state := attachmentUploadState(entry) }}\n\t\t\t\t@ui.Attachment(ui.AttachmentProps{ID: \"example-\" + entry.Ref, State: state}) {\n\t\t\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t\t\tif state == \"uploading\" {\n\t\t\t\t\t\t\t@ui.Spinner(ui.SpinnerProps{})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif state == \"error\" {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-alert\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif state == \"done\" {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"scroll-text\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ entry.Name }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.AttachmentDescription(ui.PartProps{Attrs: attachmentUploadRoleAttrs(state)}) {\n\t\t\t\t\t\t\t{ attachmentUploadDescribe(ctx, entry) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{\n\t\t\t\t\t\t\tLabel: fmt.Sprintf(\"Remove %v\", entry.Name),\n\t\t\t\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"cancel\")), templ.Attributes{\"phx-value-ref\": entry.Ref}),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n\nfunc attachmentUploadErrorText(ctx context.Context, err error) string {\n\tswitch {\n\tcase errors.Is(err, moja.ErrTooLarge):\n\t\treturn \"The file is larger than 200 KB\"\n\tcase errors.Is(err, moja.ErrNotAccepted):\n\t\treturn \"This kind of file is not allowed\"\n\tcase errors.Is(err, moja.ErrTooManyFiles):\n\t\treturn \"Too many files\"\n\tdefault:\n\t\treturn \"The file could not be uploaded\"\n\t}\n}\n\nfunc attachmentUploadState(e *moja.UploadEntry) string {\n\tswitch {\n\tcase e.Err != nil:\n\t\treturn \"error\"\n\tcase e.Done:\n\t\treturn \"done\"\n\tdefault:\n\t\treturn \"uploading\"\n\t}\n}\n\nfunc attachmentUploadDescribe(ctx context.Context, e *moja.UploadEntry) string {\n\tif e.Err != nil {\n\t\treturn attachmentUploadErrorText(ctx, e.Err)\n\t}\n\tif e.Done {\n\t\tif e.Size < 1000 {\n\t\t\treturn fmt.Sprintf(\"%d B\", e.Size)\n\t\t}\n\t\treturn fmt.Sprintf(\"%.1f KB\", math.Round(float64(e.Size)/100.0)/10.0)\n\t}\n\treturn fmt.Sprintf(\"%d%%\", e.Progress())\n}\n\nfunc attachmentUploadRoleAttrs(state string) templ.Attributes {\n\tif state == \"error\" {\n\t\treturn templ.Attributes{\"role\": \"alert\"}\n\t}\n\treturn nil\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Attachment",
+   "call": "Attachment(p AttachmentProps)",
+   "doc": "Attachment renders the outer frame carrying state, size and orientation for its parts.",
+   "props": "AttachmentProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "State",
+     "type": "string",
+     "doc": "idle, uploading, processing, error or done (default)."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm or xs."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (default) or vertical."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentMedia",
+   "call": "AttachmentMedia(p AttachmentMediaProps)",
+   "doc": "AttachmentMedia holds an icon, spinner or thumbnail.",
+   "props": "AttachmentMediaProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "icon (default) or image."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentContent",
+   "call": "AttachmentContent(p PartProps)",
+   "doc": "AttachmentContent holds AttachmentTitle and AttachmentDescription.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentTitle",
+   "call": "AttachmentTitle(p PartProps)",
+   "doc": "AttachmentTitle renders the file name, truncated when it does not fit.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentDescription",
+   "call": "AttachmentDescription(p PartProps)",
+   "doc": "AttachmentDescription renders the secondary line under AttachmentTitle.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentActions",
+   "call": "AttachmentActions(p PartProps)",
+   "doc": "AttachmentActions holds AttachmentAction buttons above any AttachmentTrigger.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentAction",
+   "call": "AttachmentAction(p AttachmentActionProps)",
+   "doc": "AttachmentAction renders a small ghost Button for removing, retrying or downloading.",
+   "props": "AttachmentActionProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "Variant of the underlying Button. Defaults to \"ghost\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size of the underlying Button. Defaults to \"icon-xs\"."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentTrigger",
+   "call": "AttachmentTrigger(p AttachmentTriggerProps)",
+   "doc": "AttachmentTrigger lays a button or link over the whole Attachment.",
+   "props": "AttachmentTriggerProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the required accessible name."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "button (default), submit or reset."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "AttachmentGroup",
+   "call": "AttachmentGroup(p PartProps)",
+   "doc": "AttachmentGroup renders a horizontally scrollable row of Attachments.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,197 @@
+{
+ "examples": {
+  "framed": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl statFramed() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.StatBand(ui.StatBandProps{ID: \"example-band\", Cols: 3, Framed: true}) {\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tLabel:    \"Revenue\",\n\t\t\t\tPrefix:   \"TZS\",\n\t\t\t\tValue:    \"4,210,000\",\n\t\t\t\tDelta:    \"8%\",\n\t\t\t\tDeltaDir: \"up\",\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tLabel:     \"Refunds\",\n\t\t\t\tPrefix:    \"TZS\",\n\t\t\t\tValue:     \"120,000\",\n\t\t\t\tDelta:     \"2%\",\n\t\t\t\tDeltaDir:  \"up\",\n\t\t\t\tDeltaGood: \"down\",\n\t\t\t\tTone:      \"alert\",\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tLabel: \"Average call\",\n\t\t\t\tValue: \"3.4\",\n\t\t\t\tUnit:  \"min\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl statHover() {\n\t<div id=\"example\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.StatBand(ui.StatBandProps{ID: \"example-band\", Cols: 3, Framed: true}) {\n\t\t\t@ui.Stat(ui.StatProps{Label: \"Calls today\", Value: \"128\", Hover: \"grow\"})\n\t\t\t@ui.Stat(ui.StatProps{Label: \"Missed\", Value: \"9\", Hover: \"grow\"})\n\t\t\t@ui.Stat(ui.StatProps{Label: \"Answer rate\", Value: \"94.2\", Unit: \"%\", Tone: \"accent\", Hover: \"grow\"})\n\t\t}\n\t</div>\n}\n",
+  "live": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openStatLive() Example { return &statLive{calls: 128} }\n\ntype statLive struct{ calls int }\n\nfunc (s *statLive) handle(e *Event) {\n\tif e.Name == \"call\" {\n\t\ts.calls += 17\n\t}\n}\n\nfunc (s *statLive) view() templ.Component { return statLiveView(s.calls) }\n\ntempl statLiveView(calls int) {\n\t<div id=\"example\" class=\"grid w-full max-w-xl gap-4 p-6\">\n\t\t@ui.StatBand(ui.StatBandProps{ID: \"example-band\", Cols: 2}) {\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:       \"example-calls\",\n\t\t\t\tAnimate:  true,\n\t\t\t\tLabel:    \"Calls today\",\n\t\t\t\tValue:    calls,\n\t\t\t\tDelta:    \"12%\",\n\t\t\t\tDeltaDir: \"up\",\n\t\t\t\tSpark:    []any{12, 18, 15, 22, 30, 28, 34},\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:      \"example-revenue\",\n\t\t\t\tAnimate: true,\n\t\t\t\tLabel:   \"Revenue\",\n\t\t\t\tPrefix:  \"TZS\",\n\t\t\t\tValue:   calls * 2350,\n\t\t\t\tSpark:   []any{30, 28, 34, 31, 40, 44, 52},\n\t\t\t})\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tClass:   \"justify-self-start\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"call\")),\n\t\t}) {\n\t\t\tAdd calls\n\t\t}\n\t</div>\n}\n",
+  "open": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl statOpen() {\n\t<div id=\"example\" class=\"w-full p-6\">\n\t\t@ui.StatBand(ui.StatBandProps{ID: \"example-band\", Cols: 4}) {\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:         \"example-calls\",\n\t\t\t\tLabel:      \"Calls today\",\n\t\t\t\tValue:      \"128\",\n\t\t\t\tDelta:      \"12%\",\n\t\t\t\tDeltaDir:   \"up\",\n\t\t\t\tSpark:      []any{12, 18, 15, 22, 30, 28, 34},\n\t\t\t\tSparkLabel: \"Calls, last seven days\",\n\t\t\t\tNote:       \"Answered by the line\",\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:         \"example-missed\",\n\t\t\t\tLabel:      \"Missed\",\n\t\t\t\tValue:      \"9\",\n\t\t\t\tDelta:      \"3%\",\n\t\t\t\tDeltaDir:   \"down\",\n\t\t\t\tDeltaGood:  \"down\",\n\t\t\t\tSpark:      []any{14, 12, 13, 10, 11, 9, 9},\n\t\t\t\tSparkLabel: \"Missed calls, last seven days\",\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:    \"example-answer\",\n\t\t\t\tLabel: \"Answer rate\",\n\t\t\t\tValue: \"94.2\",\n\t\t\t\tUnit:  \"%\",\n\t\t\t\tTone:  \"accent\",\n\t\t\t\tSpark: []any{88, 90, 91, 90, 93, 94, 94},\n\t\t\t})\n\t\t\t@ui.Stat(ui.StatProps{\n\t\t\t\tID:       \"example-busy\",\n\t\t\t\tLabel:    \"Lines busy\",\n\t\t\t\tValue:    \"12\",\n\t\t\t\tOf:       \"16\",\n\t\t\t\tDelta:    \"1\",\n\t\t\t\tDeltaDir: \"flat\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "sparkline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl statSparkline() {\n\t<div id=\"example\" class=\"flex w-full flex-col gap-4 p-6\">\n\t\t<div class=\"flex items-center gap-4 text-sm\">\n\t\t\t<span class=\"w-32 text-muted-foreground\">With area</span>\n\t\t\t@ui.Sparkline(ui.SparklineProps{\n\t\t\t\tPoints: []any{3, 5, 4, 8, 6, 9, 12},\n\t\t\t\tWidth:  160,\n\t\t\t\tLabel:  \"Rising, from 3 to 12\",\n\t\t\t\tClass:  \"text-chart-1\",\n\t\t\t\tAttrs:  templ.Attributes{\"id\": \"example-area\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"flex items-center gap-4 text-sm\">\n\t\t\t<span class=\"w-32 text-muted-foreground\">Line only</span>\n\t\t\t@ui.Sparkline(ui.SparklineProps{\n\t\t\t\tPoints:   []any{9, 7, 8, 4, 5, 2},\n\t\t\t\tWidth:    160,\n\t\t\t\tHideArea: true,\n\t\t\t\tLabel:    \"Falling, from 9 to 2\",\n\t\t\t\tClass:    \"text-destructive\",\n\t\t\t\tAttrs:    templ.Attributes{\"id\": \"example-line\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "StatBand",
+   "call": "StatBand(p StatBandProps)",
+   "doc": "StatBand is the dl container for one or more Stat items.",
+   "props": "StatBandProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Cols",
+     "type": "int",
+     "doc": "Cols is the column count from the md width up: 2, 3, 4 (default), 5 or 6."
+    },
+    {
+     "name": "Framed",
+     "type": "bool",
+     "doc": "Framed draws a border and thin dividers around the stats."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Stat",
+   "call": "Stat(p StatProps)",
+   "doc": "Stat renders one figure inside a StatBand.",
+   "props": "StatProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": "Value is a string, an integer (grouped with commas), or nil (em dash)."
+    },
+    {
+     "name": "Prefix",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unit",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Of",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OfLabel",
+     "type": "string",
+     "doc": "OfLabel is the word before Of. Defaults to the translated \"of\"."
+    },
+    {
+     "name": "Note",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Delta",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "DeltaDir",
+     "type": "string",
+     "doc": "flat (default), up or down."
+    },
+    {
+     "name": "DeltaGood",
+     "type": "string",
+     "doc": "up (default) or down."
+    },
+    {
+     "name": "DeltaLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Spark",
+     "type": "[]any",
+     "doc": "Spark is a slice of numbers (with nil for gaps) for the inline graph."
+    },
+    {
+     "name": "SparkLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "default, accent, alert or muted."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate rolls digits on change and reveals the graph on mount. Needs ID."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or grow."
+    },
+    {
+     "name": "Action",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "Sparkline",
+   "call": "Sparkline(p SparklineProps)",
+   "doc": "Sparkline draws a thin inline line chart scaled to its own range.",
+   "props": "SparklineProps",
+   "fields": [
+    {
+     "name": "Points",
+     "type": "[]any",
+     "doc": "Points are numbers, with nil for missing values."
+    },
+    {
+     "name": "Width",
+     "type": "int",
+     "doc": "Width in pixels; defaults to 120."
+    },
+    {
+     "name": "Height",
+     "type": "int",
+     "doc": "Height in pixels; defaults to 32."
+    },
+    {
+     "name": "HideArea",
+     "type": "bool",
+     "doc": "HideArea omits the faint fill under the line."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the graph as role=\"img\". Without it, it is decorative."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

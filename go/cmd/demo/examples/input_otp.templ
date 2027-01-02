@@ -1,0 +1,322 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	live("input_otp/basic", func() Example { return &inputOtpBasic{} })
+	static("input_otp/alphanumeric", inputOtpAlphanumeric)
+	static("input_otp/disabled", inputOtpDisabled)
+	live("input_otp/form", func() Example { return &inputOtpForm{} })
+	static("input_otp/four_digits", inputOtpFourDigits)
+	static("input_otp/invalid", inputOtpInvalid)
+	static("input_otp/pattern", inputOtpPattern)
+	static("input_otp/rtl", inputOtpRtl)
+	static("input_otp/separator", inputOtpSeparator)
+	live("input_otp/server_value", func() Example { return &inputOtpServerValue{} })
+	live("input_otp/states", func() Example { return &inputOtpStates{} })
+}
+
+type inputOtpBasic struct {
+	entered     string
+	completions int
+}
+
+func (o *inputOtpBasic) handle(e *Event) {
+	if e.Name == "complete" {
+		o.entered = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpBasic) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				{ tr(ctx, "Verification code") }
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code"},
+				Length:     6,
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Full code:") }
+			<span id="example-entered" class="font-medium text-foreground">{ o.entered }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+		</p>
+	</div>
+}
+
+templ inputOtpAlphanumeric() {
+	<div id="example" class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "example-code"}) {
+			{ tr(ctx, "Backup code") }
+		}
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "backup"},
+			Length:  6,
+			Pattern: "alphanumeric",
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Letters and digits are allowed.") }
+		</p>
+	</div>
+}
+
+templ inputOtpDisabled() {
+	<div id="example" class="flex justify-center">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "code", Value: "4821", Disabled: true},
+			Length:  6,
+			Label:   tr(ctx, "Code already used"),
+		})
+	</div>
+}
+
+type inputOtpForm struct {
+	code     string
+	used     bool
+	verified bool
+}
+
+func (o *inputOtpForm) handle(e *Event) {
+	o.code = e.get("verify[code]")
+	switch e.Name {
+	case "validate":
+		o.used = moja.Used(e.Form, "verify[code]")
+	case "save":
+		o.used = true
+		o.verified = len(o.code) >= 6
+	}
+}
+
+templ (o *inputOtpForm) view() {
+	{{
+		field := ui.FieldProps{
+			ID:          "verify_code",
+			Name:        "verify[code]",
+			Value:       o.code,
+			Label:       tr(ctx, "Verification code"),
+			Description: tr(ctx, "We sent it to your phone."),
+		}
+		if o.used {
+			if o.code == "" {
+				field.Errors = []string{tr(ctx, "can't be blank")}
+			} else if len(o.code) < 6 {
+				field.Errors = []string{tr(ctx, "should be at least %{count} character(s)", "count", 6)}
+			}
+		}
+	}}
+	<div id="example" class="w-full max-w-sm">
+		<form
+			id="example-form"
+			{ moja.On("change", moja.Post("validate"))... }
+			{ moja.On("submit", moja.Post("save"))... }
+			class="grid gap-6"
+		>
+			@ui.Field(field) {
+				@ui.InputOtp(ui.InputOtpProps{
+					Control: field.Control(),
+					Length:  6,
+					Groups:  []int{3, 3},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Type: "submit", Class: "w-fit"}) {
+				{ tr(ctx, "Verify") }
+			}
+			if o.verified {
+				<p id="example-verified" role="status" class="text-sm font-medium">
+					{ tr(ctx, "Code accepted.") }
+				</p>
+			}
+		</form>
+	</div>
+}
+
+templ inputOtpFourDigits() {
+	<div id="example" class="flex justify-center">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-pin", Name: "pin"},
+			Length:  4,
+			Label:   tr(ctx, "Four digit PIN"),
+		})
+	</div>
+}
+
+templ inputOtpInvalid() {
+	<div id="example" class="flex flex-col items-center gap-2">
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{
+				ID:          "example-code",
+				Name:        "code",
+				Value:       "000000",
+				Invalid:     true,
+				DescribedBy: "example-error",
+			},
+			Length: 6,
+			Groups: []int{3, 3},
+			Label:  tr(ctx, "Verification code"),
+		})
+		<p id="example-error" class="text-sm text-destructive">
+			{ tr(ctx, "That code is not right. Ask for a new one.") }
+		</p>
+	</div>
+}
+
+templ inputOtpPattern() {
+	<div id="example" class="flex flex-col items-center gap-6">
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">{ tr(ctx, "Digits only") }</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-digits", Name: "digits"},
+				Length:  4,
+				Pattern: "digits",
+				Label:   tr(ctx, "Digits only"),
+			})
+		</div>
+		<div class="grid justify-items-center gap-2">
+			<p class="text-sm font-medium">{ tr(ctx, "Letters and digits") }</p>
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-mixed", Name: "mixed"},
+				Length:  4,
+				Pattern: "alphanumeric",
+				Label:   tr(ctx, "Letters and digits"),
+			})
+		</div>
+	</div>
+}
+
+templ inputOtpRtl() {
+	<div id="example" dir="rtl" lang="ar" class="flex flex-col items-center gap-2">
+		<p class="text-sm">رمز التحقق</p>
+		<div dir="ltr">
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-code", Name: "code_ar"},
+				Length:  6,
+				Groups:  []int{3, 3},
+				Label:   "رمز التحقق",
+			})
+		</div>
+	</div>
+}
+
+templ inputOtpSeparator() {
+	<div id="example" class="grid gap-2">
+		@ui.Label(ui.LabelProps{For: "example-code"}) {
+			{ tr(ctx, "Verification code") }
+		}
+		@ui.InputOtp(ui.InputOtpProps{
+			Control: ui.Control{ID: "example-code", Name: "code"},
+			Length:  6,
+			Groups:  []int{3, 3},
+		})
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Six digits, in two groups of three.") }
+		</p>
+	</div>
+}
+
+type inputOtpServerValue struct {
+	value              string
+	completions, count int
+}
+
+func (o *inputOtpServerValue) tick(n int) { o.count = n }
+
+func (o *inputOtpServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		o.value = e.get("code")
+	case "complete":
+		o.value = e.get("value")
+		o.completions++
+	}
+}
+
+templ (o *inputOtpServerValue) view() {
+	<div id="example" class="flex flex-col gap-4">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				{ tr(ctx, "Verification code") }
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Value: o.value},
+				OnComplete: moja.Post("complete"),
+			})
+		</div>
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-set",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": "123456"}),
+			}) {
+				{ tr(ctx, "Fill with 123456") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline", Size: "sm", ID: "example-clear",
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-code": ""}),
+			}) {
+				{ tr(ctx, "Clear") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="example-value" class="font-medium text-foreground">{ o.value }</span>
+			<span id="example-completions" class="sr-only">{ strconv.Itoa(o.completions) }</span>
+			<span id="example-tick" class="sr-only">{ strconv.Itoa(o.count) }</span>
+		</p>
+	</div>
+}
+
+type inputOtpStates struct {
+	result string
+}
+
+func (o *inputOtpStates) handle(e *Event) {
+	if e.Name == "check" {
+		if e.get("value") == "1234" {
+			o.result = "accepted"
+		} else {
+			o.result = "refused"
+		}
+	}
+}
+
+templ (o *inputOtpStates) view() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-code"}) {
+				{ tr(ctx, "Verification code") }
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control:    ui.Control{ID: "example-code", Name: "code", Invalid: o.result == "refused"},
+				Length:     4,
+				Variant:    "separate",
+				Size:       "lg",
+				Animate:    true,
+				Success:    new(o.result == "accepted"),
+				OnComplete: moja.Post("check"),
+			})
+			<p id="example-result" role="alert" class="text-sm text-destructive empty:hidden">
+				if o.result == "refused" {
+					{ tr(ctx, "That code is not right.") }
+				}
+			</p>
+		</div>
+		<div class="grid gap-2">
+			@ui.Label(ui.LabelProps{For: "example-pin"}) {
+				{ tr(ctx, "PIN") }
+			}
+			@ui.InputOtp(ui.InputOtpProps{
+				Control: ui.Control{ID: "example-pin", Name: "pin", Value: "12"},
+				Length:  4,
+				Size:    "sm",
+				Mask:    true,
+			})
+		</div>
+	</div>
+}

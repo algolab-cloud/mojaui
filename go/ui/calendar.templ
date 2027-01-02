@@ -1,0 +1,649 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// CalendarProps configures a month grid to choose one date, several dates, or a range.
+type CalendarProps struct {
+	// ID is required. Part ids are derived from it.
+	ID string
+	// Mode: single (default), multiple, or range.
+	Mode string
+	// Value is the chosen ISO date ("2026-10-16") for single mode.
+	Value string
+	// Values are the chosen ISO dates for multiple or range mode.
+	Values []string
+	// Month is the first month shown ("2026-10" or an ISO date). Defaults to the value's month, else today's.
+	Month string
+	// Months is how many months are shown side by side (default 1).
+	Months int
+	// PageBy: month (default) or page.
+	PageBy string
+	// Min and Max bound the selectable dates (ISO dates).
+	Min string
+	Max string
+	// Unavailable lists ISO dates that cannot be chosen.
+	Unavailable []string
+	// MinDays and MaxDays limit the length of a range, both ends counted.
+	MinDays *int
+	MaxDays *int
+	// AllowUnavailable lets a range run over unavailable days.
+	AllowUnavailable bool
+	Disabled         bool
+	// HideOutsideDays hides days of the months before and after at the edges.
+	HideOutsideDays bool
+	// FixedWeeks always draws six week rows.
+	FixedWeeks bool
+	// DayShape: square (default) or round.
+	DayShape string
+	// ShowWeekNumbers writes the ISO 8601 week number before each week.
+	ShowWeekNumbers bool
+	// Caption: label (default) or dropdown.
+	Caption string
+	// WeekStartsOn is 0 for Sunday through 6 for Saturday. Nil defaults to Sunday in English, Monday otherwise.
+	WeekStartsOn *int
+	// Locale overrides the language for screen-reader day labels. Defaults to moja.Locale(ctx).
+	Locale string
+	// Today pins today's ISO date.
+	Today    string
+	OnChange moja.JS
+	// Class is merged onto <ui-calendar>; Attrs are spread on the wrapper.
+	Class string
+	Attrs templ.Attributes
+}
+
+const (
+	calendarRoot = "group/calendar block w-fit bg-background p-3 [--cell-size:--spacing(8)] " +
+		"[[data-slot=card-content]_&]:bg-transparent " +
+		"[[data-slot=popover-content]_&]:bg-transparent"
+
+	calendarNav       = "absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1"
+	calendarNavButton = "size-(--cell-size) p-0 select-none aria-disabled:opacity-50"
+
+	calendarCaption = "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)"
+	calendarHeading = "text-sm font-medium select-none"
+
+	calendarDropdowns    = "flex items-center justify-center gap-1.5 text-sm font-medium"
+	calendarDropdownRoot = "relative rounded-md border border-input shadow-xs " +
+		"has-focus-visible:ring-2 has-focus-visible:ring-ring"
+	calendarDropdown = "absolute inset-0 size-full cursor-pointer appearance-none bg-popover " +
+		"text-popover-foreground opacity-0"
+	calendarDropdownLabel = "flex h-8 items-center gap-1 rounded-md ps-2 pe-1 text-sm select-none " +
+		"[&>svg]:size-3.5 [&>svg]:text-muted-foreground"
+
+	calendarGrid = "flex w-full flex-col " +
+		"in-[ui-calendar:not(:defined)]:w-[calc(var(--cell-size)*7)] " +
+		"in-[ui-calendar:not(:defined)]:h-[calc(1.2rem+(var(--cell-size)+--spacing(2))*var(--weeks))]"
+	calendarWeekdaysRow = "flex"
+
+	calendarWeekNumberHeader = "before:w-(--cell-size) before:shrink-0"
+	calendarWeekNumber       = "[&>ui-calendar-week]:before:flex [&>ui-calendar-week]:before:w-(--cell-size) " +
+		"[&>ui-calendar-week]:before:shrink-0 [&>ui-calendar-week]:before:items-center " +
+		"[&>ui-calendar-week]:before:justify-center [&>ui-calendar-week]:before:text-[0.8rem] " +
+		"[&>ui-calendar-week]:before:text-muted-foreground [&>ui-calendar-week]:before:select-none " +
+		"[&>ui-calendar-week]:before:content-[attr(data-moja-week)]"
+	calendarWeekday = "flex flex-1 items-center justify-center rounded-md text-[0.8rem] font-normal " +
+		"text-muted-foreground select-none"
+
+	calendarWeeks = "flex flex-col [&>ui-calendar-week]:mt-2 [&>ui-calendar-week]:flex " +
+		"[&>ui-calendar-week]:w-full [&_[role=gridcell]:not(ui-calendar-day)]:flex-1"
+
+	calendarDay = "relative flex aspect-square w-full min-w-(--cell-size) flex-1 cursor-default " +
+		"items-center justify-center rounded-md p-0 text-center text-sm leading-none " +
+		"font-normal select-none transition-colors " +
+		"hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 " +
+		"data-today:not-data-selected:bg-accent data-today:not-data-selected:text-accent-foreground " +
+		"data-outside:not-data-selected:text-muted-foreground " +
+		"data-unavailable:text-muted-foreground data-unavailable:line-through " +
+		"data-unavailable:opacity-50 data-disabled:pointer-events-none " +
+		"data-disabled:text-muted-foreground data-disabled:opacity-50"
+
+	calendarSelected = "data-selected:bg-primary data-selected:text-primary-foreground " +
+		"data-selected:hover:bg-primary data-selected:hover:text-primary-foreground"
+
+	calendarRange = "data-range-middle:rounded-none data-range-middle:bg-accent " +
+		"data-range-middle:text-accent-foreground dark:data-range-middle:hover:bg-accent " +
+		"data-range-middle:first:rounded-s-md data-range-middle:last:rounded-e-md " +
+		"data-range-start:not-data-range-end:rounded-e-none " +
+		"data-range-end:not-data-range-start:rounded-s-none " +
+		"[&:is([data-range-start],[data-range-end])]:isolate " +
+		"[&:is([data-range-start],[data-range-end])]:bg-accent " +
+		"[&:is([data-range-start],[data-range-end])]:text-primary-foreground " +
+		"[&:is([data-range-start],[data-range-end])]:before:absolute " +
+		"[&:is([data-range-start],[data-range-end])]:before:inset-0 " +
+		"[&:is([data-range-start],[data-range-end])]:before:-z-10 " +
+		"[&:is([data-range-start],[data-range-end])]:before:rounded-md " +
+		"[&:is([data-range-start],[data-range-end])]:before:bg-primary"
+
+	calendarRoundDay   = "rounded-full"
+	calendarRoundRange = "data-range-middle:first:rounded-s-full data-range-middle:last:rounded-e-full " +
+		"[&:is([data-range-start],[data-range-end])]:before:rounded-full"
+)
+
+// Calendar is a month grid to choose a date, several dates, or a range from.
+func Calendar(p CalendarProps) templ.Component {
+	p.Mode = or(p.Mode, "single")
+	p.PageBy = or(p.PageBy, "month")
+	p.DayShape = or(p.DayShape, "square")
+	p.Caption = or(p.Caption, "label")
+	if p.Months <= 0 {
+		p.Months = 1
+	}
+
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Calendar: needs an ID"))
+	case !slices.Contains([]string{"single", "multiple", "range"}, p.Mode):
+		return failed(fmt.Errorf("Calendar %q: invalid Mode %q (allowed: single, multiple, range)", p.ID, p.Mode))
+	case !slices.Contains([]string{"month", "page"}, p.PageBy):
+		return failed(fmt.Errorf("Calendar %q: invalid PageBy %q (allowed: month, page)", p.ID, p.PageBy))
+	case !slices.Contains([]string{"square", "round"}, p.DayShape):
+		return failed(fmt.Errorf("Calendar %q: invalid DayShape %q (allowed: square, round)", p.ID, p.DayShape))
+	case !slices.Contains([]string{"label", "dropdown"}, p.Caption):
+		return failed(fmt.Errorf("Calendar %q: invalid Caption %q (allowed: label, dropdown)", p.ID, p.Caption))
+	case p.WeekStartsOn != nil && (*p.WeekStartsOn < 0 || *p.WeekStartsOn > 6):
+		return failed(fmt.Errorf("Calendar %q: invalid WeekStartsOn %d (allowed: 0..6)", p.ID, *p.WeekStartsOn))
+	}
+
+	norm, err := calendarPrepare(p)
+	if err != nil {
+		return failed(fmt.Errorf("Calendar %q: %w", p.ID, err))
+	}
+	return calendarRootView(p, norm)
+}
+
+type calendarPrepared struct {
+	rootValue    string
+	defaultValue string
+	firstValue   string
+	month        string
+	min          string
+	max          string
+	today        string
+	unavailable  string
+}
+
+func calendarPrepare(p CalendarProps) (calendarPrepared, error) {
+	var out calendarPrepared
+	var err error
+
+	switch p.Mode {
+	case "single":
+		if out.rootValue, err = calendarISODate(p.Value); err != nil {
+			return out, err
+		}
+		out.defaultValue = out.rootValue
+		out.firstValue = out.rootValue
+	case "multiple":
+		dates, err := calendarISODates(p.Values)
+		if err != nil {
+			return out, err
+		}
+		if len(dates) > 0 {
+			slices.Sort(dates)
+			dates = slices.Compact(dates)
+			encoded, _ := json.Marshal(dates)
+			out.rootValue = string(encoded)
+			out.defaultValue = strings.Join(dates, ",")
+			out.firstValue = dates[0]
+		}
+	case "range":
+		if len(p.Values) != 0 && len(p.Values) != 2 {
+			return out, fmt.Errorf("range mode expects 0 or 2 dates, got %d", len(p.Values))
+		}
+		if len(p.Values) == 2 {
+			from, err := calendarISODate(p.Values[0])
+			if err != nil {
+				return out, err
+			}
+			to, err := calendarISODate(p.Values[1])
+			if err != nil {
+				return out, err
+			}
+			if from != "" && to != "" {
+				pair := []string{from, to}
+				slices.Sort(pair)
+				encoded, _ := json.Marshal(pair)
+				out.rootValue = string(encoded)
+				out.defaultValue = strings.Join(pair, ",")
+				out.firstValue = pair[0]
+			}
+		}
+	}
+
+	if out.month, err = calendarISOMonth(p.Month); err != nil {
+		return out, err
+	}
+	if out.min, err = calendarISODate(p.Min); err != nil {
+		return out, err
+	}
+	if out.max, err = calendarISODate(p.Max); err != nil {
+		return out, err
+	}
+	if out.today, err = calendarISODate(p.Today); err != nil {
+		return out, err
+	}
+	unavail, err := calendarISODates(p.Unavailable)
+	if err != nil {
+		return out, err
+	}
+	out.unavailable = strings.Join(unavail, ",")
+	return out, nil
+}
+
+func calendarISODate(s string) (string, error) {
+	if s == "" {
+		return "", nil
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		return "", fmt.Errorf("expected an ISO date (\"2026-10-16\"), got %q", s)
+	}
+	return t.Format("2006-01-02"), nil
+}
+
+func calendarISODates(list []string) ([]string, error) {
+	var out []string
+	for _, s := range list {
+		d, err := calendarISODate(s)
+		if err != nil {
+			return nil, err
+		}
+		if d != "" {
+			out = append(out, d)
+		}
+	}
+	return out, nil
+}
+
+func calendarISOMonth(s string) (string, error) {
+	if s == "" {
+		return "", nil
+	}
+	if len(s) == 7 && s[4] == '-' {
+		if _, err := time.Parse("2006-01-02", s+"-01"); err != nil {
+			return "", fmt.Errorf("expected month as \"2026-10\", got %q", s)
+		}
+		return s, nil
+	}
+	d, err := calendarISODate(s)
+	if err != nil {
+		return "", err
+	}
+	return d[:7], nil
+}
+
+func calendarDefaultWeekStart(locale string) int {
+	switch strings.ReplaceAll(locale, "-", "_") {
+	case "en", "en_US":
+		return 0
+	default:
+		return 1
+	}
+}
+
+func calendarMonthNames(ctx context.Context) []string {
+	return []string{
+		moja.T(ctx, "January"),
+		moja.T(ctx, "February"),
+		moja.T(ctx, "March"),
+		moja.T(ctx, "April"),
+		moja.T(ctx, "May"),
+		moja.T(ctx, "June"),
+		moja.T(ctx, "July"),
+		moja.T(ctx, "August"),
+		moja.T(ctx, "September"),
+		moja.T(ctx, "October"),
+		moja.T(ctx, "November"),
+		moja.T(ctx, "December"),
+	}
+}
+
+func calendarShortMonthNames(ctx context.Context) []string {
+	return []string{
+		moja.T(ctx, "Jan"),
+		moja.T(ctx, "Feb"),
+		moja.T(ctx, "Mar"),
+		moja.T(ctx, "Apr"),
+		moja.T(ctx, "May"),
+		moja.T(ctx, "Jun"),
+		moja.T(ctx, "Jul"),
+		moja.T(ctx, "Aug"),
+		moja.T(ctx, "Sep"),
+		moja.T(ctx, "Oct"),
+		moja.T(ctx, "Nov"),
+		moja.T(ctx, "Dec"),
+	}
+}
+
+func calendarWeekdayNames(ctx context.Context) []string {
+	return []string{
+		moja.T(ctx, "Su"),
+		moja.T(ctx, "Mo"),
+		moja.T(ctx, "Tu"),
+		moja.T(ctx, "We"),
+		moja.T(ctx, "Th"),
+		moja.T(ctx, "Fr"),
+		moja.T(ctx, "Sa"),
+	}
+}
+
+func calendarNamesJSON(ctx context.Context) string {
+	type names struct {
+		Months   []string `json:"months"`
+		Short    []string `json:"short"`
+		Week     string   `json:"week"`
+		Weekdays []string `json:"weekdays"`
+	}
+	b, _ := json.Marshal(names{
+		Months:   calendarMonthNames(ctx),
+		Short:    calendarShortMonthNames(ctx),
+		Week:     moja.T(ctx, "Week {number}"),
+		Weekdays: calendarWeekdayNames(ctx),
+	})
+	return string(b)
+}
+
+type calendarMonthGrid struct {
+	offset  int
+	suffix  string
+	heading string
+	weeks   int
+}
+
+func calendarGrids(ctx context.Context, p CalendarProps, norm calendarPrepared, weekStartsOn int) ([]calendarMonthGrid, string) {
+	known := or(norm.month, or(norm.firstValue, norm.today))
+	var first time.Time
+	if known != "" {
+		first, _ = time.Parse("2006-01-02", known[:7]+"-01")
+	} else {
+		now := moja.Now(ctx)
+		first = time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+	}
+
+	months := calendarMonthNames(ctx)
+	grids := make([]calendarMonthGrid, p.Months)
+	headings := make([]string, p.Months)
+	for offset := range p.Months {
+		m := first.AddDate(0, offset, 0)
+		suffix := ""
+		if offset > 0 {
+			suffix = "-" + strconv.Itoa(offset)
+		}
+		heading := ""
+		if known != "" {
+			heading = fmt.Sprintf("%s %d", months[m.Month()-1], m.Year())
+		}
+		weeks := 6
+		if !p.FixedWeeks {
+			lead := ((int(m.Weekday())-weekStartsOn)%7 + 7) % 7
+			daysInMonth := m.AddDate(0, 1, -1).Day()
+			weeks = (lead + daysInMonth + 6) / 7
+		}
+		grids[offset] = calendarMonthGrid{
+			offset:  offset,
+			suffix:  suffix,
+			heading: heading,
+			weeks:   weeks,
+		}
+		headings[offset] = heading
+	}
+	return grids, strings.Join(headings, ", ")
+}
+
+func calendarNavButtonClass() string {
+	base, _ := ButtonClasses("ghost", "icon")
+	parts := strings.Fields(base)
+	filtered := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if part != "size-9" {
+			filtered = append(filtered, part)
+		}
+	}
+	return moja.CN(strings.Join(filtered, " "), calendarNavButton)
+}
+
+func calendarDayClass(dayShape, mode string) string {
+	second := calendarSelected
+	if mode == "range" {
+		second = calendarRange
+	}
+	if dayShape == "round" {
+		if mode == "range" {
+			return moja.CN(calendarDay, second, calendarRoundDay, calendarRoundRange)
+		}
+		return moja.CN(calendarDay, second, calendarRoundDay)
+	}
+	return calendarDay + " " + second
+}
+
+func calendarRootAttrs(p CalendarProps, norm calendarPrepared) templ.Attributes {
+	attrs := templ.Attributes{}
+	if norm.min != "" {
+		attrs["data-moja-min"] = norm.min
+	}
+	if norm.max != "" {
+		attrs["data-moja-max"] = norm.max
+	}
+	if norm.unavailable != "" {
+		attrs["data-moja-unavailable"] = norm.unavailable
+	}
+	maps.Copy(attrs, p.Attrs)
+	return attrs
+}
+
+templ calendarRootView(p CalendarProps, norm calendarPrepared) {
+	{{
+		locale := or(p.Locale, moja.Locale(ctx))
+		weekStartsOn := calendarDefaultWeekStart(locale)
+		if p.WeekStartsOn != nil {
+			weekStartsOn = *p.WeekStartsOn
+		}
+		remount := []any{
+			norm.month, p.Disabled, !p.HideOutsideDays, p.FixedWeeks,
+			p.Caption, weekStartsOn, locale, norm.today, p.Class,
+			p.Mode, p.Months, p.PageBy, p.MinDays, p.MaxDays,
+			p.AllowUnavailable, p.ShowWeekNumbers,
+		}
+	}}
+	@moja.Root(moja.RootProps{
+		ID:       p.ID,
+		Remount:  remount,
+		Strategy: "ignore",
+		Value:    norm.rootValue,
+		OnChange: p.OnChange,
+		Attrs:    calendarRootAttrs(p, norm),
+	}) {
+		@calendarElement(p, norm, locale, weekStartsOn, false)
+	}
+}
+
+templ calendarElement(p CalendarProps, norm calendarPrepared, locale string, weekStartsOn int, phoneMonth bool) {
+	{{
+		grids, headingJoined := calendarGrids(ctx, p, norm, weekStartsOn)
+		headingClass := calendarHeading
+		if p.Caption == "dropdown" || p.Months > 1 {
+			headingClass = "sr-only"
+		}
+		monthNames := calendarMonthNames(ctx)
+		navBtnClass := calendarNavButtonClass()
+		weekdaysRowClass := calendarWeekdaysRow
+		if p.ShowWeekNumbers {
+			weekdaysRowClass = calendarWeekdaysRow + " " + calendarWeekNumberHeader
+		}
+		weeksClass := calendarWeeks
+		if p.ShowWeekNumbers {
+			weeksClass = calendarWeeks + " " + calendarWeekNumber
+		}
+		dayClass := calendarDayClass(p.DayShape, p.Mode)
+	}}
+	<ui-calendar
+		id={ p.ID + "-calendar" }
+		data-slot="calendar"
+		if p.Mode != "single" {
+			mode={ p.Mode }
+		}
+		if norm.defaultValue != "" {
+			default-value={ norm.defaultValue }
+		}
+		if norm.month != "" {
+			default-month={ norm.month }
+		}
+		if p.Months > 1 {
+			months={ strconv.Itoa(p.Months) }
+		}
+		if p.PageBy != "month" {
+			page-by={ p.PageBy }
+		}
+		if p.MinDays != nil {
+			min-days={ strconv.Itoa(*p.MinDays) }
+		}
+		if p.MaxDays != nil {
+			max-days={ strconv.Itoa(*p.MaxDays) }
+		}
+		allow-unavailable?={ p.AllowUnavailable }
+		if norm.min != "" {
+			min={ norm.min }
+		}
+		if norm.max != "" {
+			max={ norm.max }
+		}
+		if norm.unavailable != "" {
+			unavailable={ norm.unavailable }
+		}
+		disabled?={ p.Disabled }
+		show-outside-days={ strconv.FormatBool(!p.HideOutsideDays) }
+		fixed-weeks?={ p.FixedWeeks }
+		week-starts-on={ strconv.Itoa(weekStartsOn) }
+		locale={ locale }
+		if norm.today != "" {
+			today={ norm.today }
+		}
+		data-moja-names={ calendarNamesJSON(ctx) }
+		data-moja-week-numbers?={ p.ShowWeekNumbers }
+		if phoneMonth && p.Months > 1 {
+			data-moja-months={ strconv.Itoa(p.Months) }
+		}
+		class={ moja.CN(calendarRoot, p.Class) }
+		data-moja-el
+	>
+		<div class="relative" style={ templ.SafeCSS("--weeks:" + strconv.Itoa(grids[0].weeks)) }>
+			<div class={ calendarNav, templ.KV("pointer-events-none *:pointer-events-auto", p.Caption == "dropdown") }>
+				<ui-calendar-previous>
+					<button
+						type="button"
+						id={ p.ID + "-previous" }
+						aria-label={ moja.T(ctx, "Previous month") }
+						class={ navBtnClass }
+					>
+						@Icon(IconProps{Name: "chevron-left", Class: "size-4 rtl:rotate-180"})
+					</button>
+				</ui-calendar-previous>
+				<ui-calendar-next>
+					<button
+						type="button"
+						id={ p.ID + "-next" }
+						aria-label={ moja.T(ctx, "Next month") }
+						class={ navBtnClass }
+					>
+						@Icon(IconProps{Name: "chevron-right", Class: "size-4 rtl:rotate-180"})
+					</button>
+				</ui-calendar-next>
+			</div>
+			<div class="flex flex-col gap-4 sm:flex-row">
+				for _, grid := range grids {
+					<div
+						class={ "flex w-full flex-col gap-4", templ.KV("max-sm:hidden", phoneMonth && grid.offset > 0) }
+						if grid.offset > 0 {
+							style={ templ.SafeCSS("--weeks:" + strconv.Itoa(grid.weeks)) }
+						} else {
+							style=""
+						}
+					>
+						<div class={ calendarCaption }>
+							if grid.offset == 0 {
+								<ui-calendar-heading id={ p.ID + "-heading" } class={ headingClass }>
+									<span data-moja-heading>{ headingJoined }</span>
+								</ui-calendar-heading>
+							}
+							if p.Months > 1 && p.Caption == "label" {
+								<span
+									aria-hidden="true"
+									data-moja-month={ strconv.Itoa(grid.offset) }
+									class={ calendarHeading }
+								>
+									{ grid.heading }
+								</span>
+							}
+							if p.Caption == "dropdown" {
+								<div class={ calendarDropdowns }>
+									<div class={ calendarDropdownRoot }>
+										<select
+											id={ p.ID + "-month" + grid.suffix }
+											aria-label={ moja.T(ctx, "Month") }
+											data-moja-caption="month"
+											data-moja-offset={ strconv.Itoa(grid.offset) }
+											class={ calendarDropdown }
+										>
+											for i, name := range monthNames {
+												<option value={ strconv.Itoa(i + 1) }>{ name }</option>
+											}
+										</select>
+										<span aria-hidden="true" class={ calendarDropdownLabel }>
+											<span data-moja-caption-text="month" data-moja-offset={ strconv.Itoa(grid.offset) }></span>
+											@Icon(IconProps{Name: "chevron-down"})
+										</span>
+									</div>
+									<div class={ calendarDropdownRoot }>
+										<select
+											id={ p.ID + "-year" + grid.suffix }
+											aria-label={ moja.T(ctx, "Year") }
+											data-moja-caption="year"
+											data-moja-offset={ strconv.Itoa(grid.offset) }
+											class={ calendarDropdown }
+										></select>
+										<span aria-hidden="true" class={ calendarDropdownLabel }>
+											<span data-moja-caption-text="year" data-moja-offset={ strconv.Itoa(grid.offset) }></span>
+											@Icon(IconProps{Name: "chevron-down"})
+										</span>
+									</div>
+								</div>
+							}
+						</div>
+						<ui-calendar-grid
+							id={ p.ID + "-grid" + grid.suffix }
+							if p.Months > 1 {
+								offset={ strconv.Itoa(grid.offset) }
+							}
+							class={ calendarGrid }
+						>
+							<ui-calendar-weekdays>
+								<template>
+									<ui-calendar-weekday class={ calendarWeekday }>
+										<span data-moja-weekday></span>
+									</ui-calendar-weekday>
+								</template>
+								<div class={ weekdaysRowClass }></div>
+							</ui-calendar-weekdays>
+							<ui-calendar-weeks class={ weeksClass }>
+								<template>
+									<ui-calendar-day class={ dayClass }></ui-calendar-day>
+								</template>
+							</ui-calendar-weeks>
+						</ui-calendar-grid>
+					</div>
+				}
+			</div>
+		</div>
+	</ui-calendar>
+}

@@ -1,0 +1,260 @@
+package ui
+
+import (
+	"errors"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// DashboardFilter configures the search toolbar of a dashboard.
+type DashboardFilter struct {
+	// Name is the input name of the search field; defaults to "q".
+	Name  string
+	Value string
+}
+
+// DashboardSimpleChart configures the time chart in DashboardSimple.
+type DashboardSimpleChart struct {
+	Title  string
+	XLabel string
+	Series []TimeChartSeries
+	Data   []TimeChartColumn
+	Note   string
+	// Every shows every n-th x label; defaults to 1.
+	Every int
+}
+
+// DashboardSimpleRecent is one entry in the recent list of DashboardSimple.
+type DashboardSimpleRecent struct {
+	Title string
+	Value string
+	Sub   string
+	Href  string
+	Patch string
+}
+
+// DashboardSimpleProps configures a dashboard with stats, a time chart, a
+// searchable table, and a recent list inside a SidebarSimple frame.
+type DashboardSimpleProps[T any] struct {
+	// ID is required; part ids derive from it and the sidebar is ID+"-sidebar".
+	ID         string
+	Current    string
+	Items      []SidebarNavItem
+	Title      string
+	Loading    bool
+	Stats      []StatProps
+	Chart      *DashboardSimpleChart
+	TableTitle string
+	Rows       []T
+	RowKey     func(T) string
+	Query      *moja.TableQuery
+	Total      *int
+	OnSort     moja.JS
+	OnPage     moja.JS
+	OnSelect   moja.JS
+	Error      string
+	// HasError shows the default translated error message when Error is empty.
+	HasError      bool
+	OnRetry       moja.JS
+	Filter        *DashboardFilter
+	OnFilter      moja.JS
+	OnClearSearch moja.JS
+	SearchLabel   string
+	// Recent shows the recent list when non-nil; an empty non-nil slice shows the empty state.
+	Recent       []DashboardSimpleRecent
+	RecentTitle  string
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	Columns      []DataTableCol[T]
+	Filters      templ.Component
+	TableActions templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// DashboardSimple renders a dashboard block inside SidebarSimple.
+func DashboardSimple[T any](p DashboardSimpleProps[T]) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("DashboardSimple: needs an ID"))
+	}
+	return dashboardSimple(p)
+}
+
+templ dashboardSimple[T any](p DashboardSimpleProps[T]) {
+	{{
+		heading := or(p.Title, moja.T(ctx, "Dashboard"))
+		records := or(p.TableTitle, moja.T(ctx, "Records"))
+		searchLabel := or(p.SearchLabel, moja.T(ctx, "Search"))
+	}}
+	@SidebarSimple(SidebarSimpleProps{
+		ID:           p.ID,
+		Current:      p.Current,
+		Items:        p.Items,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   p.Breadcrumb,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+	}) {
+		<div
+			id={ p.ID + "-dashboard" }
+			class="@container flex min-w-0 flex-col gap-8"
+			if p.Loading {
+				aria-busy="true"
+			}
+		>
+			<h1 class="sr-only">{ heading }</h1>
+			if p.Loading && len(p.Stats) > 0 {
+				<div
+					data-slot="stats-skeleton"
+					class="grid gap-6 @lg:grid-cols-2 @3xl:grid-cols-4"
+				>
+					for range p.Stats {
+						<div class="space-y-2">
+							@Skeleton(SkeletonProps{Class: "h-4 w-24"})
+							@Skeleton(SkeletonProps{Class: "h-8 w-32"})
+						</div>
+					}
+				</div>
+			}
+			if !p.Loading && len(p.Stats) > 0 {
+				@StatBand(StatBandProps{ID: p.ID + "-stats"}) {
+					for _, stat := range p.Stats {
+						@Stat(stat)
+					}
+				}
+			}
+			if p.Loading && p.Chart != nil {
+				@Skeleton(SkeletonProps{
+					Class: "h-52 w-full",
+					Attrs: templ.Attributes{"data-part": "chart-skeleton"},
+				})
+			}
+			if !p.Loading && p.Chart != nil && len(p.Chart.Data) > 0 {
+				@TimeChart(TimeChartProps{
+					ID:       p.ID + "-chart",
+					Title:    p.Chart.Title,
+					TitleTag: "h2",
+					XLabel:   p.Chart.XLabel,
+					Series:   p.Chart.Series,
+					Data:     p.Chart.Data,
+					Note:     p.Chart.Note,
+					Every:    p.Chart.Every,
+				})
+			}
+			if !p.Loading && p.Chart != nil && len(p.Chart.Data) == 0 {
+				<section class="space-y-3">
+					<h2 class="text-sm font-medium">{ p.Chart.Title }</h2>
+					@Empty(EmptyProps{Class: "border py-8 md:py-8"}) {
+						@EmptyDescription(PartProps{}) {
+							{ moja.T(ctx, "No data") }
+						}
+					}
+				</section>
+			}
+			<div class={ moja.CN("grid min-w-0 gap-8", when(p.Recent != nil, "@4xl:grid-cols-[minmax(0,1fr)_16rem]")) }>
+				if len(p.Columns) > 0 {
+					<section class="min-w-0 space-y-3" aria-labelledby={ p.ID + "-records" }>
+						<h2 id={ p.ID + "-records" } class="text-sm font-medium">{ records }</h2>
+						if p.Filter != nil {
+							@Toolbar(ToolbarProps{
+								ID:       p.ID + "-toolbar",
+								OnChange: p.OnFilter,
+								Actions:  p.TableActions,
+							}) {
+								@ToolbarSearch(ToolbarSearchProps{
+									Name:        or(p.Filter.Name, "q"),
+									Value:       p.Filter.Value,
+									Label:       searchLabel,
+									Placeholder: searchLabel,
+									OnClear:     p.OnClearSearch,
+									Class:       "w-full sm:w-64",
+									Attrs:       templ.Attributes{"phx-debounce": "300"},
+								})
+								if p.Filters != nil {
+									@p.Filters
+								}
+							}
+						}
+						@DataTable(DataTableProps[T]{
+							ID:       p.ID + "-rows",
+							Label:    records,
+							Rows:     p.Rows,
+							RowKey:   p.RowKey,
+							Query:    p.Query,
+							Total:    p.Total,
+							OnSort:   p.OnSort,
+							OnPage:   p.OnPage,
+							OnSelect: p.OnSelect,
+							Loading:  p.Loading,
+							Error:    p.Error,
+							HasError: p.HasError,
+							OnRetry:  p.OnRetry,
+							Columns:  p.Columns,
+							Empty:    &DataTableEmpty{Title: moja.T(ctx, "No records yet")},
+						})
+					</section>
+				}
+				if p.Recent != nil {
+					<section class="min-w-0 space-y-1" aria-labelledby={ p.ID + "-recent-title" }>
+						<h2 id={ p.ID + "-recent-title" } class="text-sm font-medium">
+							{ or(p.RecentTitle, moja.T(ctx, "Recent")) }
+						</h2>
+						if p.Loading {
+							<div data-slot="recent-skeleton" class="space-y-4 py-3">
+								for range 3 {
+									@Skeleton(SkeletonProps{Class: "h-8 w-full"})
+								}
+							</div>
+						}
+						if !p.Loading && len(p.Recent) == 0 {
+							<p class="py-3 text-sm text-muted-foreground">
+								{ moja.T(ctx, "Nothing yet") }
+							</p>
+						}
+						if !p.Loading && len(p.Recent) > 0 {
+							@DataList(DataListProps{ID: p.ID + "-recent", Unframed: true}) {
+								for _, entry := range p.Recent {
+									@DataListItem(DataListItemProps{
+										Class: "px-0",
+										Title: entry.Title,
+										Value: entry.Value,
+										Sub:   entry.Sub,
+										Href:  entry.Href,
+										Patch: entry.Patch,
+									})
+								}
+							}
+						}
+					</section>
+				}
+			</div>
+			{ children... }
+		</div>
+	}
+}

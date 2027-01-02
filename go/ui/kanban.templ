@@ -1,0 +1,378 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// KanbanCard is one card inside a KanbanColumn.
+type KanbanCard struct {
+	Value    string
+	Label    string
+	Disabled bool
+	Content  templ.Component
+}
+
+// KanbanColumn is one column of a Kanban board.
+type KanbanColumn struct {
+	Value string
+	Label string
+	// Tone draws a coloured dot before the label (chart-1..chart-5, primary, muted, success, warning, info, destructive).
+	Tone      string
+	Limit     *int
+	Collapsed bool
+	Disabled  bool
+	Cards     []KanbanCard
+	Action    templ.Component
+	Footer    templ.Component
+	Empty     templ.Component
+}
+
+// KanbanProps configures a drag-and-drop board of columns and cards.
+type KanbanProps struct {
+	ID             string
+	Label          string
+	Columns        []KanbanColumn
+	OnChange       moja.JS
+	OnColumnChange moja.JS
+	// OnOpenChange must be a moja.Post(...) when set; value and open are attached per column.
+	OnOpenChange moja.JS
+	// Handle: "item" (default), "start", or "end".
+	Handle string
+	// Indicator: "placeholder" (default), "gap", or "line".
+	Indicator string
+	// Variant: "muted" (default), "outline", or "plain".
+	Variant string
+	// Size: "default" or "sm".
+	Size string
+	// ColumnWidth: "default" (default), "sm", "lg", or "fill".
+	ColumnWidth string
+	// WhenFull: "refuse" (default) or "allow".
+	WhenFull    string
+	Disabled    bool
+	Class       string
+	ColumnClass string
+	ListClass   string
+	CardClass   string
+	// Empty is the default content for empty columns when a column's own Empty is nil.
+	Empty templ.Component
+	Attrs templ.Attributes
+}
+
+var (
+	kanbanWidths = map[string]string{
+		"sm":      "w-60 shrink-0",
+		"default": "w-72 shrink-0",
+		"lg":      "w-88 shrink-0",
+		"fill":    "min-w-52 flex-1",
+	}
+
+	kanbanTones = map[string]string{
+		"chart-1":     "bg-chart-1",
+		"chart-2":     "bg-chart-2",
+		"chart-3":     "bg-chart-3",
+		"chart-4":     "bg-chart-4",
+		"chart-5":     "bg-chart-5",
+		"primary":     "bg-primary",
+		"muted":       "bg-muted-foreground",
+		"success":     "bg-success",
+		"warning":     "bg-warning",
+		"info":        "bg-info",
+		"destructive": "bg-destructive",
+	}
+)
+
+type kanbanLane struct {
+	col   KanbanColumn
+	id    string
+	dot   string
+	state string
+	attrs templ.Attributes
+}
+
+// Kanban renders a board of columns whose cards can be moved within and across columns.
+func Kanban(p KanbanProps) templ.Component {
+	p.Handle = or(p.Handle, "item")
+	p.Indicator = or(p.Indicator, "placeholder")
+	p.Variant = or(p.Variant, "muted")
+	p.Size = or(p.Size, "default")
+	p.ColumnWidth = or(p.ColumnWidth, "default")
+	p.WhenFull = or(p.WhenFull, "refuse")
+
+	width, okWidth := kanbanWidths[p.ColumnWidth]
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Kanban: needs an ID"))
+	case p.Label == "":
+		return failed(fmt.Errorf("Kanban %q: needs a Label", p.ID))
+	case !slices.Contains([]string{"item", "start", "end"}, p.Handle):
+		return failed(fmt.Errorf("Kanban %q: invalid Handle %q (allowed: item, start, end)", p.ID, p.Handle))
+	case !slices.Contains([]string{"placeholder", "gap", "line"}, p.Indicator):
+		return failed(fmt.Errorf("Kanban %q: invalid Indicator %q (allowed: placeholder, gap, line)", p.ID, p.Indicator))
+	case !slices.Contains([]string{"muted", "outline", "plain"}, p.Variant):
+		return failed(fmt.Errorf("Kanban %q: invalid Variant %q (allowed: muted, outline, plain)", p.ID, p.Variant))
+	case !slices.Contains([]string{"default", "sm"}, p.Size):
+		return failed(fmt.Errorf("Kanban %q: invalid Size %q (allowed: default, sm)", p.ID, p.Size))
+	case !okWidth:
+		return failed(fmt.Errorf("Kanban %q: invalid ColumnWidth %q (allowed: sm, default, lg, fill)", p.ID, p.ColumnWidth))
+	case !slices.Contains([]string{"refuse", "allow"}, p.WhenFull):
+		return failed(fmt.Errorf("Kanban %q: invalid WhenFull %q (allowed: refuse, allow)", p.ID, p.WhenFull))
+	}
+
+	grab := ""
+	if p.Handle == "item" {
+		grab = "item"
+	}
+
+	lanes := make([]kanbanLane, 0, len(p.Columns))
+	for _, col := range p.Columns {
+		dot := ""
+		if col.Tone != "" {
+			d, ok := kanbanTones[col.Tone]
+			if !ok {
+				keys := make([]string, 0, len(kanbanTones))
+				for k := range kanbanTones {
+					keys = append(keys, k)
+				}
+				slices.Sort(keys)
+				return failed(fmt.Errorf("Kanban %q: unknown Tone %q (allowed: %s)", p.ID, col.Tone, strings.Join(keys, ", ")))
+			}
+			dot = d
+		}
+		count := len(col.Cards)
+		state := ""
+		if col.Limit != nil && count > *col.Limit {
+			state = "over"
+		}
+		full := p.WhenFull == "refuse" && col.Limit != nil && count >= *col.Limit
+		lanes = append(lanes, kanbanLane{
+			col:   col,
+			id:    SortableItemID(p.ID+"-column", col.Value),
+			dot:   dot,
+			state: state,
+			attrs: MoveListAttrs(col.Value, MoveListOptions{
+				Kind:   "card",
+				Label:  col.Label,
+				Grab:   grab,
+				OnMove: p.OnChange,
+				Full:   full,
+				Folded: col.Collapsed,
+				Count:  &count,
+			}),
+		})
+	}
+
+	return kanban(p, lanes, width, grab != "")
+}
+
+func kanbanFigure(count int, limit *int) string {
+	if limit != nil {
+		return fmt.Sprintf("%d/%d", count, *limit)
+	}
+	return strconv.Itoa(count)
+}
+
+func kanbanSpoken(ctx context.Context, count int, limit *int) string {
+	if limit == nil {
+		return moja.TN(ctx, "1 card", "%{count} cards", count)
+	}
+	return moja.TN(ctx, "1 card of at most %{limit}", "%{count} cards of at most %{limit}", count, "limit", *limit)
+}
+
+func kanbanFoldLabel(ctx context.Context, col KanbanColumn) string {
+	if col.Collapsed {
+		return moja.T(ctx, "Open %{label}", "label", col.Label)
+	}
+	return moja.T(ctx, "Fold %{label}", "label", col.Label)
+}
+
+func kanbanHandleClass(handle string) string {
+	switch handle {
+	case "start":
+		return "-ms-1.5 -mt-0.5"
+	case "end":
+		return "order-last -me-1.5 -mt-0.5"
+	default:
+		return ""
+	}
+}
+
+templ kanban(p KanbanProps, lanes []kanbanLane, width string, grab bool) {
+	{{
+		areaAttrs := templ.Attributes{"data-slot": "kanban"}
+		maps.Copy(areaAttrs, p.Attrs)
+		columnsAttrs := MoveListAttrs("", MoveListOptions{
+			Kind:   "column",
+			Label:  p.Label,
+			Axis:   "row",
+			OnMove: p.OnColumnChange,
+		})
+	}}
+	@MoveArea(MoveAreaProps{
+		ID:        p.ID,
+		Indicator: p.Indicator,
+		Class:     moja.CN("group/kanban min-w-0", p.Class),
+		Attrs:     areaAttrs,
+	}) {
+		<ul
+			id={ p.ID + "-columns" }
+			role="list"
+			aria-label={ p.Label }
+			data-slot="kanban-columns"
+			class={
+				"relative -m-1 flex items-stretch overflow-x-auto overflow-y-hidden p-1",
+				"max-sm:snap-x max-sm:snap-mandatory max-sm:group-data-moving/kanban:snap-none",
+				templ.KV("gap-2", p.Size == "sm"),
+				templ.KV("gap-3", p.Size != "sm"),
+			}
+			{ columnsAttrs... }
+		>
+			for _, lane := range lanes {
+				<li
+					id={ lane.id }
+					data-slot="kanban-column"
+					data-collapsed?={ lane.col.Collapsed }
+					class={ moja.CN(
+						"relative flex flex-col rounded-lg text-sm max-sm:snap-center",
+						when(p.Variant == "muted", "bg-muted/60"),
+						when(p.Variant == "outline", "border bg-background"),
+						when(lane.col.Collapsed, "w-11 shrink-0"),
+						when(!lane.col.Collapsed, width+" max-sm:w-[85%] max-sm:flex-none"),
+						p.ColumnClass,
+					) }
+					{ MoveItemAttrs(lane.col.Value, lane.col.Label, nil, p.Disabled || lane.col.Disabled)... }
+				>
+					<div
+						data-slot="kanban-column-header"
+						class={
+							"flex items-center gap-2",
+							templ.KV("grow flex-col px-1 py-2", lane.col.Collapsed),
+							templ.KV("min-h-11 ps-3 pe-2", !lane.col.Collapsed),
+							templ.KV("ps-1 pe-0", p.Variant == "plain" && !lane.col.Collapsed),
+						}
+					>
+						if !p.OnOpenChange.IsZero() {
+							<button
+								type="button"
+								id={ lane.id + "-toggle" }
+								aria-expanded={ strconv.FormatBool(!lane.col.Collapsed) }
+								aria-label={ kanbanFoldLabel(ctx, lane.col) }
+								{ moja.OnClick(p.OnOpenChange.Value("value", lane.col.Value).Value("open", lane.col.Collapsed))... }
+								class="-ms-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground pointer-coarse:size-9"
+							>
+								if lane.col.Collapsed {
+									@Icon(IconProps{Name: "chevrons-right", Class: "rtl:-scale-x-100"})
+								} else {
+									@Icon(IconProps{Name: "chevrons-left", Class: "rtl:-scale-x-100"})
+								}
+							</button>
+						}
+						if !p.OnColumnChange.IsZero() && !p.Disabled && !lane.col.Disabled && !lane.col.Collapsed {
+							@SortableHandle(SortableHandleProps{
+								For:   p.ID,
+								Label: lane.col.Label,
+								Class: "-ms-1",
+							})
+						}
+						if lane.dot != "" {
+							<span aria-hidden="true" class={ "size-2 shrink-0 rounded-full", lane.dot }></span>
+						}
+						<span class={ "truncate font-medium", templ.KV("max-h-40 [writing-mode:vertical-rl]", lane.col.Collapsed) }>
+							{ lane.col.Label }
+						</span>
+						<span
+							data-slot="kanban-count"
+							if lane.state != "" {
+								data-state={ lane.state }
+							}
+							class="text-xs text-muted-foreground tabular-nums data-[state=over]:font-medium data-[state=over]:text-destructive"
+						>
+							<span aria-hidden="true">{ kanbanFigure(len(lane.col.Cards), lane.col.Limit) }</span>
+							<span class="sr-only">{ kanbanSpoken(ctx, len(lane.col.Cards), lane.col.Limit) }</span>
+						</span>
+						if lane.col.Action != nil && !lane.col.Collapsed {
+							<span class="ms-auto flex items-center gap-1">
+								@lane.col.Action
+							</span>
+						}
+					</div>
+					<ul
+						id={ lane.id + "-cards" }
+						role="list"
+						aria-label={ lane.col.Label }
+						data-slot="kanban-cards"
+						class={ moja.CN(
+							"group/cards rounded-lg transition-colors",
+							when(lane.col.Collapsed, "pointer-events-none absolute inset-0 data-move-over:bg-primary/10"),
+							when(!lane.col.Collapsed, "relative flex min-h-16 grow flex-col overflow-x-hidden overflow-y-auto"),
+							when(!lane.col.Collapsed && p.Size == "sm", "gap-1.5"),
+							when(!lane.col.Collapsed && p.Size != "sm", "gap-2"),
+							when(!lane.col.Collapsed && p.Variant == "plain", "p-1"),
+							when(!lane.col.Collapsed && p.Variant != "plain", "px-2 pt-1 pb-2"),
+							when(!lane.col.Collapsed, p.ListClass),
+						) }
+						{ lane.attrs... }
+					>
+						if !lane.col.Collapsed {
+							for _, card := range lane.col.Cards {
+								<li
+									id={ SortableItemID(p.ID, card.Value) }
+									data-slot="kanban-card"
+									class={ moja.CN(
+										"relative flex shrink-0 items-start gap-2 rounded-md border bg-card text-card-foreground shadow-xs",
+										when(p.Size == "sm", "px-2.5 py-2"),
+										when(p.Size != "sm", "p-3"),
+										when(grab && !p.Disabled && !card.Disabled, "cursor-grab select-none"),
+										p.CardClass,
+									) }
+									{ MoveItemAttrs(card.Value, card.Label, nil, p.Disabled || card.Disabled)... }
+								>
+									if !p.Disabled && !card.Disabled {
+										@SortableHandle(SortableHandleProps{
+											For:     p.ID,
+											Label:   card.Label,
+											OnFocus: p.Handle == "item",
+											Class:   kanbanHandleClass(p.Handle),
+										})
+									}
+									<div class="min-w-0 flex-1">
+										if card.Content != nil {
+											@card.Content
+										}
+									</div>
+								</li>
+							}
+							if len(lane.col.Cards) == 0 {
+								<li
+									id={ lane.id + "-empty" }
+									data-slot="kanban-empty"
+									class="flex grow items-center justify-center rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground group-has-[[data-move-stand]]/cards:hidden"
+								>
+									if lane.col.Empty != nil {
+										@lane.col.Empty
+									} else if p.Empty != nil {
+										@p.Empty
+									} else {
+										{ moja.T(ctx, "Nothing here.") }
+									}
+								</li>
+							}
+						}
+					</ul>
+					if lane.col.Footer != nil && !lane.col.Collapsed {
+						<div data-slot="kanban-column-footer" class="px-2 pb-2">
+							@lane.col.Footer
+						</div>
+					}
+				</li>
+			}
+		</ul>
+	}
+}

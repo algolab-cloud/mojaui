@@ -1,0 +1,196 @@
+{
+ "examples": {
+  "actions": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl tableActions() {\n\t{{\n\t\tproducts := []struct{ key, name, price string }{\n\t\t\t{\"mug\", \"Ceramic mug\", \"12,000\"},\n\t\t\t{\"tote\", \"Cotton tote\", \"18,500\"},\n\t\t\t{\"pad\", \"Notepad\", \"3,000\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Table(ui.TableProps{Label: \"Products\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tProduct\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tPrice\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"w-12\"}) {\n\t\t\t\t\t\t<span class=\"sr-only\">Actions</span>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, p := range products {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ p.name }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ p.price }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"example-\" + p.key}) {\n\t\t\t\t\t\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t\t\t\t\t\t<button\n\t\t\t\t\t\t\t\t\t\ttype=\"button\"\n\t\t\t\t\t\t\t\t\t\taria-label={ fmt.Sprintf(\"Actions for %v\", p.name) }\n\t\t\t\t\t\t\t\t\t\tclass=\"inline-flex size-8 items-center justify-center rounded-md hover:bg-accent\"\n\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"ellipsis\"})\n\t\t\t\t\t\t\t\t\t</button>\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"end\"}) {\n\t\t\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\t\t\t\tEdit\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\t\t\t\tDuplicate\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t\t\t\t\t\tDelete\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tableBasic() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Table(ui.TableProps{Label: \"Recent invoices\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"w-[100px]\"}) {\n\t\t\t\t\t\tInvoice\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tStatus\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tMethod\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tAmount\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, inv := range tableInvoices {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ inv.number }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ inv.status }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ inv.method }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ inv.amount }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntype tableInvoice struct {\n\tnumber, status, method, amount string\n}\n\nvar tableInvoices = []tableInvoice{\n\t{\"INV001\", \"Paid\", \"Credit card\", \"250.00\"},\n\t{\"INV002\", \"Pending\", \"Bank transfer\", \"150.00\"},\n\t{\"INV003\", \"Unpaid\", \"Bank transfer\", \"350.00\"},\n\t{\"INV004\", \"Paid\", \"Credit card\", \"450.00\"},\n}\n",
+  "caption": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tableCaption() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Table(ui.TableProps{Label: \"Recent invoices\"}) {\n\t\t\t@ui.TableCaption(ui.PartProps{}) {\n\t\t\t\tA list of your recent invoices\n\t\t\t}\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"w-[100px]\"}) {\n\t\t\t\t\t\tInvoice\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tAmount\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, line := range tableLines {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ line[0] }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ line[1] }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nvar tableLines = [][2]string{\n\t{\"INV001\", \"250.00\"},\n\t{\"INV002\", \"150.00\"},\n\t{\"INV003\", \"350.00\"},\n}\n",
+  "checkbox": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTableCheckbox() Example {\n\treturn &tableCheckbox{selected: map[string]bool{\"INV002\": true}}\n}\n\ntype tableCheckbox struct {\n\tselected map[string]bool\n}\n\nfunc (t *tableCheckbox) allSelected() bool {\n\tfor _, line := range tableLines {\n\t\tif !t.selected[line[0]] {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\nfunc (t *tableCheckbox) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"toggle\":\n\t\tid := e.get(\"id\")\n\t\tif t.selected[id] {\n\t\t\tdelete(t.selected, id)\n\t\t} else {\n\t\t\tt.selected[id] = true\n\t\t}\n\tcase \"toggle_all\":\n\t\tif t.allSelected() {\n\t\t\tt.selected = map[string]bool{}\n\t\t} else {\n\t\t\tt.selected = map[string]bool{}\n\t\t\tfor _, line := range tableLines {\n\t\t\t\tt.selected[line[0]] = true\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl (t *tableCheckbox) view() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Table(ui.TableProps{}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"w-10\"}) {\n\t\t\t\t\t\t<input\n\t\t\t\t\t\t\ttype=\"checkbox\"\n\t\t\t\t\t\t\tid=\"select-all\"\n\t\t\t\t\t\t\tclass=\"size-4 accent-primary\"\n\t\t\t\t\t\t\taria-label=\"Select all rows\"\n\t\t\t\t\t\t\tchecked?={ t.allSelected() }\n\t\t\t\t\t\t\tphx-click=\"toggle_all\"\n\t\t\t\t\t\t/>\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tInvoice\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tAmount\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, line := range tableLines {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{Attrs: tableRowSelected(t.selected[line[0]])}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t<input\n\t\t\t\t\t\t\t\ttype=\"checkbox\"\n\t\t\t\t\t\t\t\tid={ \"select-\" + line[0] }\n\t\t\t\t\t\t\t\tclass=\"size-4 accent-primary\"\n\t\t\t\t\t\t\t\taria-label={ fmt.Sprintf(\"Select row %v\", line[0]) }\n\t\t\t\t\t\t\t\tchecked?={ t.selected[line[0]] }\n\t\t\t\t\t\t\t\tphx-click=\"toggle\"\n\t\t\t\t\t\t\t\tphx-value-id={ line[0] }\n\t\t\t\t\t\t\t/>\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ line[0] }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ line[1] }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nvar tableLines = [][2]string{\n\t{\"INV001\", \"250.00\"},\n\t{\"INV002\", \"150.00\"},\n\t{\"INV003\", \"350.00\"},\n}\n\nfunc tableRowSelected(on bool) templ.Attributes {\n\tif on {\n\t\treturn templ.Attributes{\"data-state\": \"selected\"}\n\t}\n\treturn nil\n}\n",
+  "enter": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTableEnter() Example {\n\treturn &tableEnter{\n\t\tnext: 3,\n\t\tcalls: []tableCall{\n\t\t\t{id: 2, minutes: 7},\n\t\t\t{id: 1, minutes: 4},\n\t\t},\n\t}\n}\n\ntype tableCall struct {\n\tid, minutes int\n\tisNew       bool\n}\n\ntype tableEnter struct {\n\tnext  int\n\tcalls []tableCall\n}\n\nfunc (t *tableEnter) handle(e *Event) {\n\tif e.Name == \"add\" {\n\t\tn := t.next\n\t\tt.next++\n\t\tt.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1, isNew: true}}\n\t}\n}\n\ntempl (t *tableEnter) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-3\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tID:      \"example-add\",\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tClass:   \"justify-self-start\",\n\t\t\tAttrs:   templ.Attributes{\"phx-click\": \"add\"},\n\t\t}) {\n\t\t\tAdd a call\n\t\t}\n\t\t@ui.Table(ui.TableProps{Label: \"Calls\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tCall\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tMinutes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{\n\t\t\t\tAttrs: moja.Attrs(templ.Attributes{\"id\": \"example-rows\"}, moja.Stream(moja.StreamOptions{})),\n\t\t\t}) {\n\t\t\t\tfor _, call := range t.calls {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{Enter: call.isNew, Attrs: tableCallAttrs(call)}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Call %v\", call.id) }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(call.minutes) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc tableCallAttrs(c tableCall) templ.Attributes {\n\tattrs := templ.Attributes{\"id\": fmt.Sprintf(\"enter-call-%d\", c.id)}\n\tif c.isNew {\n\t\treturn moja.Attrs(attrs, moja.StreamAt(0))\n\t}\n\treturn attrs\n}\n",
+  "footer": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tableFooter() {\n\t<div id=\"example\" class=\"w-full max-w-lg\">\n\t\t@ui.Table(ui.TableProps{Label: \"Recent invoices\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"w-[100px]\"}) {\n\t\t\t\t\t\tInvoice\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tAmount\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, line := range tableLines {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ line[0] }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ line[1] }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableFooter(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\tTotal\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t750.00\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nvar tableLines = [][2]string{\n\t{\"INV001\", \"250.00\"},\n\t{\"INV002\", \"150.00\"},\n\t{\"INV003\", \"350.00\"},\n}\n",
+  "looks": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl tableLooks() {\n\t<div id=\"example\" class=\"w-full max-w-lg overflow-hidden rounded-md border\">\n\t\t@ui.Table(ui.TableProps{\n\t\t\tSize:           \"sm\",\n\t\t\tStriped:        true,\n\t\t\tSticky:         true,\n\t\t\tLines:          \"none\",\n\t\t\tContainerClass: \"max-h-56\",\n\t\t\tLabel:          \"Orders\",\n\t\t}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{Class: \"hover:bg-transparent\"}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"ps-4\"}) {\n\t\t\t\t\t\tOrder number\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"pe-4 text-end\"}) {\n\t\t\t\t\t\tAmount\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor n := 1; n <= 14; n++ {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"ps-4\"}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"A-%d\", 1040+n) }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"pe-4 text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"%d,000\", (n*37)%90+10) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl tableRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-md\">\n\t\t@ui.Table(ui.TableProps{Label: \"الفواتير\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tالفاتورة\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tالمبلغ\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t1042\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t12,000\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t1043\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t18,500\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "stream": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTableStream() Example {\n\treturn &tableStream{\n\t\tnext: 3,\n\t\tcalls: []tableCall{\n\t\t\t{id: 1, minutes: 4},\n\t\t\t{id: 2, minutes: 7},\n\t\t},\n\t}\n}\n\ntype tableCall struct {\n\tid, minutes int\n\tisNew       bool\n}\n\ntype tableStream struct {\n\tnext  int\n\tcalls []tableCall\n}\n\nfunc (t *tableStream) handle(e *Event) {\n\tif e.Name == \"add\" {\n\t\tn := t.next\n\t\tt.next++\n\t\tt.calls = []tableCall{{id: n, minutes: (n*3)%11 + 1}}\n\t}\n}\n\ntempl (t *tableStream) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-3\">\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\",\n\t\t\tSize:    \"sm\",\n\t\t\tClass:   \"justify-self-start\",\n\t\t\tAttrs:   moja.OnClick(moja.Post(\"add\")),\n\t\t}) {\n\t\t\tAdd a call\n\t\t}\n\t\t@ui.Table(ui.TableProps{Label: \"Calls\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{}) {\n\t\t\t\t\t\tCall\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\tMinutes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{\n\t\t\t\tAttrs: moja.Attrs(templ.Attributes{\"id\": \"example-rows\"}, moja.Stream(moja.StreamOptions{})),\n\t\t\t}) {\n\t\t\t\tfor _, call := range t.calls {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{Attrs: templ.Attributes{\"id\": fmt.Sprintf(\"call-%d\", call.id)}}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Call %v\", call.id) }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end tabular-nums\"}) {\n\t\t\t\t\t\t\t{ strconv.Itoa(call.minutes) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Table",
+   "call": "Table(p TableProps)",
+   "doc": "Table renders a <table> inside a horizontal scrolling container.",
+   "props": "TableProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the scrolling container and makes it focusable, so the arrow keys scroll a table wider than the screen."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "Size is the row height: sm, default or lg."
+    },
+    {
+     "name": "Striped",
+     "type": "bool",
+     "doc": "Striped shades every second row."
+    },
+    {
+     "name": "Lines",
+     "type": "string",
+     "doc": "Lines draws lines between rows (default), cells or none."
+    },
+    {
+     "name": "Sticky",
+     "type": "bool",
+     "doc": "Sticky keeps the heading in view while the rows scroll. Needs a height in ContainerClass."
+    },
+    {
+     "name": "ContainerClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableHeader",
+   "call": "TableHeader(p PartProps)",
+   "doc": "TableHeader renders <thead>.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableBody",
+   "call": "TableBody(p PartProps)",
+   "doc": "TableBody renders <tbody>.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableFooter",
+   "call": "TableFooter(p PartProps)",
+   "doc": "TableFooter renders <tfoot>.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableRow",
+   "call": "TableRow(p TableRowProps)",
+   "doc": "TableRow renders <tr>.",
+   "props": "TableRowProps",
+   "fields": [
+    {
+     "name": "Enter",
+     "type": "bool",
+     "doc": "Enter animates the row in when it is added. Set only on rows added after the initial render."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableHead",
+   "call": "TableHead(p PartProps)",
+   "doc": "TableHead renders <th>.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableCell",
+   "call": "TableCell(p PartProps)",
+   "doc": "TableCell renders <td>.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TableCaption",
+   "call": "TableCaption(p PartProps)",
+   "doc": "TableCaption renders <caption> below the table.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

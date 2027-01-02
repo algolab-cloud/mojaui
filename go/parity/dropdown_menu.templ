@@ -1,0 +1,89 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["dropdown_menu"] = func(name string) templ.Component {
+		switch name {
+		case "closed and open":
+			return dropdownMenuOpen()
+		case "icon trigger disabled":
+			return dropdownMenuIconDisabled()
+		case "link items":
+			return dropdownMenuLinkItems()
+		}
+		return nil
+	}
+}
+
+templ dropdownMenuOpen() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{
+		ID:           "dm",
+		Open:         true,
+		OnOpenChange: moja.Post("toggled"),
+		Class:        "me-2",
+	}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Class: "ms-1"}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				Open
+			}
+		}
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{
+			Side:        "top",
+			Align:       "end",
+			SideOffset:  new(8),
+			AlignOffset: -4,
+			Class:       "w-48",
+		}) {
+			@ui.DropdownMenuGroup(ui.PartProps{Class: "py-1"}) {
+				@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{Inset: true}) {
+					Account
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Inset: true, OnSelect: moja.Post("pick"), Value: "profile"}) {
+					Profile
+					@ui.DropdownMenuShortcut(ui.PartProps{}) {
+						⌘P
+					}
+				}
+				@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {
+					Disabled
+				}
+			}
+			@ui.DropdownMenuSeparator(ui.PartProps{})
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive", OnSelect: moja.Post("del"), Value: "rm"}) {
+				Delete
+			}
+		}
+	}
+}
+
+templ dropdownMenuIconDisabled() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: "dm-icon"}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "Actions", Disabled: true, Class: "size-8"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+				One
+			}
+		}
+	}
+}
+
+templ dropdownMenuLinkItems() {
+	@ui.DropdownMenu(ui.DropdownMenuProps{ID: "dm-links", RemountOn: []any{"a", "b"}}) {
+		@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: "Links"})
+		@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/home", Value: "home"}) {
+				Home
+			}
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "/items?p=2", Inset: true}) {
+				Next
+			}
+			@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/file.txt", Variant: "destructive", Disabled: true}) {
+				Download
+			}
+		}
+	}
+}

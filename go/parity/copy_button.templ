@@ -1,0 +1,20 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["copy_button"] = func(name string) templ.Component {
+		switch name {
+		case "icon":
+			return ui.CopyButton(ui.CopyButtonProps{ID: "c", Value: "a b"})
+		case "label":
+			return ui.CopyButton(ui.CopyButtonProps{ID: "c", Value: "a b", ShowLabel: true})
+		case "own words":
+			return ui.CopyButton(ui.CopyButtonProps{
+				ID: "c", Value: "a", Label: "Copy it", CopiedLabel: "Done", FailedLabel: "No",
+				Variant: "outline", Size: "icon-lg", Class: "size-12", Disabled: true,
+			})
+		}
+		return nil
+	}
+}

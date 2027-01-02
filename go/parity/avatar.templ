@@ -1,0 +1,71 @@
+package parity
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["avatar"] = func(name string) templ.Component {
+		switch {
+		case strings.HasPrefix(name, "ring "):
+			return avatarRing(strings.TrimPrefix(name, "ring "))
+		case strings.HasPrefix(name, "group spread "):
+			return avatarGroupSpread(strings.TrimPrefix(name, "group spread "))
+		case name == "hover grow":
+			return avatarHoverGrow()
+		case name == "decorative image":
+			return avatarDecorativeImage()
+		case name == "custom status label":
+			return avatarCustomStatus()
+		}
+		return nil
+	}
+}
+
+templ avatarRing(ring string) {
+	@ui.Avatar(ui.AvatarProps{Ring: ring}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			AJ
+		}
+	}
+}
+
+templ avatarGroupSpread(spacing string) {
+	@ui.AvatarGroup(ui.AvatarGroupProps{Spacing: spacing, Hover: "spread"}) {
+		@ui.Avatar(ui.AvatarProps{}) {
+			@ui.AvatarFallback(ui.PartProps{}) {
+				AJ
+			}
+		}
+		@ui.AvatarGroupCount(ui.PartProps{}) {
+			+2
+		}
+	}
+}
+
+templ avatarHoverGrow() {
+	@ui.Avatar(ui.AvatarProps{Hover: "grow", Size: "lg"}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			AJ
+		}
+	}
+}
+
+templ avatarDecorativeImage() {
+	@ui.Avatar(ui.AvatarProps{}) {
+		@ui.AvatarImage(ui.AvatarImageProps{Src: "/img/a(1).png", Alt: ""})
+		@ui.AvatarFallback(ui.PartProps{}) {
+			AJ
+		}
+	}
+}
+
+templ avatarCustomStatus() {
+	@ui.Avatar(ui.AvatarProps{Status: "away", StatusLabel: "In a meeting", Shape: "square", Pulse: true}) {
+		@ui.AvatarFallback(ui.PartProps{}) {
+			BM
+		}
+	}
+}

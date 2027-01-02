@@ -1,0 +1,224 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerBasic() Example { return &datePickerBasic{} }\n\ntype datePickerBasic struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (d *datePickerBasic) tick(n int) { d.count = n }\n\nfunc (d *datePickerBasic) handle(e *Event) {\n\tif e.Name == \"changed\" {\n\t\td.value = e.get(\"value\")\n\t\td.changes++\n\t}\n}\n\ntempl (d *datePickerBasic) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\tControl:  ui.Control{ID: \"date-picker-basic\", Name: \"due\", Value: d.value},\n\t\t\tLabel:    \"Due date\",\n\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\tClass:    \"w-[240px]\",\n\t\t})\n\t\t<span id=\"date-picker-basic-value\" class=\"sr-only\">{ d.value }</span>\n\t\t<span id=\"date-picker-basic-changes\" class=\"sr-only\">{ strconv.Itoa(d.changes) }</span>\n\t\t<span id=\"date-picker-basic-tick\" class=\"sr-only\">{ strconv.Itoa(d.count) }</span>\n\t</div>\n}\n",
+  "birthday": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerBirthday() Example { return &datePickerBirthday{} }\n\ntype datePickerBirthday struct {\n\tvalue   string\n\tchanges int\n}\n\nfunc (d *datePickerBirthday) handle(e *Event) {\n\tif e.Name == \"changed\" {\n\t\td.value = e.get(\"born_on\")\n\t\td.changes++\n\t}\n}\n\ntempl (d *datePickerBirthday) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t<form id=\"birthday-lists-form\" { moja.On(\"change\", moja.Post(\"changed\"))... }>\n\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\tControl: ui.Control{ID: \"birthday\", Name: \"born_on\", Value: d.value},\n\t\t\t\tMin:     \"1925-03-10\",\n\t\t\t\tMax:     \"2008-10-16\",\n\t\t\t\tCaption: \"dropdown\",\n\t\t\t\tLabel:   \"Date of birth\",\n\t\t\t\tClass:   \"w-[240px]\",\n\t\t\t})\n\t\t</form>\n\t\t<p id=\"birthday-changes\" class=\"text-sm text-muted-foreground\">{ strconv.Itoa(d.changes) }</p>\n\t</div>\n}\n",
+  "date_time": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerDateTime() Example { return &datePickerDateTime{value: \"2026-10-16T14:30\"} }\n\ntype datePickerDateTime struct {\n\tvalue string\n}\n\nfunc (d *datePickerDateTime) handle(e *Event) {\n\tif e.Name == \"changed\" {\n\t\td.value = e.get(\"value\")\n\t}\n}\n\ntempl (d *datePickerDateTime) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:    \"date-picker-time\",\n\t\t\tName:  \"at\",\n\t\t\tLabel: \"Delivery\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.Field(field) {\n\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\tControl:  ui.Control{ID: field.Control().ID, Name: field.Control().Name, Value: d.value, Invalid: field.Control().Invalid, DescribedBy: field.Control().DescribedBy},\n\t\t\t\tTime:     true,\n\t\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\t\tClass:    \"w-[260px]\",\n\t\t\t})\n\t\t}\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tSent to the server:\n\t\t\t<code id=\"date-picker-time-value\" class=\"font-mono text-foreground\">{ d.value }</code>\n\t\t</p>\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerForm() Example { return &datePickerForm{} }\n\ntype datePickerForm struct {\n\tname     string\n\tbirthday string\n\tform     url.Values\n\tshowErr  bool\n}\n\nfunc (d *datePickerForm) handle(e *Event) {\n\td.name = e.get(\"person[name]\")\n\td.birthday = e.get(\"person[birthday]\")\n\td.form = e.Form\n\tswitch e.Name {\n\tcase \"validate\":\n\t\td.showErr = moja.Used(e.Form, \"person[birthday]\") && d.birthday == \"\"\n\tcase \"save\":\n\t\td.showErr = d.birthday == \"\"\n\t}\n}\n\ntempl (d *datePickerForm) view() {\n\t{{\n\t\tnameField := ui.FieldProps{\n\t\t\tID:    \"person_name\",\n\t\t\tName:  \"person[name]\",\n\t\t\tValue: d.name,\n\t\t\tLabel: \"Name\",\n\t\t}\n\t\tbdayField := ui.FieldProps{\n\t\t\tID:          \"person_birthday\",\n\t\t\tName:        \"person[birthday]\",\n\t\t\tValue:       d.birthday,\n\t\t\tLabel:       \"Date of birth\",\n\t\t\tDescription: \"Your date of birth is used to calculate your age.\",\n\t\t}\n\t\tif d.showErr {\n\t\t\tbdayField.Errors = []string{\"can't be blank\"}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"p-6\">\n\t\t<form\n\t\t\tid=\"birthday-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid w-full max-w-sm gap-6\"\n\t\t>\n\t\t\t@ui.Field(nameField) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: nameField.Control(), Attrs: templ.Attributes{\"placeholder\": \"Your name\"}})\n\t\t\t}\n\t\t\t@ui.Field(bdayField) {\n\t\t\t\t@ui.DatePicker(ui.DatePickerProps{Control: bdayField.Control(), Max: \"2026-12-31\"})\n\t\t\t}\n\t\t\t<div>\n\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", ID: \"birthday-save\"}) {\n\t\t\t\t\tSave\n\t\t\t\t}\n\t\t\t</div>\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tDate on the server:\n\t\t\t\t<span id=\"birthday-chosen\" class=\"font-medium text-foreground\">\n\t\t\t\t\t{ d.birthday }\n\t\t\t\t</span>\n\t\t\t</p>\n\t\t</form>\n\t</div>\n}\n",
+  "linked": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerLinked() Example { return &datePickerLinked{from: \"2026-10-05\", to: \"2026-10-25\"} }\n\ntype datePickerLinked struct {\n\tfrom, to string\n\tcount    int\n}\n\nfunc (d *datePickerLinked) tick(n int) { d.count = n }\n\nfunc (d *datePickerLinked) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"range\":\n\t\td.from = datePickerValidISO(e.get(\"start\"))\n\t\td.to = datePickerValidISO(e.get(\"end\"))\n\tcase \"move\":\n\t\td.from = \"2026-10-20\"\n\t}\n}\n\ntempl (d *datePickerLinked) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t<form id=\"linked-form\" { moja.On(\"change\", moja.Post(\"range\"))... } class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\tControl: ui.Control{ID: \"linked-start\", Name: \"start\", Value: d.from},\n\t\t\t\tMax:     d.to,\n\t\t\t\tLabel:   \"From\",\n\t\t\t\tClass:   \"w-[240px]\",\n\t\t\t})\n\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\tControl: ui.Control{ID: \"linked-end\", Name: \"end\", Value: d.to},\n\t\t\t\tMin:     d.from,\n\t\t\t\tLabel:   \"To\",\n\t\t\t\tClass:   \"w-[240px]\",\n\t\t\t})\n\t\t</form>\n\t\t@ui.Button(ui.ButtonProps{\n\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"linked-move\",\n\t\t\tAttrs: moja.OnClick(moja.Post(\"move\")),\n\t\t}) {\n\t\t\tStart on October 20\n\t\t}\n\t\t<p id=\"linked-state\" data-tick={ strconv.Itoa(d.count) } class=\"text-sm text-muted-foreground\">{ d.from } { d.to }</p>\n\t</div>\n}\n\nfunc datePickerValidISO(s string) string {\n\tif _, err := time.Parse(\"2006-01-02\", s); err == nil && len(s) == 10 {\n\t\treturn s\n\t}\n\treturn \"\"\n}\n",
+  "periods": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerPeriods() Example { return &datePickerPeriods{} }\n\ntype datePickerPeriods struct {\n\tvalues  []string\n\tdisplay string\n}\n\nfunc (d *datePickerPeriods) handle(e *Event) {\n\tif e.Name == \"changed\" {\n\t\tif pair := e.all(\"value\"); len(pair) == 2 {\n\t\t\td.values = pair\n\t\t\td.display = fmt.Sprintf(\"[%q, %q]\", pair[0], pair[1])\n\t\t} else {\n\t\t\td.values = nil\n\t\t\td.display = \"nil\"\n\t\t}\n\t}\n}\n\ntempl (d *datePickerPeriods) view() {\n\t{{\n\t\tdisplay := d.display\n\t\tif display == \"\" {\n\t\t\tdisplay = \"nil\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\tControl:  ui.Control{ID: \"date-picker-periods\", Name: \"period\"},\n\t\t\tMode:     \"range\",\n\t\t\tValues:   d.values,\n\t\t\tLabel:    \"Report period\",\n\t\t\tPeriods:  []string{\"today\", \"last_7_days\", \"last_30_days\", \"this_month\", \"last_month\", \"this_year\"},\n\t\t\tToday:    \"2026-10-16\",\n\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\tClass:    \"w-[280px]\",\n\t\t\tPresets: []ui.DatePickerPreset{\n\t\t\t\t{Values: []string{\"2026-07-01\", \"2026-09-30\"}, Content: datePickerText(\"Third quarter\")},\n\t\t\t},\n\t\t})\n\t\t<span id=\"date-picker-periods-value\" class=\"sr-only\">{ display }</span>\n\t</div>\n}\n\ntempl datePickerText(s string) {\n\t{ s }\n}\n",
+  "presets": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerPresets() Example { return &datePickerPresets{} }\n\ntype datePickerPresets struct {\n\tvalue string\n}\n\nfunc (d *datePickerPresets) handle(e *Event) {\n\tif e.Name == \"changed\" {\n\t\td.value = e.get(\"value\")\n\t}\n}\n\ntempl (d *datePickerPresets) view() {\n\t{{ today := moja.Now(ctx) }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\tControl:   ui.Control{ID: \"date-picker-presets\", Name: \"due\", Value: d.value},\n\t\t\tLabel:     \"Due date\",\n\t\t\tShowToday: true,\n\t\t\tOnChange:  moja.Post(\"changed\"),\n\t\t\tClass:     \"w-[240px]\",\n\t\t\tPresets: []ui.DatePickerPreset{\n\t\t\t\t{Value: today.AddDate(0, 0, 1).Format(\"2006-01-02\"), Content: datePickerText(\"Tomorrow\")},\n\t\t\t\t{Value: today.AddDate(0, 0, 3).Format(\"2006-01-02\"), Content: datePickerText(\"In 3 days\")},\n\t\t\t\t{Value: today.AddDate(0, 0, 7).Format(\"2006-01-02\"), Content: datePickerText(\"In a week\")},\n\t\t\t},\n\t\t})\n\t\t<span id=\"date-picker-presets-value\" class=\"sr-only\">{ d.value }</span>\n\t</div>\n}\n\ntempl datePickerText(s string) {\n\t{ s }\n}\n",
+  "range": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerRange() Example {\n\treturn &datePickerRange{\n\t\tvalues:  []string{\"2026-10-12\", \"2026-10-16\"},\n\t\tdisplay: \"{~D[2026-10-12], ~D[2026-10-16]}\",\n\t}\n}\n\ntype datePickerRange struct {\n\tvalues  []string\n\tdisplay string\n\tcount   int\n}\n\nfunc (d *datePickerRange) tick(n int) { d.count = n }\n\nfunc (d *datePickerRange) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"changed\":\n\t\tif pair := e.all(\"value\"); len(pair) == 2 {\n\t\t\td.values = pair\n\t\t\td.display = fmt.Sprintf(\"[%q, %q]\", pair[0], pair[1])\n\t\t} else {\n\t\t\td.values = nil\n\t\t\td.display = \"nil\"\n\t\t}\n\tcase \"extend\":\n\t\td.values = []string{\"2026-10-12\", \"2026-11-02\"}\n\t\td.display = \"{~D[2026-10-12], ~D[2026-11-02]}\"\n\t}\n}\n\ntempl (d *datePickerRange) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\" data-tick={ strconv.Itoa(d.count) }>\n\t\t<div class=\"flex flex-wrap items-center gap-2\">\n\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\tControl:  ui.Control{ID: \"date-picker-range\", Name: \"stay\"},\n\t\t\t\tMode:     \"range\",\n\t\t\t\tValues:   d.values,\n\t\t\t\tLabel:    \"Dates of the stay\",\n\t\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\t\tClass:    \"w-[280px]\",\n\t\t\t})\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"date-picker-range-extend\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"extend\")),\n\t\t\t}) {\n\t\t\t\tStay until November 2\n\t\t\t}\n\t\t</div>\n\t\t<span id=\"date-picker-range-value\" class=\"sr-only\">{ d.display }</span>\n\t</div>\n}\n",
+  "range_form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerRangeForm() Example { return &datePickerRangeForm{} }\n\ntype datePickerRangeForm struct {\n\tfrom, to  string\n\tsavedFrom string\n\tsavedTo   string\n\thasSaved  bool\n\tshowError bool\n}\n\nfunc (d *datePickerRangeForm) handle(e *Event) {\n\td.from = e.get(\"leave[starts_on]\")\n\td.to = e.get(\"leave[ends_on]\")\n\tswitch e.Name {\n\tcase \"validate\":\n\t\td.hasSaved = false\n\t\td.showError = moja.Used(e.Form, \"leave[starts_on]\") && d.from == \"\"\n\tcase \"save\":\n\t\td.showError = d.from == \"\"\n\t\tif !d.showError {\n\t\t\td.savedFrom, d.savedTo, d.hasSaved = d.from, d.to, true\n\t\t} else {\n\t\t\td.hasSaved = false\n\t\t}\n\t}\n}\n\ntempl (d *datePickerRangeForm) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"leave_starts_on\",\n\t\t\tName:        \"leave[starts_on]\",\n\t\t\tValue:       d.from,\n\t\t\tLabel:       \"Leave\",\n\t\t\tDescription: \"At most 21 days at a time.\",\n\t\t}\n\t\tif d.showError {\n\t\t\tfield.Errors = []string{\"Choose the days you are away.\"}\n\t\t}\n\t\tvar vals []string\n\t\tif d.from != \"\" && d.to != \"\" {\n\t\t\tvals = []string{d.from, d.to}\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"p-6\">\n\t\t<form\n\t\t\tid=\"range-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"flex w-full max-w-sm flex-col gap-6\"\n\t\t>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\t\t\tControl: field.Control(),\n\t\t\t\t\tMode:    \"range\",\n\t\t\t\t\tEndName: \"leave[ends_on]\",\n\t\t\t\t\tValues:  vals,\n\t\t\t\t\tMaxDays: new(21),\n\t\t\t\t})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", ID: \"range-form-save\", Class: \"self-start\"}) {\n\t\t\t\tAsk for leave\n\t\t\t}\n\t\t\tif d.hasSaved {\n\t\t\t\t<p id=\"range-form-saved\" role=\"status\" class=\"text-sm text-muted-foreground\">\n\t\t\t\t\t{ d.savedFrom } – { d.savedTo }\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl datePickerRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex justify-center p-6\">\n\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\tControl: ui.Control{ID: \"date-picker-rtl\", Name: \"due\", Value: \"2027-03-10\"},\n\t\t\tLabel:   \"Due date\",\n\t\t\tClass:   \"w-60\",\n\t\t})\n\t</div>\n}\n",
+  "server_value": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDatePickerServerValue() Example { return &datePickerServerValue{value: \"2026-10-16\"} }\n\ntype datePickerServerValue struct {\n\tvalue          string\n\tchanges, count int\n}\n\nfunc (d *datePickerServerValue) tick(n int) { d.count = n }\n\nfunc (d *datePickerServerValue) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"set\":\n\t\td.value = e.get(\"date\")\n\tcase \"changed\":\n\t\td.value = e.get(\"value\")\n\t\td.changes++\n\t}\n}\n\ntempl (d *datePickerServerValue) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4 p-6\">\n\t\t@ui.DatePicker(ui.DatePickerProps{\n\t\t\tControl:  ui.Control{ID: \"date-picker-server\", Name: \"due\", Value: d.value},\n\t\t\tLabel:    \"Due date\",\n\t\t\tOnChange: moja.Post(\"changed\"),\n\t\t\tClass:    \"w-[240px]\",\n\t\t})\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"date-picker-server-set\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-date\": \"2026-10-31\"}),\n\t\t\t}) {\n\t\t\t\tChoose October 31\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"date-picker-server-december\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-date\": \"2026-12-05\"}),\n\t\t\t}) {\n\t\t\t\tChoose December 5\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tVariant: \"outline\", Size: \"sm\", ID: \"date-picker-server-clear\",\n\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"set\")), templ.Attributes{\"phx-value-date\": \"\"}),\n\t\t\t}) {\n\t\t\t\tClear\n\t\t\t}\n\t\t</div>\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tValue on the server:\n\t\t\t<span id=\"date-picker-server-value\" class=\"font-medium text-foreground\">{ d.value }</span>\n\t\t\t<span id=\"date-picker-server-changes\" class=\"sr-only\">{ strconv.Itoa(d.changes) }</span>\n\t\t\t<span id=\"date-picker-server-tick\" class=\"sr-only\">{ strconv.Itoa(d.count) }</span>\n\t\t</p>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "DatePicker",
+   "call": "DatePicker(p DatePickerProps)",
+   "doc": "DatePicker renders a button that opens a calendar popover to pick a date, range, or date and time.",
+   "props": "DatePickerProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is the trigger button's id. Required."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Mode",
+     "type": "string",
+     "doc": "\"single\" (default) or \"range\"."
+    },
+    {
+     "name": "EndName",
+     "type": "string",
+     "doc": "EndName is the hidden input name for the last day of a range. When empty and Control.Name is set, names default to name+\"[from]\" and name+\"[to]\"."
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values holds two ISO dates for range mode."
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": "Placeholder is shown when no date is chosen."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the visually hidden accessible name when no visible label names the field."
+    },
+    {
+     "name": "Min",
+     "type": "string",
+     "doc": "Min and Max bound the selectable ISO dates."
+    },
+    {
+     "name": "Max",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Unavailable",
+     "type": "[]string",
+     "doc": "Unavailable lists ISO dates that cannot be chosen."
+    },
+    {
+     "name": "Months",
+     "type": "int",
+     "doc": "Months is how many months are shown side by side (defaults to 1, or 2 in range mode)."
+    },
+    {
+     "name": "MinDays",
+     "type": "*int",
+     "doc": "MinDays and MaxDays limit the length of a range, both ends counted."
+    },
+    {
+     "name": "MaxDays",
+     "type": "*int",
+     "doc": ""
+    },
+    {
+     "name": "Periods",
+     "type": "[]string",
+     "doc": "Periods adds ready-made range buttons: today, yesterday, last_7_days, last_30_days, this_month, last_month, this_year."
+    },
+    {
+     "name": "Time",
+     "type": "bool",
+     "doc": "Time adds a time input under the calendar (not valid with mode=\"range\")."
+    },
+    {
+     "name": "DefaultTime",
+     "type": "string",
+     "doc": "DefaultTime is the time used when Time is true and no time was given (default \"09:00\")."
+    },
+    {
+     "name": "Caption",
+     "type": "string",
+     "doc": "\"label\" (default) or \"dropdown\"."
+    },
+    {
+     "name": "WeekStartsOn",
+     "type": "*int",
+     "doc": "WeekStartsOn is 0 (Sunday) through 6 (Saturday); nil follows the locale."
+    },
+    {
+     "name": "Locale",
+     "type": "string",
+     "doc": "Locale overrides the language for screen-reader day labels."
+    },
+    {
+     "name": "Today",
+     "type": "string",
+     "doc": "Today pins today's ISO date."
+    },
+    {
+     "name": "ShowToday",
+     "type": "bool",
+     "doc": "ShowToday adds a \"Today\" preset button above the calendar."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "\"default\" (h-9) or \"sm\" (h-8)."
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "\"bottom\" (default), \"top\", \"right\", or \"left\"."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "\"start\" (default), \"center\", or \"end\"."
+    },
+    {
+     "name": "Required",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Presets",
+     "type": "[]DatePickerPreset",
+     "doc": "Presets are custom shortcut buttons."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged into the trigger button; ContentClass into the popup."
+    },
+    {
+     "name": "ContentClass",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the wrapper, except aria-describedby and aria-invalid which go on the trigger."
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "DatePickerPreset",
+   "doc": "DatePickerPreset is a shortcut button shown above (or beside, in range mode) the calendar.",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": "Value is an ISO date (\"2026-10-23\") for single mode."
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values is two ISO dates ([from, to]) for range mode."
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

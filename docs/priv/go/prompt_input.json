@@ -1,0 +1,122 @@
+{
+ "examples": {
+  "demo": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputDemo() Example { return &promptInputDemo{} }\n\ntype promptInputDemo struct {\n\tbusy bool\n\tturn int\n\tsaid string\n\tweb  bool\n}\n\nfunc (d *promptInputDemo) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"ask\":\n\t\td.turn++\n\t\td.busy = true\n\t\td.said = fmt.Sprintf(\"Sent: %v\", e.get(\"prompt\"))\n\t\te.after(4000*time.Millisecond, \"answered\", map[string]any{\"turn\": d.turn})\n\tcase \"answered\":\n\t\tif d.busy && e.int(\"turn\") == d.turn {\n\t\t\td.busy = false\n\t\t\td.said = \"The answer is ready.\"\n\t\t}\n\tcase \"web\":\n\t\td.web = !d.web\n\tcase \"stop\":\n\t\td.busy = false\n\t\td.said = \"The answer was stopped.\"\n\t}\n}\n\ntempl (d *promptInputDemo) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-3\">\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:     ui.Control{ID: \"example-ask\"},\n\t\t\tOnSubmit:    moja.Post(\"ask\"),\n\t\t\tOnStop:      moja.Post(\"stop\"),\n\t\t\tBusy:        d.busy,\n\t\t\tPlaceholder: \"Ask for a report, a letter, a list…\",\n\t\t\tTools:       promptInputDemoTools(d.web),\n\t\t})\n\t\t<p role=\"status\" class=\"min-h-5 text-sm wrap-break-word text-muted-foreground\">{ d.said }</p>\n\t</div>\n}\n\ntempl promptInputDemoTools(web bool) {\n\t@ui.InputGroupButton(ui.InputGroupButtonProps{\n\t\tSize:  \"sm\",\n\t\tClass: \"aria-pressed:bg-accent aria-pressed:text-accent-foreground\",\n\t\tAttrs: moja.Attrs(\n\t\t\ttempl.Attributes{\"aria-pressed\": strconv.FormatBool(web)},\n\t\t\tmoja.OnClick(moja.Post(\"web\")),\n\t\t),\n\t}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"globe\"})\n\t\tSearch the web\n\t}\n}\n",
+  "edit": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputEdit() Example { return &promptInputEdit{} }\n\ntype promptInputEdit struct {\n\tedited  bool\n\tmessage string\n\tediting string\n}\n\nfunc (p *promptInputEdit) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"edit\":\n\t\tmsg := p.message\n\t\tif !p.edited {\n\t\t\tmsg = \"Order 20 bags of cement\"\n\t\t}\n\t\tp.editing = msg\n\tcase \"ask\":\n\t\tp.edited = true\n\t\tp.message = e.get(\"prompt\")\n\t\tp.editing = \"\"\n\t}\n}\n\ntempl (p *promptInputEdit) view() {\n\t{{\n\t\tmsg := p.message\n\t\tif !p.edited {\n\t\t\tmsg = \"Order 20 bags of cement\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-4\">\n\t\t@ui.Message(ui.MessageProps{Align: \"end\"}) {\n\t\t\t@ui.MessageContent(ui.PartProps{}) {\n\t\t\t\t@ui.Bubble(ui.BubbleProps{Variant: \"muted\"}) {\n\t\t\t\t\t@ui.BubbleContent(ui.BubbleContentProps{Attrs: templ.Attributes{\"id\": \"example-message\"}}) {\n\t\t\t\t\t\t{ msg }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.MessageFooter(ui.PartProps{Class: \"px-0\"}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\tVariant: \"ghost\",\n\t\t\t\t\t\tSize:    \"icon-sm\",\n\t\t\t\t\t\tLabel:   \"Change this message\",\n\t\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"edit\").Then(moja.Focus(\"#example-ask-text\"))),\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"pencil\"})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-ask\", Value: p.editing},\n\t\t\tOnSubmit: moja.Post(\"ask\"),\n\t\t})\n\t</div>\n}\n",
+  "files": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputFiles() Example {\n\treturn &promptInputFiles{\n\t\tfiles: moja.NewUpload(moja.UploadOptions{\n\t\t\tName:        \"files\",\n\t\t\tAccept:      []string{\".png\", \".jpg\", \".jpeg\", \".txt\", \".pdf\"},\n\t\t\tMaxEntries:  3,\n\t\t\tMaxFileSize: 200_000,\n\t\t\tAuto:        true,\n\t\t}),\n\t}\n}\n\ntype promptInputFiles struct {\n\tfiles *moja.Upload\n\tsent  string\n}\n\nfunc (p *promptInputFiles) uploads() []*moja.Upload { return []*moja.Upload{p.files} }\n\nfunc (p *promptInputFiles) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"remove\":\n\t\tp.files.Cancel(e.get(\"ref\"))\n\tcase \"ask\":\n\t\tvar names []string\n\t\tfor _, f := range p.files.Files() {\n\t\t\tnames = append(names, f.Name)\n\t\t}\n\t\tp.files.Close()\n\t\tif len(names) == 0 {\n\t\t\tp.sent = \"Sent without files.\"\n\t\t} else {\n\t\t\tp.sent = fmt.Sprintf(\"Sent with %v.\", strings.Join(names, \", \"))\n\t\t}\n\t}\n}\n\ntempl (p *promptInputFiles) view() {\n\t{{\n\t\tvar header templ.Component\n\t\tif len(p.files.Entries) > 0 {\n\t\t\theader = promptInputFilesHeader(p.files.Entries)\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-3\">\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:    ui.Control{ID: \"example-ask\"},\n\t\t\tOnSubmit:   moja.Post(\"ask\"),\n\t\t\tOnChange:   moja.Post(\"change\"),\n\t\t\tAllowEmpty: len(p.files.Entries) > 0,\n\t\t\tHeader:     header,\n\t\t\tTools:      promptInputFilesTools(p.files),\n\t\t\tAttrs:      templ.Attributes{\"phx-drop-target\": p.files.ID},\n\t\t})\n\t\t<p role=\"status\" class=\"min-h-5 text-sm wrap-break-word text-muted-foreground\">\n\t\t\tif p.files.Err() != nil {\n\t\t\t\tThree files at most.\n\t\t\t} else {\n\t\t\t\t{ p.sent }\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n\nfunc promptInputFileState(e *moja.UploadEntry) string {\n\tswitch {\n\tcase e.Err != nil:\n\t\treturn \"error\"\n\tcase e.Done:\n\t\treturn \"done\"\n\tdefault:\n\t\treturn \"uploading\"\n\t}\n}\n\nfunc promptInputFileNote(ctx context.Context, e *moja.UploadEntry) string {\n\tswitch {\n\tcase errors.Is(e.Err, moja.ErrTooLarge):\n\t\treturn \"The file is larger than 200 KB\"\n\tcase e.Err != nil:\n\t\treturn \"This kind of file is not allowed\"\n\tcase e.Done:\n\t\treturn \"Ready\"\n\tdefault:\n\t\treturn fmt.Sprintf(\"%d%%\", e.Progress())\n\t}\n}\n\ntempl promptInputFilesHeader(entries []*moja.UploadEntry) {\n\tfor _, entry := range entries {\n\t\t@ui.Attachment(ui.AttachmentProps{\n\t\t\tID:    \"example-file-\" + entry.Ref,\n\t\t\tSize:  \"xs\",\n\t\t\tState: promptInputFileState(entry),\n\t\t}) {\n\t\t\t@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t}\n\t\t\t@ui.AttachmentContent(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentTitle(ui.PartProps{}) {\n\t\t\t\t\t{ entry.Name }\n\t\t\t\t}\n\t\t\t\t@ui.AttachmentDescription(ui.PartProps{}) {\n\t\t\t\t\t{ promptInputFileNote(ctx, entry) }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.AttachmentActions(ui.PartProps{}) {\n\t\t\t\t@ui.AttachmentAction(ui.AttachmentActionProps{\n\t\t\t\t\tLabel: fmt.Sprintf(\"Remove %v\", entry.Name),\n\t\t\t\t\tAttrs: moja.Attrs(moja.OnClick(moja.Post(\"remove\")), templ.Attributes{\"phx-value-ref\": entry.Ref}),\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n\ntempl promptInputFilesTools(u *moja.Upload) {\n\t{{ btnCls, _ := ui.ButtonClasses(\"ghost\", \"icon-sm\") }}\n\t@moja.FileInput(u, templ.Attributes{\"class\": \"peer sr-only\"})\n\t<label\n\t\tfor={ u.ID }\n\t\tclass={ moja.CN(btnCls, \"cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring\") }\n\t>\n\t\t@ui.Icon(ui.IconProps{Name: \"paperclip\"})\n\t\t<span class=\"sr-only\">Add files</span>\n\t</label>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputForm() Example { return &promptInputForm{} }\n\ntype promptInputForm struct {\n\tquestion string\n\tsent     bool\n}\n\nfunc (f *promptInputForm) handle(e *Event) {\n\tq := e.get(\"chat[question]\")\n\tswitch e.Name {\n\tcase \"change\":\n\t\tf.question = q\n\t\tf.sent = false\n\tcase \"ask\":\n\t\tif utf8.RuneCountInString(q) <= 80 {\n\t\t\tf.question = \"\"\n\t\t\tf.sent = true\n\t\t} else {\n\t\t\tf.question = q\n\t\t}\n\t}\n}\n\ntempl (f *promptInputForm) view() {\n\t{{\n\t\tleft := 80 - utf8.RuneCountInString(f.question)\n\t\tinvalid := left < 0\n\t\tstatusCls := \"text-muted-foreground\"\n\t\tif invalid {\n\t\t\tstatusCls = \"text-destructive\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-2\">\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl: ui.Control{\n\t\t\t\tID:      \"example-ask\",\n\t\t\t\tName:    \"chat[question]\",\n\t\t\t\tValue:   f.question,\n\t\t\t\tInvalid: invalid,\n\t\t\t},\n\t\t\tOnSubmit:    moja.Post(\"ask\"),\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tPlaceholder: \"A short question\",\n\t\t})\n\t\t<p id=\"example-left\" role=\"status\" class={ moja.CN(\"text-sm\", statusCls) }>\n\t\t\tif f.sent {\n\t\t\t\tSent.\n\t\t\t} else if left < 0 {\n\t\t\t\t{ fmt.Sprintf(\"Too long by %v\", -left) }\n\t\t\t} else if left <= 20 {\n\t\t\t\t{ fmt.Sprintf(\"%v left\", left) }\n\t\t\t} else {\n\t\t\t\tUp to 80 characters\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "rtl": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputRtl() Example { return &promptInputRTL{} }\n\ntype promptInputRTL struct{}\n\nfunc (r *promptInputRTL) handle(*Event) {}\n\ntempl (r *promptInputRTL) view() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-lg\">\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:     ui.Control{ID: \"example-ask\"},\n\t\t\tOnSubmit:    moja.Post(\"ask\"),\n\t\t\tLabel:       \"رسالة\",\n\t\t\tPlaceholder: \"اكتب رسالة…\",\n\t\t\tSendLabel:   \"إرسال\",\n\t\t\tTools:       promptInputRTLTools(),\n\t\t})\n\t</div>\n}\n\ntempl promptInputRTLTools() {\n\t@ui.InputGroupButton(ui.InputGroupButtonProps{Size: \"icon-sm\", Label: \"إضافة ملف\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"paperclip\"})\n\t}\n}\n",
+  "states": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openPromptInputStates() Example { return &promptInputStates{} }\n\ntype promptInputStates struct{}\n\nfunc (s *promptInputStates) handle(*Event) {}\n\ntempl (s *promptInputStates) view() {\n\t<div id=\"example\" class=\"grid w-full max-w-lg gap-4\">\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-stop\"},\n\t\t\tOnSubmit: moja.Post(\"ask\"),\n\t\t\tOnStop:   moja.Post(\"stop\"),\n\t\t\tBusy:     true,\n\t\t\tLabel:    \"Message, can be stopped\",\n\t\t})\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:  ui.Control{ID: \"example-wait\"},\n\t\t\tOnSubmit: moja.Post(\"ask\"),\n\t\t\tBusy:     true,\n\t\t\tLabel:    \"Message, must wait\",\n\t\t})\n\t\t@ui.PromptInput(ui.PromptInputProps{\n\t\t\tControl:     ui.Control{ID: \"example-closed\", Disabled: true},\n\t\t\tOnSubmit:    moja.Post(\"ask\"),\n\t\t\tLabel:       \"Message, closed\",\n\t\t\tPlaceholder: \"This conversation is closed\",\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "PromptInput",
+   "call": "PromptInput(p PromptInputProps)",
+   "doc": "PromptInput renders the form around an InputGroup wired to the PromptInput hook.",
+   "props": "PromptInputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Placeholder",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit is required: the form submit event."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnStop",
+     "type": "moja.JS",
+     "doc": "OnStop is the click event for the stop button shown while Busy."
+    },
+    {
+     "name": "Busy",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "AllowEmpty",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Rows",
+     "type": "int",
+     "doc": "Rows is the starting line count. Defaults to 2."
+    },
+    {
+     "name": "SendLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "StopLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Header",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Tools",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": "Class is merged onto the inner InputGroup frame."
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the outer form element."
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

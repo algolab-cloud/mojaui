@@ -1,0 +1,242 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// RadioGroupOption is one radio button with its label in RadioGroupProps.Items.
+type RadioGroupOption struct {
+	Value       string
+	ID          string
+	Label       string
+	Description string
+	Icon        string
+	Disabled    bool
+	Class       string
+}
+
+// RadioGroupProps describes a group of native radio buttons.
+type RadioGroupProps struct {
+	Control
+	// Orientation: vertical or horizontal.
+	Orientation string
+	// Variant: default or card.
+	Variant string
+	// Size: default (16px), sm (14px) or lg (20px).
+	Size  string
+	Items []RadioGroupOption
+	Class string
+	Attrs templ.Attributes
+}
+
+var (
+	radioGroupStyles = moja.Variants{
+		Base: "",
+		Choices: []moja.Choice{
+			{Name: "orientation", Default: "vertical", Values: map[string]string{
+				"vertical":   "grid gap-3",
+				"horizontal": "flex flex-wrap items-center gap-x-6 gap-y-3",
+			}},
+		},
+	}
+
+	radioGroupItemSizes = map[string]string{"default": "", "sm": "size-3.5", "lg": "size-5"}
+	radioGroupDotSizes  = map[string]string{"default": "", "sm": "size-1.5", "lg": "size-2.5"}
+	radioGroupCardSizes = map[string]string{"default": "", "sm": "gap-2.5 rounded-md p-3", "lg": "gap-4 p-5"}
+)
+
+const (
+	radioGroupItemClass = "peer aspect-square size-4 shrink-0 appearance-none rounded-full border border-muted-foreground " +
+		"text-primary shadow-xs transition-[color,box-shadow] " +
+		"disabled:cursor-not-allowed disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"dark:bg-input/30 dark:aria-invalid:ring-destructive/40"
+
+	radioGroupDotClass = "pointer-events-none absolute inset-0 m-auto invisible size-2 scale-0 fill-primary " +
+		"transition-[scale,visibility] duration-(--motion-base) ease-enter " +
+		"peer-checked:visible peer-checked:scale-100"
+
+	radioGroupCardClass = "flex items-start gap-3 rounded-lg border p-4 leading-normal " +
+		"transition-colors has-[:checked]:border-primary has-[:checked]:bg-muted/50 " +
+		"has-[[aria-invalid=true]]:border-destructive has-disabled:cursor-not-allowed " +
+		"has-disabled:opacity-50 has-disabled:[&_input]:opacity-100"
+
+	radioGroupCardColumns = "grid items-stretch grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-3"
+)
+
+// RadioGroup is a set of native radio buttons where one can be chosen.
+func RadioGroup(p RadioGroupProps) templ.Component {
+	p.Orientation = or(p.Orientation, "vertical")
+	p.Variant = or(p.Variant, "default")
+	p.Size = or(p.Size, "default")
+	base, err := radioGroupStyles.Classes(p.Orientation)
+	switch {
+	case err != nil:
+		return failed(fmt.Errorf("RadioGroup: %w", err))
+	case p.ID == "":
+		return failed(errors.New("RadioGroup: needs an ID, so its items can have ids"))
+	case p.Variant != "default" && p.Variant != "card":
+		return failed(fmt.Errorf("RadioGroup %q: Variant %q must be default or card", p.ID, p.Variant))
+	case p.Size != "default" && p.Size != "sm" && p.Size != "lg":
+		return failed(fmt.Errorf("RadioGroup %q: Size %q must be default, sm or lg", p.ID, p.Size))
+	}
+	name := or(p.Name, p.ID)
+	classes := moja.CN(base, when(p.Variant == "card" && p.Orientation == "horizontal", radioGroupCardColumns), p.Class)
+	card := moja.CN(radioGroupCardClass, radioGroupCardSizes[p.Size])
+	return radioGroup(p, name, classes, card)
+}
+
+func radioGroupItemID(groupID string, item RadioGroupOption) string {
+	if item.ID != "" {
+		return item.ID
+	}
+	return groupID + "-" + item.Value
+}
+
+func radioGroupItemAttrs(itemID string, card, hasDesc bool) templ.Attributes {
+	attrs := templ.Attributes{}
+	if card {
+		attrs["aria-labelledby"] = itemID + "-label"
+	}
+	if hasDesc {
+		attrs["aria-describedby"] = itemID + "-description"
+	}
+	return attrs
+}
+
+templ radioGroup(p RadioGroupProps, name, classes, card string) {
+	<div
+		role="radiogroup"
+		id={ p.ID }
+		data-slot="radio-group"
+		data-orientation={ p.Orientation }
+		if p.Disabled {
+			aria-disabled="true"
+		}
+		if p.DescribedBy != "" {
+			aria-describedby={ p.DescribedBy }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		if p.Variant == "card" {
+			for _, item := range p.Items {
+				{{ itemID := radioGroupItemID(p.ID, item) }}
+				@Label(LabelProps{For: itemID, Slot: "radio-group-card", Class: moja.CN(card, item.Class)}) {
+					if item.Icon != "" {
+						@Icon(IconProps{Name: item.Icon, Class: "mt-0.5 size-4 text-muted-foreground"})
+					}
+					<span class="grid min-w-0 flex-1 gap-1">
+						<span id={ itemID + "-label" } class="text-sm leading-tight font-medium">
+							{ item.Label }
+						</span>
+						if item.Description != "" {
+							<span id={ itemID + "-description" } class="text-sm leading-normal font-normal text-muted-foreground">
+								{ item.Description }
+							</span>
+						}
+					</span>
+					@RadioGroupItem(RadioGroupItemProps{
+						ID:       itemID,
+						Name:     name,
+						Value:    item.Value,
+						Selected: p.Value,
+						Disabled: p.Disabled || item.Disabled,
+						Invalid:  p.Invalid,
+						Size:     p.Size,
+						Attrs:    radioGroupItemAttrs(itemID, true, item.Description != ""),
+					})
+				}
+			}
+		} else {
+			for _, item := range p.Items {
+				{{ itemID := radioGroupItemID(p.ID, item) }}
+				<div data-slot="radio-group-row" class={ moja.CN("flex items-start gap-3", item.Class) }>
+					@RadioGroupItem(RadioGroupItemProps{
+						ID:       itemID,
+						Name:     name,
+						Value:    item.Value,
+						Selected: p.Value,
+						Disabled: p.Disabled || item.Disabled,
+						Invalid:  p.Invalid,
+						Size:     p.Size,
+						Attrs:    radioGroupItemAttrs(itemID, false, item.Description != ""),
+					})
+					if item.Label != "" || item.Description != "" {
+						<div class="grid gap-1.5">
+							if item.Label != "" {
+								@Label(LabelProps{For: itemID}) {
+									{ item.Label }
+								}
+							}
+							if item.Description != "" {
+								<p id={ itemID + "-description" } class="text-sm leading-normal text-muted-foreground">
+									{ item.Description }
+								</p>
+							}
+						</div>
+					}
+				</div>
+			}
+		}
+		{ children... }
+	</div>
+}
+
+// RadioGroupItemProps describes one radio button inside a RadioGroup.
+type RadioGroupItemProps struct {
+	ID       string
+	Name     string
+	Value    string
+	Selected string
+	Checked  bool
+	Invalid  bool
+	// Size: default, sm or lg.
+	Size     string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// RadioGroupItem is one native radio button with its indicator dot.
+func RadioGroupItem(p RadioGroupItemProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	box, ok := radioGroupItemSizes[p.Size]
+	if !ok {
+		return failed(fmt.Errorf("RadioGroupItem: Size %q must be default, sm or lg", p.Size))
+	}
+	checked := p.Checked || (p.Selected != "" && p.Selected == p.Value)
+	dot := moja.CN(radioGroupDotClass, radioGroupDotSizes[p.Size])
+	classes := moja.CN(radioGroupItemClass, box, p.Class)
+	wrapper := moja.CN("relative inline-flex size-4 shrink-0 mt-px", box)
+	return radioGroupItem(p, wrapper, classes, dot, checked)
+}
+
+templ radioGroupItem(p RadioGroupItemProps, wrapper, classes, dot string, checked bool) {
+	<span data-slot="radio-group-item-wrapper" class={ wrapper }>
+		<input
+			type="radio"
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			if p.Name != "" {
+				name={ p.Name }
+			}
+			value={ p.Value }
+			checked?={ checked }
+			disabled?={ p.Disabled }
+			if p.Invalid {
+				aria-invalid="true"
+			}
+			data-slot="radio-group-item"
+			class={ classes }
+			{ p.Attrs... }
+		/>
+		@Icon(IconProps{Name: "circle", Class: dot})
+	</span>
+}

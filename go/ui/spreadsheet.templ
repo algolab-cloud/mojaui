@@ -1,0 +1,483 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SpreadsheetCol describes one column of a Spreadsheet.
+type SpreadsheetCol[T any] struct {
+	Label string
+	// Key is the column's key in TableQuery. Required when Kind is set.
+	Key string
+	// Kind makes the column editable: text, number, select or switch.
+	Kind string
+	// Options are the choices for a select column.
+	Options []string
+	// Width is the column width in pixels (default 128).
+	Width int
+	// Align: start or end (number columns default to end).
+	Align string
+	// Value reads the cell value from a row.
+	Value func(T) any
+	// Cell draws custom cell markup from the row with drafts applied.
+	Cell func(T) templ.Component
+}
+
+// SpreadsheetProps configures a Spreadsheet grid.
+type SpreadsheetProps[T any] struct {
+	ID    string
+	Label string
+	Rows  []T
+	Query moja.TableQuery
+	// RowKey returns the unique string key for a row. Required when Rows is non-empty.
+	RowKey func(T) string
+	// ApplyDrafts returns a copy of row with unsaved drafts applied for custom cells.
+	ApplyDrafts func(row T, drafts map[string]any) T
+	Columns     []SpreadsheetCol[T]
+	OnEdit      moja.JS
+	OnUndo      moja.JS
+	OnSave      moja.JS
+	OnDiscard   moja.JS
+	// ScrollClass sets the height of the scrolling box (default "max-h-96").
+	ScrollClass string
+	Class       string
+	Attrs       templ.Attributes
+}
+
+type spreadsheetColView struct {
+	label       string
+	key         string
+	kind        string
+	optionsJSON string
+	width       int
+	numeric     bool
+}
+
+type spreadsheetCellView struct {
+	text    string
+	was     string
+	message string
+	draft   bool
+	custom  templ.Component
+}
+
+type spreadsheetLineView struct {
+	key   string
+	r     int
+	cells []spreadsheetCellView
+}
+
+type spreadsheetRefused struct {
+	r       int
+	label   string
+	message string
+}
+
+type spreadsheetView struct {
+	id          string
+	label       string
+	cols        []spreadsheetColView
+	lines       []spreadsheetLineView
+	refused     []spreadsheetRefused
+	unsaved     int
+	possible    map[string]bool // undo, redo
+	onEdit      moja.JS
+	onUndo      moja.JS
+	onSave      moja.JS
+	onDiscard   moja.JS
+	scrollClass string
+	class       string
+	attrs       templ.Attributes
+}
+
+// Spreadsheet renders an editable spreadsheet grid backed by a TableQuery.
+func Spreadsheet[T any](p SpreadsheetProps[T]) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Spreadsheet: needs an ID"))
+	}
+	if p.Label == "" {
+		return failed(fmt.Errorf("Spreadsheet %q: needs a Label", p.ID))
+	}
+	if p.OnEdit.IsZero() {
+		return failed(fmt.Errorf("Spreadsheet %q: needs OnEdit", p.ID))
+	}
+	if len(p.Columns) == 0 {
+		return failed(fmt.Errorf("Spreadsheet %q: needs at least one column", p.ID))
+	}
+	if len(p.Rows) > 0 && p.RowKey == nil {
+		return failed(fmt.Errorf("Spreadsheet %q: needs RowKey", p.ID))
+	}
+
+	cols := make([]spreadsheetColView, len(p.Columns))
+	for i, c := range p.Columns {
+		switch c.Kind {
+		case "", "text", "number", "select", "switch":
+		default:
+			return failed(fmt.Errorf("Spreadsheet %q: column %q Kind %q must be text, number, select or switch", p.ID, c.Label, c.Kind))
+		}
+		if c.Kind != "" && c.Key == "" {
+			return failed(fmt.Errorf("Spreadsheet %q: column %q with Kind needs a Key", p.ID, c.Label))
+		}
+		switch c.Align {
+		case "", "start", "end":
+		default:
+			return failed(fmt.Errorf("Spreadsheet %q: column %q Align %q must be start or end", p.ID, c.Label, c.Align))
+		}
+		width := c.Width
+		if width <= 0 {
+			width = 128
+		}
+		var optsJSON string
+		if c.Options != nil {
+			b, _ := json.Marshal(c.Options)
+			optsJSON = string(b)
+		}
+		cols[i] = spreadsheetColView{
+			label:       c.Label,
+			key:         c.Key,
+			kind:        c.Kind,
+			optionsJSON: optsJSON,
+			width:       width,
+			numeric:     c.Align == "end" || (c.Align == "" && c.Kind == "number"),
+		}
+	}
+
+	lines := make([]spreadsheetLineView, len(p.Rows))
+	var refused []spreadsheetRefused
+	for r, row := range p.Rows {
+		key := p.RowKey(row)
+		drafts := p.Query.Drafts[key]
+		shown := row
+		if len(drafts) > 0 && p.ApplyDrafts != nil {
+			shown = p.ApplyDrafts(row, drafts)
+		}
+		cells := make([]spreadsheetCellView, len(p.Columns))
+		for c, col := range p.Columns {
+			was := ""
+			if col.Key != "" && col.Value != nil {
+				was = spreadsheetText(col.Value(row))
+			}
+			var ref moja.RefusedCell
+			var isRefused bool
+			if col.Key != "" {
+				ref, isRefused = p.Query.Refused[moja.CellKey{Row: key, Column: col.Key}]
+			}
+			var draftVal any
+			var isDraft bool
+			if col.Key != "" && drafts != nil {
+				draftVal, isDraft = drafts[col.Key]
+			}
+			text := ""
+			message := ""
+			if isRefused {
+				text = ref.Text
+				message = ref.Message
+				refused = append(refused, spreadsheetRefused{r: r, label: col.Label, message: message})
+			} else if isDraft {
+				text = spreadsheetText(draftVal)
+			} else if col.Key != "" && col.Value != nil {
+				text = spreadsheetText(col.Value(shown))
+			}
+			var custom templ.Component
+			if col.Cell != nil {
+				custom = col.Cell(shown)
+			}
+			cells[c] = spreadsheetCellView{
+				text:    text,
+				was:     was,
+				message: message,
+				draft:   isDraft,
+				custom:  custom,
+			}
+		}
+		lines[r] = spreadsheetLineView{key: key, r: r, cells: cells}
+	}
+
+	unsavedIDs := map[string]struct{}{}
+	for id, rowDrafts := range p.Query.Drafts {
+		if len(rowDrafts) > 0 {
+			unsavedIDs[id] = struct{}{}
+		}
+	}
+	for k := range p.Query.Refused {
+		unsavedIDs[k.Row] = struct{}{}
+	}
+
+	v := spreadsheetView{
+		id:          p.ID,
+		label:       p.Label,
+		cols:        cols,
+		lines:       lines,
+		refused:     refused,
+		unsaved:     len(unsavedIDs),
+		possible:    map[string]bool{"undo": p.Query.CanUndo(), "redo": p.Query.CanRedo()},
+		onEdit:      p.OnEdit,
+		onUndo:      p.OnUndo,
+		onSave:      p.OnSave,
+		onDiscard:   p.OnDiscard,
+		scrollClass: or(p.ScrollClass, "max-h-96"),
+		class:       p.Class,
+		attrs:       p.Attrs,
+	}
+	return spreadsheet(v)
+}
+
+func spreadsheetText(v any) string {
+	if v == nil {
+		return ""
+	}
+	switch x := v.(type) {
+	case string:
+		return x
+	case *string:
+		if x == nil {
+			return ""
+		}
+		return *x
+	case bool:
+		return strconv.FormatBool(x)
+	case int:
+		return strconv.Itoa(x)
+	case *int:
+		if x == nil {
+			return ""
+		}
+		return strconv.Itoa(*x)
+	case int64:
+		return strconv.FormatInt(x, 10)
+	case float64:
+		return decimal(x)
+	case *float64:
+		if x == nil {
+			return ""
+		}
+		return decimal(*x)
+	default:
+		return fmt.Sprint(x)
+	}
+}
+
+type spreadsheetWay struct {
+	way   string
+	icon  string
+	label string
+}
+
+func spreadsheetWays(ctx context.Context) []spreadsheetWay {
+	return []spreadsheetWay{
+		{way: "undo", icon: "rotate-ccw", label: moja.T(ctx, "Undo")},
+		{way: "redo", icon: "rotate-ccw", label: moja.T(ctx, "Redo")},
+	}
+}
+
+func spreadsheetUndoAttrs(onUndo moja.JS, way string, possible bool) templ.Attributes {
+	attrs := templ.Attributes{"phx-value-way": way}
+	if possible {
+		return moja.Attrs(attrs, moja.OnClick(onUndo))
+	}
+	attrs["aria-disabled"] = "true"
+	return attrs
+}
+
+func spreadsheetSaveAttrs(onSave moja.JS, hasRefused bool) templ.Attributes {
+	if hasRefused {
+		return templ.Attributes{"aria-disabled": "true"}
+	}
+	return moja.OnClick(onSave)
+}
+
+templ spreadsheet(v spreadsheetView) {
+	<div
+		id={ v.id }
+		phx-hook=".Spreadsheet"
+		data-slot="spreadsheet"
+		data-edit={ v.onEdit.String() }
+		if !v.onUndo.IsZero() {
+			data-undo={ v.onUndo.String() }
+		}
+		data-text-sum={ moja.T(ctx, "Cells: {cells} · Sum: {sum} · Average: {average}") }
+		data-text-count={ moja.T(ctx, "Cells: {cells}") }
+		data-text-copied={ moja.T(ctx, "Cells copied: {cells}") }
+		data-text-pasted={ moja.T(ctx, "Cells pasted: {cells} of {all}") }
+		class={ moja.CN("flex w-full min-w-0 flex-col gap-2", v.class) }
+		{ v.attrs... }
+	>
+		<div class={ moja.CN("relative overflow-auto rounded-md border", v.scrollClass) } data-box>
+			<table
+				role="grid"
+				aria-label={ v.label }
+				aria-multiselectable="true"
+				class="w-max min-w-full table-fixed border-separate border-spacing-0 text-sm select-none"
+			>
+				<thead role="rowgroup">
+					<tr role="row">
+						<th
+							role="columnheader"
+							scope="col"
+							class="sticky start-0 top-0 z-20 w-12 border-e border-b bg-muted"
+						>
+							<span class="sr-only">{ moja.T(ctx, "Row") }</span>
+						</th>
+						for _, col := range v.cols {
+							<th
+								role="columnheader"
+								scope="col"
+								style={ templ.SafeCSS("width:" + strconv.Itoa(col.width) + "px") }
+								class={ moja.CN(
+									"sticky top-0 z-10 h-8 truncate border-b bg-muted px-2 font-medium not-last:border-e",
+									when(col.numeric, "text-end"),
+									when(!col.numeric, "text-start"),
+								) }
+							>
+								{ col.label }
+							</th>
+						}
+					</tr>
+				</thead>
+				<tbody role="rowgroup">
+					for _, line := range v.lines {
+						<tr role="row">
+							<th
+								role="rowheader"
+								scope="row"
+								class="sticky start-0 z-10 h-8 border-e border-b bg-muted px-2 text-center text-xs font-normal text-muted-foreground tabular-nums in-[tr:last-child]:border-b-0"
+							>
+								{ strconv.Itoa(line.r + 1) }
+							</th>
+							for c, col := range v.cols {
+								@spreadsheetCell(v.id+"-"+strconv.Itoa(line.r)+"-"+strconv.Itoa(c), col, c, line, line.cells[c])
+							}
+						</tr>
+					}
+				</tbody>
+			</table>
+			<div id={ v.id + "-editor" } phx-update="ignore" data-editor hidden class="absolute z-10"></div>
+		</div>
+		<div class="flex min-h-8 flex-wrap items-center gap-2 text-sm">
+			<p
+				id={ v.id + "-sum" }
+				phx-update="ignore"
+				data-sum
+				class="me-auto text-muted-foreground tabular-nums"
+			></p>
+			if !v.onUndo.IsZero() {
+				for _, w := range spreadsheetWays(ctx) {
+					@Button(ButtonProps{
+						ID:      v.id + "-" + w.way,
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   w.label,
+						Attrs:   spreadsheetUndoAttrs(v.onUndo, w.way, v.possible[w.way]),
+					}) {
+						@Icon(IconProps{Name: w.icon, Class: when(w.way == "redo", "-scale-x-100")})
+					}
+				}
+			}
+			if v.unsaved > 0 {
+				<span class="font-medium tabular-nums">
+					{ moja.TN(ctx, "1 row not saved", "%{count} rows not saved", v.unsaved, "count", v.unsaved) }
+				</span>
+			}
+			if !v.onDiscard.IsZero() && v.unsaved > 0 {
+				@Button(ButtonProps{
+					ID:      v.id + "-discard",
+					Variant: "ghost",
+					Size:    "sm",
+					Attrs:   moja.OnClick(v.onDiscard),
+				}) {
+					{ moja.T(ctx, "Discard") }
+				}
+			}
+			if !v.onSave.IsZero() && v.unsaved > 0 {
+				@Button(ButtonProps{
+					ID:    v.id + "-save",
+					Size:  "sm",
+					Attrs: spreadsheetSaveAttrs(v.onSave, len(v.refused) > 0),
+				}) {
+					{ moja.T(ctx, "Save") }
+				}
+			}
+		</div>
+		if len(v.refused) > 0 {
+			<ul role="alert" class="grid gap-1 text-sm text-destructive">
+				for _, one := range v.refused[:min(len(v.refused), 5)] {
+					<li>
+						{ moja.T(ctx, "%{column}, row %{row}: %{message}", "column", one.label, "row", one.r+1, "message", one.message) }
+					</li>
+				}
+				if len(v.refused) > 5 {
+					<li>
+						{ moja.T(ctx, "And %{count} more", "count", len(v.refused)-5) }
+					</li>
+				}
+			</ul>
+		}
+		<p id={ v.id + "-live" } role="status" phx-update="ignore" class="sr-only"></p>
+	</div>
+}
+
+templ spreadsheetCell(id string, col spreadsheetColView, c int, line spreadsheetLineView, cell spreadsheetCellView) {
+	<td
+		id={ id }
+		role="gridcell"
+		tabindex={ when(line.r == 0 && c == 0, "0") + when(!(line.r == 0 && c == 0), "-1") }
+		if col.kind == "" {
+			aria-readonly="true"
+		}
+		if cell.message != "" {
+			aria-invalid="true"
+		}
+		data-r={ strconv.Itoa(line.r) }
+		data-c={ strconv.Itoa(c) }
+		data-id={ line.key }
+		if col.key != "" {
+			data-column={ col.key }
+		}
+		if col.kind != "" {
+			data-kind={ col.kind }
+		}
+		if col.optionsJSON != "" {
+			data-options={ col.optionsJSON }
+		}
+		data-text={ cell.text }
+		data-was={ cell.was }
+		class={ moja.CN(
+			"relative h-8 truncate border-b px-2 not-last:border-e in-[tr:last-child]:border-b-0",
+			"focus-visible:outline-2 focus-visible:-outline-offset-2 aria-selected:bg-primary/10",
+			"aria-invalid:bg-destructive/10 aria-invalid:text-destructive",
+			when(col.numeric, "text-end tabular-nums"),
+			when(col.kind == "", "text-muted-foreground aria-selected:text-foreground"),
+		) }
+	>
+		if cell.draft {
+			<span class="absolute start-0 top-0 inline-flex p-0.5">
+				<span aria-hidden="true" class="size-1.5 rounded-full bg-warning"></span>
+				<span class="sr-only">{ moja.T(ctx, "Not saved") }</span>
+			</span>
+		}
+		if cell.message != "" {
+			{ cell.text }
+		} else if col.kind == "switch" {
+			if cell.text == "true" {
+				@Icon(IconProps{Name: "check", Class: "mx-auto"})
+			}
+			<span class="sr-only">
+				if cell.text == "true" {
+					{ moja.T(ctx, "Yes") }
+				} else {
+					{ moja.T(ctx, "No") }
+				}
+			</span>
+		} else if cell.custom != nil {
+			@cell.custom
+		} else {
+			{ cell.text }
+		}
+	</td>
+}

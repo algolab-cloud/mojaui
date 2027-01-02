@@ -1,0 +1,179 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_icons/basic", func() Example { return &sidebarIconsBasic{page: "overview"} })
+	live("sidebar_icons/rail", func() Example { return &sidebarIconsRail{page: "overview"} })
+	live("sidebar_icons/server", func() Example { return &sidebarIconsServer{page: "overview", open: true} })
+}
+
+func sidebarIconsUser(ctx context.Context) *ui.SidebarUser {
+	return &ui.SidebarUser{Name: tr(ctx, "Alex Morgan"), Email: "alex@example.com"}
+}
+
+func sidebarIconsItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{ID: "overview", Label: tr(ctx, "Overview"), Icon: "layout-dashboard", Patch: "?page=overview"},
+		{ID: "orders", Label: tr(ctx, "Orders"), Icon: "list-checks", Patch: "?page=orders", Count: "3"},
+		{ID: "customers", Label: tr(ctx, "Customers"), Icon: "users", Patch: "?page=customers"},
+		{ID: "messages", Label: tr(ctx, "Messages"), Icon: "mail", Patch: "?page=messages", Count: "5"},
+		{ID: "reports", Label: tr(ctx, "Reports"), Icon: "scroll-text", Patch: "?page=reports"},
+	}
+}
+
+templ sidebarIconsAccountMenu() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Patch: "?page=settings"}) {
+		@ui.Icon(ui.IconProps{Name: "settings"})
+		{ tr(ctx, "Settings") }
+	}
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+		@ui.Icon(ui.IconProps{Name: "log-out"})
+		{ tr(ctx, "Sign out") }
+	}
+}
+
+templ sidebarIconsStats() {
+	<p class="text-sm text-muted-foreground">{ tr(ctx, "The page goes here.") }</p>
+	<dl class="max-w-md divide-y text-sm">
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Open orders") }</dt>
+			<dd class="font-medium tabular-nums">12</dd>
+		</div>
+		<div class="flex justify-between gap-4 py-2">
+			<dt class="text-muted-foreground">{ tr(ctx, "Unread messages") }</dt>
+			<dd class="font-medium tabular-nums">5</dd>
+		</div>
+	</dl>
+}
+
+type sidebarIconsBasic struct{ page string }
+
+func (s *sidebarIconsBasic) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarIconsBasic) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+			<div aria-hidden="true" class="grid gap-4 md:grid-cols-3">
+				for range 3 {
+					<div class="aspect-video rounded-xl bg-muted/60"></div>
+				}
+			</div>
+			<div aria-hidden="true" class="h-80 rounded-xl bg-muted/60"></div>
+		}
+	</div>
+}
+
+type sidebarIconsRail struct{ page string }
+
+func (s *sidebarIconsRail) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+templ (s *sidebarIconsRail) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			Collapsed:    true,
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+		}
+	</div>
+}
+
+type sidebarIconsServer struct {
+	page string
+	open bool
+}
+
+func (s *sidebarIconsServer) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "overview"
+	}
+}
+
+func (s *sidebarIconsServer) handle(e *Event) {
+	switch e.Name {
+	case "open_change":
+		s.open = e.get("open") == "true"
+	case "server_toggle":
+		s.open = !s.open
+	}
+}
+
+templ (s *sidebarIconsServer) actions() {
+	@ui.Button(ui.ButtonProps{
+		ID:      "example-server",
+		Variant: "outline",
+		Size:    "sm",
+		Attrs:   moja.OnClick(moja.Post("server_toggle")),
+	}) {
+		if s.open {
+			{ tr(ctx, "Collapse") }
+		} else {
+			{ tr(ctx, "Expand") }
+		}
+	}
+}
+
+templ (s *sidebarIconsServer) view() {
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarIcons(ui.SidebarIconsProps{
+			ID:           "example-app",
+			Current:      s.page,
+			Brand:        tr(ctx, "Workspace"),
+			BrandNote:    tr(ctx, "Main branch"),
+			User:         sidebarIconsUser(ctx),
+			Items:        sidebarIconsItems(ctx),
+			Collapsed:    !s.open,
+			OnOpenChange: moja.Post("open_change"),
+			NoShortcut:   true,
+			NoCookie:     true,
+			AccountMenu:  sidebarIconsAccountMenu(),
+			Actions:      s.actions(),
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			@sidebarIconsStats()
+		}
+	</div>
+}

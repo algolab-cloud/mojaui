@@ -1,0 +1,65 @@
+{
+ "examples": {
+  "custom_colors": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeCustomColors() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"success\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tPaid\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"warning\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-alert\"})\n\t\t\tDue soon\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"info\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\tIn review\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive-soft\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"triangle-alert\"})\n\t\t\tOverdue\n\t\t}\n\t</div>\n}\n",
+  "dot": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeDot() {\n\t<div id=\"example\" class=\"flex flex-wrap gap-2\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"success\", Dot: \"pulse\"}) {\n\t\t\tOnline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"warning\", Dot: \"still\"}) {\n\t\t\tWaiting\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive-soft\", Dot: \"still\"}) {\n\t\t\tOffline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\", Dot: \"still\"}) {\n\t\t\tDraft\n\t\t}\n\t</div>\n}\n",
+  "hover": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeHover() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center justify-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#all\", Variant: \"outline\", Hover: \"grow\"}) {\n\t\t\tAll\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#late\", Variant: \"destructive-soft\", Hover: \"grow\"}) {\n\t\t\tLate\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"#paid\", Variant: \"success\", Hover: \"grow\"}) {\n\t\t\tPaid\n\t\t}\n\t</div>\n}\n",
+  "icon": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeIcon() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tVerified\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\tTypography\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\tJogging\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\", Class: \"tabular-nums\"}) {\n\t\t\t8\n\t\t}\n\t</div>\n}\n",
+  "link": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeLink() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/components/badge\"}) {\n\t\t\tNavigate\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/docs/installation\", Variant: \"secondary\"}) {\n\t\t\tPlain link\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Href: \"/docs/installation\", Variant: \"outline\"}) {\n\t\t\tOutline link\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-check\"})\n\t\t\tVerified\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\tDraft\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\"}) {\n\t\t\tOverdue\n\t\t}\n\t</div>\n}\n",
+  "variants": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeVariants() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-4 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\tDefault\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\tSecondary\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"destructive\"}) {\n\t\t\tDestructive\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\tOutline\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"ghost\"}) {\n\t\t\tGhost\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"link\"}) {\n\t\t\tLink\n\t\t}\n\t</div>\n}\n",
+  "with_spinner": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl badgeWithSpinner() {\n\t<div id=\"example\" class=\"flex flex-wrap items-center gap-3 p-6\">\n\t\t@ui.Badge(ui.BadgeProps{}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Syncing\"})\n\t\t\tSyncing\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Sending\"})\n\t\t\tSending\n\t\t}\n\t\t@ui.Badge(ui.BadgeProps{Variant: \"outline\"}) {\n\t\t\t@ui.Spinner(ui.SpinnerProps{Class: \"size-3\", Label: \"Checking\"})\n\t\t\tChecking\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Badge",
+   "call": "Badge(p BadgeProps)",
+   "doc": "Badge renders a small label, or a link when Href or Patch is given.",
+   "props": "BadgeProps",
+   "fields": [
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default, secondary, destructive, outline, ghost, link, success, warning, info or destructive-soft."
+    },
+    {
+     "name": "Dot",
+     "type": "string",
+     "doc": "Dot puts a dot before the text: none (default), still or pulse."
+    },
+    {
+     "name": "Hover",
+     "type": "string",
+     "doc": "none (default) or grow (only on a badge that is a link)."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders a link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch renders a link that patches the page."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "BadgeClasses",
+   "call": "BadgeClasses(variant string) (string, error)",
+   "doc": "BadgeClasses gives a badge's classes for a variant."
+  }
+ ]
+}

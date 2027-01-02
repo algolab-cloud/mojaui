@@ -1,0 +1,47 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["message"] = func(name string) templ.Component {
+		switch name {
+		case "start and end":
+			return messageStartEnd()
+		case "animate with id":
+			return messageAnimateID()
+		}
+		return nil
+	}
+}
+
+templ messageStartEnd() {
+	@ui.MessageGroup(ui.MessageGroupProps{ID: "mg", Class: "gap-3"}) {
+		@ui.Message(ui.MessageProps{ID: "m1"}) {
+			@ui.MessageAvatar(ui.PartProps{}) {
+				<span>A</span>
+			}
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.MessageHeader(ui.PartProps{}) {
+					Amara
+				}
+				<p>Hello</p>
+				@ui.MessageFooter(ui.PartProps{}) {
+					09:41
+				}
+			}
+		}
+		@ui.Message(ui.MessageProps{ID: "m2", Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				<p>Hi</p>
+			}
+		}
+	}
+}
+
+templ messageAnimateID() {
+	@ui.Message(ui.MessageProps{ID: "m-new", Animate: true, Class: "mt-1"}) {
+		@ui.MessageContent(ui.PartProps{}) {
+			<p>Arrived</p>
+		}
+	}
+}

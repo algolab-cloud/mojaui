@@ -1,0 +1,54 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"regexp"
+	"strconv"
+	"strings"
+)
+
+// AspectRatioProps: every field may be left out. Ratio defaults to "16/9".
+type AspectRatioProps struct {
+	// Ratio is width and height as "16/9", "4/3", "1/1", or a single positive
+	// number such as "1.5".
+	Ratio string
+	Class string
+	Attrs templ.Attributes
+}
+
+var aspectRatioPattern = regexp.MustCompile(`^\s*\d+(?:\.\d+)?(?:\s*/\s*\d+(?:\.\d+)?)?\s*$`)
+
+// AspectRatio renders a box that keeps a width-to-height ratio.
+func AspectRatio(p AspectRatioProps) templ.Component {
+	ratio := or(p.Ratio, "16/9")
+	css, err := aspectRatioCSS(ratio)
+	if err != nil {
+		return failed(err)
+	}
+	return aspectRatio(p, css, moja.CN("relative w-full", p.Class))
+}
+
+func aspectRatioCSS(ratio string) (string, error) {
+	if !aspectRatioPattern.MatchString(ratio) {
+		return "", fmt.Errorf(`AspectRatio: Ratio %q is not a ratio; use "16/9", "4/3", "1/1" or a number such as "1.5"`, ratio)
+	}
+	for _, part := range strings.Split(ratio, "/") {
+		n, err := strconv.ParseFloat(strings.TrimSpace(part), 64)
+		if err != nil || n == 0 {
+			return "", fmt.Errorf(`AspectRatio: Ratio %q is not a ratio; use "16/9", "4/3", "1/1" or a number such as "1.5"`, ratio)
+		}
+	}
+	return strings.TrimSpace(ratio), nil
+}
+
+templ aspectRatio(p AspectRatioProps, ratioCSS, classes string) {
+	<div
+		data-slot="aspect-ratio"
+		style={ templ.SafeCSS("aspect-ratio: " + ratioCSS) }
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}

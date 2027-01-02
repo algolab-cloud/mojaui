@@ -7,15 +7,19 @@ defmodule MojaUIDocsWeb.ExampleFrame do
 
   @doc """
   The frame. `example` is an entry of `MojaUIDocs.ComponentPage.load/2`
-  (`name`, `module`, `title`, `code`, `full?`).
+  (`name`, `module`, `title`, `code`, `go`, `full?`). With `go`, the Go code is
+  there as well, and the page's `code_switch` says which one shows.
   """
   attr :example, :map, required: true
   attr :query, :map, default: %{}, doc: "The page's query, for an example that patches the URL."
   attr :page, :string, required: true, doc: "The page's path, for an example that navigates."
   attr :prefix, :string, default: "", doc: "Put before the ids, for examples of two components."
+  attr :go, :boolean, default: false, doc: "Whether the page has a `code_switch`."
   attr :class, :any, default: nil
 
   def example_frame(assigns) do
+    assigns = assign(assigns, :go, if(assigns.go, do: assigns.example[:go]))
+
     ~H"""
     <div class={["rounded-xl border", @class]} data-example-frame>
       <%!-- A block is a screen's width: no padding that would squeeze it. --%>
@@ -36,13 +40,23 @@ defmodule MojaUIDocsWeb.ExampleFrame do
           next_page={@page}
         />
       </div>
-      <div class="border-t">
+      <div class="border-t" data-edition={@go && "liveview"}>
         <.live_component
           module={MojaUIDocsWeb.SourceFold}
           id={"#{@prefix}code-#{@example.name}"}
           code={@example.code}
           name={@example.title}
           file={@example.name <> ".ex"}
+        />
+      </div>
+      <div :if={@go} class="border-t" data-edition="go">
+        <.live_component
+          module={MojaUIDocsWeb.SourceFold}
+          id={"#{@prefix}go-#{@example.name}"}
+          code={@go}
+          lang="templ"
+          name={@example.title}
+          file={@example.name <> ".templ"}
         />
       </div>
     </div>

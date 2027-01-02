@@ -1,0 +1,368 @@
+package examples
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("prompt_input/demo", func() Example { return &promptInputDemo{} })
+	live("prompt_input/edit", func() Example { return &promptInputEdit{} })
+	live("prompt_input/files", func() Example {
+		return &promptInputFiles{
+			files: moja.NewUpload(moja.UploadOptions{
+				Name:        "files",
+				Accept:      []string{".png", ".jpg", ".jpeg", ".txt", ".pdf"},
+				MaxEntries:  3,
+				MaxFileSize: 200_000,
+				Auto:        true,
+			}),
+		}
+	})
+	live("prompt_input/form", func() Example { return &promptInputForm{} })
+	live("prompt_input/rtl", func() Example { return &promptInputRTL{} })
+	live("prompt_input/states", func() Example { return &promptInputStates{} })
+}
+
+type promptInputDemo struct {
+	busy bool
+	turn int
+	said string
+	web  bool
+}
+
+func (d *promptInputDemo) handle(e *Event) {
+	switch e.Name {
+	case "ask":
+		d.turn++
+		d.busy = true
+		d.said = tr(e.ctx, "Sent: %{text}", "text", e.get("prompt"))
+		e.after(4000*time.Millisecond, "answered", map[string]any{"turn": d.turn})
+	case "answered":
+		if d.busy && e.int("turn") == d.turn {
+			d.busy = false
+			d.said = tr(e.ctx, "The answer is ready.")
+		}
+	case "web":
+		d.web = !d.web
+	case "stop":
+		d.busy = false
+		d.said = tr(e.ctx, "The answer was stopped.")
+	}
+}
+
+templ promptInputDemoTools(web bool) {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{
+		Size:  "sm",
+		Class: "aria-pressed:bg-accent aria-pressed:text-accent-foreground",
+		Attrs: moja.Attrs(
+			templ.Attributes{"aria-pressed": strconv.FormatBool(web)},
+			moja.OnClick(moja.Post("web")),
+		),
+	}) {
+		@ui.Icon(ui.IconProps{Name: "globe"})
+		{ tr(ctx, "Search the web") }
+	}
+}
+
+templ (d *promptInputDemo) view() {
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			OnStop:      moja.Post("stop"),
+			Busy:        d.busy,
+			Placeholder: tr(ctx, "Ask for a report, a letter, a list…"),
+			Tools:       promptInputDemoTools(d.web),
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">{ d.said }</p>
+	</div>
+}
+
+type promptInputEdit struct {
+	edited  bool
+	message string
+	editing string
+}
+
+func (p *promptInputEdit) handle(e *Event) {
+	switch e.Name {
+	case "edit":
+		msg := p.message
+		if !p.edited {
+			msg = tr(e.ctx, "Order 20 bags of cement")
+		}
+		p.editing = msg
+	case "ask":
+		p.edited = true
+		p.message = e.get("prompt")
+		p.editing = ""
+	}
+}
+
+templ (p *promptInputEdit) view() {
+	{{
+		msg := p.message
+		if !p.edited {
+			msg = tr(ctx, "Order 20 bags of cement")
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.Message(ui.MessageProps{Align: "end"}) {
+			@ui.MessageContent(ui.PartProps{}) {
+				@ui.Bubble(ui.BubbleProps{Variant: "muted"}) {
+					@ui.BubbleContent(ui.BubbleContentProps{Attrs: templ.Attributes{"id": "example-message"}}) {
+						{ msg }
+					}
+				}
+				@ui.MessageFooter(ui.PartProps{Class: "px-0"}) {
+					@ui.Button(ui.ButtonProps{
+						Variant: "ghost",
+						Size:    "icon-sm",
+						Label:   tr(ctx, "Change this message"),
+						Attrs:   moja.OnClick(moja.Post("edit").Then(moja.Focus("#example-ask-text"))),
+					}) {
+						@ui.Icon(ui.IconProps{Name: "pencil"})
+					}
+				}
+			}
+		}
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-ask", Value: p.editing},
+			OnSubmit: moja.Post("ask"),
+		})
+	</div>
+}
+
+type promptInputFiles struct {
+	files *moja.Upload
+	sent  string
+}
+
+func (p *promptInputFiles) uploads() []*moja.Upload { return []*moja.Upload{p.files} }
+
+func (p *promptInputFiles) handle(e *Event) {
+	switch e.Name {
+	case "remove":
+		p.files.Cancel(e.get("ref"))
+	case "ask":
+		var names []string
+		for _, f := range p.files.Files() {
+			names = append(names, f.Name)
+		}
+		p.files.Close()
+		if len(names) == 0 {
+			p.sent = tr(e.ctx, "Sent without files.")
+		} else {
+			p.sent = tr(e.ctx, "Sent with %{files}.", "files", strings.Join(names, ", "))
+		}
+	}
+}
+
+func promptInputFileState(e *moja.UploadEntry) string {
+	switch {
+	case e.Err != nil:
+		return "error"
+	case e.Done:
+		return "done"
+	default:
+		return "uploading"
+	}
+}
+
+func promptInputFileNote(ctx context.Context, e *moja.UploadEntry) string {
+	switch {
+	case errors.Is(e.Err, moja.ErrTooLarge):
+		return tr(ctx, "The file is larger than 200 KB")
+	case e.Err != nil:
+		return tr(ctx, "This kind of file is not allowed")
+	case e.Done:
+		return tr(ctx, "Ready")
+	default:
+		return fmt.Sprintf("%d%%", e.Progress())
+	}
+}
+
+templ promptInputFilesHeader(entries []*moja.UploadEntry) {
+	for _, entry := range entries {
+		@ui.Attachment(ui.AttachmentProps{
+			ID:    "example-file-" + entry.Ref,
+			Size:  "xs",
+			State: promptInputFileState(entry),
+		}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					{ entry.Name }
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					{ promptInputFileNote(ctx, entry) }
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{
+					Label: tr(ctx, "Remove %{name}", "name", entry.Name),
+					Attrs: moja.Attrs(moja.OnClick(moja.Post("remove")), templ.Attributes{"phx-value-ref": entry.Ref}),
+				}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	}
+}
+
+templ promptInputFilesTools(u *moja.Upload) {
+	{{ btnCls, _ := ui.ButtonClasses("ghost", "icon-sm") }}
+	@moja.FileInput(u, templ.Attributes{"class": "peer sr-only"})
+	<label
+		for={ u.ID }
+		class={ moja.CN(btnCls, "cursor-pointer peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring") }
+	>
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+		<span class="sr-only">{ tr(ctx, "Add files") }</span>
+	</label>
+}
+
+templ (p *promptInputFiles) view() {
+	{{
+		var header templ.Component
+		if len(p.files.Entries) > 0 {
+			header = promptInputFilesHeader(p.files.Entries)
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-3">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:    ui.Control{ID: "example-ask"},
+			OnSubmit:   moja.Post("ask"),
+			OnChange:   moja.Post("change"),
+			AllowEmpty: len(p.files.Entries) > 0,
+			Header:     header,
+			Tools:      promptInputFilesTools(p.files),
+			Attrs:      templ.Attributes{"phx-drop-target": p.files.ID},
+		})
+		<p role="status" class="min-h-5 text-sm wrap-break-word text-muted-foreground">
+			if p.files.Err() != nil {
+				{ tr(ctx, "Three files at most.") }
+			} else {
+				{ p.sent }
+			}
+		</p>
+	</div>
+}
+
+type promptInputForm struct {
+	question string
+	sent     bool
+}
+
+func (f *promptInputForm) handle(e *Event) {
+	q := e.get("chat[question]")
+	switch e.Name {
+	case "change":
+		f.question = q
+		f.sent = false
+	case "ask":
+		if utf8.RuneCountInString(q) <= 80 {
+			f.question = ""
+			f.sent = true
+		} else {
+			f.question = q
+		}
+	}
+}
+
+templ (f *promptInputForm) view() {
+	{{
+		left := 80 - utf8.RuneCountInString(f.question)
+		invalid := left < 0
+		statusCls := "text-muted-foreground"
+		if invalid {
+			statusCls = "text-destructive"
+		}
+	}}
+	<div id="example" class="grid w-full max-w-lg gap-2">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control: ui.Control{
+				ID:      "example-ask",
+				Name:    "chat[question]",
+				Value:   f.question,
+				Invalid: invalid,
+			},
+			OnSubmit:    moja.Post("ask"),
+			OnChange:    moja.Post("change"),
+			Placeholder: tr(ctx, "A short question"),
+		})
+		<p id="example-left" role="status" class={ moja.CN("text-sm", statusCls) }>
+			if f.sent {
+				{ tr(ctx, "Sent.") }
+			} else if left < 0 {
+				{ tr(ctx, "Too long by %{count}", "count", -left) }
+			} else if left <= 20 {
+				{ tr(ctx, "%{count} left", "count", left) }
+			} else {
+				{ tr(ctx, "Up to 80 characters") }
+			}
+		</p>
+	</div>
+}
+
+type promptInputRTL struct{}
+
+func (r *promptInputRTL) handle(*Event) {}
+
+templ promptInputRTLTools() {
+	@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-sm", Label: "إضافة ملف"}) {
+		@ui.Icon(ui.IconProps{Name: "paperclip"})
+	}
+}
+
+templ (r *promptInputRTL) view() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-lg">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-ask"},
+			OnSubmit:    moja.Post("ask"),
+			Label:       "رسالة",
+			Placeholder: "اكتب رسالة…",
+			SendLabel:   "إرسال",
+			Tools:       promptInputRTLTools(),
+		})
+	</div>
+}
+
+type promptInputStates struct{}
+
+func (s *promptInputStates) handle(*Event) {}
+
+templ (s *promptInputStates) view() {
+	<div id="example" class="grid w-full max-w-lg gap-4">
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-stop"},
+			OnSubmit: moja.Post("ask"),
+			OnStop:   moja.Post("stop"),
+			Busy:     true,
+			Label:    tr(ctx, "Message, can be stopped"),
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:  ui.Control{ID: "example-wait"},
+			OnSubmit: moja.Post("ask"),
+			Busy:     true,
+			Label:    tr(ctx, "Message, must wait"),
+		})
+		@ui.PromptInput(ui.PromptInputProps{
+			Control:     ui.Control{ID: "example-closed", Disabled: true},
+			OnSubmit:    moja.Post("ask"),
+			Label:       tr(ctx, "Message, closed"),
+			Placeholder: tr(ctx, "This conversation is closed"),
+		})
+	</div>
+}

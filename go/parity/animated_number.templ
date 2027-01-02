@@ -1,0 +1,19 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["animated_number"] = func(name string) templ.Component {
+		switch name {
+		case "integer":
+			return ui.AnimatedNumber(ui.AnimatedNumberProps{ID: "n1", Value: 12345})
+		case "negative":
+			return ui.AnimatedNumber(ui.AnimatedNumberProps{ID: "n2", Value: -42})
+		case "text":
+			return ui.AnimatedNumber(ui.AnimatedNumberProps{ID: "n3", Value: "98.4%", Class: "text-lg"})
+		case "nil":
+			return ui.AnimatedNumber(ui.AnimatedNumberProps{ID: "n4", Value: nil})
+		}
+		return nil
+	}
+}

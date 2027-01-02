@@ -1,0 +1,378 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"maps"
+	"strconv"
+)
+
+// PaginationProps describes the outer <nav> of a pagination bar.
+type PaginationProps struct {
+	ID string
+	// Label is aria-label; defaults to translated "Pagination".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Pagination is the <nav> that wraps page links.
+templ Pagination(p PaginationProps) {
+	<nav
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		aria-label={ or(p.Label, moja.T(ctx, "Pagination")) }
+		data-slot="pagination"
+		class={ moja.CN("mx-auto flex w-full justify-center", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</nav>
+}
+
+// PaginationContent is the <ul> of page items.
+templ PaginationContent(p PartProps) {
+	<ul
+		data-slot="pagination-content"
+		class={ moja.CN("flex flex-row items-center gap-1", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ul>
+}
+
+// PaginationItem is one <li> in a PaginationContent list.
+templ PaginationItem(p PartProps) {
+	<li
+		data-slot="pagination-item"
+		if p.Class != "" {
+			class={ p.Class }
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</li>
+}
+
+// PaginationLinkProps describes a link to a single page.
+type PaginationLinkProps struct {
+	Current bool
+	// Size is a Button size; defaults to "icon".
+	Size     string
+	Disabled bool
+	Href     string
+	Patch    string
+	Label    string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// PaginationLink renders a page link styled as an outline (current) or ghost button.
+func PaginationLink(p PaginationLinkProps) templ.Component {
+	variant := "ghost"
+	if p.Current {
+		variant = "outline"
+	}
+	base, err := ButtonClasses(variant, or(p.Size, "icon"))
+	if err != nil {
+		return failed(fmt.Errorf("PaginationLink: %w", err))
+	}
+	return paginationPageLink("pagination-link", p.Href, p.Patch, p.Label, moja.CN(base, p.Class), p.Disabled, p.Current, p.Attrs)
+}
+
+// PaginationNavProps describes a previous or next page link.
+type PaginationNavProps struct {
+	// Content takes the place of the word "Previous" or "Next".
+	Content  templ.Component
+	Label    string
+	Disabled bool
+	Href     string
+	Patch    string
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// PaginationPrevious renders the previous-page link with a chevron and "Previous" label.
+func PaginationPrevious(p PaginationNavProps) templ.Component {
+	base, err := ButtonClasses("ghost", "default")
+	if err != nil {
+		return failed(fmt.Errorf("PaginationPrevious: %w", err))
+	}
+	classes := moja.CN(base, "gap-1 px-2.5 sm:ps-2.5", p.Class)
+	return paginationPrevious(p, classes)
+}
+
+templ paginationPrevious(p PaginationNavProps, classes string) {
+	@paginationPageLink("pagination-previous", p.Href, p.Patch, or(p.Label, moja.T(ctx, "Go to previous page")), classes, p.Disabled, false, p.Attrs) {
+		@Icon(IconProps{Name: "chevron-left", Class: "rtl:-scale-x-100"})
+		<span class="hidden sm:block">
+			if p.Content != nil {
+				@p.Content
+			} else {
+				{ moja.T(ctx, "Previous") }
+			}
+		</span>
+	}
+}
+
+// PaginationNext renders the next-page link with a "Next" label and chevron.
+func PaginationNext(p PaginationNavProps) templ.Component {
+	base, err := ButtonClasses("ghost", "default")
+	if err != nil {
+		return failed(fmt.Errorf("PaginationNext: %w", err))
+	}
+	classes := moja.CN(base, "gap-1 px-2.5 sm:pe-2.5", p.Class)
+	return paginationNext(p, classes)
+}
+
+templ paginationNext(p PaginationNavProps, classes string) {
+	@paginationPageLink("pagination-next", p.Href, p.Patch, or(p.Label, moja.T(ctx, "Go to next page")), classes, p.Disabled, false, p.Attrs) {
+		<span class="hidden sm:block">
+			if p.Content != nil {
+				@p.Content
+			} else {
+				{ moja.T(ctx, "Next") }
+			}
+		</span>
+		@Icon(IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+	}
+}
+
+// PaginationEllipsisProps describes the ellipsis marker for skipped pages.
+type PaginationEllipsisProps struct {
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// PaginationEllipsis renders an ellipsis icon with hidden "More pages" text.
+templ PaginationEllipsis(p PaginationEllipsisProps) {
+	<span
+		data-slot="pagination-ellipsis"
+		class={ moja.CN("flex size-9 items-center justify-center", p.Class) }
+		{ p.Attrs... }
+	>
+		@Icon(IconProps{Name: "ellipsis", Class: "size-4"})
+		<span class="sr-only">{ or(p.Label, moja.T(ctx, "More pages")) }</span>
+	</span>
+}
+
+// PaginationPagesProps describes an auto-computed pagination list.
+type PaginationPagesProps struct {
+	Page  int
+	Count int
+	// Path builds a patch URL for each page number. Provide either Path or OnPage.
+	Path   func(int) string
+	OnPage moja.JS
+	// Variant: numbers (default), segmented, compact or dots.
+	Variant string
+	// Siblings is how many pages to show beside the current one (default 1).
+	Siblings *int
+	// Size: default or sm.
+	Size  string
+	Class string
+	Attrs templ.Attributes
+}
+
+// PaginationPages computes the visible page window and renders the full list.
+func PaginationPages(p PaginationPagesProps) templ.Component {
+	p.Variant = or(p.Variant, "numbers")
+	p.Size = or(p.Size, "default")
+	switch {
+	case (p.Path == nil) == p.OnPage.IsZero():
+		return failed(errors.New("PaginationPages: needs either Path or OnPage"))
+	case p.Variant != "numbers" && p.Variant != "segmented" && p.Variant != "compact" && p.Variant != "dots":
+		return failed(fmt.Errorf("PaginationPages: Variant %q must be numbers, segmented, compact or dots", p.Variant))
+	case p.Size != "default" && p.Size != "sm":
+		return failed(fmt.Errorf("PaginationPages: Size %q must be default or sm", p.Size))
+	}
+
+	count := max(p.Count, 1)
+	page := min(max(p.Page, 1), count)
+	siblings := 1
+	if p.Siblings != nil {
+		siblings = max(*p.Siblings, 0)
+	}
+
+	var places []int
+	switch p.Variant {
+	case "compact":
+		places = nil
+	case "dots":
+		places = paginationRange(1, count)
+	default:
+		places = paginationPlaces(page, count, siblings)
+	}
+
+	iconSize := "icon"
+	if p.Size == "sm" {
+		iconSize = "icon-sm"
+	}
+
+	contentAttrs := templ.Attributes{"data-variant": p.Variant}
+	if p.Variant == "segmented" {
+		contentAttrs["data-slide"] = "box"
+	}
+	maps.Copy(contentAttrs, p.Attrs)
+
+	contentClass := moja.CN(
+		when(p.Variant == "segmented", "gap-0.5 rounded-lg bg-muted p-1"),
+		when(p.Variant == "dots", "gap-0"),
+		p.Class,
+	)
+
+	return paginationPages(p, page, count, places, iconSize, contentClass, contentAttrs)
+}
+
+func paginationRange(from, to int) []int {
+	if to < from {
+		return nil
+	}
+	out := make([]int, 0, to-from+1)
+	for i := from; i <= to; i++ {
+		out = append(out, i)
+	}
+	return out
+}
+
+// paginationPlaces returns page numbers with 0 standing for a gap.
+func paginationPlaces(page, count, siblings int) []int {
+	room := 2*siblings + 5
+	switch {
+	case count <= room:
+		return paginationRange(1, count)
+	case page <= siblings+3:
+		return append(paginationRange(1, room-2), 0, count)
+	case page >= count-siblings-2:
+		return append([]int{1, 0}, paginationRange(count-room+3, count)...)
+	default:
+		out := []int{1, 0}
+		out = append(out, paginationRange(page-siblings, page+siblings)...)
+		return append(out, 0, count)
+	}
+}
+
+func paginationStepClasses(current, dot bool, size, extra string) string {
+	if dot {
+		return "flex h-6 min-w-6 items-center justify-center rounded-sm"
+	}
+	variant := "ghost"
+	if current {
+		variant = "outline"
+	}
+	base, _ := ButtonClasses(variant, size)
+	return moja.CN(base, extra)
+}
+
+templ paginationPages(p PaginationPagesProps, page, count int, places []int, iconSize, contentClass string, contentAttrs templ.Attributes) {
+	@PaginationContent(PartProps{Class: contentClass, Attrs: contentAttrs}) {
+		@PaginationItem(PartProps{}) {
+			@paginationStep(page-1, false, page <= 1, moja.T(ctx, "Go to previous page"), iconSize, false, p.Path, p.OnPage, "") {
+				@Icon(IconProps{Name: "chevron-left", Class: "rtl:-scale-x-100"})
+			}
+		}
+		if p.Variant == "compact" {
+			@PaginationItem(PartProps{Class: "px-2 text-sm tabular-nums"}) {
+				<span aria-current="page">
+					{ moja.T(ctx, "Page %{page} of %{count}", "page", page, "count", count) }
+				</span>
+			}
+		}
+		for _, place := range places {
+			@PaginationItem(PartProps{}) {
+				if place == 0 {
+					@PaginationEllipsis(PaginationEllipsisProps{Class: when(p.Size == "sm", "size-8")})
+				} else if p.Variant != "dots" {
+					@paginationStep(place, place == page, false, "", iconSize, false, p.Path, p.OnPage, "tabular-nums") {
+						{ strconv.Itoa(place) }
+					}
+				} else {
+					@paginationStep(place, place == page, false, moja.T(ctx, "Page %{n}", "n", place), iconSize, true, p.Path, p.OnPage, "") {
+						<span
+							class={
+								"block h-2 rounded-full transition-[width,background-color] duration-(--motion-base) ease-enter",
+								templ.KV("w-5 bg-primary", place == page),
+								templ.KV("w-2 bg-muted-foreground/40", place != page),
+							}
+						></span>
+					}
+				}
+			}
+		}
+		@PaginationItem(PartProps{}) {
+			@paginationStep(page+1, false, page >= count, moja.T(ctx, "Go to next page"), iconSize, false, p.Path, p.OnPage, "") {
+				@Icon(IconProps{Name: "chevron-right", Class: "rtl:-scale-x-100"})
+			}
+		}
+	}
+}
+
+templ paginationStep(to int, current, disabled bool, label, size string, dot bool, path func(int) string, onPage moja.JS, extraClass string) {
+	{{ classes := paginationStepClasses(current, dot, size, extraClass) }}
+	if path != nil {
+		{{ patchURL := "" }}
+		if !disabled {
+			{{ patchURL = path(to) }}
+		}
+		@paginationPageLink("pagination-link", "", patchURL, label, classes, disabled, current, nil) {
+			{ children... }
+		}
+	} else {
+		<button
+			type="button"
+			disabled?={ disabled }
+			if current {
+				aria-current="page"
+			}
+			if label != "" {
+				aria-label={ label }
+			}
+			data-slot="pagination-link"
+			{ moja.OnClick(onPage)... }
+			phx-value-page={ strconv.Itoa(to) }
+			class={ classes }
+		>
+			{ children... }
+		</button>
+	}
+}
+
+templ paginationPageLink(slotName, href, patch, label, classes string, disabled, current bool, attrs templ.Attributes) {
+	if disabled {
+		<a
+			role="link"
+			aria-disabled="true"
+			if label != "" {
+				aria-label={ label }
+			}
+			data-slot={ slotName }
+			class={ classes }
+			{ attrs... }
+		>
+			{ children... }
+		</a>
+	} else {
+		<a
+			if patch != "" {
+				{ moja.PatchLink(patch)... }
+			}
+			if patch == "" && href != "" {
+				href={ href }
+			}
+			if current {
+				aria-current="page"
+				data-active="true"
+			}
+			if label != "" {
+				aria-label={ label }
+			}
+			data-slot={ slotName }
+			class={ classes }
+			{ attrs... }
+		>
+			{ children... }
+		</a>
+	}
+}

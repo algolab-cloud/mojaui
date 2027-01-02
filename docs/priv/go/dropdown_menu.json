@@ -1,0 +1,256 @@
+{
+ "examples": {
+  "avatar": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuAvatar() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"menu-avatar\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\tVariant: \"ghost\",\n\t\t\t\t\tSize:    \"icon\",\n\t\t\t\t\tClass:   \"rounded-full\",\n\t\t\t\t\tLabel:   \"AJ · \" + \"Open account menu\",\n\t\t\t\t}) {\n\t\t\t\t\t@ui.Avatar(ui.AvatarProps{}) {\n\t\t\t\t\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t\t\t\t\tAJ\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tAmina Juma\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"user\"})\n\t\t\t\t\tProfile\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"bell\"})\n\t\t\t\t\tNotifications\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\t\t\t\tSign out\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuBasic() Example { return &dropdownMenuBasic{} }\n\ntype dropdownMenuBasic struct {\n\tticks  int\n\tchosen string\n\tcount  int\n}\n\nfunc (d *dropdownMenuBasic) tick(n int) { d.ticks = n }\n\nfunc (d *dropdownMenuBasic) handle(e *Event) {\n\tif e.Name == \"choose\" {\n\t\td.chosen = e.get(\"value\")\n\t\td.count++\n\t}\n}\n\ntempl (d *dropdownMenuBasic) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-4\" data-tick={ strconv.Itoa(d.ticks) }>\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"basic-menu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", ID: \"basic-menu-button\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-4 opacity-50\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: \"w-56\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tMy Account\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"profile\"}) {\n\t\t\t\t\tProfile\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"billing\"}) {\n\t\t\t\t\tBilling\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"team\"}) {\n\t\t\t\t\tTeam\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"choose\"), Value: \"subscription\"}) {\n\t\t\t\t\tSubscription\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<p id=\"basic-menu-chosen\" class=\"text-sm text-muted-foreground\" data-count={ strconv.Itoa(d.count) }>\n\t\t\tif d.chosen != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Chosen: %v\", d.chosen) }\n\t\t\t} else {\n\t\t\t\tNothing chosen yet\n\t\t\t}\n\t\t</p>\n\t</div>\n}\n",
+  "checkbox_icons": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuCheckboxIcons() Example {\n\treturn &dropdownMenuCheckboxes{icons: true, shown: map[string]bool{\"status\": true}}\n}\n\ntype dropdownMenuCheckboxes struct {\n\ticons bool\n\tshown map[string]bool\n}\n\nfunc (d *dropdownMenuCheckboxes) handle(e *Event) {\n\tif e.Name == \"show\" {\n\t\tval := e.get(\"value\")\n\t\tif e.get(\"checked\") == \"true\" {\n\t\t\td.shown[val] = true\n\t\t} else {\n\t\t\tdelete(d.shown, val)\n\t\t}\n\t}\n}\n\ntempl (d *dropdownMenuCheckboxes) view() {\n\t{{\n\t\tid := \"menu-checkboxes\"\n\t\ttrigger := \"View\"\n\t\tif d.icons {\n\t\t\tid = \"menu-checkbox-icons\"\n\t\t\ttrigger = \"Panels\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t{ trigger }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tShow\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"status\",\n\t\t\t\t\tChecked:  d.shown[\"status\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\t\t\t}\n\t\t\t\t\tStatus bar\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"activity\",\n\t\t\t\t\tChecked:  d.shown[\"activity\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t\t\t}\n\t\t\t\t\tActivity\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"panel\",\n\t\t\t\t\tChecked:  d.shown[\"panel\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"panel-left\"})\n\t\t\t\t\t}\n\t\t\t\t\tSide panel\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "checkboxes": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuCheckboxes() Example {\n\treturn &dropdownMenuCheckboxes{shown: map[string]bool{\"status\": true}}\n}\n\ntype dropdownMenuCheckboxes struct {\n\ticons bool\n\tshown map[string]bool\n}\n\nfunc (d *dropdownMenuCheckboxes) handle(e *Event) {\n\tif e.Name == \"show\" {\n\t\tval := e.get(\"value\")\n\t\tif e.get(\"checked\") == \"true\" {\n\t\t\td.shown[val] = true\n\t\t} else {\n\t\t\tdelete(d.shown, val)\n\t\t}\n\t}\n}\n\ntempl (d *dropdownMenuCheckboxes) view() {\n\t{{\n\t\tid := \"menu-checkboxes\"\n\t\ttrigger := \"View\"\n\t\tif d.icons {\n\t\t\tid = \"menu-checkbox-icons\"\n\t\t\ttrigger = \"Panels\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t{ trigger }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tShow\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"status\",\n\t\t\t\t\tChecked:  d.shown[\"status\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"info\"})\n\t\t\t\t\t}\n\t\t\t\t\tStatus bar\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"activity\",\n\t\t\t\t\tChecked:  d.shown[\"activity\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\t\t\t\t}\n\t\t\t\t\tActivity\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuCheckboxItem(ui.DropdownMenuCheckboxItemProps{\n\t\t\t\t\tValue:    \"panel\",\n\t\t\t\t\tChecked:  d.shown[\"panel\"],\n\t\t\t\t\tOnChange: moja.Post(\"show\"),\n\t\t\t\t}) {\n\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"panel-left\"})\n\t\t\t\t\t}\n\t\t\t\t\tSide panel\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "complex": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuComplex() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"menu-complex\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tConversation\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-56\"}) {\n\t\t\t\t@ui.DropdownMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\t\tThis conversation\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"user\"})\n\t\t\t\t\t\tAssign to me\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘A\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"mail\"})\n\t\t\t\t\t\tMark as unread\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuSub(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"users\"})\n\t\t\t\t\t\t\tHand to a team\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: \"w-40\"}) {\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\t\tSales\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\t\tSupport\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"download\"})\n\t\t\t\t\tExport\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: \"destructive\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"circle-x\"})\n\t\t\t\t\tDelete\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "destructive": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuDestructive() Example { return &dropdownMenuDestructive{} }\n\ntype dropdownMenuDestructive struct {\n\tchosen string\n}\n\nfunc (d *dropdownMenuDestructive) handle(e *Event) {\n\tif e.Name == \"row_action\" {\n\t\td.chosen = e.get(\"value\")\n\t}\n}\n\ntempl (d *dropdownMenuDestructive) view() {\n\t<div id=\"example\" class=\"flex items-center gap-4\">\n\t\t<span class=\"text-sm\">Invoice 0042</span>\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"row-menu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{Label: \"More actions\"})\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"end\"}) {\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"row_action\"), Value: \"duplicate\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"copy\"})\n\t\t\t\t\tDuplicate\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{OnSelect: moja.Post(\"row_action\"), Value: \"share\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"external-link\"})\n\t\t\t\t\tShare\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: \"destructive\", OnSelect: moja.Post(\"row_action\"), Value: \"delete\"}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"x\"})\n\t\t\t\t\tDelete\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t<span id=\"row-menu-chosen\" class=\"text-sm text-muted-foreground\">\n\t\t\tif d.chosen != \"\" {\n\t\t\t\t{ fmt.Sprintf(\"Chosen: %v\", d.chosen) }\n\t\t\t}\n\t\t</span>\n\t</div>\n}\n",
+  "icons": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuIcons() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"menu-icons\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tAccount\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"user\"})\n\t\t\t\t\tProfile\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"credit-card\"})\n\t\t\t\t\tBilling\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\t\t\t\tSettings\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"log-out\"})\n\t\t\t\t\tSign out\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "links": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuLinks() {\n\t<div id=\"example\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"links-menu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", ID: \"links-menu-button\"}) {\n\t\t\t\t\tGo to\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-4 opacity-50\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"/\"}) {\n\t\t\t\t\tHome\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"/components/icon\"}) {\n\t\t\t\t\tIcon docs\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: \"/r/registry.json\"}) {\n\t\t\t\t\tRegistry file\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "radio_group": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuRadioGroup() Example { return &dropdownMenuRadio{sort: \"newest\"} }\n\ntype dropdownMenuRadio struct {\n\ticons bool\n\tsort  string\n}\n\nfunc (d *dropdownMenuRadio) handle(e *Event) {\n\tif e.Name == \"sort\" {\n\t\td.sort = e.get(\"value\")\n\t}\n}\n\ntempl (d *dropdownMenuRadio) view() {\n\t{{\n\t\tid := \"menu-radio-group\"\n\t\ttrigger := \"Sort\"\n\t\tif d.icons {\n\t\t\tid = \"menu-radio-icons\"\n\t\t\ttrigger = \"Order\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t{ trigger }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tSort by\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{\n\t\t\t\t\tName:     \"sort\",\n\t\t\t\t\tValue:    d.sort,\n\t\t\t\t\tOnChange: moja.Post(\"sort\"),\n\t\t\t\t}) {\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"newest\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-down\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tNewest first\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"oldest\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-up\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tOldest first\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"name\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-up-down\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tName\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "radio_icons": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuRadioIcons() Example { return &dropdownMenuRadio{icons: true, sort: \"newest\"} }\n\ntype dropdownMenuRadio struct {\n\ticons bool\n\tsort  string\n}\n\nfunc (d *dropdownMenuRadio) handle(e *Event) {\n\tif e.Name == \"sort\" {\n\t\td.sort = e.get(\"value\")\n\t}\n}\n\ntempl (d *dropdownMenuRadio) view() {\n\t{{\n\t\tid := \"menu-radio-group\"\n\t\ttrigger := \"Sort\"\n\t\tif d.icons {\n\t\t\tid = \"menu-radio-icons\"\n\t\t\ttrigger = \"Order\"\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: id}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t{ trigger }\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\tSort by\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuRadioGroup(ui.DropdownMenuRadioGroupProps{\n\t\t\t\t\tName:     \"sort\",\n\t\t\t\t\tValue:    d.sort,\n\t\t\t\t\tOnChange: moja.Post(\"sort\"),\n\t\t\t\t}) {\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"newest\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-down\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tNewest first\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"oldest\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-up\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tOldest first\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuRadioItem(ui.DropdownMenuRadioItemProps{Value: \"name\"}) {\n\t\t\t\t\t\tif d.icons {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"arrow-up-down\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\tName\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "remount": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDropdownMenuRemount() Example { return &dropdownMenuRemount{count: 2} }\n\ntype dropdownMenuRemount struct {\n\tcount int\n}\n\nfunc (d *dropdownMenuRemount) handle(e *Event) {\n\tif e.Name == \"add\" {\n\t\td.count++\n\t}\n}\n\ntempl (d *dropdownMenuRemount) view() {\n\t{{\n\t\tprojects := make([]string, d.count)\n\t\tremount := make([]any, d.count)\n\t\tfor i := range d.count {\n\t\t\tprojects[i] = fmt.Sprintf(\"Project %v\", i+1)\n\t\t\tremount[i] = projects[i]\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex items-center gap-4\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"projects-menu\", RemountOn: remount}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tProjects\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-4 opacity-50\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{}) {\n\t\t\t\tfor _, project := range projects {\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Value: project}) {\n\t\t\t\t\t\t{ project }\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t@ui.Button(ui.ButtonProps{Variant: \"ghost\", ID: \"projects-add\", Attrs: moja.OnClick(moja.Post(\"add\"))}) {\n\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\tAdd a project\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"menu-rtl\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tActions\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"user\"})\n\t\t\t\t\tProfile\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"settings\"})\n\t\t\t\t\tSettings\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "submenu": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuSubmenu() {\n\t<div id=\"example\" class=\"flex justify-center p-6\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"menu-submenu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\tActions\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: \"start\", Class: \"w-52\"}) {\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tAssign to me\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSub(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenuSubTrigger(ui.DropdownMenuSubTriggerProps{}) {\n\t\t\t\t\t\tMove to\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuSubContent(ui.DropdownMenuSubContentProps{Class: \"w-44\"}) {\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tSales\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\t\tSupport\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tArchive\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_shortcuts": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl dropdownMenuWithShortcuts() {\n\t<div id=\"example\">\n\t\t@ui.DropdownMenu(ui.DropdownMenuProps{ID: \"shortcuts-menu\"}) {\n\t\t\t@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {\n\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", ID: \"shortcuts-menu-button\"}) {\n\t\t\t\t\tOpen\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevron-down\", Class: \"size-4 opacity-50\"})\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: \"w-56\"}) {\n\t\t\t\t@ui.DropdownMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenuLabel(ui.DropdownMenuLabelProps{}) {\n\t\t\t\t\t\tMy Account\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tProfile\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⇧⌘P\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tBilling\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘B\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tSettings\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘S\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tKeyboard shortcuts\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘K\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuGroup(ui.PartProps{}) {\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tTeam\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\t\tNew Team\n\t\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t\t⌘T\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tSupport\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Disabled: true}) {\n\t\t\t\t\tAPI\n\t\t\t\t}\n\t\t\t\t@ui.DropdownMenuSeparator(ui.PartProps{})\n\t\t\t\t@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {\n\t\t\t\t\tLog out\n\t\t\t\t\t@ui.DropdownMenuShortcut(ui.PartProps{}) {\n\t\t\t\t\t\t⇧⌘Q\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "DropdownMenu",
+   "call": "DropdownMenu(p DropdownMenuProps)",
+   "doc": "DropdownMenu is a menu of actions opened from a button.",
+   "props": "DropdownMenuProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": "Open is whether the menu starts open."
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": "OnOpenChange runs when the menu opens or closes, with id and open."
+    },
+    {
+     "name": "RemountOn",
+     "type": "[]any",
+     "doc": "RemountOn remounts the menu when any value in the slice changes."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuTrigger",
+   "call": "DropdownMenuTrigger(p DropdownMenuTriggerProps)",
+   "doc": "DropdownMenuTrigger wraps the caller's button, or draws an icon button when called with no children.",
+   "props": "DropdownMenuTriggerProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name of the built-in icon button."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": "Disabled disables the built-in icon button."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuContent",
+   "call": "DropdownMenuContent(p DropdownMenuContentProps)",
+   "doc": "DropdownMenuContent is the floating panel that holds the menu items.",
+   "props": "DropdownMenuContentProps",
+   "fields": [
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "start (the default), center or end."
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, right or left."
+    },
+    {
+     "name": "SideOffset",
+     "type": "*int",
+     "doc": "SideOffset defaults to 4 px when nil."
+    },
+    {
+     "name": "AlignOffset",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuItem",
+   "call": "DropdownMenuItem(p DropdownMenuItemProps)",
+   "doc": "DropdownMenuItem is one action or link inside DropdownMenuContent.",
+   "props": "DropdownMenuItemProps",
+   "fields": [
+    {
+     "name": "OnSelect",
+     "type": "moja.JS",
+     "doc": "OnSelect runs on click or Enter/Space, with Value sent as phx-value-value."
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "default or destructive."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": "Inset indents the text to line up with items that have an icon."
+    },
+    {
+     "name": "Href",
+     "type": "string",
+     "doc": "Href renders the item as a link."
+    },
+    {
+     "name": "Patch",
+     "type": "string",
+     "doc": "Patch renders the item as a link that updates the current page with htmx."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuLabel",
+   "call": "DropdownMenuLabel(p DropdownMenuLabelProps)",
+   "doc": "DropdownMenuLabel is a heading inside the menu.",
+   "props": "DropdownMenuLabelProps",
+   "fields": [
+    {
+     "name": "Inset",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuSeparator",
+   "call": "DropdownMenuSeparator(p PartProps)",
+   "doc": "DropdownMenuSeparator is a line between groups of items.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuShortcut",
+   "call": "DropdownMenuShortcut(p PartProps)",
+   "doc": "DropdownMenuShortcut is a keyboard hint at the end of an item.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DropdownMenuGroup",
+   "call": "DropdownMenuGroup(p PartProps)",
+   "doc": "DropdownMenuGroup groups related items under a DropdownMenuLabel.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

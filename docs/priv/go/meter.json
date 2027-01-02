@@ -1,0 +1,75 @@
+{
+ "examples": {
+  "levels": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl meterLevels() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-5 p-6\">\n\t\t@ui.Meter(ui.MeterProps{ID: \"example-ok\", Value: 6, Max: 16, Label: \"Lines in use\"})\n\t\t@ui.Meter(ui.MeterProps{ID: \"example-primary\", Value: 9, Max: 16, Tone: \"primary\", Label: \"Seats taken\"})\n\t\t@ui.Meter(ui.MeterProps{ID: \"example-warn\", Value: 14, Max: 16, Label: \"Storage used\"})\n\t\t@ui.Meter(ui.MeterProps{ID: \"example-bad\", Value: 16, Max: 16, Label: \"Call minutes used\"})\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl meterRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-sm gap-2\">\n\t\t<p class=\"text-sm\">مساحة التخزين</p>\n\t\t@ui.Meter(ui.MeterProps{ID: \"example-meter\", Value: 6, Max: 10, Label: \"مساحة التخزين\"})\n\t</div>\n}\n",
+  "usage": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl meterUsage() {\n\t{{\n\t\titems := []struct {\n\t\t\tkey, name, text string\n\t\t\tvalue, max      float64\n\t\t}{\n\t\t\t{\"calls\", \"Call minutes\", \"420 / 600\", 420, 600},\n\t\t\t{\"sms\", \"SMS\", \"180 / 1000\", 180, 1000},\n\t\t\t{\"seats\", \"Seats\", \"5 / 5\", 5, 5},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tThis month\n\t\t\t\t}\n\t\t\t\t@ui.CardDescription(ui.PartProps{}) {\n\t\t\t\t\tYour plan resets on the first.\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-5\"}) {\n\t\t\t\tfor _, item := range items {\n\t\t\t\t\t{{\n\t\t\t\t\t\ttone := \"neutral\"\n\t\t\t\t\t\tif item.value >= item.max {\n\t\t\t\t\t\t\ttone = \"primary\"\n\t\t\t\t\t\t}\n\t\t\t\t\t}}\n\t\t\t\t\t<div class=\"grid gap-1.5\">\n\t\t\t\t\t\t<div class=\"flex justify-between text-sm\">\n\t\t\t\t\t\t\t<span>{ item.name }</span>\n\t\t\t\t\t\t\t<span class=\"tabular-nums text-muted-foreground\">{ item.text }</span>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t@ui.Meter(ui.MeterProps{\n\t\t\t\t\t\t\tID:        \"example-\" + item.key,\n\t\t\t\t\t\t\tValue:     item.value,\n\t\t\t\t\t\t\tMax:       item.max,\n\t\t\t\t\t\t\tLabel:     item.name,\n\t\t\t\t\t\t\tValueText: item.text,\n\t\t\t\t\t\t\tTone:      tone,\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "with_text": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl meterWithText() {\n\t<div id=\"example\" class=\"flex w-full max-w-md flex-col gap-5 p-6\">\n\t\t<div class=\"flex flex-col gap-1.5\">\n\t\t\t<span class=\"text-sm font-medium\" aria-hidden=\"true\">\n\t\t\t\tChannels in use\n\t\t\t</span>\n\t\t\t@ui.Meter(ui.MeterProps{\n\t\t\t\tID:       \"example-channels\",\n\t\t\t\tValue:    10,\n\t\t\t\tMax:      16,\n\t\t\t\tShowText: true,\n\t\t\t\tLabel:    \"Channels in use\",\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"flex flex-col gap-1.5\">\n\t\t\t<span class=\"text-sm font-medium\" aria-hidden=\"true\">\n\t\t\t\tStorage used\n\t\t\t</span>\n\t\t\t@ui.Meter(ui.MeterProps{\n\t\t\t\tID:       \"example-storage\",\n\t\t\t\tValue:    12.5,\n\t\t\t\tMax:      15,\n\t\t\t\tShowText: true,\n\t\t\t\tLabel:    \"Storage used\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Meter",
+   "call": "Meter(p MeterProps)",
+   "doc": "Meter renders a gauge for a value inside a known range (role=\"meter\").",
+   "props": "MeterProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "float64",
+     "doc": "Value is the current level, normally from 0 to Max."
+    },
+    {
+     "name": "Max",
+     "type": "float64",
+     "doc": "Max is the limit. Must be above 0."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "neutral (default) or primary while below 80%."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name (aria-label). Required."
+    },
+    {
+     "name": "ValueText",
+     "type": "string",
+     "doc": "ValueText overrides aria-valuetext; defaults to \"value / max\"."
+    },
+    {
+     "name": "ShowText",
+     "type": "bool",
+     "doc": "ShowText writes \"value / max\" beside the track."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm (4px), default (8px) or lg (12px)."
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate fills the bar from nothing when it first shows."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

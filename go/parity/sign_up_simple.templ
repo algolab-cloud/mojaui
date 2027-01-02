@@ -1,0 +1,62 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_up_simple"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.SignUpSimple(ui.SignUpSimpleProps{
+				ID:       "su",
+				FormName: "u",
+				Name:     ui.SignInSimpleField{Value: "Asha"},
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				OnChange: moja.Post("check"),
+			})
+		case "confirm terms providers first error":
+			return ui.SignUpSimple(ui.SignUpSimpleProps{
+				ID:             "su",
+				FormName:       "u",
+				Name:           ui.SignInSimpleField{Value: "Asha"},
+				Email:          ui.SignInSimpleField{Value: "a@example.com"},
+				Action:         "/users",
+				TriggerAction:  true,
+				Error:          "Taken",
+				Loading:        true,
+				Disabled:       true,
+				Title:          "Join",
+				Description:    "Start free",
+				SubmitLabel:    "Join now",
+				HideName:       true,
+				PasswordHint:   "12 chars",
+				Confirm:        true,
+				ProvidersFirst: true,
+				Terms:          "Accept terms",
+				TermsHref:      "/terms",
+				Class:          "mt-4",
+				Logo:           signUpSimpleCaseLogo(),
+				Providers:      signUpSimpleCaseSSO(),
+				Footer:         signUpSimpleCaseFooter(),
+			})
+		}
+		return nil
+	}
+}
+
+templ signUpSimpleCaseLogo() {
+	<span>L</span>
+}
+
+templ signUpSimpleCaseSSO() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		SSO
+	}
+}
+
+templ signUpSimpleCaseFooter() {
+	Sign in
+}

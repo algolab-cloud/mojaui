@@ -1,0 +1,110 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+)
+
+// SeparatorProps: every field may be left out.
+type SeparatorProps struct {
+	// Label are the words in the line, which is horizontal then.
+	Label templ.Component
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	// Variant: solid (default), dashed, dotted or fade.
+	Variant string
+	// Align: where the words of a labelled separator stand: start, center (default) or end.
+	Align string
+	// Semantic sets role="separator" and aria-orientation; by default the line is
+	// decorative (role="none").
+	Semantic bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+var (
+	separatorStyles = moja.Variants{
+		Base: "shrink-0 bg-border",
+		Choices: []moja.Choice{
+			{Name: "orientation", Default: "horizontal", Values: map[string]string{
+				"horizontal": "data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full",
+				"vertical":   "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
+			}},
+		},
+	}
+	separatorLines = map[[2]string]string{
+		{"solid", "horizontal"}:  "",
+		{"solid", "vertical"}:    "",
+		{"dashed", "horizontal"}: "border-t border-dashed bg-transparent",
+		{"dashed", "vertical"}:   "border-s border-dashed bg-transparent",
+		{"dotted", "horizontal"}: "border-t border-dotted bg-transparent",
+		{"dotted", "vertical"}:   "border-s border-dotted bg-transparent",
+		{"fade", "horizontal"}:   "bg-linear-to-r from-transparent via-border to-transparent",
+		{"fade", "vertical"}:     "bg-linear-to-b from-transparent via-border to-transparent",
+	}
+	separatorAligns = []string{"start", "center", "end"}
+)
+
+// Separator is a thin line that divides content, horizontal or vertical.
+func Separator(p SeparatorProps) templ.Component {
+	orientation := or(p.Orientation, "horizontal")
+	variant := or(p.Variant, "solid")
+	align := or(p.Align, "center")
+	baseClasses, err := separatorStyles.Classes(orientation)
+	if err != nil {
+		return failed(fmt.Errorf("Separator: %w", err))
+	}
+	lineClass, ok := separatorLines[[2]string{variant, orientation}]
+	if !ok {
+		return failed(fmt.Errorf("Separator: Variant %q must be solid, dashed, dotted or fade", variant))
+	}
+	if !slices.Contains(separatorAligns, align) {
+		return failed(fmt.Errorf("Separator: Align %q must be start, center or end", align))
+	}
+	if p.Label == nil {
+		return separatorLine(p, orientation, moja.CN(baseClasses, lineClass, p.Class))
+	}
+	if orientation != "horizontal" {
+		return failed(errors.New("Separator: with words in it must be horizontal"))
+	}
+	line := moja.CN("h-px min-w-4 flex-1 bg-border", lineClass)
+	lead := when(variant == "fade", "from-transparent to-border rtl:-scale-x-100")
+	trail := when(variant == "fade", "from-border to-transparent rtl:-scale-x-100")
+	return separatorLabel(p, align, line, lead, trail)
+}
+
+templ separatorLabel(p SeparatorProps, align, line, lead, trail string) {
+	<div
+		data-slot="separator"
+		data-orientation="horizontal"
+		class={ moja.CN("flex w-full items-center gap-3 text-xs text-muted-foreground", p.Class) }
+		{ p.Attrs... }
+	>
+		if align != "start" {
+			<span aria-hidden="true" class={ moja.CN(line, lead) }></span>
+		}
+		<span data-slot="separator-label" class="min-w-0">
+			@p.Label
+		</span>
+		if align != "end" {
+			<span aria-hidden="true" class={ moja.CN(line, trail) }></span>
+		}
+	</div>
+}
+
+templ separatorLine(p SeparatorProps, orientation, classes string) {
+	<div
+		data-slot="separator"
+		data-orientation={ orientation }
+		if p.Semantic {
+			role="separator"
+			aria-orientation={ orientation }
+		} else {
+			role="none"
+		}
+		class={ classes }
+		{ p.Attrs... }
+	></div>
+}

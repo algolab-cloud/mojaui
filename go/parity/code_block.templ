@@ -1,0 +1,49 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["code_block"] = func(name string) templ.Component {
+		switch name {
+		case "sm no copy footer":
+			return codeBlockSmNoCopyFooter()
+		case "lines and custom labels":
+			return codeBlockLinesCustomLabels()
+		}
+		return nil
+	}
+}
+
+templ codeBlockFooterNote() {
+	<span class="text-xs text-muted-foreground">Footer note</span>
+}
+
+templ codeBlockSmNoCopyFooter() {
+	@ui.CodeBlock(ui.CodeBlockProps{
+		ID:       "cb1",
+		Code:     "echo hi",
+		Title:    "shell",
+		Size:     "sm",
+		HideCopy: true,
+		Footer:   codeBlockFooterNote(),
+	})
+}
+
+templ codeBlockLinesCustomLabels() {
+	@ui.CodeBlock(ui.CodeBlockProps{
+		ID:   "cb2",
+		Code: "a\nb\nc",
+		Lines: [][]ui.CodeToken{
+			{{Class: "hl-k", Text: "a"}},
+			{{Text: "b"}},
+			{{Text: "c"}},
+		},
+		MaxLines:   1,
+		Expandable: true,
+		CopyLabel:  "Copy it",
+		CopiedText: "Done",
+		FailedText: "Nope",
+		MoreLabel:  "Open",
+		LessLabel:  "Close",
+	})
+}

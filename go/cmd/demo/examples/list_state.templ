@@ -1,0 +1,58 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("list_state/empty", listStateEmpty)
+	live("list_state/error", func() Example { return &listStateError{} })
+	static("list_state/loading", listStateLoading)
+}
+
+templ listStateEmptyAction() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		{ tr(ctx, "Make a test call") }
+	}
+}
+
+templ listStateEmpty() {
+	<div id="example" class="w-full p-6">
+		@ui.ListEmpty(ui.ListEmptyProps{
+			Class:       "border",
+			Icon:        "phone",
+			Title:       tr(ctx, "No calls yet"),
+			Description: tr(ctx, "Calls to your number will show up here."),
+			Action:      listStateEmptyAction(),
+		})
+	</div>
+}
+
+type listStateError struct {
+	loading bool
+}
+
+func (l *listStateError) handle(e *Event) {
+	if e.Name == "reload" {
+		l.loading = true
+	}
+}
+
+templ (l *listStateError) view() {
+	<div id="example" class="w-full p-6">
+		<div class="rounded-md border">
+			if l.loading {
+				@ui.ListSkeleton(ui.ListSkeletonProps{Rows: 3})
+			} else {
+				@ui.ListError(ui.ListErrorProps{OnRetry: moja.Post("reload")})
+			}
+		</div>
+	</div>
+}
+
+templ listStateLoading() {
+	<div id="example" class="w-full p-6">
+		@ui.ListSkeleton(ui.ListSkeletonProps{Class: "rounded-md border"})
+	</div>
+}

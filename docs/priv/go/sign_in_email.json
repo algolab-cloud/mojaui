@@ -1,0 +1,188 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInEmailBasic() Example { return &signInEmailBasic{step: \"email\"} }\n\ntype signInEmailBasic struct {\n\temail   string\n\tstep    string\n\tseconds int\n}\n\nfunc (s *signInEmailBasic) startWait(e *Event, seconds int) {\n\tif seconds > 0 && seconds != s.seconds {\n\t\te.after(time.Second, \"wait\", map[string]any{\"seconds\": seconds - 1})\n\t}\n\ts.seconds = seconds\n}\n\nfunc (s *signInEmailBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"change\":\n\t\tif e.has(\"signin[email]\") {\n\t\t\ts.email = e.get(\"signin[email]\")\n\t\t}\n\tcase \"send\":\n\t\tif e.has(\"signin[email]\") {\n\t\t\ts.email = e.get(\"signin[email]\")\n\t\t}\n\t\ts.step = \"sent\"\n\t\ts.startWait(e, 30)\n\tcase \"send_again\":\n\t\ts.startWait(e, 30)\n\tcase \"wait\":\n\t\ts.startWait(e, e.int(\"seconds\"))\n\tcase \"back\":\n\t\ts.step = \"email\"\n\t}\n}\n\ntempl (s *signInEmailBasic) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInEmail(ui.SignInEmailProps{\n\t\t\tID:          \"example-block\",\n\t\t\tFormName:    \"signin\",\n\t\t\tEmail:       ui.SignInSimpleField{Value: s.email},\n\t\t\tStep:        s.step,\n\t\t\tOnChange:    moja.Post(\"change\"),\n\t\t\tOnSubmit:    moja.Post(\"send\"),\n\t\t\tOnResend:    moja.Post(\"send_again\"),\n\t\t\tResendIn:    s.seconds,\n\t\t\tOnBack:      moja.Post(\"back\"),\n\t\t\tDescription: \"We send you a link. There is no password to remember.\",\n\t\t\tLogo:        signInEmailLogo(),\n\t\t\tProviders:   signInEmailProviders(),\n\t\t\tNote:        signInEmailNote(),\n\t\t})\n\t</div>\n}\n\ntempl signInEmailLogo() {\n\t<span class=\"flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground\">\n\t\t@ui.Icon(ui.IconProps{Name: \"shopping-cart\"})\n\t</span>\n}\n\ntempl signInEmailProviders() {\n\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"max-sm:h-10\"}) {\n\t\t@ui.Icon(ui.IconProps{Name: \"phone\"})\n\t\tContinue with your phone\n\t}\n}\n\ntempl signInEmailNote() {\n\tBy going on you accept the\n\t<a href=\"#terms\">terms of use</a>.\n}\n",
+  "sent": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignInEmailSent() Example { return &signInEmailSent{} }\n\ntype signInEmailSent struct{}\n\nfunc (s *signInEmailSent) handle(*Event) {}\n\ntempl (s *signInEmailSent) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignInEmail(ui.SignInEmailProps{\n\t\t\tID:       \"example-block\",\n\t\t\tFormName: \"sent\",\n\t\t\tEmail:    ui.SignInSimpleField{Value: \"asha@example.com\"},\n\t\t\tStep:     \"sent\",\n\t\t\tOnSubmit: moja.Post(\"send\"),\n\t\t\tOnResend: moja.Post(\"send_again\"),\n\t\t\tOnBack:   moja.Post(\"back\"),\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignInEmail",
+   "call": "SignInEmail(p SignInEmailProps)",
+   "doc": "SignInEmail renders a passwordless sign-in form that asks for an email or confirms a link was sent.",
+   "props": "SignInEmailProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "string",
+     "doc": "\"email\" (default) or \"sent\"."
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "OnResend",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ResendIn",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "LinkSent",
+   "call": "LinkSent(p LinkSentProps)",
+   "doc": "LinkSent renders the \"Look in your email\" confirmation with optional resend and back buttons.",
+   "props": "LinkSentProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "Email",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnResend",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "ResendIn",
+     "type": "int",
+     "doc": ""
+    },
+    {
+     "name": "OnBack",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

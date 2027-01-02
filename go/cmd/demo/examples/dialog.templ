@@ -1,0 +1,460 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+func init() {
+	static("dialog/basic", dialogBasic)
+	static("dialog/custom_close", dialogCustomClose)
+	live("dialog/form", func() Example { return &dialogForm{} })
+	static("dialog/no_close", dialogNoClose)
+	static("dialog/rtl", dialogRTL)
+	static("dialog/scroll", dialogScroll)
+	live("dialog/server_open", func() Example { return &dialogServer{} })
+	static("dialog/sticky_footer", dialogStickyFooter)
+	live("dialog/stream", func() Example { return &dialogStream{} })
+}
+
+templ dialogBasic() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-basic"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-basic", Variant: "outline"}) {
+				{ tr(ctx, "Edit profile") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-basic", Class: "sm:max-w-[425px]"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-basic"}) {
+						{ tr(ctx, "Edit profile") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-basic"}) {
+						{ tr(ctx, "Make changes to your profile here. Click save when you're done.") }
+					}
+				}
+				<div class="grid gap-4">
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-name"}) {
+							{ tr(ctx, "Name") }
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-name", Name: "name"},
+							Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your name")},
+						})
+					</div>
+					<div class="grid gap-3">
+						@ui.Label(ui.LabelProps{For: "dialog-basic-username"}) {
+							{ tr(ctx, "Username") }
+						}
+						@ui.Input(ui.InputProps{
+							Control: ui.Control{ID: "dialog-basic-username", Name: "username"},
+							Attrs:   templ.Attributes{"placeholder": tr(ctx, "Your username")},
+						})
+					</div>
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-basic"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit"}) {
+						{ tr(ctx, "Save changes") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dialogScroll() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-scroll"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-scroll", Variant: "outline"}) {
+				{ tr(ctx, "Read the terms") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-scroll"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-scroll"}) {
+						{ tr(ctx, "Terms of use") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-scroll"}) {
+						{ tr(ctx, "The text scrolls; the title and the buttons stay.") }
+					}
+				}
+				<div id="dialog-scroll-body" tabindex="0" class="-mx-6 max-h-[50vh] overflow-y-auto px-6">
+					for n := range 12 {
+						<section class="mb-4">
+							<h3 class="mb-1 text-sm font-medium">{ tr(ctx, "Section %{number}", "number", n+1) }</h3>
+							<p class="text-sm leading-relaxed text-muted-foreground">
+								{ tr(ctx, "Keep your account details correct and up to date. Tell us at once if someone else uses your account. We keep a record of changes so that you can see who did what and when.") }
+							</p>
+						</section>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Decline") }
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-scroll", ID: "dialog-scroll-accept"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Accept") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+type dialogForm struct {
+	open        bool
+	name, email string
+	saved       string
+	form        url.Values // of the last check or save
+	count       int
+}
+
+func (d *dialogForm) tick(n int) { d.count = n }
+
+func (d *dialogForm) handle(e *Event) {
+	switch e.Name {
+	case "open-change":
+		d.open = e.get("open") == "true"
+		return
+	case "save":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+		if len(d.errors(e.ctx)) == 0 {
+			d.open, d.saved, d.form = false, d.name, nil
+		}
+	case "validate":
+		d.name, d.email, d.form = e.get("profile[name]"), e.get("profile[email]"), e.Form
+	}
+}
+
+func (d *dialogForm) errors(ctx context.Context) map[string][]string {
+	errs := map[string][]string{}
+	name, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)
+	if moja.Used(d.form, "profile[name]") && utf8.RuneCountInString(name) < 2 {
+		errs["name"] = []string{tr(ctx, "Name must be at least 2 characters.")}
+	}
+	if moja.Used(d.form, "profile[email]") && email != "" && !strings.Contains(email, "@") {
+		errs["email"] = []string{tr(ctx, "Enter a valid email address.")}
+	}
+	return errs
+}
+
+templ (d *dialogForm) view() {
+	{{ errs := d.errors(ctx) }}
+	{{ name := ui.FieldProps{ID: "dialog-form-name", Name: "profile[name]", Value: d.name, Label: tr(ctx, "Name"), Errors: errs["name"]} }}
+	{{ email := ui.FieldProps{ID: "dialog-form-email", Name: "profile[email]", Value: d.email, Label: tr(ctx, "Email"), Errors: errs["email"]} }}
+	<div id="example" class="flex flex-col items-start gap-3">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-form", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-form", Variant: "outline"}) {
+				{ tr(ctx, "Invite a member") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-form"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-form"}) {
+						{ tr(ctx, "Invite a member") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-form"}) {
+						{ tr(ctx, "The form is checked as you type.") }
+					}
+				}
+				<form
+					id="dialog-form-form"
+					class="grid gap-4"
+					{ moja.On("change", moja.Post("validate"))... }
+					{ moja.On("submit", moja.Post("save"))... }
+				>
+					@ui.Field(name) {
+						@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					@ui.Field(email) {
+						@ui.Input(ui.InputProps{Control: email.Control(), Type: "email", Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+					<p id="dialog-form-tick" class="text-xs text-muted-foreground">
+						{ tr(ctx, "Server updates: %{count}", "count", d.count) }
+					</p>
+				</form>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-form"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.Button(ui.ButtonProps{Type: "submit", Attrs: templ.Attributes{"form": "dialog-form-form"}}) {
+						{ tr(ctx, "Send invite") }
+					}
+				}
+			}
+		}
+		<p id="dialog-form-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		if d.saved != "" {
+			<p id="dialog-form-saved" class="text-sm">
+				{ tr(ctx, "Invited %{name}.", "name", d.saved) }
+			</p>
+		}
+	</div>
+}
+
+templ seen(open bool) {
+	if open {
+		{ tr(ctx, "The server sees the dialog open.") }
+	} else {
+		{ tr(ctx, "The server sees the dialog closed.") }
+	}
+}
+
+type dialogServer struct {
+	open          bool
+	closes, count int
+}
+
+func (d *dialogServer) tick(n int) { d.count = n }
+
+func (d *dialogServer) handle(e *Event) {
+	switch e.Name {
+	case "server-open":
+		d.open = true
+	case "server-close":
+		d.open = false
+	case "open-change":
+		d.open = e.get("open") == "true"
+		if !d.open {
+			d.closes++
+		}
+	}
+}
+
+templ (d *dialogServer) view() {
+	<div id="example" class="flex flex-col items-start gap-3">
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-open"))}) {
+				{ tr(ctx, "Open from the server") }
+			}
+			@ui.Button(ui.ButtonProps{ID: "dialog-server-open-client", Variant: "ghost", Attrs: moja.OnClick(moja.Open("dialog-server"))}) {
+				{ tr(ctx, "Open in the browser") }
+			}
+		</div>
+		@ui.Dialog(ui.DialogProps{ID: "dialog-server", Open: d.open, OnOpenChange: moja.Post("open-change")}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-server", Variant: "outline"}) {
+				{ tr(ctx, "Open") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-server"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-server"}) {
+						{ tr(ctx, "Opened by the server") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-server"}) {
+						{ tr(ctx, "Server updates: %{count}", "count", d.count) }
+					}
+				}
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close", Variant: "outline", Attrs: moja.OnClick(moja.Post("server-close"))}) {
+						{ tr(ctx, "Close from the server") }
+					}
+					@ui.Button(ui.ButtonProps{ID: "dialog-server-close-client", Attrs: moja.OnClick(moja.Close("dialog-server"))}) {
+						{ tr(ctx, "Close in the browser") }
+					}
+				}
+			}
+		}
+		<p id="dialog-server-state" class="text-sm text-muted-foreground">
+			@seen(d.open)
+		</p>
+		<p id="dialog-server-closes" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Closed by the person: %{count}", "count", d.closes) }
+		</p>
+	</div>
+}
+
+// A new row comes with each tick. The answer names only that one: the others
+// stay on the page (phx-update="stream").
+type dialogStream struct{ count int }
+
+func (d *dialogStream) tick(n int) { d.count = n }
+
+templ (d *dialogStream) view() {
+	<div id="example">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-stream"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-stream", Variant: "outline"}) {
+				{ tr(ctx, "Show activity") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-stream"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-stream"}) {
+						{ tr(ctx, "Activity") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-stream"}) {
+						{ tr(ctx, "New rows arrive from the server while the dialog is open.") }
+					}
+				}
+				<ul
+					id="dialog-stream-rows"
+					tabindex="0"
+					aria-labelledby="dialog-stream-title"
+					{ moja.Stream(moja.StreamOptions{Limit: 20})... }
+					class="grid max-h-60 gap-1 overflow-y-auto text-sm"
+				>
+					if d.count > 0 {
+						<li
+							id={ "rows-" + strconv.Itoa(d.count) }
+							{ moja.StreamAt(0)... }
+							class="rounded-md border px-3 py-2"
+						>
+							{ tr(ctx, "Update %{number}", "number", d.count) }
+						</li>
+					}
+				</ul>
+				<p id="dialog-stream-count" class="text-xs text-muted-foreground">
+					{ tr(ctx, "Server updates: %{count}", "count", d.count) }
+				</p>
+			}
+		}
+	</div>
+}
+
+templ dialogCustomClose() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-custom-close"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-custom-close", Variant: "outline"}) {
+				{ tr(ctx, "Share link") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-custom-close", HideClose: true, Class: "sm:max-w-md"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						{ tr(ctx, "Share link") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						{ tr(ctx, "Anyone with the link can view.") }
+					}
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Value: "https://example.com/r/7Q2K"},
+					Attrs: templ.Attributes{
+						"readonly":   true,
+						"aria-label": tr(ctx, "Link"),
+					},
+				})
+				@ui.DialogFooter(ui.PartProps{Class: "sm:justify-start"}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-custom-close"}) {
+						@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+							{ tr(ctx, "Close") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dialogNoClose() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-no-close"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-no-close", Variant: "outline"}) {
+				{ tr(ctx, "What changed") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-no-close", HideClose: true}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-no-close"}) {
+						{ tr(ctx, "What changed") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-no-close"}) {
+						{ tr(ctx, "Calls can now be moved to a colleague with one press.") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dialogRTL() {
+	<div id="example" dir="rtl" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-rtl"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-rtl", Variant: "outline"}) {
+				{ tr(ctx, "Rename") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-rtl", Attrs: templ.Attributes{"dir": "rtl"}}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-rtl"}) {
+						{ tr(ctx, "Rename the file") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-rtl"}) {
+						{ tr(ctx, "The link stays the same.") }
+					}
+				}
+				@ui.Input(ui.InputProps{
+					Control: ui.Control{Name: "name", Value: "report.pdf"},
+					Attrs:   templ.Attributes{"aria-label": tr(ctx, "File name")},
+				})
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Cancel") }
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-rtl", ID: "dialog-rtl-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Save") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ dialogStickyFooter() {
+	<div id="example" class="p-6">
+		@ui.Dialog(ui.DialogProps{ID: "dialog-sticky-footer"}) {
+			@ui.DialogTrigger(ui.DialogTriggerProps{For: "dialog-sticky-footer", Variant: "outline"}) {
+				{ tr(ctx, "Terms of service") }
+			}
+			@ui.DialogContent(ui.DialogContentProps{For: "dialog-sticky-footer"}) {
+				@ui.DialogHeader(ui.PartProps{}) {
+					@ui.DialogTitle(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						{ tr(ctx, "Terms of service") }
+					}
+					@ui.DialogDescription(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						{ tr(ctx, "Read them before you continue.") }
+					}
+				}
+				<div
+					class="max-h-60 overflow-y-auto text-sm"
+					tabindex="0"
+					role="region"
+					aria-label={ tr(ctx, "Terms") }
+				>
+					for n := 1; n <= 8; n++ {
+						<p class="mb-3">
+							{ tr(ctx, "Clause %{n}. Your data stays yours, and you may export or delete it at any time.", "n", n) }
+						</p>
+					}
+				</div>
+				@ui.DialogFooter(ui.PartProps{}) {
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer"}) {
+						@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+							{ tr(ctx, "Decline") }
+						}
+					}
+					@ui.DialogClose(ui.DialogPartProps{For: "dialog-sticky-footer", ID: "dialog-sticky-footer-close-2"}) {
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Accept") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}

@@ -1,0 +1,75 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["command"] = func(name string) templ.Component {
+		switch name {
+		case "links, keywords, disabled and custom empty":
+			return commandLinksAndOptions()
+		case "dialog defaults and open":
+			return commandDialogDefaults()
+		}
+		return nil
+	}
+}
+
+templ commandLinksAndOptions() {
+	@ui.Command(ui.CommandProps{ID: "cmd", OnSelect: moja.Post("run"), Class: "border"}) {
+		@ui.CommandInput(ui.CommandInputProps{For: "cmd", Placeholder: "Find…", Label: "Find command", Disabled: true})
+		@ui.CommandEmpty(ui.CommandPartProps{For: "cmd"}) {
+			Nothing found
+		}
+		@ui.CommandList(ui.CommandPartProps{For: "cmd", Class: "max-h-48"}) {
+			@ui.CommandGroup(ui.CommandGroupProps{For: "cmd", Key: "nav group"}) {
+				@ui.CommandItem(ui.CommandItemProps{
+					For:      "cmd",
+					Value:    "go home",
+					Label:    "Go home",
+					Keywords: "index main",
+					Href:     "/home",
+				}) {
+					Home
+				}
+				@ui.CommandItem(ui.CommandItemProps{
+					For:   "cmd",
+					Value: "next%page",
+					Patch: "/items?p=2",
+					Icon:  "arrow-right",
+				}) {
+					Next
+				}
+				@ui.CommandItem(ui.CommandItemProps{
+					For:      "cmd",
+					Value:    "ext",
+					Href:     "/file.txt",
+					Disabled: true,
+				}) {
+					File
+				}
+			}
+			@ui.CommandSeparator(ui.CommandSeparatorProps{For: "cmd", ID: "cmd-sep-2"})
+		}
+	}
+}
+
+templ commandDialogDefaults() {
+	@ui.CommandDialog(ui.CommandDialogProps{
+		ID:           "cmd-dlg",
+		Open:         true,
+		Label:        "Quick jump",
+		Description:  "Pick a page",
+		TriggerClass: "max-w-xs",
+	}) {
+		@ui.CommandInput(ui.CommandInputProps{For: "cmd-dlg", Autofocus: true})
+		@ui.CommandEmpty(ui.CommandPartProps{For: "cmd-dlg"})
+		@ui.CommandList(ui.CommandPartProps{For: "cmd-dlg"}) {
+			@ui.CommandItem(ui.CommandItemProps{For: "cmd-dlg", Value: "one"}) {
+				One
+			}
+		}
+	}
+}

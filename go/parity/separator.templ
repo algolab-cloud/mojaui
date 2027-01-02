@@ -1,0 +1,37 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strings"
+)
+
+func init() {
+	drawn["separator"] = func(name string) templ.Component {
+		switch name {
+		case "semantic horizontal":
+			return ui.Separator(ui.SeparatorProps{
+				Semantic: true,
+				Class:    "my-2",
+				Attrs:    templ.Attributes{"data-x": "1"},
+			})
+		case "semantic vertical":
+			return ui.Separator(ui.SeparatorProps{Semantic: true, Orientation: "vertical"})
+		}
+		parts := strings.Fields(name)
+		if len(parts) == 3 && parts[0] == "label" {
+			return separatorLabelCase(parts[1], parts[2])
+		}
+		if len(parts) == 2 {
+			return ui.Separator(ui.SeparatorProps{Orientation: parts[0], Variant: parts[1]})
+		}
+		return nil
+	}
+}
+
+templ separatorLabelCase(align, variant string) {
+	@ui.Separator(ui.SeparatorProps{Label: separatorWords(), Align: align, Variant: variant})
+}
+
+templ separatorWords() {
+	or
+}

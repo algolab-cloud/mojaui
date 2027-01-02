@@ -1,0 +1,142 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-volume\", Name: \"volume\", Value: \"50\"},\n\t\t\tMin:     new(0.0), Max: new(100.0), Step: 1,\n\t\t\tAttrs: templ.Attributes{\"aria-label\": \"Volume\"},\n\t\t})\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-steps\", Name: \"steps\", Value: \"25\"},\n\t\t\tMin:     new(0.0), Max: new(100.0), Step: 25,\n\t\t\tAttrs: templ.Attributes{\"aria-label\": \"Brightness, in steps of 25\"},\n\t\t})\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderDisabled() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-volume\", Name: \"volume\", Value: \"40\", Disabled: true},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"Volume, locked\"},\n\t\t})\n\t</div>\n}\n",
+  "marks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderMarks() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8 px-4\">\n\t\t<div class=\"grid gap-3\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-battery\"}) {\n\t\t\t\tBattery limit\n\t\t\t}\n\t\t\t@ui.Slider(ui.SliderProps{\n\t\t\t\tControl: ui.Control{ID: \"example-battery\", Name: \"battery\", Value: \"75\"},\n\t\t\t\tStep:    25,\n\t\t\t\tSize:    \"lg\",\n\t\t\t\tTone:    \"success\",\n\t\t\t\tBubble:  \"always\",\n\t\t\t\tSuffix:  \"%\",\n\t\t\t\tMarks: []ui.SliderMark{\n\t\t\t\t\t{At: 0, Text: \"0%\"},\n\t\t\t\t\t{At: 25},\n\t\t\t\t\t{At: 50, Text: \"50%\"},\n\t\t\t\t\t{At: 75},\n\t\t\t\t\t{At: 100, Text: \"100%\"},\n\t\t\t\t},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-3\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-volume\"}) {\n\t\t\t\tVolume\n\t\t\t}\n\t\t\t@ui.Slider(ui.SliderProps{\n\t\t\t\tControl: ui.Control{ID: \"example-volume\", Name: \"volume\", Value: \"30\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tBubble:  \"active\",\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "range": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSliderRange() Example { return &sliderRange{budget: \"250\"} }\n\ntype sliderRange struct {\n\tbudget string\n}\n\nfunc (s *sliderRange) handle(e *Event) {\n\tif e.Name == \"change\" {\n\t\ts.budget = e.get(\"plan[budget]\")\n\t}\n}\n\ntempl (s *sliderRange) view() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"change\"))... } class=\"grid gap-4\">\n\t\t\t<div class=\"flex items-center justify-between gap-4\">\n\t\t\t\t@ui.Label(ui.LabelProps{For: \"example-budget\"}) {\n\t\t\t\t\tBudget\n\t\t\t\t}\n\t\t\t\t<output\n\t\t\t\t\tid=\"example-output\"\n\t\t\t\t\tfor=\"example-budget\"\n\t\t\t\t\tclass=\"text-sm text-muted-foreground tabular-nums\"\n\t\t\t\t>\n\t\t\t\t\t{ s.budget }\n\t\t\t\t</output>\n\t\t\t</div>\n\t\t\t@ui.Slider(ui.SliderProps{\n\t\t\t\tControl: ui.Control{ID: \"example-budget\", Name: \"plan[budget]\", Value: s.budget},\n\t\t\t\tMin:     new(0.0), Max: new(500.0), Step: 10,\n\t\t\t})\n\t\t</form>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderRtl() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-volume\", Name: \"volume\", Value: \"30\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"مستوى الصوت\"},\n\t\t})\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-price\", Name: \"price\"},\n\t\t\tValues:  []string{\"10\", \"40\"},\n\t\t\tLabels:  []string{\"أدنى سعر\", \"أعلى سعر\"},\n\t\t\tAttrs:   templ.Attributes{\"aria-label\": \"السعر\"},\n\t\t})\n\t</div>\n}\n",
+  "several": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderSeveral() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl: ui.Control{ID: \"example-levels\", Name: \"levels\"},\n\t\t\tValues:  []string{\"15\", \"40\", \"80\"},\n\t\t\tLabels: []string{\n\t\t\t\t\"Order again\",\n\t\t\t\t\"Enough\",\n\t\t\t\t\"Too much\",\n\t\t\t},\n\t\t\tAttrs: templ.Attributes{\"aria-label\": \"Stock levels\"},\n\t\t})\n\t</div>\n}\n",
+  "two_handles": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSliderTwoHandles() Example { return &sliderTwoHandles{low: \"20\", high: \"65\"} }\n\ntype sliderTwoHandles struct {\n\tlow, high string\n}\n\nfunc (s *sliderTwoHandles) handle(e *Event) {\n\tif e.Name == \"change\" {\n\t\tvals := e.all(\"filter[price][]\")\n\t\tif len(vals) >= 2 {\n\t\t\ts.low, s.high = vals[0], vals[1]\n\t\t}\n\t}\n}\n\ntempl (s *sliderTwoHandles) view() {\n\t{{\n\t\tfield := ui.FieldProps{\n\t\t\tID:          \"example-price\",\n\t\t\tName:        \"filter[price]\",\n\t\t\tLabel:       \"Price\",\n\t\t\tDescription: fmt.Sprintf(\"From %v to %v thousand shillings.\", s.low, s.high),\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form id=\"example-form\" { moja.On(\"change\", moja.Post(\"change\"))... }>\n\t\t\t@ui.Field(field) {\n\t\t\t\t@ui.Slider(ui.SliderProps{\n\t\t\t\t\tControl:     field.Control(),\n\t\t\t\t\tValues:      []string{s.low, s.high},\n\t\t\t\t\tStep:        5,\n\t\t\t\t\tMinDistance: 10,\n\t\t\t\t})\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderVertical() {\n\t<div id=\"example\" class=\"flex w-full justify-center gap-10\">\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl:     ui.Control{ID: \"example-low\", Name: \"low\", Value: \"60\"},\n\t\t\tOrientation: \"vertical\",\n\t\t\tAttrs:       templ.Attributes{\"aria-label\": \"Low tones\"},\n\t\t})\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl:     ui.Control{ID: \"example-high\", Name: \"high\", Value: \"30\"},\n\t\t\tOrientation: \"vertical\",\n\t\t\tAttrs:       templ.Attributes{\"aria-label\": \"High tones\"},\n\t\t})\n\t\t@ui.Slider(ui.SliderProps{\n\t\t\tControl:     ui.Control{ID: \"example-heat\", Name: \"heat\"},\n\t\t\tValues:      []string{\"25\", \"75\"},\n\t\t\tOrientation: \"vertical\",\n\t\t\tAttrs:       templ.Attributes{\"aria-label\": \"Temperature\"},\n\t\t})\n\t</div>\n}\n",
+  "with_field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl sliderWithField() {\n\t{{\n\t\tvolume := ui.FieldProps{\n\t\t\tID:          \"example-volume\",\n\t\t\tLabel:       \"Volume\",\n\t\t\tDescription: \"How loud the alarm rings.\",\n\t\t}\n\t\tradius := ui.FieldProps{\n\t\t\tID:     \"example-radius\",\n\t\t\tLabel:  \"Search radius\",\n\t\t\tErrors: []string{\"Pick at least 20.\"},\n\t\t}\n\t\tvolCtrl := volume.Control()\n\t\tvolCtrl.Name, volCtrl.Value = \"volume\", \"60\"\n\t\tradCtrl := radius.Control()\n\t\tradCtrl.Name, radCtrl.Value = \"radius\", \"10\"\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-8\">\n\t\t@ui.Field(volume) {\n\t\t\t@ui.Slider(ui.SliderProps{Control: volCtrl})\n\t\t}\n\t\t@ui.Field(radius) {\n\t\t\t@ui.Slider(ui.SliderProps{Control: radCtrl})\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Slider",
+   "call": "Slider(p SliderProps)",
+   "doc": "Slider picks one number or several numbers from a range.",
+   "props": "SliderProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": "Control.ID is needed with several handles, vertical orientation, or a non-default Size, Tone, Marks or Bubble."
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Values",
+     "type": "[]string",
+     "doc": "Values gives one handle for each number in the slice, lowest first."
+    },
+    {
+     "name": "Min",
+     "type": "*float64",
+     "doc": "Min and Max bound the range: 0 and 100 when nil."
+    },
+    {
+     "name": "Max",
+     "type": "*float64",
+     "doc": ""
+    },
+    {
+     "name": "Step",
+     "type": "float64",
+     "doc": "Step is the size of one move, 1 when 0."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (default) or vertical."
+    },
+    {
+     "name": "MinDistance",
+     "type": "float64",
+     "doc": "MinDistance is the least that two neighbouring handles stay apart."
+    },
+    {
+     "name": "Labels",
+     "type": "[]string",
+     "doc": "Labels names the handles, lowest first, instead of \"Lowest value\" and \"Highest value\"."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "primary, neutral, success or destructive."
+    },
+    {
+     "name": "Marks",
+     "type": "[]SliderMark",
+     "doc": "Marks draws a tick at each number, with optional text."
+    },
+    {
+     "name": "Bubble",
+     "type": "string",
+     "doc": "Bubble shows the number at the handle: none (default), active or always."
+    },
+    {
+     "name": "Suffix",
+     "type": "string",
+     "doc": "Suffix is written after the number in the bubble and aria-valuetext."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the input, or for several handles aria-*/data-* go to the group."
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SliderMark",
+   "doc": "SliderMark is one mark on the track, with an optional label under it.",
+   "fields": [
+    {
+     "name": "At",
+     "type": "float64",
+     "doc": ""
+    },
+    {
+     "name": "Text",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

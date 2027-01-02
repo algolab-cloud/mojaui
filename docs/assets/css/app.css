@@ -50,6 +50,19 @@
 .hl-n { color: var(--code-value); }
 .hl-c { color: var(--muted-foreground); }
 
+/* Of the two editions, LiveView and Go, a page shows the code of the one that the reader
+   chose (`code_switch`). Without a choice, and without JavaScript, that is LiveView. */
+html[data-code="go"] [data-edition="liveview"],
+html:not([data-code="go"]) [data-edition="go"] {
+  display: none;
+}
+html[data-code="go"] [data-choice="go"],
+html:not([data-code="go"]) [data-choice="liveview"] {
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+}
+
 /* A list that scrolls fades out at both ends, inside its own padding. */
 .docs-fade-y {
   mask-image: linear-gradient(to bottom, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);

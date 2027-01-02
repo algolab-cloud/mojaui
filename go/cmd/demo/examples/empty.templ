@@ -1,0 +1,294 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("empty/avatar", emptyAvatar)
+	static("empty/avatar_group", emptyAvatarGroup)
+	static("empty/background", emptyBackground)
+	static("empty/hover", emptyHover)
+	static("empty/inbox", emptyInbox)
+	static("empty/input_group", emptyInputGroup)
+	static("empty/looks", emptyLooks)
+	static("empty/no_results", emptyNoResults)
+	static("empty/outline", emptyOutline)
+	static("empty/rtl", emptyRTL)
+}
+
+templ emptyAvatar() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+					@ui.Avatar(ui.AvatarProps{Size: "lg"}) {
+						@ui.AvatarFallback(ui.PartProps{}) {
+							NK
+						}
+					}
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "Neema is offline") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Leave a message and they will see it later.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					{ tr(ctx, "Leave a message") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyNoResults() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "search", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No results found") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Nothing matches your filters. Try fewer words, or clear them.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+					{ tr(ctx, "Clear filters") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyInbox() {
+	<div id="example" class="flex w-full p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "Your inbox is empty") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "New messages will show up here. You can also") }
+					<a href="#compose">{ tr(ctx, "write the first one") }</a>.
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				<div class="flex flex-wrap justify-center gap-2">
+					@ui.Button(ui.ButtonProps{}) {
+						{ tr(ctx, "Write a message") }
+					}
+					@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+						{ tr(ctx, "Import messages") }
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+templ emptyLooks() {
+	<div id="example" class="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm", Animate: true}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No files yet") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Upload a file to share it with the team.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					{ tr(ctx, "Upload a file") }
+				}
+			}
+		}
+		@ui.Empty(ui.EmptyProps{Variant: "muted", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No reminders today") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "New ones show up here in the morning.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyAvatarGroup() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{}) {
+					@ui.AvatarGroup(ui.AvatarGroupProps{}) {
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								{ "AJ" }
+							}
+						}
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								{ "BM" }
+							}
+						}
+						@ui.Avatar(ui.AvatarProps{}) {
+							@ui.AvatarFallback(ui.PartProps{}) {
+								{ "NK" }
+							}
+						}
+					}
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No one in this team") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Invite your colleagues to answer calls with you.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+					{ tr(ctx, "Invite") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyBackground() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "bg-muted/50"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "bell", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No notifications") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "You are up to date.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					{ tr(ctx, "Refresh") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyHover() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Empty(ui.EmptyProps{Variant: "outline", Size: "sm"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "stack", Hover: "spread"}) {
+					@ui.Icon(ui.IconProps{Name: "file-text", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No files yet") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Upload a file to share it with the team.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					{ tr(ctx, "Upload a file") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyInputGroup() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "search", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "Page not found") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Search for what you need instead.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.InputGroup(ui.InputGroupProps{Class: "sm:w-3/4"}) {
+					@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+						@ui.Icon(ui.IconProps{Name: "search"})
+					}
+					@ui.InputGroupInput(ui.InputGroupInputProps{
+						Attrs: templ.Attributes{
+							"aria-label":  tr(ctx, "Search"),
+							"placeholder": tr(ctx, "Search pages…"),
+						},
+					})
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyOutline() {
+	<div id="example" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{Class: "border border-dashed"}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "upload", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No files yet") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "Upload a file to share it with the team.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+					{ tr(ctx, "Upload a file") }
+				}
+			}
+		}
+	</div>
+}
+
+templ emptyRTL() {
+	<div id="example" dir="rtl" class="w-full max-w-xl p-6">
+		@ui.Empty(ui.EmptyProps{}) {
+			@ui.EmptyHeader(ui.PartProps{}) {
+				@ui.EmptyMedia(ui.EmptyMediaProps{Variant: "icon"}) {
+					@ui.Icon(ui.IconProps{Name: "inbox", Class: "size-6"})
+				}
+				@ui.EmptyTitle(ui.PartProps{}) {
+					{ tr(ctx, "No messages") }
+				}
+				@ui.EmptyDescription(ui.PartProps{}) {
+					{ tr(ctx, "New messages show here.") }
+				}
+			}
+			@ui.EmptyContent(ui.PartProps{}) {
+				@ui.Button(ui.ButtonProps{Size: "sm"}) {
+					{ tr(ctx, "Write a message") }
+				}
+			}
+		}
+	</div>
+}

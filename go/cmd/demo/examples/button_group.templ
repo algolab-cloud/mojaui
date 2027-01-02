@@ -1,0 +1,295 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("button_group/basic", buttonGroupBasic)
+	static("button_group/input_group", buttonGroupInputGroup)
+	static("button_group/nested", buttonGroupNested)
+	static("button_group/popover", buttonGroupPopover)
+	static("button_group/rtl", buttonGroupRTL)
+	static("button_group/select", buttonGroupSelect)
+	static("button_group/separator", buttonGroupSeparator)
+	static("button_group/size", buttonGroupSize)
+	static("button_group/split", buttonGroupSplit)
+	static("button_group/vertical", buttonGroupVertical)
+	static("button_group/with_dropdown", buttonGroupWithDropdown)
+	static("button_group/with_input", buttonGroupWithInput)
+}
+
+templ buttonGroupRTL() {
+	<div id="example" dir="rtl" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Message actions")}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Reply") }
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Forward") }
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Delete") }
+			}
+		}
+	</div>
+}
+
+templ buttonGroupBasic() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Message actions"), Attrs: templ.Attributes{"id": "group-basic"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Archive") }
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Report") }
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Snooze") }
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Message actions"), Attrs: templ.Attributes{"id": "group-separator"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				{ tr(ctx, "Copy") }
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				{ tr(ctx, "Paste") }
+			}
+		}
+	</div>
+}
+
+templ buttonGroupWithInput() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: tr(ctx, "Search"),
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-search"},
+		}) {
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": tr(ctx, "Search…"),
+					"aria-label":  tr(ctx, "Search"),
+				},
+			})
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Search")}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+		}
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Label: tr(ctx, "Web address"),
+			Class: "w-full max-w-sm",
+			Attrs: templ.Attributes{"id": "group-address"},
+		}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				https://
+			}
+			@ui.Input(ui.InputProps{
+				Attrs: templ.Attributes{
+					"placeholder": "mysite",
+					"aria-label":  tr(ctx, "Site name"),
+				},
+			})
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				.com
+			}
+		}
+	</div>
+}
+
+templ buttonGroupWithDropdown() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Follow"), Attrs: templ.Attributes{"id": "group-dropdown"}}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Follow") }
+			}
+			@ui.DropdownMenu(ui.DropdownMenuProps{ID: "group-dropdown-menu"}) {
+				@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+					@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "More options")}) {
+						@ui.Icon(ui.IconProps{Name: "chevron-down"})
+					}
+				}
+				@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Class: "w-52"}) {
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Mute conversation") }
+					}
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+						{ tr(ctx, "Mark as read") }
+					}
+					@ui.DropdownMenuSeparator(ui.PartProps{})
+					@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Variant: "destructive"}) {
+						{ tr(ctx, "Block user") }
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ buttonGroupVertical() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{
+			Orientation: "vertical",
+			Label:       tr(ctx, "Zoom"),
+			Class:       "h-fit",
+			Attrs:       templ.Attributes{"id": "group-vertical"},
+		}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Zoom in")}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Zoom out")}) {
+				@ui.Icon(ui.IconProps{Name: "minus"})
+			}
+		}
+	</div>
+}
+
+templ buttonGroupNested() {
+	<div id="example" class="p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Toolbar"), Attrs: templ.Attributes{"id": "group-nested"}}) {
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Add")}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Input(ui.InputProps{
+					Attrs: templ.Attributes{
+						"placeholder": tr(ctx, "Search…"),
+						"aria-label":  tr(ctx, "Search"),
+					},
+				})
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Search")}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+			}
+			@ui.ButtonGroup(ui.ButtonGroupProps{}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Previous")}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-left"})
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: "icon", Label: tr(ctx, "Next")}) {
+					@ui.Icon(ui.IconProps{Name: "arrow-right"})
+				}
+			}
+		}
+	</div>
+}
+
+templ buttonGroupInputGroup() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: tr(ctx, "Search contacts")}) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.Icon(ui.IconProps{Name: "search"})
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{
+					Attrs: templ.Attributes{
+						"aria-label":  tr(ctx, "Search contacts"),
+						"placeholder": tr(ctx, "Name or number"),
+					},
+				})
+			}
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				{ tr(ctx, "Search") }
+			}
+		}
+	</div>
+}
+
+templ buttonGroupPopover() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Call actions")}) {
+			@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+				{ tr(ctx, "Call") }
+			}
+			@ui.Popover(ui.PopoverProps{ID: "group-popover"}) {
+				@ui.PopoverTrigger(ui.PopoverTriggerProps{
+					For:     "group-popover",
+					Variant: "outline",
+					Size:    "icon",
+					Label:   tr(ctx, "Call options"),
+				}) {
+					@ui.Icon(ui.IconProps{Name: "chevron-down"})
+				}
+				@ui.PopoverContent(ui.PopoverContentProps{For: "group-popover", Align: "end", Class: "w-64 text-sm"}) {
+					{ tr(ctx, "Calls go out from your company number.") }
+				}
+			}
+		}
+	</div>
+}
+
+templ buttonGroupSelect() {
+	<div id="example" class="w-full max-w-sm p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Class: "w-full", Label: tr(ctx, "Amount to send")}) {
+			@ui.ButtonGroupText(ui.PartProps{}) {
+				<label for="group-amount">{ tr(ctx, "Amount") }</label>
+			}
+			@ui.Input(ui.InputProps{
+				Control: ui.Control{ID: "group-amount", Name: "amount"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"placeholder": "45,000",
+				},
+			})
+			@ui.Select(ui.SelectProps{
+				Control: ui.Control{ID: "group-currency", Name: "currency", Value: "TZS"},
+				Label:   tr(ctx, "Currency"),
+				Options: []ui.SelectOption{
+					{Label: "TZS", Value: "TZS"},
+					{Label: "KES", Value: "KES"},
+					{Label: "UGX", Value: "UGX"},
+					{Label: "USD", Value: "USD"},
+				},
+			})
+		}
+	</div>
+}
+
+templ buttonGroupSeparator() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Clipboard")}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				{ tr(ctx, "Copy") }
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "sm"}) {
+				{ tr(ctx, "Paste") }
+			}
+		}
+	</div>
+}
+
+templ buttonGroupSize() {
+	<div id="example" class="flex flex-col items-center gap-4 p-6">
+		for _, size := range []string{"sm", "default", "lg"} {
+			@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Zoom, %{size}", "size", size)}) {
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "minus"})
+					<span class="sr-only">{ tr(ctx, "Zoom out") }</span>
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					100%
+				}
+				@ui.Button(ui.ButtonProps{Variant: "outline", Size: size}) {
+					@ui.Icon(ui.IconProps{Name: "plus"})
+					<span class="sr-only">{ tr(ctx, "Zoom in") }</span>
+				}
+			}
+		}
+	</div>
+}
+
+templ buttonGroupSplit() {
+	<div id="example" class="flex justify-center p-6">
+		@ui.ButtonGroup(ui.ButtonGroupProps{Label: tr(ctx, "Save")}) {
+			@ui.Button(ui.ButtonProps{Variant: "secondary"}) {
+				{ tr(ctx, "Save") }
+			}
+			@ui.ButtonGroupSeparator(ui.ButtonGroupSeparatorProps{})
+			@ui.Button(ui.ButtonProps{Variant: "secondary", Size: "icon", Label: tr(ctx, "More ways to save")}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+		}
+	</div>
+}

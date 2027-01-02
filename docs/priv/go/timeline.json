@@ -1,0 +1,113 @@
+{
+ "examples": {
+  "avatars": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl timelineAvatars() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Timeline(ui.TimelineProps{ID: \"timeline-avatars\", Label: \"Team activity\"}) {\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 22, 11, 20, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tTitle:   \"A colleague closed the ticket\",\n\t\t\t\tAvatar:  timelineAvatar(\"AM\"),\n\t\t\t\tContent: timelineText(\"The part was replaced and tested.\"),\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 22, 8, 2, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tTitle:   \"A colleague added a note\",\n\t\t\t\tAvatar:  timelineAvatar(\"JK\"),\n\t\t\t\tContent: timelineText(\"Please call before visiting.\"),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\nvar timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)\n\ntempl timelineText(s string) {\n\t{ s }\n}\n\ntempl timelineAvatar(initials string) {\n\t@ui.Avatar(ui.AvatarProps{Size: \"default\"}) {\n\t\t@ui.AvatarFallback(ui.PartProps{}) {\n\t\t\t{ initials }\n\t\t}\n\t}\n}\n",
+  "basic": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl timelineBasic() {\n\t<div id=\"example\" class=\"w-full max-w-md\">\n\t\t@ui.Timeline(ui.TimelineProps{ID: \"timeline-basic\", Label: \"Case history\"}) {\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 22, 14, 5, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tIcon:    \"phone\",\n\t\t\t\tTitle:   \"Call answered\",\n\t\t\t\tContent: timelineText(\"Asked when the water comes back.\"),\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 22, 9, 30, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tIcon:    \"mail\",\n\t\t\t\tTitle:   \"Message sent\",\n\t\t\t\tContent: timelineText(\"The repair starts today.\"),\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:    time.Date(2026, 12, 21, 16, 48, 0, 0, time.UTC),\n\t\t\t\tToday: timelineToday,\n\t\t\t\tIcon:  \"circle-alert\",\n\t\t\t\tTitle: \"Burst pipe reported\",\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:       time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC),\n\t\t\t\tDateOnly: true,\n\t\t\t\tToday:    timelineToday,\n\t\t\t\tIcon:     \"circle-check\",\n\t\t\t\tTitle:    \"Account opened\",\n\t\t\t})\n\t\t}\n\t</div>\n}\n\nvar timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)\n\ntempl timelineText(s string) {\n\t{ s }\n}\n",
+  "compact": "package main\n\nimport (\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl timelineCompact() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Timeline(ui.TimelineProps{ID: \"timeline-compact\", Label: \"Sign-ins\"}) {\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 22, 7, 58, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tContent: timelineText(\"Signed in on a phone\"),\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 21, 18, 3, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tContent: timelineText(\"Signed out\"),\n\t\t\t})\n\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\tAt:      time.Date(2026, 12, 21, 8, 11, 0, 0, time.UTC),\n\t\t\t\tToday:   timelineToday,\n\t\t\t\tContent: timelineText(\"Signed in on a computer\"),\n\t\t\t})\n\t\t}\n\t</div>\n}\n\nvar timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)\n\ntempl timelineText(s string) {\n\t{ s }\n}\n",
+  "stream": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"slices\"\n\t\"time\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openTimelineStream() Example {\n\treturn &timelineStream{\n\t\tnext: 3,\n\t\tevents: []timelineStreamEvent{\n\t\t\t{id: 2, at: time.Date(2026, 12, 22, 10, 15, 0, 0, time.UTC)},\n\t\t\t{id: 1, at: time.Date(2026, 12, 21, 17, 40, 0, 0, time.UTC)},\n\t\t},\n\t}\n}\n\ntype timelineStreamEvent struct {\n\tid    int\n\tat    time.Time\n\tisNew bool\n}\n\ntype timelineStream struct {\n\tnext    int\n\tevents  []timelineStreamEvent\n\tadded   []timelineStreamEvent\n\tdeleted []string\n}\n\nfunc (s *timelineStream) handle(e *Event) {\n\ts.added = nil\n\ts.deleted = nil\n\tswitch e.Name {\n\tcase \"add\":\n\t\tn := s.next\n\t\ts.next++\n\t\tev := timelineStreamEvent{\n\t\t\tid:    n,\n\t\t\tat:    time.Date(2026, 12, 22, 11, n%60, 0, 0, time.UTC),\n\t\t\tisNew: true,\n\t\t}\n\t\ts.events = slices.Insert(s.events, 0, ev)\n\t\ts.added = []timelineStreamEvent{ev}\n\tcase \"remove\":\n\t\ttarget := e.get(\"id\")\n\t\ts.events = slices.DeleteFunc(s.events, func(ev timelineStreamEvent) bool {\n\t\t\treturn fmt.Sprintf(\"events-%d\", ev.id) == target\n\t\t})\n\t\ts.deleted = []string{target}\n\t}\n}\n\nfunc (s *timelineStream) view() templ.Component {\n\tif len(s.added) > 0 || len(s.deleted) > 0 {\n\t\tadded, deleted := s.added, s.deleted\n\t\ts.added, s.deleted = nil, nil\n\t\treturn timelineStreamView(added, deleted)\n\t}\n\treturn timelineStreamView(s.events, nil)\n}\n\nvar timelineToday = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)\n\nfunc timelineStreamItemAttrs(ev timelineStreamEvent) templ.Attributes {\n\tif ev.isNew {\n\t\treturn moja.StreamAt(0)\n\t}\n\treturn nil\n}\n\ntempl timelineRemoveButton(domID string) {\n\t<button\n\t\ttype=\"button\"\n\t\tclass=\"min-h-6 rounded-md underline underline-offset-4\"\n\t\t{ moja.OnClick(moja.Post(\"remove\"))... }\n\t\tphx-value-id={ domID }\n\t>\n\t\tRemove\n\t</button>\n}\n\ntempl timelineStreamView(events []timelineStreamEvent, deleted []string) {\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4\">\n\t\t<div>\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"timeline-add\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"add\")),\n\t\t\t}) {\n\t\t\t\tAdd a reading\n\t\t\t}\n\t\t</div>\n\t\t@ui.Timeline(ui.TimelineProps{\n\t\t\tID:    \"timeline-stream\",\n\t\t\tLabel: \"Readings\",\n\t\t\tAttrs: moja.Stream(moja.StreamOptions{}),\n\t\t}) {\n\t\t\tfor _, ev := range events {\n\t\t\t\t{{ domID := fmt.Sprintf(\"events-%d\", ev.id) }}\n\t\t\t\t@ui.TimelineItem(ui.TimelineItemProps{\n\t\t\t\t\tID:      domID,\n\t\t\t\t\tAt:      ev.at,\n\t\t\t\t\tToday:   timelineToday,\n\t\t\t\t\tIcon:    \"check\",\n\t\t\t\t\tAnimate: ev.id > 2,\n\t\t\t\t\tTitle:   fmt.Sprintf(\"Meter reading %v\", ev.id),\n\t\t\t\t\tContent: timelineRemoveButton(domID),\n\t\t\t\t\tAttrs:   timelineStreamItemAttrs(ev),\n\t\t\t\t})\n\t\t\t}\n\t\t\tfor _, id := range deleted {\n\t\t\t\t<li id={ id } { moja.StreamDelete()... }></li>\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Timeline",
+   "call": "Timeline(p TimelineProps)",
+   "doc": "Timeline renders the ol container for TimelineItem entries.",
+   "props": "TimelineProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label names the list. Defaults to the translated \"Timeline\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "TimelineItem",
+   "call": "TimelineItem(p TimelineItemProps)",
+   "doc": "TimelineItem renders one event with its day heading, marker, time and body.",
+   "props": "TimelineItemProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "At",
+     "type": "time.Time",
+     "doc": "At is the event timestamp or date (required)."
+    },
+    {
+     "name": "DateOnly",
+     "type": "bool",
+     "doc": "DateOnly hides the time of day, matching an Elixir Date."
+    },
+    {
+     "name": "Today",
+     "type": "time.Time",
+     "doc": "Today is the reader's date for \"Today\" and \"Yesterday\". Defaults to moja.Now(ctx)."
+    },
+    {
+     "name": "DayLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TimeLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Animate",
+     "type": "bool",
+     "doc": "Animate rises the item into place when inserted dynamically."
+    },
+    {
+     "name": "Avatar",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Content",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

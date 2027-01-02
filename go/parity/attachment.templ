@@ -1,0 +1,113 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["attachment"] = func(name string) templ.Component {
+		switch name {
+		case "states":
+			return attachmentCaseStates()
+		case "sizes and vertical":
+			return attachmentCaseSizes()
+		case "trigger link and button":
+			return attachmentCaseTrigger()
+		}
+		return nil
+	}
+}
+
+templ attachmentCaseStates() {
+	<div>
+		@ui.Attachment(ui.AttachmentProps{ID: "a-idle", State: "idle"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "plus"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Drop
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Here
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{ID: "a-proc", State: "processing"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "file-text"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Reading
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{ID: "a-err", State: "error"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{}) {
+				@ui.Icon(ui.IconProps{Name: "circle-alert"})
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					bad.exe
+				}
+				@ui.AttachmentDescription(ui.PartProps{}) {
+					Not allowed
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentCaseSizes() {
+	<div>
+		@ui.Attachment(ui.AttachmentProps{Size: "sm"}) {
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Small
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Size: "xs"}) {
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					XS
+				}
+			}
+		}
+		@ui.Attachment(ui.AttachmentProps{Orientation: "vertical"}) {
+			@ui.AttachmentMedia(ui.AttachmentMediaProps{Variant: "image"}) {
+				<img src="/img.png" alt=""/>
+			}
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Tile
+				}
+			}
+			@ui.AttachmentActions(ui.PartProps{}) {
+				@ui.AttachmentAction(ui.AttachmentActionProps{Label: "Remove"}) {
+					@ui.Icon(ui.IconProps{Name: "x"})
+				}
+			}
+		}
+	</div>
+}
+
+templ attachmentCaseTrigger() {
+	<div>
+		@ui.Attachment(ui.AttachmentProps{}) {
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Doc
+				}
+			}
+			@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Open doc", Href: "/doc"})
+		}
+		@ui.Attachment(ui.AttachmentProps{}) {
+			@ui.AttachmentContent(ui.PartProps{}) {
+				@ui.AttachmentTitle(ui.PartProps{}) {
+					Item
+				}
+			}
+			@ui.AttachmentTrigger(ui.AttachmentTriggerProps{Label: "Select item"})
+		}
+	</div>
+}

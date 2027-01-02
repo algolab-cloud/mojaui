@@ -1,0 +1,388 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"slices"
+	"strconv"
+)
+
+// CarouselProps configures a scroll-snap carousel with previous/next buttons, dots, or thumbnails.
+type CarouselProps struct {
+	// ID is required by the hook.
+	ID string
+	// Orientation: horizontal (default) or vertical.
+	Orientation string
+	// Label is aria-label on the carousel region.
+	Label string
+	// Value is the 0-based slide index to show. Changing it moves the carousel without sending an event back.
+	Value *int
+	// PerView is how many slides are visible at once (1..6, default 1).
+	PerView int
+	// Align: start (default) or center.
+	Align string
+	// Effect: none (default), dim, or scale.
+	Effect string
+	// Loop wraps around after the last slide.
+	Loop bool
+	// Autoplay advances slides automatically after this many milliseconds.
+	Autoplay *int
+	// OnChange is sent when the slide in view changes, with parameters id and value.
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const (
+	carouselDim = "[&_[data-slot=carousel-item]]:transition-opacity [&_[data-slot=carousel-item]]:duration-(--motion-slow) " +
+		"[&:has([data-slot=carousel-item][data-current])_[data-slot=carousel-item]:not([data-current])]:opacity-60"
+
+	carouselScale = carouselDim +
+		" [&_[data-slot=carousel-item]>*]:transition-[scale] [&_[data-slot=carousel-item]>*]:duration-(--motion-slow) " +
+		"[&_[data-slot=carousel-item]>*]:ease-enter " +
+		"[&:has([data-slot=carousel-item][data-current])_[data-slot=carousel-item]:not([data-current])>*]:scale-90"
+)
+
+var (
+	carouselPerView = map[int]string{
+		1: "[--per-view:1]",
+		2: "[--per-view:2]",
+		3: "[--per-view:3]",
+		4: "[--per-view:4]",
+		5: "[--per-view:5]",
+		6: "[--per-view:6]",
+	}
+
+	carouselEffects = map[string]string{
+		"none":  "",
+		"dim":   carouselDim,
+		"scale": carouselScale,
+	}
+)
+
+// Carousel is a region that holds slides and navigation controls.
+func Carousel(p CarouselProps) templ.Component {
+	p.Orientation = or(p.Orientation, "horizontal")
+	p.Align = or(p.Align, "start")
+	p.Effect = or(p.Effect, "none")
+	if p.PerView == 0 {
+		p.PerView = 1
+	}
+
+	perViewClass, okPerView := carouselPerView[p.PerView]
+	effectClass, okEffect := carouselEffects[p.Effect]
+	switch {
+	case p.ID == "":
+		return failed(errors.New("Carousel: needs an ID"))
+	case !slices.Contains([]string{"horizontal", "vertical"}, p.Orientation):
+		return failed(fmt.Errorf("Carousel %q: invalid Orientation %q (allowed: horizontal, vertical)", p.ID, p.Orientation))
+	case !okPerView:
+		return failed(fmt.Errorf("Carousel %q: invalid PerView %d (allowed: 1..6)", p.ID, p.PerView))
+	case !slices.Contains([]string{"start", "center"}, p.Align):
+		return failed(fmt.Errorf("Carousel %q: invalid Align %q (allowed: start, center)", p.ID, p.Align))
+	case !okEffect:
+		return failed(fmt.Errorf("Carousel %q: invalid Effect %q (allowed: none, dim, scale)", p.ID, p.Effect))
+	}
+
+	classes := moja.CN("group/carousel relative [--carousel-gap:1rem]", perViewClass, effectClass, p.Class)
+	return carousel(p, classes)
+}
+
+templ carousel(p CarouselProps, classes string) {
+	<div
+		id={ p.ID }
+		role="region"
+		aria-roledescription="carousel"
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		class={ classes }
+		data-slot="carousel"
+		if p.Effect != "none" {
+			data-effect={ p.Effect }
+		}
+		data-orientation={ p.Orientation }
+		data-slide-label={ moja.T(ctx, "%{index} of %{total}", "index", "{index}", "total", "{total}") }
+		if p.Value != nil {
+			data-value={ strconv.Itoa(*p.Value) }
+		}
+		data-align={ p.Align }
+		if p.Loop {
+			data-loop="true"
+		}
+		if p.Autoplay != nil {
+			data-autoplay={ strconv.Itoa(*p.Autoplay) }
+		}
+		if !p.OnChange.IsZero() {
+			data-on-change={ p.OnChange.String() }
+		}
+		phx-hook=".Carousel"
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// CarouselContent is the scrolling row or column of slides.
+templ CarouselContent(p PartProps) {
+	<div
+		tabindex="0"
+		data-slot="carousel-content"
+		class={
+			moja.CN(
+				"overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+				"group-data-[orientation=horizontal]/carousel:snap-x group-data-[orientation=horizontal]/carousel:snap-mandatory",
+				"group-data-[orientation=horizontal]/carousel:overflow-x-auto",
+				"group-data-[orientation=vertical]/carousel:snap-y group-data-[orientation=vertical]/carousel:snap-mandatory",
+				"group-data-[orientation=vertical]/carousel:overflow-y-auto",
+			),
+		}
+	>
+		<div
+			class={
+				moja.CN(
+					"flex",
+					"group-data-[orientation=horizontal]/carousel:ms-[calc(var(--carousel-gap)*-1)]",
+					"group-data-[orientation=vertical]/carousel:mt-[calc(var(--carousel-gap)*-1)] group-data-[orientation=vertical]/carousel:flex-col",
+					p.Class,
+				),
+			}
+			{ p.Attrs... }
+		>
+			{ children... }
+		</div>
+	</div>
+}
+
+// CarouselItemProps configures one slide.
+type CarouselItemProps struct {
+	// Label replaces the browser-generated "1 of 5" aria-label.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CarouselItem is one slide inside CarouselContent.
+templ CarouselItem(p CarouselItemProps) {
+	<div
+		role="group"
+		aria-roledescription="slide"
+		if p.Label != "" {
+			aria-label={ p.Label }
+			data-labelled=""
+		}
+		data-slot="carousel-item"
+		class={
+			moja.CN(
+				"min-w-0 shrink-0 grow-0 basis-[calc(100%/var(--per-view))] snap-start",
+				"group-data-[align=center]/carousel:snap-center",
+				"group-data-[orientation=horizontal]/carousel:ps-(--carousel-gap) group-data-[orientation=horizontal]/carousel:scroll-ms-[calc(var(--carousel-gap)*-1)]",
+				"group-data-[orientation=vertical]/carousel:pt-(--carousel-gap) group-data-[orientation=vertical]/carousel:scroll-mt-[calc(var(--carousel-gap)*-1)]",
+				p.Class,
+			),
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// CarouselNavProps configures CarouselPrevious or CarouselNext.
+type CarouselNavProps struct {
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+func carouselNavClasses(extra, custom string) string {
+	base, _ := ButtonClasses("outline", "icon")
+	return moja.CN(base, "absolute size-8 rounded-full", extra, custom)
+}
+
+// CarouselPrevious is the button that moves to the previous slide.
+templ CarouselPrevious(p CarouselNavProps) {
+	<button
+		type="button"
+		disabled
+		data-slot="carousel-previous"
+		class={
+			carouselNavClasses(
+				"group-data-[orientation=horizontal]/carousel:top-1/2 group-data-[orientation=horizontal]/carousel:-start-12 group-data-[orientation=horizontal]/carousel:-translate-y-1/2 "+
+					"group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 group-data-[orientation=vertical]/carousel:rtl:translate-x-1/2",
+				p.Class,
+			),
+		}
+		{ p.Attrs... }
+	>
+		@Icon(IconProps{Name: "arrow-left", Class: "group-data-[orientation=horizontal]/carousel:rtl:rotate-180"})
+		<span class="sr-only">{ or(p.Label, moja.T(ctx, "Previous slide")) }</span>
+	</button>
+}
+
+// CarouselNext is the button that moves to the next slide.
+templ CarouselNext(p CarouselNavProps) {
+	<button
+		type="button"
+		data-slot="carousel-next"
+		class={
+			carouselNavClasses(
+				"group-data-[orientation=horizontal]/carousel:top-1/2 group-data-[orientation=horizontal]/carousel:-end-12 group-data-[orientation=horizontal]/carousel:-translate-y-1/2 "+
+					"group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:rotate-90 group-data-[orientation=vertical]/carousel:rtl:translate-x-1/2",
+				p.Class,
+			),
+		}
+		{ p.Attrs... }
+	>
+		@Icon(IconProps{Name: "arrow-right", Class: "group-data-[orientation=horizontal]/carousel:rtl:rotate-180"})
+		<span class="sr-only">{ or(p.Label, moja.T(ctx, "Next slide")) }</span>
+	</button>
+}
+
+// CarouselDotsProps configures a row of slide indicator buttons.
+type CarouselDotsProps struct {
+	Count int
+	// Variant: dot (default) or line.
+	Variant string
+	Label   string
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// CarouselDots draws a dot or line for each slide stop.
+func CarouselDots(p CarouselDotsProps) templ.Component {
+	p.Variant = or(p.Variant, "dot")
+	if p.Variant != "dot" && p.Variant != "line" {
+		return failed(fmt.Errorf("CarouselDots: invalid Variant %q (allowed: dot, line)", p.Variant))
+	}
+	return carouselDots(p)
+}
+
+templ carouselDots(p CarouselDotsProps) {
+	<div
+		role="group"
+		aria-label={ or(p.Label, moja.T(ctx, "Choose a slide")) }
+		data-slot="carousel-dots"
+		class={ moja.CN("mt-3 flex flex-wrap items-center justify-center", p.Class) }
+		{ p.Attrs... }
+	>
+		for index := range p.Count {
+			<button
+				type="button"
+				data-carousel-go={ strconv.Itoa(index) }
+				if index == 0 {
+					aria-current="true"
+				}
+				aria-label={ moja.T(ctx, "Go to slide %{index}", "index", index+1) }
+				class="group/go flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-sm px-0.5"
+			>
+				<span
+					class={
+						"block rounded-full bg-muted-foreground/40 transition-[width,background-color] duration-(--motion-base) ease-enter",
+						"group-hover/go:bg-muted-foreground group-aria-[current=true]/go:bg-primary",
+						templ.KV("h-1 w-6", p.Variant == "line"),
+						templ.KV("h-2 w-2 group-aria-[current=true]/go:w-5", p.Variant != "line"),
+					}
+				></span>
+			</button>
+		}
+	</div>
+}
+
+// CarouselThumbnailsProps configures a row of thumbnail buttons.
+type CarouselThumbnailsProps struct {
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CarouselThumbnails is a group of small preview buttons for the slides.
+templ CarouselThumbnails(p CarouselThumbnailsProps) {
+	<div
+		role="group"
+		aria-label={ or(p.Label, moja.T(ctx, "Choose a slide")) }
+		data-slot="carousel-thumbnails"
+		class={ moja.CN("mt-3 flex flex-wrap items-center justify-center gap-2", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// CarouselThumbnailProps configures one thumbnail button.
+type CarouselThumbnailProps struct {
+	Index int
+	Label string
+	// Hover: none (default) or grow.
+	Hover string
+	Class string
+	Attrs templ.Attributes
+}
+
+// CarouselThumbnail is a preview button that jumps to slide Index.
+func CarouselThumbnail(p CarouselThumbnailProps) templ.Component {
+	p.Hover = or(p.Hover, "none")
+	if p.Hover != "none" && p.Hover != "grow" {
+		return failed(fmt.Errorf("CarouselThumbnail: invalid Hover %q (allowed: none, grow)", p.Hover))
+	}
+	return carouselThumbnail(p)
+}
+
+templ carouselThumbnail(p CarouselThumbnailProps) {
+	<button
+		type="button"
+		data-slot="carousel-thumbnail"
+		if p.Hover != "none" {
+			data-hover={ p.Hover }
+		}
+		data-carousel-go={ strconv.Itoa(p.Index) }
+		if p.Index == 0 {
+			aria-current="true"
+		}
+		aria-label={ or(p.Label, moja.T(ctx, "Go to slide %{index}", "index", p.Index+1)) }
+		class={
+			moja.CN(
+				"size-14 cursor-pointer overflow-hidden rounded-md border opacity-60 transition-[opacity,box-shadow] duration-(--motion-base) ease-enter",
+				"hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-primary",
+				"[&_img]:size-full [&_img]:object-cover",
+				when(p.Hover != "none", "transition-[opacity,box-shadow,scale]"),
+				p.Class,
+			),
+		}
+		{ p.Attrs... }
+	>
+		{ children... }
+	</button>
+}
+
+// CarouselPlayProps configures the play/pause button for an autoplay carousel.
+type CarouselPlayProps struct {
+	StopLabel string
+	PlayLabel string
+	Class     string
+	Attrs     templ.Attributes
+}
+
+func carouselPlayClasses(custom string) string {
+	base, _ := ButtonClasses("outline", "icon")
+	return moja.CN(base, "absolute end-3 top-3 z-10 size-8 rounded-full bg-background dark:bg-background", custom)
+}
+
+// CarouselPlay toggles autoplay on a carousel.
+templ CarouselPlay(p CarouselPlayProps) {
+	<button
+		type="button"
+		data-slot="carousel-play"
+		class={ carouselPlayClasses(p.Class) }
+		{ p.Attrs... }
+	>
+		<span class="hidden group-data-[playing]/carousel:contents">
+			@Icon(IconProps{Name: "pause"})
+			<span class="sr-only">{ or(p.StopLabel, moja.T(ctx, "Stop the slides")) }</span>
+		</span>
+		<span class="contents group-data-[playing]/carousel:hidden">
+			@Icon(IconProps{Name: "play"})
+			<span class="sr-only">{ or(p.PlayLabel, moja.T(ctx, "Play the slides")) }</span>
+		</span>
+	</button>
+}

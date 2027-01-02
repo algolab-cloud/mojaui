@@ -1,0 +1,72 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["list_state"] = func(name string) templ.Component {
+		switch name {
+		case "empty default":
+			return listStateEmptyDefault()
+		case "empty sm with action":
+			return listStateEmptySm()
+		case "error without retry":
+			return listStateErrorPlain()
+		case "error with message and retry":
+			return listStateErrorRetry()
+		case "skeleton default":
+			return listStateSkeletonDefault()
+		case "skeleton custom":
+			return listStateSkeletonCustom()
+		}
+		return nil
+	}
+}
+
+templ listStateEmptyDefault() {
+	@ui.ListEmpty(ui.ListEmptyProps{})
+}
+
+templ listStateResetBtn() {
+	@ui.Button(ui.ButtonProps{Variant: "outline", Size: "sm"}) {
+		Reset
+	}
+}
+
+templ listStateEmptySm() {
+	@ui.ListEmpty(ui.ListEmptyProps{
+		Size:        "sm",
+		Icon:        "search",
+		Title:       "No matches",
+		Description: "Try another query.",
+		Class:       "border",
+		Action:      listStateResetBtn(),
+	})
+}
+
+templ listStateErrorPlain() {
+	@ui.ListError(ui.ListErrorProps{})
+}
+
+templ listStateErrorRetry() {
+	@ui.ListError(ui.ListErrorProps{
+		Message: "Network down",
+		OnRetry: moja.Post("reload"),
+		Class:   "border",
+	})
+}
+
+templ listStateSkeletonDefault() {
+	@ui.ListSkeleton(ui.ListSkeletonProps{})
+}
+
+templ listStateSkeletonCustom() {
+	@ui.ListSkeleton(ui.ListSkeletonProps{
+		Rows:  2,
+		Cols:  3,
+		Label: "Fetching",
+		Class: "border",
+	})
+}

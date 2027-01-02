@@ -1,0 +1,252 @@
+package ui
+
+import (
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// RatingProps: a row of stars for giving a rating (native radio buttons) or
+// showing one (half stars when Readonly is true).
+type RatingProps struct {
+	// Control.ID is required when giving a rating. Star ids derive from it.
+	Control
+	// Max is the number of stars, 5 when 0.
+	Max int
+	// Readonly shows the rating as a picture with half stars.
+	Readonly bool
+	// Clearable adds a button to clear the rating once one is chosen.
+	Clearable bool
+	// Size: default (20 px) or sm (16 px).
+	Size string
+	// Icon is the shape, "star" by default.
+	Icon string
+	// Label is the accessible name. When giving a rating, aria-labelledby in
+	// Attrs may be used instead.
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+const (
+	ratingFilled = "[&_svg]:fill-current [&_svg]:text-primary"
+
+	ratingChoice = "relative inline-flex cursor-pointer items-center justify-center rounded-sm " +
+		"text-muted-foreground has-[input:focus-visible]:outline-2 " +
+		"has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-ring " +
+		"[&_svg]:transition-[scale,fill,color] [&_svg]:duration-(--motion-fast) [&_svg]:ease-enter " +
+		"active:not-has-[input:disabled]:[&_svg]:scale-75 " +
+		"has-[input:disabled]:cursor-not-allowed pointer-coarse:h-10"
+
+	ratingStar = "has-[input:checked]:[&_svg]:fill-current has-[input:checked]:[&_svg]:text-primary " +
+		"has-[~label>input[data-star]:checked]:[&_svg]:fill-current " +
+		"has-[~label>input[data-star]:checked]:[&_svg]:text-primary"
+)
+
+// Rating is a row of stars for giving or showing a rating.
+func Rating(p RatingProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	p.Icon = or(p.Icon, "star")
+	if p.Max <= 0 {
+		p.Max = 5
+	}
+	if p.Size != "default" && p.Size != "sm" {
+		return failed(fmt.Errorf("Rating: Size %q must be default or sm", p.Size))
+	}
+	if p.Readonly {
+		return ratingReadonly(p)
+	}
+	if p.ID == "" {
+		return failed(errors.New("Rating: needs an ID"))
+	}
+	if p.Label == "" && p.Attrs["aria-labelledby"] == nil && p.Attrs["aria-label"] == nil {
+		return failed(fmt.Errorf("Rating %q: needs a Label or aria-labelledby", p.ID))
+	}
+	return ratingInteractive(p)
+}
+
+func ratingStarSize(size string) string {
+	if size == "sm" {
+		return "size-4"
+	}
+	return "size-5"
+}
+
+func ratingChoiceClass(size string, max int) string {
+	return moja.CN(
+		ratingChoice,
+		when(size == "sm", "h-8 w-6"),
+		when(size != "sm", "h-9 w-7"),
+		when(max > 5, "pointer-coarse:w-7"),
+		when(max <= 5, "pointer-coarse:w-9"),
+	)
+}
+
+func ratingNumber(value string) (float64, bool) {
+	n, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+	if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+		return 0, false
+	}
+	return n, true
+}
+
+func ratingChosen(value string) (int, bool) {
+	n, ok := ratingNumber(value)
+	if !ok {
+		return 0, false
+	}
+	return int(math.Round(n)), true
+}
+
+func ratingHalf(value string, max int) (float64, bool) {
+	n, ok := ratingNumber(value)
+	if !ok {
+		return 0, false
+	}
+	h := math.Round(n*2) / 2
+	if h < 0 {
+		h = 0
+	}
+	if h > float64(max) {
+		h = float64(max)
+	}
+	return h, true
+}
+
+func ratingFill(star int, level float64) string {
+	s := float64(star)
+	if level >= s {
+		return "full"
+	}
+	if level >= s-0.5 {
+		return "half"
+	}
+	return "empty"
+}
+
+func ratingFormat(n float64) string {
+	if n == math.Trunc(n) {
+		return strconv.Itoa(int(n))
+	}
+	return decimal(n)
+}
+
+templ ratingReadonly(p RatingProps) {
+	{{
+		shown, hasShown := ratingHalf(p.Value, p.Max)
+		level := 0.0
+		text := moja.T(ctx, "No rating")
+		if hasShown {
+			level = shown
+			text = moja.T(ctx, "%{value} out of %{max}", "value", ratingFormat(shown), "max", p.Max)
+		}
+		if p.Label != "" {
+			text = p.Label + ": " + text
+		}
+		starSize := ratingStarSize(p.Size)
+	}}
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		role="img"
+		aria-label={ text }
+		data-slot="rating"
+		data-readonly
+		class={ moja.CN("inline-flex items-center gap-0.5", when(p.Disabled, "opacity-50"), p.Class) }
+		if p.DescribedBy != "" {
+			aria-describedby={ p.DescribedBy }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	>
+		if p.Name != "" {
+			<input type="hidden" name={ p.Name } value={ p.Value } disabled?={ p.Disabled }/>
+		}
+		for star := 1; star <= p.Max; star++ {
+			{{ fill := ratingFill(star, level) }}
+			<span
+				data-fill={ fill }
+				class={ moja.CN("relative inline-flex text-muted-foreground", when(fill == "full", ratingFilled)) }
+			>
+				@Icon(IconProps{Name: p.Icon, Class: starSize})
+				if fill == "half" {
+					<span class="absolute inset-y-0 start-0 w-1/2 overflow-hidden">
+						@Icon(IconProps{Name: p.Icon, Class: moja.CN(starSize, "fill-current text-primary")})
+					</span>
+				}
+			</span>
+		}
+	</div>
+}
+
+templ ratingInteractive(p RatingProps) {
+	{{
+		group := or(p.Name, p.ID)
+		chosen, hasChosen := ratingChosen(p.Value)
+		choiceClass := ratingChoiceClass(p.Size, p.Max)
+		starSize := ratingStarSize(p.Size)
+	}}
+	<div
+		id={ p.ID }
+		phx-hook=".Rating"
+		role="radiogroup"
+		if p.Label != "" {
+			aria-label={ p.Label }
+		}
+		if p.Disabled {
+			aria-disabled="true"
+		}
+		data-slot="rating"
+		if hasChosen {
+			data-moja-value={ strconv.Itoa(chosen) }
+		}
+		class={ moja.CN("group/rating inline-flex w-fit items-center", when(p.Disabled, "opacity-50"), p.Class) }
+		if p.DescribedBy != "" {
+			aria-describedby={ p.DescribedBy }
+		}
+		if p.Invalid {
+			aria-invalid="true"
+		}
+		{ p.Attrs... }
+	>
+		for star := 1; star <= p.Max; star++ {
+			<label class={ moja.CN(choiceClass, ratingStar) }>
+				<input
+					type="radio"
+					id={ fmt.Sprintf("%s-%d", p.ID, star) }
+					name={ group }
+					value={ strconv.Itoa(star) }
+					checked?={ hasChosen && chosen == star }
+					disabled?={ p.Disabled }
+					aria-label={ moja.TN(ctx, "%{count} star", "%{count} stars", star, "count", star) }
+					data-star
+					class="sr-only"
+				/>
+				@Icon(IconProps{Name: p.Icon, Class: starSize})
+			</label>
+		}
+		if p.Clearable && !p.Disabled {
+			<label class={ moja.CN(choiceClass, "invisible ms-1 hover:text-foreground has-[input:focus-visible]:visible group-has-[input[data-star]:checked]/rating:visible") }>
+				<input
+					type="radio"
+					id={ p.ID + "-clear" }
+					name={ group }
+					value=""
+					aria-label={ moja.T(ctx, "No rating") }
+					class="sr-only"
+				/>
+				@Icon(IconProps{Name: "x"})
+			</label>
+		}
+		// After the stars: r.FormValue takes the first of a name.
+		if p.Name != "" {
+			<input type="hidden" name={ p.Name } value="" disabled?={ p.Disabled }/>
+		}
+	</div>
+}

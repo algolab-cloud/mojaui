@@ -22,6 +22,7 @@ defmodule MojaUIDocs.Static.Browser do
       {MojaUIDocsWeb.Layouts, :app, 1} => {__MODULE__, :app, 1},
       {MojaUIDocs.Examples, :source, 2} => {__MODULE__, :example_source, 2},
       {MojaUIDocs.Examples, :component_source, 1} => {__MODULE__, :component_source, 1},
+      {MojaUIDocs.GoEdition, :example, 2} => {__MODULE__, :go_example, 2},
       {MojaUIDocs.Nav, :search, 0} => {__MODULE__, :search, 0},
       {MojaUIDocs.PretendChat, :other_reply, 0} => {__MODULE__, :other_reply, 0}
     }
@@ -133,6 +134,9 @@ defmodule MojaUIDocs.Static.Browser do
   @doc "The source of an example, from the file that the export put beside the pages."
   def example_source(component, example),
     do: file("r/examples/" <> normal(component) <> "/" <> normal(example) <> ".ex")
+
+  def go_example(component, example),
+    do: file("r/go/" <> normal(component) <> "/" <> normal(example) <> ".templ")
 
   def component_source(name), do: file("r/components/" <> normal(name) <> ".ex")
 

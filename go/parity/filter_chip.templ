@@ -1,0 +1,27 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["filter_chip"] = func(name string) templ.Component {
+		switch name {
+		case "chip inactive":
+			return ui.FilterChip(ui.FilterChipProps{Label: "Status"})
+		case "chip active with value":
+			return ui.FilterChip(ui.FilterChipProps{Label: "Status", Value: "Paid", Active: true, Class: "px-4"})
+		case "chip disabled":
+			return ui.FilterChip(ui.FilterChipProps{Label: "Status", Disabled: true})
+		case "active filters empty":
+			return ui.ActiveFilters(ui.ActiveFiltersProps{ID: "af"})
+		case "active filters count only":
+			return ui.ActiveFilters(ui.ActiveFiltersProps{ID: "af", Count: new(0)})
+		case "active filters no clear path":
+			return ui.ActiveFilters(ui.ActiveFiltersProps{
+				ID:      "af",
+				Filters: []ui.ActiveFilter{{Label: "Status", Value: "Open", Path: "?s=open"}},
+			})
+		default:
+			return nil
+		}
+	}
+}

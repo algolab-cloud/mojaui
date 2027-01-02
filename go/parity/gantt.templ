@@ -1,0 +1,78 @@
+package parity
+
+import (
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func ganttCaseDate(y int, m time.Month, d int) time.Time {
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+templ ganttCaseBar(b ui.GanttItem) {
+	<strong>{ b.Label }</strong>
+}
+
+templ ganttCaseTooltip(b ui.GanttItem) {
+	<span>{ b.Label }</span>
+}
+
+func init() {
+	tasks := []ui.GanttTask{
+		{
+			ID: "g1", Label: "Phase 1",
+			Children: []ui.GanttTask{
+				{ID: "t1", Label: "Design", Start: ganttCaseDate(2026, 10, 5), End: ganttCaseDate(2026, 10, 9), Progress: new(100)},
+				{
+					ID: "t2", Label: "Build",
+					Start: ganttCaseDate(2026, 10, 8), End: ganttCaseDate(2026, 10, 15),
+					Progress: new(40), After: []string{"t1"}, Tone: "chart-2",
+					Planned: [2]time.Time{ganttCaseDate(2026, 10, 8), ganttCaseDate(2026, 10, 12)},
+				},
+				{
+					ID: "m1", Label: "Launch",
+					Start: ganttCaseDate(2026, 10, 16), Milestone: true, Tentative: true,
+					After: []string{"t2"}, Tone: "success",
+				},
+			},
+		},
+		{ID: "t3", Label: "No dates"},
+	}
+
+	drawn["gantt"] = func(name string) templ.Component {
+		switch name {
+		case "empty default":
+			return ui.Gantt(ui.GanttProps{ID: "g", Label: "Plan"})
+		case "loading with rows":
+			return ui.Gantt(ui.GanttProps{
+				ID: "g", Label: "Plan", Tasks: tasks, Today: ganttCaseDate(2026, 10, 12), Loading: true,
+			})
+		case "no controls no links no marks no tooltip":
+			return ui.Gantt(ui.GanttProps{
+				ID: "g", Label: "Plan", Tasks: tasks,
+				HideToday: true, HideControls: true, HideLinks: true, HideMarks: true, HideTooltip: true,
+				DaysOff: []int{},
+			})
+		case "closed branch and open_change":
+			return ui.Gantt(ui.GanttProps{
+				ID: "g", Label: "Plan", Tasks: tasks, Today: ganttCaseDate(2026, 10, 12),
+				Open: []string{}, OnOpenChange: moja.Post("open"),
+				BarLabel: "none", HideShortcuts: true, OnScaleChange: moja.Post("scale"),
+			})
+		case "bar_label inside and editable subset":
+			return ui.Gantt(ui.GanttProps{
+				ID: "g", Label: "Plan", Tasks: tasks, Today: ganttCaseDate(2026, 10, 12),
+				BarLabel: "inside", Editable: []string{"move", "resize"}, OnChange: moja.Post("change"),
+				Snap: 2, ScrollTo: "2026-10-10", WeekStartsOn: new(1),
+			})
+		case "custom bar and tooltip slots":
+			return ui.Gantt(ui.GanttProps{
+				ID: "g", Label: "Plan", Tasks: tasks, Today: ganttCaseDate(2026, 10, 12), Baseline: true,
+				BarSlot: ganttCaseBar, TooltipSlot: ganttCaseTooltip,
+			})
+		}
+		return nil
+	}
+}

@@ -1,0 +1,519 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"slices"
+	"strconv"
+)
+
+func init() {
+	live("sortable/basic", func() Example { return &sortableBasic{} })
+	live("sortable/grid", func() Example { return &sortableGrid{} })
+	live("sortable/live", func() Example { return &sortableLive{} })
+	live("sortable/looks", func() Example { return &sortableLooks{} })
+	live("sortable/nested", func() Example { return &sortableNested{} })
+	live("sortable/refused", func() Example { return &sortableRefused{} })
+	live("sortable/rtl", func() Example { return &sortableRtl{} })
+	live("sortable/whole_item", func() Example { return &sortableWholeItem{} })
+}
+
+// --- basic ---
+
+type sortableStep struct {
+	id, name, note string
+	depth          int
+}
+
+type sortableBasic struct{ steps []sortableStep }
+
+func (s *sortableBasic) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableStep{
+		{id: "welcome", name: tr(ctx, "Welcome message"), note: tr(ctx, "Sent at once")},
+		{id: "papers", name: tr(ctx, "Ask for the papers"), note: tr(ctx, "After one day")},
+		{id: "call", name: tr(ctx, "Call the customer"), note: tr(ctx, "After three days")},
+		{id: "contract", name: tr(ctx, "Send the contract"), note: tr(ctx, "When the papers are in")},
+	}
+}
+
+func (s *sortableBasic) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.steps = ui.SortableReorder(s.steps, e.all("value"), func(st sortableStep) string { return st.id })
+	}
+}
+
+templ sortableStepContent(name, note string) {
+	<p class="truncate font-medium">{ name }</p>
+	<p class="truncate text-xs text-muted-foreground">{ note }</p>
+}
+
+templ (s *sortableBasic) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableStepContent(step.name, step.note)}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "steps",
+			Label:    tr(ctx, "Steps"),
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+// --- grid ---
+
+type sortableTile struct {
+	id, icon, name string
+	wide           bool
+}
+
+type sortableGrid struct{ tiles []sortableTile }
+
+func (s *sortableGrid) init(ctx context.Context) {
+	if s.tiles != nil {
+		return
+	}
+	s.tiles = []sortableTile{
+		{id: "sales", icon: "chart-column", name: tr(ctx, "Sales"), wide: true},
+		{id: "orders", icon: "shopping-cart", name: tr(ctx, "Orders")},
+		{id: "people", icon: "users", name: tr(ctx, "People")},
+		{id: "files", icon: "folder", name: tr(ctx, "Files")},
+		{id: "messages", icon: "mail", name: tr(ctx, "Messages")},
+		{id: "stock", icon: "package", name: tr(ctx, "Stock"), wide: true},
+	}
+}
+
+func (s *sortableGrid) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.tiles = ui.SortableReorder(s.tiles, e.all("value"), func(t sortableTile) string { return t.id })
+	}
+}
+
+templ sortableTileContent(icon, name string) {
+	@ui.Icon(ui.IconProps{Name: icon, Class: "mb-3 text-muted-foreground"})
+	<p class="truncate font-medium">{ name }</p>
+}
+
+templ (s *sortableGrid) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.tiles))
+		for i, tile := range s.tiles {
+			cls := "min-h-24 items-start"
+			if tile.wide {
+				cls += " col-span-2"
+			}
+			items[i] = ui.SortableItem{
+				Value:   tile.id,
+				Label:   tile.name,
+				Class:   cls,
+				Content: sortableTileContent(tile.icon, tile.name),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-xl">
+		@ui.Sortable(ui.SortableProps{
+			ID:        "tiles",
+			Label:     tr(ctx, "Tiles"),
+			Layout:    "grid",
+			Handle:    "item",
+			Indicator: "gap",
+			ListClass: "grid-cols-2 gap-3 sm:grid-cols-4",
+			OnChange:  moja.Post("reorder"),
+			Items:     items,
+		})
+	</div>
+}
+
+// --- live ---
+
+type sortableTicket struct {
+	id   int
+	name string
+}
+
+type sortableLive struct {
+	queue []sortableTicket
+	count int
+}
+
+func (s *sortableLive) tick(n int) { s.count = n }
+
+func (s *sortableLive) init(ctx context.Context) {
+	if s.queue != nil {
+		return
+	}
+	s.queue = make([]sortableTicket, 5)
+	for i := range 5 {
+		n := i + 1
+		s.queue[i] = sortableTicket{id: n, name: tr(ctx, "Ticket %{number}", "number", n)}
+	}
+}
+
+func (s *sortableLive) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.queue = ui.SortableReorder(s.queue, e.all("value"), func(t sortableTicket) string { return strconv.Itoa(t.id) })
+	}
+}
+
+templ sortableTicketContent(name string, seconds int) {
+	<span class="flex justify-between gap-2">
+		{ name }
+		<span class="text-muted-foreground tabular-nums">
+			{ tr(ctx, "%{count} s", "count", seconds) }
+		</span>
+	</span>
+}
+
+templ (s *sortableLive) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.queue))
+		for i, ticket := range s.queue {
+			items[i] = ui.SortableItem{
+				Value:   strconv.Itoa(ticket.id),
+				Label:   ticket.name,
+				Content: sortableTicketContent(ticket.name, s.count+ticket.id),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "queue",
+			Label:    tr(ctx, "Queue"),
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+// --- looks ---
+
+type sortableColumn struct{ id, name string }
+
+type sortableLooks struct{ columns []sortableColumn }
+
+func (s *sortableLooks) init(ctx context.Context) {
+	if s.columns != nil {
+		return
+	}
+	s.columns = []sortableColumn{
+		{id: "name", name: tr(ctx, "Name")},
+		{id: "phone", name: tr(ctx, "Phone")},
+		{id: "town", name: tr(ctx, "Town")},
+		{id: "balance", name: tr(ctx, "Balance")},
+	}
+}
+
+func (s *sortableLooks) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.columns = ui.SortableReorder(s.columns, e.all("value"), func(c sortableColumn) string { return c.id })
+	}
+}
+
+templ sortableTextContent(text string) {
+	{ text }
+}
+
+templ (s *sortableLooks) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.columns))
+		for i, col := range s.columns {
+			items[i] = ui.SortableItem{Value: col.id, Label: col.name, Content: sortableTextContent(col.name)}
+		}
+	}}
+	<div id="example" class="mx-auto grid w-full max-w-md gap-6">
+		@ui.Sortable(ui.SortableProps{
+			ID:        "lines",
+			Label:     tr(ctx, "Columns"),
+			Variant:   "lines",
+			Handle:    "end",
+			Indicator: "line",
+			OnChange:  moja.Post("reorder"),
+			Items:     items,
+		})
+		@ui.Sortable(ui.SortableProps{
+			ID:       "row",
+			Label:    tr(ctx, "Columns, side by side"),
+			Layout:   "row",
+			Size:     "sm",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+// --- nested ---
+
+type sortablePage struct {
+	id, name string
+	depth    int
+}
+
+type sortableNested struct{ pages []sortablePage }
+
+func (s *sortableNested) init(ctx context.Context) {
+	if s.pages != nil {
+		return
+	}
+	s.pages = []sortablePage{
+		{id: "home", depth: 0, name: tr(ctx, "Home")},
+		{id: "products", depth: 0, name: tr(ctx, "Products")},
+		{id: "solar", depth: 1, name: tr(ctx, "Solar panels")},
+		{id: "batteries", depth: 1, name: tr(ctx, "Batteries")},
+		{id: "help", depth: 0, name: tr(ctx, "Help")},
+		{id: "contact", depth: 1, name: tr(ctx, "Contact")},
+	}
+}
+
+func (s *sortableNested) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.pages = ui.SortableReorderNested(
+			s.pages,
+			e.all("value"),
+			e.get("item"),
+			e.int("depth"),
+			func(p sortablePage) string { return p.id },
+			func(p sortablePage) int { return p.depth },
+			func(p sortablePage, d int) sortablePage { p.depth = d; return p },
+		)
+	}
+}
+
+templ sortablePageContent(name string) {
+	<span class="flex items-center gap-2">
+		@ui.Icon(ui.IconProps{Name: "file-text", Class: "text-muted-foreground"})
+		<span class="truncate">{ name }</span>
+	</span>
+}
+
+templ (s *sortableNested) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.pages))
+		for i, page := range s.pages {
+			items[i] = ui.SortableItem{
+				Value:   page.id,
+				Label:   page.name,
+				Depth:   new(page.depth),
+				Content: sortablePageContent(page.name),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "pages",
+			Label:    tr(ctx, "Pages"),
+			Size:     "sm",
+			MaxDepth: 2,
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+// --- refused ---
+
+type sortableRefused struct {
+	steps   []sortableColumn
+	refused bool
+}
+
+func (s *sortableRefused) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableColumn{
+		{id: "order", name: tr(ctx, "Order placed")},
+		{id: "payment", name: tr(ctx, "Payment")},
+		{id: "delivery", name: tr(ctx, "Delivery")},
+	}
+}
+
+func (s *sortableRefused) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		next := ui.SortableReorder(s.steps, e.all("value"), func(c sortableColumn) string { return c.id })
+		pay := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == "payment" })
+		del := slices.IndexFunc(next, func(c sortableColumn) bool { return c.id == "delivery" })
+		if pay < del {
+			s.steps = next
+			s.refused = false
+		} else {
+			s.refused = true
+		}
+	}
+}
+
+templ (s *sortableRefused) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{Value: step.id, Label: step.name, Content: sortableTextContent(step.name)}
+		}
+	}}
+	<div id="example" class="mx-auto grid w-full max-w-md gap-3">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "rules",
+			Label:    tr(ctx, "Steps"),
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+		<p role="status" class="min-h-5 text-sm text-destructive">
+			if s.refused {
+				{ tr(ctx, "Payment comes before delivery.") }
+			}
+		</p>
+	</div>
+}
+
+// --- rtl ---
+
+type sortableRtl struct{ steps []sortableStep }
+
+func (s *sortableRtl) init(ctx context.Context) {
+	if s.steps != nil {
+		return
+	}
+	s.steps = []sortableStep{
+		{depth: 0, id: "welcome", name: tr(ctx, "Welcome message"), note: tr(ctx, "Sent at once")},
+		{depth: 0, id: "papers", name: tr(ctx, "Ask for the papers"), note: tr(ctx, "After one day")},
+		{depth: 0, id: "call", name: tr(ctx, "Call the customer"), note: tr(ctx, "After three days")},
+		{depth: 0, id: "contract", name: tr(ctx, "Send the contract"), note: tr(ctx, "When the papers are in")},
+	}
+}
+
+func (s *sortableRtl) handle(e *Event) {
+	s.init(e.ctx)
+	if e.Name == "reorder" {
+		s.steps = ui.SortableReorderNested(
+			s.steps,
+			e.all("value"),
+			e.get("item"),
+			e.int("depth"),
+			func(st sortableStep) string { return st.id },
+			func(st sortableStep) int { return st.depth },
+			func(st sortableStep, d int) sortableStep { st.depth = d; return st },
+		)
+	}
+}
+
+templ (s *sortableRtl) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.steps))
+		for i, step := range s.steps {
+			items[i] = ui.SortableItem{
+				Value:   step.id,
+				Label:   step.name,
+				Depth:   new(step.depth),
+				Content: sortableStepContent(step.name, step.note),
+			}
+		}
+	}}
+	<div id="example" dir="rtl" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "steps-rtl",
+			Label:    tr(ctx, "Steps"),
+			MaxDepth: 1,
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+		})
+	</div>
+}
+
+// --- whole_item ---
+
+type sortableSong struct {
+	id    int
+	name  string
+	fixed bool
+}
+
+type sortableWholeItem struct{ songs []sortableSong }
+
+func (s *sortableWholeItem) init(ctx context.Context) {
+	if s.songs != nil {
+		return
+	}
+	s.songs = []sortableSong{
+		{id: 1, name: tr(ctx, "Opening words"), fixed: true},
+		{id: 2, name: tr(ctx, "Morning song")},
+		{id: 3, name: tr(ctx, "News in brief")},
+		{id: 4, name: tr(ctx, "Listeners call in")},
+	}
+}
+
+func (s *sortableWholeItem) handle(e *Event) {
+	s.init(e.ctx)
+	switch e.Name {
+	case "reorder":
+		s.songs = ui.SortableReorder(s.songs, e.all("value"), func(sg sortableSong) string { return strconv.Itoa(sg.id) })
+	case "remove":
+		id := e.get("id")
+		s.songs = slices.DeleteFunc(s.songs, func(sg sortableSong) bool { return strconv.Itoa(sg.id) == id })
+	}
+}
+
+templ sortableSongContent(song sortableSong) {
+	<span class="flex items-center gap-2">
+		<span class="flex-1 truncate">{ song.name }</span>
+		if song.fixed {
+			@ui.Icon(ui.IconProps{Name: "lock", Class: "text-muted-foreground"})
+		} else {
+			@ui.Button(ui.ButtonProps{
+				Variant: "ghost",
+				Size:    "icon-sm",
+				Label:   tr(ctx, "Remove %{name}", "name", song.name),
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("remove")), templ.Attributes{"phx-value-id": strconv.Itoa(song.id)}),
+			}) {
+				@ui.Icon(ui.IconProps{Name: "x"})
+			}
+		}
+	</span>
+}
+
+templ sortableEmpty(text string) {
+	{ text }
+}
+
+templ (s *sortableWholeItem) view() {
+	{{
+		s.init(ctx)
+		items := make([]ui.SortableItem, len(s.songs))
+		for i, song := range s.songs {
+			items[i] = ui.SortableItem{
+				Value:    strconv.Itoa(song.id),
+				Label:    song.name,
+				Disabled: song.fixed,
+				Content:  sortableSongContent(song),
+			}
+		}
+	}}
+	<div id="example" class="mx-auto w-full max-w-md">
+		@ui.Sortable(ui.SortableProps{
+			ID:       "songs",
+			Label:    tr(ctx, "Programme"),
+			Handle:   "item",
+			OnChange: moja.Post("reorder"),
+			Items:    items,
+			Empty:    sortableEmpty(tr(ctx, "Nothing planned.")),
+		})
+	</div>
+}

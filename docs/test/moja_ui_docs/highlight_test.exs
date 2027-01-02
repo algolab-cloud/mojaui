@@ -31,6 +31,30 @@ defmodule MojaUIDocs.HighlightTest do
     assert text(code, "elixir") == code
   end
 
+  test "Go and templ" do
+    code = """
+    // A note
+    templ sliderBasic(max int) {
+    \t<div class="grid" aria-label={ name }>
+    \t\t@ui.Slider(ui.SliderProps{Min: new(0.5), Suffix: `%`, Mark: 'x'})
+    \t</div>
+    }
+    """
+
+    tokens = tokens(code, "templ")
+    assert {"hl-c", "// A note"} in tokens
+    assert {"hl-k", "templ"} in tokens
+    assert {"hl-f", "sliderBasic"} in tokens
+    assert {"hl-t", "<div"} in tokens
+    assert {"hl-f", "class"} in tokens
+    assert {"hl-s", ~s("grid")} in tokens
+    assert {"hl-t", "@ui.Slider"} in tokens
+    assert {"hl-n", "0.5"} in tokens
+    assert {"hl-s", "`%`"} in tokens
+    assert text(code, "templ") == code
+    assert tokens("templ.Attributes", "go") == [{nil, "templ."}, {"hl-n", "Attributes"}]
+  end
+
   test "a quote inside an interpolation does not end the string" do
     code = ~S|x = "a #{f("b")} c" <> y|
     assert {"hl-s", ~S|"a #{f("b")} c"|} in tokens(code, "elixir")

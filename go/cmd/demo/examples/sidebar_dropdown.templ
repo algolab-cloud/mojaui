@@ -1,0 +1,127 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sidebar_dropdown/basic", func() Example { return &sidebarDropdownExample{page: "first"} })
+	live("sidebar_dropdown/loading", func() Example { return &sidebarDropdownExample{page: "first", loading: true} })
+}
+
+func sidebarDropdownItems(ctx context.Context) []ui.SidebarNavItem {
+	return []ui.SidebarNavItem{
+		{
+			ID:    "start",
+			Label: tr(ctx, "Getting started"),
+			Icon:  "folder",
+			Children: []ui.SidebarNavItem{
+				{ID: "install", Label: tr(ctx, "Installation"), Patch: "?page=install"},
+				{ID: "first", Label: tr(ctx, "First steps"), Patch: "?page=first"},
+				{ID: "import", Label: tr(ctx, "Import data"), Patch: "?page=import"},
+			},
+		},
+		{
+			ID:    "sales",
+			Label: tr(ctx, "Sales"),
+			Icon:  "shopping-cart",
+			Children: []ui.SidebarNavItem{
+				{ID: "new_order", Label: tr(ctx, "New order"), Patch: "?page=new_order"},
+				{ID: "returns", Label: tr(ctx, "Returns"), Patch: "?page=returns"},
+				{ID: "delivery", Label: tr(ctx, "Delivery"), Patch: "?page=delivery"},
+			},
+		},
+		{
+			ID:    "money",
+			Label: tr(ctx, "Payments"),
+			Icon:  "credit-card",
+			Children: []ui.SidebarNavItem{
+				{ID: "cash", Label: tr(ctx, "Cash"), Patch: "?page=cash"},
+				{ID: "phone_pay", Label: tr(ctx, "By phone"), Patch: "?page=phone_pay"},
+				{ID: "refunds", Label: tr(ctx, "Refunds"), Patch: "?page=refunds"},
+			},
+		},
+		{
+			ID:    "people",
+			Label: tr(ctx, "People"),
+			Icon:  "users",
+			Children: []ui.SidebarNavItem{
+				{ID: "roles", Label: tr(ctx, "Roles"), Patch: "?page=roles"},
+				{ID: "invites", Label: tr(ctx, "Invitations"), Patch: "?page=invites"},
+			},
+		},
+		{ID: "help", Label: tr(ctx, "Help"), Icon: "life-buoy", Patch: "?page=help"},
+	}
+}
+
+templ sidebarDropdownNote(_ ui.SidebarContext) {
+	<div class="grid gap-2 rounded-lg border bg-background p-3 text-sm">
+		<p class="font-medium">{ tr(ctx, "What is new") }</p>
+		<p class="text-xs text-muted-foreground">
+			{ tr(ctx, "Get one short email a month.") }
+		</p>
+		@ui.Button(ui.ButtonProps{Size: "sm", Class: "max-md:h-10"}) {
+			{ tr(ctx, "Sign me up") }
+		}
+	</div>
+}
+
+type sidebarDropdownExample struct {
+	page    string
+	loading bool
+}
+
+func (s *sidebarDropdownExample) params(query url.Values) {
+	if p := query.Get("page"); p != "" {
+		s.page = p
+	} else {
+		s.page = "first"
+	}
+}
+
+templ (s *sidebarDropdownExample) view() {
+	{{
+		var items []ui.SidebarNavItem
+		var note func(ui.SidebarContext) templ.Component
+		if !s.loading {
+			items = sidebarDropdownItems(ctx)
+			note = sidebarDropdownNote
+		}
+	}}
+	<div id="example" class="relative h-160 w-full transform-gpu overflow-hidden rounded-xl border">
+		@ui.SidebarDropdown(ui.SidebarDropdownProps{
+			ID:           "example-app",
+			Brand:        tr(ctx, "Handbook"),
+			BrandNote:    tr(ctx, "For the whole team"),
+			BrandIcon:    "scroll-text",
+			Items:        items,
+			Current:      s.page,
+			Loading:      s.loading,
+			NoShortcut:   s.loading,
+			NoCookie:     s.loading,
+			Note:         note,
+			Class:        "h-full min-h-0 [&>main]:overflow-auto",
+			SidebarClass: "absolute h-full",
+		}) {
+			<article class="max-w-prose space-y-4 text-sm leading-relaxed">
+				<h1 class="text-xl font-semibold tracking-tight">{ tr(ctx, "First steps") }</h1>
+				<p class="text-muted-foreground">
+					{ tr(ctx, "Three things to do on your first day, in about ten minutes.") }
+				</p>
+				<h2 class="pt-2 font-medium">{ tr(ctx, "Add what you sell") }</h2>
+				<p>
+					{ tr(ctx, "Give each product a name and a price. You can add pictures later.") }
+				</p>
+				<h2 class="pt-2 font-medium">{ tr(ctx, "Invite the people you work with") }</h2>
+				<p>
+					{ tr(ctx, "Each person gets a sign-in of their own, so you always know who did what.") }
+				</p>
+				<h2 class="pt-2 font-medium">{ tr(ctx, "Make a first order") }</h2>
+				<p>{ tr(ctx, "Try it with a small one. A test order can be deleted.") }</p>
+			</article>
+		}
+	</div>
+}

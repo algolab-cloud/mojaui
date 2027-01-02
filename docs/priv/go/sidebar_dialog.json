@@ -1,0 +1,110 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarDialogBasic() Example { return &sidebarDialogExample{section: \"alerts\"} }\n\ntype sidebarDialogExample struct {\n\topen    bool\n\tinitSet bool\n\tsection string\n\tloading bool\n}\n\nfunc (s *sidebarDialogExample) params(query url.Values) {\n\tif !s.initSet {\n\t\ts.initSet = true\n\t\tif query.Get(\"open\") == \"1\" {\n\t\t\ts.open = true\n\t\t}\n\t}\n}\n\nfunc (s *sidebarDialogExample) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\tcase \"section\":\n\t\ts.section = e.get(\"id\")\n\tcase \"save\":\n\t\ts.open = false\n\t}\n}\n\ntempl (s *sidebarDialogExample) view() {\n\t{{\n\t\tvar footer templ.Component\n\t\tif !s.loading {\n\t\t\tfooter = sidebarDialogFooter()\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.SidebarDialog(ui.SidebarDialogProps{\n\t\t\tID:           \"example-settings\",\n\t\t\tTitle:        \"Settings\",\n\t\t\tDescription:  \"Change how the app looks and what it tells you.\",\n\t\t\tSections:     sidebarDialogSections(ctx),\n\t\t\tSection:      s.section,\n\t\t\tOnSection:    moja.Post(\"section\"),\n\t\t\tOpen:         s.open,\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t\tLoading:      s.loading,\n\t\t\tTrigger:      sidebarDialogTriggerLabel(),\n\t\t\tFooter:       footer,\n\t\t}) {\n\t\t\tif !s.loading {\n\t\t\t\t@sidebarDialogFields(s.section)\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarDialogSections(ctx context.Context) []ui.SidebarDialogSection {\n\treturn []ui.SidebarDialogSection{\n\t\t{ID: \"alerts\", Label: \"Notifications\", Icon: \"bell\"},\n\t\t{ID: \"look\", Label: \"Appearance\", Icon: \"palette\"},\n\t\t{ID: \"region\", Label: \"Language and region\", Icon: \"globe\"},\n\t\t{ID: \"privacy\", Label: \"Privacy\", Icon: \"lock\"},\n\t\t{ID: \"audio\", Label: \"Sound\", Icon: \"play\"},\n\t\t{ID: \"advanced\", Label: \"Advanced\", Icon: \"settings\"},\n\t}\n}\n\ntempl sidebarDialogTriggerLabel() {\n\tOpen the settings\n}\n\ntempl sidebarDialogFooter() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\", Attrs: moja.OnClick(moja.Post(\"save\"))}) {\n\t\tSave\n\t}\n}\n\ntempl sidebarDialogRow(forID, text, note string) {\n\t<div class=\"flex items-center justify-between gap-6 py-4 text-sm first:pt-0\">\n\t\t<div class=\"grid gap-0.5\">\n\t\t\t<label for={ forID } class=\"font-medium\">{ text }</label>\n\t\t\t<span class=\"text-muted-foreground\">{ note }</span>\n\t\t</div>\n\t\t{ children... }\n\t</div>\n}\n\ntempl sidebarDialogFields(section string) {\n\tif section == \"alerts\" {\n\t\t{{\n\t\t\trows := []struct {\n\t\t\t\tname, text, note string\n\t\t\t\ton               bool\n\t\t\t}{\n\t\t\t\t{\"orders\", \"New orders\", \"As soon as one comes in.\", true},\n\t\t\t\t{\"stock\", \"Low stock\", \"When a product is nearly finished.\", true},\n\t\t\t\t{\"day\", \"Daily summary\", \"One email every evening.\", false},\n\t\t\t\t{\"news\", \"News about the app\", \"A few times a year.\", false},\n\t\t\t}\n\t\t}}\n\t\t<div class=\"divide-y\">\n\t\t\tfor _, r := range rows {\n\t\t\t\t@sidebarDialogRow(\"alerts-\"+r.name, r.text, r.note) {\n\t\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\t\tControl: ui.Control{ID: \"alerts-\" + r.name, Name: r.name},\n\t\t\t\t\t\tChecked: r.on,\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t} else if section == \"look\" {\n\t\t<div class=\"divide-y\">\n\t\t\t@sidebarDialogRow(\"look-theme\", \"Theme\", \"Dark is easier on the eyes at night.\") {\n\t\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\t\tControl: ui.Control{ID: \"look-theme\", Name: \"theme\", Value: \"auto\"},\n\t\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t\t{Label: \"As the computer\", Value: \"auto\"},\n\t\t\t\t\t\t{Label: \"Light\", Value: \"light\"},\n\t\t\t\t\t\t{Label: \"Dark\", Value: \"dark\"},\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t}\n\t\t\t@sidebarDialogRow(\"look-dense\", \"Smaller rows\", \"More of a list fits on the screen.\") {\n\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\tControl: ui.Control{ID: \"look-dense\", Name: \"dense\"},\n\t\t\t\t})\n\t\t\t}\n\t\t</div>\n\t} else {\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tThe fields of this section go here.\n\t\t</p>\n\t}\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"net/url\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSidebarDialogLoading() Example {\n\treturn &sidebarDialogExample{section: \"alerts\", loading: true}\n}\n\ntype sidebarDialogExample struct {\n\topen    bool\n\tinitSet bool\n\tsection string\n\tloading bool\n}\n\nfunc (s *sidebarDialogExample) params(query url.Values) {\n\tif !s.initSet {\n\t\ts.initSet = true\n\t\tif query.Get(\"open\") == \"1\" {\n\t\t\ts.open = true\n\t\t}\n\t}\n}\n\nfunc (s *sidebarDialogExample) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\ts.open = e.get(\"open\") == \"true\"\n\tcase \"section\":\n\t\ts.section = e.get(\"id\")\n\tcase \"save\":\n\t\ts.open = false\n\t}\n}\n\ntempl (s *sidebarDialogExample) view() {\n\t{{\n\t\tvar footer templ.Component\n\t\tif !s.loading {\n\t\t\tfooter = sidebarDialogFooter()\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex w-full justify-center p-6\">\n\t\t@ui.SidebarDialog(ui.SidebarDialogProps{\n\t\t\tID:           \"example-settings\",\n\t\t\tTitle:        \"Settings\",\n\t\t\tDescription:  \"Change how the app looks and what it tells you.\",\n\t\t\tSections:     sidebarDialogSections(ctx),\n\t\t\tSection:      s.section,\n\t\t\tOnSection:    moja.Post(\"section\"),\n\t\t\tOpen:         s.open,\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t\tLoading:      s.loading,\n\t\t\tTrigger:      sidebarDialogTriggerLabel(),\n\t\t\tFooter:       footer,\n\t\t}) {\n\t\t\tif !s.loading {\n\t\t\t\t@sidebarDialogFields(s.section)\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc sidebarDialogSections(ctx context.Context) []ui.SidebarDialogSection {\n\treturn []ui.SidebarDialogSection{\n\t\t{ID: \"alerts\", Label: \"Notifications\", Icon: \"bell\"},\n\t\t{ID: \"look\", Label: \"Appearance\", Icon: \"palette\"},\n\t\t{ID: \"region\", Label: \"Language and region\", Icon: \"globe\"},\n\t\t{ID: \"privacy\", Label: \"Privacy\", Icon: \"lock\"},\n\t\t{ID: \"audio\", Label: \"Sound\", Icon: \"play\"},\n\t\t{ID: \"advanced\", Label: \"Advanced\", Icon: \"settings\"},\n\t}\n}\n\ntempl sidebarDialogTriggerLabel() {\n\tOpen the settings\n}\n\ntempl sidebarDialogFooter() {\n\t@ui.Button(ui.ButtonProps{Size: \"sm\", Attrs: moja.OnClick(moja.Post(\"save\"))}) {\n\t\tSave\n\t}\n}\n\ntempl sidebarDialogRow(forID, text, note string) {\n\t<div class=\"flex items-center justify-between gap-6 py-4 text-sm first:pt-0\">\n\t\t<div class=\"grid gap-0.5\">\n\t\t\t<label for={ forID } class=\"font-medium\">{ text }</label>\n\t\t\t<span class=\"text-muted-foreground\">{ note }</span>\n\t\t</div>\n\t\t{ children... }\n\t</div>\n}\n\ntempl sidebarDialogFields(section string) {\n\tif section == \"alerts\" {\n\t\t{{\n\t\t\trows := []struct {\n\t\t\t\tname, text, note string\n\t\t\t\ton               bool\n\t\t\t}{\n\t\t\t\t{\"orders\", \"New orders\", \"As soon as one comes in.\", true},\n\t\t\t\t{\"stock\", \"Low stock\", \"When a product is nearly finished.\", true},\n\t\t\t\t{\"day\", \"Daily summary\", \"One email every evening.\", false},\n\t\t\t\t{\"news\", \"News about the app\", \"A few times a year.\", false},\n\t\t\t}\n\t\t}}\n\t\t<div class=\"divide-y\">\n\t\t\tfor _, r := range rows {\n\t\t\t\t@sidebarDialogRow(\"alerts-\"+r.name, r.text, r.note) {\n\t\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\t\tControl: ui.Control{ID: \"alerts-\" + r.name, Name: r.name},\n\t\t\t\t\t\tChecked: r.on,\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\t</div>\n\t} else if section == \"look\" {\n\t\t<div class=\"divide-y\">\n\t\t\t@sidebarDialogRow(\"look-theme\", \"Theme\", \"Dark is easier on the eyes at night.\") {\n\t\t\t\t@ui.NativeSelect(ui.NativeSelectProps{\n\t\t\t\t\tControl: ui.Control{ID: \"look-theme\", Name: \"theme\", Value: \"auto\"},\n\t\t\t\t\tOptions: []ui.SelectOption{\n\t\t\t\t\t\t{Label: \"As the computer\", Value: \"auto\"},\n\t\t\t\t\t\t{Label: \"Light\", Value: \"light\"},\n\t\t\t\t\t\t{Label: \"Dark\", Value: \"dark\"},\n\t\t\t\t\t},\n\t\t\t\t})\n\t\t\t}\n\t\t\t@sidebarDialogRow(\"look-dense\", \"Smaller rows\", \"More of a list fits on the screen.\") {\n\t\t\t\t@ui.Switch(ui.SwitchProps{\n\t\t\t\t\tControl: ui.Control{ID: \"look-dense\", Name: \"dense\"},\n\t\t\t\t})\n\t\t\t}\n\t\t</div>\n\t} else {\n\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\tThe fields of this section go here.\n\t\t</p>\n\t}\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SidebarDialog",
+   "call": "SidebarDialog(p SidebarDialogProps)",
+   "doc": "SidebarDialog renders a modal settings window with a sidebar of sections.",
+   "props": "SidebarDialogProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID and Title are required."
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Sections",
+     "type": "[]SidebarDialogSection",
+     "doc": ""
+    },
+    {
+     "name": "Section",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSection",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Trigger",
+     "type": "templ.Component",
+     "doc": "Trigger renders a DialogTrigger button; TriggerVariant defaults to \"outline\"."
+    },
+    {
+     "name": "TriggerVariant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SidebarDialogSection",
+   "doc": "SidebarDialogSection is one section button in a SidebarDialog.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Icon",
+     "type": "string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

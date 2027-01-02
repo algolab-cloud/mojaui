@@ -1,0 +1,42 @@
+package parity
+
+import (
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["icon_tile"] = func(name string) templ.Component {
+		switch name {
+		case "solid primary":
+			return iconTileSolidPrimary()
+		case "outline warning hover grow":
+			return iconTileOutlineWarning()
+		default:
+			parts := strings.Fields(name)
+			if len(parts) == 2 {
+				return iconTileLook(parts[0], parts[1])
+			}
+		}
+		return nil
+	}
+}
+
+templ iconTileLook(variant, size string) {
+	@ui.IconTile(ui.IconTileProps{Variant: variant, Size: size}) {
+		@ui.Icon(ui.IconProps{Name: "bell"})
+	}
+}
+
+templ iconTileSolidPrimary() {
+	@ui.IconTile(ui.IconTileProps{Variant: "solid", Tone: "primary", Class: "shadow-md"}) {
+		A
+	}
+}
+
+templ iconTileOutlineWarning() {
+	@ui.IconTile(ui.IconTileProps{Variant: "outline", Tone: "warning", Hover: "grow"}) {
+		@ui.Icon(ui.IconProps{Name: "info"})
+	}
+}

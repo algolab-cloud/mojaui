@@ -1,0 +1,87 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeBasic() {\n\t<ul id=\"example\" class=\"grid w-full max-w-2xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5\">\n\t\tfor _, file := range fileTypeAllFiles {\n\t\t\t<li class=\"flex min-w-0 flex-col items-center gap-2 text-center\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: file, Size: \"lg\"})\n\t\t\t\t<span class=\"w-full truncate text-sm\">{ file }</span>\n\t\t\t\t<span class=\"-mt-2 text-xs text-muted-foreground\">\n\t\t\t\t\t{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(file, \"\")) }\n\t\t\t\t</span>\n\t\t\t</li>\n\t\t}\n\t</ul>\n}\n\nvar fileTypeAllFiles = []string{\n\t\"lease.pdf\", \"letter.docx\", \"notes.txt\", \"rent.xlsx\", \"plan.pptx\", \"roof.jpg\", \"logo.svg\",\n\t\"tour.mp4\", \"call.mp3\", \"photos.zip\", \"app.ex\", \"rooms.json\", \"title.woff2\", \"guide.epub\",\n\t\"hello.eml\", \"visit.ics\", \"setup.apk\", \"server.pem\", \"contracts/\",\n}\n",
+  "list": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeList() {\n\t{{\n\t\tfiles := []struct{ name, size string }{\n\t\t\t{\"contracts/\", \"\"},\n\t\t\t{\"lease-2026.pdf\", \"240 kB\"},\n\t\t\t{\"rent-by-month.xlsx\", \"38 kB\"},\n\t\t\t{\"roof-after-the-rain.jpg\", \"2.1 MB\"},\n\t\t\t{\"meeting.m4a\", \"11 MB\"},\n\t\t}\n\t}}\n\t<ul id=\"example\" class=\"w-full max-w-md divide-y rounded-lg border\">\n\t\tfor _, f := range files {\n\t\t\t<li class=\"flex items-center gap-3 p-3\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: f.name, Variant: \"tile\"})\n\t\t\t\t<span class=\"grid min-w-0 flex-1\">\n\t\t\t\t\t<span class=\"truncate text-sm font-medium\">{ f.name }</span>\n\t\t\t\t\t<span class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t{ ui.FileTypeFamilyName(ctx, ui.FileTypeFamily(f.name, \"\")) }\n\t\t\t\t\t</span>\n\t\t\t\t</span>\n\t\t\t\tif f.size != \"\" {\n\t\t\t\t\t<span class=\"text-sm text-muted-foreground tabular-nums\">{ f.size }</span>\n\t\t\t\t}\n\t\t\t</li>\n\t\t}\n\t</ul>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeLooks() {\n\t{{ files := []string{\"lease.pdf\", \"rent.xlsx\", \"roof.jpg\", \"call.mp3\", \"rooms.json\"} }}\n\t<div id=\"example\" class=\"grid gap-6\">\n\t\t<div class=\"grid gap-4\">\n\t\t\tfor _, variant := range []string{\"page\", \"tile\", \"solid\", \"label\", \"plain\"} {\n\t\t\t\t<div data-variant={ variant } class=\"flex flex-wrap items-center gap-3\">\n\t\t\t\t\t<code class=\"w-14 text-xs text-muted-foreground\">{ variant }</code>\n\t\t\t\t\tfor _, file := range files {\n\t\t\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: file, Variant: variant})\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-wrap items-end gap-4 border-t pt-6\">\n\t\t\tfor _, size := range []string{\"xs\", \"sm\", \"default\", \"lg\", \"xl\"} {\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\", Size: size})\n\t\t\t}\n\t\t\tfor _, size := range []string{\"xs\", \"sm\", \"default\", \"lg\", \"xl\"} {\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"rent.xlsx\", Variant: \"tile\", Size: size})\n\t\t\t}\n\t\t</div>\n\t\t<div class=\"flex flex-wrap items-center gap-4 border-t pt-6\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\", Tone: \"neutral\", Extension: new(true)})\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"roof.jpg\", Tone: \"neutral\", Variant: \"tile\"})\n\t\t\t<span class=\"flex items-center gap-2 text-sm text-link\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"guide.epub\", Tone: \"current\", Variant: \"plain\", Size: \"xs\"})\n\t\t\t\tRead the guide\n\t\t\t</span>\n\t\t</div>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeRTL() {\n\t<ul id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"grid gap-3 text-sm\">\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"lease.pdf\"})\n\t\t\tعقد الإيجار\n\t\t</li>\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"rent.xlsx\"})\n\t\t\tالإيجار الشهري\n\t\t</li>\n\t\t<li class=\"flex items-center gap-3\">\n\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"roof.jpg\"})\n\t\t\tصورة السقف\n\t\t</li>\n\t</ul>\n}\n",
+  "unknown": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl fileTypeUnknown() {\n\t<dl id=\"example\" class=\"grid gap-4 text-sm\">\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"scan\", Type: \"image/png\", Size: \"lg\"})\n\t\t\t\tscan\n\t\t\t</dt>\n\t\t\t<dd class=\"text-muted-foreground\"><code>image/png</code></dd>\n\t\t</div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{\n\t\t\t\t\tName: \"report\",\n\t\t\t\t\tType: \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\n\t\t\t\t\tSize: \"lg\",\n\t\t\t\t})\n\t\t\t\treport\n\t\t\t</dt>\n\t\t\t<dd class=\"text-muted-foreground\"><code>…spreadsheetml.sheet</code></dd>\n\t\t</div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Name: \"backup.q3x\", Size: \"lg\", Label: \"Unknown file\"})\n\t\t\t\tbackup.q3x\n\t\t\t</dt>\n\t\t\t<dd class=\"text-muted-foreground\">no type</dd>\n\t\t</div>\n\t\t<div class=\"flex items-center gap-4\">\n\t\t\t<dt class=\"flex w-44 items-center gap-4\">\n\t\t\t\t@ui.FileType(ui.FileTypeProps{Size: \"lg\"})\n\t\t\t\tno name\n\t\t\t</dt>\n\t\t\t<dd class=\"text-muted-foreground\">no type</dd>\n\t\t</div>\n\t</dl>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "FileType",
+   "call": "FileType(p FileTypeProps)",
+   "doc": "FileType renders a themed icon for a file name or MIME type.",
+   "props": "FileTypeProps",
+   "fields": [
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": "Name is the file name or path (e.g. \"lease.pdf\", \"contracts/\")."
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type is the MIME type, used when Name does not identify the family."
+    },
+    {
+     "name": "Family",
+     "type": "string",
+     "doc": "Family overrides detection directly (e.g. \"pdf\", \"folder\")."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "page (default), tile, solid, label or plain."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "xs, sm, default, lg or xl."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "family (default), neutral or current."
+    },
+    {
+     "name": "Extension",
+     "type": "*bool",
+     "doc": "Extension controls whether a page shows the extension text. Nil defaults to true for sizes lg and xl."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label sets role=\"img\" and aria-label. Empty sets aria-hidden=\"true\"."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": [
+  {
+   "name": "FileTypeFamily",
+   "call": "FileTypeFamily(name, mimeType string) string",
+   "doc": "FileTypeFamily returns the family of a file from its name and optional MIME type."
+  },
+  {
+   "name": "FileTypeExtension",
+   "call": "FileTypeExtension(name string) string",
+   "doc": "FileTypeExtension returns the lowercase file extension without the dot, or \"\"."
+  },
+  {
+   "name": "FileTypeFamilyName",
+   "call": "FileTypeFamilyName(ctx context.Context, family string) string",
+   "doc": "FileTypeFamilyName returns the translated name of a file family."
+  }
+ ]
+}

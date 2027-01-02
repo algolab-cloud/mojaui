@@ -1,0 +1,425 @@
+package ui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// FilterBuilderProps configures a FilterBuilder.
+type FilterBuilderProps struct {
+	ID string
+	// Fields are the filterable fields.
+	Fields []FilterField
+	// Value is the current FilterState (validated against Fields).
+	Value FilterState
+	// OnChange runs after every filter change with id, match and filters.
+	OnChange moja.JS
+	// Size: default (h-8) or sm (h-7).
+	Size string
+	// HideMatch hides the "All of these" / "Any of these" selector.
+	HideMatch bool
+	// NotClearable hides the "Clear filters" button.
+	NotClearable bool
+	// AddText replaces the default "Add filter" button label.
+	AddText string
+	// Label is the accessible name; defaults to "Filters".
+	Label    string
+	Disabled bool
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const filterChoiceClass = "flex min-h-8 w-full cursor-default items-center gap-2 rounded-sm px-2 py-1 text-start text-sm " +
+	"outline-hidden hover:bg-accent hover:text-accent-foreground " +
+	"focus-visible:bg-accent focus-visible:text-accent-foreground [&[hidden]]:hidden"
+
+// FilterBuilder lets a person build filters step by step: field, operator, value.
+func FilterBuilder(p FilterBuilderProps) templ.Component {
+	p.Size = or(p.Size, "default")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("FilterBuilder: needs an ID"))
+	case p.OnChange.IsZero():
+		return failed(fmt.Errorf("FilterBuilder %q: needs OnChange", p.ID))
+	case !slices.Contains([]string{"sm", "default"}, p.Size):
+		return failed(fmt.Errorf("FilterBuilder %q: invalid Size %q (allowed: sm, default)", p.ID, p.Size))
+	}
+	if _, err := filterResolveFields(context.Background(), p.Fields); err != nil {
+		return failed(err)
+	}
+	return filterBuilderView(p)
+}
+
+type filterBuilderChip struct {
+	id       string
+	rule     FilterRule
+	field    filterResolvedField
+	operator string
+	shown    string
+}
+
+func filterEncodeState(s FilterState) string {
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
+templ filterBuilderView(p FilterBuilderProps) {
+	{{
+		fields, _ := filterResolveFields(ctx, p.Fields)
+		state := filterCastResolved(p.Value, fields)
+		byID := make(map[string]filterResolvedField, len(fields))
+		for _, f := range fields {
+			byID[f.id] = f
+		}
+		chips := make([]filterBuilderChip, len(state.Filters))
+		for i, rule := range state.Filters {
+			f := byID[rule.Field]
+			chips[i] = filterBuilderChip{
+				id:       p.ID + "-" + rule.ID,
+				rule:     rule,
+				field:    f,
+				operator: filterOpLabel(ctx, rule.Operator),
+				shown:    filterShown(ctx, f, rule),
+			}
+		}
+		height := "h-8 text-sm"
+		if p.Size == "sm" {
+			height = "h-7 text-xs"
+		}
+	}}
+	<div
+		id={ p.ID }
+		role="group"
+		phx-hook=".FilterBuilder"
+		aria-label={ or(p.Label, moja.T(ctx, "Filters")) }
+		data-slot="filter-builder"
+		data-state={ filterEncodeState(state) }
+		data-on-change={ p.OnChange.String() }
+		class={ moja.CN("flex flex-wrap items-center gap-2", p.Class) }
+		{ p.Attrs... }
+	>
+		<div class="contents">
+			if !p.HideMatch && len(chips) > 1 {
+				@NativeSelect(NativeSelectProps{
+					Control: Control{ID: p.ID + "-match", Value: state.Match, Disabled: p.Disabled},
+					Size:    "sm",
+					Options: []SelectOption{
+						{Label: moja.T(ctx, "All of these"), Value: "all"},
+						{Label: moja.T(ctx, "Any of these"), Value: "any"},
+					},
+					WrapperClass: "w-auto",
+					Class:        moja.CN("ps-2.5 pe-8", height),
+					Attrs: templ.Attributes{
+						"data-match": true,
+						"aria-label": moja.T(ctx, "How the filters are put together"),
+					},
+				})
+			}
+		</div>
+		<div class="contents">
+			for _, chip := range chips {
+				<fieldset
+					id={ chip.id + "-chip" }
+					disabled?={ p.Disabled }
+					data-chip={ chip.rule.ID }
+					data-slot="filter-builder-chip"
+					class={ "inline-flex max-w-full items-stretch rounded-sm border border-input bg-background disabled:opacity-50 " + height }
+				>
+					@Popover(PopoverProps{ID: chip.id}) {
+						@PopoverTrigger(PopoverTriggerProps{
+							For:     chip.id,
+							Variant: "ghost",
+							Size:    "sm",
+							Class:   "h-full min-w-0 shrink gap-1.5 rounded-sm rounded-e-none px-2.5 text-[length:inherit] font-normal",
+						}) {
+							if chip.field.icon != "" {
+								@Icon(IconProps{Name: chip.field.icon, Class: "size-3.5 text-muted-foreground"})
+							}
+							<span class="font-medium">{ chip.field.label }</span>
+							<span class="text-muted-foreground">{ chip.operator }</span>
+							if chip.shown != "" {
+								<span class="truncate">{ chip.shown }</span>
+							}
+						}
+						@PopoverContent(PopoverContentProps{For: chip.id, Class: "w-64 p-0"}) {
+							@filterSteps(chip.id, []filterResolvedField{chip.field}, &chip.rule)
+						}
+					}
+					<button
+						type="button"
+						data-remove
+						aria-label={ moja.T(ctx, "Remove filter %{label}: %{value}", "label", chip.field.label, "value", or(chip.shown, chip.operator)) }
+						class="flex w-7 shrink-0 items-center justify-center rounded-sm rounded-s-none border-s border-input text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+					>
+						@Icon(IconProps{Name: "x", Class: "size-3.5"})
+					</button>
+				</fieldset>
+			}
+		</div>
+		<fieldset disabled?={ p.Disabled } class="contents">
+			@Popover(PopoverProps{ID: p.ID + "-add"}) {
+				@PopoverTrigger(PopoverTriggerProps{
+					For:     p.ID + "-add",
+					Variant: "outline",
+					Size:    "sm",
+					Class:   moja.CN("border-dashed font-normal", height),
+				}) {
+					@Icon(IconProps{Name: "plus"})
+					{ or(p.AddText, moja.T(ctx, "Add filter")) }
+				}
+				@PopoverContent(PopoverContentProps{For: p.ID + "-add", Class: "w-64 p-0"}) {
+					@filterSteps(p.ID+"-add", fields, nil)
+				}
+			}
+			if !p.NotClearable && len(chips) > 0 {
+				@Button(ButtonProps{
+					ID:      p.ID + "-clear",
+					Variant: "ghost",
+					Size:    "sm",
+					Class:   moja.CN("font-normal text-muted-foreground", height),
+					Attrs:   templ.Attributes{"data-clear": true},
+				}) {
+					{ moja.T(ctx, "Clear filters") }
+				}
+			}
+		</fieldset>
+		<span role="status" class="sr-only">
+			{ moja.T(ctx, "Filters in force: %{count}", "count", len(chips)) }
+		</span>
+	</div>
+}
+
+func filterStepsKey(fields []filterResolvedField, rule *FilterRule, applyWord string) string {
+	type hashField struct {
+		ID        string
+		Label     string
+		Type      string
+		Operators []string
+		Options   []FilterOption
+		Icon      string
+		Unit      string
+	}
+	known := make([]hashField, len(fields))
+	for i, f := range fields {
+		known[i] = hashField{
+			ID:        f.id,
+			Label:     f.label,
+			Type:      f.kind,
+			Operators: f.operators,
+			Options:   f.options,
+			Icon:      f.icon,
+			Unit:      f.unit,
+		}
+	}
+	return moja.Hash(known, rule, applyWord)
+}
+
+templ filterSteps(id string, fields []filterResolvedField, rule *FilterRule) {
+	{{
+		key := filterStepsKey(fields, rule, moja.T(ctx, "Apply"))
+		longList := len(fields) > filterLongList
+	}}
+	<div
+		id={ id + "-steps-" + key }
+		phx-update="ignore"
+		data-steps
+		if rule != nil {
+			data-filter={ rule.ID }
+		}
+		data-slot="filter-builder-steps"
+	>
+		if rule == nil {
+			<div data-view-of="field" data-list class="p-1">
+				if longList {
+					@filterSearchField(moja.T(ctx, "Search a field"))
+				}
+				<p class="px-2 py-1.5 text-xs text-muted-foreground">{ moja.T(ctx, "Filter by") }</p>
+				<ul class="max-h-64 overflow-y-auto">
+					for _, field := range fields {
+						<li>
+							<button type="button" data-find data-pick="field" data-value={ field.id } class={ filterChoiceClass }>
+								if field.icon != "" {
+									@Icon(IconProps{Name: field.icon, Class: "text-muted-foreground"})
+								}
+								{ field.label }
+							</button>
+						</li>
+					}
+				</ul>
+				@filterNothing()
+			</div>
+		}
+		for _, field := range fields {
+			<div data-field-steps={ field.id }>
+				<div data-view-of="operator" hidden>
+					@filterStepHeader(rule == nil) {
+						{ field.label }
+					}
+					<ul class="max-h-72 overflow-y-auto p-1">
+						for _, op := range field.operators {
+							<li>
+								<button
+									type="button"
+									data-pick="operator"
+									data-value={ op }
+									data-kind={ filterOpKind(op) }
+									class={ "group/choice " + filterChoiceClass }
+								>
+									{ filterOpLabel(ctx, op) }
+									@filterCurrentMark()
+								</button>
+							</li>
+						}
+					</ul>
+				</div>
+				<div data-view-of="value" hidden>
+					@filterStepHeader(len(field.operators) > 1 || rule == nil) {
+						{ field.label } <span data-operator-name class="font-normal text-muted-foreground"></span>
+					}
+					if field.hasOpts {
+						<div data-kinds="one" data-list class="p-1">
+							if len(field.options) > filterLongList {
+								@filterSearchField(moja.T(ctx, "Search a value"))
+							}
+							<ul class="max-h-64 overflow-y-auto">
+								for _, opt := range field.options {
+									<li>
+										<button
+											type="button"
+											data-find
+											data-pick="choice"
+											data-value={ opt.Value }
+											class={ "group/choice " + filterChoiceClass }
+										>
+											{ opt.Label }
+											@filterCurrentMark()
+										</button>
+									</li>
+								}
+							</ul>
+							@filterNothing()
+						</div>
+						<div data-kinds="many" data-list class="p-1">
+							if len(field.options) > filterLongList {
+								@filterSearchField(moja.T(ctx, "Search a value"))
+							}
+							<div class="max-h-64 overflow-y-auto">
+								for index, opt := range field.options {
+									<label data-find class={ filterChoiceClass + " has-focus-visible:bg-accent" }>
+										@Checkbox(CheckboxProps{
+											Control: Control{ID: id + "-" + field.id + "-" + strconv.Itoa(index), Value: opt.Value},
+											Group:   true,
+											Attrs:   templ.Attributes{"data-many": true},
+										})
+										{ opt.Label }
+									</label>
+								}
+							</div>
+							@filterNothing()
+							@filterApplyButton("m-1 mt-2")
+						</div>
+					} else {
+						<div data-kinds="one" class="grid gap-3 p-3">
+							@filterValueInput(field, moja.T(ctx, "Value"), "data-one")
+							@filterApplyButton("")
+						</div>
+						<div data-kinds="two" class="grid gap-3 p-3">
+							<div class="grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
+								<span aria-hidden="true" class="text-muted-foreground">{ moja.T(ctx, "From") }</span>
+								@filterValueInput(field, moja.T(ctx, "From"), "data-two")
+								<span aria-hidden="true" class="text-muted-foreground">{ moja.T(ctx, "To") }</span>
+								@filterValueInput(field, moja.T(ctx, "To"), "data-two")
+							</div>
+							@filterApplyButton("")
+						</div>
+					}
+				</div>
+			</div>
+		}
+	</div>
+}
+
+templ filterStepHeader(back bool) {
+	<div class="flex min-h-10 items-center gap-1 border-b px-1 text-sm font-medium">
+		if back {
+			@Button(ButtonProps{
+				Variant: "ghost",
+				Size:    "icon-sm",
+				Label:   moja.T(ctx, "Back"),
+				Attrs:   templ.Attributes{"data-back": true},
+			}) {
+				@Icon(IconProps{Name: "chevron-left", Class: "rtl:-scale-x-100"})
+			}
+		}
+		<p
+			if !back {
+				class="ps-2"
+			}
+		>
+			{ children... }
+		</p>
+	</div>
+}
+
+templ filterValueInput(field filterResolvedField, name, dataAttr string) {
+	{{
+		attrs := templ.Attributes{
+			"aria-label":   field.label + ": " + name,
+			"autocomplete": "off",
+			dataAttr:       true,
+		}
+		if field.kind == "number" {
+			attrs["step"] = "any"
+		}
+	}}
+	<div class="flex items-center gap-2">
+		@Input(InputProps{
+			Type:  field.kind,
+			Size:  "sm",
+			Attrs: attrs,
+		})
+		if field.unit != "" {
+			<span class="shrink-0 text-sm text-muted-foreground">{ field.unit }</span>
+		}
+	</div>
+}
+
+templ filterSearchField(label string) {
+	@Input(InputProps{
+		Type:  "text",
+		Size:  "sm",
+		Class: "mb-1",
+		Attrs: templ.Attributes{
+			"data-search":  true,
+			"placeholder":  moja.T(ctx, "Search…"),
+			"aria-label":   label,
+			"autocomplete": "off",
+		},
+	})
+}
+
+templ filterNothing() {
+	<p data-none hidden class="px-2 py-1.5 text-sm text-muted-foreground">
+		{ moja.T(ctx, "No results") }
+	</p>
+}
+
+templ filterCurrentMark() {
+	@Icon(IconProps{Name: "check", Class: "ms-auto hidden group-aria-[current]/choice:block"})
+}
+
+templ filterApplyButton(class string) {
+	@Button(ButtonProps{
+		Size:  "sm",
+		Class: class,
+		Attrs: templ.Attributes{"data-apply": true},
+	}) {
+		{ moja.T(ctx, "Apply") }
+	}
+}

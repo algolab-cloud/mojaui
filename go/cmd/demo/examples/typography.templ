@@ -1,0 +1,146 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("typography/article", typographyArticle)
+	static("typography/rtl", typographyRTL)
+	static("typography/table", typographyTable)
+	static("typography/text_styles", typographyTextStyles)
+}
+
+templ typographyArticle() {
+	<article id="example" class="max-w-2xl p-6">
+		@ui.TypographyH1(ui.PartProps{Class: "text-start"}) {
+			{ tr(ctx, "Keeping the books on a small shop") }
+		}
+		@ui.TypographyLead(ui.PartProps{Class: "mt-4"}) {
+			{ tr(ctx, "A few habits that save an hour every week.") }
+		}
+		@ui.TypographyH2(ui.PartProps{Class: "mt-10"}) {
+			{ tr(ctx, "Write it down the same day") }
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			{ tr(ctx, "A sale you note tonight is a sale you do not have to remember on Friday.") }
+			{ " " }
+			{ tr(ctx, "Keep one notebook, or open the") }
+			{ " " }
+			@ui.TypographyCode(ui.PartProps{}) {
+				{ tr(ctx, "Sales") }
+			}
+			{ " " }
+			{ tr(ctx, "page, and use it for everything.") }
+		}
+		@ui.TypographyBlockquote(ui.PartProps{}) {
+			{ tr(ctx, "What is not written down did not happen.") }
+		}
+		@ui.TypographyH3(ui.PartProps{Class: "mt-8"}) {
+			{ tr(ctx, "What to note") }
+		}
+		@ui.TypographyList(ui.PartProps{}) {
+			<li>{ tr(ctx, "Every sale, however small") }</li>
+			<li>{ tr(ctx, "Money you took out for yourself") }</li>
+			<li>{ tr(ctx, "Stock that came in") }</li>
+		}
+		@ui.TypographyH4(ui.PartProps{Class: "mt-8"}) {
+			{ tr(ctx, "A note on mobile money") }
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			{ tr(ctx, "Record the fee as its own line, so your profit stays honest.") }
+		}
+	</article>
+}
+
+templ typographyRTL() {
+	<article id="example" dir="rtl" lang="ar" class="w-full max-w-md">
+		@ui.TypographyH3(ui.PartProps{}) {
+			دليل الاستخدام
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			هذه فقرة قصيرة لتجربة الخط.
+		}
+		@ui.TypographyBlockquote(ui.PartProps{}) {
+			الوضوح أهم من الزخرفة.
+		}
+		@ui.TypographyList(ui.PartProps{}) {
+			<li>سهل القراءة</li>
+			<li>متوازن</li>
+		}
+	</article>
+}
+
+templ typographyTextStyles() {
+	<div id="example" class="flex flex-col gap-4 p-6">
+		@ui.TypographyLead(ui.PartProps{}) {
+			{ tr(ctx, "Lead: the opening line of a page.") }
+		}
+		@ui.TypographyLarge(ui.PartProps{}) {
+			{ tr(ctx, "Large: a line that matters.") }
+		}
+		@ui.TypographySmall(ui.PartProps{}) {
+			{ tr(ctx, "Small: fine print.") }
+		}
+		@ui.TypographyMuted(ui.PartProps{}) {
+			{ tr(ctx, "Muted: help text, dimmed.") }
+		}
+		<p class="text-sm">
+			{ tr(ctx, "Inline code looks like") }
+			{ " " }
+			@ui.TypographyCode(ui.PartProps{}) {
+				mix moja_ui.add button
+			}
+		</p>
+	</div>
+}
+
+templ typographyTable() {
+	<div id="example" class="w-full max-w-md">
+		@ui.TypographyH3(ui.PartProps{}) {
+			{ tr(ctx, "Delivery prices") }
+		}
+		@ui.TypographyP(ui.PartProps{}) {
+			{ tr(ctx, "Prices are for one parcel.") }
+		}
+		<div class="mt-4 overflow-x-auto">
+			@ui.Table(ui.TableProps{Label: tr(ctx, "Delivery prices")}) {
+				@ui.TableHeader(ui.PartProps{}) {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableHead(ui.PartProps{}) {
+							{ tr(ctx, "Area") }
+						}
+						@ui.TableHead(ui.PartProps{}) {
+							{ tr(ctx, "Time") }
+						}
+						@ui.TableHead(ui.PartProps{Class: "text-end"}) {
+							{ tr(ctx, "Price") }
+						}
+					}
+				}
+				@ui.TableBody(ui.PartProps{}) {
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "City centre") }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "Same day") }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							{ "TZS 3,000" }
+						}
+					}
+					@ui.TableRow(ui.TableRowProps{}) {
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "Outer areas") }
+						}
+						@ui.TableCell(ui.PartProps{}) {
+							{ tr(ctx, "Next day") }
+						}
+						@ui.TableCell(ui.PartProps{Class: "text-end"}) {
+							{ "TZS 6,000" }
+						}
+					}
+				}
+			}
+		</div>
+	</div>
+}

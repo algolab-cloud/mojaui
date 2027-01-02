@@ -1,0 +1,87 @@
+{
+ "examples": {
+  "badge": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputBadge() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-2\">\n\t\t<div class=\"flex items-center gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-code\"}) {\n\t\t\t\tDiscount code\n\t\t\t}\n\t\t\t@ui.Badge(ui.BadgeProps{Variant: \"secondary\", Class: \"ms-auto\"}) {\n\t\t\t\tOptional\n\t\t\t}\n\t\t</div>\n\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: \"example-code\", Name: \"code\"}})\n\t</div>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputBasic() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-email\"}) {\n\t\t\t\tEmail\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-email\"},\n\t\t\t\tType:    \"email\",\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"autocomplete\": \"email\",\n\t\t\t\t\t\"placeholder\":  \"name@example.com\",\n\t\t\t\t},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-small\"}) {\n\t\t\t\tSmall\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-small\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"A shorter input, h-8\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "button_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputButtonGroup() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.ButtonGroup(ui.ButtonGroupProps{Label: \"Track a parcel\", Class: \"w-full\"}) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{Name: \"parcel\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Parcel number\",\n\t\t\t\t\t\"placeholder\": \"Parcel number\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\tTrack\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "disabled": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputDisabled() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Input(ui.InputProps{\n\t\t\tControl: ui.Control{ID: \"example-bare\", Disabled: true},\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"aria-label\":  \"Email\",\n\t\t\t\t\"placeholder\": \"Email\",\n\t\t\t},\n\t\t})\n\t\t<div class=\"group grid gap-2\" data-disabled=\"true\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-labelled\"}) {\n\t\t\t\tEmail, dimmed with its input\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-labelled\", Value: \"name@example.com\", Disabled: true},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "field": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputField() {\n\t{{\n\t\tshop := ui.FieldProps{\n\t\t\tID:          \"example-shop\",\n\t\t\tName:        \"shop\",\n\t\t\tLabel:       \"Shop name\",\n\t\t\tDescription: \"Customers see this on every receipt.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(shop) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: shop.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"For example, Corner Supplies\"},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "field_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputFieldGroup() {\n\t{{\n\t\tname := ui.FieldProps{ID: \"example-name\", Name: \"name\", Label: \"Name\"}\n\t\temail := ui.FieldProps{\n\t\t\tID:          \"example-email\",\n\t\t\tName:        \"email\",\n\t\t\tLabel:       \"Email\",\n\t\t\tDescription: \"We send the receipt here.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Field(name) {\n\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"name\"}})\n\t\t}\n\t\t@ui.Field(email) {\n\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"email\"}})\n\t\t}\n\t\t<div class=\"flex gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"button\"}) {\n\t\t\t\tSave\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"button\", Variant: \"outline\"}) {\n\t\t\t\tCancel\n\t\t\t}\n\t\t</div>\n\t</div>\n}\n",
+  "file": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputFile() {\n\t{{\n\t\tlogo := ui.FieldProps{\n\t\t\tID:          \"example-logo\",\n\t\t\tName:        \"logo\",\n\t\t\tLabel:       \"Logo\",\n\t\t\tDescription: \"PNG or SVG, up to 1 MB.\",\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(logo) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: logo.Control(),\n\t\t\t\tType:    \"file\",\n\t\t\t\tAttrs:   templ.Attributes{\"accept\": \"image/png,image/svg+xml\"},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"net/url\"\n\t\"strings\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openInputForm() Example { return &inputForm{} }\n\ntype inputForm struct {\n\temail     string\n\tsaved     bool\n\tform      url.Values\n\tsubmitted bool\n}\n\nfunc (f *inputForm) handle(e *Event) {\n\tf.email = e.get(\"contact[email]\")\n\tf.form = e.Form\n\tswitch e.Name {\n\tcase \"validate\":\n\t\tf.saved = false\n\t\tf.submitted = false\n\tcase \"save\":\n\t\tf.submitted = true\n\t\tf.saved = strings.Contains(f.email, \"@\")\n\t}\n}\n\ntempl (f *inputForm) view() {\n\t{{\n\t\tvar errs []string\n\t\tif (f.submitted || moja.Used(f.form, \"contact[email]\")) && !strings.Contains(f.email, \"@\") {\n\t\t\terrs = []string{\"has invalid format\"}\n\t\t}\n\t\temail := ui.FieldProps{\n\t\t\tID:     \"contact_email\",\n\t\t\tName:   \"contact[email]\",\n\t\t\tValue:  f.email,\n\t\t\tLabel:  \"Email\",\n\t\t\tErrors: errs,\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t<form\n\t\t\tid=\"example-form\"\n\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\tclass=\"grid gap-4\"\n\t\t>\n\t\t\t@ui.Field(email) {\n\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\"})\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Class: \"w-fit\"}) {\n\t\t\t\tSend link\n\t\t\t}\n\t\t\tif f.saved {\n\t\t\t\t<p role=\"status\" class=\"text-sm font-medium\">\n\t\t\t\t\tCheck your inbox.\n\t\t\t\t</p>\n\t\t\t}\n\t\t</form>\n\t</div>\n}\n",
+  "grid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputGrid() {\n\t{{\n\t\tfirst := ui.FieldProps{ID: \"example-first\", Name: \"first\", Label: \"First name\"}\n\t\tlast := ui.FieldProps{ID: \"example-last\", Name: \"last\", Label: \"Last name\"}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-md gap-4 sm:grid-cols-2\">\n\t\t@ui.Field(first) {\n\t\t\t@ui.Input(ui.InputProps{Control: first.Control(), Attrs: templ.Attributes{\"autocomplete\": \"given-name\"}})\n\t\t}\n\t\t@ui.Field(last) {\n\t\t\t@ui.Input(ui.InputProps{Control: last.Control(), Attrs: templ.Attributes{\"autocomplete\": \"family-name\"}})\n\t\t}\n\t</div>\n}\n",
+  "inline": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputInline() {\n\t<form id=\"example\" class=\"flex w-full max-w-sm items-center gap-2\" onsubmit=\"return false\">\n\t\t@ui.Input(ui.InputProps{\n\t\t\tControl: ui.Control{Name: \"email\"},\n\t\t\tType:    \"email\",\n\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\"aria-label\":  \"Email\",\n\t\t\t\t\"placeholder\": \"name@example.com\",\n\t\t\t},\n\t\t})\n\t\t@ui.Button(ui.ButtonProps{Type: \"submit\"}) {\n\t\t\tSubscribe\n\t\t}\n\t</form>\n}\n",
+  "input_group": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputInputGroup() {\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.InputGroup(ui.InputGroupProps{}) {\n\t\t\t@ui.InputGroupInput(ui.InputGroupInputProps{\n\t\t\t\tControl: ui.Control{Name: \"q\"},\n\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\"aria-label\":  \"Search orders\",\n\t\t\t\t\t\"placeholder\": \"Search orders\",\n\t\t\t\t},\n\t\t\t})\n\t\t\t@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"search\"})\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "invalid": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputInvalid() {\n\t{{\n\t\temail := ui.FieldProps{\n\t\t\tID:     \"example-email\",\n\t\t\tName:   \"email\",\n\t\t\tValue:  \"name@\",\n\t\t\tLabel:  \"Email\",\n\t\t\tErrors: []string{\"Enter an address like name@example.com.\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(email) {\n\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\"})\n\t\t}\n\t</div>\n}\n",
+  "looks": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputLooks() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-outline\"}) {\n\t\t\t\tOutline\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-outline\"},\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-filled\"}) {\n\t\t\t\tFilled\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-filled\"},\n\t\t\t\tVariant: \"filled\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-underline\"}) {\n\t\t\t\tUnderline\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-underline\"},\n\t\t\t\tVariant: \"underline\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-small\"}) {\n\t\t\t\tSmall\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-small\"},\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t\t<div class=\"grid gap-2\">\n\t\t\t@ui.Label(ui.LabelProps{For: \"example-large\"}) {\n\t\t\t\tLarge\n\t\t\t}\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: ui.Control{ID: \"example-large\"},\n\t\t\t\tSize:    \"lg\",\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"Your name\"},\n\t\t\t})\n\t\t</div>\n\t</div>\n}\n",
+  "required": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputRequired() {\n\t{{ phone := ui.FieldProps{ID: \"example-phone\", Name: \"phone\", Label: \"Phone number (required)\"} }}\n\t<div id=\"example\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(phone) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: phone.Control(),\n\t\t\t\tType:    \"tel\",\n\t\t\t\tAttrs:   templ.Attributes{\"autocomplete\": \"tel\", \"required\": true},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputRTL() {\n\t{{\n\t\tshop := ui.FieldProps{\n\t\t\tID:          \"example-name\",\n\t\t\tName:        \"shop_ar\",\n\t\t\tLabel:       \"اسم المتجر\",\n\t\t\tDescription: \"يظهر على كل إيصال.\",\n\t\t}\n\t}}\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm\">\n\t\t@ui.Field(shop) {\n\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\tControl: shop.Control(),\n\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": \"متجر الزاوية\"},\n\t\t\t})\n\t\t}\n\t</div>\n}\n",
+  "types": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl inputTypes() {\n\t{{\n\t\ttypes := []struct{ typ, label, placeholder string }{\n\t\t\t{\"text\", \"Text\", \"Your name\"},\n\t\t\t{\"email\", \"Email\", \"name@example.com\"},\n\t\t\t{\"password\", \"Password\", \"At least 8 characters\"},\n\t\t\t{\"number\", \"Number\", \"0\"},\n\t\t\t{\"search\", \"Search\", \"Search…\"},\n\t\t\t{\"tel\", \"Telephone\", \"+255 700 000 000\"},\n\t\t\t{\"url\", \"Website\", \"https://\"},\n\t\t\t{\"date\", \"Date\", \"\"},\n\t\t\t{\"time\", \"Time\", \"\"},\n\t\t\t{\"file\", \"File\", \"\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"grid w-full max-w-2xl gap-6 sm:grid-cols-2\">\n\t\tfor _, t := range types {\n\t\t\t<div class=\"grid gap-2\">\n\t\t\t\t@ui.Label(ui.LabelProps{For: \"example-\" + t.typ}) {\n\t\t\t\t\t{ t.label }\n\t\t\t\t}\n\t\t\t\tif t.placeholder != \"\" {\n\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\tControl: ui.Control{ID: \"example-\" + t.typ},\n\t\t\t\t\t\tType:    t.typ,\n\t\t\t\t\t\tAttrs:   templ.Attributes{\"placeholder\": t.placeholder},\n\t\t\t\t\t})\n\t\t\t\t} else {\n\t\t\t\t\t@ui.Input(ui.InputProps{\n\t\t\t\t\t\tControl: ui.Control{ID: \"example-\" + t.typ},\n\t\t\t\t\t\tType:    t.typ,\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t</div>\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Input",
+   "call": "Input(p InputProps)",
+   "doc": "Input is a single-line text field.",
+   "props": "InputProps",
+   "fields": [
+    {
+     "name": "Control.ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Control.DescribedBy",
+     "type": "string",
+     "doc": "DescribedBy holds the ids of the description and of the error."
+    },
+    {
+     "name": "Control.Invalid",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Control.Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Type",
+     "type": "string",
+     "doc": "Type is one of the text-like types of an input. text is the default."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "outline, filled or underline."
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "sm, default or lg."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": "Attrs are spread on the input: placeholder, autocomplete, required, hx-*."
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

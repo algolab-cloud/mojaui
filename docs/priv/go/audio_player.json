@@ -1,0 +1,90 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"encoding/base64\"\n\t\"encoding/binary\"\n\t\"math\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAudioPlayerBasic() Example {\n\treturn &audioPlayerBasic{src: audioPlayerTune(12)}\n}\n\nfunc audioPlayerTune(seconds int) string {\n\tconst rate = 8000\n\tnotes := [4]float64{392, 440, 523, 440}\n\thalf := rate / 2\n\tsamples := make([]byte, rate*seconds)\n\tfor n := range samples {\n\t\tnote := notes[(n/half)%4]\n\t\tfade := 1 - float64(n%half)/float64(half)\n\t\tsamples[n] = byte(math.Round(128 + 40*fade*math.Sin(2*math.Pi*note*float64(n)/rate)))\n\t}\n\treturn audioPlayerWAV(rate, samples)\n}\n\ntype audioPlayerBasic struct {\n\tcount int\n\tsrc   string\n}\n\nfunc (a *audioPlayerBasic) tick(n int) { a.count = n }\n\nfunc (a *audioPlayerBasic) view() templ.Component { return audioPlayerBasicView(a) }\n\nfunc audioPlayerWAV(rate int, samples []byte) string {\n\tbuf := make([]byte, 44+len(samples))\n\tcopy(buf[0:4], \"RIFF\")\n\tbinary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))\n\tcopy(buf[8:16], \"WAVEfmt \")\n\tbinary.LittleEndian.PutUint32(buf[16:20], 16)\n\tbinary.LittleEndian.PutUint16(buf[20:22], 1)\n\tbinary.LittleEndian.PutUint16(buf[22:24], 1)\n\tbinary.LittleEndian.PutUint32(buf[24:28], uint32(rate))\n\tbinary.LittleEndian.PutUint32(buf[28:32], uint32(rate))\n\tbinary.LittleEndian.PutUint16(buf[32:34], 1)\n\tbinary.LittleEndian.PutUint16(buf[34:36], 8)\n\tcopy(buf[36:40], \"data\")\n\tbinary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))\n\tcopy(buf[44:], samples)\n\treturn \"data:audio/wav;base64,\" + base64.StdEncoding.EncodeToString(buf)\n}\n\ntempl audioPlayerBasicView(a *audioPlayerBasic) {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col gap-4 p-6\">\n\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\tID:       \"example-one\",\n\t\t\tSrc:      a.src,\n\t\t\tLabel:    \"Voice note\",\n\t\t\tDuration: 12,\n\t\t\tDownload: \"voice-note.wav\",\n\t\t})\n\t\t<span class=\"sr-only\" data-testid=\"tick\">{ strconv.Itoa(a.count) }</span>\n\t</div>\n}\n",
+  "list": "package main\n\nimport (\n\t\"encoding/base64\"\n\t\"encoding/binary\"\n\t\"fmt\"\n\t\"math\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl audioPlayerList() {\n\t{{ src := audioPlayerTune(6) }}\n\t<ul id=\"example\" class=\"flex w-full max-w-xl flex-col divide-y p-6\">\n\t\tfor n := 1; n <= 3; n++ {\n\t\t\t<li class=\"py-2\">\n\t\t\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\t\t\tID:       \"example-\" + strconv.Itoa(n),\n\t\t\t\t\tSrc:      src,\n\t\t\t\t\tLabel:    fmt.Sprintf(\"Message %v\", n),\n\t\t\t\t\tDuration: 6,\n\t\t\t\t\tCompact:  true,\n\t\t\t\t})\n\t\t\t</li>\n\t\t}\n\t</ul>\n}\n\nfunc audioPlayerWAV(rate int, samples []byte) string {\n\tbuf := make([]byte, 44+len(samples))\n\tcopy(buf[0:4], \"RIFF\")\n\tbinary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))\n\tcopy(buf[8:16], \"WAVEfmt \")\n\tbinary.LittleEndian.PutUint32(buf[16:20], 16)\n\tbinary.LittleEndian.PutUint16(buf[20:22], 1)\n\tbinary.LittleEndian.PutUint16(buf[22:24], 1)\n\tbinary.LittleEndian.PutUint32(buf[24:28], uint32(rate))\n\tbinary.LittleEndian.PutUint32(buf[28:32], uint32(rate))\n\tbinary.LittleEndian.PutUint16(buf[32:34], 1)\n\tbinary.LittleEndian.PutUint16(buf[34:36], 8)\n\tcopy(buf[36:40], \"data\")\n\tbinary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))\n\tcopy(buf[44:], samples)\n\treturn \"data:audio/wav;base64,\" + base64.StdEncoding.EncodeToString(buf)\n}\n\nfunc audioPlayerTune(seconds int) string {\n\tconst rate = 8000\n\tnotes := [4]float64{392, 440, 523, 440}\n\thalf := rate / 2\n\tsamples := make([]byte, rate*seconds)\n\tfor n := range samples {\n\t\tnote := notes[(n/half)%4]\n\t\tfade := 1 - float64(n%half)/float64(half)\n\t\tsamples[n] = byte(math.Round(128 + 40*fade*math.Sin(2*math.Pi*note*float64(n)/rate)))\n\t}\n\treturn audioPlayerWAV(rate, samples)\n}\n",
+  "rtl": "package main\n\nimport (\n\t\"encoding/base64\"\n\t\"encoding/binary\"\n\t\"math\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl audioPlayerRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-xl p-6\">\n\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\tID:       \"audio-rtl\",\n\t\t\tSrc:      audioPlayerTuneRTL(),\n\t\t\tLabel:    \"Greeting\",\n\t\t\tDuration: 4,\n\t\t})\n\t</div>\n}\n\nfunc audioPlayerWAV(rate int, samples []byte) string {\n\tbuf := make([]byte, 44+len(samples))\n\tcopy(buf[0:4], \"RIFF\")\n\tbinary.LittleEndian.PutUint32(buf[4:8], uint32(len(samples)+36))\n\tcopy(buf[8:16], \"WAVEfmt \")\n\tbinary.LittleEndian.PutUint32(buf[16:20], 16)\n\tbinary.LittleEndian.PutUint16(buf[20:22], 1)\n\tbinary.LittleEndian.PutUint16(buf[22:24], 1)\n\tbinary.LittleEndian.PutUint32(buf[24:28], uint32(rate))\n\tbinary.LittleEndian.PutUint32(buf[28:32], uint32(rate))\n\tbinary.LittleEndian.PutUint16(buf[32:34], 1)\n\tbinary.LittleEndian.PutUint16(buf[34:36], 8)\n\tcopy(buf[36:40], \"data\")\n\tbinary.LittleEndian.PutUint32(buf[40:44], uint32(len(samples)))\n\tcopy(buf[44:], samples)\n\treturn \"data:audio/wav;base64,\" + base64.StdEncoding.EncodeToString(buf)\n}\n\nfunc audioPlayerTuneRTL() string {\n\tsamples := make([]byte, 32000)\n\tfor n := range samples {\n\t\tsamples[n] = byte(math.Round(128 + 30*math.Sin(float64(n)/3.0)))\n\t}\n\treturn audioPlayerWAV(8000, samples)\n}\n",
+  "states": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openAudioPlayerStates() Example { return &audioPlayerStates{} }\n\ntype audioPlayerStates struct {\n\tasked int\n}\n\nfunc (a *audioPlayerStates) handle(e *Event) {\n\tif e.Name == \"retry\" {\n\t\ta.asked++\n\t}\n}\n\nfunc (a *audioPlayerStates) view() templ.Component { return audioPlayerStatesView(a) }\n\ntempl audioPlayerStatesView(a *audioPlayerStates) {\n\t<div id=\"example\" class=\"flex w-full max-w-xl flex-col gap-6 p-6\">\n\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\tID:           \"example-loading\",\n\t\t\tLabel:        \"Greeting\",\n\t\t\tLoading:      true,\n\t\t\tHideDownload: true,\n\t\t})\n\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\tID:           \"example-server\",\n\t\t\tLabel:        \"Waiting music\",\n\t\t\tError:        \"The recording is not ready yet\",\n\t\t\tOnRetry:      moja.Post(\"retry\"),\n\t\t\tHideDownload: true,\n\t\t})\n\t\t<p class=\"sr-only\" data-testid=\"asked\">{ strconv.Itoa(a.asked) }</p>\n\t\t@ui.AudioPlayer(ui.AudioPlayerProps{\n\t\t\tID:           \"example-broken\",\n\t\t\tSrc:          \"/missing-recording.wav\",\n\t\t\tLabel:        \"Old message\",\n\t\t\tHideDownload: true,\n\t\t})\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "AudioPlayer",
+   "call": "AudioPlayer(p AudioPlayerProps)",
+   "doc": "AudioPlayer renders a player for one sound with play/pause, position, time, speed and download controls over a plain <audio> element.",
+   "props": "AudioPlayerProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is needed by the hook."
+    },
+    {
+     "name": "Src",
+     "type": "string",
+     "doc": "Src is the sound's address. With none, the player waits."
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the sound's name, shown and used to name every control."
+    },
+    {
+     "name": "Duration",
+     "type": "float64",
+     "doc": "Duration is the length in seconds when the server knows it."
+    },
+    {
+     "name": "Compact",
+     "type": "bool",
+     "doc": "Compact draws a row for a list, with no speed or download."
+    },
+    {
+     "name": "HideDownload",
+     "type": "bool",
+     "doc": "HideDownload hides the download button."
+    },
+    {
+     "name": "Download",
+     "type": "string",
+     "doc": "Download is the file name to save as (empty downloads with default name)."
+    },
+    {
+     "name": "Preload",
+     "type": "string",
+     "doc": "Preload is as on <audio>: none, metadata (default) or auto."
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": "Error is a message from the server, shown in place of the controls."
+    },
+    {
+     "name": "OnRetry",
+     "type": "moja.JS",
+     "doc": "OnRetry is sent by the retry button beside Error."
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

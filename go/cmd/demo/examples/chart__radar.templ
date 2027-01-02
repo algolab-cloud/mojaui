@@ -1,0 +1,465 @@
+package examples
+
+import (
+	"context"
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	static("chart/radar_basic", chartRadarBasic)
+	static("chart/radar_circle", chartRadarCircle)
+	static("chart/radar_circle_filled", chartRadarCircleFilled)
+	static("chart/radar_circle_plain", chartRadarCirclePlain)
+	static("chart/radar_dots", chartRadarDots)
+	static("chart/radar_filled", chartRadarFilled)
+	static("chart/radar_glow", chartRadarGlow)
+	static("chart/radar_legend", chartRadarLegend)
+	static("chart/radar_lines", chartRadarLines)
+	static("chart/radar_multiple", chartRadarMultiple)
+	static("chart/radar_numbers", chartRadarNumbers)
+	static("chart/radar_patterns", chartRadarPatterns)
+	static("chart/radar_plain", chartRadarPlain)
+	static("chart/radar_scale", chartRadarScale)
+}
+
+var (
+	chartRadarAssistant    = []int{86, 78, 90, 70, 65}
+	chartRadarStaff        = []int{70, 60, 75, 85, 55}
+	chartRadarAssistantAlt = []int{86, 78, 92, 60, 65}
+	chartRadarStaffAlt     = []int{74, 88, 55, 93, 80}
+)
+
+func chartRadarSkills(ctx context.Context) ([]string, []map[string]any) {
+	skills := []string{
+		tr(ctx, "Greeting"),
+		tr(ctx, "Accuracy"),
+		tr(ctx, "Speed"),
+		tr(ctx, "Tone"),
+		tr(ctx, "Follow-up"),
+	}
+	indicators := make([]map[string]any, len(skills))
+	for i, s := range skills {
+		indicators[i] = map[string]any{"name": s, "max": 100}
+	}
+	return skills, indicators
+}
+
+templ chartRadarBasic() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		assistant := []int{86, 78, 90, 70, 65}
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"radar":   map[string]any{"indicator": indicators, "radius": "78%"},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Assistant"),
+							"value":     assistant,
+							"symbol":    "none",
+							"areaStyle": map[string]any{"opacity": 0.35},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar"),
+		desc,
+		tr(ctx, "Best at speed, weakest at follow-up."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant")},
+			Rows:    chartRows(skills, assistant),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarMultiple() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		assistant := []int{86, 78, 90, 70, 65}
+		staff := []int{70, 60, 75, 85, 55}
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"radar":   map[string]any{"indicator": indicators, "radius": "78%"},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Assistant"),
+							"value":     assistant,
+							"symbol":    "none",
+							"areaStyle": map[string]any{"opacity": 0.2},
+						},
+						{
+							"name":      tr(ctx, "Staff"),
+							"value":     staff,
+							"symbol":    "none",
+							"areaStyle": map[string]any{"opacity": 0.2},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar with two series"),
+		desc,
+		tr(ctx, "The assistant is faster. Staff have the better tone."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant"), tr(ctx, "Staff")},
+			Rows:    chartRows(skills, assistant, staff),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarPatterns() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		assistant := []int{86, 78, 92, 60, 65}
+		staff := []int{74, 88, 55, 93, 80}
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0},
+			"radar": map[string]any{
+				"indicator": indicators,
+				"radius":    "58%",
+				"center":    []string{"50%", "46%"},
+			},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"fill": "hatched",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Assistant"),
+							"value":     assistant,
+							"itemStyle": map[string]any{"color": "var(--chart-1)"},
+						},
+					},
+				},
+				{
+					"type": "radar",
+					"fill": "dots",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Staff"),
+							"value":     staff,
+							"itemStyle": map[string]any{"color": "var(--chart-2)"},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar with patterns"),
+		desc,
+		tr(ctx, "The assistant is faster. Staff have the better tone."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Dots:    "none",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant"), tr(ctx, "Staff")},
+			Rows:    chartRows(skills, assistant, staff),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarSingle(title, desc string, radar map[string]any, datum map[string]any) {
+	{{
+		skills, _ := chartRadarSkills(ctx)
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"radar":   radar,
+			"series":  []map[string]any{{"type": "radar", "data": []map[string]any{datum}}},
+		}
+	}}
+	@chartCard(
+		title,
+		desc,
+		tr(ctx, "Best at speed, weakest at follow-up."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant")},
+			Rows:    chartRows(skills, chartRadarAssistant),
+			Options: opts,
+		},
+	)
+}
+
+func chartRadarAssistantDatum(ctx context.Context) map[string]any {
+	return map[string]any{
+		"name":      tr(ctx, "Assistant"),
+		"value":     chartRadarAssistant,
+		"symbol":    "none",
+		"areaStyle": map[string]any{"opacity": 0.35},
+	}
+}
+
+templ chartRadarCircle() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{"indicator": indicators, "shape": "circle", "radius": "78%"}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar on a circle"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarCircleFilled() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{
+			"indicator": indicators,
+			"shape":     "circle",
+			"radius":    "78%",
+			"splitArea": map[string]any{"show": true, "areaStyle": map[string]any{"color": []string{"var(--muted)", "var(--card)"}}},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar on filled rings"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarCirclePlain() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{
+			"indicator": indicators,
+			"shape":     "circle",
+			"radius":    "78%",
+			"axisLine":  map[string]any{"show": false},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar on rings only"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarDots() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{"indicator": indicators, "radius": "78%"}
+		datum := map[string]any{
+			"name":       tr(ctx, "Assistant"),
+			"value":      chartRadarAssistant,
+			"symbol":     "circle",
+			"symbolSize": 8,
+			"areaStyle":  map[string]any{"opacity": 0.35},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar with dots"), tr(ctx, "Marks out of 100, June"), radar, datum)
+}
+
+templ chartRadarFilled() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{
+			"indicator": indicators,
+			"radius":    "78%",
+			"splitArea": map[string]any{"show": true, "areaStyle": map[string]any{"color": []string{"var(--muted)", "var(--card)"}}},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar with a filled grid"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarGlow() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0},
+			"radar": map[string]any{
+				"indicator": indicators,
+				"radius":    "58%",
+				"center":    []string{"50%", "46%"},
+			},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"data": []map[string]any{
+						{"name": tr(ctx, "Assistant"), "value": chartRadarAssistantAlt},
+						{"name": tr(ctx, "Staff"), "value": chartRadarStaffAlt},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar with a glow"),
+		desc,
+		tr(ctx, "The assistant is faster. Staff have the better tone."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-72",
+			Fill:    "outline",
+			Dots:    "diamond",
+			Glow:    true,
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant"), tr(ctx, "Staff")},
+			Rows:    chartRows(skills, chartRadarAssistantAlt, chartRadarStaffAlt),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarLegend() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"bottom": 0, "itemGap": 8},
+			"radar": map[string]any{
+				"indicator": indicators,
+				"radius":    "70%",
+				"center":    []string{"50%", "47%"},
+			},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Assistant"),
+							"value":     chartRadarAssistant,
+							"symbol":    "none",
+							"areaStyle": map[string]any{"opacity": 0.2},
+						},
+						{
+							"name":      tr(ctx, "Staff"),
+							"value":     chartRadarStaff,
+							"symbol":    "none",
+							"areaStyle": map[string]any{"opacity": 0.2},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar with a legend"),
+		desc,
+		tr(ctx, "The assistant is faster. Staff have the better tone."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant"), tr(ctx, "Staff")},
+			Rows:    chartRows(skills, chartRadarAssistant, chartRadarStaff),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarLines() {
+	{{
+		skills, indicators := chartRadarSkills(ctx)
+		desc := tr(ctx, "Marks out of 100, June")
+		opts := map[string]any{
+			"tooltip": map[string]any{"trigger": "item"},
+			"legend":  map[string]any{"show": false},
+			"radar":   map[string]any{"indicator": indicators, "radius": "78%"},
+			"series": []map[string]any{
+				{
+					"type": "radar",
+					"data": []map[string]any{
+						{
+							"name":      tr(ctx, "Assistant"),
+							"value":     chartRadarAssistant,
+							"symbol":    "none",
+							"lineStyle": map[string]any{"width": 2},
+						},
+						{
+							"name":      tr(ctx, "Staff"),
+							"value":     chartRadarStaff,
+							"symbol":    "none",
+							"lineStyle": map[string]any{"width": 2},
+						},
+					},
+				},
+			},
+		}
+	}}
+	@chartCard(
+		tr(ctx, "Radar with lines only"),
+		desc,
+		tr(ctx, "The assistant is faster. Staff have the better tone."),
+		ui.ChartProps{
+			ID:      "example-chart",
+			Class:   "h-64",
+			Label:   desc,
+			Headers: []string{tr(ctx, "Skill"), tr(ctx, "Assistant"), tr(ctx, "Staff")},
+			Rows:    chartRows(skills, chartRadarAssistant, chartRadarStaff),
+			Options: opts,
+		},
+	)
+}
+
+templ chartRadarNumbers() {
+	{{
+		skills, _ := chartRadarSkills(ctx)
+		indicators := make([]map[string]any, len(skills))
+		for i, s := range skills {
+			indicators[i] = map[string]any{"name": s + "\n" + strconv.Itoa(chartRadarAssistant[i]), "max": 100}
+		}
+		radar := map[string]any{
+			"indicator": indicators,
+			"radius":    "66%",
+			"axisName":  map[string]any{"color": "var(--foreground)", "lineHeight": 16},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar with numbers"), tr(ctx, "Marks for the assistant, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarPlain() {
+	{{
+		_, indicators := chartRadarSkills(ctx)
+		radar := map[string]any{
+			"indicator": indicators,
+			"radius":    "78%",
+			"splitLine": map[string]any{"show": false},
+			"axisLine":  map[string]any{"show": false},
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar without a grid"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}
+
+templ chartRadarScale() {
+	{{
+		skills, _ := chartRadarSkills(ctx)
+		indicators := make([]map[string]any, len(skills))
+		for i, s := range skills {
+			indicators[i] = map[string]any{
+				"name":      s,
+				"max":       100,
+				"axisLabel": map[string]any{"show": i == 0, "color": "var(--foreground)", "fontSize": 10},
+			}
+		}
+		radar := map[string]any{
+			"splitNumber": 4,
+			"indicator":   indicators,
+			"radius":      "78%",
+		}
+	}}
+	@chartRadarSingle(tr(ctx, "Radar with a scale"), tr(ctx, "Marks out of 100, June"), radar, chartRadarAssistantDatum(ctx))
+}

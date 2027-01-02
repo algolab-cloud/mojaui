@@ -1,0 +1,388 @@
+package examples
+
+import (
+	"context"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+func init() {
+	static("tabs/basic", tabsBasic)
+	static("tabs/disabled", tabsDisabled)
+	static("tabs/icons", tabsIcons)
+	static("tabs/line", tabsLine)
+	live("tabs/live_panel", func() Example { return &tabsLivePanel{} })
+	live("tabs/nav", func() Example { return &tabsNav{section: "profile"} })
+	static("tabs/rtl", tabsRTL)
+	live("tabs/server_value", func() Example { return &tabsServerValue{value: "overview"} })
+	static("tabs/vertical", tabsVertical)
+}
+
+templ tabsBasic() {
+	<div id="example" class="flex w-full max-w-sm flex-col gap-6">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-basic", Value: "account"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-basic", Label: tr(ctx, "Account settings")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-basic", Value: "account"}) {
+					{ tr(ctx, "Account") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-basic", Value: "password"}) {
+					{ tr(ctx, "Password") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-basic", Value: "account", Selected: true}) {
+				<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
+					<div class="grid gap-1.5 px-6">
+						<h3 class="leading-none font-semibold">{ tr(ctx, "Account") }</h3>
+						<p class="text-sm text-muted-foreground">
+							{ tr(ctx, "Make changes to your account here. Click save when you're done.") }
+						</p>
+					</div>
+					<div class="grid gap-6 px-6">
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-name"}) {
+								{ tr(ctx, "Name") }
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-name", Name: "name"}})
+						</div>
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-username"}) {
+								{ tr(ctx, "Username") }
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-username", Name: "username"}})
+						</div>
+					</div>
+					<div class="flex items-center px-6">
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Save changes") }
+						}
+					</div>
+				</div>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-basic", Value: "password"}) {
+				<div class="flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm">
+					<div class="grid gap-1.5 px-6">
+						<h3 class="leading-none font-semibold">{ tr(ctx, "Password") }</h3>
+						<p class="text-sm text-muted-foreground">
+							{ tr(ctx, "Change your password here. After saving, you'll be logged out.") }
+						</p>
+					</div>
+					<div class="grid gap-6 px-6">
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-current"}) {
+								{ tr(ctx, "Current password") }
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-current", Name: "current"}, Type: "password"})
+						</div>
+						<div class="grid gap-3">
+							@ui.Label(ui.LabelProps{For: "tabs-basic-new"}) {
+								{ tr(ctx, "New password") }
+							}
+							@ui.Input(ui.InputProps{Control: ui.Control{ID: "tabs-basic-new", Name: "new"}, Type: "password"})
+						</div>
+					</div>
+					<div class="flex items-center px-6">
+						@ui.Button(ui.ButtonProps{}) {
+							{ tr(ctx, "Save password") }
+						}
+					</div>
+				</div>
+			}
+		}
+	</div>
+}
+
+type tabsLivePanel struct {
+	count int
+	note  string
+}
+
+func (t *tabsLivePanel) tick(n int) { t.count = n }
+
+func (t *tabsLivePanel) handle(e *Event) {
+	if e.Name == "validate" {
+		t.note = e.get("note[note]")
+	}
+}
+
+func (t *tabsLivePanel) errors(ctx context.Context) []string {
+	n := utf8.RuneCountInString(strings.TrimSpace(t.note))
+	if n >= 1 && n <= 2 {
+		return []string{tr(ctx, "A note needs at least 3 characters.")}
+	}
+	return nil
+}
+
+func tabsLiveRows(tick int) []int {
+	start := max(tick-2, 0)
+	rows := make([]int, 0, tick-start+1)
+	for n := tick; n >= start; n-- {
+		rows = append(rows, n)
+	}
+	return rows
+}
+
+templ (t *tabsLivePanel) view() {
+	{{ note := ui.FieldProps{ID: "tabs-live-note", Name: "note[note]", Value: t.note, Label: tr(ctx, "Note"), Errors: t.errors(ctx)} }}
+	<div id="example" class="w-full max-w-md">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-live", Value: "notes"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-live", Variant: "line", Label: tr(ctx, "Call")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-live", Value: "notes"}) {
+					{ tr(ctx, "Notes") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-live", Value: "activity"}) {
+					{ tr(ctx, "Activity") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-live", Value: "notes", Class: "pt-2", Selected: true}) {
+				<p id="tabs-live-elapsed" class="mb-4 text-sm text-muted-foreground">
+					{ tr(ctx, "Call time: %{s} s", "s", t.count) }
+				</p>
+				<form id="tabs-live-form" { moja.On("change", moja.Post("validate"))... }>
+					@ui.Field(note) {
+						@ui.Input(ui.InputProps{Control: note.Control(), Attrs: templ.Attributes{"autocomplete": "off"}})
+					}
+				</form>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-live", Value: "activity", Class: "pt-2"}) {
+				<ul id="tabs-live-rows" class="grid gap-1 text-sm">
+					for _, n := range tabsLiveRows(t.count) {
+						<li id={ "tabs-live-row-" + strconv.Itoa(n) }>
+							{ tr(ctx, "Update %{n}", "n", n) }
+						</li>
+					}
+				</ul>
+			}
+		}
+	</div>
+}
+
+type tabsNav struct{ section string }
+
+func (t *tabsNav) params(query url.Values) {
+	switch s := query.Get("section"); s {
+	case "profile", "billing", "team":
+		t.section = s
+	default:
+		t.section = "profile"
+	}
+}
+
+templ (t *tabsNav) view() {
+	<div id="example" class="flex flex-col gap-4">
+		@ui.NavTabs(ui.NavTabsProps{
+			ID:    "tabs-nav",
+			Label: tr(ctx, "Settings"),
+			Value: t.section,
+			Items: []ui.NavTabsItem{
+				{Value: "profile", Patch: "?section=profile", Label: tr(ctx, "Profile")},
+				{Value: "billing", Patch: "?section=billing", Label: tr(ctx, "Billing")},
+				{Value: "team", Patch: "?section=team", Label: tr(ctx, "Team")},
+			},
+		})
+		<p id="tabs-nav-section" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Section: %{name}", "name", t.section) }
+		</p>
+	</div>
+}
+
+type tabsServerValue struct {
+	count   int
+	value   string
+	changes int
+}
+
+func (t *tabsServerValue) tick(n int) { t.count = n }
+
+func (t *tabsServerValue) handle(e *Event) {
+	switch e.Name {
+	case "set":
+		t.value = e.get("tab")
+	case "changed":
+		t.value = e.get("value")
+		t.changes++
+	}
+}
+
+templ (t *tabsServerValue) view() {
+	{{
+		panels := []struct{ value, text string }{
+			{"overview", tr(ctx, "Calls, visitors and sign-ups for the last 30 days.")},
+			{"analytics", tr(ctx, "Where your visitors come from and what they read.")},
+			{"reports", tr(ctx, "Monthly reports, ready to download.")},
+		}
+	}}
+	<div id="example" class="flex w-full max-w-md flex-col gap-4">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-server", Value: t.value, OnChange: moja.Post("changed")}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-server", Label: tr(ctx, "Report")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "overview"}) {
+					{ tr(ctx, "Overview") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "analytics"}) {
+					{ tr(ctx, "Analytics") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-server", Value: "reports"}) {
+					{ tr(ctx, "Reports") }
+				}
+			}
+			for _, p := range panels {
+				@ui.TabsContent(ui.TabsContentProps{
+					For:      "tabs-server",
+					Value:    p.value,
+					Selected: p.value == t.value,
+					Class:    "rounded-xl border p-4 text-sm",
+				}) {
+					<p>{ p.text }</p>
+					<p id={ "tabs-server-" + p.value + "-tick" } class="text-muted-foreground">
+						{ tr(ctx, "Server updates: %{count}", "count", t.count) }
+					</p>
+				}
+			}
+		}
+		<div class="flex flex-wrap gap-2">
+			@ui.Button(ui.ButtonProps{
+				ID:      "tabs-server-set-reports",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-tab": "reports"}),
+			}) {
+				{ tr(ctx, "Show reports") }
+			}
+			@ui.Button(ui.ButtonProps{
+				ID:      "tabs-server-set-overview",
+				Variant: "outline",
+				Size:    "sm",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("set")), templ.Attributes{"phx-value-tab": "overview"}),
+			}) {
+				{ tr(ctx, "Show overview") }
+			}
+		</div>
+		<p class="text-sm text-muted-foreground">
+			{ tr(ctx, "Value on the server:") }
+			<span id="tabs-server-value" class="font-medium text-foreground">{ t.value }</span>
+			<span id="tabs-server-changes" class="sr-only">{ strconv.Itoa(t.changes) }</span>
+		</p>
+	</div>
+}
+
+templ tabsVertical() {
+	<div id="example" class="w-full max-w-lg">
+		@ui.Tabs(ui.TabsProps{ID: "tabs-vertical", Value: "general", Orientation: "vertical", Activation: "manual"}) {
+			@ui.TabsList(ui.TabsListProps{For: "tabs-vertical", Label: tr(ctx, "Preferences")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "general"}) {
+					{ tr(ctx, "General") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "security"}) {
+					{ tr(ctx, "Security") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "tabs-vertical", Value: "integrations", Disabled: true}) {
+					{ tr(ctx, "Integrations") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "general", Class: "text-sm", Selected: true}) {
+				{ tr(ctx, "Choose your language, time zone and the page you start on.") }
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "security", Class: "text-sm"}) {
+				{ tr(ctx, "Manage passkeys, signed-in sessions and recovery codes.") }
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "tabs-vertical", Value: "integrations", Class: "text-sm"}) {
+				{ tr(ctx, "Connect your calendar and chat apps.") }
+			}
+		}
+	</div>
+}
+
+templ tabsDisabled() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "details"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: tr(ctx, "Order steps")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "details"}) {
+					{ tr(ctx, "Details") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "receipt", Disabled: true}) {
+					{ tr(ctx, "Receipt") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "details", Selected: true}) {
+				<p class="py-4 text-sm">{ tr(ctx, "The receipt opens after payment.") }</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "receipt"}) {
+				<p class="py-4 text-sm">{ tr(ctx, "Receipt") }</p>
+			}
+		}
+	</div>
+}
+
+templ tabsIcons() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "calls"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: tr(ctx, "Inbox")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "calls"}) {
+					@ui.Icon(ui.IconProps{Name: "phone"})
+					{ tr(ctx, "Calls") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "messages"}) {
+					@ui.Icon(ui.IconProps{Name: "mail"})
+					{ tr(ctx, "Messages") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "calls", Selected: true}) {
+				<p class="py-4 text-sm">{ tr(ctx, "Two missed calls.") }</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "messages"}) {
+				<p class="py-4 text-sm">{ tr(ctx, "No new messages.") }</p>
+			}
+		}
+	</div>
+}
+
+templ tabsLine() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "all"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Variant: "line", Label: tr(ctx, "Orders")}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "all"}) {
+					{ tr(ctx, "All") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "open"}) {
+					{ tr(ctx, "Open") }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "done"}) {
+					{ tr(ctx, "Done") }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "all", Selected: true}) {
+				<p class="py-4 text-sm">{ tr(ctx, "12 orders.") }</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "open"}) {
+				<p class="py-4 text-sm">{ tr(ctx, "3 orders to pack.") }</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "done"}) {
+				<p class="py-4 text-sm">{ tr(ctx, "9 orders delivered.") }</p>
+			}
+		}
+	</div>
+}
+
+templ tabsRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.Tabs(ui.TabsProps{ID: "example-tabs", Value: "one"}) {
+			@ui.TabsList(ui.TabsListProps{For: "example-tabs", Label: "الطلبات"}) {
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "one"}) {
+					{ "الكل" }
+				}
+				@ui.TabsTrigger(ui.TabsTriggerProps{For: "example-tabs", Value: "two"}) {
+					{ "مفتوحة" }
+				}
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "one", Selected: true}) {
+				<p class="py-4 text-sm">{ "كل الطلبات." }</p>
+			}
+			@ui.TabsContent(ui.TabsContentProps{For: "example-tabs", Value: "two"}) {
+				<p class="py-4 text-sm">{ "الطلبات المفتوحة." }</p>
+			}
+		}
+	</div>
+}

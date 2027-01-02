@@ -1,0 +1,73 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_both"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{{ID: "today", Label: "Today", Icon: "house", Patch: "?page=today"}}
+		favourites := []ui.SidebarNavItem{{ID: "plan", Label: "Plan", Icon: "file", Patch: "?page=plan"}}
+		folders := []ui.SidebarNavItem{
+			{
+				ID:       "team",
+				Label:    "Team",
+				Icon:     "folder",
+				Children: []ui.SidebarNavItem{{ID: "rota", Label: "Rota", Href: "/rota"}},
+			},
+		}
+		events := []ui.SidebarBothEvent{
+			{Time: "09:00", Title: "Standup", Note: "Room 2"},
+			{Time: "14:00", Title: "Review"},
+		}
+		switch name {
+		case "full with planner foot and events":
+			return sidebarBothCaseFull(items, favourites, folders, events)
+		case "closed planner loading":
+			return sidebarBothCaseLoading()
+		}
+		return nil
+	}
+}
+
+templ sidebarBothCaseFoot(s ui.SidebarContext) {
+	@ui.Button(ui.ButtonProps{ID: "add" + s.Suffix, Size: "sm"}) {
+		Add
+	}
+}
+
+templ sidebarBothCaseFull(items, favourites, folders []ui.SidebarNavItem, events []ui.SidebarBothEvent) {
+	@ui.SidebarBoth(ui.SidebarBothProps{
+		ID:              "sb",
+		Brand:           "Notes",
+		Items:           items,
+		Favourites:      favourites,
+		FavouritesTitle: "Starred",
+		Folders:         folders,
+		FoldersTitle:    "Spaces",
+		Current:         "rota",
+		Day:             "2026-10-16",
+		OnDay:           moja.Post("day"),
+		Events:          events,
+		PlannerTitle:    "Day",
+		PlannerFoot:     sidebarBothCaseFoot,
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarBothCaseLoading() {
+	@ui.SidebarBoth(ui.SidebarBothProps{
+		ID:                  "sb2",
+		Day:                 "2026-10-16",
+		PlannerCollapsed:    true,
+		OnPlannerOpenChange: moja.Post("pl"),
+		NoPlannerCookie:     true,
+		Loading:             true,
+		NoCookie:            true,
+		NoShortcut:          true,
+	}) {
+		<p>Wait</p>
+	}
+}

@@ -1,0 +1,56 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_columns"] = func(name string) templ.Component {
+		sections := []ui.SidebarColumnsSection{
+			{ID: "inbox", Label: "Inbox", Icon: "inbox"},
+			{ID: "sent", Label: "Sent", Icon: "mail"},
+		}
+		entries := []ui.SidebarColumnsEntry{
+			{Title: "Asha K.", Sub: "Hello", Value: "10:00", Unread: true, Current: true, Patch: "?id=1"},
+			{Title: "Juma R.", Href: "/m/2"},
+		}
+		switch name {
+		case "with filters and entries":
+			return sidebarColumnsCaseFull(sections, entries)
+		case "empty without filters":
+			return sidebarColumnsCaseEmpty(sections)
+		}
+		return nil
+	}
+}
+
+templ sidebarColumnsCaseFull(sections []ui.SidebarColumnsSection, entries []ui.SidebarColumnsEntry) {
+	@ui.SidebarColumns(ui.SidebarColumnsProps{
+		ID:        "sc",
+		Brand:     "Mail",
+		Sections:  sections,
+		Section:   "inbox",
+		OnSection: moja.Post("sec"),
+		Entries:   entries,
+		Search:    new("as"),
+		OnSearch:  moja.Post("find"),
+		Unread:    new(true),
+		OnUnread:  moja.Post("tog"),
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarColumnsCaseEmpty(sections []ui.SidebarColumnsSection) {
+	@ui.SidebarColumns(ui.SidebarColumnsProps{
+		ID:         "sc2",
+		Sections:   sections,
+		Section:    "sent",
+		OnSection:  moja.Post("sec"),
+		NoCookie:   true,
+		NoShortcut: true,
+	}) {
+		<p>Empty</p>
+	}
+}

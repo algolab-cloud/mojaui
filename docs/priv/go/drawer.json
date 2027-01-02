@@ -1,0 +1,288 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerBasic() Example { return &drawerBasic{goal: 350} }\n\ntype drawerBasic struct {\n\tgoal int\n}\n\nfunc (d *drawerBasic) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"less\":\n\t\td.goal = max(200, d.goal-10)\n\tcase \"more\":\n\t\td.goal = min(400, d.goal+10)\n\t}\n}\n\ntempl (d *drawerBasic) view() {\n\t<div id=\"example\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-basic\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-basic\", Variant: \"outline\"}) {\n\t\t\t\tOpen drawer\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-basic\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-basic\"}) {\n\t\t\t\t\t\t\tMove goal\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-basic\"}) {\n\t\t\t\t\t\t\tSet your daily activity goal.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<div class=\"p-4 pb-0\">\n\t\t\t\t\t\t<div class=\"flex items-center justify-center gap-2\">\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\t\tID:       \"drawer-basic-less\",\n\t\t\t\t\t\t\t\tVariant:  \"outline\",\n\t\t\t\t\t\t\t\tSize:     \"icon\",\n\t\t\t\t\t\t\t\tClass:    \"size-8 shrink-0 rounded-full\",\n\t\t\t\t\t\t\t\tLabel:    \"Decrease\",\n\t\t\t\t\t\t\t\tDisabled: d.goal <= 200,\n\t\t\t\t\t\t\t\tAttrs:    moja.OnClick(moja.Post(\"less\")),\n\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"minus\"})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t<div class=\"flex-1 text-center\">\n\t\t\t\t\t\t\t\t<div id=\"drawer-basic-goal\" class=\"text-7xl font-bold tracking-tighter\">\n\t\t\t\t\t\t\t\t\t{ strconv.Itoa(d.goal) }\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t\t<div class=\"text-[0.70rem] text-muted-foreground uppercase\">\n\t\t\t\t\t\t\t\t\tCalories a day\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\t\tID:       \"drawer-basic-more\",\n\t\t\t\t\t\t\t\tVariant:  \"outline\",\n\t\t\t\t\t\t\t\tSize:     \"icon\",\n\t\t\t\t\t\t\t\tClass:    \"size-8 shrink-0 rounded-full\",\n\t\t\t\t\t\t\t\tLabel:    \"Increase\",\n\t\t\t\t\t\t\t\tDisabled: d.goal >= 400,\n\t\t\t\t\t\t\t\tAttrs:    moja.OnClick(moja.Post(\"more\")),\n\t\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-basic\", ID: \"drawer-basic-submit\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tSubmit\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-basic\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "demo": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerDemo() Example { return &drawerDemo{targetCount: 60} }\n\ntype drawerDemo struct {\n\ttargetCount int\n}\n\nfunc (d *drawerDemo) handle(e *Event) {\n\tif e.Name == \"step\" {\n\t\td.targetCount += e.int(\"by\")\n\t}\n}\n\ntempl (d *drawerDemo) view() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-demo\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-demo\", Variant: \"outline\"}) {\n\t\t\t\tSet a target\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-demo\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-demo\"}) {\n\t\t\t\t\t\t\tCalls a day\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-demo\"}) {\n\t\t\t\t\t\t\tHow many calls should the team answer?\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<div class=\"flex items-center justify-center gap-6 p-4\">\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\tVariant:  \"outline\",\n\t\t\t\t\t\t\tSize:     \"icon\",\n\t\t\t\t\t\t\tLabel:    \"Fewer\",\n\t\t\t\t\t\t\tDisabled: d.targetCount <= 10,\n\t\t\t\t\t\t\tAttrs:    moja.Attrs(moja.OnClick(moja.Post(\"step\")), templ.Attributes{\"phx-value-by\": \"-10\"}),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"minus\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t<p class=\"w-24 text-center text-5xl font-semibold tabular-nums\" role=\"status\">\n\t\t\t\t\t\t\t{ strconv.Itoa(d.targetCount) }\n\t\t\t\t\t\t</p>\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\tVariant:  \"outline\",\n\t\t\t\t\t\t\tSize:     \"icon\",\n\t\t\t\t\t\t\tLabel:    \"More\",\n\t\t\t\t\t\t\tDisabled: d.targetCount >= 200,\n\t\t\t\t\t\t\tAttrs:    moja.Attrs(moja.OnClick(moja.Post(\"step\")), templ.Attributes{\"phx-value-by\": \"10\"}),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"plus\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-demo\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\t\tSave target\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-demo\", ID: \"drawer-demo-close-2\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "form": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"strings\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerForm() Example { return &drawerForm{} }\n\ntype drawerForm struct {\n\topen        bool\n\tname, email string\n\tsaved       string\n\tform        url.Values\n\tcount       int\n}\n\nfunc (d *drawerForm) tick(n int) { d.count = n }\n\nfunc (d *drawerForm) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\td.open = e.get(\"open\") == \"true\"\n\tcase \"validate\":\n\t\td.name, d.email, d.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\tcase \"save\":\n\t\td.name, d.email, d.form = e.get(\"profile[name]\"), e.get(\"profile[email]\"), e.Form\n\t\tif len(d.errors(e.ctx, true)) == 0 {\n\t\t\td.open, d.saved, d.form = false, d.name, nil\n\t\t}\n\t}\n}\n\nfunc (d *drawerForm) errors(ctx context.Context, force bool) map[string][]string {\n\terrs := map[string][]string{}\n\tname, email := strings.TrimSpace(d.name), strings.TrimSpace(d.email)\n\tif (force || moja.Used(d.form, \"profile[name]\")) && utf8.RuneCountInString(name) < 2 {\n\t\terrs[\"name\"] = []string{\"Name must be at least 2 characters.\"}\n\t}\n\tif (force || moja.Used(d.form, \"profile[email]\")) && email != \"\" && !strings.Contains(email, \"@\") {\n\t\terrs[\"email\"] = []string{\"Enter a valid email address.\"}\n\t}\n\treturn errs\n}\n\ntempl (d *drawerForm) view() {\n\t{{ errs := d.errors(ctx, false) }}\n\t{{ name := ui.FieldProps{ID: \"drawer-form-name\", Name: \"profile[name]\", Value: d.name, Label: \"Name\", Errors: errs[\"name\"]} }}\n\t{{ email := ui.FieldProps{ID: \"drawer-form-email\", Name: \"profile[email]\", Value: d.email, Label: \"Email\", Errors: errs[\"email\"]} }}\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-form\", Open: d.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-form\", Variant: \"outline\"}) {\n\t\t\t\tInvite a member\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-form\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-form\"}) {\n\t\t\t\t\t\t\tInvite a member\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-form\"}) {\n\t\t\t\t\t\t\tThe form is checked as you type.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<form\n\t\t\t\t\t\tid=\"drawer-form-form\"\n\t\t\t\t\t\tclass=\"grid gap-4 px-4\"\n\t\t\t\t\t\t{ moja.On(\"change\", moja.Post(\"validate\"))... }\n\t\t\t\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\t\t\t>\n\t\t\t\t\t\t@ui.Field(name) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Field(email) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t<p id=\"drawer-form-tick\" class=\"text-xs text-muted-foreground\">\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", d.count) }\n\t\t\t\t\t\t</p>\n\t\t\t\t\t</form>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Attrs: templ.Attributes{\"form\": \"drawer-form-form\"}}) {\n\t\t\t\t\t\t\tSend invite\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-form\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t\t<p id=\"drawer-form-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif d.open {\n\t\t\t\tThe server sees the drawer open.\n\t\t\t} else {\n\t\t\t\tThe server sees the drawer closed.\n\t\t\t}\n\t\t</p>\n\t\tif d.saved != \"\" {\n\t\t\t<p id=\"drawer-form-saved\" class=\"text-sm\">\n\t\t\t\t{ fmt.Sprintf(\"Invited %v.\", d.saved) }\n\t\t\t</p>\n\t\t}\n\t</div>\n}\n",
+  "nested": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerNested() Example { return &drawerNested{name: \"Amani\"} }\n\ntype drawerNested struct {\n\tcount int\n\tname  string\n}\n\nfunc (d *drawerNested) tick(n int) { d.count = n }\n\nfunc (d *drawerNested) handle(e *Event) {\n\tif e.Name == \"rename\" {\n\t\td.name = e.get(\"name\")\n\t}\n}\n\ntempl (d *drawerNested) view() {\n\t{{ nameField := ui.FieldProps{ID: \"drawer-inner-name\", Name: \"name\", Value: d.name, Label: \"Name\"} }}\n\t<div id=\"example\" data-tick={ strconv.Itoa(d.count) } class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-outer\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-outer\", Variant: \"outline\"}) {\n\t\t\t\tAccount\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-outer\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-outer\"}) {\n\t\t\t\t\t\t\tAccount\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-outer\"}) {\n\t\t\t\t\t\t\tHow others see you.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<dl class=\"grid gap-3 p-4 text-sm\">\n\t\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Name</dt>\n\t\t\t\t\t\t\t<dd id=\"drawer-outer-name\">{ d.name }</dd>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Email</dt>\n\t\t\t\t\t\t\t<dd>amani@example.com</dd>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t\t<dt class=\"text-muted-foreground\">Language</dt>\n\t\t\t\t\t\t\t<dd>Kiswahili</dd>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</dl>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-inner\"}) {\n\t\t\t\t\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-inner\"}) {\n\t\t\t\t\t\t\t\tChange the name\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-inner\"}) {\n\t\t\t\t\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-inner\"}) {\n\t\t\t\t\t\t\t\t\t\t\tChange the name\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t<form\n\t\t\t\t\t\t\t\t\t\tid=\"drawer-inner-form\"\n\t\t\t\t\t\t\t\t\t\tclass=\"p-4\"\n\t\t\t\t\t\t\t\t\t\t{ moja.On(\"change\", moja.Post(\"rename\"))... }\n\t\t\t\t\t\t\t\t\t\t{ moja.On(\"submit\", moja.Post(\"rename\"))... }\n\t\t\t\t\t\t\t\t\t>\n\t\t\t\t\t\t\t\t\t\t@ui.Field(nameField) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: nameField.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t</form>\n\t\t\t\t\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-inner\"}) {\n\t\t\t\t\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\t\t\t\t\tClose\n\t\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-outer\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tClose\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "responsive": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerResponsive() Example {\n\treturn &drawerResponsive{name: \"Neema\", email: \"neema@example.com\"}\n}\n\ntype drawerResponsive struct {\n\tcount       int\n\topen        bool\n\tname, email string\n}\n\nfunc (d *drawerResponsive) tick(n int) { d.count = n }\n\nfunc (d *drawerResponsive) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open\":\n\t\td.open = e.get(\"open\") == \"true\"\n\tcase \"change\":\n\t\td.name, d.email = e.get(\"name\"), e.get(\"email\")\n\tcase \"save\":\n\t\td.name, d.email, d.open = e.get(\"name\"), e.get(\"email\"), false\n\t}\n}\n\ntempl (d *drawerResponsive) view() {\n\t{{ name := ui.FieldProps{ID: \"drawer-responsive-name\", Name: \"name\", Value: d.name, Label: \"Name\"} }}\n\t{{ email := ui.FieldProps{ID: \"drawer-responsive-email\", Name: \"email\", Value: d.email, Label: \"Email\"} }}\n\t<div id=\"example\" data-tick={ strconv.Itoa(d.count) } class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{\n\t\t\tID:           \"drawer-responsive\",\n\t\t\tDesktop:      \"dialog\",\n\t\t\tOpen:         d.open,\n\t\t\tOnOpenChange: moja.Post(\"open\"),\n\t\t}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-responsive\", Variant: \"outline\"}) {\n\t\t\t\tEdit profile\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-responsive\", Size: \"sm\", Class: \"max-h-[80vh]\"}) {\n\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-responsive\"}) {\n\t\t\t\t\t\tEdit profile\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-responsive\"}) {\n\t\t\t\t\t\tChange your details, then save them.\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<form\n\t\t\t\t\tid=\"drawer-responsive-form\"\n\t\t\t\t\tclass=\"grid gap-4 overflow-y-auto p-4\"\n\t\t\t\t\t{ moja.On(\"change\", moja.Post(\"change\"))... }\n\t\t\t\t\t{ moja.On(\"submit\", moja.Post(\"save\"))... }\n\t\t\t\t>\n\t\t\t\t\t@ui.Field(name) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: name.Control(), Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.Field(email) {\n\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: email.Control(), Type: \"email\", Attrs: templ.Attributes{\"autocomplete\": \"off\"}})\n\t\t\t\t\t}\n\t\t\t\t</form>\n\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t@ui.Button(ui.ButtonProps{Type: \"submit\", Attrs: templ.Attributes{\"form\": \"drawer-responsive-form\"}}) {\n\t\t\t\t\t\tSave changes\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-responsive\"}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full md:order-first md:w-auto\"}) {\n\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl drawerRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-rtl\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-rtl\", Variant: \"outline\"}) {\n\t\t\t\tOrder summary\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-rtl\", Attrs: templ.Attributes{\"dir\": \"rtl\"}}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-rtl\"}) {\n\t\t\t\t\t\t\tOrder summary\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-rtl\"}) {\n\t\t\t\t\t\t\tTwo items, delivered on Friday.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-rtl\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\t\tConfirm\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-rtl\", ID: \"drawer-rtl-close-2\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "scrollable": "package main\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\ntempl drawerScrollable() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-scrollable\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-scrollable\", Variant: \"outline\"}) {\n\t\t\t\tPick a branch\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-scrollable\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-scrollable\"}) {\n\t\t\t\t\t\t\tBranches\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-scrollable\"}) {\n\t\t\t\t\t\t\tChoose where the call goes.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<ul\n\t\t\t\t\t\tclass=\"max-h-48 overflow-y-auto px-4 text-sm\"\n\t\t\t\t\t\ttabindex=\"0\"\n\t\t\t\t\t\taria-label=\"Branches\"\n\t\t\t\t\t>\n\t\t\t\t\t\tfor n := 1; n <= 20; n++ {\n\t\t\t\t\t\t\t<li class=\"border-b py-2 last:border-b-0\">\n\t\t\t\t\t\t\t\t{ fmt.Sprintf(\"Branch %v\", n) }\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t}\n\t\t\t\t\t</ul>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-scrollable\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\t\tChoose\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-scrollable\", ID: \"drawer-scrollable-close-2\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_open": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerServerOpen() Example { return &drawerServerOpen{} }\n\ntype drawerServerOpen struct {\n\topen   bool\n\tcloses int\n\tcount  int\n}\n\nfunc (d *drawerServerOpen) tick(n int) { d.count = n }\n\nfunc (d *drawerServerOpen) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"server-open\":\n\t\td.open = true\n\tcase \"server-close\":\n\t\td.open = false\n\tcase \"open-change\":\n\t\td.open = e.get(\"open\") == \"true\"\n\t\tif !d.open {\n\t\t\td.closes++\n\t\t}\n\t}\n}\n\ntempl (d *drawerServerOpen) view() {\n\t<div id=\"example\" class=\"flex flex-col items-start gap-3\">\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"drawer-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"drawer-server-open-client\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Open(\"drawer-server\")),\n\t\t\t}) {\n\t\t\t\tOpen in the browser\n\t\t\t}\n\t\t</div>\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-server\", Open: d.open, OnOpenChange: moja.Post(\"open-change\")}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-server\", Variant: \"outline\"}) {\n\t\t\t\tOpen\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-server\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-server\"}) {\n\t\t\t\t\t\t\tOpened by the server\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-server\"}) {\n\t\t\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", d.count) }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\tID:      \"drawer-server-close\",\n\t\t\t\t\t\t\tVariant: \"outline\",\n\t\t\t\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tClose from the server\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\t\t\t\tID:    \"drawer-server-close-client\",\n\t\t\t\t\t\t\tAttrs: moja.OnClick(moja.Close(\"drawer-server\")),\n\t\t\t\t\t\t}) {\n\t\t\t\t\t\t\tClose in the browser\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t\t<p id=\"drawer-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif d.open {\n\t\t\t\tThe server sees the drawer open.\n\t\t\t} else {\n\t\t\t\tThe server sees the drawer closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"drawer-server-closes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Closed by the person: %v\", d.closes) }\n\t\t</p>\n\t</div>\n}\n",
+  "sides": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl drawerSides() {\n\t{{\n\t\tsides := []struct{ side, label string }{\n\t\t\t{\"top\", \"Top\"},\n\t\t\t{\"end\", \"End\"},\n\t\t\t{\"bottom\", \"Bottom\"},\n\t\t\t{\"start\", \"Start\"},\n\t\t}\n\t\thours := []struct{ days, hours string }{\n\t\t\t{\"Monday to Friday\", \"08:00–18:00\"},\n\t\t\t{\"Saturday\", \"09:00–14:00\"},\n\t\t\t{\"Sunday\", \"Closed\"},\n\t\t}\n\t}}\n\t<div id=\"example\" class=\"flex flex-wrap justify-center gap-2 p-6\">\n\t\tfor _, s := range sides {\n\t\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-side-\" + s.side, Side: s.side}) {\n\t\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-side-\" + s.side, Variant: \"outline\"}) {\n\t\t\t\t\t{ s.label }\n\t\t\t\t}\n\t\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-side-\" + s.side}) {\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-side-\" + s.side}) {\n\t\t\t\t\t\t\tOpening hours\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-side-\" + s.side}) {\n\t\t\t\t\t\t\tWhen someone answers the phone.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<dl class=\"grid gap-3 overflow-y-auto p-4 text-sm\">\n\t\t\t\t\t\tfor _, h := range hours {\n\t\t\t\t\t\t\t<div class=\"flex justify-between gap-4\">\n\t\t\t\t\t\t\t\t<dt class=\"text-muted-foreground\">{ h.days }</dt>\n\t\t\t\t\t\t\t\t<dd class=\"tabular-nums\">{ h.hours }</dd>\n\t\t\t\t\t\t\t</div>\n\t\t\t\t\t\t}\n\t\t\t\t\t</dl>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-side-\" + s.side}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\", Class: \"w-full\"}) {\n\t\t\t\t\t\t\t\tClose\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "snap_points": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"math\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openDrawerSnapPoints() Example { return &drawerSnapPoints{height: \"0.4\"} }\n\ntype drawerSnapPoints struct {\n\tcount  int\n\theight string\n}\n\nfunc (d *drawerSnapPoints) tick(n int) { d.count = n }\n\nfunc (d *drawerSnapPoints) handle(e *Event) {\n\tif e.Name == \"height\" {\n\t\td.height = e.get(\"value\")\n\t}\n}\n\ntempl (d *drawerSnapPoints) view() {\n\t<div id=\"example\" data-tick={ strconv.Itoa(d.count) } class=\"flex flex-col items-center gap-3 p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{\n\t\t\tID:           \"drawer-snap\",\n\t\t\tSnapPoints:   []string{\"0.4\", \"0.7\", \"1\"},\n\t\t\tSnapPoint:    d.height,\n\t\t\tOnSnapChange: moja.Post(\"height\"),\n\t\t}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-snap\", Variant: \"outline\"}) {\n\t\t\t\tShow branches\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-snap\", Size: \"full\", Handle: \"button\"}) {\n\t\t\t\t<div class=\"mx-auto flex min-h-0 w-full max-w-sm flex-1 flex-col\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{Class: \"pt-0\"}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-snap\"}) {\n\t\t\t\t\t\t\tBranches\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-snap\"}) {\n\t\t\t\t\t\t\tPull up to see more of them.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<ul\n\t\t\t\t\t\tid=\"drawer-snap-list\"\n\t\t\t\t\t\ttabindex=\"0\"\n\t\t\t\t\t\taria-label=\"Branches\"\n\t\t\t\t\t\tclass=\"min-h-0 flex-1 overflow-y-auto px-4 pb-4 text-sm outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-ring\"\n\t\t\t\t\t>\n\t\t\t\t\t\tfor i, name := range drawerSnapBranches {\n\t\t\t\t\t\t\t<li class=\"flex items-center justify-between border-b py-3 last:border-b-0\">\n\t\t\t\t\t\t\t\t<span class=\"font-medium\">{ name }</span>\n\t\t\t\t\t\t\t\t<span class=\"text-muted-foreground tabular-nums\">\n\t\t\t\t\t\t\t\t\t{ fmt.Sprintf(\"%v calls\", 420-(i+1)*21) }\n\t\t\t\t\t\t\t\t</span>\n\t\t\t\t\t\t\t</li>\n\t\t\t\t\t\t}\n\t\t\t\t\t</ul>\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t\t<div class=\"flex items-center gap-3\">\n\t\t\t<p id=\"drawer-snap-height\" class=\"text-sm text-muted-foreground tabular-nums\">\n\t\t\t\t{ fmt.Sprintf(\"Opens at %v%% of the screen\", drawerSnapPercent(d.height)) }\n\t\t\t</p>\n\t\t</div>\n\t</div>\n}\n\nfunc drawerSnapPercent(height string) int {\n\tf, _ := strconv.ParseFloat(height, 64)\n\treturn int(math.Round(f * 100))\n}\n\nvar drawerSnapBranches = []string{\n\t\"Arusha\", \"Bukoba\", \"Dodoma\", \"Iringa\", \"Kigoma\", \"Lindi\", \"Mbeya\", \"Morogoro\",\n\t\"Moshi\", \"Mtwara\", \"Musoma\", \"Mwanza\", \"Njombe\", \"Singida\", \"Songea\", \"Tabora\", \"Tanga\",\n}\n",
+  "tall": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl drawerTall() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t@ui.Drawer(ui.DrawerProps{ID: \"drawer-tall\"}) {\n\t\t\t@ui.DrawerTrigger(ui.DrawerTriggerProps{For: \"drawer-tall\", Variant: \"outline\"}) {\n\t\t\t\tOpen tall drawer\n\t\t\t}\n\t\t\t@ui.DrawerContent(ui.DrawerContentProps{For: \"drawer-tall\", Class: \"max-h-[95vh]\"}) {\n\t\t\t\t<div class=\"mx-auto w-full max-w-sm\">\n\t\t\t\t\t@ui.DrawerHeader(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerTitle(ui.DrawerPartProps{For: \"drawer-tall\"}) {\n\t\t\t\t\t\t\tNotes\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerDescription(ui.DrawerPartProps{For: \"drawer-tall\"}) {\n\t\t\t\t\t\t\tRoom for a long note.\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\t<div class=\"px-4\">\n\t\t\t\t\t\t@ui.Textarea(ui.TextareaProps{\n\t\t\t\t\t\t\tAttrs: templ.Attributes{\n\t\t\t\t\t\t\t\t\"aria-label\": \"Note\",\n\t\t\t\t\t\t\t\t\"rows\":       \"10\",\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t})\n\t\t\t\t\t</div>\n\t\t\t\t\t@ui.DrawerFooter(ui.PartProps{}) {\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-tall\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{}) {\n\t\t\t\t\t\t\t\tSave\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.DrawerClose(ui.DrawerPartProps{For: \"drawer-tall\", ID: \"drawer-tall-close-2\"}) {\n\t\t\t\t\t\t\t@ui.Button(ui.ButtonProps{Variant: \"outline\"}) {\n\t\t\t\t\t\t\t\tCancel\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Drawer",
+   "call": "Drawer(p DrawerProps)",
+   "doc": "Drawer is a draggable sheet from an edge of the screen.",
+   "props": "DrawerProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Side",
+     "type": "string",
+     "doc": "bottom (the default), top, start, end, left or right."
+    },
+    {
+     "name": "Desktop",
+     "type": "string",
+     "doc": "drawer (the default) or dialog (modal dialog from 768 px up; bottom only)."
+    },
+    {
+     "name": "SnapPoints",
+     "type": "[]string",
+     "doc": "SnapPoints are resting heights (smallest first), e.g. \"0.4\", \"0.7\", \"1\"."
+    },
+    {
+     "name": "SnapPoint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "OnSnapChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "NonDismissible",
+     "type": "bool",
+     "doc": "NonDismissible disables Escape, backdrop click and drag-to-close."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerTrigger",
+   "call": "DrawerTrigger(p DrawerTriggerProps)",
+   "doc": "DrawerTrigger is the button that opens the drawer.",
+   "props": "DrawerTriggerProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerClose",
+   "call": "DrawerClose(p DrawerPartProps)",
+   "doc": "DrawerClose wraps one button, which closes the drawer.",
+   "props": "DrawerPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerContent",
+   "call": "DrawerContent(p DrawerContentProps)",
+   "doc": "DrawerContent is the sliding panel. It needs a DrawerTitle inside.",
+   "props": "DrawerContentProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Size",
+     "type": "string",
+     "doc": "default, sm, lg or full."
+    },
+    {
+     "name": "Handle",
+     "type": "string",
+     "doc": "bar (the default), button or none."
+    },
+    {
+     "name": "HandleLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ShowClose",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "CloseLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerHeader",
+   "call": "DrawerHeader(p PartProps)",
+   "doc": "DrawerHeader groups the title and description of a Drawer.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerFooter",
+   "call": "DrawerFooter(p PartProps)",
+   "doc": "DrawerFooter holds the actions at the bottom of a Drawer.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerTitle",
+   "call": "DrawerTitle(p DrawerPartProps)",
+   "doc": "DrawerTitle names the drawer.",
+   "props": "DrawerPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "DrawerDescription",
+   "call": "DrawerDescription(p DrawerPartProps)",
+   "doc": "DrawerDescription describes the drawer.",
+   "props": "DrawerPartProps",
+   "fields": [
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

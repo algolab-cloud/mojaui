@@ -1,0 +1,215 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"io"
+	"strconv"
+	"strings"
+)
+
+// SegmentedItem is one choice in SegmentedTabs or RangeButtons.
+type SegmentedItem struct {
+	Value string
+	Label string
+	// Content is shown in place of Label, for more than words.
+	Content templ.Component
+	// Patch turns SegmentedTabs into a nav of links when set on every item.
+	Patch string
+	Attrs templ.Attributes
+}
+
+func (item SegmentedItem) content() templ.Component {
+	if item.Content != nil {
+		return item.Content
+	}
+	return segmentedText(item.Label)
+}
+
+templ segmentedText(text string) {
+	{ text }
+}
+
+// SegmentedTabsProps describes a row of choices on a muted track.
+type SegmentedTabsProps struct {
+	ID       string
+	Items    []SegmentedItem
+	Value    string
+	Label    string
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const (
+	segmentedTrack   = "inline-flex h-9 w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-lg bg-muted p-[3px] text-muted-foreground"
+	segmentedSegment = "inline-flex h-[calc(100%-1px)] items-center justify-center rounded-md border border-transparent px-3 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) ease-enter hover:text-foreground"
+	segmentedOn      = "bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30"
+	segmentedRange   = "inline-flex h-8 items-center justify-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap transition-[color,background-color,scale] duration-(--motion-fast) ease-enter active:scale-(--press)"
+)
+
+// SegmentedTabs renders choices on a muted track as patch links or toggle buttons.
+func SegmentedTabs(p SegmentedTabsProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("SegmentedTabs: needs a Label, the accessible name of the group"))
+	}
+	links := len(p.Items) > 0
+	for _, item := range p.Items {
+		if item.Patch == "" {
+			links = false
+			break
+		}
+	}
+	return segmentedTabs(p, links)
+}
+
+func segmentedChosen(itemValue, selected string) bool {
+	return selected != "" && itemValue == selected
+}
+
+templ segmentedTabs(p SegmentedTabsProps, links bool) {
+	if links {
+		<nav
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			aria-label={ p.Label }
+			data-slot="segmented-tabs"
+			data-slide="default"
+			class={ moja.CN(segmentedTrack, p.Class) }
+			{ p.Attrs... }
+		>
+			for _, item := range p.Items {
+				{{ chosen := segmentedChosen(item.Value, p.Value) }}
+				<a
+					{ moja.PatchLink(item.Patch)... }
+					if chosen {
+						aria-current="page"
+					}
+					data-value={ item.Value }
+					class={ moja.CN(segmentedSegment, when(chosen, segmentedOn)) }
+				>
+					@item.content()
+				</a>
+			}
+		</nav>
+	} else {
+		<div
+			if p.ID != "" {
+				id={ p.ID }
+			}
+			role="group"
+			aria-label={ p.Label }
+			data-slot="segmented-tabs"
+			data-slide="default"
+			class={ moja.CN(segmentedTrack, p.Class) }
+			{ p.Attrs... }
+		>
+			for _, item := range p.Items {
+				{{ chosen := segmentedChosen(item.Value, p.Value) }}
+				<button
+					type="button"
+					aria-pressed={ strconv.FormatBool(chosen) }
+					data-value={ item.Value }
+					{ moja.OnClick(p.OnChange)... }
+					value={ item.Value }
+					class={ moja.CN(segmentedSegment, when(chosen, segmentedOn)) }
+					{ item.Attrs... }
+				>
+					@item.content()
+				</button>
+			}
+		</div>
+	}
+}
+
+// RangeButtonsProps describes a group of small buttons where one is pressed.
+type RangeButtonsProps struct {
+	ID       string
+	Items    []SegmentedItem
+	Value    string
+	Label    string
+	OnChange moja.JS
+	Class    string
+	Attrs    templ.Attributes
+}
+
+// RangeButtons renders a group of small toggle buttons.
+func RangeButtons(p RangeButtonsProps) templ.Component {
+	if p.Label == "" {
+		return failed(errors.New("RangeButtons: needs a Label, the accessible name of the group"))
+	}
+	return rangeButtons(p)
+}
+
+func segmentedRangeClass(chosen bool) string {
+	if chosen {
+		return moja.CN(segmentedRange, "bg-primary text-primary-foreground")
+	}
+	return moja.CN(segmentedRange, "border border-input bg-background hover:bg-accent hover:text-accent-foreground")
+}
+
+templ rangeButtons(p RangeButtonsProps) {
+	<div
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		role="group"
+		aria-label={ p.Label }
+		data-slot="range-buttons"
+		class={ moja.CN("inline-flex gap-1", p.Class) }
+		{ p.Attrs... }
+	>
+		for _, item := range p.Items {
+			{{ chosen := segmentedChosen(item.Value, p.Value) }}
+			<button
+				type="button"
+				aria-pressed={ strconv.FormatBool(chosen) }
+				data-value={ item.Value }
+				{ moja.OnClick(p.OnChange)... }
+				value={ item.Value }
+				class={ segmentedRangeClass(chosen) }
+			>
+				@item.content()
+			</button>
+		}
+	</div>
+}
+
+// LiveDotProps describes a small pulsing dot with optional text.
+type LiveDotProps struct {
+	ID string
+	// Label is spoken when no children are given. Defaults to translated "Live".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// LiveDot renders a small dot with a soft pulse and optional text.
+func LiveDot(p LiveDotProps) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		var buf strings.Builder
+		if err := templ.GetChildren(ctx).Render(ctx, &buf); err != nil {
+			return err
+		}
+		return liveDot(p, buf.Len() == 0).Render(ctx, w)
+	})
+}
+
+templ liveDot(p LiveDotProps, bare bool) {
+	<span
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="live-dot"
+		class={ moja.CN("inline-flex items-center gap-1.5", p.Class) }
+		{ p.Attrs... }
+	>
+		<i aria-hidden="true" class="size-2 shrink-0 rounded-full bg-primary motion-safe:animate-pulse"></i>
+		if bare {
+			<span class="sr-only">{ or(p.Label, moja.T(ctx, "Live")) }</span>
+		}
+		{ children... }
+	</span>
+}

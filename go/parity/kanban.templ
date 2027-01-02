@@ -1,0 +1,61 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["kanban"] = func(name string) templ.Component {
+		cols := []ui.KanbanColumn{
+			{
+				Value: "a",
+				Label: "Backlog",
+				Tone:  "primary",
+				Limit: new(1),
+				Cards: []ui.KanbanCard{
+					{Value: "1", Label: "One", Content: kanbanCaseText("One")},
+					{Value: "2", Label: "Two", Disabled: true, Content: kanbanCaseText("Two")},
+				},
+			},
+			{Value: "b", Label: "Empty", Tone: "warning", Disabled: true},
+			{
+				Value: "c", Label: "Folded", Collapsed: true,
+				Cards: []ui.KanbanCard{{Value: "3", Label: "Three", Content: kanbanCaseText("Three")}},
+			},
+		}
+		switch name {
+		case "plain lg end handle allow over limit":
+			return ui.Kanban(ui.KanbanProps{
+				ID:             "kb",
+				Label:          "Board",
+				Columns:        cols,
+				Variant:        "plain",
+				Size:           "sm",
+				ColumnWidth:    "lg",
+				Handle:         "end",
+				Indicator:      "line",
+				WhenFull:       "allow",
+				OnChange:       moja.Post("move"),
+				OnColumnChange: moja.Post("cols"),
+				OnOpenChange:   moja.Post("fold"),
+				Class:          "mt-2",
+				ColumnClass:    "p-1",
+				ListClass:      "max-h-48",
+				CardClass:      "bg-muted",
+			})
+		case "disabled board":
+			return ui.Kanban(ui.KanbanProps{
+				ID:       "kb",
+				Label:    "Board",
+				Columns:  cols,
+				Disabled: true,
+			})
+		}
+		return nil
+	}
+}
+
+templ kanbanCaseText(s string) {
+	{ s }
+}

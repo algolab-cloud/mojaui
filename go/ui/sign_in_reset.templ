@@ -1,0 +1,260 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SignInResetProps configures the five-step password reset flow.
+type SignInResetProps struct {
+	// ID is required; part ids derive from it.
+	ID                   string
+	FormName             string
+	Email                SignInSimpleField
+	Password             SignInSimpleField
+	PasswordConfirmation SignInSimpleField
+	// Step: "ask" (default), "sent", "new", "done", or "expired".
+	Step string
+	// OnSubmit is required.
+	OnSubmit     moja.JS
+	OnChange     moja.JS
+	OnResend     moja.JS
+	ResendIn     int
+	OnRestart    moja.JS
+	SignInHref   string
+	Strength     *int
+	PasswordHint string
+	Error        string
+	Loading      bool
+	Logo         templ.Component
+	Note         templ.Component
+	Class        string
+	Attrs        templ.Attributes
+}
+
+// SignInReset renders a password reset page inside AuthPage.
+func SignInReset(p SignInResetProps) templ.Component {
+	p.Step = or(p.Step, "ask")
+	switch {
+	case p.ID == "":
+		return failed(errors.New("SignInReset: needs an ID"))
+	case !slices.Contains([]string{"ask", "sent", "new", "done", "expired"}, p.Step):
+		return failed(fmt.Errorf("SignInReset %q: invalid Step %q (allowed: ask, sent, new, done, expired)", p.ID, p.Step))
+	case p.OnSubmit.IsZero():
+		return failed(fmt.Errorf("SignInReset %q: needs OnSubmit", p.ID))
+	}
+	return signInReset(p)
+}
+
+func signInResetBackText(ctx context.Context, step string) string {
+	if step == "done" {
+		return moja.T(ctx, "Sign in")
+	}
+	return moja.T(ctx, "Back to sign in")
+}
+
+templ signInResetHead(id, icon string, focus bool, title, body string) {
+	<div class="flex flex-col items-center gap-2 text-center">
+		<span class="mb-2 grid size-12 place-items-center rounded-lg bg-muted">
+			@Icon(IconProps{Name: icon, Class: "size-6"})
+		</span>
+		<h1
+			id={ id + "-title" }
+			tabindex="-1"
+			if focus {
+				{ moja.On("mounted", moja.Focus(""))... }
+			}
+			class="text-xl font-semibold tracking-tight outline-none"
+		>
+			{ title }
+		</h1>
+		<p class="text-sm text-balance text-muted-foreground">{ body }</p>
+	</div>
+}
+
+templ signInReset(p SignInResetProps) {
+	{{
+		emailField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "email", p.Email.ID),
+			Name:   signInSimpleFieldName(p.FormName, "email", p.Email.Name),
+			Value:  p.Email.Value,
+			Errors: p.Email.Errors,
+			Label:  moja.T(ctx, "Email"),
+		}
+		passwordField := FieldProps{
+			ID:          signInSimpleFieldID(p.FormName, "password", p.Password.ID),
+			Name:        signInSimpleFieldName(p.FormName, "password", p.Password.Name),
+			Value:       p.Password.Value,
+			Errors:      p.Password.Errors,
+			Label:       moja.T(ctx, "New password"),
+			Description: p.PasswordHint,
+		}
+		confirmField := FieldProps{
+			ID:     signInSimpleFieldID(p.FormName, "password_confirmation", p.PasswordConfirmation.ID),
+			Name:   signInSimpleFieldName(p.FormName, "password_confirmation", p.PasswordConfirmation.Name),
+			Value:  p.PasswordConfirmation.Value,
+			Errors: p.PasswordConfirmation.Errors,
+			Label:  moja.T(ctx, "Password again"),
+		}
+		backVariant := "ghost"
+		if p.Step == "done" {
+			backVariant = "default"
+		}
+	}}
+	@AuthPage(AuthPageProps{
+		ID:    p.ID + "-page",
+		Logo:  p.Logo,
+		Note:  p.Note,
+		Class: p.Class,
+		Attrs: p.Attrs,
+	}) {
+		<div id={ p.ID } data-slot="sign-in-reset" data-step={ p.Step } class="flex flex-col gap-6">
+			if p.Step == "ask" {
+				@signInResetHead(
+					p.ID,
+					"lock",
+					false,
+					moja.T(ctx, "Forgot your password?"),
+					moja.T(ctx, "Give your email and we send a link to choose a new one."),
+				)
+			}
+			if p.Step == "new" {
+				@signInResetHead(
+					p.ID,
+					"key-round",
+					false,
+					moja.T(ctx, "Choose a new password"),
+					moja.T(ctx, "You will use it the next time you sign in."),
+				)
+			}
+			if p.Step == "done" {
+				@signInResetHead(
+					p.ID,
+					"circle-check",
+					true,
+					moja.T(ctx, "Your password is changed"),
+					moja.T(ctx, "Sign in with the new one."),
+				)
+			}
+			if p.Step == "expired" {
+				@signInResetHead(
+					p.ID,
+					"triangle-alert",
+					true,
+					moja.T(ctx, "This link no longer works"),
+					moja.T(ctx, "A link works once and for a short time. Ask for a new one."),
+				)
+			}
+			if p.Error != "" {
+				@Alert(AlertProps{
+					ID:      p.ID + "-error",
+					Variant: "destructive",
+					Icon:    Icon(IconProps{Name: "circle-alert"}),
+				}) {
+					@AlertDescription(PartProps{}) {
+						{ p.Error }
+					}
+				}
+			}
+			if p.Step == "ask" {
+				<form
+					id={ p.ID + "-ask-form" }
+					{ moja.On("submit", p.OnSubmit)... }
+					{ moja.On("change", p.OnChange)... }
+					class="grid gap-4"
+				>
+					@Field(emailField) {
+						@Input(InputProps{
+							Control: emailField.Control(),
+							Type:    "email",
+							Class:   signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "email",
+								"required":     true,
+							},
+						})
+					}
+					@Button(ButtonProps{
+						Type:    "submit",
+						Loading: p.Loading,
+						Class:   moja.CN("w-full", signInSimpleTouch),
+					}) {
+						{ moja.T(ctx, "Send the link") }
+					}
+				</form>
+			}
+			if p.Step == "sent" {
+				@LinkSent(LinkSentProps{
+					ID:       p.ID + "-sent",
+					Email:    p.Email.Value,
+					OnResend: p.OnResend,
+					ResendIn: p.ResendIn,
+					OnBack:   p.OnRestart,
+					Loading:  p.Loading,
+				})
+			}
+			if p.Step == "new" {
+				<form
+					id={ p.ID + "-new-form" }
+					{ moja.On("submit", p.OnSubmit)... }
+					{ moja.On("change", p.OnChange)... }
+					class="grid gap-4"
+				>
+					@Field(passwordField) {
+						@PasswordInput(PasswordInputProps{
+							Control:  passwordField.Control(),
+							Strength: p.Strength,
+							Class:    signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "new-password",
+								"required":     true,
+							},
+						})
+					}
+					@Field(confirmField) {
+						@PasswordInput(PasswordInputProps{
+							Control: confirmField.Control(),
+							Class:   signInSimpleTouch,
+							Attrs: templ.Attributes{
+								"autocomplete": "new-password",
+								"required":     true,
+							},
+						})
+					}
+					@Button(ButtonProps{
+						Type:    "submit",
+						Loading: p.Loading,
+						Class:   moja.CN("w-full", signInSimpleTouch),
+					}) {
+						{ moja.T(ctx, "Save the new password") }
+					}
+				</form>
+			}
+			if p.Step == "expired" && !p.OnRestart.IsZero() {
+				@Button(ButtonProps{
+					ID:    p.ID + "-restart",
+					Class: moja.CN("w-full", signInSimpleTouch),
+					Attrs: moja.OnClick(p.OnRestart),
+				}) {
+					{ moja.T(ctx, "Ask for a new link") }
+				}
+			}
+			if p.SignInHref != "" {
+				@Button(ButtonProps{
+					Href:    p.SignInHref,
+					Variant: backVariant,
+					Class:   moja.CN("w-full", when(p.Step == "sent", "-mt-4"), signInSimpleTouch),
+				}) {
+					if p.Step != "done" {
+						@Icon(IconProps{Name: "arrow-left", Class: "rtl:-scale-x-100"})
+					}
+					{ signInResetBackText(ctx, p.Step) }
+				}
+			}
+		</div>
+	}
+}

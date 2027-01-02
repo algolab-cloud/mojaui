@@ -1,0 +1,128 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("stepper/basic", func() Example { return &stepperBasic{step: 2} })
+	static("stepper/vertical", stepperVertical)
+	live("stepper/links", func() Example { return &stepperLinks{step: "details"} })
+	static("stepper/states", stepperStates)
+}
+
+type stepperBasic struct {
+	step int
+}
+
+func (s *stepperBasic) handle(e *Event) {
+	if e.Name == "move" {
+		s.step = min(max(s.step+e.int("by"), 1), 6)
+	}
+}
+
+templ (s *stepperBasic) view() {
+	<div id="example" class="grid w-full max-w-3xl gap-6">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-basic",
+			Value: s.step,
+			Label: tr(ctx, "New clinic visit"),
+			Steps: []ui.StepperStep{
+				{Label: tr(ctx, "Patient")},
+				{Label: tr(ctx, "Symptoms")},
+				{Label: tr(ctx, "Tests")},
+				{Label: tr(ctx, "Medicine")},
+				{Label: tr(ctx, "Payment")},
+			},
+		})
+		<div class="flex gap-2">
+			@ui.Button(ui.ButtonProps{
+				Variant: "outline",
+				Attrs:   moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "-1"}),
+			}) {
+				{ tr(ctx, "Back") }
+			}
+			@ui.Button(ui.ButtonProps{
+				Attrs: moja.Attrs(moja.OnClick(moja.Post("move")), templ.Attributes{"phx-value-by": "1"}),
+			}) {
+				{ tr(ctx, "Continue") }
+			}
+		</div>
+	</div>
+}
+
+templ stepperVertical() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Stepper(ui.StepperProps{
+			ID:          "stepper-vertical",
+			Orientation: "vertical",
+			Value:       3,
+			Label:       tr(ctx, "Delivery"),
+			Steps: []ui.StepperStep{
+				{Label: tr(ctx, "Order received"), Description: tr(ctx, "Monday, 09:12")},
+				{Label: tr(ctx, "Packed"), Description: tr(ctx, "Monday, 11:40")},
+				{Label: tr(ctx, "On the way"), Description: tr(ctx, "The rider has left the shop.")},
+				{Label: tr(ctx, "Delivered")},
+			},
+		})
+	</div>
+}
+
+type stepperLinks struct {
+	step string
+}
+
+func (s *stepperLinks) params(query url.Values) {
+	if step := query.Get("step"); step != "" {
+		s.step = step
+	}
+}
+
+func stepperLinkName(ctx context.Context, step string) string {
+	switch step {
+	case "time":
+		return tr(ctx, "Time")
+	case "confirm":
+		return tr(ctx, "Confirm")
+	default:
+		return tr(ctx, "Details")
+	}
+}
+
+templ (s *stepperLinks) view() {
+	<div id="example" class="grid w-full max-w-2xl gap-4">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-links",
+			Value: s.step,
+			Label: tr(ctx, "Booking"),
+			Steps: []ui.StepperStep{
+				{Value: "details", Label: tr(ctx, "Details"), Patch: "?step=details"},
+				{Value: "time", Label: tr(ctx, "Time"), Patch: "?step=time"},
+				{Value: "confirm", Label: tr(ctx, "Confirm"), Patch: "?step=confirm"},
+			},
+		})
+		<p id="stepper-links-step" class="text-sm text-muted-foreground">
+			{ tr(ctx, "Open step: %{step}", "step", stepperLinkName(ctx, s.step)) }
+		</p>
+	</div>
+}
+
+templ stepperStates() {
+	<div id="example" class="w-full max-w-3xl">
+		@ui.Stepper(ui.StepperProps{
+			ID:    "stepper-states",
+			Value: 3,
+			Label: tr(ctx, "Loan request"),
+			Steps: []ui.StepperStep{
+				{Label: tr(ctx, "Applicant"), Href: "#applicant"},
+				{Label: tr(ctx, "Documents"), Description: tr(ctx, "A file is missing"), Error: true, Href: "#documents"},
+				{Label: tr(ctx, "Guarantor"), Optional: true},
+				{Label: tr(ctx, "Review")},
+			},
+		})
+	</div>
+}

@@ -4,6 +4,14 @@
 
 165 registry entries (113 components, 32 blocks, 19 patterns, 1 page), 21 widgets, 1101 examples.
 
+### Go and htmx
+
+- `go/`, new: all components for a Go server, with templ and htmx in the place of LiveView. They write the same HTML,
+  and use the same widgets, scripts, stylesheet and texts; a test compares every example. `templ` is the only module it
+  needs. The guide "Go and htmx" starts from an empty folder.
+- The docs site shows both: on a component page, a chart or a block, choose LiveView or Go for the code of the examples,
+  the installation and the reference.
+
 ### An emoji picker
 
 - `emoji_picker`, new: all emoji of Unicode 18 with search in English and Kiswahili, groups, skin tones, those used

@@ -1,0 +1,6 @@
+[
+  {
+    "title": "a row that did not change is not sent again",
+    "why": "it reads LiveView's messages; the Go edition sends the part anew"
+  }
+]

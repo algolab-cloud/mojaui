@@ -1,0 +1,160 @@
+package examples
+
+import (
+	"regexp"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("file_tree/demo", func() Example { return &fileTreeDemo{file: "lib/shop/orders.ex"} })
+}
+
+var fileTreeFiles = map[string]string{
+	"lib/shop/orders.ex": ` defmodule Shop.Orders do
+   def total(order) do
+-    Enum.sum_by(order.lines, & &1.price)
++    Enum.sum_by(order.lines, &(&1.price * &1.count))
+   end
+ end`,
+	"lib/shop/stock.ex": ` defmodule Shop.Stock do
+-  def low?(item), do: item.count == 0
++  def low?(item), do: item.count < item.minimum
+ end`,
+	"test/orders_test.exs": `+test "the total counts every line" do
++  order = %{lines: [%{price: 500, count: 2}]}
++  assert Shop.Orders.total(order) == 1000
++end`,
+}
+
+var (
+	fileTreeElixirWords = map[string]bool{
+		"def": true, "defp": true, "defmodule": true, "do": true, "end": true,
+		"fn": true, "if": true, "else": true, "case": true, "cond": true,
+		"with": true, "for": true, "when": true, "and": true, "or": true,
+		"not": true, "in": true, "nil": true, "true": true, "false": true,
+	}
+	fileTreeElixirSpace  = regexp.MustCompile(`^\s+`)
+	fileTreeElixirStr    = regexp.MustCompile(`^"(?:\\.|[^"\\])*"`)
+	fileTreeElixirAtom   = regexp.MustCompile(`^:[a-zA-Z_][\w@]*[?!]?`)
+	fileTreeElixirModule = regexp.MustCompile(`^[A-Z]\w*(?:\.[A-Z]\w*)*`)
+	fileTreeElixirIdent  = regexp.MustCompile(`^[a-z_]\w*[?!]?`)
+	fileTreeElixirNum    = regexp.MustCompile(`^\d+(?:_\d+)*(?:\.\d+)?`)
+)
+
+func fileTreeHighlightElixir(code, _ string) [][]ui.CodeToken {
+	code = strings.ReplaceAll(code, "\r\n", "\n")
+	var raw []ui.CodeToken
+	for len(code) > 0 {
+		var tok ui.CodeToken
+		switch {
+		case fileTreeElixirSpace.FindString(code) != "":
+			tok = ui.CodeToken{Text: fileTreeElixirSpace.FindString(code)}
+		case fileTreeElixirStr.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-s", Text: fileTreeElixirStr.FindString(code)}
+		case fileTreeElixirAtom.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: fileTreeElixirAtom.FindString(code)}
+		case fileTreeElixirModule.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: fileTreeElixirModule.FindString(code)}
+		case fileTreeElixirNum.FindString(code) != "":
+			tok = ui.CodeToken{Class: "hl-n", Text: fileTreeElixirNum.FindString(code)}
+		case fileTreeElixirIdent.FindString(code) != "":
+			word := fileTreeElixirIdent.FindString(code)
+			rest := code[len(word):]
+			switch {
+			case fileTreeElixirWords[word]:
+				tok = ui.CodeToken{Class: "hl-k", Text: word}
+			case strings.HasPrefix(rest, "("):
+				tok = ui.CodeToken{Class: "hl-f", Text: word}
+			default:
+				tok = ui.CodeToken{Text: word}
+			}
+		default:
+			tok = ui.CodeToken{Text: code[:1]}
+		}
+		code = code[len(tok.Text):]
+		if len(raw) > 0 && raw[len(raw)-1].Class == tok.Class {
+			raw[len(raw)-1].Text += tok.Text
+		} else {
+			raw = append(raw, tok)
+		}
+	}
+	lines := [][]ui.CodeToken{{}}
+	for _, tok := range raw {
+		parts := strings.Split(tok.Text, "\n")
+		if parts[0] != "" {
+			lines[len(lines)-1] = append(lines[len(lines)-1], ui.CodeToken{Class: tok.Class, Text: parts[0]})
+		}
+		for _, part := range parts[1:] {
+			var next []ui.CodeToken
+			if part != "" {
+				next = append(next, ui.CodeToken{Class: tok.Class, Text: part})
+			}
+			lines = append(lines, next)
+		}
+	}
+	return lines
+}
+
+func fileTreeItems() []ui.TreeItem {
+	return []ui.TreeItem{
+		{
+			Value: "lib",
+			Label: "lib",
+			Icon:  "folder",
+			Children: []ui.TreeItem{
+				{
+					Value: "lib/shop",
+					Label: "shop",
+					Icon:  "folder",
+					Children: []ui.TreeItem{
+						{Value: "lib/shop/orders.ex", Label: "orders.ex", Icon: "file-code"},
+						{Value: "lib/shop/stock.ex", Label: "stock.ex", Icon: "file-code"},
+					},
+				},
+			},
+		},
+		{
+			Value: "test",
+			Label: "test",
+			Icon:  "folder",
+			Children: []ui.TreeItem{
+				{Value: "test/orders_test.exs", Label: "orders_test.exs", Icon: "file-code"},
+			},
+		},
+	}
+}
+
+type fileTreeDemo struct {
+	file string
+}
+
+func (f *fileTreeDemo) handle(e *Event) {
+	if e.Name == "file" {
+		if v := e.get("value"); fileTreeFiles[v] != "" {
+			f.file = v
+		}
+	}
+}
+
+templ (f *fileTreeDemo) view() {
+	<div id="example" class="grid w-full max-w-2xl items-start gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
+		@ui.Tree(ui.TreeProps{
+			Control:  ui.Control{ID: "example-tree", Value: f.file},
+			Label:    tr(ctx, "Changed files"),
+			Items:    fileTreeItems(),
+			Open:     []string{"lib", "lib/shop", "test"},
+			OnChange: moja.Post("file"),
+		})
+		@ui.CodeBlock(ui.CodeBlockProps{
+			ID:        "example-code",
+			Title:     f.file,
+			Code:      fileTreeFiles[f.file],
+			Language:  "elixir",
+			Diff:      true,
+			Highlight: fileTreeHighlightElixir,
+		})
+	</div>
+}

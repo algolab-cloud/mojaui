@@ -1,0 +1,295 @@
+package ui
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// AvatarProps configures an Avatar. Every field is optional.
+type AvatarProps struct {
+	ID string
+	// Size: default (size-8), sm (size-6) or lg (size-10).
+	Size string
+	// Shape: circle (default) or square.
+	Shape string
+	// Ring: none (default), neutral, primary, success or destructive.
+	Ring string
+	// Status draws a corner dot with a screen-reader word: online, away, busy or offline.
+	Status string
+	// StatusLabel overrides the screen-reader word for Status.
+	StatusLabel string
+	// Pulse animates a ping ring on the status dot.
+	Pulse bool
+	// Hover: none (default) or grow.
+	Hover string
+	Class string
+	Attrs templ.Attributes
+}
+
+const (
+	avatarClass = "group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none " +
+		"data-[size=lg]:size-10 data-[size=sm]:size-6"
+
+	avatarImageClass = "absolute inset-0 size-full bg-cover bg-center bg-no-repeat"
+
+	avatarFallbackClass = "flex size-full items-center justify-center rounded-full bg-muted text-sm " +
+		"text-muted-foreground group-data-[size=sm]/avatar:text-xs"
+
+	avatarGroupClass = "group/avatar-group flex -space-x-2 " +
+		"*:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background"
+
+	avatarCountClass = "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted " +
+		"text-sm text-muted-foreground ring-2 ring-background " +
+		"group-has-data-[size=lg]/avatar-group:size-10 " +
+		"group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 " +
+		"group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 " +
+		"group-has-data-[size=sm]/avatar-group:[&>svg]:size-3"
+)
+
+var (
+	avatarStyles = moja.Variants{
+		Base: avatarClass,
+		Choices: []moja.Choice{
+			{Name: "size", Default: "default", Values: map[string]string{
+				"default": "", "sm": "", "lg": "",
+			}},
+			{Name: "hover", Default: "none", Values: map[string]string{
+				"none": "",
+				"grow": "transition-[scale] duration-(--motion-base) ease-enter",
+			}},
+		},
+	}
+
+	avatarShapes = moja.Choice{Name: "shape", Default: "circle", Values: map[string]string{
+		"circle": "",
+		"square": "rounded-md *:data-[slot=avatar-fallback]:rounded-md",
+	}}
+
+	avatarRings = moja.Choice{Name: "ring", Default: "none", Values: map[string]string{
+		"none":        "",
+		"neutral":     "ring-2 ring-muted-foreground ring-offset-2 ring-offset-background",
+		"primary":     "ring-2 ring-primary ring-offset-2 ring-offset-background",
+		"success":     "ring-2 ring-success ring-offset-2 ring-offset-background",
+		"destructive": "ring-2 ring-destructive ring-offset-2 ring-offset-background",
+	}}
+
+	avatarDots = map[string]string{
+		"online":  "bg-success",
+		"away":    "bg-warning",
+		"busy":    "bg-destructive",
+		"offline": "bg-muted-foreground",
+	}
+
+	avatarGroupSpacings = moja.Choice{Name: "spacing", Default: "default", Values: map[string]string{
+		"tight":   "-space-x-3",
+		"default": "",
+		"loose":   "-space-x-1",
+		"none":    "gap-1.5 space-x-0",
+	}}
+
+	avatarGroupSpreads = map[string]string{
+		"tight":   "[--spread:0.75rem]",
+		"default": "[--spread:0.5rem]",
+		"loose":   "[--spread:0.25rem]",
+		"none":    "[--spread:0.125rem]",
+	}
+)
+
+// Avatar renders a round (or square) picture with initials behind it.
+func Avatar(p AvatarProps) templ.Component {
+	base, err := avatarStyles.Classes(p.Size, p.Hover)
+	if err != nil {
+		return failed(fmt.Errorf("Avatar: %w", err))
+	}
+	shapeClass, err := avatarShapes.Class(p.Shape)
+	if err != nil {
+		return failed(fmt.Errorf("Avatar: %w", err))
+	}
+	ringClass, err := avatarRings.Class(p.Ring)
+	if err != nil {
+		return failed(fmt.Errorf("Avatar: %w", err))
+	}
+	var dot string
+	if p.Status != "" {
+		var ok bool
+		dot, ok = avatarDots[p.Status]
+		if !ok {
+			return failed(fmt.Errorf("Avatar: status %q must be online, away, busy or offline", p.Status))
+		}
+	}
+	size := or(p.Size, "default")
+	shape := or(p.Shape, "circle")
+	hover := or(p.Hover, "none")
+
+	classes := moja.CN(
+		base,
+		shapeClass,
+		ringClass,
+		when(p.Status != "", "overflow-visible *:data-[slot=avatar-image]:rounded-full"),
+		when(p.Status != "" && shape == "square", "*:data-[slot=avatar-image]:rounded-md"),
+		p.Class,
+	)
+	return avatar(p, size, shape, hover, dot, classes)
+}
+
+func avatarStatusWord(ctx context.Context, status string) string {
+	switch status {
+	case "online":
+		return moja.T(ctx, "Online")
+	case "away":
+		return moja.T(ctx, "Away")
+	case "busy":
+		return moja.T(ctx, "Busy")
+	case "offline":
+		return moja.T(ctx, "Offline")
+	default:
+		return ""
+	}
+}
+
+templ avatar(p AvatarProps, size, shape, hover, dot, classes string) {
+	<span
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="avatar"
+		data-size={ size }
+		if hover != "none" {
+			data-hover={ hover }
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+		if p.Status != "" {
+			<span
+				data-slot="avatar-status"
+				data-status={ p.Status }
+				class={ moja.CN(
+					"absolute end-0 bottom-0 size-2.5 rounded-full ring-2 ring-background",
+					"group-data-[size=lg]/avatar:size-3 group-data-[size=sm]/avatar:size-2",
+					when(shape == "square", "translate-1/4 rtl:-translate-x-1/4"),
+					dot,
+				) }
+			>
+				if p.Pulse {
+					<span
+						aria-hidden="true"
+						class={ moja.CN("absolute inset-0 animate-ping rounded-full motion-reduce:hidden", dot) }
+					></span>
+				}
+				<span class="sr-only">{ or(p.StatusLabel, avatarStatusWord(ctx, p.Status)) }</span>
+			</span>
+		}
+	</span>
+}
+
+// AvatarImageProps configures an AvatarImage.
+type AvatarImageProps struct {
+	// Src is the picture URL. Empty renders nothing so the fallback shows.
+	Src string
+	// Alt is the accessible name. Leave empty only when a name sits next to the avatar.
+	Alt   string
+	Class string
+	Attrs templ.Attributes
+}
+
+// AvatarImage draws the avatar picture over the fallback.
+func AvatarImage(p AvatarImageProps) templ.Component {
+	if p.Src == "" {
+		return templ.NopComponent
+	}
+	style := templ.SafeCSS("background-image: url(" + avatarCSSURL(p.Src) + ")")
+	return avatarImage(p, style, moja.CN(avatarImageClass, p.Class))
+}
+
+// avatarCSSURL writes what would end a url() in the way of an address. There are
+// no quotes around it: templ would escape them twice.
+func avatarCSSURL(src string) string {
+	var b strings.Builder
+	b.Grow(len(src))
+	for i := 0; i < len(src); i++ {
+		c := src[i]
+		if c == '"' || c == '\'' || c == '\\' || c == '(' || c == ')' || c == '<' || c == '>' || c <= 32 || c == 127 {
+			fmt.Fprintf(&b, "%%%02X", c)
+		} else {
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+templ avatarImage(p AvatarImageProps, style templ.SafeCSS, classes string) {
+	<span
+		if p.Alt == "" {
+			aria-hidden="true"
+		} else {
+			role="img"
+			aria-label={ p.Alt }
+		}
+		data-slot="avatar-image"
+		style={ style }
+		class={ classes }
+		{ p.Attrs... }
+	></span>
+}
+
+// AvatarFallback renders the initials or icon behind the picture.
+templ AvatarFallback(p PartProps) {
+	<span data-slot="avatar-fallback" class={ moja.CN(avatarFallbackClass, p.Class) } { p.Attrs... }>
+		{ children... }
+	</span>
+}
+
+// AvatarGroupProps configures an AvatarGroup.
+type AvatarGroupProps struct {
+	// Spacing: tight, default, loose or none.
+	Spacing string
+	// Hover: none (default) or spread.
+	Hover string
+	Class string
+	Attrs templ.Attributes
+}
+
+// AvatarGroup overlaps a row of avatars.
+func AvatarGroup(p AvatarGroupProps) templ.Component {
+	spacing := or(p.Spacing, "default")
+	spacingClass, err := avatarGroupSpacings.Class(p.Spacing)
+	if err != nil {
+		return failed(fmt.Errorf("AvatarGroup: %w", err))
+	}
+	hover := or(p.Hover, "none")
+	var hoverClass string
+	switch hover {
+	case "none":
+	case "spread":
+		hoverClass = avatarGroupSpreads[spacing]
+	default:
+		return failed(fmt.Errorf("AvatarGroup: hover %q must be none or spread", p.Hover))
+	}
+	classes := moja.CN(avatarGroupClass, spacingClass, hoverClass, p.Class)
+	return avatarGroup(p, hover, classes)
+}
+
+templ avatarGroup(p AvatarGroupProps, hover, classes string) {
+	<div
+		data-slot="avatar-group"
+		if hover != "none" {
+			data-hover={ hover }
+		}
+		class={ classes }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</div>
+}
+
+// AvatarGroupCount renders the trailing count (such as "+3") in an AvatarGroup.
+templ AvatarGroupCount(p PartProps) {
+	<div data-slot="avatar-group-count" class={ moja.CN(avatarCountClass, p.Class) } { p.Attrs... }>
+		{ children... }
+	</div>
+}

@@ -1,0 +1,136 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sidebar_simple"] = func(name string) templ.Component {
+		items := []ui.SidebarNavItem{
+			{ID: "home", Label: "Home", Icon: "home", Href: "/home"},
+			{ID: "orders", Label: "Orders", Icon: "list-checks", Patch: "?page=orders", Count: "4"},
+		}
+		user := &ui.SidebarUser{Name: "Asha K.", Email: "asha@example.com"}
+		switch name {
+		case "default with brand, user, and actions":
+			return sidebarSimpleCaseDefault(items, user)
+		case "collapsed with div page tag and custom breadcrumb":
+			return sidebarSimpleCaseCollapsed(items)
+		case "empty items and empty breadcrumb":
+			return sidebarSimpleCaseEmpty()
+		case "user without email":
+			return sidebarSimpleCaseNoEmail(items)
+		case "layout with width, rail, and no landmark":
+			return sidebarSimpleCaseLayout(items)
+		}
+		return nil
+	}
+}
+
+templ sidebarSimpleCaseAccount() {
+	@ui.DropdownMenuItem(ui.DropdownMenuItemProps{Href: "/out"}) {
+		Sign out
+	}
+}
+
+templ sidebarSimpleCaseActions() {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Add
+	}
+}
+
+templ sidebarSimpleCaseDefault(items []ui.SidebarNavItem, user *ui.SidebarUser) {
+	@ui.SidebarSimple(ui.SidebarSimpleProps{
+		ID:          "ss",
+		Brand:       "Shop",
+		BrandNote:   "Main",
+		BrandIcon:   "store",
+		User:        user,
+		Items:       items,
+		Current:     "orders",
+		AccountMenu: sidebarSimpleCaseAccount(),
+		Actions:     sidebarSimpleCaseActions(),
+		Class:       "h-96",
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarSimpleCaseCollapsed(items []ui.SidebarNavItem) {
+	@ui.SidebarSimple(ui.SidebarSimpleProps{
+		ID:           "ss2",
+		Items:        items,
+		Current:      "home",
+		Collapsed:    true,
+		OnOpenChange: moja.Post("toggled"),
+		NoCookie:     true,
+		NoShortcut:   true,
+		PageTag:      "div",
+		Label:        "Nav",
+		Breadcrumb: []ui.PagePathItem{
+			{Label: "Root"},
+			{Label: "Home", Href: "/home"},
+			{Label: "Detail"},
+		},
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarSimpleCaseEmpty() {
+	@ui.SidebarSimple(ui.SidebarSimpleProps{
+		ID:         "ss3",
+		Items:      nil,
+		Breadcrumb: []ui.PagePathItem{},
+	}) {
+		<p>Empty</p>
+	}
+}
+
+templ sidebarSimpleCaseNoEmail(items []ui.SidebarNavItem) {
+	@ui.SidebarSimple(ui.SidebarSimpleProps{
+		ID:    "ss4",
+		Items: items,
+		User:  &ui.SidebarUser{Name: "Single"},
+	}) {
+		<p>Body</p>
+	}
+}
+
+templ sidebarSimpleCaseHead(sb ui.SidebarContext) {
+	<div id={ "h" + sb.Suffix }>Head</div>
+}
+
+templ sidebarSimpleCaseNav(items []ui.SidebarNavItem, sb ui.SidebarContext) {
+	<nav aria-label="Custom">
+		@ui.SidebarNav(ui.SidebarNavProps{ID: "sl", Items: items, Current: "home", SB: sb, Tooltips: true})
+	</nav>
+}
+
+templ sidebarSimpleCaseFoot(sb ui.SidebarContext) {
+	<div id={ "f" + sb.Suffix }>Foot</div>
+}
+
+templ sidebarSimpleCaseBeside() {
+	<aside>Right</aside>
+}
+
+templ sidebarSimpleCaseLayout(items []ui.SidebarNavItem) {
+	@ui.SidebarLayout(ui.SidebarLayoutProps{
+		ID:          "sl",
+		Collapsible: "icon",
+		Variant:     "inset",
+		Rail:        true,
+		NoLandmark:  true,
+		Width:       "18rem",
+		Head:        sidebarSimpleCaseHead,
+		Nav: func(sb ui.SidebarContext) templ.Component {
+			return sidebarSimpleCaseNav(items, sb)
+		},
+		Foot:   sidebarSimpleCaseFoot,
+		Beside: sidebarSimpleCaseBeside(),
+	}) {
+		<p>Body</p>
+	}
+}

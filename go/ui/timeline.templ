@@ -1,0 +1,192 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// TimelineProps configures an ordered list of time-grouped events.
+type TimelineProps struct {
+	// ID is required.
+	ID string
+	// Label names the list. Defaults to the translated "Timeline".
+	Label string
+	Class string
+	Attrs templ.Attributes
+}
+
+// Timeline renders the ol container for TimelineItem entries.
+func Timeline(p TimelineProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("Timeline: needs an ID"))
+	}
+	return timeline(p)
+}
+
+templ timeline(p TimelineProps) {
+	<ol
+		id={ p.ID }
+		data-slot="timeline"
+		aria-label={ or(p.Label, moja.T(ctx, "Timeline")) }
+		class={ moja.CN("flex w-full flex-col", p.Class) }
+		{ p.Attrs... }
+	>
+		{ children... }
+	</ol>
+}
+
+// TimelineItemProps configures one event inside a Timeline.
+type TimelineItemProps struct {
+	ID string
+	// At is the event timestamp or date (required).
+	At time.Time
+	// DateOnly hides the time of day, matching an Elixir Date.
+	DateOnly bool
+	// Today is the reader's date for "Today" and "Yesterday". Defaults to moja.Now(ctx).
+	Today     time.Time
+	DayLabel  string
+	TimeLabel string
+	Icon      string
+	Title     string
+	// Animate rises the item into place when inserted dynamically.
+	Animate bool
+	Avatar  templ.Component
+	Content templ.Component
+	Class   string
+	Attrs   templ.Attributes
+}
+
+// TimelineItem renders one event with its day heading, marker, time and body.
+func TimelineItem(p TimelineItemProps) templ.Component {
+	if p.At.IsZero() {
+		return failed(errors.New("TimelineItem: At is required"))
+	}
+	return timelineItem(p)
+}
+
+func timelineGregorianDays(t time.Time) int64 {
+	utc := time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+	return utc.Unix()/86400 + 719528
+}
+
+func timelineDayKey(t time.Time) string {
+	days := timelineGregorianDays(t)
+	var b strings.Builder
+	for i := 0; i < 10; i++ {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		digit := (days >> (2 * i)) & 3
+		b.WriteByte(byte('a' + i))
+		b.WriteByte(byte('0' + digit))
+	}
+	return b.String()
+}
+
+func timelineDayLabel(ctx context.Context, at, today time.Time) string {
+	if today.IsZero() {
+		today = moja.Now(ctx)
+	}
+	diff := timelineGregorianDays(today) - timelineGregorianDays(at)
+	switch diff {
+	case 0:
+		return moja.T(ctx, "Today")
+	case 1:
+		return moja.T(ctx, "Yesterday")
+	default:
+		return fmt.Sprintf("%d %s %d", at.Day(), moja.T(ctx, at.Month().String()), at.Year())
+	}
+}
+
+func timelineTimeStr(p TimelineItemProps) string {
+	if p.TimeLabel != "" {
+		return p.TimeLabel
+	}
+	if p.DateOnly {
+		return ""
+	}
+	return p.At.Format("15:04")
+}
+
+func timelineDatetime(p TimelineItemProps) string {
+	if p.DateOnly {
+		return p.At.Format("2006-01-02")
+	}
+	return p.At.Format("2006-01-02T15:04:05")
+}
+
+templ timelineItem(p TimelineItemProps) {
+	{{
+		day := p.At.Format("2006-01-02")
+		heading := or(p.DayLabel, timelineDayLabel(ctx, p.At, p.Today))
+		timeText := timelineTimeStr(p)
+		dt := timelineDatetime(p)
+	}}
+	<li
+		if p.ID != "" {
+			id={ p.ID }
+		}
+		data-slot="timeline-item"
+		data-day={ day }
+		data-day-key={ timelineDayKey(p.At) }
+		class={ moja.CN("group/event", when(p.Animate, "animate-enter"), p.Class) }
+		{ p.Attrs... }
+	>
+		<h3
+			data-slot="timeline-day"
+			class="pb-3 text-xs font-medium text-muted-foreground group-not-first/event:pt-1"
+		>
+			{ heading }
+		</h3>
+		<div class="relative flex gap-3 pb-5">
+			<span
+				aria-hidden="true"
+				data-slot="timeline-line"
+				class="absolute start-4 top-9 bottom-1 hidden w-px bg-border"
+			></span>
+			<span
+				data-slot="timeline-marker"
+				class="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+			>
+				if p.Avatar != nil {
+					@p.Avatar
+				} else if p.Icon != "" {
+					@Icon(IconProps{Name: p.Icon})
+				} else {
+					<span aria-hidden="true" class="size-2 rounded-full bg-muted-foreground"></span>
+				}
+			</span>
+			<div class="min-w-0 flex-1 pt-1.5 text-sm leading-5">
+				<div class="flex items-baseline gap-3">
+					if p.Title != "" {
+						<p class="min-w-0 flex-1 font-medium">{ p.Title }</p>
+					} else {
+						<div class="min-w-0 flex-1">
+							if p.Content != nil {
+								@p.Content
+							}
+						</div>
+					}
+					if timeText != "" {
+						<time
+							datetime={ dt }
+							class="shrink-0 text-xs text-muted-foreground tabular-nums"
+						>
+							{ timeText }
+						</time>
+					}
+				</div>
+				if p.Title != "" && p.Content != nil {
+					<div class="text-muted-foreground">
+						@p.Content
+					</div>
+				}
+			</div>
+		</div>
+	</li>
+}

@@ -1,0 +1,541 @@
+package examples
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	static("input_group/addons", inputGroupAddons)
+	static("input_group/basic", inputGroupBasic)
+	static("input_group/block_end", inputGroupBlockEnd)
+	static("input_group/block_start", inputGroupBlockStart)
+	static("input_group/button", inputGroupButton)
+	static("input_group/custom_input", inputGroupCustomInput)
+	static("input_group/disabled", inputGroupDisabled)
+	static("input_group/dropdown", inputGroupDropdown)
+	static("input_group/icon", inputGroupIcon)
+	static("input_group/inline_end", inputGroupInlineEnd)
+	static("input_group/inline_start", inputGroupInlineStart)
+	static("input_group/kbd", inputGroupKbd)
+	static("input_group/rtl", inputGroupRTL)
+	static("input_group/spinner", inputGroupSpinner)
+	static("input_group/text", inputGroupText)
+	static("input_group/textarea", inputGroupTextarea)
+	static("input_group/with_field", inputGroupWithField)
+}
+
+templ inputGroupButton() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "link", Value: "https://example.com/r/4821"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": tr(ctx, "Link to share"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: tr(ctx, "Copy link")}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "coupon"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Discount code"),
+					"placeholder": tr(ctx, "Discount code"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					{ tr(ctx, "Apply") }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupBasic() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "12 results") }
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					https://
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-site"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Website"),
+					"placeholder": "example.com",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					.com
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupDisabled() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{Disabled: true}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-search", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Disabled: true}) {
+					{ tr(ctx, "Go") }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupWithField() {
+	{{
+		name := ui.FieldProps{ID: "example-name", Name: "name", Label: tr(ctx, "Name")}
+		site := ui.FieldProps{
+			ID:          "example-site",
+			Name:        "site",
+			Label:       tr(ctx, "Website"),
+			Description: tr(ctx, "Without the https://"),
+		}
+		handle := ui.FieldProps{
+			ID:     "example-handle",
+			Name:   "handle",
+			Value:  "amina",
+			Label:  tr(ctx, "Handle"),
+			Errors: []string{tr(ctx, "That address is taken.")},
+		}
+	}}
+	<div id="example" class="grid w-full max-w-sm gap-8">
+		@ui.Field(name) {
+			@ui.Input(ui.InputProps{Control: name.Control()})
+		}
+		@ui.Field(site) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						https://
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: site.Control()})
+			}
+		}
+		@ui.Field(handle) {
+			@ui.InputGroup(ui.InputGroupProps{}) {
+				@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+					@ui.InputGroupText(ui.PartProps{}) {
+						{ "@" }
+					}
+				}
+				@ui.InputGroupInput(ui.InputGroupInputProps{Control: handle.Control()})
+			}
+		}
+	</div>
+}
+
+templ inputGroupAddons() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-link", Value: "https://example.com/join"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": tr(ctx, "Invite link"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Label: tr(ctx, "Copy the link")}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "info"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{ID: "example-code"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Code"),
+					"placeholder": tr(ctx, "Code"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					{ tr(ctx, "Apply") }
+				}
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{ID: "example-message"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  tr(ctx, "Message"),
+					"placeholder": tr(ctx, "Ask a question"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "0 of 200") }
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					{ tr(ctx, "Send") }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupBlockEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "reply"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  tr(ctx, "Reply"),
+					"placeholder": tr(ctx, "Write a reply…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "Up to 160 characters") }
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					{ tr(ctx, "Send") }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupBlockStart() {
+	<div id="example" class="grid w-full max-w-sm gap-6">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "Full name") }
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "name"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Full name"),
+					"placeholder": tr(ctx, "As it is on your ID"),
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "Note to the driver") }
+				}
+			}
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "note"},
+				Attrs: templ.Attributes{
+					"rows":        "3",
+					"aria-label":  tr(ctx, "Note to the driver"),
+					"placeholder": tr(ctx, "Gate, floor or landmark"),
+				},
+			})
+		}
+	</div>
+}
+
+templ inputGroupCustomInput() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "message"},
+				Class:   "field-sizing-content min-h-16",
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Message"),
+					"placeholder": tr(ctx, "Type and watch it grow…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					{ tr(ctx, "Send") }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupDropdown() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "find"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.DropdownMenu(ui.DropdownMenuProps{ID: "example-scope"}) {
+					@ui.DropdownMenuTrigger(ui.DropdownMenuTriggerProps{}) {
+						<button
+							type="button"
+							class="inline-flex h-6 items-center gap-1 rounded-xs px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+						>
+							{ tr(ctx, "Orders") }
+							@ui.Icon(ui.IconProps{Name: "chevron-down", Class: "size-3.5"})
+						</button>
+					}
+					@ui.DropdownMenuContent(ui.DropdownMenuContentProps{Align: "end"}) {
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Orders") }
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Customers") }
+						}
+						@ui.DropdownMenuItem(ui.DropdownMenuItemProps{}) {
+							{ tr(ctx, "Products") }
+						}
+					}
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupIcon() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search"),
+					"placeholder": tr(ctx, "Search…"),
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "phone"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "phone"},
+				Type:    "tel",
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Phone number"),
+					"placeholder": tr(ctx, "Phone number"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Icon(ui.IconProps{Name: "circle-check"})
+			}
+		}
+	</div>
+}
+
+templ inputGroupInlineEnd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "weight"},
+				Attrs: templ.Attributes{
+					"inputmode":   "decimal",
+					"aria-label":  tr(ctx, "Weight in kilograms"),
+					"placeholder": "0.0",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ "kg" }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupInlineStart() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-start"}) {
+				@ui.Icon(ui.IconProps{Name: "mail"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "email"},
+				Type:    "email",
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Email"),
+					"placeholder": tr(ctx, "name@example.com"),
+				},
+			})
+		}
+	</div>
+}
+
+templ inputGroupKbd() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "docs"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Search the help pages"),
+					"placeholder": tr(ctx, "Search the help pages"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Kbd(ui.KbdProps{}) {
+					{ "Ctrl K" }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupRTL() {
+	<div id="example" dir="rtl" lang="ar" class="w-full max-w-sm">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.Icon(ui.IconProps{Name: "search"})
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "q_ar"},
+				Attrs: templ.Attributes{
+					"aria-label":  "بحث",
+					"placeholder": "ابحث في الطلبات",
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "secondary"}) {
+					{ "بحث" }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupSpinner() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "check", Value: "corner-supplies"},
+				Attrs: templ.Attributes{
+					"readonly":   true,
+					"aria-label": tr(ctx, "Page address"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: tr(ctx, "Checking")})
+			}
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "save", Disabled: true},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Note"),
+					"placeholder": tr(ctx, "Saving your note…"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.Spinner(ui.SpinnerProps{Label: tr(ctx, "Saving")})
+			}
+		}
+	</div>
+}
+
+templ inputGroupText() {
+	<div id="example" class="grid w-full max-w-sm gap-4">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ "TZS" }
+				}
+			}
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "price"},
+				Attrs: templ.Attributes{
+					"inputmode":   "numeric",
+					"aria-label":  tr(ctx, "Price in shillings"),
+					"placeholder": "0",
+				},
+			})
+		}
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupInput(ui.InputGroupInputProps{
+				Control: ui.Control{Name: "address"},
+				Attrs: templ.Attributes{
+					"aria-label":  tr(ctx, "Page address"),
+					"placeholder": tr(ctx, "your-shop"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "inline-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ ".example.com" }
+				}
+			}
+		}
+	</div>
+}
+
+templ inputGroupTextarea() {
+	<div id="example" class="w-full max-w-md">
+		@ui.InputGroup(ui.InputGroupProps{}) {
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-start", Class: "border-b"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					@ui.Icon(ui.IconProps{Name: "file-text"})
+					{ tr(ctx, "delivery-note.txt") }
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Size: "icon-xs", Class: "ms-auto", Label: tr(ctx, "Copy")}) {
+					@ui.Icon(ui.IconProps{Name: "copy"})
+				}
+			}
+			@ui.InputGroupTextarea(ui.InputGroupTextareaProps{
+				Control: ui.Control{Name: "doc", Value: tr(ctx, "Two cartons, leave at the front desk.")},
+				Attrs: templ.Attributes{
+					"rows":       "5",
+					"aria-label": tr(ctx, "Delivery note"),
+				},
+			})
+			@ui.InputGroupAddon(ui.InputGroupAddonProps{Align: "block-end"}) {
+				@ui.InputGroupText(ui.PartProps{}) {
+					{ tr(ctx, "Line 1, column 1") }
+				}
+				@ui.InputGroupButton(ui.InputGroupButtonProps{Variant: "default", Size: "sm", Class: "ms-auto"}) {
+					{ tr(ctx, "Save") }
+				}
+			}
+		}
+	</div>
+}

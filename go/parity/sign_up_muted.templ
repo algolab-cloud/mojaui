@@ -1,0 +1,57 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["sign_up_muted"] = func(name string) templ.Component {
+		switch name {
+		case "default":
+			return ui.SignUpMuted(ui.SignUpMutedProps{
+				ID:       "sum",
+				FormName: "u",
+				Email:    ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit: moja.Post("create"),
+				OnChange: moja.Post("check"),
+			})
+		case "confirm providers first slots":
+			return ui.SignUpMuted(ui.SignUpMutedProps{
+				ID:             "sum",
+				FormName:       "u",
+				Email:          ui.SignInSimpleField{Value: "a@example.com"},
+				OnSubmit:       moja.Post("create"),
+				Confirm:        true,
+				ProvidersFirst: true,
+				HideName:       true,
+				Terms:          "Accept",
+				TermsHref:      "/terms",
+				Class:          "mt-2",
+				Logo:           signUpMutedCaseLogo(),
+				Providers:      signUpMutedCaseSSO(),
+				Footer:         signUpMutedCaseFooter(),
+				Note:           signUpMutedCaseNote(),
+			})
+		}
+		return nil
+	}
+}
+
+templ signUpMutedCaseLogo() {
+	<span>L</span>
+}
+
+templ signUpMutedCaseSSO() {
+	@ui.Button(ui.ButtonProps{Variant: "outline"}) {
+		SSO
+	}
+}
+
+templ signUpMutedCaseFooter() {
+	Sign in
+}
+
+templ signUpMutedCaseNote() {
+	Terms
+}

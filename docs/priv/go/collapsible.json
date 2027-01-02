@@ -1,0 +1,103 @@
+{
+ "examples": {
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleBasic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-2 p-6\">\n\t\t<h3 class=\"text-sm font-semibold\">Starred repositories</h3>\n\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/ui</div>\n\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/docs</div>\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-basic\", Class: \"group flex flex-col gap-2\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: collapsibleBtn(\"ghost\", \"sm\", \"self-start\"),\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"collapsible-basic-trigger\"},\n\t\t\t}) {\n\t\t\t\t<span class=\"group-open:hidden\">Show 3 more</span>\n\t\t\t\t<span class=\"hidden group-open:inline\">Show less</span>\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"flex flex-col gap-2\"}) {\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/billing</div>\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/sms-gateway</div>\n\t\t\t\t<div class=\"rounded-md border px-4 py-2 font-mono text-sm\">acme/dashboards</div>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n",
+  "file_tree": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleFileTree() {\n\t<div id=\"example\" class=\"w-full max-w-xs p-6\">\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-tree-lib\", Open: true, Class: \"group\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: \"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\",\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{\n\t\t\t\t\tName:  \"chevron-right\",\n\t\t\t\t\tClass: \"transition-transform group-open:rotate-90 rtl:-scale-x-100\",\n\t\t\t\t})\n\t\t\t\tlib\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"ms-4 border-s ps-2\"}) {\n\t\t\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-tree-web\", Class: \"group/web\"}) {\n\t\t\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\t\t\tClass: \"flex w-full items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-accent\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{\n\t\t\t\t\t\t\tName:  \"chevron-right\",\n\t\t\t\t\t\t\tClass: \"transition-transform group-open/web:rotate-90 rtl:-scale-x-100\",\n\t\t\t\t\t\t})\n\t\t\t\t\t\tweb\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"ms-4 border-s ps-2\"}) {\n\t\t\t\t\t\t<p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n\t\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\t\t\trouter.ex\n\t\t\t\t\t\t</p>\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t<p class=\"flex items-center gap-2 px-2 py-1 text-sm\">\n\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"file-text\"})\n\t\t\t\t\tapp.ex\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleRTL() {\n\t<div id=\"example\" dir=\"rtl\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-rtl\"}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tClass: \"flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium\",\n\t\t\t}) {\n\t\t\t\tOrder details\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"mt-2 rounded-md border px-3 py-2 text-sm\"}) {\n\t\t\t\tTwo items, delivered on Friday.\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "server_owned": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCollapsibleServerOwned() Example { return &collapsibleServerOwned{} }\n\ntype collapsibleServerOwned struct {\n\tcount   int\n\topen    bool\n\tchanges int\n}\n\nfunc (c *collapsibleServerOwned) tick(n int) { c.count = n }\n\nfunc (c *collapsibleServerOwned) handle(e *Event) {\n\tswitch e.Name {\n\tcase \"open-change\":\n\t\tc.open = e.get(\"open\") == \"true\"\n\t\tc.changes++\n\tcase \"server-open\":\n\t\tc.open = true\n\tcase \"server-close\":\n\t\tc.open = false\n\t}\n}\n\ntempl (c *collapsibleServerOwned) view() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col items-start gap-3 p-6\" data-tick={ strconv.Itoa(c.count) }>\n\t\t<div class=\"flex flex-wrap gap-2\">\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"collapsible-server-open\",\n\t\t\t\tVariant: \"outline\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-open\")),\n\t\t\t}) {\n\t\t\t\tOpen from the server\n\t\t\t}\n\t\t\t@ui.Button(ui.ButtonProps{\n\t\t\t\tID:      \"collapsible-server-close\",\n\t\t\t\tVariant: \"ghost\",\n\t\t\t\tSize:    \"sm\",\n\t\t\t\tAttrs:   moja.OnClick(moja.Post(\"server-close\")),\n\t\t\t}) {\n\t\t\t\tClose from the server\n\t\t\t}\n\t\t</div>\n\t\t<p id=\"collapsible-server-state\" class=\"text-sm text-muted-foreground\">\n\t\t\tif c.open {\n\t\t\t\tThe server sees the section open.\n\t\t\t} else {\n\t\t\t\tThe server sees the section closed.\n\t\t\t}\n\t\t</p>\n\t\t<p id=\"collapsible-server-changes\" class=\"text-sm text-muted-foreground\">\n\t\t\t{ fmt.Sprintf(\"Changes by the person: %v\", c.changes) }\n\t\t</p>\n\t\t@ui.Collapsible(ui.CollapsibleProps{\n\t\t\tID:           \"collapsible-server\",\n\t\t\tOpen:         c.open,\n\t\t\tOnOpenChange: moja.Post(\"open-change\"),\n\t\t\tClass:        \"flex w-full flex-col gap-2\",\n\t\t}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tFor:          \"collapsible-server\",\n\t\t\t\tOpen:         c.open,\n\t\t\t\tOnOpenChange: moja.Post(\"open-change\"),\n\t\t\t\tLabel:        \"Toggle details\",\n\t\t\t\tClass:        collapsibleBtn(\"outline\", \"icon\", \"self-start\"),\n\t\t\t\tAttrs:        templ.Attributes{\"id\": \"collapsible-server-trigger\"},\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"rounded-md border px-4 py-3 text-sm\"}) {\n\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", c.count) }\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n",
+  "settings": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl collapsibleSettings() {\n\t{{\n\t\tring := ui.FieldProps{ID: \"collapsible-settings-ring\", Name: \"ring\", Label: \"Ring for (seconds)\"}\n\t\tretry := ui.FieldProps{ID: \"collapsible-settings-retry\", Name: \"retry\", Label: \"Retry after (minutes)\"}\n\t\tlimit := ui.FieldProps{ID: \"collapsible-settings-limit\", Name: \"limit\", Label: \"Calls at once\"}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t@ui.Card(ui.CardProps{}) {\n\t\t\t@ui.CardHeader(ui.PartProps{}) {\n\t\t\t\t@ui.CardTitle(ui.CardTitleProps{}) {\n\t\t\t\t\tCall settings\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.CardContent(ui.PartProps{Class: \"grid gap-4\"}) {\n\t\t\t\t@ui.Field(ring) {\n\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: ring.ID, Name: ring.Name, Value: \"20\"}, Type: \"number\"})\n\t\t\t\t}\n\t\t\t\t@ui.Collapsible(ui.CollapsibleProps{ID: \"collapsible-settings\", Class: \"group grid gap-4\"}) {\n\t\t\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\t\t\tClass: \"flex w-full items-center justify-between rounded-md text-sm font-medium\",\n\t\t\t\t\t}) {\n\t\t\t\t\t\tAdvanced\n\t\t\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t\t\t}\n\t\t\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"grid gap-4\"}) {\n\t\t\t\t\t\t@ui.Field(retry) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: retry.ID, Name: retry.Name, Value: \"5\"}, Type: \"number\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.Field(limit) {\n\t\t\t\t\t\t\t@ui.Input(ui.InputProps{Control: ui.Control{ID: limit.ID, Name: limit.Name, Value: \"3\"}, Type: \"number\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n",
+  "tick": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openCollapsibleTick() Example { return &collapsibleTick{} }\n\ntype collapsibleTick struct{ count int }\n\nfunc (c *collapsibleTick) tick(n int) { c.count = n }\n\ntempl (c *collapsibleTick) view() {\n\t<div id=\"example\" class=\"p-6\" data-tick={ strconv.Itoa(c.count) }>\n\t\t@ui.Collapsible(ui.CollapsibleProps{\n\t\t\tID:    \"collapsible-tick\",\n\t\t\tClass: \"flex w-full max-w-sm flex-col gap-2\",\n\t\t}) {\n\t\t\t@ui.CollapsibleTrigger(ui.CollapsibleTriggerProps{\n\t\t\t\tLabel: \"Toggle details\",\n\t\t\t\tClass: collapsibleBtn(\"outline\", \"icon\", \"self-start\"),\n\t\t\t\tAttrs: templ.Attributes{\"id\": \"collapsible-tick-trigger\"},\n\t\t\t}) {\n\t\t\t\t@ui.Icon(ui.IconProps{Name: \"chevrons-up-down\"})\n\t\t\t}\n\t\t\t@ui.CollapsibleContent(ui.PartProps{Class: \"rounded-md border px-4 py-3 text-sm\"}) {\n\t\t\t\t<p id=\"collapsible-tick-count\">\n\t\t\t\t\t{ fmt.Sprintf(\"Server updates: %v\", c.count) }\n\t\t\t\t</p>\n\t\t\t}\n\t\t}\n\t</div>\n}\n\nfunc collapsibleBtn(variant, size, extra string) string {\n\tcls, _ := ui.ButtonClasses(variant, size)\n\treturn cls + \" \" + extra\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Collapsible",
+   "call": "Collapsible(p CollapsibleProps)",
+   "doc": "Collapsible is a section that one trigger shows and hides.",
+   "props": "CollapsibleProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CollapsibleTrigger",
+   "call": "CollapsibleTrigger(p CollapsibleTriggerProps)",
+   "doc": "CollapsibleTrigger is the summary element of a Collapsible.",
+   "props": "CollapsibleTriggerProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": "Label is the accessible name (aria-label), required when showing only an icon."
+    },
+    {
+     "name": "For",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Open",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnOpenChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CollapsibleContent",
+   "call": "CollapsibleContent(p PartProps)",
+   "doc": "CollapsibleContent is the body shown when the Collapsible is open.",
+   "props": "PartProps",
+   "fields": [
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

@@ -1,0 +1,186 @@
+package ui
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+)
+
+// SidebarCalendarItem is one checkbox row under the sidebar calendar.
+type SidebarCalendarItem struct {
+	ID      string
+	Label   string
+	Checked bool
+}
+
+// SidebarCalendarGroup is a labelled group of checkboxes under the sidebar calendar.
+type SidebarCalendarGroup struct {
+	ID    string
+	Label string
+	Items []SidebarCalendarItem
+}
+
+// SidebarCalendarProps configures a page with a calendar and checklist groups in the sidebar.
+type SidebarCalendarProps struct {
+	ID string
+	// Value is the chosen ISO date ("2026-10-16").
+	Value        string
+	Month        string
+	OnDateChange moja.JS
+	Groups       []SidebarCalendarGroup
+	OnToggle     moja.JS
+	Brand        string
+	BrandNote    string
+	BrandIcon    string
+	User         *SidebarUser
+	// Breadcrumb overrides the header path; nil defaults to the formatted Value date.
+	Breadcrumb   []PagePathItem
+	Collapsed    bool
+	OnOpenChange moja.JS
+	Cookie       string
+	NoCookie     bool
+	Shortcut     string
+	NoShortcut   bool
+	Label        string
+	SidebarClass string
+	AccountMenu  templ.Component
+	Actions      templ.Component
+	// Panel replaces the calendar and checklist groups when set.
+	Panel func(SidebarContext) templ.Component
+	Class string
+	Attrs templ.Attributes
+}
+
+// SidebarCalendar renders a page with a calendar and filter checkboxes in its sidebar.
+func SidebarCalendar(p SidebarCalendarProps) templ.Component {
+	if p.ID == "" {
+		return failed(errors.New("SidebarCalendar: needs an ID"))
+	}
+	return sidebarCalendar(p)
+}
+
+templ sidebarCalendar(p SidebarCalendarProps) {
+	{{
+		crumbs := p.Breadcrumb
+		if crumbs == nil {
+			crumbs = sidebarCalendarDayPath(ctx, p.Value)
+		}
+	}}
+	@SidebarLayout(SidebarLayoutProps{
+		ID:           p.ID,
+		NoLandmark:   true,
+		Brand:        p.Brand,
+		BrandNote:    p.BrandNote,
+		BrandIcon:    p.BrandIcon,
+		User:         p.User,
+		Breadcrumb:   crumbs,
+		Collapsed:    p.Collapsed,
+		OnOpenChange: p.OnOpenChange,
+		Cookie:       p.Cookie,
+		NoCookie:     p.NoCookie,
+		Shortcut:     p.Shortcut,
+		NoShortcut:   p.NoShortcut,
+		Label:        p.Label,
+		SidebarClass: p.SidebarClass,
+		AccountMenu:  p.AccountMenu,
+		Actions:      p.Actions,
+		Class:        p.Class,
+		Attrs:        p.Attrs,
+		Nav: func(sb SidebarContext) templ.Component {
+			return sidebarCalendarNav(p, sb)
+		},
+	}) {
+		{ children... }
+	}
+}
+
+templ sidebarCalendarNav(p SidebarCalendarProps, sb SidebarContext) {
+	if p.Panel != nil {
+		@p.Panel(sb)
+	} else {
+		@SidebarGroup(PartProps{Class: "border-b border-sidebar-border"}) {
+			@Calendar(CalendarProps{
+				ID:       p.ID + "-calendar" + sb.Suffix,
+				Value:    p.Value,
+				Month:    p.Month,
+				OnChange: p.OnDateChange,
+				Class:    "mx-auto bg-transparent p-0",
+			})
+		}
+		for _, group := range p.Groups {
+			@SidebarGroup(PartProps{Class: "py-1"}) {
+				@SidebarGroupLabel(PartProps{}) {
+					{ group.Label }
+				}
+				<ul>
+					for _, item := range group.Items {
+						<li>
+							<label class="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent max-md:h-10">
+								@Checkbox(CheckboxProps{
+									Control:     Control{ID: p.ID + "-" + group.ID + "-" + item.ID + sb.Suffix},
+									Checked:     item.Checked,
+									HiddenInput: new(false),
+									Attrs: moja.Attrs(
+										moja.OnClick(p.OnToggle),
+										templ.Attributes{
+											"phx-value-group": group.ID,
+											"phx-value-id":    item.ID,
+										},
+									),
+								})
+								<span class="truncate">{ item.Label }</span>
+							</label>
+						</li>
+					}
+				</ul>
+			}
+		}
+	}
+}
+
+func sidebarCalendarDayPath(ctx context.Context, iso string) []PagePathItem {
+	if iso == "" {
+		return nil
+	}
+	t, err := time.Parse("2006-01-02", iso)
+	if err != nil {
+		return nil
+	}
+	return []PagePathItem{{
+		Label: fmt.Sprintf("%d %s %d", t.Day(), sidebarCalendarMonth(ctx, t.Month()), t.Year()),
+	}}
+}
+
+func sidebarCalendarMonth(ctx context.Context, m time.Month) string {
+	switch m {
+	case time.January:
+		return moja.T(ctx, "January")
+	case time.February:
+		return moja.T(ctx, "February")
+	case time.March:
+		return moja.T(ctx, "March")
+	case time.April:
+		return moja.T(ctx, "April")
+	case time.May:
+		return moja.T(ctx, "May")
+	case time.June:
+		return moja.T(ctx, "June")
+	case time.July:
+		return moja.T(ctx, "July")
+	case time.August:
+		return moja.T(ctx, "August")
+	case time.September:
+		return moja.T(ctx, "September")
+	case time.October:
+		return moja.T(ctx, "October")
+	case time.November:
+		return moja.T(ctx, "November")
+	case time.December:
+		return moja.T(ctx, "December")
+	default:
+		return ""
+	}
+}

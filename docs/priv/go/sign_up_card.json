@@ -1,0 +1,205 @@
+{
+ "examples": {
+  "basic": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"net/url\"\n\t\"unicode/utf8\"\n\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpCardBasic() Example { return &signUpCardBasic{} }\n\ntype signUpCardBasic struct {\n\tname                 string\n\temail                string\n\tpassword             string\n\tpasswordConfirmation string\n\tform                 url.Values\n\tsubmitted            bool\n\tdone                 bool\n}\n\nfunc (s *signUpCardBasic) fieldErrors(ctx context.Context) (pwErr, confirmErr []string) {\n\tif !s.submitted && !moja.Used(s.form, \"account[password]\") && !moja.Used(s.form, \"account[password_confirmation]\") {\n\t\treturn nil, nil\n\t}\n\tif utf8.RuneCountInString(s.password) < 12 {\n\t\tif s.submitted || moja.Used(s.form, \"account[password]\") {\n\t\t\tpwErr = []string{fmt.Sprintf(\"should be at least %v character(s)\", 12)}\n\t\t}\n\t} else if s.passwordConfirmation != s.password {\n\t\tif s.submitted || moja.Used(s.form, \"account[password_confirmation]\") {\n\t\t\tconfirmErr = []string{\"The two are not the same.\"}\n\t\t}\n\t}\n\treturn pwErr, confirmErr\n}\n\nfunc (s *signUpCardBasic) handle(e *Event) {\n\ts.form = e.Form\n\ts.name = e.get(\"account[name]\")\n\ts.email = e.get(\"account[email]\")\n\ts.password = e.get(\"account[password]\")\n\ts.passwordConfirmation = e.get(\"account[password_confirmation]\")\n\tif e.Name == \"create\" {\n\t\ts.submitted = true\n\t\ts.done = utf8.RuneCountInString(s.password) >= 12 && s.passwordConfirmation == s.password\n\t} else {\n\t\ts.done = false\n\t}\n}\n\ntempl (s *signUpCardBasic) view() {\n\t{{ pwErr, confirmErr := s.fieldErrors(ctx) }}\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpCard(ui.SignUpCardProps{\n\t\t\tID:                   \"example-block\",\n\t\t\tClass:                \"min-h-160 rounded-xl\",\n\t\t\tFormName:             \"account\",\n\t\t\tName:                 ui.SignInSimpleField{Value: s.name},\n\t\t\tEmail:                ui.SignInSimpleField{Value: s.email},\n\t\t\tPassword:             ui.SignInSimpleField{Value: s.password, Errors: pwErr},\n\t\t\tPasswordConfirmation: ui.SignInSimpleField{Value: s.passwordConfirmation, Errors: confirmErr},\n\t\t\tOnChange:             moja.Post(\"check\"),\n\t\t\tOnSubmit:             moja.Post(\"create\"),\n\t\t\tConfirm:              true,\n\t\t\tPasswordHint:         \"At least 12 characters.\",\n\t\t\tAside:                signUpCardPicture(),\n\t\t\tFooter:               signUpCardFooter(s.done),\n\t\t\tNote:                 signUpCardNote(),\n\t\t})\n\t</div>\n}\n\ntempl signUpCardPicture() {\n\t<svg\n\t\tviewBox=\"0 0 400 560\"\n\t\tpreserveAspectRatio=\"xMidYMax slice\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<circle cx=\"285\" cy=\"170\" r=\"58\" class=\"fill-primary/25\"></circle>\n\t\t<path d=\"M0 330 Q90 250 190 310 T400 270 V560 H0Z\" class=\"fill-primary/15\"></path>\n\t\t<path d=\"M0 400 Q120 320 230 390 T400 350 V560 H0Z\" class=\"fill-primary/30\"></path>\n\t\t<path d=\"M0 480 Q140 410 260 465 T400 440 V560 H0Z\" class=\"fill-primary/60\"></path>\n\t\t<path\n\t\t\td=\"M92 452 V398 M92 398 q-26 -16 -44 2 M92 398 q26 -16 44 2 M92 398 q-14 -30 -34 -28 M92 398 q14 -30 34 -28\"\n\t\t\tclass=\"fill-none stroke-primary/70\"\n\t\t\tstroke-width=\"5\"\n\t\t\tstroke-linecap=\"round\"\n\t\t></path>\n\t</svg>\n}\n\ntempl signUpCardFooter(done bool) {\n\tif done {\n\t\t<span id=\"example-done\" role=\"status\" class=\"font-medium text-foreground\">\n\t\t\tThat is where the host makes the account.\n\t\t</span>\n\t} else {\n\t\t<span>\n\t\t\tAlready have an account?\n\t\t\t<a href=\"#sign-in\" class=\"rounded-md font-medium text-link underline-offset-4 hover:underline\">\n\t\t\t\tSign in\n\t\t\t</a>\n\t\t</span>\n\t}\n}\n\ntempl signUpCardNote() {\n\tBy going on you accept the\n\t<a href=\"#terms\">terms of use</a>.\n}\n",
+  "loading": "package main\n\n// Example and Event are in the guide \"Go and htmx\", with what calls them.\n\nimport (\n\t\"github.com/algolab-cloud/mojaui/go/moja\"\n\t\"github.com/algolab-cloud/mojaui/go/ui\"\n)\n\nfunc openSignUpCardLoading() Example { return &signUpCardLoading{} }\n\ntype signUpCardLoading struct{}\n\nfunc (s *signUpCardLoading) handle(*Event) {}\n\ntempl (s *signUpCardLoading) view() {\n\t<div id=\"example\" class=\"w-full\">\n\t\t@ui.SignUpCard(ui.SignUpCardProps{\n\t\t\tID:       \"example-block\",\n\t\t\tClass:    \"min-h-160 rounded-xl\",\n\t\t\tFormName: \"making\",\n\t\t\tName:     ui.SignInSimpleField{Value: \"Asha K.\"},\n\t\t\tEmail:    ui.SignInSimpleField{Value: \"asha@example.com\"},\n\t\t\tOnSubmit: moja.Post(\"create\"),\n\t\t\tLoading:  true,\n\t\t\tDisabled: true,\n\t\t\tAside:    signUpCardPicture(),\n\t\t})\n\t</div>\n}\n\ntempl signUpCardPicture() {\n\t<svg\n\t\tviewBox=\"0 0 400 560\"\n\t\tpreserveAspectRatio=\"xMidYMax slice\"\n\t\taria-hidden=\"true\"\n\t\tclass=\"absolute inset-0 size-full\"\n\t>\n\t\t<circle cx=\"285\" cy=\"170\" r=\"58\" class=\"fill-primary/25\"></circle>\n\t\t<path d=\"M0 330 Q90 250 190 310 T400 270 V560 H0Z\" class=\"fill-primary/15\"></path>\n\t\t<path d=\"M0 400 Q120 320 230 390 T400 350 V560 H0Z\" class=\"fill-primary/30\"></path>\n\t\t<path d=\"M0 480 Q140 410 260 465 T400 440 V560 H0Z\" class=\"fill-primary/60\"></path>\n\t\t<path\n\t\t\td=\"M92 452 V398 M92 398 q-26 -16 -44 2 M92 398 q26 -16 44 2 M92 398 q-14 -30 -34 -28 M92 398 q14 -30 34 -28\"\n\t\t\tclass=\"fill-none stroke-primary/70\"\n\t\t\tstroke-width=\"5\"\n\t\t\tstroke-linecap=\"round\"\n\t\t></path>\n\t</svg>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "SignUpCard",
+   "call": "SignUpCard(p SignUpCardProps)",
+   "doc": "SignUpCard renders a sign-up form and an optional aside together inside a wide card on AuthPage.",
+   "props": "SignUpCardProps",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": "ID is required; part ids derive from it."
+    },
+    {
+     "name": "FormName",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Email",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "Password",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "PasswordConfirmation",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsField",
+     "type": "SignInSimpleField",
+     "doc": ""
+    },
+    {
+     "name": "TermsChecked",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "OnSubmit",
+     "type": "moja.JS",
+     "doc": "OnSubmit or Action is required."
+    },
+    {
+     "name": "OnChange",
+     "type": "moja.JS",
+     "doc": ""
+    },
+    {
+     "name": "Action",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TriggerAction",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Error",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Loading",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Disabled",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Title",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Description",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "SubmitLabel",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideName",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "PasswordHint",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Confirm",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "ProvidersFirst",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Terms",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "TermsHref",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "AsideSide",
+     "type": "string",
+     "doc": "\"start\" (default) or \"end\"."
+    },
+    {
+     "name": "Aside",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Logo",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Providers",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Footer",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Note",
+     "type": "templ.Component",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "name": "SignInSimpleField",
+   "doc": "SignInSimpleField holds one field's value, validation errors, and optional id/name overrides.",
+   "fields": [
+    {
+     "name": "ID",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Name",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Value",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Errors",
+     "type": "[]string",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "funcs": []
+}

@@ -1,0 +1,140 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"net/url"
+)
+
+func init() {
+	live("segmented/basic", func() Example { return &segmentedBasic{viewName: "all", mode: "day"} })
+	live("segmented/dashboard", func() Example { return &segmentedDashboard{rangeVal: "7"} })
+	live("segmented/range", func() Example { return &segmentedRange{rangeVal: "14"} })
+}
+
+type segmentedBasic struct {
+	query          url.Values
+	viewName, mode string
+}
+
+func (s *segmentedBasic) params(query url.Values) {
+	s.query = query
+	if v := query.Get("view"); v == "all" || v == "missed" {
+		s.viewName = v
+	} else {
+		s.viewName = "all"
+	}
+}
+
+func (s *segmentedBasic) handle(e *Event) {
+	if e.Name == "mode" {
+		s.mode = e.get("value")
+	}
+}
+
+func (s *segmentedBasic) linkFor(v string) string {
+	q := url.Values{}
+	if theme := s.query.Get("theme"); theme != "" {
+		q.Set("theme", theme)
+	}
+	if locale := s.query.Get("locale"); locale != "" {
+		q.Set("locale", locale)
+	}
+	q.Set("view", v)
+	return "?" + q.Encode()
+}
+
+templ (s *segmentedBasic) view() {
+	<div id="example" class="flex flex-col items-start gap-6 p-6">
+		@ui.SegmentedTabs(ui.SegmentedTabsProps{
+			ID:    "seg-links",
+			Label: tr(ctx, "Calls"),
+			Value: s.viewName,
+			Items: []ui.SegmentedItem{
+				{Value: "all", Label: tr(ctx, "All"), Patch: s.linkFor("all")},
+				{Value: "missed", Label: tr(ctx, "Missed"), Patch: s.linkFor("missed")},
+			},
+		})
+		<p id="seg-view" class="text-sm text-muted-foreground">{ s.viewName }</p>
+		@ui.SegmentedTabs(ui.SegmentedTabsProps{
+			ID:       "seg-buttons",
+			Label:    tr(ctx, "View period"),
+			Value:    s.mode,
+			OnChange: moja.Post("mode"),
+			Items: []ui.SegmentedItem{
+				{Value: "day", Label: tr(ctx, "Day")},
+				{Value: "week", Label: tr(ctx, "Week")},
+			},
+		})
+		<p id="seg-mode" class="text-sm text-muted-foreground">{ s.mode }</p>
+	</div>
+}
+
+type segmentedDashboard struct{ rangeVal string }
+
+func (s *segmentedDashboard) handle(e *Event) {
+	if e.Name == "range" {
+		s.rangeVal = e.get("value")
+	}
+}
+
+templ (s *segmentedDashboard) view() {
+	<div id="example" class="w-full max-w-sm">
+		@ui.Card(ui.CardProps{}) {
+			@ui.CardHeader(ui.PartProps{}) {
+				@ui.CardTitle(ui.CardTitleProps{}) {
+					{ tr(ctx, "Calls answered") }
+				}
+				@ui.CardAction(ui.PartProps{}) {
+					@ui.RangeButtons(ui.RangeButtonsProps{
+						ID:       "example-range",
+						Label:    tr(ctx, "Period"),
+						Value:    s.rangeVal,
+						OnChange: moja.Post("range"),
+						Items: []ui.SegmentedItem{
+							{Value: "7", Label: tr(ctx, "7 days")},
+							{Value: "30", Label: tr(ctx, "30 days")},
+						},
+					})
+				}
+			}
+			@ui.CardContent(ui.PartProps{}) {
+				<p class="text-3xl font-semibold tabular-nums" role="status">
+					if s.rangeVal == "7" {
+						214
+					} else {
+						908
+					}
+				</p>
+			}
+		}
+	</div>
+}
+
+type segmentedRange struct{ rangeVal string }
+
+func (s *segmentedRange) handle(e *Event) {
+	if e.Name == "range" {
+		s.rangeVal = e.get("value")
+	}
+}
+
+templ (s *segmentedRange) view() {
+	<div id="example" class="flex flex-wrap items-center gap-4 p-6">
+		@ui.RangeButtons(ui.RangeButtonsProps{
+			ID:       "range-buttons",
+			Label:    tr(ctx, "Range"),
+			Value:    s.rangeVal,
+			OnChange: moja.Post("range"),
+			Items: []ui.SegmentedItem{
+				{Value: "7", Label: tr(ctx, "7D")},
+				{Value: "14", Label: tr(ctx, "14D")},
+				{Value: "30", Label: tr(ctx, "30D")},
+			},
+		})
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-text", Class: "text-sm"}) {
+			{ tr(ctx, "Live") }
+		}
+		@ui.LiveDot(ui.LiveDotProps{ID: "live-bare"})
+	</div>
+}

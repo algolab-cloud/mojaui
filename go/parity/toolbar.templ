@@ -1,0 +1,51 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["toolbar"] = func(name string) templ.Component {
+		switch name {
+		case "active with search clear":
+			return toolbarActive()
+		case "more count":
+			return toolbarMoreCount()
+		}
+		return nil
+	}
+}
+
+templ toolbarActive() {
+	@ui.Toolbar(ui.ToolbarProps{
+		ID:         "tb",
+		Active:     true,
+		OnChange:   moja.Post("filter"),
+		OnClear:    moja.Post("clear"),
+		ClearLabel: "Reset",
+	}) {
+		@ui.ToolbarSearch(ui.ToolbarSearchProps{
+			ID:         "tb-q",
+			Name:       "q",
+			Value:      "arusha",
+			Label:      "Search",
+			OnClear:    moja.Post("clear_q"),
+			ClearLabel: "Empty",
+		})
+	}
+}
+
+templ toolbarMoreContent() {
+	@ui.Input(ui.InputProps{Control: ui.Control{ID: "tb-tag", Name: "tag"}})
+}
+
+templ toolbarMoreCount() {
+	@ui.Toolbar(ui.ToolbarProps{
+		ID:        "tbm",
+		MoreCount: 2,
+		More:      toolbarMoreContent(),
+	}) {
+		@ui.ToolbarSearch(ui.ToolbarSearchProps{Name: "q", Label: "Search"})
+	}
+}

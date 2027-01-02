@@ -1,0 +1,225 @@
+package examples
+
+import (
+	"context"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	live("sign_up_split/basic", func() Example { return &signUpSplitBasic{} })
+	live("sign_up_split/picture", func() Example { return &signUpSplitPicture{} })
+	live("sign_up_split/points", func() Example { return &signUpSplitPoints{} })
+}
+
+templ signUpSplitAsideMessage() {
+	<p class="text-2xl font-semibold tracking-tight">
+		{ tr(ctx, "Invoices, quotes and receipts in one place.") }
+	</p>
+	<p class="text-sm text-muted-foreground">
+		{ tr(ctx, "See what is paid and what is still owed.") }
+	</p>
+}
+
+templ signUpSplitPictureSVG() {
+	<svg
+		viewBox="0 0 400 600"
+		preserveAspectRatio="xMidYMid slice"
+		aria-hidden="true"
+		class="absolute inset-0 size-full"
+	>
+		<circle cx="290" cy="150" r="60" class="fill-chart-4"></circle>
+		<path d="M0 420 L120 260 L230 420 Z" class="fill-chart-2"></path>
+		<path d="M80 440 L250 230 L420 440 Z" class="fill-chart-3"></path>
+		<path d="M0 400 Q100 370 200 410 T400 390 V600 H0 Z" class="fill-chart-1"></path>
+	</svg>
+}
+
+type signUpSplitBasic struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitBasic) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "joined[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{tr(ctx, "should be at least %{count} character(s)", "count", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSplitBasic) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("joined[name]")
+	s.email = e.get("joined[email]")
+	s.password = e.get("joined[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSplitBasic) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:           "example-block",
+			Class:        "min-h-144",
+			FormName:     "joined",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: tr(ctx, "At least 8 characters."),
+			Aside:        signUpSplitAsideMessage(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host makes the account.") }
+			</p>
+		}
+	</div>
+}
+
+type signUpSplitPicture struct {
+	name      string
+	email     string
+	password  string
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitPicture) passwordErrors(ctx context.Context) []string {
+	if !s.submitted && !moja.Used(s.form, "pictured[password]") {
+		return nil
+	}
+	if utf8.RuneCountInString(s.password) < 8 {
+		return []string{tr(ctx, "should be at least %{count} character(s)", "count", 8)}
+	}
+	return nil
+}
+
+func (s *signUpSplitPicture) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("pictured[name]")
+	s.email = e.get("pictured[email]")
+	s.password = e.get("pictured[password]")
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8
+	} else {
+		s.done = false
+	}
+}
+
+templ (s *signUpSplitPicture) view() {
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:       "example-block",
+			Class:    "min-h-144",
+			FormName: "pictured",
+			Name:     ui.SignInSimpleField{Value: s.name},
+			Email:    ui.SignInSimpleField{Value: s.email},
+			Password: ui.SignInSimpleField{Value: s.password, Errors: s.passwordErrors(ctx)},
+			OnChange: moja.Post("check"),
+			OnSubmit: moja.Post("create"),
+			Aside:    signUpSplitPictureSVG(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host makes the account.") }
+			</p>
+		}
+	</div>
+}
+
+type signUpSplitPoints struct {
+	name      string
+	email     string
+	password  string
+	terms     bool
+	form      url.Values
+	submitted bool
+	done      bool
+}
+
+func (s *signUpSplitPoints) fieldErrors(ctx context.Context) (pwErr, termsErr []string) {
+	if (s.submitted || moja.Used(s.form, "points[password]")) && utf8.RuneCountInString(s.password) < 8 {
+		pwErr = []string{tr(ctx, "should be at least %{count} character(s)", "count", 8)}
+	}
+	if (s.submitted || moja.Used(s.form, "points[terms]")) && !s.terms {
+		termsErr = []string{tr(ctx, "Tick this box to go on.")}
+	}
+	return pwErr, termsErr
+}
+
+func (s *signUpSplitPoints) handle(e *Event) {
+	s.form = e.Form
+	s.name = e.get("points[name]")
+	s.email = e.get("points[email]")
+	s.password = e.get("points[password]")
+	s.terms = e.get("points[terms]") == "true"
+	if e.Name == "create" {
+		s.submitted = true
+		s.done = utf8.RuneCountInString(s.password) >= 8 && s.terms
+	} else {
+		s.done = false
+	}
+}
+
+templ signUpSplitPointsAside() {
+	{{
+		points := []string{
+			tr(ctx, "Send an invoice in a minute"),
+			tr(ctx, "Remind late payers"),
+			tr(ctx, "Works on a phone"),
+		}
+	}}
+	<ul class="space-y-3 text-sm">
+		for _, point := range points {
+			<li class="flex items-center gap-3">
+				@ui.Icon(ui.IconProps{Name: "check"})
+				{ point }
+			</li>
+		}
+	</ul>
+}
+
+templ (s *signUpSplitPoints) view() {
+	{{ pwErr, termsErr := s.fieldErrors(ctx) }}
+	<div id="example" class="w-full">
+		@ui.SignUpSplit(ui.SignUpSplitProps{
+			ID:           "example-block",
+			Class:        "min-h-144",
+			AsideSide:    "end",
+			FormName:     "points",
+			Name:         ui.SignInSimpleField{Value: s.name},
+			Email:        ui.SignInSimpleField{Value: s.email},
+			Password:     ui.SignInSimpleField{Value: s.password, Errors: pwErr},
+			TermsField:   ui.SignInSimpleField{Errors: termsErr},
+			TermsChecked: s.terms,
+			OnChange:     moja.Post("check"),
+			OnSubmit:     moja.Post("create"),
+			PasswordHint: tr(ctx, "At least 8 characters."),
+			Terms:        tr(ctx, "I accept the terms of use"),
+			Aside:        signUpSplitPointsAside(),
+		})
+		if s.done {
+			<p id="example-done" role="status" class="mt-4 text-center text-sm font-medium">
+				{ tr(ctx, "That is where the host makes the account.") }
+			</p>
+		}
+	</div>
+}

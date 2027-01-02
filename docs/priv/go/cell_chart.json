@@ -1,0 +1,265 @@
+{
+ "examples": {
+  "bars": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartBars() {\n\t<dl\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n\t>\n\t\t<dt class=\"text-muted-foreground\">Target reached</dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 86, Max: 100, Target: 75, Tone: \"chart-3\"})</dd>\n\t\t<dt class=\"text-muted-foreground\">Below the target</dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Tone: \"chart-3\"})</dd>\n\t\t<dt class=\"text-muted-foreground\">Less is better</dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 52, Max: 100, Target: 75, Good: \"under\", Tone: \"chart-3\"})</dd>\n\t\t<dt class=\"text-muted-foreground\">Your own text</dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 1.2, Max: 2, Display: \"TZS 1.2M\", Tone: \"primary\"})</dd>\n\t</dl>\n}\n",
+  "basic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartBasic() {\n\t<dl\n\t\tid=\"example\"\n\t\tclass=\"grid w-full max-w-md grid-cols-[auto_1fr] items-center gap-x-8 gap-y-4 p-6 text-sm\"\n\t>\n\t\t<dt class=\"text-muted-foreground\">Visits</dt>\n\t\t<dd>\n\t\t\t@ui.CellLine(ui.CellLineProps{\n\t\t\t\tPoints: []any{12, 18, 15, nil, 22, 30, 28},\n\t\t\t\tLabel:  \"Visits, last 7 days\",\n\t\t\t})\n\t\t</dd>\n\t\t<dt class=\"text-muted-foreground\">Budget used</dt>\n\t\t<dd>@ui.CellBar(ui.CellBarProps{Value: 640, Max: 1000})</dd>\n\t\t<dt class=\"text-muted-foreground\">Done</dt>\n\t\t<dd>@ui.CellRing(ui.CellRingProps{Value: 45})</dd>\n\t\t<dt class=\"text-muted-foreground\">Change</dt>\n\t\t<dd>@ui.CellChange(ui.CellChangeProps{Value: 12.5})</dd>\n\t\t<dt class=\"text-muted-foreground\">Quality</dt>\n\t\t<dd>@ui.CellScore(ui.CellScoreProps{Value: 4})</dd>\n\t\t<dt class=\"text-muted-foreground\">Orders</dt>\n\t\t<dd>@ui.CellHeat(ui.CellHeatProps{Value: 1240, Max: 1500})</dd>\n\t\t<dt class=\"text-muted-foreground\">No value</dt>\n\t\t<dd>@ui.CellRing(ui.CellRingProps{Value: nil})</dd>\n\t</dl>\n}\n",
+  "heat": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartHeat() {\n\t{{\n\t\thours := []cellChartHeatRow{\n\t\t\t{\"Mon\", []int{4, 18, 31, 12}},\n\t\t\t{\"Tue\", []int{6, 22, 27, 9}},\n\t\t\t{\"Wed\", []int{3, 25, 38, 14}},\n\t\t\t{\"Thu\", []int{0, 16, 29, 20}},\n\t\t}\n\t\tcols := []string{\"08:00\", \"11:00\", \"14:00\", \"17:00\"}\n\t}}\n\t<div id=\"example\" class=\"w-full max-w-lg p-6\">\n\t\t@ui.Table(ui.TableProps{Label: \"Orders by hour\", Lines: \"none\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tDay\n\t\t\t\t\t}\n\t\t\t\t\tfor _, hour := range cols {\n\t\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\", Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\t\t{ hour }\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, row := range hours {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{Class: \"hover:bg-transparent\"}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t{ row.day }\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, count := range row.counts {\n\t\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"p-1\"}) {\n\t\t\t\t\t\t\t\t@ui.CellHeat(ui.CellHeatProps{Value: count, Max: 38, Class: \"w-full\"})\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntype cellChartHeatRow struct {\n\tday    string\n\tcounts []int\n}\n",
+  "table": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl cellChartTable() {\n\t<div id=\"example\" class=\"w-full max-w-2xl p-6\">\n\t\t@ui.Table(ui.TableProps{Label: \"Shops\"}) {\n\t\t\t@ui.TableHeader(ui.PartProps{}) {\n\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tShop\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tOrders\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Class: \"text-end\", Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tChange\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tGoal\n\t\t\t\t\t}\n\t\t\t\t\t@ui.TableHead(ui.PartProps{Attrs: templ.Attributes{\"scope\": \"col\"}}) {\n\t\t\t\t\t\tQuality\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\t@ui.TableBody(ui.PartProps{}) {\n\t\t\t\tfor _, shop := range cellChartShops {\n\t\t\t\t\t@ui.TableRow(ui.TableRowProps{}) {\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"font-medium\"}) {\n\t\t\t\t\t\t\t{ shop.name }\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellLine(ui.CellLineProps{Points: shop.days, Label: \"Orders, last 5 days\"})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{Class: \"text-end\"}) {\n\t\t\t\t\t\t\t@ui.CellChange(ui.CellChangeProps{Value: shop.change})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellBar(ui.CellBarProps{Value: shop.done, Max: 100, Target: 80})\n\t\t\t\t\t\t}\n\t\t\t\t\t\t@ui.TableCell(ui.PartProps{}) {\n\t\t\t\t\t\t\t@ui.CellScore(ui.CellScoreProps{Value: shop.score})\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t</div>\n}\n\ntype cellChartShop struct {\n\tname   string\n\tdays   []any\n\tchange int\n\tdone   int\n\tscore  int\n}\n\nvar cellChartShops = []cellChartShop{\n\t{name: \"Kariakoo\", days: []any{30, 34, 31, 40, 44}, change: 12, done: 91, score: 5},\n\t{name: \"Mwanza\", days: []any{22, 21, 19, 18, 15}, change: -8, done: 48, score: 2},\n\t{name: \"Arusha\", days: []any{12, 12, 13, 12, 12}, change: 0, done: 70, score: 4},\n}\n"
+ },
+ "parts": [
+  {
+   "name": "CellLine",
+   "call": "CellLine(p CellLineProps)",
+   "doc": "CellLine renders a small inline line chart with the last value beside it.",
+   "props": "CellLineProps",
+   "fields": [
+    {
+     "name": "Points",
+     "type": "[]any",
+     "doc": ""
+    },
+    {
+     "name": "Label",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "HideValue",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Width",
+     "type": "int",
+     "doc": "Width in px. Defaults to 72."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "chart-1 (default) through chart-5, primary, success, destructive, muted."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CellBar",
+   "call": "CellBar(p CellBarProps)",
+   "doc": "CellBar renders a part of a whole as a bar, with an optional target mark.",
+   "props": "CellBarProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Target",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Good",
+     "type": "string",
+     "doc": "over (default) or under."
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CellRing",
+   "call": "CellRing(p CellRingProps)",
+   "doc": "CellRing renders a part of a whole as a small ring.",
+   "props": "CellRingProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "any",
+     "doc": "Max defaults to 100 when nil."
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CellChange",
+   "call": "CellChange(p CellChangeProps)",
+   "doc": "CellChange renders a rise, fall or flat value with an arrow and sign.",
+   "props": "CellChangeProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Unit",
+     "type": "string",
+     "doc": "Unit written after the number. Defaults to \"%\" unless NoUnit is true."
+    },
+    {
+     "name": "NoUnit",
+     "type": "bool",
+     "doc": ""
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Good",
+     "type": "string",
+     "doc": "up (default) or down."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CellScore",
+   "call": "CellScore(p CellScoreProps)",
+   "doc": "CellScore renders a mark out of a few dots with screen-reader text.",
+   "props": "CellScoreProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "int",
+     "doc": "Max is the number of dots. Defaults to 5."
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  },
+  {
+   "name": "CellHeat",
+   "call": "CellHeat(p CellHeatProps)",
+   "doc": "CellHeat renders a number on a ground whose tint grows with its value.",
+   "props": "CellHeatProps",
+   "fields": [
+    {
+     "name": "Value",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Max",
+     "type": "any",
+     "doc": ""
+    },
+    {
+     "name": "Min",
+     "type": "any",
+     "doc": "Min defaults to 0 when nil."
+    },
+    {
+     "name": "Display",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Tone",
+     "type": "string",
+     "doc": "chart-1 (default) through chart-5, primary, success, destructive."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

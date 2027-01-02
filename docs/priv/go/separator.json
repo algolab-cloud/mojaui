@@ -1,0 +1,59 @@
+{
+ "examples": {
+  "horizontal": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorHorizontal() {\n\t<div id=\"example\" class=\"w-full max-w-sm p-6\">\n\t\t<div class=\"space-y-1\">\n\t\t\t<h4 class=\"text-sm leading-none font-medium\">Component library</h4>\n\t\t\t<p class=\"text-sm text-muted-foreground\">\n\t\t\t\tAn open-source set of LiveView components.\n\t\t\t</p>\n\t\t</div>\n\t\t@ui.Separator(ui.SeparatorProps{Class: \"my-4\"})\n\t\t<div class=\"text-sm\">\n\t\t\tRead the docs, copy a component, make it yours.\n\t\t</div>\n\t</div>\n}\n",
+  "label": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorLabel() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"or\")})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Today\"), Align: \"start\"})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Total\"), Align: \"end\", Variant: \"dashed\"})\n\t\t@ui.Separator(ui.SeparatorProps{Label: separatorWords(\"Next step\"), Variant: \"fade\"})\n\t</div>\n}\n\ntempl separatorWords(text string) {\n\t{ text }\n}\n",
+  "lines": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorLines() {\n\t<div id=\"example\" class=\"grid w-full max-w-sm gap-6\">\n\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"dashed\"})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"dotted\"})\n\t\t@ui.Separator(ui.SeparatorProps{Variant: \"fade\"})\n\t\t<div class=\"flex h-6 items-center justify-center gap-6 text-sm\">\n\t\t\t<span>Home</span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Variant: \"dashed\"})\n\t\t\t<span>Reports</span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Variant: \"fade\"})\n\t\t\t<span>Sales</span>\n\t\t</div>\n\t</div>\n}\n",
+  "list": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorList() {\n\t<div id=\"example\" class=\"w-full max-w-sm text-sm\">\n\t\t<div>\n\t\t\t<div class=\"flex justify-between py-2\">\n\t\t\t\t<span>Goods</span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 24,000</span>\n\t\t\t</div>\n\t\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t\t<div class=\"flex justify-between py-2\">\n\t\t\t\t<span>Delivery</span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 3,000</span>\n\t\t\t</div>\n\t\t\t@ui.Separator(ui.SeparatorProps{})\n\t\t\t<div class=\"flex justify-between py-2 font-medium\">\n\t\t\t\t<span>Total</span>\n\t\t\t\t<span class=\"tabular-nums\">TZS 27,000</span>\n\t\t\t</div>\n\t\t</div>\n\t</div>\n}\n",
+  "menu": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorMenu() {\n\t<div id=\"example\" class=\"flex items-stretch gap-4 text-sm\">\n\t\t<div>\n\t\t\t<p class=\"font-medium\">Orders</p>\n\t\t\t<p class=\"text-muted-foreground\">Today's work</p>\n\t\t</div>\n\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Class: \"h-auto\"})\n\t\t<div>\n\t\t\t<p class=\"font-medium\">Stock</p>\n\t\t\t<p class=\"text-muted-foreground\">What is left</p>\n\t\t</div>\n\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\", Class: \"hidden h-auto sm:block\"})\n\t\t<div class=\"hidden sm:block\">\n\t\t\t<p class=\"font-medium\">Reports</p>\n\t\t\t<p class=\"text-muted-foreground\">Each week</p>\n\t\t</div>\n\t</div>\n}\n",
+  "rtl": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorRTL() {\n\t<div id=\"example\" dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm text-sm\">\n\t\t<p class=\"font-medium\">مركز المساعدة</p>\n\t\t<p class=\"text-muted-foreground\">إجابات قصيرة.</p>\n\t\t@ui.Separator(ui.SeparatorProps{Class: \"my-4\"})\n\t\t<p>اتصل بنا في أي وقت.</p>\n\t</div>\n}\n",
+  "semantic": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorSemantic() {\n\t<div id=\"example\" class=\"flex w-full max-w-sm flex-col gap-4 p-6 text-sm\">\n\t\t<p>Settings</p>\n\t\t@ui.Separator(ui.SeparatorProps{Semantic: true})\n\t\t<p>Account</p>\n\t\t<div class=\"flex h-5 items-center gap-4\">\n\t\t\t<span>Profile</span>\n\t\t\t@ui.Separator(ui.SeparatorProps{Semantic: true, Orientation: \"vertical\"})\n\t\t\t<span>Security</span>\n\t\t</div>\n\t</div>\n}\n",
+  "vertical": "package main\n\nimport \"github.com/algolab-cloud/mojaui/go/ui\"\n\ntempl separatorVertical() {\n\t<div id=\"example\" class=\"p-6\">\n\t\t<div class=\"flex h-5 items-center gap-4 text-sm\">\n\t\t\t<div>Blog</div>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\"})\n\t\t\t<div>Docs</div>\n\t\t\t@ui.Separator(ui.SeparatorProps{Orientation: \"vertical\"})\n\t\t\t<div>Source</div>\n\t\t</div>\n\t</div>\n}\n"
+ },
+ "parts": [
+  {
+   "name": "Separator",
+   "call": "Separator(p SeparatorProps)",
+   "doc": "Separator is a thin line that divides content, horizontal or vertical.",
+   "props": "SeparatorProps",
+   "fields": [
+    {
+     "name": "Label",
+     "type": "templ.Component",
+     "doc": "Label are the words in the line, which is horizontal then."
+    },
+    {
+     "name": "Orientation",
+     "type": "string",
+     "doc": "horizontal (default) or vertical."
+    },
+    {
+     "name": "Variant",
+     "type": "string",
+     "doc": "solid (default), dashed, dotted or fade."
+    },
+    {
+     "name": "Align",
+     "type": "string",
+     "doc": "where the words of a labelled separator stand: start, center (default) or end."
+    },
+    {
+     "name": "Semantic",
+     "type": "bool",
+     "doc": "Semantic sets role=\"separator\" and aria-orientation; by default the line is decorative (role=\"none\")."
+    },
+    {
+     "name": "Class",
+     "type": "string",
+     "doc": ""
+    },
+    {
+     "name": "Attrs",
+     "type": "templ.Attributes",
+     "doc": ""
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "funcs": []
+}

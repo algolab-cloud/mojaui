@@ -1,0 +1,113 @@
+package examples
+
+import (
+	"github.com/algolab-cloud/mojaui/go/ui"
+	"strconv"
+)
+
+func init() {
+	static("scroll_area/chat", scrollAreaChat)
+	static("scroll_area/edges", scrollAreaEdges)
+	static("scroll_area/images", scrollAreaImages)
+	static("scroll_area/rtl", scrollAreaRtl)
+	static("scroll_area/tags", scrollAreaTags)
+}
+
+templ scrollAreaChat() {
+	<div id="example" class="w-full max-w-sm rounded-xl border">
+		<p class="border-b px-4 py-3 text-sm font-medium">{ tr(ctx, "Call notes") }</p>
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-notes", Label: tr(ctx, "Call notes"), Class: "h-64"}) {
+			<ul class="grid gap-3 p-4 text-sm">
+				for n := 1; n <= 14; n++ {
+					<li class="flex justify-between gap-4">
+						<span>{ tr(ctx, "Asked about the delivery day") }</span>
+						<span class="text-muted-foreground tabular-nums">{ strconv.Itoa(n) }</span>
+					</li>
+				}
+			</ul>
+		}
+	</div>
+}
+
+templ scrollAreaEdges() {
+	<div id="example" class="grid w-full max-w-md gap-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-rows", Edges: "shadow", Class: "h-48 rounded-md border", Label: tr(ctx, "Orders"),
+		}) {
+			<ul class="divide-y px-4 text-sm">
+				for n := 1040; n <= 1056; n++ {
+					<li class="py-2">{ tr(ctx, "Order %{number}", "number", n) }</li>
+				}
+			</ul>
+		}
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "example-row", Orientation: "horizontal", Edges: "shadow", Scrollbar: "none", Label: tr(ctx, "Villages"),
+		}) {
+			<ul class="flex w-max gap-6 px-2 py-3 text-sm">
+				for n := 1; n <= 16; n++ {
+					<li>{ tr(ctx, "Village %{n}", "n", n) }</li>
+				}
+			</ul>
+		}
+	</div>
+}
+
+templ scrollAreaImages() {
+	{{
+		tiles := []struct{ name, color string }{
+			{tr(ctx, "Sunrise"), "bg-chart-1/40"},
+			{tr(ctx, "Market"), "bg-chart-2/40"},
+			{tr(ctx, "Harbour"), "bg-chart-3/40"},
+			{tr(ctx, "Savanna"), "bg-chart-4/40"},
+			{tr(ctx, "Mountain"), "bg-chart-5/40"},
+			{tr(ctx, "Coast"), "bg-accent"},
+		}
+	}}
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID:          "scroll-images",
+			Orientation: "horizontal",
+			Label:       tr(ctx, "Pictures"),
+			Class:       "w-96 max-w-full rounded-md border whitespace-nowrap",
+		}) {
+			<div class="flex w-max gap-4 p-4">
+				for _, tile := range tiles {
+					<figure class="shrink-0">
+						<div role="img" aria-label={ tile.name } class={ "h-40 w-32 rounded-md " + tile.color }></div>
+						<figcaption class="pt-2 text-xs text-muted-foreground">{ tile.name }</figcaption>
+					</figure>
+				}
+			</div>
+		}
+	</div>
+}
+
+templ scrollAreaRtl() {
+	{{ cities := []string{"دار السلام", "دودوما", "أروشا", "مبيا", "موانزا", "تانغا", "موروغورو", "كيغوما", "طابورا", "سينغيدا"} }}
+	<div id="example" dir="rtl" lang="ar">
+		@ui.ScrollArea(ui.ScrollAreaProps{ID: "example-list", Label: "المدن", Class: "h-56 w-48 rounded-md border"}) {
+			<ul class="p-4 text-sm">
+				for _, city := range cities {
+					<li class="border-b py-2">{ city }</li>
+				}
+			</ul>
+		}
+	</div>
+}
+
+templ scrollAreaTags() {
+	<div id="example" class="p-6">
+		@ui.ScrollArea(ui.ScrollAreaProps{
+			ID: "scroll-tags", Label: tr(ctx, "Release tags"), Class: "h-72 w-48 rounded-md border",
+		}) {
+			<div class="p-4">
+				<h2 class="mb-4 text-sm leading-none font-medium">{ tr(ctx, "Tags") }</h2>
+				<ul>
+					for n := 50; n >= 1; n-- {
+						<li class="border-b py-2 text-sm last:border-b-0">{ "v1.2.0-beta." + strconv.Itoa(n) }</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
+}

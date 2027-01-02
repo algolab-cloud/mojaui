@@ -1,0 +1,202 @@
+package ui
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"maps"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// ToggleGroupItem is one button inside a ToggleGroup.
+type ToggleGroupItem struct {
+	Value string
+	// Text is the button's plain text; use Content for richer markup.
+	Text    string
+	Content templ.Component
+	// Label is aria-label; required when Text is empty and Content is nil.
+	Label    string
+	Icon     string
+	Disabled bool
+	Class    string
+}
+
+// ToggleGroupProps describes a row of toggle buttons that share one value.
+type ToggleGroupProps struct {
+	ID string
+	// Type: single (default) or multiple.
+	Type string
+	// Value is the pressed item's value for Type "single".
+	Value string
+	// Values holds the pressed values for Type "multiple".
+	Values   []string
+	OnChange moja.JS
+	// Label is aria-label on the group.
+	Label string
+	// Variant: default or outline.
+	Variant string
+	// Size: default, sm or lg.
+	Size     string
+	Disabled bool
+	Items    []ToggleGroupItem
+	Class    string
+	Attrs    templ.Attributes
+}
+
+const (
+	toggleGroupItemBase = "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap " +
+		"transition-[color,background-color,box-shadow] duration-(--motion-fast) ease-enter hover:bg-muted hover:text-muted-foreground " +
+		"disabled:pointer-events-none disabled:opacity-50 " +
+		"data-disabled:pointer-events-none data-disabled:opacity-50 " +
+		"aria-invalid:border-destructive aria-invalid:ring-destructive/20 " +
+		"data-pressed:bg-accent data-pressed:text-accent-foreground " +
+		"dark:aria-invalid:ring-destructive/40 " +
+		"[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+
+	toggleGroupInGroup = "w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10 " +
+		"rounded-none shadow-none [ui-toggle:first-child>&]:rounded-s-md " +
+		"[ui-toggle:last-child>&]:rounded-e-md"
+
+	toggleGroupOutlineInGroup = "border-s-0 [ui-toggle:first-child>&]:border-s"
+)
+
+var (
+	toggleGroupVariants = map[string]string{
+		"default": "bg-transparent",
+		"outline": "border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground",
+	}
+	toggleGroupSizes = map[string]string{
+		"default": "h-9 min-w-9 px-2",
+		"sm":      "h-8 min-w-8 px-1.5",
+		"lg":      "h-10 min-w-10 px-2.5",
+	}
+)
+
+// ToggleGroup is a row of toggle buttons built on UI SDK's ui-toggle-group.
+func ToggleGroup(p ToggleGroupProps) templ.Component {
+	p.Type = or(p.Type, "single")
+	p.Variant = or(p.Variant, "default")
+	p.Size = or(p.Size, "default")
+	variantClass, okV := toggleGroupVariants[p.Variant]
+	sizeClass, okS := toggleGroupSizes[p.Size]
+	switch {
+	case p.ID == "":
+		return failed(errors.New("ToggleGroup: needs an ID"))
+	case p.Type != "single" && p.Type != "multiple":
+		return failed(fmt.Errorf("ToggleGroup %q: Type %q must be single or multiple", p.ID, p.Type))
+	case !okV:
+		return failed(fmt.Errorf("ToggleGroup %q: Variant %q must be default or outline", p.ID, p.Variant))
+	case !okS:
+		return failed(fmt.Errorf("ToggleGroup %q: Size %q must be default, sm or lg", p.ID, p.Size))
+	}
+	for _, item := range p.Items {
+		if item.Text == "" && item.Content == nil && item.Label == "" {
+			return failed(fmt.Errorf("ToggleGroup %q: item %q has no text, so it needs a Label", p.ID, item.Value))
+		}
+	}
+	pressed := toggleGroupPressed(p)
+	itemClasses := moja.CN(
+		toggleGroupItemBase,
+		variantClass,
+		sizeClass,
+		toggleGroupInGroup,
+		when(p.Variant == "outline", toggleGroupOutlineInGroup),
+	)
+	return toggleGroup(p, pressed, itemClasses)
+}
+
+func toggleGroupPressed(p ToggleGroupProps) []string {
+	if p.Type == "multiple" {
+		if len(p.Values) > 0 {
+			return p.Values
+		}
+		if p.Value != "" {
+			return []string{p.Value}
+		}
+		return []string{}
+	}
+	if p.Value != "" {
+		return []string{p.Value}
+	}
+	if len(p.Values) > 0 {
+		return []string{p.Values[0]}
+	}
+	return []string{}
+}
+
+func (p ToggleGroupProps) rootAttrs() templ.Attributes {
+	attrs := templ.Attributes{}
+	if p.Type == "single" {
+		attrs["data-moja-single"] = true
+	}
+	maps.Copy(attrs, p.Attrs)
+	return attrs
+}
+
+func (p ToggleGroupProps) remountKey() []any {
+	items := make([]any, len(p.Items))
+	for i, item := range p.Items {
+		items[i] = []any{item.Value, item.Label, item.Icon, item.Disabled, item.Class, item.Text}
+	}
+	return []any{p.Type, p.Variant, p.Size, p.Disabled, p.Label, p.Class, items}
+}
+
+func toggleGroupJSON(values []string) string {
+	b, _ := json.Marshal(values)
+	return string(b)
+}
+
+templ toggleGroup(p ToggleGroupProps, pressed []string, itemClasses string) {
+	@moja.Root(moja.RootProps{
+		ID:       p.ID,
+		Remount:  p.remountKey(),
+		Strategy: "ignore",
+		Value:    toggleGroupJSON(pressed),
+		OnChange: p.OnChange,
+		Class:    "contents",
+		Attrs:    p.rootAttrs(),
+	}) {
+		<ui-toggle-group
+			data-moja-el
+			id={ p.ID }
+			multiple?={ p.Type == "multiple" }
+			disabled?={ p.Disabled }
+			default-value={ strings.Join(pressed, ",") }
+			if p.Label != "" {
+				aria-label={ p.Label }
+			}
+			data-variant={ p.Variant }
+			data-size={ p.Size }
+			class={ moja.CN("group/toggle-group flex w-fit items-center rounded-md", p.Class) }
+		>
+			for _, item := range p.Items {
+				{{ isPressed := slices.Contains(pressed, item.Value) }}
+				<ui-toggle value={ item.Value } disabled?={ item.Disabled }>
+					<button
+						type="button"
+						if item.Label != "" {
+							aria-label={ item.Label }
+						}
+						aria-pressed={ strconv.FormatBool(isPressed) }
+						data-pressed?={ isPressed }
+						class={ moja.CN(itemClasses, item.Class) }
+					>
+						if item.Icon != "" {
+							<ui-toggle-icon>
+								@Icon(IconProps{Name: item.Icon})
+							</ui-toggle-icon>
+						}
+						if item.Content != nil {
+							@item.Content
+						} else if item.Text != "" {
+							{ item.Text }
+						}
+					</button>
+				</ui-toggle>
+			}
+		</ui-toggle-group>
+	}
+}

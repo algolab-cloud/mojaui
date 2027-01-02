@@ -1,0 +1,57 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["segmented"] = func(name string) templ.Component {
+		switch name {
+		case "tabs links none chosen":
+			return ui.SegmentedTabs(ui.SegmentedTabsProps{
+				Label: "Tabs",
+				Items: []ui.SegmentedItem{
+					{Value: "a", Label: "A", Patch: "?t=a"},
+					{Value: "b", Label: "B", Patch: "?t=b"},
+				},
+			})
+		case "tabs buttons with item rest":
+			return ui.SegmentedTabs(ui.SegmentedTabsProps{
+				Label:    "Mode",
+				Value:    "a",
+				OnChange: moja.Post("pick"),
+				Class:    "w-full",
+				Items: []ui.SegmentedItem{
+					{Value: "a", Label: "A", Attrs: templ.Attributes{"phx-value-view": "day"}},
+					{Value: "b", Label: "B"},
+				},
+			})
+		case "tabs empty":
+			return ui.SegmentedTabs(ui.SegmentedTabsProps{Label: "Empty"})
+		case "range none chosen":
+			return ui.RangeButtons(ui.RangeButtonsProps{
+				Label: "Range",
+				Class: "gap-2",
+				Items: []ui.SegmentedItem{
+					{Value: "1", Label: "1D"},
+					{Value: "7", Label: "7D"},
+				},
+			})
+		case "live dot custom label":
+			return ui.LiveDot(ui.LiveDotProps{Label: "Streaming"})
+		case "live dot bare default":
+			return ui.LiveDot(ui.LiveDotProps{})
+		case "live dot with text":
+			return segmentedLiveDotText()
+		default:
+			return nil
+		}
+	}
+}
+
+templ segmentedLiveDotText() {
+	@ui.LiveDot(ui.LiveDotProps{Class: "text-xs"}) {
+		Online
+	}
+}

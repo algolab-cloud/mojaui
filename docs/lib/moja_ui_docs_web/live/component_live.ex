@@ -6,6 +6,9 @@ defmodule MojaUIDocsWeb.ComponentLive do
   installation, the usage text, the other examples, the moduledoc with the class
   and gzipped size, the attribute and slot tables, and the keyboard table.
 
+  Above the first example the reader chooses LiveView or Go (`code_switch/1`).
+  Both are in the page; what has `data-edition` shows for that one alone.
+
   A name with no module, no registry entry and no example is a 404.
   """
   use MojaUIDocsWeb, :live_view
@@ -15,7 +18,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
   import MojaUIDocsWeb.ExampleFrame
 
   alias MojaUI.Components.Tabs
-  alias MojaUIDocs.{ComponentPage, Registry}
+  alias MojaUIDocs.{ComponentPage, GoEdition, Registry}
 
   @impl true
   def mount(%{"name" => name}, _session, socket) do
@@ -59,15 +62,39 @@ defmodule MojaUIDocsWeb.ComponentLive do
       >
         <div class="space-y-12">
           <section :if={@main} id="preview" aria-label={dgettext("docs", "Preview")}>
+            <.code_switch :if={@page.go?} id="edition-switch" class="mb-4" />
             <div id={"example-" <> @main.name}>
-              <.example_frame example={@main} query={@query} page={@current_path} />
+              <.example_frame example={@main} query={@query} page={@current_path} go={@page.go?} />
             </div>
           </section>
 
-          <.installation :if={@page.install?} page={@page} />
+          <section :if={@page.install?} id="install" class="scroll-m-20">
+            <.section_heading to="install">{dgettext("docs", "Installation")}</.section_heading>
+            <div data-edition={@page.go? && "liveview"}>
+              <.installation page={@page} />
+            </div>
+            <div :if={@page.go?} id="install-go" data-edition="go" class="mt-4 grid grid-cols-1 gap-4">
+              <.source id="install-go-command" code={GoEdition.command()} lang="bash" />
+              <p class="leading-7">
+                {dgettext(
+                  "docs",
+                  "Once for all components. What else an app needs, and how it answers events, is in the guide:"
+                )}
+                <.link navigate="/docs/go" class="font-medium underline underline-offset-4">
+                  {dgettext("docs", "Go and htmx")}
+                </.link>
+              </p>
+              <.source id="install-go-import" code={GoEdition.import()} lang="go" />
+            </div>
+          </section>
 
-          <section :if={@page.usage} id="usage-text">
-            <.markdown text={@page.usage} id="usage" />
+          <section :if={@page.usage} id="usage-text" class="space-y-10">
+            <div
+              :for={{part, i} <- Enum.with_index(@page.usage_parts)}
+              data-edition={@page.go? && part.edition}
+            >
+              <.markdown text={part.text} id={"usage-part-#{i}"} />
+            </div>
           </section>
 
           <section :if={@more != []} id="examples" class="scroll-m-20 space-y-10">
@@ -75,7 +102,13 @@ defmodule MojaUIDocsWeb.ComponentLive do
             <div :for={ex <- @more} id={"example-" <> ex.name} class="scroll-m-20">
               <.section_heading level={3} to={"example-" <> ex.name}>{ex.title}</.section_heading>
               <p :if={ex.description} class="mt-2 leading-7">{inline_markdown(ex.description)}</p>
-              <.example_frame example={ex} query={@query} page={@current_path} class="mt-4" />
+              <.example_frame
+                example={ex}
+                query={@query}
+                page={@current_path}
+                go={@page.go?}
+                class="mt-4"
+              />
             </div>
             <p :if={@page.gallery} id="gallery-link" class="leading-7">
               <.link navigate={@page.gallery} class="font-medium underline underline-offset-4">
@@ -111,11 +144,16 @@ defmodule MojaUIDocsWeb.ComponentLive do
             </dl>
           </section>
 
-          <section :if={@page.functions != []} id="api" class="scroll-m-20 space-y-8">
+          <section
+            :if={@page.functions != [] or @page.go != nil}
+            id="api"
+            class="scroll-m-20 space-y-8"
+          >
             <.section_heading to="api">{dgettext("docs", "API Reference")}</.section_heading>
             <div
               :for={{fun, info} <- @page.functions}
               id={"api-#{fun}"}
+              data-edition={@page.go? && "liveview"}
               class="scroll-m-20 space-y-3"
             >
               <.section_heading level={3} to={"api-#{fun}"} class="font-mono text-[0.9375rem]">
@@ -124,6 +162,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
               <.attr_table :if={info.attrs != []} id={"attrs-#{fun}"} attrs={info.attrs} />
               <.slot_table :if={info.slots != []} id={"slots-#{fun}"} slots={info.slots} />
             </div>
+            <.go_reference :if={@page.go} go={@page.go} />
           </section>
 
           <section :if={@page.keyboard} id="keyboard" class="scroll-m-20 space-y-4">
@@ -141,8 +180,7 @@ defmodule MojaUIDocsWeb.ComponentLive do
   # The command, or the same by hand: what it needs, its scripts and its source.
   defp installation(assigns) do
     ~H"""
-    <section id="install" class="scroll-m-20">
-      <.section_heading to="install">{dgettext("docs", "Installation")}</.section_heading>
+    <div>
       <Tabs.tabs :if={@page.source} id="install-tabs" value="command" class="mt-4 gap-4">
         <Tabs.tabs_list
           for="install-tabs"
@@ -172,7 +210,34 @@ defmodule MojaUIDocsWeb.ComponentLive do
             class="font-medium underline underline-offset-4"
           >{Registry.title(name)}</.link></span>.
       </p>
-    </section>
+    </div>
+    """
+  end
+
+  attr :go, :map, required: true
+
+  # The components, the types of their fields and the functions that help.
+  defp go_reference(assigns) do
+    ~H"""
+    <div
+      :for={part <- @go.parts ++ @go.types ++ @go.funcs}
+      id={"go-#{part.name}"}
+      data-edition="go"
+      class="scroll-m-20 space-y-3"
+    >
+      <.section_heading level={3} to={"go-#{part.name}"} class="font-mono text-[0.9375rem]">
+        ui.{part.name}
+      </.section_heading>
+      <p :if={part[:call]} class="font-mono text-xs leading-5 wrap-anywhere text-muted-foreground">
+        {part.call}
+      </p>
+      <p :if={part.doc != ""} class="text-sm leading-6">{inline_markdown(part.doc)}</p>
+      <.field_table
+        :if={part[:fields] not in [nil, []]}
+        id={"fields-#{part.name}"}
+        fields={part.fields}
+      />
+    </div>
     """
   end
 

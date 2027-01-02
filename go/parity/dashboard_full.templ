@@ -1,0 +1,138 @@
+package parity
+
+import (
+	"strconv"
+
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+type dashboardFullCaseRow struct {
+	id    int
+	name  string
+	total string
+}
+
+func init() {
+	items := []ui.SidebarNavItem{
+		{ID: "home", Label: "Home", Icon: "layout-dashboard", Href: "/home"},
+	}
+	secondary := []ui.SidebarNavItem{
+		{ID: "settings", Label: "Settings", Icon: "settings", Href: "/settings"},
+	}
+	rows := []dashboardFullCaseRow{
+		{id: 1, name: "A-1", total: "100"},
+		{id: 2, name: "A-2", total: "200"},
+	}
+	chart := &ui.DashboardFullChart{
+		Title:  "Orders",
+		Note:   "Daily",
+		XLabel: "Day",
+		Series: []ui.DashboardFullChartSeries{{Name: "Online", Color: "chart-1"}},
+		Data: []ui.DashboardFullChartPoint{
+			{Label: "01/07", Values: []any{12}},
+			{Label: "02/07", Values: []any{18}},
+		},
+	}
+
+	drawn["dashboard_full"] = func(name string) templ.Component {
+		switch name {
+		case "minimal without optional parts":
+			return dashboardFullCaseMinimal(items)
+		case "single-series chart, hidden column, and open detail sheet":
+			return dashboardFullCaseDetail(items, secondary, rows, chart)
+		case "filtered empty table shows filter empty title":
+			return dashboardFullCaseFilteredEmpty(items)
+		case "error state with retry":
+			return dashboardFullCaseError(items)
+		}
+		return nil
+	}
+}
+
+templ dashboardFullCaseText(s string) {
+	{ s }
+}
+
+templ dashboardFullCaseBody(r dashboardFullCaseRow) {
+	<p>Body { r.name }</p>
+}
+
+templ dashboardFullCaseFooter(r dashboardFullCaseRow) {
+	@ui.Button(ui.ButtonProps{Size: "sm"}) {
+		Save { r.name }
+	}
+}
+
+templ dashboardFullCaseMinimal(items []ui.SidebarNavItem) {
+	@ui.DashboardFull(ui.DashboardFullProps[dashboardFullCaseRow]{
+		ID:      "df1",
+		Items:   items,
+		Current: "home",
+	}) {
+		<p>Extra</p>
+	}
+}
+
+templ dashboardFullCaseDetail(
+	items []ui.SidebarNavItem,
+	secondary []ui.SidebarNavItem,
+	rows []dashboardFullCaseRow,
+	chart *ui.DashboardFullChart,
+) {
+	{{ detail := rows[0] }}
+	@ui.DashboardFull(ui.DashboardFullProps[dashboardFullCaseRow]{
+		ID:                 "df2",
+		Items:              items,
+		Secondary:          secondary,
+		Current:            "settings",
+		Title:              "Sales",
+		Chart:              chart,
+		Rows:               rows,
+		RowKey:             func(r dashboardFullCaseRow) string { return strconv.Itoa(r.id) },
+		RowID:              func(r dashboardFullCaseRow) any { return r.id },
+		Hidden:             []string{"total"},
+		OnColumn:           moja.Post("col"),
+		OnRow:              "open",
+		Detail:             &detail,
+		DetailOpen:         true,
+		OnDetailOpenChange: moja.Post("detail"),
+		DetailTitle:        "Order A-1",
+		DetailNote:         "Edit below",
+		NoCookie:           true,
+		NoShortcut:         true,
+		Columns: []ui.DataTableCol[dashboardFullCaseRow]{
+			{Label: "Order", Cell: func(r dashboardFullCaseRow) templ.Component { return dashboardFullCaseText(r.name) }},
+			{Key: "total", Label: "Total", Align: "end", Cell: func(r dashboardFullCaseRow) templ.Component { return dashboardFullCaseText(r.total) }},
+		},
+		DetailBody:   dashboardFullCaseBody,
+		DetailFooter: dashboardFullCaseFooter,
+	})
+}
+
+templ dashboardFullCaseFilteredEmpty(items []ui.SidebarNavItem) {
+	@ui.DashboardFull(ui.DashboardFullProps[dashboardFullCaseRow]{
+		ID:            "df3",
+		Items:         items,
+		Current:       "home",
+		Filter:        &ui.DashboardFullFilter{Name: "f[q]", Value: "none"},
+		OnFilter:      moja.Post("filter"),
+		OnClearSearch: moja.Post("clear"),
+		Columns: []ui.DataTableCol[dashboardFullCaseRow]{
+			{Label: "Order", Cell: func(r dashboardFullCaseRow) templ.Component { return dashboardFullCaseText(r.name) }},
+		},
+	})
+}
+
+templ dashboardFullCaseError(items []ui.SidebarNavItem) {
+	@ui.DashboardFull(ui.DashboardFullProps[dashboardFullCaseRow]{
+		ID:      "df4",
+		Items:   items,
+		Current: "home",
+		Error:   "Offline",
+		OnRetry: moja.Post("retry"),
+		Columns: []ui.DataTableCol[dashboardFullCaseRow]{
+			{Label: "Order", Cell: func(r dashboardFullCaseRow) templ.Component { return dashboardFullCaseText(r.name) }},
+		},
+	})
+}

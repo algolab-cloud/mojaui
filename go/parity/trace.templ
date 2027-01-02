@@ -1,0 +1,44 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["trace"] = func(name string) templ.Component {
+		switch name {
+		case "statuses":
+			return traceStatuses()
+		case "custom icon":
+			return traceCustomIcon()
+		case "collapsible":
+			return traceCollapsible()
+		}
+		return nil
+	}
+}
+
+templ traceStatuses() {
+	@ui.Trace(ui.TraceProps{Label: "Run", Class: "gap-3"}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: "Wait", Status: "pending"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Work", Status: "running", Icon: "terminal", Duration: "2 s"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Finished", Status: "done", Duration: "0.4 s"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Broke", Status: "error"})
+		@ui.TraceStep(ui.TraceStepProps{Title: "Left out", Status: "skipped"})
+	}
+}
+
+templ traceCustomIcon() {
+	@ui.Trace(ui.TraceProps{}) {
+		@ui.TraceStep(ui.TraceStepProps{Title: "Shell", Icon: "terminal", Class: "ps-2"})
+	}
+}
+
+templ traceCollapsible() {
+	@ui.Trace(ui.TraceProps{Label: "Nested"}) {
+		@ui.TraceStep(ui.TraceStepProps{ID: "s1", Title: "Closed", Content: traceBody("One")})
+		@ui.TraceStep(ui.TraceStepProps{ID: "s2", Title: "Open", Open: true, Content: traceBody("Two")})
+	}
+}
+
+templ traceBody(s string) {
+	{ s }
+}

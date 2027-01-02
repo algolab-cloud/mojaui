@@ -1,0 +1,97 @@
+package parity
+
+import (
+	"github.com/algolab-cloud/mojaui/go/moja"
+	"github.com/algolab-cloud/mojaui/go/ui"
+)
+
+func init() {
+	drawn["context_menu"] = func(name string) templ.Component {
+		switch name {
+		case "disabled trigger and placement":
+			return contextMenuPlacement()
+		case "checkbox and radio disabled":
+			return contextMenuOptions()
+		}
+		return nil
+	}
+}
+
+templ contextMenuPlacement() {
+	@ui.ContextMenu(ui.ContextMenuProps{
+		ID:           "cm",
+		OnOpenChange: moja.Post("toggled"),
+		RemountOn:    []any{"x"},
+		Class:        "inline-block",
+	}) {
+		@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{Disabled: true, TabIndex: "-1", Class: "p-4"}) {
+			Area
+		}
+		@ui.ContextMenuContent(ui.ContextMenuContentProps{
+			Side:        "top",
+			Align:       "end",
+			SideOffset:  6,
+			AlignOffset: -2,
+			Class:       "w-48",
+		}) {
+			@ui.ContextMenuGroup(ui.PartProps{Class: "py-1"}) {
+				@ui.ContextMenuLabel(ui.ContextMenuLabelProps{Inset: true}) {
+					Heading
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Href: "/home", Value: "home"}) {
+					Home
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Patch: "/next", Inset: true}) {
+					Next
+				}
+				@ui.ContextMenuItem(ui.ContextMenuItemProps{Href: "/file.txt", Disabled: true, Variant: "destructive"}) {
+					File
+				}
+			}
+			@ui.ContextMenuSeparator(ui.PartProps{})
+			@ui.ContextMenuSub(ui.PartProps{}) {
+				@ui.ContextMenuSubTrigger(ui.ContextMenuSubTriggerProps{Disabled: true}) {
+					More
+				}
+				@ui.ContextMenuSubContent(ui.ContextMenuSubContentProps{SideOffset: 4}) {
+					@ui.ContextMenuItem(ui.ContextMenuItemProps{}) {
+						Inner
+					}
+				}
+			}
+		}
+	}
+}
+
+templ contextMenuOptions() {
+	@ui.ContextMenu(ui.ContextMenuProps{
+		ID:    "cm-opts",
+		Attrs: ui.ContextMenuState(map[string]bool{"a": true}, map[string]string{"g": "one"}),
+	}) {
+		@ui.ContextMenuTrigger(ui.ContextMenuTriggerProps{}) {
+			Open
+		}
+		@ui.ContextMenuContent(ui.ContextMenuContentProps{}) {
+			@ui.ContextMenuCheckboxItem(ui.ContextMenuCheckboxItemProps{
+				Value:    "a",
+				Checked:  true,
+				Disabled: true,
+				OnChange: moja.Post("chg"),
+			}) {
+				Check A
+			}
+			@ui.ContextMenuRadioGroup(ui.ContextMenuRadioGroupProps{
+				Name:     "g",
+				Value:    "one",
+				OnChange: moja.Post("rad"),
+			}) {
+				@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "one"}) {
+					One
+				}
+				@ui.ContextMenuRadioItem(ui.ContextMenuRadioItemProps{Value: "two", Disabled: true}) {
+					Two
+				}
+			}
+		}
+	}
+}

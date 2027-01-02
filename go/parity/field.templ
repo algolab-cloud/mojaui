@@ -1,0 +1,42 @@
+package parity
+
+import "github.com/algolab-cloud/mojaui/go/ui"
+
+func init() {
+	drawn["field"] = func(name string) templ.Component {
+		switch name {
+		case "plain":
+			return inputField(ui.FieldProps{ID: "n", Name: "n", Label: "Name"}, "")
+		case "one error animated":
+			return inputField(ui.FieldProps{
+				ID: "n", Name: "n", Label: "Name", Errors: []string{"Too short"}, Animate: true, Disabled: true,
+			}, "")
+		case "above optional":
+			return inputField(ui.FieldProps{
+				ID: "n", Name: "n", Label: "Name", Description: "Help", DescriptionAbove: true, Mark: "optional",
+			}, "")
+		case "with select":
+			return selectField()
+		}
+		return inputField(ui.FieldProps{
+			ID: "email", Name: "email", Value: "a", Label: "Email", Description: "We never share it.",
+			Errors: []string{"Too short", "No @", "Too short"}, Mark: "required", Orientation: name,
+		}, "email")
+	}
+}
+
+templ inputField(p ui.FieldProps, kind string) {
+	@ui.Field(p) {
+		@ui.Input(ui.InputProps{Control: p.Control(), Type: kind})
+	}
+}
+
+templ selectField() {
+	{{ p := ui.FieldProps{ID: "m", Name: "m", Value: "b", Label: "Method", Errors: []string{"No"}} }}
+	@ui.Field(p) {
+		@ui.Select(ui.SelectProps{
+			Control: p.Control(),
+			Options: []ui.SelectOption{{Label: "A", Value: "a"}, {Label: "B", Value: "b"}},
+		})
+	}
+}
