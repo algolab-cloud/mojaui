@@ -14,6 +14,10 @@ defmodule MojaUIDocsWeb.ShowcaseChatTest do
   end
 
   # The conversation, once it is in `state`.
+  defp soon(check, tries \\ 50) do
+    check.() || (tries > 0 && Process.sleep(20) == :ok && soon(check, tries - 1))
+  end
+
   defp wait_for(id, state, tries \\ 200) do
     chat = PretendChat.read(id)
 
@@ -73,7 +77,8 @@ defmodule MojaUIDocsWeb.ShowcaseChatTest do
       ask(view, "Remind the customers who have not paid")
       id = chat_id(view)
       wait_for(id, :waiting)
-      assert has_element?(view, "[role=group] button", "Allow")
+      # The page hears of it a moment after the chat has it.
+      assert soon(fn -> has_element?(view, "[role=group] button", "Allow") end)
       assert has_element?(view, "[role=status]", "waits for your yes or no")
 
       PretendChat.allow(id, unquote(answer) == "yes")

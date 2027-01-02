@@ -1054,6 +1054,9 @@ msgstr ""
 msgid "A picture in place of the dot. Drag an end of a bar to make the project longer or shorter."
 msgstr ""
 
+msgid "A picture that is cut to size before it is uploaded: moved, zoomed, straightened, turned and flipped behind a frame."
+msgstr ""
+
 msgid "A picture with initials behind it for when it cannot load."
 msgstr ""
 
@@ -1175,6 +1178,12 @@ msgid "A required setting that is still off."
 msgstr ""
 
 msgid "A ring, dots, bars or a grid, in the same sizes and the colour of the text."
+msgstr ""
+
+msgid "A round part"
+msgstr ""
+
+msgid "A round picture"
 msgstr ""
 
 msgid "A round picture of a person, with initials that show when there is no picture or it fails to load."
@@ -1595,6 +1604,9 @@ msgid "A whole dashboard: figures with their change, a chart with a choice of ti
 msgstr ""
 
 msgid "A whole row can be a link."
+msgstr ""
+
+msgid "A wide part"
 msgstr ""
 
 msgid "A wide table scrolls sideways inside its box, not the page."
@@ -2188,6 +2200,9 @@ msgstr ""
 msgid "Any number can be pressed."
 msgstr ""
 
+msgid "Any shape"
+msgstr ""
+
 msgid "Anyone with the link can view."
 msgstr ""
 
@@ -2399,6 +2414,9 @@ msgid "At any time. The difference is added to your next bill."
 msgstr ""
 
 msgid "At least 12 characters."
+msgstr ""
+
+msgid "At least 200 by 200 pixels"
 msgstr ""
 
 msgid "At least 8 characters"
@@ -3340,6 +3358,9 @@ msgstr ""
 msgid "Choose a person"
 msgstr ""
 
+msgid "Choose a picture of your own. The sides and corners of the frame can be dragged, or pick a shape. It stays on this page."
+msgstr ""
+
 msgid "Choose a picture, paste it or drop it in. This page keeps no files, so it shows a sample in place of yours."
 msgstr ""
 
@@ -3755,6 +3776,9 @@ msgid "Country"
 msgstr ""
 
 msgid "Counts on closed groups"
+msgstr ""
+
+msgid "Cover"
 msgstr ""
 
 msgid "Cover picture"
@@ -4189,6 +4213,9 @@ msgstr ""
 msgid "Drag the ends of the strip to see fewer days."
 msgstr ""
 
+msgid "Drag the picture, bring it nearer, straighten or turn it. Only the part in the frame is uploaded."
+msgstr ""
+
 msgid "Dragging and arrow keys follow the reading direction."
 msgstr ""
 
@@ -4307,6 +4334,9 @@ msgid "Edit %{name}"
 msgstr ""
 
 msgid "Edit in place"
+msgstr ""
+
+msgid "Edit photo"
 msgstr ""
 
 msgid "Edit profile"
@@ -4742,6 +4772,9 @@ msgid "Fixed"
 msgstr ""
 
 msgid "Fixed text such as a currency or a domain stays in the box and is not typed."
+msgstr ""
+
+msgid "Flipped and tilted"
 msgstr ""
 
 msgid "Floating"
@@ -7204,6 +7237,9 @@ msgstr ""
 msgid "Nothing in the folder"
 msgstr ""
 
+msgid "Nothing is uploaded. The form gets where the frame is, and the server shows that part."
+msgstr ""
+
 msgid "Nothing matches your filters. Try fewer words, or clear them."
 msgstr ""
 
@@ -7490,6 +7526,9 @@ msgid "Only the links"
 msgstr ""
 
 msgid "Only the missed calls have stripes, so they stand out on paper too."
+msgstr ""
+
+msgid "Only the numbers"
 msgstr ""
 
 msgid "Only the rows near the view are in the page. Scroll, sort, choose, or move a parcel to another place."
@@ -9816,6 +9855,9 @@ msgstr ""
 msgid "Show total"
 msgstr ""
 
+msgid "Shown again"
+msgstr ""
+
 msgid "Shows how much of what an assistant can keep in mind is used."
 msgstr ""
 
@@ -11256,6 +11298,9 @@ msgstr ""
 msgid "The part was replaced and tested."
 msgstr ""
 
+msgid "The part you chose"
+msgstr ""
+
 msgid "The parts change sides. The area and the sliders keep their direction."
 msgstr ""
 
@@ -11763,6 +11808,9 @@ msgstr ""
 msgid "The whole page, with levels"
 msgstr ""
 
+msgid "The whole picture is kept, with the part that shows. Save writes the numbers."
+msgstr ""
+
 msgid "The whole row is the grip, and its button still works. The first one stays where it is."
 msgstr ""
 
@@ -12042,6 +12090,9 @@ msgstr ""
 msgid "Tools over the selection"
 msgstr ""
 
+msgid "Tools, lines and height"
+msgstr ""
+
 msgid "Tooltip"
 msgstr ""
 
@@ -12130,6 +12181,9 @@ msgid "Turn the beans every hour in the first three days."
 msgstr ""
 
 msgid "Turn this on to continue."
+msgstr ""
+
+msgid "Turned"
 msgstr ""
 
 msgid "Two"
@@ -13062,6 +13116,9 @@ msgstr ""
 msgid "With its value"
 msgstr ""
 
+msgid "With lines"
+msgstr ""
+
 msgid "With links to sources"
 msgstr ""
 
@@ -13126,6 +13183,9 @@ msgid "Without the corner button, Escape and the overlay still close it."
 msgstr ""
 
 msgid "Without the https://"
+msgstr ""
+
+msgid "Without tools"
 msgstr ""
 
 msgid "Words between two choices, or at the start of a new part of a list."
@@ -13350,6 +13410,9 @@ msgstr ""
 msgid "Your payment did not go through."
 msgstr ""
 
+msgid "Your photo"
+msgstr ""
+
 msgid "Your plan resets on the first."
 msgstr ""
 
@@ -13386,10 +13449,16 @@ msgstr ""
 msgid "Zoom, %{size}"
 msgstr ""
 
+msgid "`cropped_image` shows a part of one picture, from its numbers. There is no second file."
+msgstr ""
+
 msgid "`field` gives the name and the errors. The server counts as you write."
 msgstr ""
 
 msgid "`rich_text_content` writes the tags on the server: it needs no JavaScript and escapes every text."
+msgstr ""
+
+msgid "`tools` says which tools there are, `guides` when the lines show, and `stage_class` how high it is."
 msgstr ""
 
 msgid "`value` puts an earlier message back in the field."

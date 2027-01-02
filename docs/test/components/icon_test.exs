@@ -21,7 +21,8 @@ defmodule MojaUIDocs.Components.IconTest do
     calculator credit-card scroll-text settings log-out
     smile user star
     strikethrough code highlighter link unlink list list-ordered list-todo quote undo-2 redo-2 table text-align-start text-align-center text-align-end heading-1 heading-2 heading-3 pilcrow square-code
-    file-text file-spreadsheet image file-audio play pause download rotate-ccw upload
+    file-text file-spreadsheet image file-audio play pause download rotate-ccw rotate-ccw-square
+    flip-horizontal-2 crop upload
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
     shopping-cart terminal file-code square circle-dashed
@@ -38,8 +39,8 @@ defmodule MojaUIDocs.Components.IconTest do
     """)
   end
 
-  test "the list has 115 distinct names" do
-    assert length(@builtin) == 115
+  test "the list has 118 distinct names" do
+    assert length(@builtin) == 118
     assert @builtin == Enum.uniq(@builtin)
   end
 

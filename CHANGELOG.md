@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-163 registry entries (111 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1089 examples.
+164 registry entries (112 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1095 examples.
+
+### An image cropper
+
+- `image_cropper`, new: a picture is moved, zoomed, straightened, turned and flipped behind a frame, by pointer, two
+  fingers, wheel or keys, and only that part is uploaded, through a LiveView upload. Or it sends only the numbers,
+  which `read/1` checks and `cropped_image` shows. `icon`: `crop`, `flip-horizontal-2` and `rotate-ccw-square`.
 
 ### A planning board
 

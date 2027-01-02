@@ -315,6 +315,9 @@ msgstr "Safu zote"
 msgid "And %{count} more"
 msgstr "Na nyingine %{count}"
 
+msgid "Another picture"
+msgstr "Picha nyingine"
+
 msgid "Any of these"
 msgstr "Yoyote kati ya hizi"
 
@@ -471,11 +474,17 @@ msgstr "Chagua ujumbe uusome hapa."
 msgid "Choose a new password"
 msgstr "Chagua nenosiri jipya"
 
+msgid "Choose a picture"
+msgstr "Chagua picha"
+
 msgid "Choose a slide"
 msgstr "Chagua slaidi"
 
 msgid "Choose files"
 msgstr "Chagua faili"
+
+msgid "Choose one picture."
+msgstr "Chagua picha moja."
 
 msgid "Clear"
 msgstr "Futa"
@@ -654,6 +663,9 @@ msgstr "Ujumbe wa barua pepe"
 msgid "Easy to read"
 msgstr "Rahisi kusoma"
 
+msgid "Edit"
+msgstr "Hariri"
+
 msgid "Egypt"
 msgstr "Misri"
 
@@ -726,6 +738,12 @@ msgstr "Kamilisha tarehe."
 msgid "Finish the time."
 msgstr "Kamilisha saa."
 
+msgid "Flip"
+msgstr "Geuza"
+
+msgid "Flipped"
+msgstr "Imegeuzwa"
+
 msgid "Fold %{label}"
 msgstr "Kunja %{label}"
 
@@ -758,6 +776,9 @@ msgstr "Iju"
 
 msgid "France"
 msgstr "Ufaransa"
+
+msgid "Free"
+msgstr "Bure"
 
 msgid "Free times of %{name}"
 msgstr "Nafasi za %{name}"
@@ -1172,6 +1193,9 @@ msgstr "Si lazima"
 msgid "Options"
 msgstr "Chaguo"
 
+msgid "Original"
+msgstr "Ya asili"
+
 msgid "PDF"
 msgstr "PDF"
 
@@ -1463,8 +1487,14 @@ msgstr "Septemba"
 msgid "Settings"
 msgstr "Mipangilio"
 
+msgid "Shape of the frame"
+msgstr "Umbo la fremu"
+
 msgid "Share of the first stage"
 msgstr "Sehemu ya hatua ya kwanza"
+
+msgid "Shift and the arrow keys change the size of the frame."
+msgstr "Shift na vitufe vya mishale vinabadilisha ukubwa wa fremu."
 
 msgid "Shift and the arrow keys move it. Alt, Shift and the arrow keys change its end."
 msgstr "Shift na vitufe vya mishale huisogeza. Alt, Shift na vitufe vya mishale hubadilisha mwisho wake."
@@ -1538,6 +1568,9 @@ msgstr "Lahajedwali"
 msgid "Stage"
 msgstr "Hatua"
 
+msgid "Start again"
+msgstr "Anza tena"
+
 msgid "Starts before %{label} has ended"
 msgstr "Inaanza kabla ya %{label} kuisha"
 
@@ -1549,6 +1582,9 @@ msgstr "Simamisha"
 
 msgid "Stop the slides"
 msgstr "Simamisha slaidi"
+
+msgid "Straighten"
+msgstr "Nyoosha"
 
 msgid "Strikethrough"
 msgstr "Mstari wa kukata"
@@ -1622,6 +1658,9 @@ msgstr "Msimbo huo wa nchi haumo kwenye orodha."
 msgid "That date does not exist."
 msgstr "Tarehe hiyo haipo."
 
+msgid "The arrow keys move the picture. Plus and minus change how near it is."
+msgstr "Vitufe vya mishale vinasogeza picha. Jumlisha na kutoa vinaileta karibu au mbali."
+
 msgid "The chart could not be drawn because the chart library is not loaded."
 msgstr "Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."
 
@@ -1631,11 +1670,26 @@ msgstr "Muunganisho ulipotea. Chagua faili tena."
 msgid "The next rows did not load."
 msgstr "Safu zinazofuata hazikupakiwa."
 
+msgid "The part you chose"
+msgstr "Sehemu uliyochagua"
+
+msgid "The part you chose is ready."
+msgstr "Sehemu uliyochagua iko tayari."
+
+msgid "The picture could not be uploaded. Try again."
+msgstr "Picha haikupakiwa. Jaribu tena."
+
+msgid "The picture is too large."
+msgstr "Picha ni kubwa mno."
+
 msgid "The target of %{target} is reached"
 msgstr "Lengo la %{target} limefikiwa"
 
 msgid "The upload failed"
 msgstr "Upakiaji umeshindikana"
+
+msgid "The whole picture again"
+msgstr "Picha yote tena"
 
 msgid "This is not an address."
 msgstr "Hii si anwani."
@@ -1643,11 +1697,23 @@ msgstr "Hii si anwani."
 msgid "This kind of file is not allowed"
 msgstr "Aina hii ya faili hairuhusiwi"
 
+msgid "This kind of picture is not accepted."
+msgstr "Aina hii ya picha haikubaliwi."
+
 msgid "This link no longer works"
 msgstr "Kiungo hiki hakifanyi kazi tena"
 
 msgid "This month"
 msgstr "Mwezi huu"
+
+msgid "This picture cannot be cut here."
+msgstr "Picha hii haiwezi kukatwa hapa."
+
+msgid "This picture cannot be opened. Choose another one."
+msgstr "Picha hii haifunguki. Chagua nyingine."
+
+msgid "This picture is too small. It must be at least {width} by {height} pixels."
+msgstr "Picha hii ni ndogo mno. Lazima iwe angalau pikseli {width} kwa {height}."
 
 msgid "This sound could not be played"
 msgstr "Sauti hii haikuweza kuchezwa"
@@ -1720,6 +1786,12 @@ msgstr "Jumanne"
 msgid "Turkey"
 msgstr "Uturuki"
 
+msgid "Turn left"
+msgstr "Zungusha kushoto"
+
+msgid "Turned to the left"
+msgstr "Imezungushwa kushoto"
+
 msgid "Two-step check"
 msgstr "Uthibitisho wa hatua mbili"
 
@@ -1768,11 +1840,17 @@ msgstr "Imepanda %{change}"
 msgid "Up to %{size}"
 msgstr "Hadi %{size}"
 
+msgid "Upload"
+msgstr "Pakia"
+
 msgid "Uploading %{name}"
 msgstr "Inapakia %{name}"
 
 msgid "Use another email"
 msgstr "Tumia barua pepe nyingine"
+
+msgid "Use this part"
+msgstr "Tumia sehemu hii"
 
 msgid "Value"
 msgstr "Thamani"
@@ -1879,6 +1957,9 @@ msgstr "Nenosiri lako limebadilishwa"
 msgid "Zambia"
 msgstr "Zambia"
 
+msgid "Zoom"
+msgstr "Kukuza"
+
 msgid "after %{labels}"
 msgstr "baada ya %{labels}"
 
@@ -1942,8 +2023,14 @@ msgstr "au"
 msgid "or drop it here"
 msgstr "au iangushe hapa"
 
+msgid "or drop it here, or paste it"
+msgstr "au iachie hapa, au ibandike"
+
 msgid "or drop them here"
 msgstr "au ziangushe hapa"
+
+msgid "picture in a frame"
+msgstr "picha kwenye fremu"
 
 msgid "planned %{dates}"
 msgstr "ilipangwa %{dates}"
@@ -1989,3 +2076,6 @@ msgstr "{name} imehifadhiwa. Safu: {rows}."
 
 msgid "{name} is taken at that time."
 msgstr "{name} ina kazi wakati huo."
+
+msgid "{width} by {height} pixels, zoom {zoom} percent"
+msgstr "Pikseli {width} kwa {height}, ukuzaji asilimia {zoom}"

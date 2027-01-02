@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
+### Kikata picha
+
+- [image_cropper](/components/image_cropper) ni mpya: sogeza, kuza, nyoosha, zungusha na geuza picha nyuma ya fremu ya duara au mraba. Sehemu hiyo tu inapakiwa. Au tunza picha yote na uhifadhi namba tu, ambazo `cropped_image` inazionyesha
+
 ### Ubao wa kupangia
 
 - [scheduler](/components/scheduler) ni mpya: watu, vyumba au magari kwenye safu na muda kwa upana. Buruta kazi kutoka kwenye orodha hadi kwenye safu, ihamishe, irefushe, au chora mpya, kwa kipanya, kidole au vitufe. Inajua saa za kazi, likizo na safu imejaa kiasi gani, na seva ina neno la mwisho

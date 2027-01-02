@@ -1066,6 +1066,9 @@ msgstr "Picha inashikiliwa kwa 16 kwa 9 wakati inapakia, ili ukurasa usiruke."
 msgid "A picture in place of the dot. Drag an end of a bar to make the project longer or shorter."
 msgstr "Picha badala ya nukta. Buruta mwisho wa pau kuurefusha au kuufupisha mradi."
 
+msgid "A picture that is cut to size before it is uploaded: moved, zoomed, straightened, turned and flipped behind a frame."
+msgstr "Picha inayokatwa kabla ya kupakiwa: inasogezwa, inakuzwa, inanyooshwa, inazungushwa na kugeuzwa nyuma ya fremu."
+
 msgid "A picture with initials behind it for when it cannot load."
 msgstr "Picha yenye herufi za mwanzo nyuma yake kwa wakati haiwezi kupakia."
 
@@ -1191,6 +1194,12 @@ msgstr "Mpangilio wa lazima ambao bado umezimwa."
 
 msgid "A ring, dots, bars or a grid, in the same sizes and the colour of the text."
 msgstr "Pete, nukta, paa au gridi, kwa ukubwa ule ule na rangi ya maandishi."
+
+msgid "A round part"
+msgstr "Sehemu ya duara"
+
+msgid "A round picture"
+msgstr "Picha ya duara"
 
 msgid "A round picture of a person, with initials that show when there is no picture or it fails to load."
 msgstr "Picha ya duara ya mtu, yenye herufi za kwanza zinazoonekana pale ambapo hakuna picha au haikupakia."
@@ -1614,6 +1623,9 @@ msgstr "Dashibodi kamili: takwimu na mabadiliko yake, chati yenye chaguo la muda
 
 msgid "A whole row can be a link."
 msgstr "Safu nzima inaweza kuwa kiungo."
+
+msgid "A wide part"
+msgstr "Sehemu pana"
 
 msgid "A wide table scrolls sideways inside its box, not the page."
 msgstr "Jedwali pana linasogea kando ndani ya kisanduku chake, si ukurasa."
@@ -2206,6 +2218,9 @@ msgstr "Ngazi yoyote, na ukubwa"
 msgid "Any number can be pressed."
 msgstr "Vyovyote vinaweza kubonyezwa."
 
+msgid "Any shape"
+msgstr "Umbo lolote"
+
 msgid "Anyone with the link can view."
 msgstr "Yeyote mwenye kiungo anaweza kutazama."
 
@@ -2418,6 +2433,9 @@ msgstr "Wakati wowote. Tofauti huongezwa kwenye bili inayofuata."
 
 msgid "At least 12 characters."
 msgstr "Angalau herufi 12."
+
+msgid "At least 200 by 200 pixels"
+msgstr "Angalau pikseli 200 kwa 200"
 
 msgid "At least 8 characters"
 msgstr "Angalau herufi 8"
@@ -3358,6 +3376,9 @@ msgstr "Chagua tunda"
 msgid "Choose a person"
 msgstr "Chagua mtu"
 
+msgid "Choose a picture of your own. The sides and corners of the frame can be dragged, or pick a shape. It stays on this page."
+msgstr "Chagua picha yako mwenyewe. Pande na pembe za fremu zinaburutwa, au chagua umbo. Inabaki kwenye ukurasa huu."
+
 msgid "Choose a picture, paste it or drop it in. This page keeps no files, so it shows a sample in place of yours."
 msgstr "Chagua picha, ibandike au iburute hapa. Ukurasa huu hauhifadhi faili, kwa hiyo unaonyesha picha ya mfano badala ya yako."
 
@@ -3774,6 +3795,9 @@ msgstr "Nchi"
 
 msgid "Counts on closed groups"
 msgstr "Idadi kwenye makundi yaliyofungwa"
+
+msgid "Cover"
+msgstr "Jalada"
 
 msgid "Cover picture"
 msgstr "Picha ya jalada"
@@ -4207,6 +4231,9 @@ msgstr "Buruta juu ya muda ulio wazi, au shikilia Shift na ubonyeze vitufe vya m
 msgid "Drag the ends of the strip to see fewer days."
 msgstr "Buruta ncha za ukanda kuona siku chache."
 
+msgid "Drag the picture, bring it nearer, straighten or turn it. Only the part in the frame is uploaded."
+msgstr "Buruta picha, ilete karibu, inyooshe au izungushe. Sehemu iliyo kwenye fremu tu inapakiwa."
+
 msgid "Dragging and arrow keys follow the reading direction."
 msgstr "Kuburuta na vitufe vya mishale vinafuata mwelekeo wa kusoma."
 
@@ -4326,6 +4353,9 @@ msgstr "Hariri %{name}"
 
 msgid "Edit in place"
 msgstr "Hariri papo hapo"
+
+msgid "Edit photo"
+msgstr "Hariri picha"
 
 msgid "Edit profile"
 msgstr "Hariri wasifu"
@@ -4761,6 +4791,9 @@ msgstr "Haihamishiki"
 
 msgid "Fixed text such as a currency or a domain stays in the box and is not typed."
 msgstr "Maandishi ya kudumu kama sarafu au kikoa yanabaki ndani ya umbo bila kuandikwa."
+
+msgid "Flipped and tilted"
+msgstr "Imegeuzwa na kuinamishwa"
 
 msgid "Floating"
 msgstr "Inayoelea"
@@ -7222,6 +7255,9 @@ msgstr "Bado hujachagua chochote"
 msgid "Nothing in the folder"
 msgstr "Hakuna kitu kwenye folda"
 
+msgid "Nothing is uploaded. The form gets where the frame is, and the server shows that part."
+msgstr "Hakuna kinachopakiwa. Fomu inapata mahali fremu ilipo, na seva inaonyesha sehemu hiyo."
+
 msgid "Nothing matches your filters. Try fewer words, or clear them."
 msgstr "Hakuna kinacholingana na vichujio vyako. Jaribu maneno machache, au viondoe."
 
@@ -7509,6 +7545,9 @@ msgstr "Viungo tu"
 
 msgid "Only the missed calls have stripes, so they stand out on paper too."
 msgstr "Simu zilizokosa pekee zina milia, hivyo huonekana hata kwenye karatasi."
+
+msgid "Only the numbers"
+msgstr "Namba tu"
 
 msgid "Only the rows near the view are in the page. Scroll, sort, choose, or move a parcel to another place."
 msgstr "Safu zilizo karibu na zinazoonekana tu ndizo zimo kwenye ukurasa. Sogeza, panga, chagua, au hamisha kifurushi mahali pengine."
@@ -9834,6 +9873,9 @@ msgstr "Onyesha arifa"
 msgid "Show total"
 msgstr "Onyesha jumla"
 
+msgid "Shown again"
+msgstr "Inaonyeshwa tena"
+
 msgid "Shows how much of what an assistant can keep in mind is used."
 msgstr "Huonyesha kiasi kilichotumika cha kile ambacho msaidizi anaweza kukumbuka."
 
@@ -11274,6 +11316,9 @@ msgstr "Kifurushi kimeondoka asubuhi."
 msgid "The part was replaced and tested."
 msgstr "Kifaa kilibadilishwa na kujaribiwa."
 
+msgid "The part you chose"
+msgstr "Sehemu uliyochagua"
+
 msgid "The parts change sides. The area and the sliders keep their direction."
 msgstr "Sehemu zinabadilishana pande. Eneo na vitelezi vinabaki na mwelekeo wao."
 
@@ -11781,6 +11826,9 @@ msgstr "Kundi zima au kipengee kimoja kinaweza kuzimwa."
 msgid "The whole page, with levels"
 msgstr "Ukurasa mzima, wenye ngazi"
 
+msgid "The whole picture is kept, with the part that shows. Save writes the numbers."
+msgstr "Picha yote inatunzwa, pamoja na sehemu inayoonekana. Hifadhi inaandika namba."
+
 msgid "The whole row is the grip, and its button still works. The first one stays where it is."
 msgstr "Safu nzima ni kishikio, na kitufe chake bado kinafanya kazi. Ya kwanza inabaki palepale."
 
@@ -12060,6 +12108,9 @@ msgstr "Zana"
 msgid "Tools over the selection"
 msgstr "Zana juu ya ulichochagua"
 
+msgid "Tools, lines and height"
+msgstr "Zana, mistari na urefu"
+
 msgid "Tooltip"
 msgstr "Kidokezo"
 
@@ -12149,6 +12200,9 @@ msgstr "Geuza buni kila saa kwa siku tatu za kwanza."
 
 msgid "Turn this on to continue."
 msgstr "Washa hii ili kuendelea."
+
+msgid "Turned"
+msgstr "Imezungushwa"
 
 msgid "Two"
 msgstr "Mbili"
@@ -13080,6 +13134,9 @@ msgstr "Pamoja na aikoni"
 msgid "With its value"
 msgstr "Pamoja na thamani yake"
 
+msgid "With lines"
+msgstr "Yenye mistari"
+
 msgid "With links to sources"
 msgstr "Pamoja na viungo vya vyanzo"
 
@@ -13145,6 +13202,9 @@ msgstr "Bila kitufe cha kona, Escape na kubofya nje bado vinalifunga."
 
 msgid "Without the https://"
 msgstr "Bila https://"
+
+msgid "Without tools"
+msgstr "Bila zana"
 
 msgid "Words between two choices, or at the start of a new part of a list."
 msgstr "Maneno kati ya chaguo mbili, au mwanzoni mwa sehemu mpya ya orodha."
@@ -13368,6 +13428,9 @@ msgstr "Maandishi yako mwenyewe"
 msgid "Your payment did not go through."
 msgstr "Malipo yako hayakupita."
 
+msgid "Your photo"
+msgstr "Picha yako"
+
 msgid "Your plan resets on the first."
 msgstr "Kifurushi kinaanza upya tarehe moja."
 
@@ -13404,11 +13467,17 @@ msgstr "Punguza"
 msgid "Zoom, %{size}"
 msgstr "Ukuzaji, %{size}"
 
+msgid "`cropped_image` shows a part of one picture, from its numbers. There is no second file."
+msgstr "`cropped_image` inaonyesha sehemu ya picha moja, kwa namba zake. Hakuna faili la pili."
+
 msgid "`field` gives the name and the errors. The server counts as you write."
 msgstr "`field` hutoa jina na makosa. Seva huhesabu unapoandika."
 
 msgid "`rich_text_content` writes the tags on the server: it needs no JavaScript and escapes every text."
 msgstr "`rich_text_content` huandika lebo kwenye seva: haihitaji JavaScript na hulinda kila maandishi."
+
+msgid "`tools` says which tools there are, `guides` when the lines show, and `stage_class` how high it is."
+msgstr "`tools` inasema zana zipi zipo, `guides` mistari inaonekana lini, na `stage_class` ina urefu gani."
 
 msgid "`value` puts an earlier message back in the field."
 msgstr "`value` hurudisha ujumbe wa awali kwenye sehemu ya kuandikia."

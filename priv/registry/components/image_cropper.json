@@ -1,0 +1,11 @@
+{
+  "name": "image_cropper",
+  "class": "b",
+  "description": "A picture that is cut to size before it is uploaded: moved, zoomed, straightened, turned and flipped behind a frame.",
+  "depends_on": ["button", "icon", "progress", "slider"],
+  "js": [],
+  "sdk_strategy": null,
+  "examples": ["avatar", "free", "dialog", "numbers", "looks", "show"],
+  "since": "0.1.0",
+  "changed_in": []
+}

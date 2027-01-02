@@ -46,7 +46,8 @@ defmodule MojaUI.Components.Icon do
     calculator credit-card scroll-text settings log-out
     smile user star
     strikethrough code highlighter link unlink list list-ordered list-todo quote undo-2 redo-2 table text-align-start text-align-center text-align-end heading-1 heading-2 heading-3 pilcrow square-code
-    file-text file-spreadsheet image file-audio play pause download rotate-ccw upload
+    file-text file-spreadsheet image file-audio play pause download rotate-ccw rotate-ccw-square
+    flip-horizontal-2 crop upload
     house folder file send archive trash-2 columns-3 key-round lock
     palette globe life-buoy chart-column package reply sparkles building-2
     shopping-cart terminal file-code square circle-dashed
@@ -941,6 +942,38 @@ defmodule MojaUI.Components.Icon do
       <path d="M12 15V3" />
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <path d="m7 10 5 5 5-5" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "crop"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+      <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "flip-horizontal-2"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="m3 7 5 5-5 5V7" />
+      <path d="m21 7-5 5 5 5V7" />
+      <path d="M12 20v2" />
+      <path d="M12 14v2" />
+      <path d="M12 8v2" />
+      <path d="M12 2v2" />
+    </.lucide>
+    """
+  end
+
+  defp svg(%{name: "rotate-ccw-square"} = assigns) do
+    ~H"""
+    <.lucide class={@classes} {@rest}>
+      <path d="M20 9V7a2 2 0 0 0-2-2h-6" />
+      <path d="m15 2-3 3 3 3" />
+      <path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" />
     </.lucide>
     """
   end

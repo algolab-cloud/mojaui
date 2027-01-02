@@ -2460,7 +2460,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "672cbcc35419f69aa32a121b172cc6e7b96fd3d3cb3d86d84872709ee5a726bf"
+      "sha256": "f29e730849e62e22ff21b4175a4b63357f4311b500e13fd87710e752c1d61d9a"
     },
     {
       "name": "icon_tile",
@@ -2485,6 +2485,67 @@
       "since": "0.1.0",
       "changed_in": [],
       "sha256": "e11cdf2441e55671d029445c1a75a7b719d95d734f3f2e84dacd40842677b09e"
+    },
+    {
+      "name": "image_cropper",
+      "class": "b",
+      "description": "A picture that is cut to size before it is uploaded: moved, zoomed, straightened, turned and flipped behind a frame.",
+      "files": [
+        "components/image_cropper.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "progress",
+        "slider"
+      ],
+      "js": [],
+      "js_gz_kb": null,
+      "sdk_strategy": null,
+      "examples": [
+        "avatar",
+        "free",
+        "dialog",
+        "numbers",
+        "looks",
+        "show"
+      ],
+      "gettext": [
+        "Another picture",
+        "Cancel",
+        "Choose a picture",
+        "Choose one picture.",
+        "Edit",
+        "Flip",
+        "Flipped",
+        "Free",
+        "Original",
+        "Shape of the frame",
+        "Shift and the arrow keys change the size of the frame.",
+        "Start again",
+        "Straighten",
+        "The arrow keys move the picture. Plus and minus change how near it is.",
+        "The part you chose",
+        "The part you chose is ready.",
+        "The picture could not be uploaded. Try again.",
+        "The picture is too large.",
+        "The whole picture again",
+        "This kind of picture is not accepted.",
+        "This picture cannot be cut here.",
+        "This picture cannot be opened. Choose another one.",
+        "This picture is too small. It must be at least {width} by {height} pixels.",
+        "Turn left",
+        "Turned to the left",
+        "Upload",
+        "Use this part",
+        "Zoom",
+        "or drop it here, or paste it",
+        "picture in a frame",
+        "{width} by {height} pixels, zoom {zoom} percent"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "bf893d079c3d9629d9e3233c6ab8dbd84fee375154a43dde0685da6ab4256aa2"
     },
     {
       "name": "inline_citation",

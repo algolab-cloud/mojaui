@@ -8,6 +8,10 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 {{components}} components, {{blocks}} blocks and {{widgets}} widgets.
 
+### An image cropper
+
+- [image_cropper](/components/image_cropper) is new: move, zoom, straighten, turn and flip a picture behind a round or a square frame. Only that part is uploaded. Or keep the whole picture and store only the numbers, which `cropped_image` shows
+
 ### A planning board
 
 - [scheduler](/components/scheduler) is new: people, rooms or vehicles in rows and time across. Drag a job from the list into a row, move it, make it longer, or draw a new one, by pointer, touch or keys. It knows working hours, leave and how much of a row is booked, and the server has the last word
