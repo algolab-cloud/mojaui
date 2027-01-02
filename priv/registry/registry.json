@@ -1810,6 +1810,70 @@
       "sha256": "3c30bd0b2c807c682c9b5129ec1de5e1df6ee0b14be0a457e0d25c62ca5b36c6"
     },
     {
+      "name": "emoji_picker",
+      "class": "b",
+      "description": "All emoji with search, groups, skin tones and your own pictures, a button that opens them, and reactions with their counts.",
+      "files": [
+        "components/emoji_picker.ex"
+      ],
+      "depends_on": [
+        "button",
+        "icon",
+        "popover"
+      ],
+      "js": [
+        "emoji"
+      ],
+      "js_gz_kb": 59.7,
+      "sdk_strategy": null,
+      "examples": [
+        "basic",
+        "message",
+        "reactions",
+        "field",
+        "custom",
+        "looks"
+      ],
+      "gettext": [
+        "%{count} person",
+        "Activities",
+        "Add a reaction",
+        "All emoji",
+        "Animals and nature",
+        "Choose an emoji",
+        "Clear the search",
+        "Dark skin tone",
+        "Emoji",
+        "Flags",
+        "Food and drink",
+        "Found",
+        "Groups of emoji",
+        "Light skin tone",
+        "Medium skin tone",
+        "Medium-dark skin tone",
+        "Medium-light skin tone",
+        "No emoji found",
+        "No skin tone",
+        "Objects",
+        "Often used",
+        "Our own",
+        "People and body",
+        "Reactions",
+        "Search emoji",
+        "Skin tone",
+        "Smileys and feelings",
+        "Symbols",
+        "The emoji could not be loaded.",
+        "Travel and places",
+        "Used last",
+        "{count} found",
+        "{name} chosen"
+      ],
+      "since": "0.1.0",
+      "changed_in": [],
+      "sha256": "b56582fa22327a8bf772a2484d2b92ca92785c875820297ea394c205e9f193e6"
+    },
+    {
       "name": "empty",
       "class": "a",
       "description": "What to show when a list or a page has nothing in it yet: an icon, a title, a line of text and an action.",
@@ -2460,7 +2524,7 @@
       "gettext": [],
       "since": "0.1.0",
       "changed_in": [],
-      "sha256": "f29e730849e62e22ff21b4175a4b63357f4311b500e13fd87710e752c1d61d9a"
+      "sha256": "73bc2b9f091cd475b11d0c5b108c09245340f713692fd90ef7d57b8bde1fa2db"
     },
     {
       "name": "icon_tile",

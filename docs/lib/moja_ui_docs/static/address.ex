@@ -101,7 +101,7 @@ defmodule MojaUIDocs.Static.Address do
   def html(html, where) do
     html
     |> replace(
-      ~r/( (?:href|src|action|poster|data-markdown|data-echarts|data-rich-text)=")(\/[^"]*)/,
+      ~r/( (?:href|src|action|poster|data-markdown|data-echarts|data-rich-text|data-emoji)=")(\/[^"]*)/,
       fn _, before, address -> before <> escaped(address, where) end
     )
     |> replace(~r/(&quot;(?:href|src)&quot;:&quot;)(\/.*?)(?=&quot;)/, fn _, before, address ->

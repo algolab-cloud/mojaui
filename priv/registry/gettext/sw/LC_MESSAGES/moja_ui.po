@@ -41,6 +41,11 @@ msgstr "herufi %{count} kati ya %{limit}"
 msgid "%{count} of %{total} met"
 msgstr "Masharti %{count} kati ya %{total} yametimizwa"
 
+msgid "%{count} person"
+msgid_plural "%{count} people"
+msgstr[0] "Mtu %{count}"
+msgstr[1] "Watu %{count}"
+
 msgid "%{count} results"
 msgstr "Matokeo %{count}"
 
@@ -261,11 +266,17 @@ msgstr "Vitendo"
 msgid "Actions on the selected rows"
 msgstr "Vitendo kwa safu zilizochaguliwa"
 
+msgid "Activities"
+msgstr "Shughuli"
+
 msgid "Add %{tag}"
 msgstr "Ongeza %{tag}"
 
 msgid "Add a column"
 msgstr "Ongeza safu wima"
+
+msgid "Add a reaction"
+msgstr "Ongeza mtikio"
 
 msgid "Add a row"
 msgstr "Ongeza safu"
@@ -303,6 +314,9 @@ msgstr "Siku nzima"
 msgid "All done"
 msgstr "Zote zimekamilika"
 
+msgid "All emoji"
+msgstr "Emoji zote"
+
 msgid "All of %{name}"
 msgstr "%{name} yote"
 
@@ -314,6 +328,9 @@ msgstr "Safu zote"
 
 msgid "And %{count} more"
 msgstr "Na nyingine %{count}"
+
+msgid "Animals and nature"
+msgstr "Wanyama na mazingira"
 
 msgid "Another picture"
 msgstr "Picha nyingine"
@@ -480,6 +497,9 @@ msgstr "Chagua picha"
 msgid "Choose a slide"
 msgstr "Chagua slaidi"
 
+msgid "Choose an emoji"
+msgstr "Chagua emoji"
+
 msgid "Choose files"
 msgstr "Chagua faili"
 
@@ -497,6 +517,9 @@ msgstr "Futa utafutaji"
 
 msgid "Clear selection"
 msgstr "Ondoa uchaguzi"
+
+msgid "Clear the search"
+msgstr "Futa utafutaji"
 
 msgid "Clock"
 msgstr "Saa"
@@ -563,6 +586,9 @@ msgstr "Fungua akaunti"
 
 msgid "DR Congo"
 msgstr "DR Kongo"
+
+msgid "Dark skin tone"
+msgstr "Ngozi nyeusi"
 
 msgid "Dashboard"
 msgstr "Dashibodi"
@@ -672,6 +698,9 @@ msgstr "Misri"
 msgid "Email"
 msgstr "Barua pepe"
 
+msgid "Emoji"
+msgstr "Emoji"
+
 msgid "Enter the %{count}-digit code."
 msgstr "Weka msimbo wa tarakimu %{count}."
 
@@ -738,6 +767,9 @@ msgstr "Kamilisha tarehe."
 msgid "Finish the time."
 msgstr "Kamilisha saa."
 
+msgid "Flags"
+msgstr "Bendera"
+
 msgid "Flip"
 msgstr "Geuza"
 
@@ -756,6 +788,9 @@ msgstr "Folda"
 msgid "Font"
 msgstr "Fonti"
 
+msgid "Food and drink"
+msgstr "Vyakula na vinywaji"
+
 msgid "Forgot password?"
 msgstr "Umesahau nenosiri?"
 
@@ -767,6 +802,9 @@ msgstr "Muundo"
 
 msgid "Formatting"
 msgstr "Muundo wa maandishi"
+
+msgid "Found"
+msgstr "Zilizopatikana"
 
 msgid "Found: {count}"
 msgstr "Zilizopatikana: {count}"
@@ -821,6 +859,9 @@ msgstr "Nenda kwenye slaidi %{index}"
 
 msgid "Good"
 msgstr "Nzuri"
+
+msgid "Groups of emoji"
+msgstr "Makundi ya emoji"
 
 msgid "Hard to read"
 msgstr "Ngumu kusoma"
@@ -924,6 +965,9 @@ msgstr "Urefu wa muda ulio wazi"
 msgid "Level %{level}"
 msgstr "Ngazi ya %{level}"
 
+msgid "Light skin tone"
+msgstr "Ngozi nyeupe"
+
 msgid "Line across"
 msgstr "Mstari wa kutenganisha"
 
@@ -977,6 +1021,15 @@ msgstr "Onyesha siku za mapumziko"
 
 msgid "May"
 msgstr "Mei"
+
+msgid "Medium skin tone"
+msgstr "Ngozi ya wastani"
+
+msgid "Medium-dark skin tone"
+msgstr "Ngozi nyeusi kiasi"
+
+msgid "Medium-light skin tone"
+msgstr "Ngozi nyeupe kiasi"
 
 msgid "Message"
 msgstr "Ujumbe"
@@ -1080,6 +1133,9 @@ msgstr "Hakuna data"
 msgid "No dates yet"
 msgstr "Bado haina tarehe"
 
+msgid "No emoji found"
+msgstr "Hakuna emoji iliyopatikana"
+
 msgid "No message fits"
 msgstr "Hakuna ujumbe unaolingana"
 
@@ -1108,6 +1164,9 @@ msgstr "Hakuna matokeo"
 
 msgid "No row has room for it."
 msgstr "Hakuna safu yenye nafasi yake."
+
+msgid "No skin tone"
+msgstr "Bila rangi ya ngozi"
 
 msgid "None"
 msgstr "Hakuna"
@@ -1160,6 +1219,9 @@ msgstr "Namba za %{country} zina tarakimu %{count}."
 msgid "Numbers in %{country} have %{min} to %{max} digits."
 msgstr "Namba za %{country} zina tarakimu %{min} hadi %{max}."
 
+msgid "Objects"
+msgstr "Vitu"
+
 msgid "Oct"
 msgstr "Okt"
 
@@ -1168,6 +1230,9 @@ msgstr "Oktoba"
 
 msgid "Offline"
 msgstr "Nje ya mtandao"
+
+msgid "Often used"
+msgstr "Zinazotumika sana"
 
 msgid "On this page"
 msgstr "Kwenye ukurasa huu"
@@ -1195,6 +1260,9 @@ msgstr "Chaguo"
 
 msgid "Original"
 msgstr "Ya asili"
+
+msgid "Our own"
+msgstr "Za kwetu"
 
 msgid "PDF"
 msgstr "PDF"
@@ -1237,6 +1305,9 @@ msgstr "Sitisha %{name}"
 
 msgid "People"
 msgstr "Watu"
+
+msgid "People and body"
+msgstr "Watu na mwili"
 
 msgid "Period"
 msgstr "Kipindi"
@@ -1315,6 +1386,9 @@ msgstr "Swali la %{step} kati ya %{total}"
 
 msgid "Quotation"
 msgstr "Nukuu"
+
+msgid "Reactions"
+msgstr "Mitikio"
 
 msgid "Read the terms"
 msgstr "Soma masharti"
@@ -1430,6 +1504,9 @@ msgstr "Tafuta ngazi zote"
 msgid "Search countries"
 msgstr "Tafuta nchi"
 
+msgid "Search emoji"
+msgstr "Tafuta emoji"
+
 msgid "Search for a command to run"
 msgstr "Tafuta amri ya kuendesha"
 
@@ -1544,11 +1621,17 @@ msgstr "Sahihi imefutwa"
 msgid "Signed"
 msgstr "Imesainiwa"
 
+msgid "Skin tone"
+msgstr "Rangi ya ngozi"
+
 msgid "Skip"
 msgstr "Ruka"
 
 msgid "Skipped"
 msgstr "Imerukwa"
+
+msgid "Smileys and feelings"
+msgstr "Nyuso na hisia"
 
 msgid "Somalia"
 msgstr "Somalia"
@@ -1616,6 +1699,9 @@ msgstr "Rangi zilizopo"
 msgid "Sweden"
 msgstr "Uswidi"
 
+msgid "Symbols"
+msgstr "Alama"
+
 msgid "Table"
 msgstr "Jedwali"
 
@@ -1666,6 +1752,9 @@ msgstr "Chati haikuweza kuchorwa kwa sababu maktaba ya chati haijapakiwa."
 
 msgid "The connection was lost. Choose the files again."
 msgstr "Muunganisho ulipotea. Chagua faili tena."
+
+msgid "The emoji could not be loaded."
+msgstr "Emoji hazikupakiwa."
 
 msgid "The next rows did not load."
 msgstr "Safu zinazofuata hazikupakiwa."
@@ -1768,6 +1857,9 @@ msgid_plural "Too many files. Choose at most %{count}."
 msgstr[0] "Faili ni nyingi mno. Chagua %{count} tu."
 msgstr[1] "Faili ni nyingi mno. Chagua zisizozidi %{count}."
 
+msgid "Travel and places"
+msgstr "Safari na maeneo"
+
 msgid "Try %{name} again"
 msgstr "Jaribu %{name} tena"
 
@@ -1851,6 +1943,9 @@ msgstr "Tumia barua pepe nyingine"
 
 msgid "Use this part"
 msgstr "Tumia sehemu hii"
+
+msgid "Used last"
+msgstr "Zilizotumika mwisho"
 
 msgid "Value"
 msgstr "Thamani"
@@ -2047,6 +2142,9 @@ msgstr "hadi"
 msgid "yyyy"
 msgstr "mwaka"
 
+msgid "{count} found"
+msgstr "{count} zimepatikana"
+
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
@@ -2070,6 +2168,9 @@ msgstr "{day} {month} {year}"
 
 msgid "{name} cannot be booked at that time."
 msgstr "{name} haiwezi kuwekewa wakati huo."
+
+msgid "{name} chosen"
+msgstr "{name} imechaguliwa"
 
 msgid "{name} is saved. Rows: {rows}."
 msgstr "{name} imehifadhiwa. Safu: {rows}."

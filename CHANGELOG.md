@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-164 registry entries (112 components, 32 blocks, 19 patterns, 1 page), 20 widgets, 1095 examples.
+165 registry entries (113 components, 32 blocks, 19 patterns, 1 page), 21 widgets, 1101 examples.
+
+### An emoji picker
+
+- `emoji_picker`, new: all emoji of Unicode 18 with search in English and Kiswahili, groups, skin tones, those used
+  last and your own pictures, drawn by the device and with no picture from another site. `emoji_button` opens it in a
+  popover and puts the emoji in a text field or a form, and `emoji_reactions` shows reactions with their counts.
+  `moja_ui/emoji` is its data, fetched by the first one that shows. `icon`: ten names for its groups.
 
 ### An image cropper
 

@@ -78,6 +78,17 @@ period) follow ideas from it. They are written again for ECharts; no code was co
 The inline icon paths in `icon` were copied from the `lucide-static` package at
 one exact version: `lucide-static` 1.94.0.
 
+## Unicode
+
+- Licence: Unicode License v3, <https://www.unicode.org/license.txt>
+- Copyright (c) 1991-2026 Unicode, Inc.
+- Source: <https://unicode.org/Public/emoji/>, version 18.0, and the annotations of
+  <https://github.com/unicode-org/cldr>
+
+The list of emoji of `emoji_picker`, with their names and search words in English and Kiswahili,
+in the form that `scripts/emoji-data.mjs` gives them. The prebuilt JavaScript holds them, and
+its `NOTICE` has the licence. The pictures are those of each person's own device.
+
 ## tw_merge
 
 - Licence: MIT, <https://github.com/bluzky/tw_merge>

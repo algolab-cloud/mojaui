@@ -590,11 +590,19 @@ defmodule MojaUIDocs.Static.Export do
     digested(site, "assets/css/app.css", Address.css(File.read!(file), site))
   end
 
+  # The scripts that a page fetches when it needs them, beside its own: `data-rich-text` on the
+  # script tag says where rich_text.js is.
+  @loaded ~w(echarts rich_text emoji)
+
+  @doc false
+  def loaded, do: @loaded
+
   defp js(site) do
     dir = Path.join(site.work, "js")
 
     esbuild(
-      ~w(static/static.js js/echarts.js js/rich_text.js --bundle --target=es2022 --entry-names=[name]) ++
+      ["static/static.js" | Enum.map(@loaded, &"js/#{&1}.js")] ++
+        ~w(--bundle --target=es2022 --entry-names=[name]) ++
         small() ++
         ~w(--define:process.env.NODE_ENV="production" --alias:@=. --outdir=#{dir}),
       env:
@@ -604,7 +612,7 @@ defmodule MojaUIDocs.Static.Export do
         )
     )
 
-    for name <- ~w(static echarts rich_text), into: %{} do
+    for name <- ["static" | @loaded], into: %{} do
       text = File.read!(Path.join(dir, name <> ".js"))
       {String.to_atom(name), digested(site, "assets/js/#{name}.js", text)}
     end
@@ -792,8 +800,13 @@ defmodule MojaUIDocs.Static.Export do
 
     src = fn name -> ~s(<script defer src="#{site.base}/#{name}"></script>) end
 
-    first =
-      ~s(<script defer src="#{site.base}/#{assets.static}" data-echarts="#{site.base}/#{assets.echarts}" data-rich-text="#{site.base}/#{assets.rich_text}"></script>)
+    loaded =
+      Enum.map_join(@loaded, " ", fn name ->
+        address = Map.fetch!(assets, String.to_existing_atom(name))
+        ~s(data-#{String.replace(name, "_", "-")}="#{site.base}/#{address}")
+      end)
+
+    first = ~s(<script defer src="#{site.base}/#{assets.static}" #{loaded}></script>)
 
     code = if code?, do: Enum.map(scripts.tags.(sets, page.locale), src), else: []
     data = ~s(<script type="application/json" id="moja-static">#{json(data)}</script>)

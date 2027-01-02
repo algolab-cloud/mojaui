@@ -577,6 +577,9 @@ msgstr "Uga wa mistari kadhaa."
 msgid "A field for writing to an assistant: Enter sends, it grows with the text, and the send button stops the answer."
 msgstr "Sehemu ya kumwandikia msaidizi: Enter hutuma, hukua pamoja na maandishi, na kitufe cha kutuma husimamisha jibu."
 
+msgid "A field of a form"
+msgstr "Sehemu ya fomu"
+
 msgid "A field that cannot be used."
 msgstr "Sehemu isiyoweza kutumika."
 
@@ -1896,6 +1899,12 @@ msgstr "Bei zote 32 zimepanda kwa 5%, bila senti."
 
 msgid "All days"
 msgstr "Siku zote"
+
+msgid "All emoji"
+msgstr "Emoji zote"
+
+msgid "All emoji with search, groups, skin tones and your own pictures, a button that opens them, and reactions with their counts."
+msgstr "Emoji zote zenye utafutaji, makundi, rangi za ngozi na picha zako mwenyewe, kitufe kinachozifungua, na mitikio yenye idadi zake."
 
 msgid "All must be done by 30 October. It went back."
 msgstr "Yote lazima yaishe kufikia tarehe 30 Oktoba. Imerudishwa."
@@ -3913,6 +3922,9 @@ msgstr "Tarehe za kukaa"
 msgid "Day"
 msgstr "Siku"
 
+msgid "Day out"
+msgstr "Siku ya matembezi"
+
 msgid "Days outside the range and weekends cannot be chosen."
 msgstr "Siku nje ya kipindi na wikendi haziwezi kuchaguliwa."
 
@@ -5461,6 +5473,9 @@ msgstr "Jinsi mchoro uliokamilika unavyoonekana"
 msgid "How to install dependencies and structure your app."
 msgstr "Jinsi ya kusakinisha mahitaji na kupanga programu yako."
 
+msgid "How was it?"
+msgstr "Ilikuwaje?"
+
 msgid "I accept the terms"
 msgstr "Nakubali masharti"
 
@@ -5487,6 +5502,9 @@ msgstr "Vitufe vya aikoni"
 
 msgid "Icon docs"
 msgstr "Maelezo ya aikoni"
+
+msgid "Icon of the project"
+msgstr "Ikoni ya mradi"
 
 msgid "Icon trigger and a destructive item"
 msgstr "Kitufe cha aikoni na kipengee cha kufuta"
@@ -6892,6 +6910,9 @@ msgstr "Jina"
 msgid "Name must be at least 2 characters."
 msgstr "Jina liwe na herufi 2 au zaidi."
 
+msgid "Name of the project"
+msgstr "Jina la mradi"
+
 msgid "Name or number"
 msgstr "Jina au namba"
 
@@ -7879,8 +7900,14 @@ msgstr "Njia nyingine za kuingia"
 msgid "Others"
 msgstr "Nyingine"
 
+msgid "Our logo"
+msgstr "Nembo yetu"
+
 msgid "Our suggestion"
 msgstr "Pendekezo letu"
+
+msgid "Our team"
+msgstr "Timu yetu"
 
 msgid "Outer areas"
 msgstr "Maeneo ya mbali"
@@ -8394,6 +8421,9 @@ msgstr "Bonyeza tukio, au muda ulio wazi kuanzisha jipya hapo. Vitufe vya mishal
 
 msgid "Press from the server"
 msgstr "Bonyeza kutoka kwa seva"
+
+msgid "Press one to add yours or to take it back. The button at the end has six quick ones, and all the others."
+msgstr "Bonyeza moja kuongeza yako au kuiondoa. Kitufe cha mwisho kina sita za haraka, na nyingine zote."
 
 msgid "Press to open"
 msgstr "Bonyeza kufungua"
@@ -9340,6 +9370,9 @@ msgstr "Utafutaji, kichujio, kipindi na kitendo juu ya orodha."
 msgid "Search, filter and actions"
 msgstr "Tafuta, chuja na vitendo"
 
+msgid "Search, look through the groups, or choose a skin tone. Those used last come first."
+msgstr "Tafuta, pitia makundi, au chagua rangi ya ngozi. Zilizotumika mwisho zinatangulia."
+
 msgid "Searched on the server"
 msgstr "Hutafutwa kwenye seva"
 
@@ -10064,6 +10097,9 @@ msgstr "Ndogo, kawaida, kubwa na kubwa zaidi."
 
 msgid "Small, for a glance"
 msgstr "Ndogo, kwa kutazama haraka"
+
+msgid "Small, large and short"
+msgstr "Ndogo, kubwa na fupi"
 
 msgid "Small, only OKLCH"
 msgstr "Ndogo, OKLCH tu"
@@ -11255,6 +11291,9 @@ msgstr "Jina la faili linatosha. Familia yake inatoa mchoro na rangi."
 
 msgid "The narrow dialog with a centred icon."
 msgstr "Dirisha jembamba lenye ikoni katikati."
+
+msgid "The new kitchen opens on Monday. Breakfast is on us!"
+msgstr "Jiko jipya linafunguliwa Jumatatu. Kifungua kinywa ni juu yetu!"
 
 msgid "The new shelves came this morning."
 msgstr "Rafu mpya zimefika asubuhi hii."
@@ -12987,6 +13026,9 @@ msgstr "Pamoja na AM na PM."
 msgid "With LiveView links"
 msgstr "Pamoja na viungo vya LiveView"
 
+msgid "With `name` the emoji is sent with the form, and the button shows the one that is chosen."
+msgstr "Kwa `name` emoji inatumwa pamoja na fomu, na kitufe kinaonyesha iliyochaguliwa."
+
 msgid "With a background"
 msgstr "Na mandharinyuma"
 
@@ -13422,6 +13464,9 @@ msgstr "Msimbo wako huja kwanza, na hufunguka kuonyesha mistari yake. Sehemu za 
 msgid "Your own content"
 msgstr "Maudhui yako mwenyewe"
 
+msgid "Your own pictures"
+msgstr "Picha zako mwenyewe"
+
 msgid "Your own text"
 msgstr "Maandishi yako mwenyewe"
 
@@ -13470,11 +13515,20 @@ msgstr "Ukuzaji, %{size}"
 msgid "`cropped_image` shows a part of one picture, from its numbers. There is no second file."
 msgstr "`cropped_image` inaonyesha sehemu ya picha moja, kwa namba zake. Hakuna faili la pili."
 
+msgid "`custom` adds pictures of yours in a group at the front. They are searched as the others."
+msgstr "`custom` inaongeza picha zako katika kundi la mbele. Zinatafutwa kama nyingine."
+
 msgid "`field` gives the name and the errors. The server counts as you write."
 msgstr "`field` hutoa jina na makosa. Seva huhesabu unapoandika."
 
+msgid "`into` puts the emoji in the text, where the cursor is. The server hears it as if it was typed."
+msgstr "`into` inaweka emoji kwenye maandishi, mahali kasa ilipo. Seva inaisikia kana kwamba imeandikwa."
+
 msgid "`rich_text_content` writes the tags on the server: it needs no JavaScript and escapes every text."
 msgstr "`rich_text_content` huandika lebo kwenye seva: haihitaji JavaScript na hulinda kila maandishi."
+
+msgid "`size`, `columns`, `tabs` and `groups` say how it looks, and `emojis` keeps only a few."
+msgstr "`size`, `columns`, `tabs` na `groups` zinasema inavyoonekana, na `emojis` inabakiza chache tu."
 
 msgid "`tools` says which tools there are, `guides` when the lines show, and `stage_class` how high it is."
 msgstr "`tools` inasema zana zipi zipo, `guides` mistari inaonekana lini, na `stage_class` ina urefu gani."

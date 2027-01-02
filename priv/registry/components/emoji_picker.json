@@ -1,0 +1,11 @@
+{
+  "name": "emoji_picker",
+  "class": "b",
+  "description": "All emoji with search, groups, skin tones and your own pictures, a button that opens them, and reactions with their counts.",
+  "depends_on": ["button", "icon", "popover"],
+  "js": ["emoji"],
+  "sdk_strategy": null,
+  "examples": ["basic", "message", "reactions", "field", "custom", "looks"],
+  "since": "0.1.0",
+  "changed_in": []
+}

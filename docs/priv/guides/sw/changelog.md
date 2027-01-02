@@ -8,6 +8,10 @@ Kilichobadilika, kwa ufupi. Hakuna kilichotolewa bado, kwa hiyo haya yote ni kaz
 
 Vijenzi {{components}}, sehemu tayari {{blocks}} na wijeti {{widgets}}.
 
+### Kichaguzi cha emoji
+
+- [emoji_picker](/components/emoji_picker) ni mpya: tafuta emoji zote kwa Kiingereza au Kiswahili, pitia makundi, chagua rangi ya ngozi, au ongeza picha zako. Iweke kwenye ujumbe, itunze kwenye fomu, au onyesha mitikio yenye idadi zake
+
 ### Kikata picha
 
 - [image_cropper](/components/image_cropper) ni mpya: sogeza, kuza, nyoosha, zungusha na geuza picha nyuma ya fremu ya duara au mraba. Sehemu hiyo tu inapakiwa. Au tunza picha yote na uhifadhi namba tu, ambazo `cropped_image` inazionyesha

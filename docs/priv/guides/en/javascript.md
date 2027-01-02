@@ -95,7 +95,7 @@ A widget tells the page what happens with two events that bubble, `moja:change` 
 
 ## How much is sent
 
-`mix moja_ui.list` shows the size of each widget. They share a core, so several together weigh less than their sum. All 19 widgets in one file are about 173 kB gzipped. The text editor, [rich_text](/components/rich_text), comes on top of that with 160 kB of its own, so split the file if you use it.
+`mix moja_ui.list` shows the size of each widget. They share a core, so several together weigh less than their sum. All 19 widgets in one file are about 173 kB gzipped. The text editor, [rich_text](/components/rich_text), comes on top of that with 160 kB of its own, so split the file if you use it. The names of the emoji, for [emoji_picker](/components/emoji_picker), are about 33 kB for one language.
 
 If only some pages need widgets, let esbuild split the file. In `config/config.exs`, add two flags to the arguments of your app:
 

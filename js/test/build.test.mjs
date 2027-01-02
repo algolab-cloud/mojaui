@@ -86,6 +86,8 @@ test("UI SDK's LICENSE and a NOTICE travel with the build", () => {
   // The editor of `rich_text`, under another licence.
   assert.match(notice, /Tiptap GmbH/);
   assert.match(notice, /Permission is hereby granted, free of charge/);
+  // The names of `emoji_picker`, which are data of Unicode.
+  assert.match(notice, /UNICODE LICENSE V3/);
 });
 
 test("an entry defines nothing on import: it hands UI SDK to the runtime", () => {
@@ -144,11 +146,57 @@ test("the editor itself is a chunk that only an editor fetches, at most 170 kB",
     assert.ok(!readFileSync(join(dir, f), "utf8").includes(chunk), f);
 });
 
+// The emoji are data, no part of UI SDK either. One language is fetched, not both.
+test("the emoji are chunks that only a picker fetches, at most 40 kB for a language", () => {
+  const read = (f) => readFileSync(join(dir, f), "utf8");
+  const next = (f) =>
+    [...read(f).matchAll(/import\("\.\/([\w-]+\.js)"\)/g)].map((m) => m[1]);
+  assert.ok(read("emoji.js").length < 1000);
+  const [main, ...others] = next("emoji.js");
+  assert.deepEqual(others, []);
+  const languages = next(main);
+  assert.equal(languages.length, 2);
+  const size = (f) => gzipSync(readFileSync(join(dir, f)), { level: 9 }).length;
+  for (const f of languages) {
+    const all = size("emoji.js") + size(main) + size(f);
+    assert.ok(all > 20_000 && all <= 40_000, `${all} bytes`);
+  }
+});
+
+test("the list of emoji and the names of each language are as long", async () => {
+  const shared = (f) => import(`../src/shared/${f}.js`).then((m) => m.default);
+  const list = await shared("emoji_list");
+  const { read, drawable } = await import("../src/shared/emoji.js");
+  const all = list.flatMap(([, text]) => text.split(" ")).map(read);
+  for (const locale of ["en", "sw"]) {
+    const names = (await shared(`emoji_${locale}`)).split("\n");
+    assert.equal(names.length, all.length, locale);
+    assert.ok(
+      names.every((line) => line.split("|")[0]),
+      locale,
+    );
+  }
+  const one = (emoji) => all.find((item) => item.emoji === emoji);
+  assert.deepEqual(one("👋"), { emoji: "👋", tone: "👋*", version: 0 });
+  assert.equal(one("✌️").tone, "✌*");
+  assert.equal(one("😀").tone, undefined);
+  // What a device cannot draw is left out: here flags, and all from 15 on.
+  const draws = drawable((emoji) => emoji !== "🇹🇿" && emoji !== "🫨");
+  assert.equal(draws("🇰🇪", 0, "flags"), false);
+  assert.equal(draws("🏁", 0, "flags"), true);
+  assert.equal(draws("🫨", 15, "smileys"), false);
+  assert.equal(draws("🫠", 14, "smileys"), true);
+  // Without colour there is no telling, so only the old ones are shown.
+  const plain = drawable(() => false);
+  assert.equal(plain("😀", 0, "smileys"), true);
+  assert.equal(plain("🥲", 13, "smileys"), false);
+});
+
 test("every widget together is at most 180 kB gzipped", async (t) => {
   const result = await build({
     stdin: {
       contents: entries()
-        .filter((f) => f !== "rich_text.js")
+        .filter((f) => f !== "rich_text.js" && f !== "emoji.js")
         .map((f) => `import "./${f}";`)
         .join("\n"),
       resolveDir: dir,

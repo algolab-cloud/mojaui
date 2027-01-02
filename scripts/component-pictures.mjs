@@ -22,6 +22,7 @@ const pictures = {
   scheduler: ["crew", 1200],
   rich_text: ["basic", 640],
   image_cropper: ["avatar", 640],
+  emoji_picker: ["basic", 640],
   event_calendar: ["week", 960],
   gantt: ["project", 960],
   kanban: ["basic", 800],

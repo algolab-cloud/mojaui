@@ -8,6 +8,10 @@ What has changed, in short. Nothing is released yet, so all of this is work towa
 
 {{components}} components, {{blocks}} blocks and {{widgets}} widgets.
 
+### An emoji picker
+
+- [emoji_picker](/components/emoji_picker) is new: search all emoji in English or Kiswahili, look through the groups, choose a skin tone, or add pictures of your own. Put one in a message, keep it in a form, or show reactions with their counts
+
 ### An image cropper
 
 - [image_cropper](/components/image_cropper) is new: move, zoom, straighten, turn and flip a picture behind a round or a square frame. Only that part is uploaded. Or keep the whole picture and store only the numbers, which `cropped_image` shows
